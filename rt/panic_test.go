@@ -2,6 +2,7 @@ package rt_test
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"os"
 	"runtime"
@@ -198,6 +199,9 @@ func TestPolicyGoexitDoesNotLoseTaskPanic(t *testing.T) {
 	}()
 	if completed || recovered == nil {
 		t.Errorf("completed=%v recovered=%#v, want original panic preserved", completed, recovered)
+	}
+	if got := fmt.Sprint(recovered); got != "original boom" {
+		t.Errorf("recovered panic text = %q, want original boom", got)
 	}
 }
 
