@@ -441,7 +441,7 @@ SC-3: 本体関数が scope ハンドルを登録引数以外で使わないと�
 
 codegen の `go { ... }` は goroutine 先頭に `if rt.PanicPolicyInstalled() { defer rt.ObservePanic("<file>:<line>:<col>") }` を出す。policy 未設定時には defer 自体が走らず、runtime panic 出力を変えない。`Task.spawn` は capture boundary で `reportPanic` を直接呼び、observer が install されているときだけ internal な `propagatedPanic` wrapper に包んで `Task.await` へ送る。await 側を通った panic が別の `go {}` や外側 `Task` の root に届いても、wrapper marker で二重報告しない。wrapper は `Error()` を元 payload の表示へ委譲し、process 最終出力が内部 struct 名で劣化するのを避ける。
 
-`ObservePanic` / `Task` は report 後に必ず rethrow する observer-only 実装で、処理継続 recover は持たない。`message` は root の `error` / `fmt.Stringer` を panic isolate 付きで試し、複合値は reflection を depth 6・各容器 4 要素・各 string 128 rune までに制限する。map は concurrent iteration/write が fatal になり得るので中身を走査せず型名だけに留める。最後に escaping と 512 rune cap を掛けるため、cyclic slice/map や巨大文字列を `fmt` 素通りで深追いしない。policy 自身の panic は別の defer で isolate して stderr fallback を出し、元 panic を優先する。policy deadlock は同期的には防げないので契約違反である（[decision](decisions/2026-11-28-goroutine-panic-reporting-policy.md)）。
+`ObservePanic` / `Task` は report 後に必ず rethrow する observer-only 実装で、処理継続 recover は持たない。`message` は root の `error` / `fmt.Stringer` を panic isolate 付きで試し、複合値は reflection を depth 6・各容器 4 要素・各 string 128 rune までに制限する。map は concurrent iteration/write が fatal になり得るので中身を走査せず型名だけに留める。最後に escaping と 512 rune cap を掛けるため、cyclic slice/map や巨大文字列を `fmt` 素通りで深追いしない。policy 自身の panic は別の defer で isolate して stderr fallback を出し、元 panic を優先する。policy deadlock / `runtime.Goexit` は同期的には防げないので契約違反である（[decision](decisions/2026-11-28-goroutine-panic-reporting-policy.md)）。
 
 ### 4.8 テスト
 
