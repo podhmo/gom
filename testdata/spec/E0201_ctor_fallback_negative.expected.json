@@ -1,0 +1,32 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "`Option` has no member `Smx`",
+      "span": {
+        "file": "E0201_ctor_fallback_negative.gom",
+        "start": {
+          "line": 4,
+          "col": 32,
+          "offset": 94
+        },
+        "end": {
+          "line": 4,
+          "col": 35,
+          "offset": 97
+        }
+      },
+      "data": {
+        "in": "Option",
+        "name": "Smx",
+        "namespace": "member"
+      },
+      "data_absent": [
+        "candidates"
+      ],
+      "notes": []
+    }
+  ]
+}

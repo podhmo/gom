@@ -1,0 +1,4 @@
+package ex
+
+// `Option` is both a builtin module and the owning type of `Some`.
+fn f () -> Option Int = Option.Som 1

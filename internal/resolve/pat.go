@@ -275,13 +275,15 @@ func (r *resolver) selectMemberCtor(mod *Symbol, sel *syntax.Ident, sc *scope) {
 	// ctorTable, not a raw ctorsOf read: the same caching and the
 	// Config.Ctors hook expression position relies on apply here
 	// too (a same-named type may live in another package).
+	var ctors map[string]*Symbol
 	if tsym := sc.lookupType(mod.Name); tsym != nil && tsym.Kind == KindType {
-		if cs := r.ctorTable(tsym)[sel.Name]; cs != nil {
+		ctors = r.ctorTable(tsym)
+		if cs := ctors[sel.Name]; cs != nil {
 			r.use(sel, cs)
 			return
 		}
 	}
-	r.undefinedMember(mod, sel, table, builtin, memberUseConstructor, false)
+	r.undefinedMemberCtor(mod, sel, table, ctors, builtin, memberUseConstructor, false)
 }
 
 // fieldRef resolves a `{ name = pat }` field name or a `~label:`

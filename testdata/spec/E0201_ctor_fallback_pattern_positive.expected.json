@@ -1,0 +1,37 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "`Option` has no member `Som`",
+      "span": {
+        "file": "E0201_ctor_fallback_pattern_positive.gom",
+        "start": {
+          "line": 5,
+          "col": 10,
+          "offset": 123
+        },
+        "end": {
+          "line": 5,
+          "col": 13,
+          "offset": 126
+        }
+      },
+      "data": {
+        "candidates": [
+          {
+            "edit_distance": 1,
+            "name": "Some"
+          }
+        ],
+        "in": "Option",
+        "name": "Som",
+        "namespace": "member"
+      },
+      "notes": [
+        "did you mean `Some`?"
+      ]
+    }
+  ]
+}

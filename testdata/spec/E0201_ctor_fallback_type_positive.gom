@@ -1,0 +1,7 @@
+package ex
+
+type Shape =
+  | Circle (r: Float)
+  | Dot
+
+fn f () -> Unit = ignore (Shape.Circl 1.0)

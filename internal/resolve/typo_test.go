@@ -167,3 +167,20 @@ func TestValueTypoCandidates(t *testing.T) {
 		t.Errorf("shadowed total candidates = %+v, want none", got)
 	}
 }
+
+func TestCombinedMemberCtorTypoCandidatesSuppressesModuleMember(t *testing.T) {
+	members := map[string]*Symbol{
+		"Some": {Name: "Some", Kind: KindType},
+	}
+	ctors := map[string]*Symbol{
+		"Some": {Name: "Some", Kind: KindCtor},
+		"None": {Name: "None", Kind: KindCtor},
+	}
+	if got := combinedMemberCtorTypoCandidates(members, ctors, "Som", memberUseConstructor, false); len(got) != 0 {
+		t.Errorf("shadowed constructor candidates = %+v, want none", got)
+	}
+	got := combinedMemberCtorTypoCandidates(members, ctors, "Non", memberUseConstructor, false)
+	if len(got) != 1 || got[0].name != "None" {
+		t.Errorf("unshadowed constructor candidates = %+v, want None", got)
+	}
+}

@@ -1,6 +1,6 @@
 # E0201 constructor fallback typo candidates
 
-- 状態: 採用
+- 状態: 採用・実装済み（wave59 lane B）
 - 日付: 2026-11-28
 
 ## 決定
@@ -27,4 +27,4 @@ false positive は module 全体や importable package 全体を探索する場�
 - safe fix / 自動修正
 - `Go` type。Go type は Gom constructor を持たない
 
-検証記録: [sketch/2026-11-28-wave58-lane-d-ctor-fallback-candidates-verify](../sketch/2026-11-28-wave58-lane-d-ctor-fallback-candidates-verify.md)。
+検証記録: [調査](../sketch/2026-11-28-wave58-lane-d-ctor-fallback-candidates-verify.md)、[実装検証](../sketch/2026-11-28-wave59-lane-b-ctor-fallback-verify.md)。
