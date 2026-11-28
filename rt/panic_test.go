@@ -164,6 +164,71 @@ func TestInstallPanicPolicyGomPassesReportTupleInSchemaOrder(t *testing.T) {
 	}
 }
 
+type panicWriter struct{ count int }
+
+func (w *panicWriter) Write(p []byte) (int, error) {
+	w.count++
+	panic("writer boom")
+}
+
+func TestJSONLWriterPanicDoesNotPoisonLaterReports(t *testing.T) {
+	w := &panicWriter{}
+	rt.InstallPanicPolicy(rt.PanicReportJSONL(w))
+	defer rt.InstallPanicPolicy(nil)
+	for i := 0; i < 2; i++ {
+		func() {
+			defer func() { _ = recover() }()
+			defer rt.ObservePanic("")
+			panic("boom")
+		}()
+	}
+	if w.count != 2 {
+		t.Errorf("writer calls = %d, want 2 (lock must not survive writer panic)", w.count)
+	}
+}
+
+func TestPolicyPanicFallbackFormatsCyclicPanic(t *testing.T) {
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := os.Stderr
+	os.Stderr = w
+	defer func() { os.Stderr = old }()
+	cyclic := []any{nil}
+	cyclic[0] = cyclic
+	rt.InstallPanicPolicy(func(rt.PanicReport) { panic(cyclic) })
+	defer rt.InstallPanicPolicy(nil)
+	recovered := func() (v any) {
+		defer func() { v = recover() }()
+		defer rt.ObservePanic("")
+		panic("original boom")
+	}()
+	_ = w.Close()
+	os.Stderr = old
+	out, _ := io.ReadAll(r)
+	if recovered != "original boom" || !strings.Contains(string(out), "gom: panic reporting policy failed:") {
+		t.Errorf("recovered=%#v fallback=%q", recovered, out)
+	}
+}
+
+func TestSharedMapPayloadDoesNotIterateMap(t *testing.T) {
+	m := map[string]any{}
+	m["self"] = m
+	reports := make(chan rt.PanicReport, 1)
+	rt.InstallPanicPolicy(func(r rt.PanicReport) { reports <- r })
+	defer rt.InstallPanicPolicy(nil)
+	func() {
+		defer func() { _ = recover() }()
+		defer rt.ObservePanic("")
+		panic(m)
+	}()
+	report := <-reports
+	if strings.Contains(report.Message, "self") {
+		t.Errorf("map payload was iterated: %q", report.Message)
+	}
+}
+
 func TestPanicReportJSONL(t *testing.T) {
 	var buf bytes.Buffer
 	rt.PanicReportJSONL(&buf)(rt.PanicReport{Message: "boom", PayloadType: "string", Stack: "stack", Spawn: "main.gom:1:1"})

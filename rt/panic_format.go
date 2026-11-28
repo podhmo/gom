@@ -75,18 +75,10 @@ func formatPanicValue(v reflect.Value, depth int) string {
 		if v.IsNil() {
 			return t.String() + "(nil)"
 		}
-		out := "map["
-		iter := v.MapRange()
-		for i := 0; iter.Next() && i < panicFormatMaxItems; i++ {
-			if i > 0 {
-				out += " "
-			}
-			out += formatPanicValue(iter.Key(), depth+1) + ":" + formatPanicValue(iter.Value(), depth+1)
-		}
-		if v.Len() > panicFormatMaxItems {
-			out += " ..."
-		}
-		return out + "]"
+		// Do not iterate: a panic payload may be a map shared with
+		// another goroutine, and concurrent map iteration/write is
+		// itself fatal in Go.
+		return t.String() + "(...)"
 	case reflect.Struct:
 		if t.Name() == "" && t.NumField() == 0 {
 			return "()"

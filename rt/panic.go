@@ -101,8 +101,8 @@ func PanicReportJSONL(w io.Writer) func(PanicReport) {
 			return
 		}
 		mu.Lock()
+		defer mu.Unlock()
 		_, _ = w.Write(append(b, '\n'))
-		mu.Unlock()
 	}
 }
 
@@ -137,7 +137,7 @@ func reportPanic(p any, spawn string) {
 	func() {
 		defer func() {
 			if r := recover(); r != nil {
-				fmt.Fprintf(os.Stderr, "gom: panic reporting policy failed: %v\n", r)
+				fmt.Fprintf(os.Stderr, "gom: panic reporting policy failed: %s\n", panicMessage(r))
 			}
 		}()
 		h.fn(report)
