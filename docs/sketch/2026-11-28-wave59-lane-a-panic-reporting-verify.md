@@ -36,7 +36,7 @@
 ## 境界と残る契約
 
 - import した Go library が内部で直接作る goroutine には wrapper を挿入できない。fatal runtime error も panic ではないので対象外。
-- policy の deadlock / `runtime.Goexit` は in-process では防げない。spec どおり契約違反。
+- policy の deadlock は in-process では防げない。spec どおり契約違反。callback の `runtime.Goexit` は child goroutine へ隔離し、元 panic は保存 / rethrow される。
 - root の `error.Error` / `fmt.Stringer.String` 自体が infinite recursion / deadlock する場合は formatting layer では防げない。composite value の traversal 自体は reflection の depth/item limit で止める。
 - `Task.await` rethrow payload は policy 有効時だけ internal marker type に包まれる。`Error()` は元 payload の表示へ委譲するが、Go interop から exact payload identity を観測する API は提供しない — これは decision が許容した marking の範囲。
 

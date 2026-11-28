@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -159,6 +160,22 @@ func TestPolicyPanicFallsBackWithoutLosingOriginalPanic(t *testing.T) {
 	}
 	if !strings.Contains(string(out), "gom: panic reporting policy failed: policy boom") {
 		t.Errorf("stderr fallback missing: %q", out)
+	}
+}
+
+func TestPolicyGoexitDoesNotLoseTaskPanic(t *testing.T) {
+	rt.InstallPanicPolicy(func(rt.PanicReport) { runtime.Goexit() })
+	defer rt.InstallPanicPolicy(nil)
+	completed := false
+	recovered := func() (v any) {
+		defer func() { v = recover() }()
+		task := rt.SpawnTask(func(struct{}) int { panic("original boom") })
+		_ = task.Await()
+		completed = true
+		return nil
+	}()
+	if completed || recovered == nil {
+		t.Errorf("completed=%v recovered=%#v, want original panic preserved", completed, recovered)
 	}
 }
 

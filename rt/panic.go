@@ -134,7 +134,14 @@ func reportPanic(p any, spawn string) {
 		Spawn:       spawn,
 	}
 	report.Goroutine = spawn
-	func() {
+	// Run the callback in a child goroutine but wait for it: report
+	// ordering stays synchronous, while runtime.Goexit in the callback
+	// cannot abandon the panic-ing goroutine before it rethrows or
+	// stores the original panic. Panics still do not cross goroutines,
+	// so the child recovers them into the stderr fallback itself.
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
 		defer func() {
 			if r := recover(); r != nil {
 				fmt.Fprintf(os.Stderr, "gom: panic reporting policy failed: %s\n", panicMessage(r))
@@ -142,6 +149,7 @@ func reportPanic(p any, spawn string) {
 		}()
 		h.fn(report)
 	}()
+	<-done
 }
 
 func panicMessage(p any) (out string) {
