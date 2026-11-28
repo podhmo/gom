@@ -31,7 +31,7 @@
 
 ### end-to-end probe
 
-`/tmp/panic_run_probe.gom` を `gom build` し、生成された `/tmp/panic_run_probe.go` を `go run` した。`Panic.install` callback が `message` = `runtime error: integer divide by zero` と `spawn` = `/tmp/panic_run_probe.gom:12` を crash 前に出力し、その後の panic stack は `//line` により `main.main()` を `/tmp/panic_run_probe.gom:13` へ解決した。出力は `panic: runtime error: integer divide by zero` で、internal marker type 名は露出しなかった。
+`/tmp/panic_run_probe.gom` を `gom build` し、生成された `/tmp/panic_run_probe.go` を `go run` した。同じ観測は `TestEndToEnd_PanicPolicyReportsBeforeCrash` として自動化した。`Panic.install` callback が `message` = `runtime error: integer divide by zero` と `spawn` = `/tmp/panic_run_probe.gom:12` を crash 前に出力し、その後の panic stack は `//line` により `main.main()` を `/tmp/panic_run_probe.gom:13` へ解決した。出力は `panic: runtime error: integer divide by zero` で、internal marker type 名は露出しなかった。
 
 ## 境界と残る契約
 

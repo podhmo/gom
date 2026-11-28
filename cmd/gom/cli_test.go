@@ -1281,6 +1281,78 @@ func TestEndToEnd_BuildAndRun(t *testing.T) {
 	}
 }
 
+// TestEndToEnd_PanicPolicyReportsBeforeCrash runs a generated program
+// whose Task dies after installing Panic.install. The observer output
+// must precede the process panic, and both spawn and crash frames must
+// use .gom positions through the generated //line directives.
+func TestEndToEnd_PanicPolicyReportsBeforeCrash(t *testing.T) {
+	if testing.Short() {
+		t.Skipf("long test: %.2fs on last run, skipping in short mode", 1.99)
+	}
+
+	t.Parallel()
+
+	gobin, err := exec.LookPath("go")
+	if err != nil {
+		t.Skip("no go toolchain on PATH")
+	}
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := `package main
+
+import go "fmt"
+
+fn main () -> Unit = {
+  Panic.install (fn report -> {
+    let (_, message, _, _, _, spawn) = report
+    ignore (fmt.Println message)
+    ignore (fmt.Println spawn)
+  })
+  let x = 0
+  let t = Task.spawn (fn () -> 1 / x)
+  ignore (Task.await t)
+}
+`
+	dir := writeFiles(t, map[string]string{"panic_policy.gom": src})
+	outDir := filepath.Join(dir, "mod")
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("build", "-o", outDir, filepath.Join(dir, "panic_policy.gom"))
+	if code != 0 {
+		t.Fatalf("gom build: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	gomod := "module panicpolicy\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	if err := os.WriteFile(filepath.Join(outDir, "go.mod"), []byte(gomod), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bin := filepath.Join(outDir, "panic_policy")
+	buildCmd := exec.Command(gobin, "build", "-o", bin, ".")
+	buildCmd.Dir = outDir
+	buildCmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	if b, err := buildCmd.CombinedOutput(); err != nil {
+		t.Fatalf("go build: %v\n%s", err, b)
+	}
+	runCmd := testbin.Command(bin)
+	b, err := runCmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("binary unexpectedly succeeded:\n%s", b)
+	}
+	got := string(b)
+	report := strings.Index(got, "runtime error: integer divide by zero\n")
+	spawn := strings.Index(got, "panic_policy.gom:12")
+	crash := strings.Index(got, "panic: runtime error: integer divide by zero")
+	frame := strings.Index(got, "panic_policy.gom:13")
+	if report < 0 || spawn < 0 || crash < 0 || frame < 0 {
+		t.Fatalf("output missing report/spawn/crash/.gom frame (report=%d spawn=%d crash=%d frame=%d):\n%s", report, spawn, crash, frame, got)
+	}
+	if report > crash || spawn > crash {
+		t.Fatalf("observer output was not before crash (report=%d spawn=%d crash=%d):\n%s", report, spawn, crash, got)
+	}
+}
+
 // messyGom is deliberately unformatted: irregular spacing and no
 // blank line after the package clause.
 const messyGom = `package main
