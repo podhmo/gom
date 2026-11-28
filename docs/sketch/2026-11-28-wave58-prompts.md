@@ -1,6 +1,6 @@
 # wave58 prompts 草案
 
-状態: 草案（採否インタビュー未実施）
+状態: 採択済み（A+B+C+D+E、順 A → B → C → D → E）
 
 ## lane A: 未 import Gom stdlib module candidate の実装
 
