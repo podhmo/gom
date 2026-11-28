@@ -22,7 +22,7 @@
 
 ## To Be Implemented
 
-- [ ] **DIAG-3 E0401 provenance を call argument へ広げる**（依存: なし）: statically resolved な Gom `fn` / constructor の明示 monomorphic parameter annotation を対象に、flattened index `pi` から declaration span を引き、通常/replay application の mismatch へ `expected type declared here` label を付ける。curried/labeled/partial/spread、 imported `.gomi`、positive/negative fixture、generic parameter exclusion を含める。Go callee・function value・`@method` call は対象外（[decision](docs/decisions/2026-11-28-e0401-call-argument-provenance.md)、[調査](docs/sketch/2026-11-28-wave58-lane-e-call-argument-provenance-verify.md)）
+- [ ] **DIAG-3 E0401 provenance を call argument へ広げる**（依存: なし）: statically resolved な Gom `fn` / constructor の明示 monomorphic parameter annotation を対象に、flattened index `pi` から declaration span を引き、通常 application の mismatch へ `expected type declared here` label を付ける。curried/labeled/partial/spread、 imported `.gomi`、positive/negative fixture、generic parameter exclusion を含める。Go callee・function value・`@method` call は対象外（[decision](docs/decisions/2026-11-28-e0401-call-argument-provenance.md)、[調査](docs/sketch/2026-11-28-wave58-lane-e-call-argument-provenance-verify.md)）
 
 - [ ] **E0201-3 constructor fallback typo の候補表示を実装する**（依存: なし）: `Option.Som` の module member miss fallback と `Shape.Circl` / `pkg.Shape.Circl` の direct type-qualified miss で、実際の owning type constructor table から OSA 距離 1 の候補を最大 3 件 note/data に出す。module table との合并 dedup（module table 上の同名が constructor candidate を隠す）、kind filter、text/JSON fixture、shadowing regression を含める。bare constructor shadowing metadata と safe fix は対象外（[decision](docs/decisions/2026-11-28-e0201-ctor-fallback-candidates.md)、[調査](docs/sketch/2026-11-28-wave58-lane-d-ctor-fallback-candidates-verify.md)）
 

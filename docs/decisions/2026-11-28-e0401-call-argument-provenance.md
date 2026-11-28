@@ -12,13 +12,13 @@ E0401 provenance を呼出し引数へ広げる。ただし v1 は **statically 
 - local / imported `.gomi` / stdlib の `fn` symbol。`@extern fn` も Gom 側 signature が contract なので含める
 - user-defined constructor。payload slot の宣言位置を parameter annotation 相当として扱う
 - curried / flattened parameter、labeled argument、partial application で供給済みの argument
-- deferred member replay が Gom callee に確定した場合の replay conformance
 
 対象外:
 
 - Go function / Go method / Go interface method。Go source position は `.gom` 位置へ戻せない
 - `@method` 経由の method call。receiver を落とした index mapping が別途必要
 - function value / alias / unknown callee。callee symbol から宣言へ辿れない
+- deferred member replay。現行の deferred member は record/Go struct field か Go method に確定し、対象となる Gom `fn` / constructor callee には到達しない。function-typed field も callee symbol が fn/ctor ではないため function value と同じ扱いとする
 - over-applied argument、unmapped/duplicate label、error recovery slot
 - builtin constructor など `.gom` / `.gomi` の宣言位置を持たない callee
 - parameter type が callee の type parameter を含む場合。`x: a` は `Int` を直接宣言していないので、record field と同じく単一 provenance では事実として偽になる
@@ -40,8 +40,6 @@ E0401 provenance を呼出し引数へ広げる。ただし v1 は **statically 
 ## index mapping
 
 `checkGomApply` / `replayGomApply` は argument ごとに flattened parameter index `pi` を既に計算している。provenance lookup は `ArgToParam` を後読みせず、この `pi` を直接使う。labeled argument が returned-function level を埋める場合も、同じ flattened index domain に従う。spread expansion が `pi` を保存する経路でも同じ規則を使う。
-
-deferred replay では argument を再検査せず、replay 時に確定した `pi` と parameter type で `conformExprAt` を呼ぶ。provisional pass では provenance を推測しない。
 
 ## 対象外にする理由
 

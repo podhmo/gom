@@ -49,4 +49,4 @@
 
 - [ ] **E0201 constructor fallback typo candidate は spec 先行で未実装**: wave58 lane D の decision に合わせ [spec](spec.md) は module/type fallback constructor の candidate 統合を記載したが、現行の `noSuchCtor` / `undefinedMember` は constructor table を候補へ統合しない。実装は [TODO](../TODO.md) E0201-3（[decision](decisions/2026-11-28-e0201-ctor-fallback-candidates.md)、[実装](../internal/resolve/diags.go)）
 
-- [ ] **E0401 call argument provenance は spec 先行で未実装**: wave58 lane E の decision に合わせ [spec](spec.md) は statically resolved な Gom callee の引数 provenance を記載したが、現行の `checkGomApply` / `replayGomApply` は parameter declaration span を `checkExprAt` / `conformExprAt` へ渡さない。実装は [TODO](../TODO.md) DIAG-3（[decision](decisions/2026-11-28-e0401-call-argument-provenance.md)、[実装](../internal/check/apply.go)）
+- [ ] **E0401 call argument provenance は spec 先行で未実装**: wave58 lane E の decision に合わせ [spec](spec.md) は statically resolved な Gom callee の引数 provenance を記載したが、現行の `checkGomApply` は parameter declaration span を `checkExprAt` へ渡さない。実装は [TODO](../TODO.md) DIAG-3（[decision](decisions/2026-11-28-e0401-call-argument-provenance.md)、[実装](../internal/check/apply.go)）
