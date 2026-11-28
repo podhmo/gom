@@ -32,6 +32,9 @@
       },
       "notes": [
         "did you mean `list`?"
+      ],
+      "notes_absent": [
+        "add import \"list\" to use the standard library package (github.com/podhmo/gom/stdlib/list)"
       ]
     }
   ]

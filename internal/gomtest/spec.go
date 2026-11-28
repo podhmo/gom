@@ -41,6 +41,8 @@ import (
 //   - "notes": each expected note must appear among the actual notes,
 //     in order (a subsequence). Extra actual notes pass, except that
 //     an explicitly empty array requires the actual notes to be empty.
+//   - "notes_absent": each expected note string must not equal an
+//     actual note. This harness-only key is preserved by -update.
 //   - "fixes": each expected fix must match some actual fix in order.
 //     An explicitly empty array requires the actual fixes to be empty.
 //     A fix matches when its "title"/"applicability" equal the present
@@ -155,10 +157,10 @@ func writeExpected(t *testing.T, path string, got []diag.Diagnostic, res diag.Re
 }
 
 // preserveExplicitEmptyArrays keeps an explicitly empty "notes",
-// "labels", or "fixes" assertion and the harness-only "data_absent"
-// assertion when -update rewrites a fixture and the actual
-// diagnostic still has no such values. A data_absent entry whose key
-// now exists in actual data is dropped rather than preserved. The wire encoder omits empty
+// "labels", or "fixes" assertion and the harness-only negative
+// assertions when -update rewrites a fixture and the actual diagnostic
+// still has no such values. A data_absent key or notes_absent note now
+// present in the actual diagnostic is dropped rather than preserved. The wire encoder omits empty
 // arrays, so without this preservation every regeneration would erase
 // the negative assertion. Preservation is conservative: only the same
 // diagnostic index and code inherits the empty array, and a non-empty
@@ -205,6 +207,13 @@ func preserveExplicitEmptyArrays(path string, rendered []byte) []byte {
 				}
 			}
 		}
+		if oldVal, ok := old[i]["notes_absent"]; ok {
+			if keep := liveNotesAbsentKeys(oldVal, cur["notes"]); len(keep) > 0 {
+				if raw, err := json.Marshal(keep); err == nil {
+					inserts[i] = append(inserts[i], preservedKey{key: "notes_absent", raw: raw})
+				}
+			}
+		}
 	}
 	if len(inserts) == 0 {
 		return rendered
@@ -230,6 +239,31 @@ func liveDataAbsentKeys(oldVal, actualData any) []string {
 		}
 		if _, present := data[key]; !present {
 			keep = append(keep, key)
+		}
+	}
+	return keep
+}
+
+// liveNotesAbsentKeys keeps only the notes_absent entries still absent
+// from the actual notes. A note the compiler now emits must win over
+// the stale negative assertion.
+func liveNotesAbsentKeys(oldVal, actualNotes any) []string {
+	arr, ok := oldVal.([]any)
+	if !ok {
+		return nil
+	}
+	notes, _ := actualNotes.([]any)
+	present := map[string]bool{}
+	for _, n := range notes {
+		if s, ok := n.(string); ok {
+			present[s] = true
+		}
+	}
+	keep := make([]string, 0, len(arr))
+	for _, v := range arr {
+		note, ok := v.(string)
+		if ok && !present[note] {
+			keep = append(keep, note)
 		}
 	}
 	return keep
@@ -466,6 +500,7 @@ func diffDiagnostic(exp map[string]any, got diag.Diagnostic, res diag.Resolver, 
 	msgs = append(msgs, checkLabels(exp, got.Labels, res, path)...)
 	msgs = append(msgs, checkDetails(exp, got.Details, path)...)
 	msgs = append(msgs, checkNotes(exp, got.Notes, path)...)
+	msgs = append(msgs, checkNotesAbsent(exp, got.Notes, path)...)
 	msgs = append(msgs, checkFixes(exp, got.Fixes, res, path)...)
 	return msgs
 }
@@ -793,6 +828,35 @@ func checkNotes(exp map[string]any, notes []string, path string) (msgs []string)
 				"(actual notes: %s)", path, i, s, jsonRepr(notes)))
 		} else {
 			from = j + 1
+		}
+	}
+	return msgs
+}
+
+// checkNotesAbsent verifies exact negative note assertions. Positive
+// notes stay subsequence-based; this key exists for regressions where
+// one forbidden extra note changes the guidance.
+func checkNotesAbsent(exp map[string]any, notes []string, path string) (msgs []string) {
+	v, ok := exp["notes_absent"]
+	if !ok {
+		return nil
+	}
+	arr, ok := v.([]any)
+	if !ok {
+		return []string{fmt.Sprintf("%s.notes_absent: expected an array, got %s", path, jsonRepr(v))}
+	}
+	present := map[string]bool{}
+	for _, note := range notes {
+		present[note] = true
+	}
+	for i, e := range arr {
+		s, ok := e.(string)
+		if !ok {
+			msgs = append(msgs, fmt.Sprintf("%s.notes_absent[%d]: expected a string, got %s", path, i, jsonRepr(e)))
+			continue
+		}
+		if present[s] {
+			msgs = append(msgs, fmt.Sprintf("%s.notes_absent[%d]: forbidden note present: %q", path, i, s))
 		}
 	}
 	return msgs
