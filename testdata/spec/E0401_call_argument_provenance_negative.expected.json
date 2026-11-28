@@ -8,18 +8,66 @@
       "span": {
         "file": "E0401_call_argument_provenance_negative.gom",
         "start": {
-          "line": 4,
+          "line": 9,
           "col": 37,
-          "offset": 73
+          "offset": 161
         },
         "end": {
-          "line": 4,
+          "line": 9,
           "col": 42,
-          "offset": 78
+          "offset": 166
         }
       },
       "data": {
         "actual": "String",
+        "expected": "Int"
+      },
+      "labels": []
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected a numeric type, got String",
+      "span": {
+        "file": "E0401_call_argument_provenance_negative.gom",
+        "start": {
+          "line": 11,
+          "col": 34,
+          "offset": 201
+        },
+        "end": {
+          "line": 11,
+          "col": 39,
+          "offset": 206
+        }
+      },
+      "data": {
+        "actual": "String",
+        "expected": "a numeric type"
+      },
+      "labels": []
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Int, got Bool",
+      "span": {
+        "file": "E0401_call_argument_provenance_negative.gom",
+        "start": {
+          "line": 13,
+          "col": 25,
+          "offset": 252
+        },
+        "end": {
+          "line": 13,
+          "col": 29,
+          "offset": 256
+        }
+      },
+      "data": {
+        "actual": "Bool",
         "expected": "Int"
       },
       "labels": []

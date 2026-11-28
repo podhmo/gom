@@ -68,3 +68,16 @@ func TestEmitReportBorrowsGomiSourceCache(t *testing.T) {
 		t.Error("clear kept loaded .gomi bytes")
 	}
 }
+
+func TestCompileOptionsSeedsEmbeddedStdlibGomi(t *testing.T) {
+	cache := newGomiSourceCache()
+	compileOptions(input{path: "/tmp/example/main.gom"}, true, nil, nil, cache)
+	src, ok := cache.load("stdlib/list/list.gomi")
+	if !ok || len(src) == 0 {
+		t.Fatalf("embedded list.gomi was not cached")
+	}
+	res := newDiskFallbackResolver(diag.NewMapResolver(nil), cache)
+	if _, err := res.LineIndex("stdlib/list/list.gomi"); err != nil {
+		t.Fatalf("embedded list.gomi does not resolve outside the compiler checkout: %v", err)
+	}
+}

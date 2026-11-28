@@ -29,7 +29,7 @@ func (c *checker) callParamProvenance(callee *resolve.Symbol) []diag.Span {
 		}
 		out := make([]diag.Span, len(vi.fields))
 		for i, f := range vi.fields {
-			if !usesTypeParam(f.typ, vi.parent.params) {
+			if !f.usesParam {
 				out[i] = f.sp
 			}
 		}

@@ -183,7 +183,7 @@ func (c *checker) checkRecordLit(e *syntax.RecordLit, want types.Type) Expr {
 				} else {
 					ft = fi.typ
 				}
-				if !usesTypeParam(fi.typ, ti.params) {
+				if !fi.usesParam {
 					fieldFrom = fi.sp
 				}
 			} else {

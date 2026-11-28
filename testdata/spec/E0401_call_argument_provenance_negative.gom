@@ -1,6 +1,15 @@
 package ex
 
+type alias Fixed a = Int
+type Box a =
+  | Box (Fixed a)
+
 fn takes (x: a) -> a = x
+fn same (x: a) (y: a) -> a = x
 fn apply (f: Int -> Int) -> Int = f "bad"
 
-fn f () -> Unit = ignore (takes "bad")
+fn f () -> Unit = ignore (same 1 "bad")
+fn g () -> Unit = {
+  let x : Box Int = Box true
+  ignore x
+}
