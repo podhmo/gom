@@ -1,6 +1,6 @@
 # E0201 未 import Gom stdlib module 候補: 限定的に採用する
 
-- 状態: 採用（実装は次 wave 以降）
+- 状態: 採用（wave58 lane A で実装）
 - 日付: 2026-11-28
 
 ## 決定

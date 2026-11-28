@@ -1,0 +1,38 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "undefined name `list`",
+      "span": {
+        "file": "E0201_stdlib_module_exact.gom",
+        "start": {
+          "line": 3,
+          "col": 18,
+          "offset": 29
+        },
+        "end": {
+          "line": 3,
+          "col": 22,
+          "offset": 33
+        }
+      },
+      "data": {
+        "candidates": [
+          {
+            "edit_distance": 0,
+            "match": "exact",
+            "name": "list",
+            "path": "github.com/podhmo/gom/stdlib/list"
+          }
+        ],
+        "name": "list",
+        "namespace": "module"
+      },
+      "notes": [
+        "add import \"list\" to use the standard library package (github.com/podhmo/gom/stdlib/list)"
+      ]
+    }
+  ]
+}

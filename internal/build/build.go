@@ -48,6 +48,10 @@ type Options struct {
 	// Modules injects builtin-scope module member tables
 	// (resolve.Config.Modules).
 	Modules map[string]map[string]*resolve.Symbol
+	// ImportableModules injects importable module short names and
+	// canonical paths for unresolved-module typo candidates
+	// (resolve.Config.ImportableModules).
+	ImportableModules map[string]string
 	// Sigs supplies signatures of symbols the file does not declare
 	// (nil: builtins only).
 	Sigs check.SignatureSource
@@ -283,7 +287,7 @@ func Compile(in Input, opts *Options) (*Result, error) {
 // arguments of imported-variant patterns, and the `pkg.Type.Ctor`
 // qualified spelling, resolve against them.
 func resolveConfig(o *Options) *resolve.Config {
-	c := &resolve.Config{Loader: o.Loader, Modules: o.Modules}
+	c := &resolve.Config{Loader: o.Loader, Modules: o.Modules, ImportableModules: o.ImportableModules}
 	if cf, ok := o.Loader.(resolve.CtorFieldSource); ok {
 		c.CtorFields = cf.CtorFieldsOf
 	}

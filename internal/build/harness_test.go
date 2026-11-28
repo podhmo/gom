@@ -161,11 +161,12 @@ func specCompile(gl *goimport.Loader) func([]gomtest.File) ([]diag.Diagnostic, e
 	mods := map[string]map[string]*resolve.Symbol{}
 	ml := gomimport.New(&gomimport.Config{Dir: "../..", Go: gl, Sigs: gl, Modules: mods})
 	opts := gomstd.Apply(&build.Options{
-		Loader:  ml,
-		Sigs:    ml,
-		Modules: mods,
-		Lower:   &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
-		Exports: iface.ExportNames,
+		Loader:            ml,
+		Sigs:              ml,
+		Modules:           mods,
+		ImportableModules: gomimport.StdlibModulePaths(),
+		Lower:             &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
+		Exports:           iface.ExportNames,
 	})
 	return func(fs []gomtest.File) ([]diag.Diagnostic, error) {
 		ins := make([]build.Input, len(fs))

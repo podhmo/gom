@@ -21,6 +21,37 @@ func TestOSADistance(t *testing.T) {
 	}
 }
 
+func TestImportableModuleCandidates(t *testing.T) {
+	index := map[string]string{
+		"aa":   "example.com/aa",
+		"ab":   "example.com/ab",
+		"ac":   "example.com/ac",
+		"ad":   "example.com/ad",
+		"zz":   "example.com/zz",
+		"list": "github.com/podhmo/gom/stdlib/list",
+	}
+	exact := importableModuleCandidates(index, "aa")
+	if len(exact) != 1 || exact[0].name != "aa" || exact[0].distance != 0 || exact[0].path != "example.com/aa" {
+		t.Fatalf("exact = %+v, want aa exact", exact)
+	}
+	typo := importableModuleCandidates(map[string]string{"list": "github.com/podhmo/gom/stdlib/list"}, "lst")
+	if len(typo) != 1 || typo[0].name != "list" || typo[0].distance != 1 {
+		t.Fatalf("typo = %+v, want list distance 1", typo)
+	}
+	truncated := importableModuleCandidates(index, "a")
+	if len(truncated) != 3 {
+		t.Fatalf("len(truncated) = %d, want 3: %+v", len(truncated), truncated)
+	}
+	for i, want := range []string{"aa", "ab", "ac"} {
+		if truncated[i].name != want {
+			t.Errorf("truncated[%d] = %q, want %q", i, truncated[i].name, want)
+		}
+	}
+	if got := importableModuleCandidates(index, "zzzz"); len(got) != 0 {
+		t.Errorf("distance-2 candidates = %+v, want none", got)
+	}
+}
+
 func TestMemberTypoCandidates(t *testing.T) {
 	table := map[string]*Symbol{
 		"foo1": {Name: "foo1", Kind: KindFunc},
