@@ -1,6 +1,7 @@
 # import 追加 safe fix
 
-状態: accepted
+- 状態: 採用
+- 日付: 2026-11-28
 
 ## 決定
 
