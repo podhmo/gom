@@ -1,0 +1,38 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "undefined name `lst`",
+      "span": {
+        "file": "E0201_stdlib_module_typo_already_imported.gom",
+        "start": {
+          "line": 5,
+          "col": 18,
+          "offset": 44
+        },
+        "end": {
+          "line": 5,
+          "col": 21,
+          "offset": 47
+        }
+      },
+      "data": {
+        "candidates": [
+          {
+            "edit_distance": 1,
+            "match": "typo",
+            "name": "list",
+            "path": "github.com/podhmo/gom/stdlib/list"
+          }
+        ],
+        "name": "lst",
+        "namespace": "module"
+      },
+      "notes": [
+        "did you mean `list`?"
+      ]
+    }
+  ]
+}

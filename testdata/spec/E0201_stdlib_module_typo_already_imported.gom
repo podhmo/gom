@@ -1,0 +1,5 @@
+package ex
+
+import "list"
+
+fn f () -> Int = lst.length [1]

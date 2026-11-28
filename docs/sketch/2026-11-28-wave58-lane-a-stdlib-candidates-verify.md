@@ -22,12 +22,15 @@ diagnostics[0].notes[0]: expected note not found: "add import \"list\" to use th
 - exact match は import 忘れとして `match: "exact"` / `edit_distance: 0` を返し、typo candidate を兼ねない
 - OSA 距離 1 は `match: "typo"` / `edit_distance: 1` を返し、距離昇順・名前昇順に最大 3 件へ truncate する
 - note は short name を主語にし、canonical path を 1 回だけ示す。`fixes` は付けない
+- 候補名が module でない名前または別 package の module名として束縛されている場合は候補から外す。同じ stdlib package が import 済みなら import 手順を省略し、重複定義へ誘導しない
 
 ## fixture / test
 
 - positive exact: `testdata/spec/E0201_stdlib_module_exact.gom`
 - positive typo: `testdata/spec/E0201_stdlib_module_typo.gom`
-- negative（距離 2 以上）: `testdata/spec/E0201_stdlib_module_negative.gom`
+- negative（距離 2 以上）: `testdata/spec/E0201_stdlib_module_negative.gom` — `data_absent` で candidate 非出力を固定する
+- already imported: `testdata/spec/E0201_stdlib_module_typo_already_imported.gom` — typo 指摘は残し、重複 import 手順は出さない
+- name collision: `testdata/spec/E0201_stdlib_module_typo_name_taken.gom` — 候補名が別 package の module名なら candidate 自体を出さない
 - JSON fixture: 上記 `.expected.json` が `data.candidates` / note を固定する
 - text fixture: `cmd/gom.TestCheckE0201UnimportedStdlibModuleText` が text renderer の note を確認する
 - truncation: `internal/resolve.TestImportableModuleCandidates` が注入 index で最大 3 件と exact 優先を確認する

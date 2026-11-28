@@ -117,7 +117,7 @@ func (r *resolver) typeName(n *syntax.TypeName, sc *scope, extern map[string]*Sy
 func (r *resolver) qualifiedTypeName(n *syntax.TypeName, sc *scope) {
 	sym := sc.lookupTerm(n.Qual.Name)
 	if sym == nil {
-		r.undefinedQual(n.Qual)
+		r.undefinedQual(n.Qual, sc)
 		return
 	}
 	r.use(n.Qual, sym)

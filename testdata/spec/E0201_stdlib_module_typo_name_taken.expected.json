@@ -1,0 +1,30 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "undefined name `lst`",
+      "span": {
+        "file": "E0201_stdlib_module_typo_name_taken.gom",
+        "start": {
+          "line": 5,
+          "col": 18,
+          "offset": 80
+        },
+        "end": {
+          "line": 5,
+          "col": 21,
+          "offset": 83
+        }
+      },
+      "data": {
+        "name": "lst",
+        "namespace": "module"
+      },
+      "data_absent": [
+        "candidates"
+      ]
+    }
+  ]
+}

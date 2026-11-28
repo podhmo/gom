@@ -140,8 +140,17 @@ func importableModuleCandidates(index map[string]string, name string) []importab
 	return out
 }
 
-func addImportableModuleCandidates(d diag.Diagnostic, index map[string]string, name string) diag.Diagnostic {
-	candidates := importableModuleCandidates(index, name)
+func addImportableModuleCandidates(d diag.Diagnostic, index map[string]string, name string, lookup func(string) *Symbol) diag.Diagnostic {
+	all := importableModuleCandidates(index, name)
+	candidates := make([]importableModuleCandidate, 0, len(all))
+	for _, c := range all {
+		if sym := lookup(c.name); sym != nil {
+			if sym.Kind != KindModule || (sym.Package != c.name && sym.Package != c.path) {
+				continue
+			}
+		}
+		candidates = append(candidates, c)
+	}
 	if len(candidates) == 0 {
 		return d
 	}
@@ -165,7 +174,10 @@ func addImportableModuleCandidates(d diag.Diagnostic, index map[string]string, n
 		}
 	}
 	first := candidates[0]
-	return d.AddNote(fmt.Sprintf("add import %q to use the standard library package (%s)", first.name, first.path))
+	if lookup(first.name) == nil {
+		return d.AddNote(fmt.Sprintf("add import %q to use the standard library package (%s)", first.name, first.path))
+	}
+	return d
 }
 
 func valueCandidateKind(k Kind) bool {
