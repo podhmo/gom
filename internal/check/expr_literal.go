@@ -244,28 +244,6 @@ func (c *checker) checkRecordLit(e *syntax.RecordLit, want types.Type) Expr {
 	return out
 }
 
-// usesTypeParam reports whether t mentions one of the declaring
-// type's parameters. A field whose declaration is monomorphic may
-// still live in a generic record (`type Count a = { n: Int, ... }`):
-// its declaration then exactly states the expected type, while `v: a`
-// does not.
-func usesTypeParam(t types.Type, params []*types.Var) bool {
-	if len(params) == 0 {
-		return false
-	}
-	owned := map[int]bool{}
-	for _, p := range params {
-		owned[p.ID] = true
-	}
-	uses := false
-	varsIn(t, func(v *types.Var) {
-		if owned[v.ID] {
-			uses = true
-		}
-	})
-	return uses
-}
-
 // recordByFields resolves a record literal's type when no expected
 // type pins it: exactly one declared record may own every written
 // field name. Ambiguity or no match reports and returns nil.
