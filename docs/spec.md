@@ -775,7 +775,7 @@ fn next_job (ctx: context.Context) (jobs: RecvChan Job) -> Result Job Stop =
 7. 同じチャネルを複数の腕に書いてもよい（Go と同じく、別々の `case` になる）
 8. `time.After(d)` や `ctx.Done()` は `RecvChan` なので、そのまま `select` の腕に書ける
 9. 待ち合わせには標準ライブラリの `Task`（`Task.spawn : (Unit -> a) -> Task a`、`Task.await : Task a -> a`）か、Go の `sync` パッケージを使う。`Task` 内の panic は `await` 側で再び panic する
-10. `Task` を使わない goroutine で捕捉されなかった panic は、プログラム全体を停止する
+10. `Task` を使わない goroutine で捕捉されなかった panic は、プログラム全体を停止する。gom が生成する goroutine root の panic reporting policy は `go { ... }` と `Task.spawn` にだけ適用され、import した Go library が内部で直接作る goroutine には適用されない。fatal runtime error は panic ではないので対象外とする
 
 **送ってよい値と捕捉してよい値**: 不変な Gom の値はそのまま送れる。リンターは次の場合に警告する: 要素の型が可変な値（`Ref a`・`Array a`・`Ptr T`・`Go.Slice a`・`Go.Map k v`）を含むチャネルを作るとき、および `go { ... }` がそれらの型の変数を捕捉するとき。
 

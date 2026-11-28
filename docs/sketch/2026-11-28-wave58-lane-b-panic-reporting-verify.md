@@ -16,7 +16,8 @@
 - observer-only / report 後 rethrow を採用する。recover による処理継続は仕様に入れない
 - `go {}` は codegen が root wrapper を追加できる。`Task.spawn` は capture 経路に報告を統合しないと、既存の recover が root observer より先に panic を消す
 - `Task.await` rethrow は marking で二重報告を抑える。未 await の task panic も capture 時には報告されるべき
-- policy install は process-wide / initialization-time / default no-op が現実的。JSON Lines は configurable policy の例にすぎない
+- policy install は process-wide / initialization-time / default no-op が現実的。未設定時は recover wrapper 自体を省略しないと `[recovered, repanicked]` で従来出力が変わる。policy 有効時の同表示差分は observer のコストとして許容する。JSON Lines は configurable policy の例にすぎない
+- message は `fmt.Sprint` 素通しにせず、改行/制御文字 escape・depth/size limit・cyclic value 回避・formatting panic isolation を持つ bounded 1-line 整形にする
 - synchronous report は crash 前の順序を保つ。policy panic は nested recover で隔離できるが、deadlock は in-process では防げず契約で禁止する
 - raw Go library goroutine と fatal runtime error は到達不能な境界として spec に書く
 

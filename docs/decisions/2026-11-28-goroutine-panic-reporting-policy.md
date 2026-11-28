@@ -14,7 +14,7 @@ gom が生成する goroutine root（`go { ... }` と `Task.spawn`）では、un
 report は少なくとも次を持つ。
 
 - `payload`: recover した値そのもの（Go 側 hook から見える opaque な値）
-- `message`: `fmt.Sprint(payload)` 相当の 1 行文字列
+- `message`: payload を bounded / depth-limited に整形した 1 行文字列。改行・制御文字は escape し、cyclic な値を深追いせず、formatting 自身の panic も isolate する。`fmt.Sprint` の素の結果をそのまま使わない
 - `payload_type`: `%T` 相当の型名。JSON encoder は raw payload ではなくこれを出す
 - `stack`: observer が recover した時点の `debug.Stack()`。生成コードの `//line` により `.gom` 位置を含む
 - `goroutine`: 判明する場合の label。v1 は spawn source position を使い、explicit label は後続課題とする
@@ -24,7 +24,7 @@ JSON Lines は組み込みの唯一形ではなく、report を受け取る poli
 
 ## policy install と default
 
-policy は process 全体に 1 つ、プログラム初期化時に install する形を正とする。`go` / `Task.spawn` ごとの明示指定は v1 に入れない。default は no-op とし、従来の Go runtime panic 出力を変えない。JSON Lines のような出力は利用者または runtime helper が install する。
+policy は process 全体に 1 つ、プログラム初期化時に install する形を正とする。`go` / `Task.spawn` ごとの明示指定は v1 に入れない。default は no-op とし、policy 未設定の `go {}` では recover wrapper 自体を省略して従来の Go runtime panic 出力を変えない。policy を install した場合は report のため root で一度 recover する必要があり、rethrow 後の runtime 表示に `[recovered, repanicked]` が付きうる — これは observer を有効にしたときの許容差分とする。JSON Lines のような出力は利用者または runtime helper が install する。
 
 hook は同期実行とし、report が panic 出力より先に書かれることを優先する。非同期化すると crash との競争で report を失う。policy は panic してはいけない・block してはいけないという契約だが、policy panic は runtime 側で隔離し、fallback を stderr に出したあと元 panic を rethrow する。policy の deadlock だけは in-process では防げないため、契約違反として spec に書く。
 

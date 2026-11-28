@@ -22,7 +22,7 @@
 
 ## To Be Implemented
 
-- [ ] **[task] goroutine panic reporting policy を実装する**: `go {}` / `Task.spawn` root に observer-only report を入れ、report schema・process-wide install/default no-op・policy panic fallback・`Task.await` 二重報告抑制を実装する。Go library 内部 goroutine と fatal runtime error は対象外（[decision](docs/decisions/2026-11-28-goroutine-panic-reporting-policy.md)、[調査](docs/sketch/2026-11-28-wave58-lane-b-panic-reporting-verify.md)）
+- [ ] **P5-4 goroutine panic reporting policy を実装する**: `go {}` / `Task.spawn` root に observer-only report を入れ、report schema・process-wide install/default no-op（未設定時は recover wrapper 自体を省略）・bounded 1-line message・policy panic fallback・`Task.await` 二重報告抑制を実装する。Go library 内部 goroutine と fatal runtime error は対象外（[decision](docs/decisions/2026-11-28-goroutine-panic-reporting-policy.md)、[調査](docs/sketch/2026-11-28-wave58-lane-b-panic-reporting-verify.md)）
 
 - [x] **[task] 未 import Gom stdlib module candidate を出す**: E0201 `namespace: "module"` に限定し、`list`/`option`/`result`/`cmp`/`str` の exact match を import 忘れ、OSA 距離 1 を typo candidate として note/data に出す。stdlib short-name index は `build.Options` → `resolve.Config` へ注入し、safe fix は別 decision（[decision](docs/decisions/2026-11-28-e0201-unimported-stdlib-candidates.md)、[調査](docs/sketch/2026-11-28-wave57-lane-e-stdlib-candidates-verify.md)）
 
