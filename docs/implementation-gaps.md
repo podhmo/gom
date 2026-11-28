@@ -48,3 +48,5 @@
 - [x] **design の E0201 typo 候補説明が未実装のままだった**: wave56 lane B で module/operation member typo candidate は実装済みだが、[design](design.md) は「未実装の方針として module member typo から始める」と記したままだった。wave56 closeout で実装済みの第一段と計画段階の bare value name typo の第二段を区別する記載へ修正した（[lane B 検証](sketch/2026-11-28-wave56-lane-b-member-typo-verify.md)、[bare-name decision](decisions/2026-11-28-e0201-bare-name-typo-candidates.md)）
 
 - [ ] **E0201 constructor fallback typo candidate は spec 先行で未実装**: wave58 lane D の decision に合わせ [spec](spec.md) は module/type fallback constructor の candidate 統合を記載したが、現行の `noSuchCtor` / `undefinedMember` は constructor table を候補へ統合しない。実装は [TODO](../TODO.md) E0201-3（[decision](decisions/2026-11-28-e0201-ctor-fallback-candidates.md)、[実装](../internal/resolve/diags.go)）
+
+- [ ] **E0401 call argument provenance は spec 先行で未実装**: wave58 lane E の decision に合わせ [spec](spec.md) は statically resolved な Gom callee の引数 provenance を記載したが、現行の `checkGomApply` は parameter declaration span を `checkExprAt` へ渡さない。実装は [TODO](../TODO.md) DIAG-3（[decision](decisions/2026-11-28-e0401-call-argument-provenance.md)、[実装](../internal/check/apply.go)）
