@@ -32,6 +32,10 @@ var panicPolicy atomic.Pointer[panicPolicyHolder]
 
 // InstallPanicPolicy installs the process-wide observer. It must be
 // called during program initialization, before spawning goroutines.
+// The observer completes before the original panic proceeds, but it
+// runs in a separate child goroutine rather than on the panic-ing
+// goroutine's OS thread (so thread-local state or LockOSThread state
+// from the panic origin is not available to it).
 func InstallPanicPolicy(fn func(PanicReport)) {
 	if fn == nil {
 		panicPolicy.Store(nil)
