@@ -10,7 +10,7 @@
 1. `Option.Som` のように、module member miss 後に same-named type の constructor table へ fallback する経路
 2. `Shape.Circl` / `pkg.Shape.Circl` のように、直接 type-qualified constructor として解決する経路
 
-候補は、その参照で実際に fallback / lookup に使われる owning type の constructor table だけから取る。module member table と constructor table の両方がある場合は候補を合并し、同名 dedup のうえ OSA 距離 1・距離昇順・名前昇順・最大 3 件を保つ。`data.candidates` の shape `{ "name": string, "edit_distance": number }` は変えない。
+候補は、その参照で実際に fallback / lookup に使われる owning type の constructor table だけから取る。module member table と constructor table の両方がある場合は、exact resolution と同じく module member table を先に見る。ある候補名が module member table に存在するなら、その名前については constructor fallback を suppress する — module member が参照位置で使えない kind でも、同じ spelling へ修正すると constructor ではなく module member に解決されるため、隠れた constructor を提案しない。残った候補は同名 dedup のうえ OSA 距離 1・距離昇順・名前昇順・最大 3 件を保つ。`data.candidates` の shape `{ "name": string, "edit_distance": number }` は変えない。
 
 constructor ownership/shadowing metadata はこの実装には導入しない。qualified form では resolver が既に使う `sc.lookupType` / `ctorTable` と同じ owning type を候補 source に使うため、local type shadowing を別途推測する必要がない。bare constructor typo（`Som` → `Some`）と、local type shadowing 下で builtin constructor を候補から外す問題は別 open question のままとする。
 

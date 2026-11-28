@@ -24,7 +24,7 @@ ignore (Shape.Circl { r = 1.0 })
 
 `Option` / `Result` は module/type 同名で、qualified constructor は日常構文である。ユーザー定義 sum でも `Shape.Circle` は同じ。typo 事例は頻出すると判断できる。
 
-一方、candidate source を全 type や全 constructor に広げると所有関係が曖昧になる。採用案は実際の resolution path が使う owning type table に限定するため、候補は `T.` の文脈で使える名前だけになる。module table と ctor table の合并でノイズが増える可能性はあるが、両者は同じ qualifier で有効な名前であり、上限 3 件と kind filter で抑えられる。
+一方、candidate source を全 type や全 constructor に広げると所有関係が曖昧になる。採用案は実際の resolution path が使う owning type table に限定するため、候補は `T.` の文脈で使える名前だけになる。module table と ctor table の合并でノイズが増える可能性はあるが、上限 3 件と kind filter で抑えられる。ただし同名衝突では module member が constructor fallback を隠す。module memberが参照位置で使えない kind の場合でも、同じ spelling の constructor candidate は出せない — exact resolution が constructor へ進まないためである。
 
 ## ownership / shadowing
 
