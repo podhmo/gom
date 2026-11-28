@@ -1,6 +1,6 @@
 # goroutine panic reporting policy: observer-only で採用する
 
-- 状態: 採用（実装は次 wave 以降）
+- 状態: 採用・実装済み（wave59 lane A）
 - 日付: 2026-11-28
 
 ## 決定
@@ -42,4 +42,4 @@ observer は goroutine body より先に登録される最外の defer とし、
 - per-spawn policy 構文、explicit goroutine label 構文
 - stack frame の構造化 parse。v1 は runtime format の raw stack string とする
 
-検証記録: [sketch/2026-11-28-wave58-lane-b-panic-reporting-verify](../sketch/2026-11-28-wave58-lane-b-panic-reporting-verify.md)。
+検証記録: [調査](../sketch/2026-11-28-wave58-lane-b-panic-reporting-verify.md)、[実装検証](../sketch/2026-11-28-wave59-lane-a-panic-reporting-verify.md)。

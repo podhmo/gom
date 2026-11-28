@@ -140,10 +140,11 @@ func builtinScope() *scope {
 	for _, name := range []string{"assert", "assert_eq", "snapshot", "todo", "not"} {
 		s.terms[name] = &Symbol{Name: name, Kind: KindBuiltin}
 	}
-	// Standard-library modules named after builtin types (spec
-	// sections 1.4, 3.3, 8.3, 10): the module names are in scope,
-	// their member tables are injected via Config.Modules.
-	for _, name := range []string{"List", "Option", "Result", "Ref", "Array", "Chan", "Task", "Ptr", "View", "Scope"} {
+	// Standard-library modules named after builtin types — plus the
+	// compiler-owned `Panic` module (spec sections 1.4, 3.3, 8.3, 10):
+	// the module names are in scope, their member tables are injected
+	// via Config.Modules.
+	for _, name := range []string{"List", "Option", "Result", "Ref", "Array", "Chan", "Task", "Ptr", "View", "Scope", "Panic"} {
 		s.terms[name] = &Symbol{Name: name, Kind: KindModule}
 	}
 	// The compiler-owned `Go` namespace (types.Con reserved qualifier
@@ -191,16 +192,16 @@ func builtinGoMembers() map[string]*Symbol {
 	}
 }
 
-// stdlibModules names the builtin-scope modules the toolchain ships
-// a standard-library implementation for — internal/stdlib's
-// `packages` table, mirrored here by hand (resolve cannot import the
-// wiring package without a cycle). A member lookup on one of these
-// with no injected table is a wiring gap, not an unimplemented
-// feature, and the E0201 note says so.
+// stdlibModules names the builtin-scope modules whose member tables
+// ship with the toolchain — internal/stdlib's `packages` table and
+// compiler-owned rt-backed tables, mirrored here by hand (resolve
+// cannot import the wiring package without a cycle). A member lookup
+// on one of these with no injected table is a wiring gap, not an
+// unimplemented feature, and the E0201 note says so.
 var stdlibModules = map[string]bool{
 	"List": true, "Option": true, "Result": true,
 	"Chan": true, "Task": true, "Ptr": true, "Ref": true,
-	"Array": true, "View": true, "Scope": true,
+	"Array": true, "View": true, "Scope": true, "Panic": true,
 }
 
 // goTypeModules names the `Go`-namespace types that ship an

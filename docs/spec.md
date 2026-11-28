@@ -777,6 +777,12 @@ fn next_job (ctx: context.Context) (jobs: RecvChan Job) -> Result Job Stop =
 9. 待ち合わせには標準ライブラリの `Task`（`Task.spawn : (Unit -> a) -> Task a`、`Task.await : Task a -> a`）か、Go の `sync` パッケージを使う。`Task` 内の panic は `await` 側で再び panic する
 10. `Task` を使わない goroutine で捕捉されなかった panic は、プログラム全体を停止する。gom が生成する goroutine root の panic reporting policy は `go { ... }` と `Task.spawn` にだけ適用され、import した Go library が内部で直接作る goroutine には適用されない。fatal runtime error は panic ではないので対象外とする
 
+**panic reporting policy**: `Panic.install : ((Go.Any, String, String, String, String, String) -> Unit) -> Unit` は process 全体に 1 つの observer をプログラム初期化時に install する。policy を install すると、gom が生成する `go { ... }` / `Task.spawn` の root で捕捉されなかった panic をまず observer へ同期で報告し、そのあと必ず同じ panic で落ちる / `Task.await` 側へ伝播する。observer は処理を継続させるための `recover` ではなく、report の順序を crash より先にするための hook である。policy 未設定の default は no-op で、`go { ... }` では root の recover 自体を行わず、Go runtime 従来の panic 出力を変えない。
+
+observer の引数は 1 つの tuple で、順に `(payload, message, payload_type, stack, goroutine, spawn)`。`payload` は `Go.Any` の opaque な値、`message` は payload を depth/item 制限付きで整形し、改行と制御文字を escape した bounded な 1 行文字列、`payload_type` は Go の型名、`stack` は `debug.Stack()` の raw stack、`goroutine` / `spawn` は v1 では判明した spawn source position を使う。`spawn` は best-effort で、取れない場合は空文字列になる。report の raw `payload` を JSON などへ直接写す必要はなく、structured output では `message` / `payload_type` / `stack` / `goroutine` / `spawn` を使う。JSON Lines encoder はこの形の例であり、組み込みの唯一の出力形式ではない。
+
+policy は panic してはいけない・block してはいけない。policy が panic した場合は runtime がその失敗を隔離して stderr に fallback を出し、元の panic を失わずに rethrow する。policy の deadlock は in-process では防げないので契約違反とする。`Task.spawn` では task goroutine で 1 回報告し、`Task.await` で再送出された propagated panic を別の goroutine root で二重報告しない。`Scope` や body 内の cleanup は root observer より先に走る。
+
 **送ってよい値と捕捉してよい値**: 不変な Gom の値はそのまま送れる。リンターは次の場合に警告する: 要素の型が可変な値（`Ref a`・`Array a`・`Ptr T`・`Go.Slice a`・`Go.Map k v`）を含むチャネルを作るとき、および `go { ... }` がそれらの型の変数を捕捉するとき。
 
 import した宣言型の本体は import 側から見えない（抽象の `type T` や extern 裏付け）ので、interface ファイルは `//gom:mutable <name>` ディレクティブでその型が可変な値を含むと表明できる。マークされた型は上のリントで `Ref` などと同じく数えられる。`gom info` の再生成は同じ package directory の既存 `.gomi` の `//gom:mutable` 行を、同名の型宣言へ引き継ぐ（再生成される draft は実体を出す起点で、著者が abstract 形へ絞り直す際に directive を落とさないため）。

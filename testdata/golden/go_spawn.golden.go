@@ -11,6 +11,12 @@ func later(ch chan<- int64, v int64) struct{} {
 //line go_spawn.gom:6
 	go func() {
 //line go_spawn.gom:6
+		if rt.PanicPolicyInstalled() {
+//line go_spawn.gom:6
+			defer rt.ObservePanic("go_spawn.gom:6:3")
+		}
+
+//line go_spawn.gom:6
 		rt.ChanSend[int64](ch, v)
 //line go_spawn.gom:6
 		_ = struct{}{}
@@ -27,6 +33,12 @@ func keep(_ struct{}) struct{} {
 	ch := make(chan int64, int(1))
 //line go_spawn.gom:10
 	go func() {
+//line go_spawn.gom:10
+		if rt.PanicPolicyInstalled() {
+//line go_spawn.gom:10
+			defer rt.ObservePanic("go_spawn.gom:10:3")
+		}
+
 //line go_spawn.gom:10
 		rt.ChanSend[int64](ch, 1)
 //line go_spawn.gom:10

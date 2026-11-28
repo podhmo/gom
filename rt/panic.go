@@ -1,0 +1,161 @@
+package rt
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+)
+
+// PanicReport is the observer-only report emitted for an uncaught
+// panic at a gom-owned goroutine root. Payload is the recovered Go
+// value; the string fields are safe for structured encoders.
+type PanicReport struct {
+	Payload     any
+	Message     string
+	PayloadType string
+	Stack       string
+	Goroutine   string
+	Spawn       string
+}
+
+type panicPolicyHolder struct{ fn func(PanicReport) }
+
+var panicPolicy atomic.Pointer[panicPolicyHolder]
+
+// InstallPanicPolicy installs the process-wide observer. It must be
+// called during program initialization, before spawning goroutines.
+func InstallPanicPolicy(fn func(PanicReport)) {
+	if fn == nil {
+		panicPolicy.Store(nil)
+		return
+	}
+	panicPolicy.Store(&panicPolicyHolder{fn: fn})
+}
+
+// PanicPolicyInstalled reports whether a process-wide observer is
+// installed. Generated goroutine roots use it to omit the reporting
+// defer entirely in the default no-policy case.
+func PanicPolicyInstalled() bool { return panicPolicy.Load() != nil }
+
+type propagatedPanic struct{ payload any }
+
+// Error keeps the process-level panic text close to the original
+// payload when a Task rethrows an already-reported panic.
+func (p propagatedPanic) Error() string { return panicText(p.payload) }
+
+// ObservePanic is deferred by generated gom goroutine roots. It
+// reports an uncaught panic once and always re-panics it.
+func ObservePanic(spawn string) {
+	p := recover()
+	if p == nil {
+		return
+	}
+	if _, ok := p.(propagatedPanic); !ok {
+		reportPanic(p, spawn)
+	}
+	panic(p)
+}
+
+// InstallPanicPolicyGom is the Gom-facing policy installer. The
+// callback receives the report as one tuple in schema order:
+// payload, message, payload_type, stack, goroutine, spawn.
+func InstallPanicPolicyGom(fn func(Tuple6[any, string, string, string, string, string]) struct{}) {
+	if fn == nil {
+		InstallPanicPolicy(nil)
+		return
+	}
+	InstallPanicPolicy(func(r PanicReport) {
+		fn(Tuple6[any, string, string, string, string, string]{
+			V0: r.Payload,
+			V1: r.Message,
+			V2: r.PayloadType,
+			V3: r.Stack,
+			V4: r.Goroutine,
+			V5: r.Spawn,
+		})
+	})
+}
+
+// PanicReportJSONL returns an example policy encoder: one JSON object
+// per panic report. Raw payloads are deliberately not serialized;
+// PayloadType and bounded Message are the machine-safe representation.
+func PanicReportJSONL(w io.Writer) func(PanicReport) {
+	var mu sync.Mutex
+	return func(r PanicReport) {
+		v := struct {
+			Message     string `json:"message"`
+			PayloadType string `json:"payload_type"`
+			Stack       string `json:"stack"`
+			Goroutine   string `json:"goroutine,omitempty"`
+			Spawn       string `json:"spawn,omitempty"`
+		}{r.Message, r.PayloadType, r.Stack, r.Goroutine, r.Spawn}
+		b, err := json.Marshal(v)
+		if err != nil {
+			return
+		}
+		mu.Lock()
+		_, _ = w.Write(append(b, '\n'))
+		mu.Unlock()
+	}
+}
+
+func callerSpawn() string {
+	var pcs [16]uintptr
+	n := runtime.Callers(2, pcs[:])
+	frames := runtime.CallersFrames(pcs[:n])
+	for {
+		frame, more := frames.Next()
+		if !strings.Contains(frame.Function, "github.com/podhmo/gom/rt.") {
+			return fmt.Sprintf("%s:%d", frame.File, frame.Line)
+		}
+		if !more {
+			return ""
+		}
+	}
+}
+
+func reportPanic(p any, spawn string) {
+	h := panicPolicy.Load()
+	if h == nil {
+		return
+	}
+	report := PanicReport{
+		Payload:     p,
+		Message:     panicMessage(p),
+		PayloadType: fmt.Sprintf("%T", p),
+		Stack:       string(debug.Stack()),
+		Spawn:       spawn,
+	}
+	report.Goroutine = spawn
+	func() {
+		defer func() {
+			if r := recover(); r != nil {
+				fmt.Fprintf(os.Stderr, "gom: panic reporting policy failed: %v\n", r)
+			}
+		}()
+		h.fn(report)
+	}()
+}
+
+func panicMessage(p any) (out string) {
+	defer func() {
+		if recover() != nil {
+			out = "<panic message formatting failed>"
+		}
+	}()
+	text := panicText(p)
+	q := strconv.Quote(text)
+	out = q[1 : len(q)-1]
+	runes := []rune(out)
+	if len(runes) > 512 {
+		out = string(runes[:509]) + "..."
+	}
+	return out
+}

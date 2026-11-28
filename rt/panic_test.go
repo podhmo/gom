@@ -1,0 +1,174 @@
+package rt_test
+
+import (
+	"bytes"
+	"io"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/podhmo/gom/rt"
+)
+
+func TestObservePanicReportsAndRethrows(t *testing.T) {
+	var reports []rt.PanicReport
+	rt.InstallPanicPolicy(func(r rt.PanicReport) { reports = append(reports, r) })
+	defer rt.InstallPanicPolicy(nil)
+	func() {
+		defer func() { _ = recover() }()
+		defer rt.ObservePanic("main.gom:3:5")
+		panic("boom\nnext")
+	}()
+	if len(reports) != 1 {
+		t.Fatalf("reports = %d, want 1", len(reports))
+	}
+	r := reports[0]
+	if r.PayloadType != "string" || r.Spawn != "main.gom:3:5" || !strings.Contains(r.Stack, "panic_test.go") {
+		t.Errorf("unexpected report: %#v", r)
+	}
+	if strings.ContainsAny(r.Message, "\n\r") || !strings.Contains(r.Message, `\n`) {
+		t.Errorf("message is not bounded one-line text: %q", r.Message)
+	}
+}
+
+func TestPanicMessageCyclicAndBounded(t *testing.T) {
+	x := []any{nil}
+	x[0] = x
+	rt.InstallPanicPolicy(nil)
+	// Exercise the formatter through a report rather than depending on
+	// unexported helpers: cyclic input must terminate and stay bounded.
+	reports := make(chan rt.PanicReport, 1)
+	rt.InstallPanicPolicy(func(r rt.PanicReport) { reports <- r })
+	defer rt.InstallPanicPolicy(nil)
+	func() {
+		defer func() { _ = recover() }()
+		defer rt.ObservePanic("")
+		panic(x)
+	}()
+	r := <-reports
+	if len(r.Message) > 512 || !runeValid(r.Message) {
+		t.Errorf("message is not bounded valid text: len=%d %q", len(r.Message), r.Message)
+	}
+}
+
+func runeValid(s string) bool {
+	for _, r := range s {
+		if r == '\uFFFD' {
+			return false
+		}
+	}
+	return true
+}
+
+func TestPanicMessageLongStringTruncates(t *testing.T) {
+	reports := make(chan rt.PanicReport, 1)
+	rt.InstallPanicPolicy(func(r rt.PanicReport) { reports <- r })
+	defer rt.InstallPanicPolicy(nil)
+	func() {
+		defer func() { _ = recover() }()
+		defer rt.ObservePanic("")
+		panic(strings.Repeat("x", 2000))
+	}()
+	r := <-reports
+	if len([]rune(r.Message)) > 512 || !strings.HasSuffix(r.Message, "...") {
+		t.Errorf("long message len=%d suffix=%q", len([]rune(r.Message)), r.Message[len(r.Message)-8:])
+	}
+}
+
+func TestTaskPanicReportedOnceAcrossAwait(t *testing.T) {
+	count := 0
+	rt.InstallPanicPolicy(func(rt.PanicReport) { count++ })
+	defer rt.InstallPanicPolicy(nil)
+	func() {
+		defer func() { _ = recover() }()
+		defer rt.ObservePanic("")
+		task := rt.SpawnTask(func(struct{}) int { panic("task boom") })
+		_ = task.Await()
+	}()
+	if count != 1 {
+		t.Errorf("reports = %d, want 1", count)
+	}
+}
+
+func TestTaskReportIncludesCallerSpawn(t *testing.T) {
+	reports := make(chan rt.PanicReport, 1)
+	rt.InstallPanicPolicy(func(r rt.PanicReport) { reports <- r })
+	defer rt.InstallPanicPolicy(nil)
+	func() {
+		defer func() { _ = recover() }()
+		task := rt.SpawnTask(func(struct{}) int { panic("task boom") })
+		_ = task.Await()
+	}()
+	r := <-reports
+	if !strings.Contains(r.Spawn, "panic_test.go") {
+		t.Errorf("spawn = %q, want test caller", r.Spawn)
+	}
+}
+
+func TestNestedTaskPanicReportedOnce(t *testing.T) {
+	count := 0
+	rt.InstallPanicPolicy(func(rt.PanicReport) { count++ })
+	defer rt.InstallPanicPolicy(nil)
+	func() {
+		defer func() { _ = recover() }()
+		inner := rt.SpawnTask(func(struct{}) int { panic("task boom") })
+		outer := rt.SpawnTask(func(struct{}) int { return inner.Await() })
+		_ = outer.Await()
+	}()
+	if count != 1 {
+		t.Errorf("reports = %d, want 1", count)
+	}
+}
+
+func TestPolicyPanicFallsBackWithoutLosingOriginalPanic(t *testing.T) {
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := os.Stderr
+	os.Stderr = w
+	defer func() { os.Stderr = old }()
+
+	rt.InstallPanicPolicy(func(rt.PanicReport) { panic("policy boom") })
+	defer rt.InstallPanicPolicy(nil)
+	recovered := func() (v any) {
+		defer func() { v = recover() }()
+		defer rt.ObservePanic("")
+		panic("original boom")
+	}()
+	_ = w.Close()
+	os.Stderr = old
+	out, _ := io.ReadAll(r)
+	if recovered != "original boom" {
+		t.Errorf("recovered = %#v, want original panic", recovered)
+	}
+	if !strings.Contains(string(out), "gom: panic reporting policy failed: policy boom") {
+		t.Errorf("stderr fallback missing: %q", out)
+	}
+}
+
+func TestInstallPanicPolicyGomPassesReportTupleInSchemaOrder(t *testing.T) {
+	var got rt.Tuple6[any, string, string, string, string, string]
+	rt.InstallPanicPolicyGom(func(r rt.Tuple6[any, string, string, string, string, string]) struct{} {
+		got = r
+		return struct{}{}
+	})
+	defer rt.InstallPanicPolicy(nil)
+	func() {
+		defer func() { _ = recover() }()
+		defer rt.ObservePanic("main.gom:2:3")
+		panic("boom")
+	}()
+	if got.V0 != "boom" || got.V1 != "boom" || got.V2 != "string" || !strings.Contains(got.V3, "panic_test.go") || got.V4 != "main.gom:2:3" || got.V5 != "main.gom:2:3" {
+		t.Errorf("unexpected report tuple: %#v", got)
+	}
+}
+
+func TestPanicReportJSONL(t *testing.T) {
+	var buf bytes.Buffer
+	rt.PanicReportJSONL(&buf)(rt.PanicReport{Message: "boom", PayloadType: "string", Stack: "stack", Spawn: "main.gom:1:1"})
+	got := buf.String()
+	if !strings.HasSuffix(got, "\n") || strings.Contains(got, "Payload") || !strings.Contains(got, `"payload_type":"string"`) {
+		t.Errorf("unexpected JSONL: %q", got)
+	}
+}

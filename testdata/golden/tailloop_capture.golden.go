@@ -4,6 +4,7 @@ package main
 
 import (
 	fmt "fmt"
+	rt "github.com/podhmo/gom/rt"
 	result "github.com/podhmo/gom/stdlib/result"
 )
 
@@ -60,6 +61,12 @@ func countdown(n int64) struct{} {
 		n1 := n
 //line tailloop_capture.gom:11
 		go func() {
+//line tailloop_capture.gom:11
+			if rt.PanicPolicyInstalled() {
+//line tailloop_capture.gom:11
+				defer rt.ObservePanic("tailloop_capture.gom:11:3")
+			}
+
 //line tailloop_capture.gom:11
 			_ = n1
 //line tailloop_capture.gom:11

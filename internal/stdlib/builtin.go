@@ -156,6 +156,18 @@ var chanMembers = []builtinMember{
 		gosig: lower.GoSig{Arity: 1, Results: core.GoResultsOne}},
 }
 
+// panicMembers is the observer-only goroutine panic reporting
+// surface (spec section 10). The callback receives the report as a
+// tuple in schema order because Go.FuncN tops out at arity 3 and
+// the report itself is intentionally not a Gom-visible record type.
+var panicReportTuple = types.Tup(types.GoAny, types.String, types.String, types.String, types.String, types.String)
+var panicMembers = []builtinMember{
+	{name: "install", goSym: "InstallPanicPolicyGom",
+		sig: check.Signature{Type: types.Fn(types.Unit,
+			types.P(types.Fn(types.Unit, types.P(panicReportTuple))))},
+		gosig: lower.GoSig{Arity: 1, Results: core.GoResultsNone}},
+}
+
 // taskMembers is the `Task` module's operation surface (spec section
 // 10, item 9): spawn takes `Unit -> a` — which the Go side spells
 // `func(struct{}) T` — and await blocks for the result, re-throwing
@@ -403,6 +415,7 @@ func (e *env) builtinModules() {
 	for module, members := range map[string][]builtinMember{
 		"Chan":     chanMembers,
 		"Task":     taskMembers,
+		"Panic":    panicMembers,
 		"Ptr":      ptrMembers,
 		"Ref":      refMembers,
 		"Array":    arrayMembers,

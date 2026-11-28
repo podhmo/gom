@@ -1,0 +1,10 @@
+package main
+
+// Panic.install takes one callback. The report is a tuple in schema
+// order: payload, message, payload_type, stack, goroutine, spawn.
+fn main () -> Unit = {
+  Panic.install (fn report -> {
+    let (_, message, _, _, _, _) = report
+    ignore message
+  })
+}
