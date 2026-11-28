@@ -76,6 +76,28 @@ func TestPanicMessageLongStringTruncates(t *testing.T) {
 	}
 }
 
+func TestPanicMessagePreservesInvalidUTF8Bytes(t *testing.T) {
+	message := func(v string) string {
+		reports := make(chan rt.PanicReport, 1)
+		rt.InstallPanicPolicy(func(r rt.PanicReport) { reports <- r })
+		defer rt.InstallPanicPolicy(nil)
+		func() {
+			defer func() { _ = recover() }()
+			defer rt.ObservePanic("main.gom:1:1")
+			panic(v)
+		}()
+		return (<-reports).Message
+	}
+	first := message(string([]byte{'a', 0xff, 'b'}))
+	second := message(string([]byte{'a', 0x80, 'b'}))
+	if !strings.Contains(first, `a\xffb`) || !strings.Contains(second, `a\x80b`) {
+		t.Errorf("invalid bytes were not preserved: first=%q second=%q", first, second)
+	}
+	if first == second {
+		t.Errorf("distinct invalid bytes collapsed to %q", first)
+	}
+}
+
 func TestPanicMessageUnicodeEscapingStaysValid(t *testing.T) {
 	reports := make(chan rt.PanicReport, 1)
 	rt.InstallPanicPolicy(func(r rt.PanicReport) { reports <- r })

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"unicode/utf8"
 )
 
 // PanicReport is the observer-only report emitted for an uncaught
@@ -170,16 +171,27 @@ func escapePanicText(text string) string {
 	var b strings.Builder
 	outLen := 0
 	truncated := false
-	for _, r := range text {
-		q := strconv.Quote(string(r))
-		part := q[1 : len(q)-1]
-		partLen := len([]rune(part))
+	for len(text) > 0 {
+		r, size := utf8.DecodeRuneInString(text)
+		var part string
+		if r == utf8.RuneError && size == 1 && text[0] >= utf8.RuneSelf {
+			// Invalid UTF-8 is part of the payload evidence. Escape the
+			// byte itself instead of letting range collapse every bad
+			// byte to U+FFFD, which would make distinct panics
+			// indistinguishable in structured logs.
+			part = fmt.Sprintf(`\x%02x`, text[0])
+		} else {
+			q := strconv.Quote(string(r))
+			part = q[1 : len(q)-1]
+		}
+		partLen := utf8.RuneCountInString(part)
 		if outLen+partLen > 509 {
 			truncated = true
 			break
 		}
 		b.WriteString(part)
 		outLen += partLen
+		text = text[size:]
 	}
 	if truncated {
 		b.WriteString("...")
