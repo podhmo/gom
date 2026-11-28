@@ -30,6 +30,14 @@ func memberTypoCandidates(table map[string]*Symbol, name string) []memberTypoCan
 }
 
 func memberTypoCandidatesForUse(table map[string]*Symbol, name string, use memberUse, namespaceHop bool) []memberTypoCandidate {
+	out := memberTypoCandidatesForUseAll(table, name, use, namespaceHop)
+	if len(out) > 3 {
+		out = out[:3]
+	}
+	return out
+}
+
+func memberTypoCandidatesForUseAll(table map[string]*Symbol, name string, use memberUse, namespaceHop bool) []memberTypoCandidate {
 	var out []memberTypoCandidate
 	for member, sym := range table {
 		if sym == nil {
@@ -51,9 +59,6 @@ func memberTypoCandidatesForUse(table map[string]*Symbol, name string, use membe
 		}
 		return out[i].name < out[j].name
 	})
-	if len(out) > 3 {
-		out = out[:3]
-	}
 	return out
 }
 
@@ -120,7 +125,7 @@ func combinedMemberCtorTypoCandidates(members, ctors map[string]*Symbol, name st
 	for _, c := range out {
 		seen[c.name] = true
 	}
-	for _, c := range memberTypoCandidatesForUse(ctors, name, memberUseConstructor, false) {
+	for _, c := range memberTypoCandidatesForUseAll(ctors, name, memberUseConstructor, false) {
 		if _, shadowed := members[c.name]; shadowed {
 			continue
 		}

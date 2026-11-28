@@ -184,3 +184,21 @@ func TestCombinedMemberCtorTypoCandidatesSuppressesModuleMember(t *testing.T) {
 		t.Errorf("unshadowed constructor candidates = %+v, want None", got)
 	}
 }
+
+func TestCombinedMemberCtorTypoCandidatesFiltersShadowingBeforeCap(t *testing.T) {
+	members := map[string]*Symbol{
+		"abcdw": {Name: "abcdw", Kind: KindType},
+		"abcdx": {Name: "abcdx", Kind: KindType},
+		"abcdy": {Name: "abcdy", Kind: KindType},
+	}
+	ctors := map[string]*Symbol{
+		"abcdw": {Name: "abcdw", Kind: KindCtor},
+		"abcdx": {Name: "abcdx", Kind: KindCtor},
+		"abcdy": {Name: "abcdy", Kind: KindCtor},
+		"abcdz": {Name: "abcdz", Kind: KindCtor},
+	}
+	got := combinedMemberCtorTypoCandidates(members, ctors, "abcd", memberUseConstructor, false)
+	if len(got) != 1 || got[0].name != "abcdz" {
+		t.Errorf("candidates = %+v, want unshadowed abcdz after the shadowed prefix", got)
+	}
+}
