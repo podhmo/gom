@@ -75,6 +75,21 @@ func TestPanicMessageLongStringTruncates(t *testing.T) {
 	}
 }
 
+func TestPanicMessageUnicodeEscapingStaysValid(t *testing.T) {
+	reports := make(chan rt.PanicReport, 1)
+	rt.InstallPanicPolicy(func(r rt.PanicReport) { reports <- r })
+	defer rt.InstallPanicPolicy(nil)
+	func() {
+		defer func() { _ = recover() }()
+		defer rt.ObservePanic("")
+		panic(strings.Repeat("界", 600))
+	}()
+	r := <-reports
+	if len([]rune(r.Message)) > 512 || !runeValid(r.Message) || !strings.HasSuffix(r.Message, "...") {
+		t.Errorf("unicode message len=%d suffix=%q valid=%v", len([]rune(r.Message)), r.Message, runeValid(r.Message))
+	}
+}
+
 func TestTaskPanicReportedOnceAcrossAwait(t *testing.T) {
 	count := 0
 	rt.InstallPanicPolicy(func(rt.PanicReport) { count++ })

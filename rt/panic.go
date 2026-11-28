@@ -150,12 +150,31 @@ func panicMessage(p any) (out string) {
 			out = "<panic message formatting failed>"
 		}
 	}()
-	text := panicText(p)
-	q := strconv.Quote(text)
-	out = q[1 : len(q)-1]
-	runes := []rune(out)
-	if len(runes) > 512 {
-		out = string(runes[:509]) + "..."
+	return escapePanicText(panicText(p))
+}
+
+// escapePanicText escapes one rune at a time and stops once the
+// bounded output is full. It deliberately avoids quoting the whole
+// input or converting it to a rune slice first: panic values can be
+// very large, and reporting must not multiply that allocation while
+// the process is already failing.
+func escapePanicText(text string) string {
+	var b strings.Builder
+	outLen := 0
+	truncated := false
+	for _, r := range text {
+		q := strconv.Quote(string(r))
+		part := q[1 : len(q)-1]
+		partLen := len([]rune(part))
+		if outLen+partLen > 509 {
+			truncated = true
+			break
+		}
+		b.WriteString(part)
+		outLen += partLen
 	}
-	return out
+	if truncated {
+		b.WriteString("...")
+	}
+	return b.String()
 }
