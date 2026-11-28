@@ -6,9 +6,9 @@
 
 TODO。`undefinedTerm` の unresolved module name に限定し、`list`/`option`/`result`/`cmp`/`str` の exact match を import 忘れ、OSA 距離 1 を typo candidate として note/data に出す。index は `build.Options` → `resolve.Config` へ注入する。positive/negative/exact/typo/truncate、text/JSON fixture。safe fix・Go package 探索は対象外。
 
-## lane B: builtin constructor shadowing metadata の調査
+## lane B: goroutine panic reporting policy の調査
 
-wave57 lane B review follow-up。local type shadowing 下で `Some` などの bare builtin constructor candidate をどう所有・遮蔽するか調査する。候補は非修飾名であり、`Option.Some` の qualified fallback 候補とは別に扱う。constructor table ownership、scope shadowing、candidate usability を fixture で比較し decision へ落とす。実装は lane に入れない。
+運用 boundary の follow-up。`recover` による処理継続ではなく、gom が生成する `go {}` / `Task.spawn` の goroutine root で uncaught panic を必ず observer hook へ通し、report 後に rethrow する設計を調査する。report schema（payload/message/stack/source position/goroutine label）、policy install/default、JSON Lines encoder 例、`Task.await` rethrow の二重報告、`Scope` cleanup 順、policy 自身の panic/deadlock を probe で比較する。import した Go library 内部の raw goroutine には適用できないことを spec 上の境界として明記する。Go 本体の global fatal handler 提案は不採用だが、これは goroutine root の observer policy であり別物。capture API / global fatal handler / 処理継続 recover は対象外。実装は lane に入れない。
 
 ## lane C: dependency `.gomi` diagnostic path の調査
 
@@ -16,7 +16,7 @@ module-relative 表示へ正規化するかを調査する。JSON consumer が�
 
 ## lane D: module/type fallback constructor candidate の調査
 
-`Option.Some` 系の constructor fallback を E0201 typo 候補に混ぜるかを、利用頻度・false positive・所有関係で評価する。lane B と重なる ownership metadata は共有を検討する。実装は lane に入れない。
+`Option.Some` 系の constructor fallback を E0201 typo 候補に混ぜるかを、利用頻度・false positive・所有関係で評価する。constructor ownership/shadowing metadata が必要なら範囲を限定して扱う。実装は lane に入れない。
 
 ## lane E: call argument provenance の調査
 
