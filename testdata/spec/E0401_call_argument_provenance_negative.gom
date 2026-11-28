@@ -1,0 +1,6 @@
+package ex
+
+fn takes (x: a) -> a = x
+fn apply (f: Int -> Int) -> Int = f "bad"
+
+fn f () -> Unit = ignore (takes "bad")

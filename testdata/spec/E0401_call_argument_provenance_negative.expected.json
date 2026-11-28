@@ -1,0 +1,28 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Int, got String",
+      "span": {
+        "file": "E0401_call_argument_provenance_negative.gom",
+        "start": {
+          "line": 4,
+          "col": 37,
+          "offset": 73
+        },
+        "end": {
+          "line": 4,
+          "col": 42,
+          "offset": 78
+        }
+      },
+      "data": {
+        "actual": "String",
+        "expected": "Int"
+      },
+      "labels": []
+    }
+  ]
+}

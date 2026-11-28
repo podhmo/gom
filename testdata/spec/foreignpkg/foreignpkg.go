@@ -37,3 +37,5 @@ func Foo1() {}
 func Foo2() {}
 func Foo3() {}
 func Foo4() {}
+
+func TakesInt(x int64) int64 { return x }

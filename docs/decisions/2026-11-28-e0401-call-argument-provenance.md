@@ -1,6 +1,6 @@
 # E0401 call argument provenance
 
-- 状態: 採用
+- 状態: 採用・実装済み（wave59 lane C）
 - 日付: 2026-11-28
 
 ## 決定
@@ -45,4 +45,4 @@ E0401 provenance を呼出し引数へ広げる。ただし v1 は **statically 
 
 partial に見えるが、callee symbol と flattened index が両方ある範囲では false positive を避けられる。逆に function value まで広げると、型だけでは「どの宣言が expected type を導入したか」を一意に決められない。Go callee に広げるには Go source position mapping が必要で、今回の `.gom` provenance とは別基盤になる。
 
-検証記録: [sketch/2026-11-28-wave58-lane-e-call-argument-provenance-verify](../sketch/2026-11-28-wave58-lane-e-call-argument-provenance-verify.md)。
+検証記録: [調査](../sketch/2026-11-28-wave58-lane-e-call-argument-provenance-verify.md)、[実装検証](../sketch/2026-11-28-wave59-lane-c-call-provenance-verify.md)。
