@@ -437,7 +437,7 @@ SC-3: 本体関数が scope ハンドルを登録引数以外で使わないと�
 
 ### 4.7.2 panic reporting policy
 
-`Panic.install` は `rt.InstallPanicPolicyGom` に進む rt-backed な組み込みモジュールで、callback は report tuple `(payload, message, payload_type, stack, goroutine, spawn)` 1 つを取る `func(rt.Tuple6[any, string, string, string, string, string]) struct{}` として渡る。内部の Go API は `rt.InstallPanicPolicy` / `rt.PanicReport` で、process-wide policy は atomic pointer に置く。`Panic.install` のような Gom callback からは raw payload を opaque に保ち、JSON Lines の例は `rt.PanicReportJSONL` が writer 注入で提供する。
+`Panic.install` は `rt.InstallPanicPolicyGom` に進む rt-backed な組み込みモジュールで、callback は report tuple `(payload, message, payload_type, stack, goroutine, spawn)` 1 つを取る `func(rt.Tuple6[any, string, string, string, string, string]) struct{}` として渡る。内部の Go API は `rt.InstallPanicPolicy` / `rt.PanicReport` で、process-wide policy は atomic pointer に置くが、callback 自体は直列化しない — 複数 goroutine の panic は並行に同じ callback へ入り得る。`Panic.install` のような Gom callback からは raw payload を opaque に保ち、JSON Lines の例は `rt.PanicReportJSONL` が writer 注入で提供する。
 
 codegen の `go { ... }` は goroutine 先頭に `if rt.PanicPolicyInstalled() { defer rt.ObservePanic("<file>:<line>:<col>") }` を出す。policy 未設定時には defer 自体が走らず、runtime panic 出力を変えない。`Task.spawn` は capture boundary で `reportPanic` を直接呼び、observer が install されているときだけ internal な `propagatedPanic` wrapper に包んで `Task.await` へ送る。await 側を通った panic が別の `go {}` や外側 `Task` の root に届いても、wrapper marker で二重報告しない。wrapper は `Error()` を元 payload の表示へ委譲し、process 最終出力が内部 struct 名で劣化するのを避ける。
 
