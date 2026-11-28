@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"reflect"
 	"strconv"
+	"unicode/utf8"
 )
 
 const (
@@ -44,12 +45,7 @@ func formatPanicValue(v reflect.Value, depth int) string {
 	case reflect.Complex64, reflect.Complex128:
 		return fmt.Sprint(v.Complex())
 	case reflect.String:
-		text := v.String()
-		runes := []rune(text)
-		if len(runes) > panicFormatMaxString {
-			text = string(runes[:panicFormatMaxString-3]) + "..."
-		}
-		return strconv.Quote(text)
+		return strconv.Quote(truncatePanicString(v.String()))
 	case reflect.Pointer:
 		if v.IsNil() {
 			return t.String() + "(nil)"
@@ -98,6 +94,26 @@ func formatPanicValue(v reflect.Value, depth int) string {
 	default:
 		return t.String() + "(...)"
 	}
+}
+
+// truncatePanicString bounds a nested string without decoding it into
+// a fresh rune slice. Slicing the original text preserves invalid
+// UTF-8 bytes for strconv.Quote; converting through []rune would
+// replace each one with U+FFFD and collapse distinct payloads.
+func truncatePanicString(text string) string {
+	if utf8.RuneCountInString(text) <= panicFormatMaxString {
+		return text
+	}
+	pos, count := 0, 0
+	for pos < len(text) {
+		if count == panicFormatMaxString-3 {
+			return text[:pos] + "..."
+		}
+		_, size := utf8.DecodeRuneInString(text[pos:])
+		pos += size
+		count++
+	}
+	return text
 }
 
 func callPanicText(fn func() string) (out string, ok bool) {

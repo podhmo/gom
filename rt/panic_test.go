@@ -99,6 +99,27 @@ func TestPanicMessagePreservesInvalidUTF8Bytes(t *testing.T) {
 	}
 }
 
+func TestPanicMessageNestedStringPreservesInvalidUTF8Bytes(t *testing.T) {
+	reports := make(chan rt.PanicReport, 2)
+	rt.InstallPanicPolicy(func(r rt.PanicReport) { reports <- r })
+	defer rt.InstallPanicPolicy(nil)
+	for _, b := range []byte{0xff, 0x80} {
+		func() {
+			defer func() { _ = recover() }()
+			defer rt.ObservePanic("main.gom:1:1")
+			panic([]string{string([]byte{'a', b, 'c'}) + strings.Repeat("x", 200)})
+		}()
+	}
+	first := (<-reports).Message
+	second := (<-reports).Message
+	if !strings.Contains(first, `\\xff`) || !strings.Contains(second, `\\x80`) {
+		t.Errorf("nested invalid bytes were not preserved: first=%q second=%q", first, second)
+	}
+	if first == second {
+		t.Errorf("distinct nested invalid bytes collapsed to %q", first)
+	}
+}
+
 func TestPanicMessageUnicodeEscapingStaysValid(t *testing.T) {
 	reports := make(chan rt.PanicReport, 1)
 	rt.InstallPanicPolicy(func(r rt.PanicReport) { reports <- r })
