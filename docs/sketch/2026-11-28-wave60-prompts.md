@@ -1,6 +1,6 @@
 # wave60 prompts
 
-状態: 草案
+状態: 採択済み（lane A は不採用、lane B→C→D→E を採用、2026-11-28）
 
 ## lane A: import 追加 safe fix の実装
 
@@ -24,5 +24,6 @@ wave59 lane A の observer policy を小さな example / tutorial 相当で使�
 
 ## 候補外
 
+- import 追加 safe fix: decision 済みだが wave60 では採用せず。TODO E0201-4 として残す
 - panic capture boundary adapter: observer-only policy と別物。recover 需要が再確認されるまで戻さない
 - constructor の型スコープ化: owner metadata filterとは別の大きい言語仕様変更
