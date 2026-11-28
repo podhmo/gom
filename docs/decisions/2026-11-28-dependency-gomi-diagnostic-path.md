@@ -15,7 +15,7 @@ diagnostic output は通常、compile を実行した machine / working tree で
 
 ## text/JSON の責任分界
 
-text renderer と JSON は同じ diagnostic 内容を保持する。`span.file` を JSON では実 path、text では module-relative に読み替える split は入れない。text 側だけ cwd-relative 表示にするような presentation 改善は将来独立に検討できるが、dependency module の owner を失わない範囲に限り、semantic な path 正規化とは別問題とする。
+text renderer と JSON で `span.file` の path 解釈を分けない。`span.file` を JSON では実 path、text では module-relative に読み替える split は入れない。text 側だけ cwd-relative 表示にするような presentation 改善は将来独立に検討できるが、dependency module の owner を失わない範囲に限り、semantic な path 正規化とは別問題とする。
 
 ## 対象外
 
