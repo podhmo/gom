@@ -1,6 +1,6 @@
-# wave59 prompts 草案
+# wave59 prompts
 
-状態: 草案（採否インタビュー未実施）
+状態: 採択済み（lane A→B→C→D→E、2026-11-28）
 
 ## lane A: goroutine panic reporting policy の実装
 
