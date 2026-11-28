@@ -48,6 +48,12 @@ Type-error clues added by the current checker:
   in a `did you mean ...?` note and in `data.candidates`
   (`name`/`edit_distance`). This covers ordinary modules and the
   `Go.Map`/`Go.Slice` operation tables; no automatic fix is attached.
+  Bare value-level misses use the same distance/limit over visible
+  variables, functions, constructors, and builtins. An unresolved module
+  qualifier can additionally point at an unimported Gom stdlib module
+  (`list`/`option`/`result`/`cmp`/`str`): exact matches add an
+  `add import` note, and distance-1 spellings appear as typo candidates
+  with `path`/`match` in `data.candidates`.
 - `fixes`: `applicability` is `safe` | `placeholder` | `unsafe`.
   `placeholder` inserts `todo ()` — compiles, panics at run time.
 - `kind` values per command: `diagnostic` + `summary` everywhere;
