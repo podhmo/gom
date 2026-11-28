@@ -61,11 +61,13 @@ func (r *resolver) undefinedCtor(id *syntax.Ident) {
 
 // undefinedQual reports `q.x` where the qualifier q names nothing —
 // it would have to be a package or a type.
-func (r *resolver) undefinedQual(id *syntax.Ident) {
-	r.diags.Add(diag.Error("E0201", fmt.Sprintf("undefined name `%s`", id.Name)).
+func (r *resolver) undefinedQual(id *syntax.Ident, sc *scope) {
+	d := diag.Error("E0201", fmt.Sprintf("undefined name `%s`", id.Name)).
 		At(id.Sp).
 		Set("name", id.Name).
-		Set("namespace", "module"))
+		Set("namespace", "module")
+	d = addImportableModuleCandidates(d, r.cfg.ImportableModules, id.Name, sc.lookupTerm)
+	r.diags.Add(d)
 }
 
 // undefinedMember reports `mod.name` where mod is a loaded module

@@ -382,6 +382,17 @@ var stdlibPaths = map[string]string{
 	"str":    "github.com/podhmo/gom/stdlib/str",
 }
 
+// StdlibModulePaths returns a copy of the importable stdlib
+// short-name -> canonical-path table. Callers may inject it into a
+// compile without aliasing the loader's private table.
+func StdlibModulePaths() map[string]string {
+	out := make(map[string]string, len(stdlibPaths))
+	for name, path := range stdlibPaths {
+		out[name] = path
+	}
+	return out
+}
+
 // StdlibShortNames returns the importable stdlib short names,
 // sorted — the keys of stdlibPaths. `gom list` prints them; the
 // table is the enumeration source because `cmp` has no embedded

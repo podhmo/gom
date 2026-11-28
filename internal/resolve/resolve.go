@@ -113,6 +113,11 @@ type Config struct {
 	// module always has its hardcoded table and is not looked up here.
 	Modules map[string]map[string]*Symbol
 
+	// ImportableModules maps importable module short names to their
+	// canonical import paths. The resolver only reads the table for
+	// undefined module qualifiers; the driver owns the table's source.
+	ImportableModules map[string]string
+
 	// CtorFields supplies the named payload slots of a constructor
 	// the unit does not declare — `{ name = pat }` fields and
 	// `~label:` arguments of imported-variant patterns — keyed by

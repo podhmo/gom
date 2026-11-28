@@ -1,0 +1,30 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "undefined name `zzzz`",
+      "span": {
+        "file": "E0201_stdlib_module_negative.gom",
+        "start": {
+          "line": 3,
+          "col": 18,
+          "offset": 29
+        },
+        "end": {
+          "line": 3,
+          "col": 22,
+          "offset": 33
+        }
+      },
+      "data": {
+        "name": "zzzz",
+        "namespace": "module"
+      },
+      "data_absent": [
+        "candidates"
+      ]
+    }
+  ]
+}

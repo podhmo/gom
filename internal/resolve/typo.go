@@ -109,6 +109,77 @@ func valueTypoCandidates(sc *scope, name string, inTest bool) []memberTypoCandid
 	return out
 }
 
+type importableModuleCandidate struct {
+	name     string
+	path     string
+	distance int
+}
+
+// importableModuleCandidates returns exact and one-edit matches in
+// the driver-injected importable-module index. Exact matches sort
+// before typo matches because distance is the primary key.
+func importableModuleCandidates(index map[string]string, name string) []importableModuleCandidate {
+	var out []importableModuleCandidate
+	for short, path := range index {
+		if d := osaDistance(name, short); d <= 1 {
+			out = append(out, importableModuleCandidate{name: short, path: path, distance: d})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].distance != out[j].distance {
+			return out[i].distance < out[j].distance
+		}
+		return out[i].name < out[j].name
+	})
+	if len(out) > 0 && out[0].distance == 0 {
+		return out[:1]
+	}
+	if len(out) > 3 {
+		out = out[:3]
+	}
+	return out
+}
+
+func addImportableModuleCandidates(d diag.Diagnostic, index map[string]string, name string, lookup func(string) *Symbol) diag.Diagnostic {
+	all := importableModuleCandidates(index, name)
+	candidates := make([]importableModuleCandidate, 0, len(all))
+	for _, c := range all {
+		if sym := lookup(c.name); sym != nil {
+			if sym.Kind != KindModule || (sym.Package != c.name && sym.Package != c.path) {
+				continue
+			}
+		}
+		candidates = append(candidates, c)
+	}
+	if len(candidates) == 0 {
+		return d
+	}
+	data := make([]map[string]any, len(candidates))
+	quoted := make([]string, len(candidates))
+	for i, c := range candidates {
+		match := "typo"
+		if c.distance == 0 {
+			match = "exact"
+		}
+		data[i] = map[string]any{"name": c.name, "path": c.path, "edit_distance": c.distance, "match": match}
+		quoted[i] = "`" + c.name + "`"
+	}
+	d = d.Set("candidates", data)
+	if len(quoted) > 1 || candidates[0].distance != 0 {
+		if len(quoted) == 1 {
+			d = d.AddNote(fmt.Sprintf("did you mean %s?", quoted[0]))
+		} else {
+			d = d.AddNote(fmt.Sprintf("did you mean one of %s, or %s?",
+				strings.Join(quoted[:len(quoted)-1], ", "), quoted[len(quoted)-1]))
+		}
+	}
+	first := candidates[0]
+	if lookup(first.name) == nil {
+		return d.AddNote(fmt.Sprintf("add import %q to use the standard library package (%s)", first.name, first.path))
+	}
+	return d
+}
+
 func valueCandidateKind(k Kind) bool {
 	switch k {
 	case KindVar, KindFunc, KindCtor, KindBuiltin:

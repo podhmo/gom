@@ -1,0 +1,3 @@
+package ex
+
+fn f () -> List Int = lst.map (fn x -> x) [1]

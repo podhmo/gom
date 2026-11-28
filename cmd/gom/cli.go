@@ -64,13 +64,14 @@ func compileOptions(in input, checkOnly bool, seen *depSeen, gl *goimport.Loader
 	}
 	ml := gomimport.New(gc)
 	return gomstd.Apply(&build.Options{
-		Loader:         ml,
-		Sigs:           ml,
-		Modules:        mods,
-		Lower:          &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncType: ml.FuncTypeOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
-		Exports:        iface.ExportNames,
-		SelfImportPath: ml.EntryPath(),
-		CheckOnly:      checkOnly,
+		Loader:            ml,
+		Sigs:              ml,
+		Modules:           mods,
+		ImportableModules: gomimport.StdlibModulePaths(),
+		Lower:             &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncType: ml.FuncTypeOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
+		Exports:           iface.ExportNames,
+		SelfImportPath:    ml.EntryPath(),
+		CheckOnly:         checkOnly,
 	})
 }
 

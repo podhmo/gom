@@ -241,7 +241,7 @@ func (r *resolver) ctorRef(e syntax.Expr, sc *scope) {
 			r.selectTypeCtor(tsym, n.Sel, memberUseConstructor)
 			return
 		}
-		r.undefinedQual(recv)
+		r.undefinedQual(recv, sc)
 		return
 	}
 	// a constructor head that is not a name or selector — resolve

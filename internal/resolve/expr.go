@@ -285,7 +285,7 @@ func (r *resolver) selectExpr(n *syntax.Select, sc *scope) {
 		r.selectTypeCtor(tsym, n.Sel, r.exprCtorUse())
 		return
 	}
-	r.undefinedQual(recv)
+	r.undefinedQual(recv, sc)
 }
 
 // memberTable returns the member table of a module symbol. builtin is

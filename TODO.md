@@ -22,7 +22,7 @@
 
 ## To Be Implemented
 
-- [ ] **[task] 未 import Gom stdlib module candidate を出す**: E0201 `namespace: "module"` に限定し、`list`/`option`/`result`/`cmp`/`str` の exact match を import 忘れ、OSA 距離 1 を typo candidate として note/data に出す。stdlib short-name index は `build.Options` → `resolve.Config` へ注入し、safe fix は別 decision（[decision](docs/decisions/2026-11-28-e0201-unimported-stdlib-candidates.md)、[調査](docs/sketch/2026-11-28-wave57-lane-e-stdlib-candidates-verify.md)）
+- [x] **[task] 未 import Gom stdlib module candidate を出す**: E0201 `namespace: "module"` に限定し、`list`/`option`/`result`/`cmp`/`str` の exact match を import 忘れ、OSA 距離 1 を typo candidate として note/data に出す。stdlib short-name index は `build.Options` → `resolve.Config` へ注入し、safe fix は別 decision（[decision](docs/decisions/2026-11-28-e0201-unimported-stdlib-candidates.md)、[調査](docs/sketch/2026-11-28-wave57-lane-e-stdlib-candidates-verify.md)）
 
 
 ### owner improvement ideas audit 由来（[PR #256](https://github.com/podhmo/gom/pull/256)、[audit](docs/sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）

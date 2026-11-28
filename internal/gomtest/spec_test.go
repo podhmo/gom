@@ -298,6 +298,18 @@ func TestDiffDiagnosticsDataAbsent(t *testing.T) {
 	}
 }
 
+func TestDiffDiagnosticsNotesAbsent(t *testing.T) {
+	d := diag.Error("E0201", "m").AddNote("add import \"list\"")
+	got := []diag.Diagnostic{d}
+	res := diag.NewDirResolver(filepath.Join("testdata", "spans"))
+	if msgs := diffDiagnostics(mustExpected(t, `[{"notes_absent":["add import \"list\""]}]`), got, res); len(msgs) != 1 {
+		t.Errorf("present note: got %d messages %v, want 1", len(msgs), msgs)
+	}
+	if msgs := diffDiagnostics(mustExpected(t, `[{"notes_absent":["other note"]}]`), got, res); len(msgs) != 0 {
+		t.Errorf("absent note: got messages %v, want none", msgs)
+	}
+}
+
 func TestLoadExpected(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "x.expected.json")

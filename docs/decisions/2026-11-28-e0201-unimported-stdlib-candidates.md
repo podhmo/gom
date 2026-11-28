@@ -1,6 +1,6 @@
 # E0201 未 import Gom stdlib module 候補: 限定的に採用する
 
-- 状態: 採用（実装は次 wave 以降）
+- 状態: 採用（wave58 lane A で実装）
 - 日付: 2026-11-28
 
 ## 決定
@@ -13,6 +13,7 @@
 - typo match: `lst` のように short name と OSA 距離 1 なら typo candidate として `did you mean list?` に加えて同じ import 手順を note に出す
 - canonical path: JSON `data.candidates` には short name と canonical path（例 `github.com/podhmo/gom/stdlib/list`）を入れる。text note は短名を主語にし、必要なら canonical path を 1 回だけ示す
 - alias: 明示 alias は提案しない。default binding の short name を正とする。既に alias import 済みならその名前は resolve できるため、この診断は出ない
+- collision: 候補名が module でない名前または別 package の module名として既に束縛されている場合は候補にしない。同じ stdlib package が既に import 済みなら typo 指摘だけを出し、重複する import 追加は案内しない
 - fixes: 付けない。import 追加位置の選択は safe fix として別途設計する
 
 ## index の所有
