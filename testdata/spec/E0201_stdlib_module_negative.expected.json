@@ -21,7 +21,10 @@
       "data": {
         "name": "zzzz",
         "namespace": "module"
-      }
+      },
+      "data_absent": [
+        "candidates"
+      ]
     }
   ]
 }
