@@ -26,11 +26,8 @@
 
 - [ ] **E0201-4 import 追加 safe fix を実装する**（依存: なし）: 未 import stdlib module candidate に default short-name import の safe fix を付ける。canonical sort、import なしファイル、leading comment ownership、alias/重複 import 抑止、複数 diagnostic 同時適用の dedup/ordering、positive/negative fixture を含める（[decision](docs/decisions/2026-11-28-import-addition-safe-fix.md)、[調査](docs/sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)）
 
-- [x] **DIAG-3 E0401 provenance を call argument へ広げる**（依存: なし、**wave59 lane C として採択**）: statically resolved な Gom `fn` / constructor の明示 monomorphic parameter annotation を対象に、flattened index `pi` から declaration span を引き、通常 application の mismatch へ `expected type declared here` label を付ける。curried/labeled/partial/spread、 imported `.gomi`、positive/negative fixture、generic parameter exclusion を含める。Go callee・function value・`@method` call は対象外（[decision](docs/decisions/2026-11-28-e0401-call-argument-provenance.md)、[調査](docs/sketch/2026-11-28-wave58-lane-e-call-argument-provenance-verify.md)、[実装検証](docs/sketch/2026-11-28-wave59-lane-c-call-provenance-verify.md)）
 
-- [x] **E0201-3 constructor fallback typo の候補表示を実装する**（依存: なし、**wave59 lane B として採択**）: `Option.Som` の module member miss fallback と `Shape.Circl` / `pkg.Shape.Circl` の direct type-qualified miss で、実際の owning type constructor table から OSA 距離 1 の候補を最大 3 件 note/data に出す。module table との合并 dedup（module table 上の同名が constructor candidate を隠す）、kind filter、text/JSON fixture、shadowing regression を含める。bare constructor shadowing metadata と safe fix は対象外（[decision](docs/decisions/2026-11-28-e0201-ctor-fallback-candidates.md)、[調査](docs/sketch/2026-11-28-wave58-lane-d-ctor-fallback-candidates-verify.md)、[実装検証](docs/sketch/2026-11-28-wave59-lane-b-ctor-fallback-verify.md)）
 
-- [x] **P5-4 goroutine panic reporting policy を実装する**: `go {}` / `Task.spawn` root に observer-only report を入れ、report schema・process-wide install/default no-op（未設定時は recover wrapper 自体を省略）・bounded 1-line message・policy panic fallback・`Task.await` 二重報告抑制を実装する。Go library 内部 goroutine と fatal runtime error は対象外（[decision](docs/decisions/2026-11-28-goroutine-panic-reporting-policy.md)、[調査](docs/sketch/2026-11-28-wave58-lane-b-panic-reporting-verify.md)、[実装検証](docs/sketch/2026-11-28-wave59-lane-a-panic-reporting-verify.md)）
 
 
 
