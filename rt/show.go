@@ -310,7 +310,7 @@ func runtimeSliceShape(v reflect.Value, depth int) *Shape {
 			// the sequence's borrowed scratch slot instead of allocating one
 			// Shape per rendered element. Composite children still get their
 			// own shape because rendering may recurse into them.
-			if fillRuntimeScalarShape(iv, &scalarScratch) {
+			if iv.Type().Name() == "" && fillRuntimeScalarShape(iv, &scalarScratch) {
 				return &scalarScratch
 			}
 			return runtimeShape(iv, depth+1)
