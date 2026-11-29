@@ -43,8 +43,9 @@ func (li *LineIndex) Pos(offset int) Pos {
 	return li.pos(offset, func(r rune) int { return 1 })
 }
 
-// PosUTF16 is Pos with the column counted in UTF-16 code units, the
-// coordinate unit used by LSP (docs/design.md section 2.3).
+// PosUTF16 is Pos with the column counted in UTF-16 code units. It is
+// retained for coordinate systems that need UTF-16 columns; the current
+// JSON and text outputs use Pos (docs/design.md section 2.3).
 func (li *LineIndex) PosUTF16(offset int) Pos {
 	return li.pos(offset, utf16Len)
 }
@@ -98,8 +99,8 @@ func (li *LineIndex) Resolve(sp Span) SpanPos {
 	return SpanPos{File: sp.File, Start: li.Pos(sp.Start), End: li.Pos(sp.End)}
 }
 
-// ResolveUTF16 is Resolve with UTF-16 code-unit columns, for outputs
-// such as LSP.
+// ResolveUTF16 is Resolve with UTF-16 code-unit columns, for future
+// outputs whose coordinate system needs them.
 func (li *LineIndex) ResolveUTF16(sp Span) SpanPos {
 	return SpanPos{File: sp.File, Start: li.PosUTF16(sp.Start), End: li.PosUTF16(sp.End)}
 }

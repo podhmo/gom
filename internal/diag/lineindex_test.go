@@ -68,7 +68,7 @@ func TestLineIndexPosUTF16(t *testing.T) {
 		t.Errorf("Pos(5) = %+v, want %+v", got, want)
 	}
 
-	// UTF-16 columns (LSP's unit): 𐐀 occupies two code units.
+	// UTF-16 columns: 𐐀 occupies two code units.
 	if got, want := li.PosUTF16(4), (diag.Pos{Line: 1, Col: 3, Offset: 4}); got != want {
 		t.Errorf("PosUTF16(4) = %+v, want %+v", got, want)
 	}
