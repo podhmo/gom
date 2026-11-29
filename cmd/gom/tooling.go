@@ -12,6 +12,9 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/podhmo/gom/internal/diag"
@@ -58,16 +61,28 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "gom fix: %v\n", err)
 		return diag.ExitInternal
 	}
+	inputs = dedupeInputs(inputs)
 
+	writeInputs := inputs
+	resolveInputs, err := includeSiblingInputs(inputs)
+	if err != nil {
+		fmt.Fprintf(stderr, "gom fix: %v\n", err)
+		return diag.ExitInternal
+	}
+	for i := range resolveInputs {
+		resolveInputs[i].groupDir = filepath.Dir(inputKey(resolveInputs[i].path))
+	}
 	srcs := map[string][]byte{}
-	for _, in := range inputs {
+	for _, in := range resolveInputs {
 		srcs[in.path] = in.src
 	}
 	// The .gom files of one directory compile as one package unit —
 	// fixes must see the same diagnostics `gom check` reports, so
 	// they attach to the same shared scope (sibling references
-	// resolve package-wide).
-	results, _, err := compileInputs(inputs, true, nil, "", nil)
+	// resolve package-wide). File arguments therefore pull their
+	// sibling .gom files into resolution, while inputSet below keeps
+	// the write allowlist limited to the files the user named.
+	results, _, err := compileInputs(resolveInputs, true, nil, "", nil)
 	if err != nil {
 		fmt.Fprintf(stderr, "gom fix: %v\n", err)
 		return diag.ExitInternal
@@ -80,17 +95,23 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 	// collection order.
 	diags.Sort()
 
-	applied := planFixes(diags, inputSet(inputs))
+	applied := planFixes(diags, inputSet(writeInputs))
 
 	// Land the accepted edits, one write per touched file; summary
 	// outputs are the files actually rewritten.
-	rep := diag.Report{Files: inputNames(inputs)}
+	rep := diag.Report{Files: inputNames(writeInputs)}
 	var writeErrs []error
-	for _, in := range inputs {
+	written := map[string]bool{}
+	for _, in := range writeInputs {
+		writeKey := physicalInputKey(in.path)
+		if written[writeKey] {
+			continue
+		}
+		written[writeKey] = true
 		var edits []diag.Edit
 		for _, a := range applied {
 			for _, e := range a.Edits {
-				if e.Span.File == in.path {
+				if physicalInputKey(e.Span.File) == physicalInputKey(in.path) {
 					edits = append(edits, e)
 				}
 			}
@@ -129,12 +150,79 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 	return rep.ExitCode()
 }
 
+// dedupeInputs keeps the first spelling of one lexical input path.
+// Relative and absolute spellings of the same package member must not
+// duplicate its diagnostics or fixes. Symlink aliases stay distinct here
+// because gom treats them as separate package contexts; physical write
+// identity is merged later.
+func dedupeInputs(inputs []input) []input {
+	seen := map[string]bool{}
+	out := inputs[:0]
+	for _, in := range inputs {
+		key := inputKey(in.path)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, in)
+	}
+	return out
+}
+
+// includeSiblingInputs adds the direct sibling .gom files of explicit
+// source inputs as auto inputs. They participate in package-unit name
+// resolution but, because inputSet is built from the original inputs,
+// are never rewrite targets. Interface files are their own scope and
+// do not pull siblings.
+func includeSiblingInputs(inputs []input) ([]input, error) {
+	out := append([]input{}, inputs...)
+	seen := map[string]bool{}
+	for _, in := range inputs {
+		seen[inputKey(in.path)] = true
+	}
+	for _, in := range inputs {
+		if in.iface {
+			continue
+		}
+		dir := filepath.Dir(filepath.Clean(in.path))
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			return nil, err
+		}
+		var matches []string
+		for _, entry := range entries {
+			if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".gom") {
+				continue
+			}
+			matches = append(matches, filepath.Join(dir, entry.Name()))
+		}
+		sort.Strings(matches)
+		for _, path := range matches {
+			if st, err := os.Stat(path); err != nil || st.IsDir() {
+				continue
+			}
+			clean := filepath.Clean(path)
+			key := inputKey(clean)
+			if seen[key] {
+				continue
+			}
+			src, err := os.ReadFile(clean)
+			if err != nil {
+				return nil, fmt.Errorf("read %s: %w", clean, err)
+			}
+			seen[key] = true
+			out = append(out, input{path: clean, src: src, auto: true})
+		}
+	}
+	return out, nil
+}
+
 // inputSet returns the set of input paths — the files gom fix is
 // allowed to rewrite.
 func inputSet(inputs []input) map[string]bool {
 	s := make(map[string]bool, len(inputs))
 	for _, in := range inputs {
-		s[in.path] = true
+		s[physicalInputKey(in.path)] = true
 	}
 	return s
 }
@@ -156,14 +244,142 @@ func planFixes(diags diag.List, files map[string]bool) []diag.Applied {
 				continue
 			}
 			applied = append(applied,
-				diag.Applied{Code: d.Code, Title: f.Title, Edits: f.Edits})
+				diag.Applied{Code: d.Code, Title: f.Title, Edits: f.Edits, Import: f.Import})
 			for _, e := range f.Edits {
-				taken[e.Span.File] = append(taken[e.Span.File], e.Span)
+				key := inputKey(e.Span.File)
+				taken[key] = append(taken[key], e.Span)
 			}
 			break // one fix per diagnostic
 		}
 	}
-	return applied
+	return dedupeApplied(orderImportFixes(applied))
+}
+
+func dedupeApplied(applied []diag.Applied) []diag.Applied {
+	seen := map[string]bool{}
+	out := applied[:0]
+	for _, a := range applied {
+		var key strings.Builder
+		key.WriteString(string(a.Code))
+		key.WriteByte(0)
+		key.WriteString(a.Title)
+		for _, e := range a.Edits {
+			key.WriteByte(0)
+			key.WriteString(physicalInputKey(e.Span.File))
+			key.WriteByte(0)
+			key.WriteString(strconv.Itoa(e.Span.Start))
+			key.WriteByte(0)
+			key.WriteString(strconv.Itoa(e.Span.End))
+			key.WriteByte(0)
+			key.WriteString(e.Text)
+		}
+		if seen[key.String()] {
+			continue
+		}
+		seen[key.String()] = true
+		out = append(out, a)
+	}
+	return out
+}
+
+type importGroupKey struct {
+	file       string
+	start, end int
+}
+
+type importIdentity struct {
+	path string
+	go_  bool
+	name string
+}
+
+// orderImportFixes gives simultaneous import insertions the ownership
+// rule individual diagnostics cannot express: the same import is
+// inserted once, and same-point insertions concatenate in the
+// formatter's canonical path/go/name order. When the insertions open
+// a new import group, only the last one carries the blank line that
+// separates the group from the first declaration.
+func orderImportFixes(applied []diag.Applied) []diag.Applied {
+	groups := map[importGroupKey][]int{}
+	for i, a := range applied {
+		key, ok := importGroupOf(a)
+		if !ok {
+			continue
+		}
+		groups[key] = append(groups[key], i)
+	}
+	if len(groups) == 0 {
+		return applied
+	}
+
+	emitted := map[importGroupKey]bool{}
+	out := make([]diag.Applied, 0, len(applied))
+	for _, a := range applied {
+		key, ok := importGroupOf(a)
+		if !ok {
+			out = append(out, a)
+			continue
+		}
+		if emitted[key] {
+			continue
+		}
+		emitted[key] = true
+		idxs := groups[key]
+		sort.SliceStable(idxs, func(i, j int) bool {
+			return importMetaLess(applied[idxs[i]].Import, applied[idxs[j]].Import)
+		})
+		seen := map[importIdentity]bool{}
+		entries := make([]diag.Applied, 0, len(idxs))
+		for _, idx := range idxs {
+			cur := cloneApplied(applied[idx])
+			id := importIdentityOf(cur.Import)
+			if seen[id] {
+				continue
+			}
+			seen[id] = true
+			entries = append(entries, cur)
+		}
+		if len(entries) > 0 && entries[0].Import != nil && entries[0].Import.NewGroup {
+			for i := 0; i+1 < len(entries); i++ {
+				entries[i].Edits[0].Text = strings.TrimSuffix(entries[i].Edits[0].Text, "\n")
+			}
+		}
+		out = append(out, entries...)
+	}
+	return out
+}
+
+func importGroupOf(a diag.Applied) (importGroupKey, bool) {
+	if a.Import == nil || len(a.Edits) != 1 {
+		return importGroupKey{}, false
+	}
+	sp := a.Edits[0].Span
+	if sp.Start != sp.End {
+		return importGroupKey{}, false
+	}
+	return importGroupKey{file: physicalInputKey(sp.File), start: sp.Start, end: sp.End}, true
+}
+
+func importIdentityOf(m *diag.ImportEdit) importIdentity {
+	if m == nil {
+		return importIdentity{}
+	}
+	return importIdentity{path: m.Path, go_: m.Go, name: m.Name}
+}
+
+func importMetaLess(a, b *diag.ImportEdit) bool {
+	if a.Path != b.Path {
+		return a.Path < b.Path
+	}
+	if a.Go != b.Go {
+		return a.Go
+	}
+	return a.Name < b.Name
+}
+
+func cloneApplied(a diag.Applied) diag.Applied {
+	a.Edits = append([]diag.Edit(nil), a.Edits...)
+	return a
 }
 
 // fixApplicable reports whether every edit of f lands inside the
@@ -171,10 +387,10 @@ func planFixes(diags diag.List, files map[string]bool) []diag.Applied {
 // Insertions at a span's edge do not overlap it.
 func fixApplicable(f diag.Fix, files map[string]bool, taken map[string][]diag.Span) bool {
 	for _, e := range f.Edits {
-		if !e.Span.Valid() || !files[e.Span.File] {
+		if !e.Span.Valid() || (!files[e.Span.File] && !files[physicalInputKey(e.Span.File)]) {
 			return false
 		}
-		for _, t := range taken[e.Span.File] {
+		for _, t := range taken[physicalInputKey(e.Span.File)] {
 			if e.Span.Start < t.End && t.Start < e.Span.End {
 				return false
 			}

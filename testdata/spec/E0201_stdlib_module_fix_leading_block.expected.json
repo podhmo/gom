@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "data": {
+        "namespace": "module"
+      },
+      "fixes": [
+        {
+          "title": "add import \"result\"",
+          "applicability": "safe",
+          "edits": [
+            {
+              "start": { "offset": 28 },
+              "end": { "offset": 28 },
+              "text": "import \"result\"\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

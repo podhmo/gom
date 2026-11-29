@@ -1659,6 +1659,378 @@ func TestFixAppliesSafeFix(t *testing.T) {
 	}
 }
 
+// TestFixAddsStdlibImportsOnceInCanonicalOrder covers the E0201
+// import safe fix end to end: repeated uses of one unresolved stdlib
+// module produce one import, and simultaneous same-point insertions
+// concatenate in gom fmt's import order with one declaration separator.
+func TestFixAddsStdlibImportsOnceInCanonicalOrder(t *testing.T) {
+	t.Parallel()
+
+	src := `package main
+
+fn f () -> Int = {
+  ignore (option.is_none (Some 1))
+  ignore (list.length [1])
+  ignore (list.length [2])
+  0
+}
+`
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	dir := writeFiles(t, map[string]string{"go.mod": gomod, "m.gom": src})
+	p := filepath.Join(dir, "m.gom")
+
+	code, out, errout := invoke("fix", p)
+	if code != 0 {
+		t.Fatalf("gom fix: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `package main
+
+import "list"
+import "option"
+
+fn f () -> Int = {
+  ignore (option.is_none (Some 1))
+  ignore (list.length [1])
+  ignore (list.length [2])
+  0
+}
+`
+	if string(got) != want {
+		t.Fatalf("fixed source = %q, want %q", got, want)
+	}
+	lines := jsonLines(t, out)
+	if len(lines) != 3 { // two applied messages + summary
+		t.Fatalf("fix stream lines = %v, want two applied messages plus summary", lines)
+	}
+	if lines[0]["title"] != `add import "list"` || lines[1]["title"] != `add import "option"` {
+		t.Errorf("applied order = %q / %q, want list then option", lines[0]["title"], lines[1]["title"])
+	}
+	if code, cout, _ := invoke("check", p); code != 0 {
+		t.Fatalf("gom check after import fix: exit %d; stdout=%q", code, cout)
+	}
+}
+
+// TestFixUsesSiblingScopeButWritesOnlyExplicitInputs checks the
+// package-context boundary of file-scoped `gom fix`: sibling .gom
+// files resolve the same package scope, so a sibling `result` record
+// suppresses the erroneous stdlib import fix, while safe fixes in the
+// sibling itself stay unapplied because it was not an explicit input.
+func TestFixUsesSiblingScopeButWritesOnlyExplicitInputs(t *testing.T) {
+	t.Parallel()
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	mainSrc := `package main
+
+fn f () -> Int = result.length
+`
+	siblingSrc := `package main
+
+type Box = { length: Int }
+
+let result : Box = { length = 3 }
+
+fn sibling_unused () -> Unit = {
+  1 + 2
+  ()
+}
+`
+	dir := writeFiles(t, map[string]string{
+		"go.mod":      gomod,
+		"main.gom":    mainSrc,
+		"sibling.gom": siblingSrc,
+	})
+	mainPath := filepath.Join(dir, "main.gom")
+	siblingPath := filepath.Join(dir, "sibling.gom")
+
+	code, out, errout := invoke("fix", mainPath)
+	if code != 0 {
+		t.Fatalf("gom fix: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	if lines := jsonLines(t, out); len(lines) != 1 || lines[0]["kind"] != "summary" {
+		t.Fatalf("fix stream = %v, want summary only", lines)
+	}
+	got, err := os.ReadFile(mainPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != mainSrc {
+		t.Fatalf("explicit input changed: %q", got)
+	}
+	got, err = os.ReadFile(siblingPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != siblingSrc {
+		t.Fatalf("auto sibling input changed: %q", got)
+	}
+}
+
+func TestFixSiblingScopePathBoundaries(t *testing.T) {
+	t.Parallel()
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	mainSrc := `package main
+
+fn f () -> Int = result.length
+`
+	siblingSrc := `package main
+
+type Box = { length: Int }
+
+let result : Box = { length = 3 }
+`
+
+	// A metacharacter in the parent directory is data, not a filepath.Glob
+	// pattern: sibling lookup still sees the definition and adds no import.
+	dir := writeFiles(t, map[string]string{
+		"[x/go.mod":      gomod,
+		"[x/main.gom":    mainSrc,
+		"[x/sibling.gom": siblingSrc,
+	})
+	mainPath := filepath.Join(dir, "[x", "main.gom")
+	code, out, errout := invoke("fix", mainPath)
+	if code != 0 {
+		t.Fatalf("gom fix bracket dir: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err := os.ReadFile(mainPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != mainSrc {
+		t.Fatalf("bracket-dir input changed: %q", got)
+	}
+
+	// Relative and absolute spellings of files in one package still form a
+	// single compile group.
+	dir = writeFiles(t, map[string]string{
+		"go.mod":      gomod,
+		"main.gom":    mainSrc,
+		"sibling.gom": siblingSrc,
+	})
+	mainAbs := filepath.Join(dir, "main.gom")
+	siblingAbs := filepath.Join(dir, "sibling.gom")
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	mainRel, err := filepath.Rel(cwd, mainAbs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout = invoke("fix", mainRel, siblingAbs)
+	if code != 0 {
+		t.Fatalf("gom fix mixed paths: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err = os.ReadFile(mainAbs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != mainSrc {
+		t.Fatalf("mixed-path input changed: %q", got)
+	}
+}
+
+func TestPhysicalInputKeyResolvesSymlinkBeforeDotDot(t *testing.T) {
+	t.Parallel()
+
+	base := t.TempDir()
+	outside := t.TempDir()
+	if err := os.Mkdir(filepath.Join(outside, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	outsideFile := filepath.Join(outside, "x.gom")
+	baseFile := filepath.Join(base, "x.gom")
+	for _, path := range []string{outsideFile, baseFile} {
+		if err := os.WriteFile(path, []byte("package x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(filepath.Join(outside, "sub"), filepath.Join(base, "link")); err != nil {
+		t.Fatal(err)
+	}
+
+	got := physicalInputKey(base + string(filepath.Separator) + "link" + string(filepath.Separator) + ".." + string(filepath.Separator) + "x.gom")
+	want, err := filepath.EvalSymlinks(outsideFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != filepath.Clean(want) {
+		t.Fatalf("physicalInputKey(link/../x.gom) = %q, want %q", got, want)
+	}
+	if got == filepath.Clean(baseFile) {
+		t.Fatalf("inputKey collapsed distinct files to %q", got)
+	}
+}
+
+func TestFixDedupesAliasedInput(t *testing.T) {
+	t.Parallel()
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	src := `package main
+
+fn f () -> Int = resul.length [1]
+`
+	dir := writeFiles(t, map[string]string{"go.mod": gomod, "main.gom": src})
+	abs := filepath.Join(dir, "main.gom")
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel, err := filepath.Rel(cwd, abs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("fix", rel, abs)
+	if code != 0 {
+		t.Fatalf("gom fix aliased input: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err := os.ReadFile(abs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(got), `import "result"`); n != 1 {
+		t.Fatalf("aliased input import count = %d; file:\n%s", n, got)
+	}
+}
+
+func TestFixMergesDirectoryAliasImportOnce(t *testing.T) {
+	t.Parallel()
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	mainSrc := `package main
+
+fn f () -> Int = resul.length [1]
+`
+	otherSrc := `package main
+
+fn other () -> Int = 1
+`
+	dir := writeFiles(t, map[string]string{
+		"go.mod":         gomod,
+		"real/main.gom":  mainSrc,
+		"real/other.gom": otherSrc,
+	})
+	if err := os.Symlink(filepath.Join(dir, "real"), filepath.Join(dir, "linkdir")); err != nil {
+		t.Fatal(err)
+	}
+	mainPath := filepath.Join(dir, "real", "main.gom")
+	otherAlias := filepath.Join(dir, "linkdir", "other.gom")
+	code, out, errout := invoke("fix", mainPath, otherAlias)
+	if code != 0 {
+		t.Fatalf("gom fix directory aliases: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err := os.ReadFile(mainPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(got), `import "result"`); n != 1 {
+		t.Fatalf("directory-alias import count = %d; file:\n%s", n, got)
+	}
+}
+
+func TestFixDeduplicatesAliasedMultiEditFix(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{"real/m.gom": midblockGom})
+	if err := os.Symlink(filepath.Join(dir, "real"), filepath.Join(dir, "linkdir")); err != nil {
+		t.Fatal(err)
+	}
+	realPath := filepath.Join(dir, "real", "m.gom")
+	aliasPath := filepath.Join(dir, "linkdir", "m.gom")
+	code, out, errout := invoke("fix", realPath, aliasPath)
+	if code != 0 {
+		t.Fatalf("gom fix file aliases: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err := os.ReadFile(realPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(got), "ignore ("); n != 1 {
+		t.Fatalf("aliased ignore count = %d; file:\n%s", n, got)
+	}
+}
+
+// TestFixImportLeadingCommentAndAlias covers the two suppression or
+// ownership boundaries of the E0201 import fix: a line-comment block
+// stays with the import it introduced, while an alias import of the
+// same stdlib package suppresses a duplicate default-name import.
+func TestFixImportLeadingCommentAndAlias(t *testing.T) {
+	t.Parallel()
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+
+	commented := `package main
+
+import "option"
+// str helpers
+import "str"
+
+fn f () -> Int = resul.length [1]
+`
+	dir := writeFiles(t, map[string]string{"go.mod": gomod, "m.gom": commented})
+	p := filepath.Join(dir, "m.gom")
+	if code, out, errout := invoke("fix", p); code != 0 {
+		t.Fatalf("gom fix comment case: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, _ := os.ReadFile(p)
+	want := `package main
+
+import "option"
+import "result"
+// str helpers
+import "str"
+
+fn f () -> Int = resul.length [1]
+`
+	if string(got) != want {
+		t.Fatalf("comment-case source = %q, want %q", got, want)
+	}
+
+	aliased := `package main
+
+import r "result"
+
+fn f () -> Int = resul.length [1]
+`
+	dir = writeFiles(t, map[string]string{"go.mod": gomod, "m.gom": aliased})
+	p = filepath.Join(dir, "m.gom")
+	if code, out, errout := invoke("fix", p); code != 0 {
+		t.Fatalf("gom fix alias case: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, _ = os.ReadFile(p)
+	if string(got) != aliased {
+		t.Fatalf("alias-case source changed: %q", got)
+	}
+}
+
 // TestFixSkipsNonSafe: placeholder fixes are not applied — the
 // E0301 "add the missing arms" suggestion stays a suggestion and the
 // stream is just the summary.

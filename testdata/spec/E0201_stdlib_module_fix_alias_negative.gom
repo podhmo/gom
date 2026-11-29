@@ -1,0 +1,5 @@
+package ex
+
+import r "result"
+
+fn f () -> Int = resul.length [1]

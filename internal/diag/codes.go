@@ -352,8 +352,13 @@ type is visible at the reference position when the constructor carries
 owner metadata.
 An unresolved module qualifier can instead suggest an importable
 standard-library short name: an exact match is reported as a forgotten
-import, and a distance-1 match as a typo. These are suggestions only; no
-automatic fix is attached.`,
+import, and a distance-1 match as a typo. When the package is not
+already imported, the leading candidate carries a safe fix inserting
+its default short-name import. The fix preserves the formatter's
+canonical import ordering and leading line-comment ownership; it is
+withheld across ambiguous block-comment boundaries or when the existing
+import run is not canonically sorted. Alias insertion and Go-package
+search are outside the fix.`,
 		Example: `transfer alice ~to ~amount: 100   // error when no variable
                                     // named "to" is in scope`,
 	},

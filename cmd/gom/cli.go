@@ -39,6 +39,9 @@ type input struct {
 	// auto marks a module-local source dependency discovered from
 	// imports rather than a file or directory the user named.
 	auto bool
+	// groupDir optionally overrides the package-unit grouping directory
+	// without changing the user-facing path carried by diagnostics.
+	groupDir string
 }
 
 // compileOptions builds the driver options for one input: a
@@ -135,6 +138,9 @@ func compileInputs(inputs []input, checkOnly bool, bc *buildCache, outFlag strin
 		// `pkg/a.gom` name the same directory, and an unnormalized dir
 		// would split one package into two units.
 		dir := filepath.Dir(filepath.Clean(in.path))
+		if in.groupDir != "" {
+			dir = in.groupDir
+		}
 		if _, ok := groups[dir]; !ok {
 			order = append(order, dir)
 		}
@@ -467,6 +473,109 @@ func inputKey(path string) string {
 		return filepath.Clean(abs)
 	}
 	return filepath.Clean(path)
+}
+
+// physicalInputKey canonicalizes a path for writes and aliased-input
+// deduplication. Unlike package-scope inputKey, it must resolve links
+// before trusting `..`: two lexically converging paths can otherwise
+// name different files, and writes must never cross that boundary.
+func physicalInputKey(path string) string {
+	if resolved, ok := resolveInputPath(path); ok {
+		return resolved
+	}
+	return inputKey(path)
+}
+
+// resolveInputPath resolves symlinks while preserving kernel `..`
+// semantics. filepath.EvalSymlinks cleans `link/..` lexically before
+// resolving link, but at runtime the parent is taken after substituting
+// the link target. Input paths exist by the time their identity is
+// needed, so a resolution failure can safely fall back to Clean.
+func resolveInputPath(path string) (string, bool) {
+	if !filepath.IsAbs(path) {
+		cwd, err := os.Getwd()
+		if err != nil {
+			return "", false
+		}
+		if len(path) > 0 && os.IsPathSeparator(path[0]) {
+			// On Windows a rooted but volume-less path (`\pkg\a.gom`)
+			// stays on the current drive; it is not relative to the
+			// working directory's subdirectory.
+			if vol := filepath.VolumeName(filepath.Clean(cwd)); vol != "" {
+				path = vol + path
+			} else {
+				path = filepath.Clean(cwd) + path
+			}
+		} else {
+			path = filepath.Clean(cwd) + string(filepath.Separator) + path
+		}
+	}
+	root, parts := splitRootedPath(path)
+	if root == "" {
+		return "", false
+	}
+	resolved := []string{}
+	queue := append([]string{}, parts...)
+	const maxLinks = 255
+	links := 0
+	for len(queue) > 0 {
+		part := queue[0]
+		queue = queue[1:]
+		switch part {
+		case "", ".":
+			continue
+		case "..":
+			if len(resolved) > 0 {
+				resolved = resolved[:len(resolved)-1]
+			}
+			continue
+		}
+		candidate := joinRootedPath(root, append(append([]string{}, resolved...), part))
+		st, err := os.Lstat(candidate)
+		if err == nil && st.Mode()&os.ModeSymlink != 0 && links < maxLinks {
+			target, err := os.Readlink(candidate)
+			if err != nil {
+				return "", false
+			}
+			if !filepath.IsAbs(target) {
+				target = filepath.Clean(filepath.Dir(candidate)) + string(filepath.Separator) + target
+			}
+			troot, tparts := splitRootedPath(target)
+			if troot == "" {
+				return "", false
+			}
+			root = troot
+			resolved = nil
+			queue = append(tparts, queue...)
+			links++
+			continue
+		}
+		resolved = append(resolved, part)
+	}
+	if links >= maxLinks {
+		return "", false
+	}
+	return joinRootedPath(root, resolved), true
+}
+
+func splitRootedPath(path string) (string, []string) {
+	vol := filepath.VolumeName(path)
+	rest := strings.TrimPrefix(path, vol)
+	if rest == "" || !os.IsPathSeparator(rest[0]) {
+		return "", nil
+	}
+	root := vol + string(filepath.Separator)
+	parts := strings.FieldsFunc(rest, func(r rune) bool {
+		return r < 256 && os.IsPathSeparator(byte(r))
+	})
+	return root, parts
+}
+
+func joinRootedPath(root string, parts []string) string {
+	if len(parts) == 0 {
+		return root
+	}
+	return root + strings.Join(parts, string(filepath.Separator))
 }
 
 // outputKey canonicalizes a generated-file destination. Unlike input

@@ -184,7 +184,7 @@ func importableModuleCandidates(index map[string]string, name string) []importab
 	return out
 }
 
-func addImportableModuleCandidates(d diag.Diagnostic, index map[string]string, name string, lookup func(string) *Symbol) diag.Diagnostic {
+func addImportableModuleCandidates(d diag.Diagnostic, index map[string]string, name string, lookup func(string) *Symbol, imported func(importableModuleCandidate) bool, addFix func(diag.Diagnostic, importableModuleCandidate) diag.Diagnostic) diag.Diagnostic {
 	all := importableModuleCandidates(index, name)
 	candidates := make([]importableModuleCandidate, 0, len(all))
 	for _, c := range all {
@@ -218,8 +218,11 @@ func addImportableModuleCandidates(d diag.Diagnostic, index map[string]string, n
 		}
 	}
 	first := candidates[0]
-	if lookup(first.name) == nil {
-		return d.AddNote(fmt.Sprintf("add import %q to use the standard library package (%s)", first.name, first.path))
+	if lookup(first.name) == nil && (imported == nil || !imported(first)) {
+		d = d.AddNote(fmt.Sprintf("add import %q to use the standard library package (%s)", first.name, first.path))
+		if addFix != nil {
+			d = addFix(d, first)
+		}
 	}
 	return d
 }
