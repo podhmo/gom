@@ -497,7 +497,18 @@ func resolveInputPath(path string) (string, bool) {
 		if err != nil {
 			return "", false
 		}
-		path = filepath.Clean(cwd) + string(filepath.Separator) + path
+		if len(path) > 0 && os.IsPathSeparator(path[0]) {
+			// On Windows a rooted but volume-less path (`\pkg\a.gom`)
+			// stays on the current drive; it is not relative to the
+			// working directory's subdirectory.
+			if vol := filepath.VolumeName(filepath.Clean(cwd)); vol != "" {
+				path = vol + path
+			} else {
+				path = filepath.Clean(cwd) + path
+			}
+		} else {
+			path = filepath.Clean(cwd) + string(filepath.Separator) + path
+		}
 	}
 	root, parts := splitRootedPath(path)
 	if root == "" {

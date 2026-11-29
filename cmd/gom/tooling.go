@@ -100,7 +100,13 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 	// outputs are the files actually rewritten.
 	rep := diag.Report{Files: inputNames(writeInputs)}
 	var writeErrs []error
+	written := map[string]bool{}
 	for _, in := range writeInputs {
+		writeKey := physicalInputKey(in.path)
+		if written[writeKey] {
+			continue
+		}
+		written[writeKey] = true
 		var edits []diag.Edit
 		for _, a := range applied {
 			for _, e := range a.Edits {
@@ -143,14 +149,16 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 	return rep.ExitCode()
 }
 
-// dedupeInputs keeps the first user-facing spelling of one source file.
-// Feeding the same file through relative and absolute aliases must not
-// duplicate its diagnostics or fixes.
+// dedupeInputs keeps the first spelling of one lexical input path.
+// Relative and absolute spellings of the same package member must not
+// duplicate its diagnostics or fixes. Symlink aliases stay distinct here
+// because gom treats them as separate package contexts; physical write
+// identity is merged later.
 func dedupeInputs(inputs []input) []input {
 	seen := map[string]bool{}
 	out := inputs[:0]
 	for _, in := range inputs {
-		key := physicalInputKey(in.path)
+		key := inputKey(in.path)
 		if seen[key] {
 			continue
 		}
@@ -321,7 +329,7 @@ func importGroupOf(a diag.Applied) (importGroupKey, bool) {
 	if sp.Start != sp.End {
 		return importGroupKey{}, false
 	}
-	return importGroupKey{file: sp.File, start: sp.Start, end: sp.End}, true
+	return importGroupKey{file: physicalInputKey(sp.File), start: sp.Start, end: sp.End}, true
 }
 
 func importIdentityOf(m *diag.ImportEdit) importIdentity {

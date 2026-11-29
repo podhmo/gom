@@ -1913,6 +1913,45 @@ fn f () -> Int = resul.length [1]
 	}
 }
 
+func TestFixMergesDirectoryAliasImportOnce(t *testing.T) {
+	t.Parallel()
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	mainSrc := `package main
+
+fn f () -> Int = resul.length [1]
+`
+	otherSrc := `package main
+
+fn other () -> Int = 1
+`
+	dir := writeFiles(t, map[string]string{
+		"go.mod":         gomod,
+		"real/main.gom":  mainSrc,
+		"real/other.gom": otherSrc,
+	})
+	if err := os.Symlink(filepath.Join(dir, "real"), filepath.Join(dir, "linkdir")); err != nil {
+		t.Fatal(err)
+	}
+	mainPath := filepath.Join(dir, "real", "main.gom")
+	otherAlias := filepath.Join(dir, "linkdir", "other.gom")
+	code, out, errout := invoke("fix", mainPath, otherAlias)
+	if code != 0 {
+		t.Fatalf("gom fix directory aliases: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err := os.ReadFile(mainPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(got), `import "result"`); n != 1 {
+		t.Fatalf("directory-alias import count = %d; file:\n%s", n, got)
+	}
+}
+
 // TestFixImportLeadingCommentAndAlias covers the two suppression or
 // ownership boundaries of the E0201 import fix: a line-comment block
 // stays with the import it introduced, while an alias import of the

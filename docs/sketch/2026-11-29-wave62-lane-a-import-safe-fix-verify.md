@@ -31,7 +31,7 @@
   - 新規 import group の declaration 前空行が重複しない
   - line comment ownership が保たれる
   - alias import 済み package へ重複 import が入らない
-- file 指定の `gom fix` は direct sibling `.gom` を package-unit name resolution にだけ含め、write allowlist は明示 input に限定する。兄弟 file の `result` record が stdlib `result` import fix を抑え、sibling 内の safe fix も適用されないことを CLI test で確認。sibling lookup は glob ではなく directory entry 走査なので `[` を含む directory でも壊れず、`gom fix` の compile grouping だけは相対/絶対 path を canonicalize して同一 directory へ寄せ、build/interface/cache の path 契約は変えない。file identity は symlink 解決後の path を使い、同じ file の aliased input は dedup する
+- file 指定の `gom fix` は direct sibling `.gom` を package-unit name resolution にだけ含め、write allowlist は明示 input に限定する。兄弟 file の `result` record が stdlib `result` import fix を抑え、sibling 内の safe fix も適用されないことを CLI test で確認。sibling lookup は glob ではなく directory entry 走査なので `[` を含む directory でも壊れず、`gom fix` の compile grouping だけは相対/絶対 path を canonicalize して同一 directory へ寄せ、build/interface/cache の path 契約は変えない。write identity は symlink 解決後の physical path を使い、relative/absolute input は dedup、directory alias 経由の同一物理 file への import insertion は 1 回へ merge する
 - `go test ./internal/resolve ./internal/build ./cmd/gom` — pass
 - spec §12、design §2.3、error-codes、decision index を同期
 
