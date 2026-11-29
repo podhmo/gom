@@ -1,0 +1,42 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "undefined name `Circl`",
+      "data": {
+        "name": "Circl",
+        "namespace": "value",
+        "candidates": [
+          {
+            "name": "Circle",
+            "edit_distance": 1
+          }
+        ]
+      },
+      "notes": [
+        "did you mean `Circle`?"
+      ]
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "undefined name `Som`",
+      "data": {
+        "name": "Som",
+        "namespace": "value",
+        "candidates": [
+          {
+            "name": "Some",
+            "edit_distance": 1
+          }
+        ]
+      },
+      "notes": [
+        "did you mean `Some`?"
+      ]
+    }
+  ]
+}

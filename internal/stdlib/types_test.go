@@ -121,6 +121,13 @@ func TestLoadTypeMembers(t *testing.T) {
 	for name := range gctors {
 		if ctors[name] == nil {
 			t.Errorf("module ctor table missing %s", name)
+			continue
+		}
+		if ctors[name].Owner != shape {
+			t.Errorf("module ctor %s owner = %p, want Shape symbol %p", name, ctors[name].Owner, shape)
+		}
+		if gctors[name].Owner != gshape {
+			t.Errorf("import ctor %s owner = %p, want Shape symbol %p", name, gctors[name].Owner, gshape)
 		}
 	}
 

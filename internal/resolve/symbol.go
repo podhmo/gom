@@ -97,6 +97,13 @@ type Symbol struct {
 	// matching the reserved qualifier of types.Con.
 	Package string
 
+	// Owner, on a KindCtor symbol, is the symbol of the type the
+	// constructor produces. Resolution uses it to tell whether a bare
+	// constructor typo candidate's owning type is still visible at the
+	// reference position; constructors minted before this metadata
+	// (or by a test double) leave it nil and stay unfiltered.
+	Owner *Symbol
+
 	// Escapes is the per-parameter escape flags of a Gom function
 	// (spec 6.1, SC-2): Escapes[i] is true when the i-th flattened
 	// parameter may retain its argument. check's escape analysis

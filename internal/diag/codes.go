@@ -347,6 +347,9 @@ to member kinds usable at the reference position. A bare
 undefined value name likewise suggests visible variables, functions,
 constructors, and builtins at distance 1, after shadowing deduplication
 and filtering out hidden, test-only, non-value, and very short names.
+Constructor candidates are additionally limited to those whose owning
+type is visible at the reference position when the constructor carries
+owner metadata.
 An unresolved module qualifier can instead suggest an importable
 standard-library short name: an exact match is reported as a forgotten
 import, and a distance-1 match as a typo. These are suggestions only; no

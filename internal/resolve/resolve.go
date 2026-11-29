@@ -366,7 +366,9 @@ func wireBuiltinCtors(builtins *scope, table map[*Symbol]map[string]*Symbol) {
 		tsym := builtins.types[tname]
 		entry := make(map[string]*Symbol, len(cnames))
 		for _, cn := range cnames {
-			entry[cn] = builtins.terms[cn]
+			cs := builtins.terms[cn]
+			cs.Owner = tsym
+			entry[cn] = cs
 		}
 		table[tsym] = entry
 	}
@@ -450,7 +452,7 @@ func (r *resolver) collect(f *syntax.File) {
 				if v.Name == nil {
 					continue
 				}
-				cs := &Symbol{Name: v.Name.Name, Kind: KindCtor, Def: v}
+				cs := &Symbol{Name: v.Name.Name, Kind: KindCtor, Def: v, Owner: tsym}
 				r.defs[v.Name] = cs
 				table[v.Name.Name] = cs
 				if prev := pkg.defineTerm(v.Name.Name, cs); prev != nil {

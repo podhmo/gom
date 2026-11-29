@@ -42,6 +42,9 @@ type Point = { x: Float, y: Float }
 		if cs.Package != "example.com/m/shapes" || cs.Name != name {
 			t.Errorf("ctor %s = %#v — package/name not requalified", name, cs)
 		}
+		if cs.Owner != shape {
+			t.Errorf("ctor %s owner = %p, want Shape symbol %p", name, cs.Owner, shape)
+		}
 	}
 	// A record type has no constructors.
 	point := p.Members["Point"]

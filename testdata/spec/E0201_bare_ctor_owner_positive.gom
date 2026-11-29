@@ -1,0 +1,7 @@
+package ex
+
+type Shape = | Circle (r: Float)
+
+fn local_ctor () -> Unit = ignore (Circl 1.0)
+
+fn builtin_ctor () -> Unit = ignore (Som 1)

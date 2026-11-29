@@ -65,6 +65,7 @@ func (e *env) loadType(table map[string]*resolve.Symbol, impPath string, td *che
 				continue
 			}
 			v.Sym.Package = impPath
+			v.Sym.Owner = td.Sym
 			table[v.Sym.Name] = v.Sym
 			ctab[v.Sym.Name] = v.Sym
 			params := make([]types.FuncParam, len(v.Fields))

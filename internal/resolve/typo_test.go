@@ -168,6 +168,62 @@ func TestValueTypoCandidates(t *testing.T) {
 	}
 }
 
+func TestValueTypoCandidatesConstructorOwnerVisibility(t *testing.T) {
+	optionType := &Symbol{Name: "Option", Kind: KindType}
+	some := &Symbol{Name: "Some", Kind: KindCtor, Owner: optionType}
+	builtins := &scope{
+		terms: map[string]*Symbol{"Some": some},
+		types: map[string]*Symbol{"Option": optionType},
+	}
+
+	if got := valueTypoCandidates(&scope{parent: builtins}, "Som", false); len(got) != 1 || got[0].name != "Some" {
+		t.Fatalf("visible owner candidates = %+v, want Some", got)
+	}
+
+	localOption := &Symbol{Name: "Option", Kind: KindType}
+	shadowing := &scope{
+		parent: builtins,
+		types:  map[string]*Symbol{"Option": localOption},
+	}
+	if got := valueTypoCandidates(shadowing, "Som", false); len(got) != 0 {
+		t.Errorf("shadowed owner candidates = %+v, want none", got)
+	}
+
+	shapeType := &Symbol{Name: "Shape", Kind: KindType}
+	circle := &Symbol{Name: "Circle", Kind: KindCtor, Owner: shapeType}
+	local := &scope{
+		terms: map[string]*Symbol{"Circle": circle},
+		types: map[string]*Symbol{"Shape": shapeType},
+	}
+	if got := valueTypoCandidates(local, "Circl", false); len(got) != 1 || got[0].name != "Circle" {
+		t.Errorf("local constructor candidates = %+v, want Circle", got)
+	}
+
+	ownerless := &Symbol{Name: "Legacy", Kind: KindCtor}
+	legacyScope := &scope{terms: map[string]*Symbol{"Legacy": ownerless}}
+	if got := valueTypoCandidates(legacyScope, "Legac", false); len(got) != 1 || got[0].name != "Legacy" {
+		t.Errorf("ownerless constructor candidates = %+v, want Legacy", got)
+	}
+}
+
+func TestValueTypoCandidatesOwnerFilterRunsBeforeCap(t *testing.T) {
+	visibleType := &Symbol{Name: "Visible", Kind: KindType}
+	hiddenVisibleType := &Symbol{Name: "Visible", Kind: KindType}
+	terms := map[string]*Symbol{}
+	for _, name := range []string{"abcdw", "abcdx", "abcdy"} {
+		terms[name] = &Symbol{Name: name, Kind: KindCtor, Owner: hiddenVisibleType}
+	}
+	terms["abcdz"] = &Symbol{Name: "abcdz", Kind: KindCtor, Owner: visibleType}
+	sc := &scope{
+		terms: terms,
+		types: map[string]*Symbol{"Visible": visibleType},
+	}
+	got := valueTypoCandidates(sc, "abcd", false)
+	if len(got) != 1 || got[0].name != "abcdz" {
+		t.Errorf("candidates = %+v, want only owner-visible abcdz", got)
+	}
+}
+
 func TestCombinedMemberCtorTypoCandidatesSuppressesModuleMember(t *testing.T) {
 	members := map[string]*Symbol{
 		"Some": {Name: "Some", Kind: KindType},

@@ -1,0 +1,20 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "undefined name `Som`",
+      "data": {
+        "name": "Som",
+        "namespace": "value"
+      },
+      "data_absent": [
+        "candidates"
+      ],
+      "notes_absent": [
+        "did you mean `Some`?"
+      ]
+    }
+  ]
+}
