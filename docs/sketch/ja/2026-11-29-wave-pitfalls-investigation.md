@@ -81,44 +81,53 @@ lint/vet に向くのは、**正が一意で、誤検出が少なく、修正が
 
 ## 推奨する形
 
-### 1. active checklist は索引化し、同時適用を小さく保つ
+### 1. 決定的に済ませられるものは tool/environment へ寄せる
 
-[ドラフト](2026-11-29-pitfall-review-checklist-draft.md) では、全 101 件のうち横断的に効くものを trigger 付きの 51 項目へ再構成した。総数自体はまだ多いので全部読む運用にはせず、レビュー時は触った領域の 3–7 件だけを確認する。運用しながら codified 済み・出番のない項目を退役させ、総数を減らしていく前提とする。
+podhmo の方針確認を受け、checklist を主軸にはしない。効果が高く、正が一意で、機械的に判定できるものはまずツール・test・CI・harness 側へ移す。今回の調査では次のように台帳へ分けた。
 
-### 2. pitfall にライフサイクルを持たせる
+- **TODO へ登録**: `testdata/**/*.expected.json` の `span.file` / path-like field に machine-local absolute path が混入していないかを JSON scan で拒否する repo check。高精度で、修正も明確
+- **open question へ登録**: tree-sitter 同期 warning、生成 index の direct edit warning、diff から該当レビュー観点を出す `pitfall-vet` router をどこまで repo tooling へ寄せるか。false positive、waiver、CI へ入れるか report-only にするかが未決
+- **追加の tool 化は不要**: explicit empty fixture、byte-stable update、observer wrapper、quiet recovery など既に harness/test/golden 側へ落ちたもの。checklist に重複して残さない
+
+### 2. checklist は判断依存の残件に限定する
+
+[ドラフト](2026-11-29-pitfall-review-checklist-draft.md) は、全 101 件のうち横断的に効くものを trigger 付きの 43 項目へ再構成したものだが、これは恒久運用の主軸ではなく **自動化できない設計判断の退避先** と考える。レビュー時に全部読むのではなく、触った領域の 3–7 件だけを確認する。ツール化・test 化できた項目は checklist から退役させる。
+
+### 3. pitfall にライフサイクルを持たせる
 
 1. round に raw な発見を書く
 2. closeout で「今後も効く」ものだけ一般化する
-3. 次のどれかへ転写する: wave-process / decision / spec/design / test / checklist
+3. 次のどれかへ転写する: wave-process / decision / spec/design / test / harness / repo check
 4. 転写済みになった pitfall は active checklist から外すか、出典リンクだけ残す
 
-これをしないと、codified 済みの内容と未適用の内容が混ざり、checklist が無限に太る。
+転写先の優先順は test / harness / repo check が先で、checklist は最後である。これをしないと、codified 済みの内容と未適用の内容が混ざり、checklist が無限に太る。
 
-### 3. `pitfall-vet` は最初は router にする
+### 4. `pitfall-vet` は hard rule と router を分ける
 
-実装するとしたら、最初の形は bug detector ではない。
+実装するとしたら、少なくとも 2 層に分ける。
+
+- hard rule: machine-local path scan のような高精度な判定。canary 付きで `make check` / CI に入れられる
+- router: diff path/token から該当するレビュー観点を report-only で出す。bug detector ではない
+
+router 出力の例:
 
 ```console
 $ go run ./internal/tool/pitfallvet -base origin/main
 internal/check/unify.go changed:
   - speculative inference が外側 meta を汚染していないか
-  - recovery artifact を具体型へ bind していないか
+  - provenance を alias expansion 前の owner metadata から引いているか
 testdata/spec/**/*.expected.json changed:
-  - negative assertion は explicit empty か
+  - 目的の診断へ到達する fixture か
   - machine-local path を含まないか
 rt/panic*.go / internal/codegen changed:
-  - observer 無効時は wrapper 自体を省略しているか
+  - dependency bytes/cache の owner と lifetime は明確か
 ```
 
-この出力は判定ではなく注意喚起なので、最初は warning/report-only でよい。高精度なものだけを後で hard fail 化する。canary については既存の [check-sumtype.sh](../../../scripts/check-sumtype.sh) のように、「必ず失敗する fixture」で検出能力自体を test するのがよい。
-
-### 4. CI へ入れるのは少数に留める
-
-最初から全部の警告で CI を止めない。まずはローカル/レビュー補助として出力し、運用で false positive がないものだけ `make check` や CI に入れる。既存 CI は既に重いので、安い grep/AST scan に限定する。
+canary については既存の [check-sumtype.sh](../../../scripts/check-sumtype.sh) のように、「必ず失敗する fixture」で検出能力自体を test するのがよい。最初から全部の警告で CI を止めず、false positive がないものだけを `make check` や CI に入れる。既存 CI は既に重いので、安い grep/AST scan に限定する。
 
 ## 残る論点
 
-- active checklist をどこに置くか。`docs/sketch` は規範ではないので、採用するなら wave-process か別の maintained doc から参照する必要がある
+- 判断依存の残件をどこへ置くか。`docs/sketch` は規範ではないので、継続利用するなら wave-process か別の maintained doc から参照する必要がある
 - warning の suppress/waiver をどう書くか。PR body、commit message、source comment のどれが wave 運用に合うか
 - Devin Review がこの文書を自動で読むか。読まないなら、lane PR の作成時に該当項目を prompt/PR body へ写す運用が要る
 - round の pitfall に ID を振るか。振ると tracing しやすいが、wave 運用のコストは増える

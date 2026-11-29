@@ -1,30 +1,36 @@
-# pitfall review checklist ドラフト
+# pitfall review automation / checklist ドラフト
 
 - 日付: 2026-11-29
-- 目的: wave round に散在する pitfalls を、レビュー時に必要な分だけ取り出せる checklist として再構成する。あわせて lint/vet 風の使い方の草案を示す
+- 目的: wave round に散在する pitfalls のうち、ツール・環境へ寄せられるものと判断依存の残件を分ける。残ったものをレビュー時に必要な分だけ取り出せる checklist として再構成し、lint/vet 風の使い方の草案を示す
 - 関連: [調査レポート](2026-11-29-wave-pitfalls-investigation.md)、[wave-process](../../ja/wave-process.md)、`docs/sketch/*wave*-round.md`
 - 状態: ドラフト。規範ではない
 
-## 使い方
+## 方針: まずツール・環境へ寄せる
 
-この checklist は全項目を毎回読むものではない。lane 実装・セルフレビュー・Devin Review 対応で、**触った領域に対応する 3–7 件だけ**を選んで確認する。
+checklist 運用を主軸にはしない。効果が高く決定的に判定できるものは、test / harness / repo check / CI へ移す。ここにある checklist は、意味判断が必要で自動化できない残件の索引である。
+
+今回の分け方:
+
+- machine-local fixture path scan は決定的なので TODO 化する
+- tree-sitter 同期 warning、generated index direct edit warning、diff trigger router は false positive / waiver / CI 配置が未決なので open question 化する
+- explicit empty fixture、byte-stable update、observer wrapper、quiet recovery のように既に test/harness/golden 側へ落ちたものは active checklist に残さない
+
+## checklist の使い方
+
+この checklist は全項目を毎回読むものではない。自動化できない項目について、lane 実装・セルフレビュー・Devin Review 対応で、**触った領域に対応する 3–7 件だけ**を選んで確認する。
 
 1. lane 開始時: diff が触りそうな領域の trigger を見て、関係する項目を lane ノートへ写す
 2. 実装後: 各項目について evidence（test / fixture / golden / decision）または「対象外」の理由を確認する
-3. PR review 時: レビュー指摘が checklist 項目の再発なら、単に直すだけでなく test/decision へ落とせないか見る
-4. closeout: 新しい pitfall を追加する前に、既存項目へ統合できるか、もう test/decision へ転写済みで退役させられるかを確認する
+3. PR review 時: レビュー指摘が checklist 項目の再発なら、単に直すだけでなく test/decision/repo check へ落とせないか見る
+4. closeout: 新しい pitfall を追加する前に、既存項目へ統合できるか、test/decision/repo check へ転写済みで退役させられるかを確認する
 
-「round に書いたことを全員が覚えている」ことを前提にしない。checklist は記憶ではなく、確認質問の表として使う。
+「round に書いたことを全員が覚えている」ことを前提にしない。checklist は記憶ではなく、自動化できなかった確認質問の表として使う。
 
 ## A. wave 運用・レビュー共通
 
 | trigger | 確認質問 | 主な出典 |
 | --- | --- | --- |
-| 診断・fixture・meta-test を変える | 期待値を先に red にしたか。red を再現できない理由を検証レポートへ書いたか | wave50–55 |
-| lane scope 外の問題を見つけた | lane では実装せず、検証レポートへ具体的に残したか。TODO/open-questions への登録は closeout へ送ったか | wave50 |
-| spec/実装/文書のずれを見つけた | closeout に送らず `docs/implementation-gaps.md` へ即時登録したか | wave50 |
 | 調査 lane | 動く positive probe だけでなく、まだ失敗する negative probe と推奨代替を残したか | wave52 |
-| 生成索引・生成文書を変える | 生成物を直接直さず、生成元と生成コマンドを直したか | wave55 |
 | chained PR / 調査 lane の review | base 差分込みで読んで、実装修正と closeout 記録を混ぜていないか | wave56 |
 
 ## B. fixture / test harness
@@ -32,8 +38,6 @@
 | trigger | 確認質問 | 主な出典 |
 | --- | --- | --- |
 | `testdata/spec` の positive/negative fixture | 例は self-contained で、目的の診断へ到達するか。前段の syntax/type error で無効化されていないか | wave43, wave53 |
-| notes/labels/fixes が「出ない」ことを確認したい | フィールドを省略せず explicit empty (`[]`) で固定したか | wave55 |
-| fixture update | compiler wire の byte order/escaping を保つか。意味的再エンコードで無関係差分を出さないか | wave55 |
 | fixture portability | machine-local absolute path を書かないか。escaping 後の wire form でも portable か。`-update` が書き戻さないか | wave56–58 |
 | `-update` 実行後 | `git status` で無関係 fixture の churn を revert したか | wave38 |
 | rollback/atomicity test | 成功だけでなく失敗経路に到達することを assertion で pin したか | wave52–53 |
@@ -51,7 +55,6 @@
 | provenance | `types` の意味表現に provenance を埋めず、owner/checker metadata から引いているか | wave58 |
 | provenance | alias expansion 後では宣言 surface の由来が失われないか。expansion 前の情報を保存しているか | wave59 |
 | provenance label | declaration/type argument/use site が分かれる mismatch を single label に押し込んでいないか。複合 provenance が無理なら no label を選んだか | wave60 |
-| error recovery | recovery artifact を `Unit` などの具体型へ bind していないか。quiet にしつつ independent mismatch まで消していないか | wave54–55 |
 | 誤パース診断 | suppression より先に、最初のエラーへ修正方向を出しているか | wave54 |
 | sanitization | 1 診断だけでなく renderer-wide に扱っているか。JSON payload/data と text rendering の責務を混ぜていないか | wave56, wave60 |
 | structured output | structured report が正しくても process output 全体が structured とは限らないことを明示したか | wave60 |
@@ -81,7 +84,6 @@
 | host namespace | Gom 側で衝突しなくても、生成 Go の package alias/predeclared type と衝突しないか | wave48 |
 | dependency source | 診断や codegen が compile 後に disk を読み直さず、compile-time snapshot/bytes を使っているか | wave56 |
 | ownership/lifetime | candidate index、diagnostic bytes、cache の owner と lifetime を分けているか。renderer/global map に寿命を持たせていないか | wave57 |
-| observer/runtime wrapper | observer 無効時に recover/rethrow semantics が実行されないか。no-op callback を呼ぶだけの設計にしていないか | wave58–59 |
 | initialization hook | generated initialization hook が無関係な package-level dependency を作らないか | wave47 |
 | write helper guard | 共用 write helper に入れた guardが、生成物以外の sentinel/test 経路まで壊さないか | wave45 |
 
@@ -97,11 +99,16 @@
 | tutorial/examples audit | 新機能列挙ではなく stale 検出から始めたか。実装済み機能を「not implemented yet」と教えていないか | wave60 |
 | tool inventory | コマンド名だけでなく、同名 path 優先・module context・compiler-registered surface など解決条件まで書いたか | wave51 |
 
-## lint/vet 風の利用草案
+## ツール化 / lint/vet 風の利用草案
 
 ### 位置づけ
 
-この checklist そのものは lint ではない。多くの項目は意味判断を必要とし、機械的な正誤判定ができない。したがって vet 風に使う場合は、最初から「違反を検出する linter」ではなく、**diff から該当 checklist を提示する router** にする。
+この checklist そのものは lint ではない。多くの項目は意味判断を必要とし、機械的な正誤判定ができない。ツール化は 2 層に分ける。
+
+1. **hard rule**: machine-local path scan のように正が一意で誤検出が少ないもの。`make check` / CI に入れられる
+2. **router**: diff path/token から該当 checklist を report-only で提示するもの。違反を検出する linter ではない
+
+router は checklist 運用を強制するためではなく、必要な時だけ該当項目を見つける補助とする。
 
 ### 想定コマンド
 
@@ -113,19 +120,19 @@ $ go run ./internal/tool/pitfallvet -base origin/main
 
 ```text
 testdata/spec/E0401_record/expected.json
+  [fixture] 目的の診断へ到達する fixture か
   [fixture] machine-local absolute path がないか
-  [fixture] negative notes/labels/fixes は explicit empty か
 
 internal/check/unify.go
   [inference] speculative inference が外側 meta を汚染していないか
-  [inference] recovery artifact を具体型へ bind していないか
+  [inference] provenance を alias expansion 前の owner metadata から引いているか
 
 internal/diag/emit_text.go
   [diagnostic] sanitization は renderer-wide か
   [diagnostic] structured payload と text rendering の責務を分けているか
 
 rt/panic.go, internal/codegen/...
-  [runtime] observer 無効時に recover/rethrow semantics が実行されないか
+  [runtime] dependency bytes/cache の owner と lifetime は明確か
 ```
 
 ### trigger の初期案
