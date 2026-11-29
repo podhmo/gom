@@ -22,9 +22,19 @@
 
 ## To Be Implemented
 
+- [ ] **TUT-1 既存 tutorial step の freshness を修正する**（依存: なし、**wave61 lane A として採択**）: step 5 の stale な stdlib List 記述を直し、step 14/19/20/10 に wave25–59 の必要な user-visible delta を小さく追加する。record literal/context inference は lane B に分離する（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)、[decision](docs/decisions/2026-11-29-tutorial-examples-freshness.md)）
+
+- [ ] **TUT-2 record literal/context inference を step 5 へ追加する**（依存: TUT-1、**wave61 lane B として採択**）: 型名前置 record literal、same-shaped record の E0407 回避、静的 expected type による bare literal、constructor application 優先の境界を step 5 で教える（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
+
+- [ ] **TUT-3 stdlib `str` の短文 tutorial step を追加する**（依存: TUT-2、**wave61 lane C として採択**）: byte length/get/slice/runes、byte index 前提、invalid UTF-8 の U+FFFD、Go `strings` との使い分けを新規 step で教える（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
+
+- [ ] **TUT-4 panic observer の advanced tutorial step を追加する**（依存: TUT-3、**wave61 lane D として採択**）: `Panic.install`、JSON Lines report、rethrow、Task 二重報告抑制、plaintext panic が混ざる境界を新規 step で教える。capture API は入れない（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)、[運用検証](docs/sketch/2026-11-29-wave60-lane-e-panic-operations-verify.md)）
+
+- [ ] **TUT-5 multi-file / `.gomi` / tooling capstone tutorial step を追加する**（依存: TUT-4、**wave61 lane E として採択**）: library package + `.gomi` + main package で abstract record invariant、`gom info`、依存 emit を通し、`@extern` は最小 shim 1 つに限定する（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
+
 - [ ] **E0201-4 import 追加 safe fix を実装する**（依存: なし）: 未 import stdlib module candidate に default short-name import の safe fix を付ける。canonical sort、import なしファイル、leading comment ownership、alias/重複 import 抑止、複数 diagnostic 同時適用の dedup/ordering、positive/negative fixture を含める（[decision](docs/decisions/2026-11-28-import-addition-safe-fix.md)、[調査](docs/sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)）
 
-- [ ] **DIAG-4 diagnostic free text を text renderer で sanitize する**（依存: なし）: `message` / `details` / `notes` / fix title / label message に入る terminal-active control character を source snippet と同じ visible replacement へ通す。note/fix title の newline 規則と tab 展開を red-first fixture で決め、E0603 struct tag 経路の end-to-end fixture を含める。JSON payload と `data` は変えない（[decision](docs/decisions/2026-11-29-diagnostic-text-sanitization.md)、[調査](docs/sketch/2026-11-29-wave60-lane-d-text-sanitization-verify.md)）
+- [ ] **DIAG-4 diagnostic free text を text renderer で sanitize する**（依存: TUT-5、**wave61 lane F として採択**）: `message` / `details` / `notes` / fix title / label message に入る terminal-active control character を source snippet と同じ visible replacement へ通す。note/fix title の newline 規則と tab 展開を red-first fixture で決め、E0603 struct tag 経路の end-to-end fixture を含める。JSON payload と `data` は変えない（[decision](docs/decisions/2026-11-29-diagnostic-text-sanitization.md)、[調査](docs/sketch/2026-11-29-wave60-lane-d-text-sanitization-verify.md)）
 
 
 
