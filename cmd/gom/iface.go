@@ -571,8 +571,11 @@ func expandPackageSiblingInputs(paths []string) ([]string, error) {
 		}
 		entries, err := os.ReadDir(filepath.Dir(p))
 		if err != nil {
-			add(p)
-			continue
+			if os.IsNotExist(err) {
+				add(p)
+				continue
+			}
+			return nil, err
 		}
 		for _, entry := range entries {
 			if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".gom") {
@@ -580,7 +583,13 @@ func expandPackageSiblingInputs(paths []string) ([]string, error) {
 			}
 			m := filepath.Join(filepath.Dir(p), entry.Name())
 			st, err := os.Stat(m)
-			if err != nil || st.IsDir() {
+			if err != nil {
+				if os.IsNotExist(err) {
+					continue
+				}
+				return nil, err
+			}
+			if st.IsDir() {
 				continue
 			}
 			add(m)
