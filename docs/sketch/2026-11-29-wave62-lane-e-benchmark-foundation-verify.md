@@ -40,6 +40,13 @@ smoke run は benchtime 1000 回だけの確認なので ns/op ratio は性能�
 - `go test ./bench -run '^$' -bench . -benchmem -count=1 -benchtime=1000x` — pass
 - CI 設定ファイルは変更していない。閾値 failure も追加していない
 
+## review follow-up
+
+- `scripts/bench-generated.sh` は `go test` の exit status を pipeline 経由で落とさず、失敗時も stderr/stdout partial を見せて非零終了する
+- `gom info` / `gom build` の stdout を捨てない。regeneration failure の diagnostic が見える
+- `scripts/bench-ratio.py` は repeated benchmark sample を metric ごとの median へ集約し、CPU suffix のない `GOMAXPROCS=1` output も読む
+- 確認: `COUNT=1 BENCHTIME=0.01s sh scripts/bench-generated.sh /tmp/gom-bench-test.txt` pass、`python3 scripts/bench-ratio.py /tmp/gom-bench-test.txt` pass、`COUNT=bad ...` は status 2
+
 ## 残件
 
 - workload は lane scope どおり小さい dispatch/allocation/match のみ。より大きい generated-code performance suite は別途設計する
