@@ -1,6 +1,6 @@
 # wave60 prompts
 
-状態: 採択済み（lane A は不採用、lane B→C→D→E を採用、2026-11-28）
+状態: 採択済み（lane A は不採用、lane B→C→D→E→F を採用、2026-11-28 / lane F 追加は 2026-11-29）
 
 ## lane A: import 追加 safe fix の実装
 
@@ -21,6 +21,10 @@ message/details/note/fix title に入る attacker-controlled text を source sni
 ## lane E: panic reporting運用の検証
 
 wave59 lane A の observer policy を小さな example / tutorial 相当で使い、JSON Lines encoder 例・AWS 風ログ運用・Task 二重報告抑制の実用性を検証する。仕様変更や capture API は lane に入れない。
+
+## lane F: tutorial/examples freshness audit
+
+tutorial と examples の最終更新 wave を基準に、wave25–59 の user-visible delta を対応付けて棚卸しする。少なくとも stdlib traversal/filter 系、型名前置 record literal と record 文脈推論、`@method` 境界、整数幅、`str`、snapshot、診断 UX、panic observer を対象に、既存 step 更新・新規 step 追加・example 改修・見送りを分類する。複数ファイル/`.gomi`/`@extern`/tooling 系の教材責務も 2026-11-24 の gap 列挙から再評価する。成果物は audit/decision と wave61 実装案。tutorial/examples の更新実装は lane に入れない。
 
 ## 候補外
 
