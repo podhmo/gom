@@ -425,6 +425,11 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "gom info: %v\n", err)
 		return diag.ExitInternal
 	}
+	inPaths, err = expandPackageSiblingInputs(inPaths)
+	if err != nil {
+		fmt.Fprintf(stderr, "gom info: %v\n", err)
+		return diag.ExitInternal
+	}
 	inputs, err := readInputs(inPaths)
 	if err != nil {
 		fmt.Fprintf(stderr, "gom info: %v\n", err)
@@ -545,6 +550,42 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 		return diag.ExitInternal
 	}
 	return rep.ExitCode()
+}
+
+// expandPackageSiblingInputs completes each .gom input to its package's
+// direct sibling .gom files. A .gomi is package-wide: drafting from one
+// file only would silently erase the public members its siblings declare.
+func expandPackageSiblingInputs(paths []string) ([]string, error) {
+	var out []string
+	seen := map[string]bool{}
+	add := func(p string) {
+		if !seen[p] {
+			seen[p] = true
+			out = append(out, p)
+		}
+	}
+	for _, p := range paths {
+		if !strings.HasSuffix(p, ".gom") {
+			add(p)
+			continue
+		}
+		matches, err := filepath.Glob(filepath.Join(filepath.Dir(p), "*.gom"))
+		if err != nil {
+			return nil, err
+		}
+		if len(matches) == 0 {
+			add(p)
+			continue
+		}
+		for _, m := range matches {
+			st, err := os.Stat(m)
+			if err != nil || st.IsDir() {
+				continue
+			}
+			add(m)
+		}
+	}
+	return out, nil
 }
 
 // samePackageDir reports whether path sits in the package directory.

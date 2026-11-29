@@ -24,7 +24,7 @@
 
 - `internal/iface/private.go` に prior `.gomi` の公開メンバ名 scan を追加した。signature 保持ではなく、author が公開面へ書いた member existence を見る
 - `internal/iface/draft.go` は、prior に公開宣言も private claim もない `fn` / 単一名 `let` を、生成した canonical 宣言を持つ `//gom:private` 行へ落とす
-- hidden member の import は private directive の canonical 比較に必要なので `.gomi` へ残す。import を落とすと、外部型を使う helper が次回再生成で一致判定に失敗して公開面へ戻る。同名の公開宣言と private claim が両方あるときは公開宣言を優先し、矛盾した private claim を落とす
+- hidden member の import は private directive の canonical 比較に必要なので `.gomi` へ残す。import を落とすと、外部型を使う helper が次回再生成で一致判定に失敗して公開面へ戻る。同名の公開宣言と private claim が両方あるときは公開宣言を優先し、矛盾した private claim を落とす。`gom info` のファイル入力は package-wide artifact なので同じ directory の直接 sibling `.gom` を含める
 - 型宣言と複数名 `let` は対象外で従来どおり公開面へ出す
 - 既存 private claim の exact-carry は変えない。canonical declaration が変わったメンバは公開面へ戻る
 

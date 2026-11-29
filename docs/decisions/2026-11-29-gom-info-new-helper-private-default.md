@@ -20,6 +20,7 @@ wave61 lane E では、implementation へ追加した lowercase helper `positive
 - 型宣言と複数名を束ねる `let` は対象外で、従来どおり公開面へ出す。wave63 lane C の対象は lowercase helper であり、型 export の default は変えない
 - prior の package clause が現在の package と違う場合は従来どおり directive seed として使わず、初回 draft と同じく公開する
 - private claim の宣言が import qualifier を含むとき、その import は `.gomi` に残す。directive の canonical 比較は import path へ正規化するため、import を落とすと次回再生成で同じ宣言を一致判定できない
+- `gom info` のファイル入力は package-wide artifact を作るため、同じ directory の直接 sibling `.gom` を含める。単一ファイルだけで再生成すると sibling の公開宣言が落ち、private default がそれらの復帰を妨げる
 
 この default は API stability を優先する。公開漏れは consumer から見れば不足として分かるが、公開しすぎた API は後から狭めにくい。
 

@@ -2800,6 +2800,44 @@ fn public () -> Int
 	}
 }
 
+func TestInfoFileInputIncludesSiblingPackageMembers(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/a.gom": `package lib
+
+fn public_a () -> Int = 1
+`,
+		"lib/b.gom": `package lib
+
+fn public_b () -> Int = 2
+`,
+		"lib/lib.gomi": `package lib
+
+fn public_a () -> Int
+
+fn public_b () -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib", "a.gom"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(gomi)
+	for _, want := range []string{"fn public_a () -> Int", "fn public_b () -> Int"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("file-input regeneration dropped sibling public member %q:\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "//gom:private fn public_b") {
+		t.Errorf("sibling public member became private:\n%s", text)
+	}
+}
+
 // TestInfoCarriesExternEscapeDirectives: extern implementations have no
 // inspectable Gom body, so regeneration carries their prior noescape /
 // result-notaint claims. Non-extern members are re-inferred instead — a
