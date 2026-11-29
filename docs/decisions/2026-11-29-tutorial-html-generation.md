@@ -18,6 +18,17 @@ tutorial HTML 化は **small Go generator** 方式にする。`tutorial/README.m
 - theme は repo 内 CSS とし、dark mono を base、長文用 light contrast を alternate 候補にする。font asset は system font stack 優先で、web font を vendored 追加しない
 - peitho や mdBook に合わせた Markdown 変換層は作らない。どちらを使っても `.gom` comment/code extraction が必要なので、HTML emission まで small generator で閉じる方が依存と変換段数を減らせる
 
+
+## wave64 lane D の extraction / navigation acceptance
+
+implementation では次を固定した。
+
+- standalone `//` comment は reading order を保った prose block とし、`//gom:` directive は compiler metadata なので code block に残す。trailing comment は対象行の注釈なので code に残す
+- `.gom` 以外にも、step の理解に必要な sibling `.gomi`・handwritten Go shim・`expected*.txt` を同じ directory から読む。generated marker を持つ `.go` と同名 `.gom` の生成 sibling は除く
+- index は `tutorial/README.md` の Steps table だけを step 一覧の正に使い、step 番号の連続性と directory existence を generator が検査する
+- 各 page は `step N of total`、index link、prev/next link を上部と下部に出し、端では無効化する。ArrowLeft/ArrowRight は存在する端だけに出力する
+- mobile acceptance は 680px 以下の media query、1 column index、48px 以上の nav target。structural test は index completeness、端の prev/next、current position、keyboard output、mobile CSS、決定的再生成を検査する
+
 ## 比較
 
 | 候補 | navigation 適合 | dependency footprint | source-of-truth 適合 | 判定 |

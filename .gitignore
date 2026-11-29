@@ -38,3 +38,6 @@ go.work.sum
 
 # Quint/Apalache model-checker scratch output
 /_apalache-out/
+
+# Generated tutorial static site
+/tutorial/_site/
