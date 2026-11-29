@@ -131,7 +131,7 @@ type Detail struct {
 }
 
 // Diagnostic is the internal representation of one compiler message —
-// the source of truth from which the JSON Lines, text and LSP
+// the source of truth from which the JSON Lines and text
 // renderings are derived (docs/design.md section 2.3).
 //
 // Code is a stable identifier. Message is a single line of English and

@@ -3,7 +3,7 @@
 // UTF-8 byte offsets, severity, stable error codes, one-line English
 // messages, structured data, notes, and suggested fixes.
 //
-// Output formats (JSON Lines, text, LSP) are renderings of this internal
+// Output formats (JSON Lines and text) are renderings of this internal
 // form and are invisible to the compiler proper; line and column are
 // computed only at output time (docs/design.md section 2.3). The
 // emitters live here too: Report.WriteJSONLines and Report.WriteText

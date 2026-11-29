@@ -8,7 +8,7 @@ package diag
 // conversion that produced it: LineIndex.Pos counts Unicode code
 // points — the column unit of the JSON and text formats — while
 // LineIndex.PosUTF16 counts UTF-16 code units for coordinate systems
-// such as LSP.
+// that need them; the current JSON and text outputs use Pos.
 //
 // The JSON tags mirror the position objects of the message format so
 // that renderings can marshal a Pos directly.
