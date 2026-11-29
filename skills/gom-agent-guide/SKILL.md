@@ -21,6 +21,11 @@ this file first**, then the `references/` files for depth, then
 `docs/spec.md` (the normative spec, in Japanese) when a question
 remains.
 
+This guide is the syntax/toolchain reference. When the task is design
+judgment — domain modeling, error/nil boundaries, Go interop ownership,
+or performance trade-offs — use
+[`idiomatic-gom`](../idiomatic-gom/SKILL.md) alongside it.
+
 Every `gom`-fenced block in this skill is verified by `gom check` in
 CI; blocks marked `fail` are verified to produce a diagnostic.
 
