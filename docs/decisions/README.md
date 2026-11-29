@@ -320,4 +320,5 @@
 | [gom-info-new-helper-private-default](2026-11-29-gom-info-new-helper-private-default.md) | `gom info` 再生成の新規 lowercase value は private default にする | 採用 |
 | [runtime-value-shape](2026-11-29-runtime-value-shape.md) | 値表示・幅丸め・structural equality を rt.Shape へ集約する | 採用 |
 | [tutorial-examples-freshness](2026-11-29-tutorial-examples-freshness.md) | tutorial/examples freshness audit と更新方針 | 採用（監査済み・wave61 lane A–E として採択済み） |
+| [tutorial-html-generation](2026-11-29-tutorial-html-generation.md) | tutorial HTML 化は small Go generator 方式にする | 採用 |
 <!-- END GENERATED -->

@@ -28,6 +28,7 @@
 
 ### ドキュメント
 
+- [ ] **D-5 tutorial static HTML generator を実装する**（依存: なし、wave63 lane F で採択）: `tutorial/README.md` と numbered `.gom` fixture から static HTML を生成し、index/prev/next/current position/mobile/keyboard navigation を備える。source を fork せず、生成 HTML は commit しない。comment extraction 規則と navigation acceptance test を先に決める（[decision](docs/decisions/2026-11-29-tutorial-html-generation.md)、[調査](docs/sketch/2026-11-29-wave63-lane-f-tutorial-html-verify.md)）
 - [ ] **D-3 `README.md` を書く**: 言語の概要・ビルド/実行の quick start・ツール群（`gom build`/`check`/`fmt`/`info`）・ドキュメントへの導線（spec/design/tutorial）を載せる。**プロジェクト終盤に書く** — 機能が増えるたびに更新対象になるのを避けるため、内容が安定してから一括で書く（ユーザー指定）。PR #3 で英語 README の初版は入ったが、十分性の最終判定は終盤に行う
 - [ ] **D-4 tutorial/examples の module 配置の最終整理**: tutorial の章別 go.mod は削除済みで、現行は repository root の go.mod + test/run 時の scratch module 合成。examples/tutorial が利用者からどう見えるかを決める終盤に、quick start・`gom init` 要否・外部依存の扱いと合わせて最終確認する。**D-3 と同程度の後の作業**（ユーザー指定。2026-11-26 に stale な前提を修正）
 
