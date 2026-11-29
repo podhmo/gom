@@ -24,17 +24,19 @@
 
 ### examples
 
-- [ ] **MODLIB-1 module-layout example を実装する**（依存: なし、wave65 lane B で採択）: `examples/module-layout/`（仮称）に publishable Gom library、Gom consumer module、handwritten Go consumer module、最小 `@extern` shim を追加する。third-party dependency と multi-package Gom application は入れない（[decision](docs/decisions/2026-11-30-module-layout-example-placement.md)）
 
 ### ドキュメント
 
-- [ ] **TUTHTML-2 tutorial HTML の使用導線を整える**（wave65 lane D で採択）: generator の実行方法と output の見方を README/guide へ反映し、desktop/mobile 幅の実画面を確認して必要な CSS/accessibility 修正だけを行う。生成 HTML は commit しない
+- [ ] **IDIOMATIC-1 idiomatic-gom skill を作る**（依存: なし、wave66 lane B で採択）: なぜ Gom で書くか、設計・意思決定の思考、sum types + exhaustive pattern matching、nil safety、performance caveats を扱う利用者向け skill を作る。compiler 内部 guide と分離し、言語仕様は変えない
+- [ ] **TUTHTML-3 tutorial HTML を GitHub Pages で公開する**（依存: TUTHTML-2、wave66 lane C で採択）: generated static site を commit せず、main branch への push 時に CI で生成して Pages artifact として deploy する最小経路を実装する。custom domain/versioned archive/external static site dependency は入れない
+
 - [ ] **D-3 `README.md` を書く**: first-read の user-facing README として、言語の概要・compiler 入手/ビルド・最短 `gom run` / `gom init` quick start・主要ツール群・ドキュメント/examples への link map を載せる。module/publish story の詳細は D-4 へ残す（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)）。**プロジェクト終盤に書く** — 機能が増えるたびに更新対象になるのを避けるため、内容が安定してから一括で書く（ユーザー指定）。PR #3 で英語 README の初版は入ったが、十分性の最終判定は終盤に行う
 - [ ] **D-4 tutorial/examples の module 配置の最終整理**: tutorial/examples が repository 内教材・copy template・publishable module example のどれを主役にするか、generated `.go` commit/ignore、external dependency、実 publish/versioning、multi-package/workspace、`gom init` advanced semantics を最終確認する。**D-3 と同程度の後の作業**（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)、ユーザー指定。2026-11-26 に stale な前提を修正）
 
 ### 計測
 
-- [ ] **BENCH-3 direct/opaque inline boundary benchmark を記録する**（依存: BENCH-2、wave65 lane C で採択）: deliberate direct/opaque pair で direct call・opaque call・handwritten direct inlining の差を分離する。CI 実行や閾値 failure は入れない
+- [ ] **BENCH-4 invalid variant fallback の inline cost を下げる**（依存: BENCH-3、wave66 lane A で採択）: generated match の direct call inline を阻害している invalid variant fallback を調べ、cold helper / cheaper panic path / 生成形の小さい修正と before/after benchmark を入れる。match lowering 全面や benchmark suite 拡張は入れない
+
 
 ### P0 Go 出力の実現可能性の検証
 
@@ -52,5 +54,3 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
-
-- [ ] **GOMI-FMT-1 `gom info` / `gom fmt` serialization mismatch を直す**（wave65 lane A で採択）: `gom info` の生成する `.gomi` が `gom fmt --check` を通らず、再生成と手動 formatting の間で出力が往復する。canonical serialization の正を決め、round-trip fixture で固定する（[gap](docs/implementation-gaps.md)）
