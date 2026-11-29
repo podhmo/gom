@@ -1,0 +1,12 @@
+package ex
+
+fn takes (x: Int) -> Int = x
+fn add (x: Int) (y: Int) -> Int = x + y
+fn pair (x: Int) (~s: String) -> String = s
+
+fn f () -> Unit = {
+  ignore (takes "bad")
+  ignore (add 1 "bad")
+  ignore (pair 1 ~s: true)
+  ()
+}

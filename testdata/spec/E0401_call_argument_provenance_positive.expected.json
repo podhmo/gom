@@ -1,0 +1,127 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Int, got String",
+      "span": {
+        "file": "E0401_call_argument_provenance_positive.gom",
+        "start": {
+          "line": 8,
+          "col": 17,
+          "offset": 162
+        },
+        "end": {
+          "line": 8,
+          "col": 22,
+          "offset": 167
+        }
+      },
+      "data": {
+        "actual": "String",
+        "expected": "Int"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "E0401_call_argument_provenance_positive.gom",
+            "start": {
+              "line": 3,
+              "col": 14,
+              "offset": 25
+            },
+            "end": {
+              "line": 3,
+              "col": 17,
+              "offset": 28
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ]
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Int, got String",
+      "span": {
+        "file": "E0401_call_argument_provenance_positive.gom",
+        "start": {
+          "line": 9,
+          "col": 17,
+          "offset": 185
+        },
+        "end": {
+          "line": 9,
+          "col": 22,
+          "offset": 190
+        }
+      },
+      "data": {
+        "actual": "String",
+        "expected": "Int"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "E0401_call_argument_provenance_positive.gom",
+            "start": {
+              "line": 4,
+              "col": 21,
+              "offset": 61
+            },
+            "end": {
+              "line": 4,
+              "col": 24,
+              "offset": 64
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ]
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected String, got Bool",
+      "span": {
+        "file": "E0401_call_argument_provenance_positive.gom",
+        "start": {
+          "line": 10,
+          "col": 22,
+          "offset": 213
+        },
+        "end": {
+          "line": 10,
+          "col": 26,
+          "offset": 217
+        }
+      },
+      "data": {
+        "actual": "Bool",
+        "expected": "String"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "E0401_call_argument_provenance_positive.gom",
+            "start": {
+              "line": 5,
+              "col": 23,
+              "offset": 103
+            },
+            "end": {
+              "line": 5,
+              "col": 29,
+              "offset": 109
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ]
+    }
+  ]
+}

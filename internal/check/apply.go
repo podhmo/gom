@@ -1029,6 +1029,7 @@ func (c *checker) checkGomApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol
 
 	out := &Apply{Base: baseOf(e.Sp, nil), Fn: fn}
 	expectations := c.applyParamExpectationsImpl(fn.Type(), params, e.Args, recordWant, e.Sp, recordBoundary)
+	provenance := c.callParamProvenance(callee)
 
 	// `g args` where `g`'s type waits on a deferred member —
 	// a variable aliasing the member's standing meta
@@ -1118,7 +1119,7 @@ func (c *checker) checkGomApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol
 
 	for _, a := range e.Args {
 		if a.Spread {
-			c.spreadRecordArgs(a, fn, params, used, out, &argToParam, &unmapped)
+			c.spreadRecordArgs(a, fn, params, used, out, &argToParam, &unmapped, provenance)
 			continue
 		}
 		label := ""
@@ -1201,12 +1202,12 @@ func (c *checker) checkGomApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol
 			*syntax.GoExpr, *syntax.For, *syntax.SelectExpr,
 			*syntax.Assign, *syntax.ListLit, *syntax.TupleLit, *syntax.Ascribe,
 			*syntax.RecordLit:
-			argExpr = c.checkExpr(a.Value, pt)
+			argExpr = c.checkExprAt(a.Value, pt, provenanceAt(provenance, pi))
 		default:
 			panic("unreachable")
 		}
 		if contextual && pi >= 0 && argExpr != nil {
-			argExpr = c.conformExpr(argExpr, params[pi].Type, a.Value.Span())
+			argExpr = c.conformExprAt(argExpr, params[pi].Type, a.Value.Span(), provenanceAt(provenance, pi))
 		}
 		out.Args = append(out.Args, Arg{Label: label, LabelSp: labelSp, Value: argExpr})
 		argToParam = append(argToParam, pi)
@@ -1429,16 +1430,16 @@ func (c *checker) overApply(ret types.Type, extras []Expr, extraIdx []int, args 
 // positional arguments is fine because each fill an independent
 // slot.
 func (c *checker) spreadRecordArgs(a syntax.Arg, fn Expr, params []types.FuncParam,
-	used []bool, out *Apply, argToParam *[]int, unmapped *bool) {
+	used []bool, out *Apply, argToParam *[]int, unmapped *bool, provenance []diag.Span) {
 	x := c.checkExpr(a.Value, nil)
-	c.spreadApply(x, a.Sp, fn, params, used, out, argToParam, unmapped)
+	c.spreadApply(x, a.Sp, fn, params, used, out, argToParam, unmapped, provenance)
 }
 
 // spreadApply expands a checked `~..e` record value — the
 // convention-decided half of spreadRecordArgs, shared by the
 // deferred-apply replay (which carries an already-checked Value).
 func (c *checker) spreadApply(x Expr, sp diag.Span, fn Expr, params []types.FuncParam,
-	used []bool, out *Apply, argToParam *[]int, unmapped *bool) {
+	used []bool, out *Apply, argToParam *[]int, unmapped *bool, provenance []diag.Span) {
 	con, ok := types.Chase(x.Type()).(*types.Con)
 	var ti *typeInfo
 	if ok {
@@ -1494,7 +1495,7 @@ func (c *checker) spreadApply(x Expr, sp diag.Span, fn Expr, params []types.Func
 			// conformExpr, not bare unify — a spread field needs
 			// the same implicit conversions as a written argument
 			// (`List` → `Go.Slice`, interface boxing, ...).
-			arg = c.conformExpr(argExpr, params[pi].Type, sp)
+			arg = c.conformExprAt(argExpr, params[pi].Type, sp, provenanceAt(provenance, pi))
 			*argToParam = append(*argToParam, pi)
 		}
 		out.Args = append(out.Args, Arg{Label: fi.name, LabelSp: sp, Value: arg})
@@ -1632,7 +1633,7 @@ func (c *checker) checkGoApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol,
 			var spMap []int
 			var unm bool
 			sp, undo := c.goSpreadParams(goParams, variadic, arity, g.sp)
-			c.spreadApply(x, g.sp, fn, sp, used, tmp, &spMap, &unm)
+			c.spreadApply(x, g.sp, fn, sp, used, tmp, &spMap, &unm, nil)
 			undo()
 			out.Args = append(out.Args, tmp.Args...)
 			mapping = append(mapping, spMap...)
@@ -2145,7 +2146,7 @@ func (c *checker) replayGoApply(pa *pendingApply) {
 			var spMap []int
 			var unm bool
 			sp, undo := c.goSpreadParams(goParams, variadic, arity, g.sp)
-			c.spreadApply(g.x, g.sp, me, sp, used, tmp, &spMap, &unm)
+			c.spreadApply(g.x, g.sp, me, sp, used, tmp, &spMap, &unm, nil)
 			undo()
 			newArgs = append(newArgs, tmp.Args...)
 			mapping = append(mapping, spMap...)
@@ -2595,7 +2596,7 @@ func (c *checker) replayGomApply(pa *pendingApply) {
 			// expand it now that the callee's convention is decided.
 			tmp := &Apply{}
 			var spMap []int
-			c.spreadApply(a.Value, a.Span(), e.Fn, params, used, tmp, &spMap, &unmapped)
+			c.spreadApply(a.Value, a.Span(), e.Fn, params, used, tmp, &spMap, &unmapped, nil)
 			newArgs = append(newArgs, tmp.Args...)
 			argToParam = append(argToParam, spMap...)
 			continue

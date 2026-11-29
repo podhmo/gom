@@ -183,7 +183,7 @@ func (c *checker) checkRecordLit(e *syntax.RecordLit, want types.Type) Expr {
 				} else {
 					ft = fi.typ
 				}
-				if !usesTypeParam(fi.typ, ti.params) {
+				if !fi.usesParam {
 					fieldFrom = fi.sp
 				}
 			} else {
@@ -242,28 +242,6 @@ func (c *checker) checkRecordLit(e *syntax.RecordLit, want types.Type) Expr {
 	}
 	out.Base = baseOf(e.Sp, rt)
 	return out
-}
-
-// usesTypeParam reports whether t mentions one of the declaring
-// type's parameters. A field whose declaration is monomorphic may
-// still live in a generic record (`type Count a = { n: Int, ... }`):
-// its declaration then exactly states the expected type, while `v: a`
-// does not.
-func usesTypeParam(t types.Type, params []*types.Var) bool {
-	if len(params) == 0 {
-		return false
-	}
-	owned := map[int]bool{}
-	for _, p := range params {
-		owned[p.ID] = true
-	}
-	uses := false
-	varsIn(t, func(v *types.Var) {
-		if owned[v.ID] {
-			uses = true
-		}
-	})
-	return uses
 }
 
 // recordByFields resolves a record literal's type when no expected

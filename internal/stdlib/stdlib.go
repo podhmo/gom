@@ -63,6 +63,21 @@ type env struct {
 	typeCtors  map[*resolve.Symbol]map[string]*resolve.Symbol
 }
 
+// NoteEmbeddedGomis passes every embedded interface's diagnostic path
+// and exact bytes to note. The CLI uses it to resolve declaration spans
+// outside the compiler repository, where stdlib/list/list.gomi is not a
+// host file.
+func NoteEmbeddedGomis(note func(path string, src []byte)) {
+	for _, p := range packages {
+		gomiPath := p.pkg + "/" + p.pkg + ".gomi"
+		src, err := gomstdlib.Gomis.ReadFile(gomiPath)
+		if err != nil {
+			panic(fmt.Sprintf("read %s: %v", gomiPath, err))
+		}
+		note("stdlib/"+gomiPath, src)
+	}
+}
+
 // load compiles every embedded .gomi once and surfaces it into the
 // resolver/checker oracles. The sources ship inside the binary and
 // are part of the compiler's own test suite, so a failure here is a

@@ -61,14 +61,74 @@ const (
 // name is what patterns and selections see ("" when positional);
 // label is what call sites must write with `~` ("" when positional).
 type fieldInfo struct {
-	name  string
-	label string
-	index int
-	sym   *resolve.Symbol // KindField; nil for unnamed positional payload
-	typ   types.Type      // may contain the declaring type's param vars
-	sp    diag.Span
-	tag   string    // verbatim struct tag from `f : T \`tag\``
-	tagSp diag.Span // the backtick token's span (E0515 reports here)
+	name      string
+	label     string
+	index     int
+	sym       *resolve.Symbol // KindField; nil for unnamed positional payload
+	typ       types.Type      // may contain the declaring type's param vars
+	usesParam bool            // the surface field type mentions a declaring type param before alias expansion
+	sp        diag.Span
+	tag       string    // verbatim struct tag from `f : T \`tag\``
+	tagSp     diag.Span // the backtick token's span (E0515 reports here)
+}
+
+// syntaxTypeUsesParam reports whether a surface field type mentions
+// one of the declaring type's parameters before type checking expands
+// aliases. The syntactic test is the provenance rule's ownership test:
+// `Fixed a` still mentions `a` even when the alias body is monomorphic.
+func syntaxTypeUsesParam(t syntax.TypeExpr, params []*types.Var) bool {
+	if t == nil || len(params) == 0 {
+		return false
+	}
+	names := map[string]bool{}
+	for _, v := range params {
+		if v != nil {
+			names[v.Name] = true
+		}
+	}
+	var walk func(syntax.TypeExpr) bool
+	walk = func(t syntax.TypeExpr) bool {
+		switch t := t.(type) {
+		case *syntax.TypeVar:
+			return t.Name != nil && names[t.Name.Name]
+		case *syntax.TypeName:
+			return false
+		case *syntax.TypeApp:
+			if walk(t.Ctor) {
+				return true
+			}
+			for _, a := range t.Args {
+				if walk(a) {
+					return true
+				}
+			}
+			return false
+		case *syntax.TypeFn:
+			for _, p := range t.Params {
+				if walk(p.Type) {
+					return true
+				}
+			}
+			return walk(t.Ret)
+		case *syntax.TypeTuple:
+			for _, e := range t.Elems {
+				if walk(e) {
+					return true
+				}
+			}
+			return false
+		case *syntax.TypeRecord:
+			for _, f := range t.Fields {
+				if walk(f.Type) {
+					return true
+				}
+			}
+			return false
+		default:
+			panic("unreachable")
+		}
+	}
+	return walk(t)
 }
 
 // variantInfo is one constructor of a sum type: its symbol, its
@@ -376,6 +436,7 @@ func (c *checker) fieldInfoOf(f syntax.Field, index int, parent *typeInfo) *fiel
 		fi.sym = c.declSym(f.Name, resolve.KindField)
 	}
 	if f.Type != nil && parent != nil {
+		fi.usesParam = syntaxTypeUsesParam(f.Type, parent.params)
 		fi.typ = c.typeExpr(f.Type, parent.scope)
 		c.checkScopeTypeFree(f.Type, fi.typ, "field type")
 	} else if f.Type != nil {
@@ -398,14 +459,15 @@ func (c *checker) fieldInfoOf(f syntax.Field, index int, parent *typeInfo) *fiel
 // tfieldOf produces the typed TField of a resolved fieldInfo.
 func (c *checker) tfieldOf(fi *fieldInfo) TField {
 	return TField{
-		Sp:    fi.sp,
-		Name:  fi.name,
-		Label: fi.label,
-		Index: fi.index,
-		Sym:   fi.sym,
-		Type:  fi.typ,
-		Tag:   fi.tag,
-		TagSp: fi.tagSp,
+		Sp:            fi.sp,
+		Name:          fi.name,
+		Label:         fi.label,
+		Index:         fi.index,
+		Sym:           fi.sym,
+		Type:          fi.typ,
+		UsesTypeParam: fi.usesParam,
+		Tag:           fi.tag,
+		TagSp:         fi.tagSp,
 	}
 }
 

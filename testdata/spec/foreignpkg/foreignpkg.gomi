@@ -39,3 +39,6 @@ fn foo1 () -> Unit
 fn foo2 () -> Unit
 fn foo3 () -> Unit
 fn foo4 () -> Unit
+
+// Imported call-argument provenance fixture.
+fn takes_int (x: Int) -> Int

@@ -134,12 +134,13 @@ func (c *checker) registerForeignTypes(decls []*TypeDecl) {
 				}
 				for j, f := range v.Fields {
 					fi := &fieldInfo{
-						name:  f.Name,
-						label: f.Label,
-						index: j,
-						sym:   f.Sym,
-						typ:   f.Type,
-						sp:    f.Sp,
+						name:      f.Name,
+						label:     f.Label,
+						index:     j,
+						sym:       f.Sym,
+						typ:       f.Type,
+						usesParam: f.UsesTypeParam,
+						sp:        f.Sp,
 					}
 					vi.fields = append(vi.fields, fi)
 					if fi.sym != nil {
@@ -165,12 +166,13 @@ func (c *checker) registerForeignTypes(decls []*TypeDecl) {
 			ti.kind = kindRecord
 			for i, f := range body.Fields {
 				fi := &fieldInfo{
-					name:  f.Name,
-					label: f.Label,
-					index: i,
-					sym:   f.Sym,
-					typ:   f.Type,
-					sp:    f.Sp,
+					name:      f.Name,
+					label:     f.Label,
+					index:     i,
+					sym:       f.Sym,
+					typ:       f.Type,
+					usesParam: f.UsesTypeParam,
+					sp:        f.Sp,
 				}
 				ti.fields = append(ti.fields, fi)
 				if fi.sym != nil {

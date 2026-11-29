@@ -1,0 +1,7 @@
+package ex
+
+type Args = { s: Bool }
+
+fn pair (x: Int) (~s: String) -> String = s
+
+fn f (args: Args) -> Unit = ignore (pair 1 ~..args)

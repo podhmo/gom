@@ -56,6 +56,7 @@ func compileOptions(in input, checkOnly bool, seen *depSeen, gl *goimport.Loader
 	}
 	mods := map[string]map[string]*resolve.Symbol{}
 	gc := &gomimport.Config{Dir: dir, Go: gl, Sigs: gl, Modules: mods}
+	gomstd.NoteEmbeddedGomis(gomi.note)
 	gc.OnLoadGomi = func(p string, src []byte) {
 		gomi.note(p, src)
 		if seen != nil {
