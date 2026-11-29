@@ -45,6 +45,10 @@
 - [ ] UTF-16 diagnostic position helper の dead API を残すか: wave62 lane C で LSP 前提文書は現行 JSON/text renderer へ揃えたが、`internal/diag` の UTF-16 conversion helper には production caller がない。将来 LSP 復帰時の変換 helper として残すか、使われるまで削除するかを決める（[lane C 検証](sketch/2026-11-29-wave62-lane-c-lsp-output-docs-verify.md)）
 - [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
 
+### examples / 教材
+
+- [ ] examples に library/module boundary の実用例を追加するか: 現行 examples は gist-cli/linkcheck/rgrep の 3 CLI で、multi-file same-package application、Go stdlib interop、concurrency pipeline はカバーしている。一方で third-party dependency を持つ project、`.gomi` を public API として保守する library package、Gom 生成 package を handwritten Go から使う consumer、`@extern` backing を project layout として置く例、multi-package application はない。examples は feature catalog にしない方針と衝突するため、D-3/D-4 と generated `.go` placement decision の後に project-template 型 example を足すか、tutorial/testdata 側へ留めるかを決める（[lane F 監査](sketch/2026-11-29-wave62-lane-f-examples-freshness-verify.md)）
+
 ### Go 相互運用
 
 - [ ] `gom fix` の sibling `.gom` resolution は build tag や条件付き package 構成をどう扱うか: wave62 lane A は direct sibling `.gom` を name resolution にだけ含め、write allowlist は明示 input に限定した。異なる tag の兄弟 file で同名 binder が意図的に衝突し得る場合の扱いは未決（[lane A 検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
