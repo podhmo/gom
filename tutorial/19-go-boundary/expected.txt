@@ -2,6 +2,8 @@ timeout 5000000000
 ptr 42
 nil false, safe Some 0
 i32 301
+i64 3000000000
+u64 3000000000
 len 3, at 9 None
 sorted [1, 2, 3]
 nil slice len 0
