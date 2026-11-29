@@ -155,9 +155,16 @@ func includeSiblingInputs(inputs []input) ([]input, error) {
 			continue
 		}
 		dir := filepath.Dir(filepath.Clean(in.path))
-		matches, err := filepath.Glob(filepath.Join(dir, "*.gom"))
+		entries, err := os.ReadDir(dir)
 		if err != nil {
 			return nil, err
+		}
+		var matches []string
+		for _, entry := range entries {
+			if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".gom") {
+				continue
+			}
+			matches = append(matches, filepath.Join(dir, entry.Name()))
 		}
 		sort.Strings(matches)
 		for _, path := range matches {

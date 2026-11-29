@@ -1777,6 +1777,75 @@ fn sibling_unused () -> Unit = {
 	}
 }
 
+func TestFixSiblingScopePathBoundaries(t *testing.T) {
+	t.Parallel()
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	mainSrc := `package main
+
+fn f () -> Int = result.length
+`
+	siblingSrc := `package main
+
+type Box = { length: Int }
+
+let result : Box = { length = 3 }
+`
+
+	// A metacharacter in the parent directory is data, not a filepath.Glob
+	// pattern: sibling lookup still sees the definition and adds no import.
+	dir := writeFiles(t, map[string]string{
+		"[x/go.mod":      gomod,
+		"[x/main.gom":    mainSrc,
+		"[x/sibling.gom": siblingSrc,
+	})
+	mainPath := filepath.Join(dir, "[x", "main.gom")
+	code, out, errout := invoke("fix", mainPath)
+	if code != 0 {
+		t.Fatalf("gom fix bracket dir: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err := os.ReadFile(mainPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != mainSrc {
+		t.Fatalf("bracket-dir input changed: %q", got)
+	}
+
+	// Relative and absolute spellings of files in one package still form a
+	// single compile group.
+	dir = writeFiles(t, map[string]string{
+		"go.mod":      gomod,
+		"main.gom":    mainSrc,
+		"sibling.gom": siblingSrc,
+	})
+	mainAbs := filepath.Join(dir, "main.gom")
+	siblingAbs := filepath.Join(dir, "sibling.gom")
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	mainRel, err := filepath.Rel(cwd, mainAbs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout = invoke("fix", mainRel, siblingAbs)
+	if code != 0 {
+		t.Fatalf("gom fix mixed paths: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err = os.ReadFile(mainAbs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != mainSrc {
+		t.Fatalf("mixed-path input changed: %q", got)
+	}
+}
+
 // TestFixImportLeadingCommentAndAlias covers the two suppression or
 // ownership boundaries of the E0201 import fix: a line-comment block
 // stays with the import it introduced, while an alias import of the
