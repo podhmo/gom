@@ -22,22 +22,18 @@
 
 ## To Be Implemented
 
-- [ ] **E0201-4 import 追加 safe fix を実装する**（依存: なし、**wave62 lane A として採択**）: 未 import stdlib module candidate に default short-name import の safe fix を付ける。canonical sort、import なしファイル、leading comment ownership、alias/重複 import 抑止、複数 diagnostic 同時適用の dedup/ordering、positive/negative fixture を含める（[decision](docs/decisions/2026-11-28-import-addition-safe-fix.md)、[調査](docs/sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)）
+### examples
 
-
-### owner improvement ideas audit 由来（[PR #256](https://github.com/podhmo/gom/pull/256)、[audit](docs/sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
-
-- [ ] **[task] 値表示を rt の単一実装へさらに寄せる**（**wave62 lane D として採択**）: wave47 lane A の runtime renderer 共通化を前提に、eval 独自の表示・整数幅・float32 丸め・structural equality を一括で rt 公開関数へ寄せ、eval 側は評価順・pattern 振分け・部分適用の oracle に絞る
-- [ ] **[task] 生成コードの benchmark 基盤**（**wave62 lane E として採択**）: `bench/` に代表的な gom/手書き Go のペアを置き、`go test -bench` の比率を記録する。CI 実行や閾値 failure は入れず、ローカル実行専用の benchmark と結果の記録方法だけを導入する
+- [ ] **EX-1 examples の `read_all` を stdlib traversal へ寄せる**（依存: なし、**wave63 lane A として採択**）: `examples/gist-cli/files.gom` と `examples/linkcheck/files.gom` の手書き recursion を、意味を変えず `List.traverse_result` へ寄せる小さい modernization。wave62 lane F で実装可能と確認したが調査専用だったため後続へ分離（[decision](docs/decisions/2026-11-29-examples-remaining-freshness.md)、[監査](docs/sketch/2026-11-29-wave62-lane-f-examples-freshness-verify.md)）
 
 ### ドキュメント
 
-- [ ] **EX-1 examples の `read_all` を stdlib traversal へ寄せる**（依存: なし）: `examples/gist-cli/files.gom` と `examples/linkcheck/files.gom` の手書き recursion を、意味を変えず `List.traverse_result` へ寄せる小さい modernization。wave62 lane F で実装可能と確認したが調査専用だったため後続へ分離（[decision](docs/decisions/2026-11-29-examples-remaining-freshness.md)、[監査](docs/sketch/2026-11-29-wave62-lane-f-examples-freshness-verify.md)）
-
-- [ ] **DOC-LSP-1 LSP 前提文書を現行出力モデルへ揃える**（依存: なし、**wave62 lane C として採択**）: spec §12、design §2.3、`internal/diag` comment に残る LSP 前提を、wave23 の LSP 撤回と現行 JSON/text renderer に合わせて整理する。DIAG-4 の free text sanitization 記述と矛盾させない（[gap](docs/implementation-gaps.md)、[prompts](docs/sketch/2026-11-29-wave62-prompts.md)）
-
 - [ ] **D-3 `README.md` を書く**: 言語の概要・ビルド/実行の quick start・ツール群（`gom build`/`check`/`fmt`/`info`）・ドキュメントへの導線（spec/design/tutorial）を載せる。**プロジェクト終盤に書く** — 機能が増えるたびに更新対象になるのを避けるため、内容が安定してから一括で書く（ユーザー指定）。PR #3 で英語 README の初版は入ったが、十分性の最終判定は終盤に行う
 - [ ] **D-4 tutorial/examples の module 配置の最終整理**: tutorial の章別 go.mod は削除済みで、現行は repository root の go.mod + test/run 時の scratch module 合成。examples/tutorial が利用者からどう見えるかを決める終盤に、quick start・`gom init` 要否・外部依存の扱いと合わせて最終確認する。**D-3 と同程度の後の作業**（ユーザー指定。2026-11-26 に stale な前提を修正）
+
+### 計測
+
+- [ ] **BENCH-1 generated-code benchmark baseline を記録する**（依存: なし、**wave63 lane E として採択**）: `bench/` の dispatch/match/allocation pair を同一マシンで実行し、ratio baseline を記録して次に測る generated shape を 1 件選ぶ。CI 実行や閾値 failure は入れない（[prompts](docs/sketch/2026-11-29-wave63-prompts.md)）
 
 ### P0 Go 出力の実現可能性の検証
 
@@ -54,3 +50,5 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
+
+- [ ] **compile fuzz の mutation-time `@extern` input を skip する**: `FuzzCompile` の除外は初期 seed にだけ効き、mutation が `@extern` declaration を作ると handwritten Go backing 欠落を generated-output typecheck failure と誤判定し得る。oracle 対象外入力として compile 前に skip する。wave62 lane B review で確認されたが調査専用 lane だったため follow-up へ分離（[decision](docs/decisions/2026-11-29-compile-fuzz-oracle-boundary.md)）

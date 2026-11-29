@@ -476,3 +476,11 @@
 - [x] **TUT-5 multi-file / `.gomi` / tooling capstone tutorial step を追加する**（依存: TUT-4、**wave61 lane E として採択**）: library package + `.gomi` + main package で abstract record invariant、`gom info`、依存 emit を通す。merge 前 feedback で `@extern` は独立 tutorial step へ分離（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
 
 - [x] **DIAG-4 diagnostic free text を text renderer で sanitize する**（依存: TUT-5、**wave61 lane F として採択**）: `message` / `details` / `notes` / fix title / label message に入る terminal-active control character を source snippet と同じ visible replacement へ通す。note/fix title の newline 規則と tab 展開を red-first fixture で決め、E0603 struct tag 経路の end-to-end fixture を含める。JSON payload と `data` は変えない（[decision](docs/decisions/2026-11-29-diagnostic-text-sanitization.md)、[調査](docs/sketch/2026-11-29-wave60-lane-d-text-sanitization-verify.md)）
+
+- [x] **E0201-4 import 追加 safe fix を実装する**（依存: なし、**wave62 lane A として採択**）: 未 import stdlib module candidate に default short-name import の safe fix を付ける。canonical sort、import なしファイル、leading comment ownership、alias/重複 import 抑止、複数 diagnostic 同時適用の dedup/ordering、positive/negative fixture を含める（[decision](docs/decisions/2026-11-28-import-addition-safe-fix.md)、[調査](docs/sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)）
+
+- [x] **[task] 値表示を rt の単一実装へさらに寄せる**（**wave62 lane D として採択**）: wave47 lane A の runtime renderer 共通化を前提に、eval 独自の表示・整数幅・float32 丸め・structural equality を一括で rt 公開関数へ寄せ、eval 側は評価順・pattern 振分け・部分適用の oracle に絞る
+
+- [x] **[task] 生成コードの benchmark 基盤**（**wave62 lane E として採択**）: `bench/` に代表的な gom/手書き Go のペアを置き、`go test -bench` の比率を記録する。CI 実行や閾値 failure は入れず、ローカル実行専用の benchmark と結果の記録方法だけを導入する
+
+- [x] **DOC-LSP-1 LSP 前提文書を現行出力モデルへ揃える**（依存: なし、**wave62 lane C として採択**）: spec §12、design §2.3、`internal/diag` comment に残る LSP 前提を、wave23 の LSP 撤回と現行 JSON/text renderer に合わせて整理する。DIAG-4 の free text sanitization 記述と矛盾させない（[gap](docs/implementation-gaps.md)、[prompts](docs/sketch/2026-11-29-wave62-prompts.md)）
