@@ -339,8 +339,7 @@ func compileSeeds(f *testing.F) [][]byte {
 	// tutorials exercise those driver-level inputs in tutorial_test instead.
 	filtered := seeds[:0]
 	for _, seed := range seeds {
-		text := string(seed)
-		if strings.Contains(text, "import \"github.com/podhmo/gom/tutorial/") || strings.Contains(text, "@extern") {
+		if compileOracleOutOfScope(seed) {
 			continue
 		}
 		filtered = append(filtered, seed)
@@ -486,6 +485,17 @@ func phaseParse(src []byte) (failures []string) {
 	return nil
 }
 
+// compileOracleOutOfScope marks driver-level inputs the single-file
+// compile canary must not judge. The seed filter uses the same test as
+// the mutation-time gate: byte-wise mutation can introduce `@extern`
+// into an originally clean seed, and the generated-output typecheck
+// would then correctly reject the missing handwritten backing even
+// though synthesizing that backing is outside this oracle's contract.
+func compileOracleOutOfScope(src []byte) bool {
+	text := string(src)
+	return strings.Contains(text, "import \"github.com/podhmo/gom/tutorial/") || strings.Contains(text, "@extern")
+}
+
 // compileOracles builds the same oracles cmd/gom wires: a real
 // goimport.Loader behind an allowlist, plus a `go list -export`
 // typecheck importer for the generated code. Without a `go`
@@ -561,6 +571,10 @@ func FuzzCompile(f *testing.F) {
 	suspect := map[string]time.Duration{"parse": 500 * time.Millisecond}
 	defer sb.Close()
 	f.Fuzz(func(t *testing.T, src []byte) {
+		if compileOracleOutOfScope(src) {
+			t.Log("input outside the single-file compile oracle — skipped")
+			return
+		}
 		if bug, ok := fuzzutil.SkipInput(src, knownCompileBugs); ok {
 			t.Logf("input pinned as unsafe-to-run known bug %q — skipped", bug.Desc)
 			return
@@ -594,6 +608,21 @@ func TestFuzzCompileSandbox(t *testing.T) {
 			fuzzutil.SandboxFail(s)
 		}
 	})
+}
+
+// TestCompileOracleOutOfScope pins the mutation-time extern gate:
+// an input may start as a valid single-file seed and mutate into an
+// `@extern` declaration, but handwritten backing synthesis is not
+// part of this oracle, so the fuzz callback must skip before compile.
+func TestCompileOracleOutOfScope(t *testing.T) {
+	externInput := []byte("package m\n\n@extern\nfn missing () -> Int\n")
+	if !compileOracleOutOfScope(externInput) {
+		t.Fatal("@extern input was not marked out of scope")
+	}
+	ordinary := []byte("package m\n\nfn f () -> Int = 1\n")
+	if compileOracleOutOfScope(ordinary) {
+		t.Fatal("ordinary single-file input was marked out of scope")
+	}
 }
 
 // TestKnownBugsCompile pins the bookkeeping rules.
