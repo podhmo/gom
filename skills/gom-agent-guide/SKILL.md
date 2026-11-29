@@ -1014,7 +1014,7 @@ Useful: `gom check f.gom | jq -r 'select(.kind=="diagnostic") |
 - **`docs/grammar.ebnf`** is the formal grammar.
 - **`docs/error-codes.md`** is the generated catalog of every
   diagnostic code.
-- **`tutorial/01-hello` … `12-result-values`** are executable,
+- **`tutorial/01-hello` … `27-extern-shim`** are executable,
   current examples — prefer copying them over inventing syntax.
 - **`docs/implementation-gaps.md`** lists known spec↔implementation
   divergences — check it when "the spec says X but check says Y".

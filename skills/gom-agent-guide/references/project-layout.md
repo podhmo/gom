@@ -77,7 +77,14 @@ go test ./tutorial/      # same drive as a Go test
 ```
 
 `tutorial/10-errors/badmatch.gom` is intentionally broken — the only
-chapter that fails `gom check` (E0301 demo).
+chapter that fails `gom check` (E0301 demo). Ordinary chapters are
+single-package scratch-module examples; `26-packages-tooling` is the
+multi-package capstone, so the harness compiles it with `gom run
+tutorial/26-packages-tooling` from the repo root and verifies that
+`gom info` regenerates its nested `fraction/fraction.gomi` byte-for-byte.
+Root-level handwritten `.go` shims (for example `27-extern-shim/shim.go`)
+are copied into the scratch module; generated files whose names correspond
+to same-directory `.gom` sources, plus `*_test.go`, are rebuilt instead.
 
 ## Repo checks (compiler development)
 

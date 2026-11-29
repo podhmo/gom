@@ -1,6 +1,6 @@
 # wave61 prompts
 
-状態: 採択済み（2026-11-29。lane A–E と lane F DIAG-4 を採用。E0201-4 は不採用）
+状態: 採択済み（2026-11-29。lane A–E と lane F DIAG-4 を採用。E0201-4 は不採用。merge 前 feedback により lane E の `@extern` は独立 step 27 へ分離）
 
 根拠: [wave60 lane F audit](../decisions/2026-11-29-tutorial-examples-freshness.md)、[wave60 round](2026-11-29-wave60-round.md)
 
@@ -37,3 +37,7 @@ TODO DIAG-4。message/details/notes/fix title/label message を text renderer �
 - generic record field provenance: 複合 provenance model がないため実装しない
 - examples 全面改修: wave60 lane F audit どおり見送る。`linkcheck` await modernize は wave61 の採用 scope に入れない
 - constructor の型スコープ化: owner filter とは別の大きい言語仕様変更
+
+## merge 前 feedback による修正
+
+podhmo review により、step 26 で package/tooling と `@extern` を同時に教えると混乱しやすいと判断された。lane E PR 内で step 26 から `@extern` を外し、`tutorial/27-extern-shim` を独立 step として追加した。lane 分割は変えず、教材 step の責務だけを分離した。

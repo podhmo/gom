@@ -22,31 +22,17 @@
 
 ## To Be Implemented
 
-- [x] **TUT-1 既存 tutorial step の freshness を修正する**（依存: なし、**wave61 lane A として採択**）: step 5 の stale な stdlib List 記述を直し、step 14/19/20/10 に wave25–59 の必要な user-visible delta を小さく追加する。record literal/context inference は lane B に分離する（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)、[decision](docs/decisions/2026-11-29-tutorial-examples-freshness.md)）
-
-- [x] **TUT-2 record literal/context inference を step 5 へ追加する**（依存: TUT-1、**wave61 lane B として採択**）: 型名前置 record literal、same-shaped record の E0407 回避、静的 expected type による bare literal、constructor application 優先の境界を step 5 で教える（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
-
-- [x] **TUT-3 stdlib `str` の短文 tutorial step を追加する**（依存: TUT-2、**wave61 lane C として採択**）: byte length/get/slice/runes、byte index 前提、invalid UTF-8 の U+FFFD、Go `strings` との使い分けを新規 step で教える（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
-
-- [x] **TUT-4 panic observer の advanced tutorial step を追加する**（依存: TUT-3、**wave61 lane D として採択**）: `Panic.install`、JSON Lines report、rethrow、Task 二重報告抑制、plaintext panic が混ざる境界を新規 step で教える。capture API は入れない（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)、[運用検証](docs/sketch/2026-11-29-wave60-lane-e-panic-operations-verify.md)）
-
-- [x] **TUT-5 multi-file / `.gomi` / tooling capstone tutorial step を追加する**（依存: TUT-4、**wave61 lane E として採択**）: library package + `.gomi` + main package で abstract record invariant、`gom info`、依存 emit を通し、`@extern` は最小 shim 1 つに限定する（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
-
-- [ ] **E0201-4 import 追加 safe fix を実装する**（依存: なし）: 未 import stdlib module candidate に default short-name import の safe fix を付ける。canonical sort、import なしファイル、leading comment ownership、alias/重複 import 抑止、複数 diagnostic 同時適用の dedup/ordering、positive/negative fixture を含める（[decision](docs/decisions/2026-11-28-import-addition-safe-fix.md)、[調査](docs/sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)）
-
-- [x] **DIAG-4 diagnostic free text を text renderer で sanitize する**（依存: TUT-5、**wave61 lane F として採択**）: `message` / `details` / `notes` / fix title / label message に入る terminal-active control character を source snippet と同じ visible replacement へ通す。note/fix title の newline 規則と tab 展開を red-first fixture で決め、E0603 struct tag 経路の end-to-end fixture を含める。JSON payload と `data` は変えない（[decision](docs/decisions/2026-11-29-diagnostic-text-sanitization.md)、[調査](docs/sketch/2026-11-29-wave60-lane-d-text-sanitization-verify.md)）
-
-
-
-
+- [ ] **E0201-4 import 追加 safe fix を実装する**（依存: なし、**wave62 lane A として採択**）: 未 import stdlib module candidate に default short-name import の safe fix を付ける。canonical sort、import なしファイル、leading comment ownership、alias/重複 import 抑止、複数 diagnostic 同時適用の dedup/ordering、positive/negative fixture を含める（[decision](docs/decisions/2026-11-28-import-addition-safe-fix.md)、[調査](docs/sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)）
 
 
 ### owner improvement ideas audit 由来（[PR #256](https://github.com/podhmo/gom/pull/256)、[audit](docs/sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 
-- [ ] **[task] 値表示を rt の単一実装へさらに寄せる**: wave47 lane A の runtime renderer 共通化を前提に、eval 独自の表示・整数幅・float32 丸め・structural equality を rt 公開関数へ寄せ、eval 側は評価順・pattern 振分け・部分適用の oracle に絞る
-- [ ] **[task] 生成コードの benchmark 基盤**: `bench/` に代表的な gom/手書き Go のペアを置き、`go test -bench` の比率を記録する。回帰警告の閾値や CI 実行は導入時に決める
+- [ ] **[task] 値表示を rt の単一実装へさらに寄せる**（**wave62 lane D として採択**）: wave47 lane A の runtime renderer 共通化を前提に、eval 独自の表示・整数幅・float32 丸め・structural equality を一括で rt 公開関数へ寄せ、eval 側は評価順・pattern 振分け・部分適用の oracle に絞る
+- [ ] **[task] 生成コードの benchmark 基盤**（**wave62 lane E として採択**）: `bench/` に代表的な gom/手書き Go のペアを置き、`go test -bench` の比率を記録する。CI 実行や閾値 failure は入れず、ローカル実行専用の benchmark と結果の記録方法だけを導入する
 
 ### ドキュメント
+
+- [ ] **DOC-LSP-1 LSP 前提文書を現行出力モデルへ揃える**（依存: なし、**wave62 lane C として採択**）: spec §12、design §2.3、`internal/diag` comment に残る LSP 前提を、wave23 の LSP 撤回と現行 JSON/text renderer に合わせて整理する。DIAG-4 の free text sanitization 記述と矛盾させない（[gap](docs/implementation-gaps.md)、[prompts](docs/sketch/2026-11-29-wave62-prompts.md)）
 
 - [ ] **D-3 `README.md` を書く**: 言語の概要・ビルド/実行の quick start・ツール群（`gom build`/`check`/`fmt`/`info`）・ドキュメントへの導線（spec/design/tutorial）を載せる。**プロジェクト終盤に書く** — 機能が増えるたびに更新対象になるのを避けるため、内容が安定してから一括で書く（ユーザー指定）。PR #3 で英語 README の初版は入ったが、十分性の最終判定は終盤に行う
 - [ ] **D-4 tutorial/examples の module 配置の最終整理**: tutorial の章別 go.mod は削除済みで、現行は repository root の go.mod + test/run 時の scratch module 合成。examples/tutorial が利用者からどう見えるかを決める終盤に、quick start・`gom init` 要否・外部依存の扱いと合わせて最終確認する。**D-3 と同程度の後の作業**（ユーザー指定。2026-11-26 に stale な前提を修正）
