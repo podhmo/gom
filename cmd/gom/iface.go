@@ -425,6 +425,11 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "gom info: %v\n", err)
 		return diag.ExitInternal
 	}
+	inPaths, err = expandPackageSiblingInputs(inPaths)
+	if err != nil {
+		fmt.Fprintf(stderr, "gom info: %v\n", err)
+		return diag.ExitInternal
+	}
 	inputs, err := readInputs(inPaths)
 	if err != nil {
 		fmt.Fprintf(stderr, "gom info: %v\n", err)
@@ -460,7 +465,7 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 			continue
 		}
 		in := inputs[i]
-		key := filepath.Dir(in.path) + "\x00" + r.Typed.Package
+		key := canonicalPackageDirKey(filepath.Dir(in.path)) + "\x00" + r.Typed.Package
 		g := groups[key]
 		if g == nil {
 			g = &grp{dir: filepath.Dir(in.path), name: r.Typed.Package}
@@ -483,19 +488,38 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 	}
 
 	var writeErrs []error
+	outputPath := func(g *grp) string {
+		if *out != "" && *out != "-" {
+			if isDirFlag(*out) {
+				return filepath.Join(strings.TrimSuffix(*out, "/"), g.name+".gomi")
+			}
+			return *out
+		}
+		return filepath.Join(g.dir, g.name+".gomi")
+	}
+	planned := map[string]string{}
 	for _, key := range order {
+		g := groups[key]
+		if g.erred {
+			continue
+		}
+		dst := outputPath(g)
+		if first, ok := planned[dst]; ok {
+			writeErrs = append(writeErrs, fmt.Errorf("%s: drafts for packages in %s and %s have the same output path", dst, first, g.dir))
+		} else {
+			planned[dst] = g.dir
+		}
+	}
+	hasOutputCollision := len(writeErrs) > 0
+	for _, key := range order {
+		if hasOutputCollision {
+			break
+		}
 		g := groups[key]
 		if g.erred {
 			continue // a broken source has no meaningful draft
 		}
-		dst := filepath.Join(g.dir, g.name+".gomi")
-		if *out != "" && *out != "-" {
-			if isDirFlag(*out) {
-				dst = filepath.Join(strings.TrimSuffix(*out, "/"), g.name+".gomi")
-			} else {
-				dst = *out
-			}
-		}
+		dst := outputPath(g)
 		// A `//gom:mutable` directive names the author's claim
 		// about an impl-invisible type — nothing in the .gom
 		// sources re-derives it. Extern `//gom:noescape` and
@@ -545,6 +569,80 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 		return diag.ExitInternal
 	}
 	return rep.ExitCode()
+}
+
+// expandPackageSiblingInputs completes each .gom input to its package's
+// direct sibling .gom files. A .gomi is package-wide: drafting from one
+// file only would silently erase the public members its siblings declare.
+func expandPackageSiblingInputs(paths []string) ([]string, error) {
+	var out []string
+	seen := map[string]bool{}
+	add := func(p string) {
+		if !seen[p] {
+			seen[p] = true
+			out = append(out, p)
+		}
+	}
+	for _, p := range paths {
+		if !strings.HasSuffix(p, ".gom") {
+			add(p)
+			continue
+		}
+		// Resolve symlinks in the containing directory, but not in the
+		// file name itself. filepath.Dir cleans `link/../pkg` before the
+		// kernel would resolve `link`, while a symlinked source file still
+		// belongs to the package directory containing the link.
+		dir, base := filepath.Split(p)
+		if dir == "" {
+			dir = "."
+		}
+		if realDir, err := filepath.EvalSymlinks(dir); err == nil {
+			p = filepath.Join(realDir, base)
+		} else if !os.IsNotExist(err) {
+			return nil, err
+		}
+		entries, err := os.ReadDir(filepath.Dir(p))
+		if err != nil {
+			if os.IsNotExist(err) {
+				add(p)
+				continue
+			}
+			return nil, err
+		}
+		for _, entry := range entries {
+			if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".gom") {
+				continue
+			}
+			m := filepath.Join(filepath.Dir(p), entry.Name())
+			st, err := os.Stat(m)
+			if err != nil {
+				if os.IsNotExist(err) {
+					continue
+				}
+				return nil, err
+			}
+			if st.IsDir() {
+				continue
+			}
+			add(m)
+		}
+	}
+	return out, nil
+}
+
+// canonicalPackageDirKey makes directory identity stable across relative,
+// absolute, and symlinked spellings. The displayed/input path keeps its
+// original spelling; this key is only for deciding whether two inputs are
+// in one package directory.
+func canonicalPackageDirKey(dir string) string {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return filepath.Clean(dir)
+	}
+	if real, err := filepath.EvalSymlinks(abs); err == nil {
+		abs = real
+	}
+	return abs
 }
 
 // samePackageDir reports whether path sits in the package directory.

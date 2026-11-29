@@ -449,7 +449,7 @@ let unit_circle : Shape
 2. 関数は `.gom` と同じ引数リストの形で書く（引数の数とラベルがインターフェースの一部になる）
 3. sum type はコンストラクタまで書けば透明、名前だけ書けば抽象。record も同じく名前だけの宣言で抽象にできる。利用側でコンストラクタやフィールドを参照する `match` / field access ができるのは透明な型だけ（wildcard arm は表現を見ないので abstract な値にも書ける）
 4. ライブラリパッケージ（`package main` 以外）は `.gomi` が必須で、ないとエラー
-5. `gom info` は、`.gomi` がまだないパッケージについて、全トップレベル定義のシグネチャを型推論の結果から書き出した下書きを作る。既存 `.gomi` を種に再生成するときは、付録 A の `//gom:abstract` / `//gom:private` directive が示す抽象化・非公開化の意図を、canonical な宣言文言が変わっていない範囲で引き継ぐ
+5. `gom info` は、`.gomi` がまだないパッケージについて、全トップレベル定義のシグネチャを型推論の結果から書き出した下書きを作る。既存 `.gomi` を種に再生成するときは、付録 A の `//gom:abstract` / `//gom:private` directive が示す抽象化・非公開化の意図を、canonical な宣言文言が変わっていない範囲で引き継ぐ。同じ package directory の既存 `.gomi` に公開宣言としても `//gom:private` claim としても現れない新規の `fn` / 単一名 `let` メンバは、公開面へ足さず、canonical な宣言を持つ新しい `//gom:private` 行として書く。公開するときは宣言そのものを `.gomi` の公開面へ加える。公開宣言と矛盾する同名の private claim は公開宣言を優先し、再生成で落とす。private claim の宣言が import qualifier を含むとき、その import は canonical 比較のため `.gomi` に残る。型宣言と複数名を束ねる `let` はこの private default の対象外で、従来どおり公開面へ出る（[decision](decisions/2026-11-29-gom-info-new-helper-private-default.md)）
 6. 実装の型はインターフェースと一致しなければならない（v1 では型変数の名前の違いだけを許す）。`fn` 項目の実装側は本体を持つ定義でも `@extern fn` のシグネチャ宣言（1 章 9 項）でもよい — 適合検査はどちらにも同じく行う
 7. 依存パッケージの再コンパイルは、インターフェース（コメントと書式を除く）が変わったときだけ起きる。実装だけの変更では起きない
 8. 実装とインターフェースの適合（4・6）は `gom check`・`gom build`・`gom test` が検査する。不適合のパッケージは生成物を書かない（`gom test` ではテストも実行しない。[decisions/gomi-conformance-in-gom-test](decisions/2026-11-04-gomi-conformance-in-gom-test.md)）
@@ -896,7 +896,7 @@ test "rendered items" {
 | `gom fix` | `applied`（適用した編集）、`summary` |
 | `gom explain <code>` | `explanation`（エラーコードの説明・例・修正例） |
 | `gom schema` | メッセージ形式の JSON Schema |
-| `gom info` | `.gom` 入力には `.gomi` 下書きをファイルまたは `-o -` で stdout に書く。再生成時の directive 引き継ぎは、明示した出力ファイルが同じ package directory に既にあればそれを（symlink 経由を含む）、それ以外では canonical `.gomi` を種にする。stdlib 短名（同名のファイル/ディレクトリがない場合）は既存 `.gomi` の read-only inspection として stdout に書く。診断は stderr の同形式ストリーム |
+| `gom info` | `.gom` 入力には `.gomi` 下書きをファイルまたは `-o -` で stdout に書く。ファイル入力も package-wide artifact を作るため同じ directory の直接 sibling `.gom` を含める。再生成時の directive 引き継ぎは、明示した出力ファイルが同じ package directory に既にあればそれを（symlink 経由を含む）、それ以外では canonical `.gomi` を種にする。stdlib 短名（同名のファイル/ディレクトリがない場合）は既存 `.gomi` の read-only inspection として stdout に書く。診断は stderr の同形式ストリーム |
 | `gom list` | import 可能な stdlib の短名を 1 行 1 件で stdout に書く（`import "list"` 等が受理する表そのもの）。`-external` は代わりに、作業ディレクトリの module 文脈から import 可能な Gom パッケージ（main module 内の `.gomi` 所在ディレクトリと `go list -m all` の build list 内の同。vendor mode が有効なら vendor 配下の `.gomi` 所在も vendored パスで列挙する — module vendoring は `<modRoot>/vendor`、workspace vendoring（`go work vendor`）は `<workroot>/vendor`（`modules.txt` に `## workspace` のあるものに限る）。workspace vendoring 下では `go list -m all` が使えないため `use` 成员は go.work と各 go.mod から読む）を import パスで列挙する — ファイルシステムを walk するため opt-in。メッセージは出さない |
 | `gom dump -phase` | フェーズの IR ツリーを stdout に書く。診断は stderr の同形式ストリーム |
 
@@ -942,6 +942,6 @@ test "rendered items" {
 | `//gom:result-notaint` | `<name> <index>...` | `.gomi` の `fn`/`let` シグネチャ直上（`gom info` が書き出し、extern の無変更シグネチャでは再生成時に引き継ぐ） | そのパラメータの生産物が結果に載らないことを表明 — 注釈のない位置は保守的に「載る」扱い | §4（`Scope` 規則） |
 | `//gom:mutable` | `<name>` | `.gomi` の型宣言直上（著者が記述、`gom info` の再生成が引き継ぐ） | extern 裏付け・abstract export で中身の見えない宣言型が可変な値を含むと表明し、可変構造リントで `Ref` 等と同じく数える | §10 |
 | `//gom:abstract` | `<name>` | `.gomi` の抽象型宣言直上（著者が記述、`gom info` の再生成が同名・同型パラメータ数なら引き継ぐ） | 再生成 draft で実装型の実体を出さず、抽象宣言を維持する | §7 |
-| `//gom:private` | `<declaration>` | `.gomi` ファイル内の行頭どこでも（隠した宣言がないため付着規則の例外） | canonical な宣言文言が無変更の同名メンバを再生成 draft から省く。シグネチャ変更で公開面へ戻る | §7 |
+| `//gom:private` | `<declaration>` | `.gomi` ファイル内の行頭どこでも（隠した宣言がないため付着規則の例外） | canonical な宣言文言が無変更の同名メンバを再生成 draft から省く。シグネチャ変更で公開面へ戻る。再生成時に公開面にも既存 claim にもない新規 `fn` / 単一名 `let` には `gom info` がこの行を書く | §7 |
 
 `@method(GoName)` のような `@`-attribute の引数はディレクティブではない — ここに列挙しない。

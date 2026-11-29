@@ -2516,9 +2516,9 @@ fn push (q: Queue Int) (x: Int) -> Unit
 	if err != nil {
 		t.Fatalf("lib.gomi not written: %v", err)
 	}
-	// `pop` is new in the draft, so the file really did regenerate.
-	if !strings.Contains(string(gomi), "fn pop") {
-		t.Fatalf("draft missing the new member:\n%s", gomi)
+	// `pop` is new, so regeneration hides it behind a private claim.
+	if !strings.Contains(string(gomi), "//gom:private fn pop (q: Queue Int) -> Int") {
+		t.Fatalf("draft did not hide the new member:\n%s", gomi)
 	}
 	if !strings.Contains(string(gomi), "//gom:mutable Queue") {
 		t.Fatalf("regenerated draft dropped //gom:mutable Queue:\n%s", gomi)
@@ -2666,6 +2666,493 @@ fn public () -> Int = helper 1
 	}
 }
 
+func TestInfoRegenerationHidesNewMembers(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn public () -> Int = helper 1
+
+fn helper (x: Int) -> Int = x
+
+let hidden_value : Int = 2
+
+type Hidden =
+  | H1
+  | H2 Int
+`,
+		"lib/lib.gomi": `package lib
+
+fn public () -> Int
+`,
+	})
+	info := func() string {
+		t.Helper()
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+		if err != nil {
+			t.Fatalf("lib.gomi not written: %v", err)
+		}
+		return string(gomi)
+	}
+
+	text := info()
+	for _, want := range []string{
+		"//gom:private fn helper (x: Int) -> Int",
+		"//gom:private let hidden_value: Int",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("new member was not hidden as %q:\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "\nfn helper (x: Int)") {
+		t.Errorf("new member became public:\n%s", text)
+	}
+	if !strings.Contains(text, "\ntype Hidden =") {
+		t.Errorf("new type member missing — the private default applies to lowercase values, not type exports:\n%s", text)
+	}
+	if !strings.Contains(text, "\nfn public () -> Int") {
+		t.Errorf("existing public member missing:\n%s", text)
+	}
+	if again := info(); again != text {
+		t.Fatalf("second regeneration was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
+	}
+}
+
+func TestInfoPublicDeclarationOverridesPrivateClaim(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn helper (x: Int) -> Int = x
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private fn helper (x: Int) -> Int
+
+fn helper (x: Int) -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "\nfn helper (x: Int) -> Int") {
+		t.Fatalf("explicit public declaration missing:\n%s", text)
+	}
+	if strings.Contains(text, "//gom:private fn helper") {
+		t.Fatalf("contradictory private claim survived an explicit public declaration:\n%s", text)
+	}
+}
+
+func TestInfoRegenerationKeepsPrivateClaimImportsStable(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go "time"
+
+fn public () -> Int = 1
+
+fn helper (d: time.Duration) -> time.Duration = d
+`,
+		"lib/lib.gomi": `package lib
+
+fn public () -> Int
+`,
+	})
+	info := func() string {
+		t.Helper()
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+		if err != nil {
+			t.Fatalf("lib.gomi not written: %v", err)
+		}
+		return string(gomi)
+	}
+
+	text := info()
+	if !strings.Contains(text, `import go "time"`) {
+		t.Fatalf("private claim lost the import its signature needs:\n%s", text)
+	}
+	if !strings.Contains(text, "//gom:private fn helper (d: time.Duration) -> time.Duration") {
+		t.Fatalf("new helper was not hidden:\n%s", text)
+	}
+	if again := info(); again != text {
+		t.Fatalf("imported private claim was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
+	}
+	if strings.Contains(info(), "\nfn helper (d: time.Duration)") {
+		t.Fatalf("unchanged helper re-entered the public surface")
+	}
+}
+
+func TestInfoFileInputIncludesSiblingPackageMembers(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/a.gom": `package lib
+
+fn public_a () -> Int = 1
+`,
+		"lib/b.gom": `package lib
+
+fn public_b () -> Int = 2
+`,
+		"lib/lib.gomi": `package lib
+
+fn public_a () -> Int
+
+fn public_b () -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib", "a.gom"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(gomi)
+	for _, want := range []string{"fn public_a () -> Int", "fn public_b () -> Int"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("file-input regeneration dropped sibling public member %q:\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "//gom:private fn public_b") {
+		t.Errorf("sibling public member became private:\n%s", text)
+	}
+}
+
+func TestInfoFileInputTreatsBracketsInPathLiterally(t *testing.T) {
+	t.Parallel()
+
+	original := "package lib\n\nfn other () -> Int\n"
+	dir := writeFiles(t, map[string]string{
+		"lib[1]/a.gom":    "package lib\n\nfn public_a () -> Int = 1\n",
+		"lib[1]/lib.gomi": "package lib\n\nfn public_a () -> Int\n",
+		"lib1/b.gom":      "package lib\n\nfn other () -> Int = 2\n",
+		"lib1/lib.gomi":   original,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib[1]", "a.gom"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	got, err := os.ReadFile(filepath.Join(dir, "lib1", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != original {
+		t.Fatalf("lib1/lib.gomi was overwritten through bracket glob expansion:\n%s", got)
+	}
+}
+
+func TestInfoPrivateClaimFollowsChangedImportAlias(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go tm "time"
+
+let time : Int = 1
+
+fn helper (d: tm.Duration) -> tm.Duration = d
+`,
+		"lib/lib.gomi": `package lib
+
+import go "time"
+
+//gom:private fn helper (d: time.Duration) -> time.Duration
+`,
+	})
+	info := func() string {
+		t.Helper()
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(gomi)
+	}
+	text := info()
+	if !strings.Contains(text, `import go time2 "time"`) || !strings.Contains(text, "//gom:private fn helper (d: time2.Duration) -> time2.Duration") {
+		t.Fatalf("private claim did not follow the rewritten import alias:\n%s", text)
+	}
+	if again := info(); again != text {
+		t.Fatalf("rewritten private claim was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
+	}
+}
+
+func TestInfoSeparatesGomAndGoImportsOfOnePath(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import "github.com/podhmo/gom/testdata/spec/foreignpkg"
+import go goforeign "github.com/podhmo/gom/testdata/spec/foreignpkg"
+
+fn helper (x: goforeign.Point) -> goforeign.Point = x
+
+fn public (x: foreignpkg.Point) -> foreignpkg.Point = x
+`,
+		"lib/lib.gomi": `package lib
+
+import "github.com/podhmo/gom/testdata/spec/foreignpkg"
+
+fn public (x: foreignpkg.Point) -> foreignpkg.Point
+`,
+	})
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	repoRoot := filepath.Dir(filepath.Dir(wd))
+	gomod := fmt.Sprintf("module example.com/infotest\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\nreplace github.com/podhmo/gom => %s\n", repoRoot)
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	for _, want := range []string{
+		`import "github.com/podhmo/gom/testdata/spec/foreignpkg"`,
+		`import go foreignpkg2 "github.com/podhmo/gom/testdata/spec/foreignpkg"`,
+		"//gom:private fn helper (x: foreignpkg2.Point) -> foreignpkg2.Point",
+		"fn public (x: foreignpkg.Point) -> foreignpkg.Point",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("dual Gom/Go import draft missing %q:\n%s", want, text)
+		}
+	}
+	code, out, errout = invoke("check", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom check: exit %d; stderr=%q stdout=%q\n%s", code, errout, out, text)
+	}
+}
+
+func TestInfoBlankPriorImportDoesNotBecomeQualifier(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go "time"
+
+fn public (d: time.Duration) -> time.Duration = d
+`,
+		"lib/lib.gomi": `package lib
+
+import go _ "time"
+
+fn public (d: time.Duration) -> time.Duration
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if strings.Contains(text, "_.") || strings.Contains(text, "import go _") {
+		t.Fatalf("blank prior import leaked into a referenced qualifier:\n%s", text)
+	}
+	if !strings.Contains(text, `import go "time"`) {
+		t.Fatalf("referenced import did not use a binding qualifier:\n%s", text)
+	}
+}
+
+func TestInfoFileInputKeepsFileSymlinkInLinkingPackage(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"shared/shared.gom": "package lib\n\nfn shared () -> Int = 1\n",
+		"shared/lib.gomi":   "package lib\n\nfn shared () -> Int\n",
+		"local/local.gom":   "package lib\n\nfn local () -> Int = 2\n",
+		"local/lib.gomi":    "package lib\n\nfn local () -> Int\n",
+	})
+	if err := os.Symlink(filepath.Join(dir, "shared", "shared.gom"), filepath.Join(dir, "local", "linked.gom")); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("info", filepath.Join(dir, "local", "linked.gom"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	sharedIface, err := os.ReadFile(filepath.Join(dir, "shared", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(sharedIface) != "package lib\n\nfn shared () -> Int\n" {
+		t.Fatalf("linked source package interface was overwritten:\n%s", sharedIface)
+	}
+	localIface, err := os.ReadFile(filepath.Join(dir, "local", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(localIface)
+	if !strings.Contains(text, "fn local () -> Int") || !strings.Contains(text, "fn shared () -> Int") {
+		t.Fatalf("linking package interface does not include local and linked members:\n%s", text)
+	}
+}
+
+func TestInfoFileInputResolvesSymlinkBeforeDotDot(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"real/other/a.gom":    "package lib\n\nfn public_a () -> Int = 1\n",
+		"real/other/lib.gomi": "package lib\n\nfn public_a () -> Int\n",
+		"other/a.gom":         "package wrong\n\nfn wrong () -> Int = 2\n",
+		"other/wrong.gomi":    "package wrong\n\nfn wrong () -> Int\n",
+	})
+	if err := os.MkdirAll(filepath.Join(dir, "real", "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(dir, "real", "sub"), filepath.Join(dir, "link")); err != nil {
+		t.Fatal(err)
+	}
+	input := filepath.Join(dir, "link") + string(filepath.Separator) + "../other/a.gom"
+	code, out, errout := invoke("info", input)
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	wrong, err := os.ReadFile(filepath.Join(dir, "other", "wrong.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(wrong) != "package wrong\n\nfn wrong () -> Int\n" {
+		t.Fatalf("lexical sibling package was overwritten:\n%s", wrong)
+	}
+	got, err := os.ReadFile(filepath.Join(dir, "real", "other", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(got), "fn public_a () -> Int") {
+		t.Fatalf("resolved package interface was not drafted:\n%s", got)
+	}
+}
+
+func TestInfoFileInputSkipsBrokenSiblingSymlink(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/a.gom":    "package lib\n\nfn public_a () -> Int = 1\n",
+		"lib/lib.gomi": "package lib\n\nfn public_a () -> Int\n",
+	})
+	if err := os.Symlink(filepath.Join(dir, "missing.gom"), filepath.Join(dir, "lib", "broken.gom")); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("info", filepath.Join(dir, "lib", "a.gom"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+}
+
+func TestInfoImportAliasAvoidsMemberName(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go tm "time"
+
+let time : Int = 1
+
+fn helper (d: tm.Duration) -> tm.Duration = d
+`,
+		"lib/lib.gomi": `package lib
+
+let time : Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, `import go time2 "time"`) || !strings.Contains(text, "time2.Duration") {
+		t.Fatalf("import alias did not avoid the member name:\n%s", text)
+	}
+	code, out, errout = invoke("check", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom check: exit %d; stderr=%q stdout=%q\n%s", code, errout, out, text)
+	}
+}
+
+func TestInfoPriorImportAliasesSurviveNewCollisions(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go ht "html/template"
+import go "text/template"
+
+fn new_helper (h: ht.Template) -> ht.Template = h
+
+fn helper (t: template.Template) -> template.Template = t
+`,
+		"lib/lib.gomi": `package lib
+
+import go "text/template"
+
+//gom:private fn helper (t: template.Template) -> template.Template
+`,
+	})
+	info := func() string {
+		t.Helper()
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(gomi)
+	}
+	text := info()
+	if !strings.Contains(text, "//gom:private fn helper (t: template.Template) -> template.Template") {
+		t.Fatalf("prior private claim did not keep its import alias:\n%s", text)
+	}
+	if strings.Contains(text, "\nfn helper (t: template.Template)") {
+		t.Fatalf("unchanged helper re-entered the public surface:\n%s", text)
+	}
+	if again := info(); again != text {
+		t.Fatalf("collision aliasing was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
+	}
+}
+
 // TestInfoCarriesExternEscapeDirectives: extern implementations have no
 // inspectable Gom body, so regeneration carries their prior noescape /
 // result-notaint claims. Non-extern members are re-inferred instead — a
@@ -2728,6 +3215,69 @@ fn leak (f: Unit -> Unit) -> Unit -> Unit
 		if strings.Contains(text, stale) {
 			t.Errorf("regenerated draft carried stale non-extern directive %q:\n%s", stale, text)
 		}
+	}
+}
+
+func TestInfoOutputDirectoryMergesSamePackageAcrossPathSpellings(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom":  "package lib\n\nfn public () -> Int = 1\n",
+		"lib/lib.gomi": "package lib\n\nfn public () -> Int\n",
+	})
+	outDir := filepath.Join(dir, "out")
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	absInput := filepath.Join(dir, "lib", "lib.gom")
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	relInput, err := filepath.Rel(wd, absInput)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("info", "-o", outDir+string(filepath.Separator), relInput, absInput)
+	if code != 0 {
+		t.Fatalf("gom info -o: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	b, err := os.ReadFile(filepath.Join(outDir, "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), "fn public () -> Int") {
+		t.Fatalf("merged package draft missing public member:\n%s", b)
+	}
+}
+
+func TestInfoOutputDirectoryRejectsSamePackageNameCollision(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"one/lib.gom":  "package lib\n\nfn one () -> Int = 1\n",
+		"one/lib.gomi": "package lib\n\nfn one () -> Int\n",
+		"two/lib.gom":  "package lib\n\nfn two () -> Int = 2\n",
+		"two/lib.gomi": "package lib\n\nfn two () -> Int\n",
+	})
+	outDir := filepath.Join(dir, "out")
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	outPath := filepath.Join(outDir, "lib.gomi")
+	if err := os.WriteFile(outPath, []byte("sentinel\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("info", "-o", outDir+string(filepath.Separator), filepath.Join(dir, "one", "lib.gom"), filepath.Join(dir, "two", "lib.gom"))
+	if code == 0 {
+		t.Fatalf("gom info -o succeeded despite an output collision; stderr=%q stdout=%q", errout, out)
+	}
+	b, err := os.ReadFile(outPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(b) != "sentinel\n" {
+		t.Fatalf("colliding output was overwritten:\n%s", b)
 	}
 }
 
