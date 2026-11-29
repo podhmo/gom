@@ -1,11 +1,11 @@
 # diagnostic free text の terminal control sanitization
 
-- 状態: 採用（調査済み・実装は DIAG-4）
+- 状態: 採用（DIAG-4 として実装済み）
 - 日付: 2026-11-29
 
 ## 決定
 
-diagnostic の human-facing free text（`message`、`details` の label/lines、`notes`、`fixes` の title。同種の `labels[].message` を含む）は、**text renderer で** source snippet と同じ terminal-active control replacement へ通す。C0 control は Unicode control picture、DEL は `␡`、C1 control は `�` とする。tab を free text でも 4 空白へ展開するかは実装時に fixture で固定する。
+diagnostic の human-facing free text（`message`、`details` の label/lines、`notes`、`fixes` の title。同種の `labels[].message` を含む）は、**text renderer で** source snippet と同じ terminal-active control replacement へ通す。C0 control は Unicode control picture、DEL は `␡`、C1 control は `�` とする。tab は free text でも source snippet と同じく 4 空白へ展開する。note/fix title の newline は wire invariant へ追加せず、内部表現と JSON payload の exact text を保ったまま、text renderer で `␊` へ置き換える。
 
 JSON Lines 側では payload を sanitize しない。JSON encoder が control character を escape するため wire 自体は terminal-safe であり、decode 後の値は machine-facing wire data として保存する。`data` は従来どおり一切 sanitize しない。LSP は wave23 で撤回済みで現行提供面にないため、今回は責任分界を決めない。将来復帰する場合は client capability と plaintext/markup context を含めて別 decision にする。
 
@@ -24,3 +24,7 @@ JSON Lines 側では payload を sanitize しない。JSON encoder が control c
 - LSP の再導入判断
 
 調査記録: [sketch/2026-11-29-wave60-lane-d-text-sanitization-verify](../sketch/2026-11-29-wave60-lane-d-text-sanitization-verify.md)。
+
+## 実装結果（2026-11-29）
+
+wave61 lane F で text renderer に実装した。renderer-level fixture で `message` / detail label / detail line / note / fix title / label message の ESC・DEL・C1・tab・newline を確認し、struct tag mismatch E0603 の end-to-end fixtureで text output に raw ESC が残らず、JSON payload/message/data が exact text を保つことを確認した。

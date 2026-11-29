@@ -2480,6 +2480,51 @@ func TestCheckMissingInterface(t *testing.T) {
 	}
 }
 
+// TestCheckInterfaceStructTagTextSanitizesControl: a struct tag is
+// attacker-controlled text that reaches E0603's message. Text output
+// renders terminal controls visibly, while the JSON payload keeps the
+// exact machine-facing value.
+func TestCheckInterfaceStructTagTextSanitizesControl(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom":  "package lib\n\ntype R = { v: Int `json:\"a\x1b[2Kb\"` }\n",
+		"lib/lib.gomi": "package lib\n\ntype R = { v: Int `json:\"safe\"` }\n",
+	})
+	code, text, errout := invoke("check", "-format", "text", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("text check exit %d, want 1; stdout=%q stderr=%q", code, text, errout)
+	}
+	if strings.Contains(text, "\x1b") {
+		t.Fatalf("text output contains raw ESC:\n%s", text)
+	}
+	if !strings.Contains(text, "␛[2K") {
+		t.Fatalf("text output missing visible ESC replacement:\n%s", text)
+	}
+
+	code, out, _ := invoke("check", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("json check exit %d, want 1; stdout=%q", code, out)
+	}
+	var found bool
+	for _, l := range jsonLines(t, out) {
+		if l["code"] != "E0603" {
+			continue
+		}
+		found = true
+		if !strings.Contains(l["message"].(string), "\x1b[2K") {
+			t.Errorf("JSON message lost exact control text: %q", l["message"])
+		}
+		data := l["data"].(map[string]any)
+		if data["implementation_tag"] != "json:\"a\x1b[2Kb\"" {
+			t.Errorf("implementation_tag = %q, want exact control text", data["implementation_tag"])
+		}
+	}
+	if !found {
+		t.Fatalf("missing E0603 in %q", out)
+	}
+}
+
 // TestCheckInterfaceMismatch verifies spec 7 rule 6: implementation
 // signatures must match the .gomi (type vars may only be renamed).
 func TestCheckInterfaceMismatch(t *testing.T) {

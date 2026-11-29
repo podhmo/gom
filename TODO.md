@@ -34,7 +34,7 @@
 
 - [ ] **E0201-4 import 追加 safe fix を実装する**（依存: なし）: 未 import stdlib module candidate に default short-name import の safe fix を付ける。canonical sort、import なしファイル、leading comment ownership、alias/重複 import 抑止、複数 diagnostic 同時適用の dedup/ordering、positive/negative fixture を含める（[decision](docs/decisions/2026-11-28-import-addition-safe-fix.md)、[調査](docs/sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)）
 
-- [ ] **DIAG-4 diagnostic free text を text renderer で sanitize する**（依存: TUT-5、**wave61 lane F として採択**）: `message` / `details` / `notes` / fix title / label message に入る terminal-active control character を source snippet と同じ visible replacement へ通す。note/fix title の newline 規則と tab 展開を red-first fixture で決め、E0603 struct tag 経路の end-to-end fixture を含める。JSON payload と `data` は変えない（[decision](docs/decisions/2026-11-29-diagnostic-text-sanitization.md)、[調査](docs/sketch/2026-11-29-wave60-lane-d-text-sanitization-verify.md)）
+- [x] **DIAG-4 diagnostic free text を text renderer で sanitize する**（依存: TUT-5、**wave61 lane F として採択**）: `message` / `details` / `notes` / fix title / label message に入る terminal-active control character を source snippet と同じ visible replacement へ通す。note/fix title の newline 規則と tab 展開を red-first fixture で決め、E0603 struct tag 経路の end-to-end fixture を含める。JSON payload と `data` は変えない（[decision](docs/decisions/2026-11-29-diagnostic-text-sanitization.md)、[調査](docs/sketch/2026-11-29-wave60-lane-d-text-sanitization-verify.md)）
 
 
 
