@@ -310,7 +310,7 @@ func renderStep(p pageData) string {
 				b.WriteString(renderMarkdown(bl.Text))
 				b.WriteString("</div>\n")
 			} else {
-				b.WriteString("<pre class=\"code\"><code>")
+				b.WriteString("<pre class=\"code\" tabindex=\"0\"><code>")
 				b.WriteString(html.EscapeString(bl.Text))
 				b.WriteString("</code></pre>\n")
 			}
@@ -407,7 +407,7 @@ func renderMarkdown(src string) string {
 			if i < len(lines) {
 				i++
 			}
-			out.WriteString("<pre class=\"code\"><code>")
+			out.WriteString("<pre class=\"code\" tabindex=\"0\"><code>")
 			out.WriteString(html.EscapeString(strings.Join(code, "\n")))
 			out.WriteString("</code></pre>\n")
 			continue
@@ -425,7 +425,7 @@ func renderMarkdown(src string) string {
 			for j, l := range part {
 				trimmed[j] = strings.TrimPrefix(l, "    ")
 			}
-			out.WriteString("<pre class=\"code\"><code>")
+			out.WriteString("<pre class=\"code\" tabindex=\"0\"><code>")
 			out.WriteString(html.EscapeString(strings.Join(trimmed, "\n")))
 			out.WriteString("</code></pre>\n")
 			continue
@@ -562,7 +562,7 @@ body {
 .navhit.index { white-space: nowrap; color: var(--muted); }
 .navhit.disabled { color: #596270; background: transparent; }
 a { color: var(--link); }
-a:focus-visible, .navhit:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a:focus-visible, .navhit:focus-visible, pre.code:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 main { min-width: 0; }
 .prose {
   margin: 18px 0;

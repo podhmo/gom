@@ -82,6 +82,12 @@ tutorial/run.sh          # build + run + diff every chapter
 go test ./tutorial/      # same drive as a Go test
 ```
 
+For reading rather than execution, `sh scripts/tutorial-html.sh` renders the
+same README/fixture sources into the disposable, gitignored
+`tutorial/_site/` static site. Serve it locally (for example `python3 -m
+http.server 8765 --directory tutorial/_site`) and open
+`http://127.0.0.1:8765/`; regenerate after tutorial source changes.
+
 `tutorial/10-errors/badmatch.gom` is intentionally broken — the only
 chapter that fails `gom check` (E0301 demo). Ordinary chapters are
 single-package scratch-module examples; `26-packages-tooling` is the

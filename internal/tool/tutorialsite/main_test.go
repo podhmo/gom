@@ -71,6 +71,9 @@ func TestNavigationAcceptance(t *testing.T) {
 	if !strings.Contains(first, `index · step 1 of `+strconvItoa(len(steps))) {
 		t.Error("first step current position missing")
 	}
+	if !strings.Contains(first, `<pre class="code" tabindex="0">`) {
+		t.Error("first step code blocks are not keyboard-scrollable")
+	}
 	if !strings.Contains(first, `event.key === "ArrowRight"`) {
 		t.Error("first step keyboard next navigation missing")
 	}
@@ -93,7 +96,7 @@ func TestNavigationAcceptance(t *testing.T) {
 	}
 
 	css := readFile(t, filepath.Join(out, "style.css"))
-	for _, want := range []string{"@media (max-width: 680px)", "min-height: 48px", "grid-template-columns: 1fr"} {
+	for _, want := range []string{"@media (max-width: 680px)", "min-height: 48px", "grid-template-columns: 1fr", "pre.code:focus-visible"} {
 		if !strings.Contains(css, want) {
 			t.Errorf("mobile CSS missing %q", want)
 		}
