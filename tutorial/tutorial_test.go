@@ -159,11 +159,166 @@ func stepDirs(t *testing.T) []string {
 	return dirs
 }
 
+// hasNestedGom reports whether a step contains a library package below
+// its root. Such steps exercise multi-file/package emission rather than
+// the single-file scratch-module harness.
+func hasNestedGom(t *testing.T, dir string) bool {
+	t.Helper()
+	found := false
+	err := filepath.WalkDir(dir, func(path string, entry os.DirEntry, err error) error {
+		if err != nil || found {
+			return err
+		}
+		if entry.IsDir() {
+			if path != dir && entry.Name() == "__snapshot__" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if filepath.Dir(path) != dir && strings.HasSuffix(entry.Name(), ".gom") {
+			found = true
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return found
+}
+
+// runMultiFileStep runs a capstone-style step through the same command a
+// user runs at the repository root. `gom run` must emit nested Gom
+// dependencies beside their sources before linking the main package.
+func runMultiFileStep(t *testing.T, gom, root, dir string) {
+	t.Helper()
+	var gomFiles, gomiFiles []string
+	err := filepath.WalkDir(dir, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		switch {
+		case strings.HasSuffix(entry.Name(), ".gom"):
+			gomFiles = append(gomFiles, path)
+		case strings.HasSuffix(entry.Name(), ".gomi"):
+			gomiFiles = append(gomiFiles, path)
+		case strings.HasSuffix(entry.Name(), ".go"):
+			// Handwritten @extern shims are real inputs. Generated .go
+			// files are overwritten below; reading them too only makes the
+			// test cache conservative when they already exist locally.
+			if _, err := os.ReadFile(path); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range append(append([]string{}, gomFiles...), gomiFiles...) {
+		if _, err := os.ReadFile(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Interface drafts are author-maintained API surfaces: regenerating
+	// them must be a no-op once //gom:abstract / //gom:private intent is
+	// recorded.
+	seenGomiDir := map[string]bool{}
+	for _, gomiPath := range gomiFiles {
+		before, err := os.ReadFile(gomiPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gomiDir := filepath.Dir(gomiPath)
+		if seenGomiDir[gomiDir] {
+			continue
+		}
+		seenGomiDir[gomiDir] = true
+		infoCmd := testbin.Command(gom, "info", filepath.Join("tutorial", gomiDir))
+		infoCmd.Dir = root
+		if out, err := infoCmd.CombinedOutput(); err != nil {
+			t.Fatalf("gom info %s: %v\n%s", gomiDir, err, out)
+		}
+		after, err := os.ReadFile(gomiPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(before, after) {
+			t.Fatalf("gom info changed committed interface %s", gomiPath)
+		}
+	}
+
+	cmd := testbin.Command(gom, "run", filepath.Join("tutorial", dir))
+	cmd.Dir = root
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("gom run: %v\nstdout:\n%s\nstderr:\n%s", err, stdout.String(), stderr.String())
+	}
+	for _, src := range gomFiles {
+		generated := strings.TrimSuffix(src, ".gom") + ".go"
+		if _, err := os.Stat(generated); err != nil {
+			t.Fatalf("gom run did not emit %s: %v", generated, err)
+		}
+	}
+	want, err := os.ReadFile(filepath.Join(dir, "expected.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, w := stdout.String(), string(want); got != w {
+		t.Fatalf("output mismatch\n--- got ---\n%s\n--- want ---\n%s", got, w)
+	}
+}
+
+// copyHandwrittenGo copies root-level handwritten Go shims into the
+// scratch module. Files generated from same-directory .gom sources (and
+// generated test files) are deliberately excluded: those are rebuilt by
+// gom build/test rather than treated as source.
+func copyHandwrittenGo(t *testing.T, dir, mod string) {
+	t.Helper()
+	gomFiles, err := filepath.Glob(filepath.Join(dir, "*.gom"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	generated := map[string]bool{}
+	for _, src := range gomFiles {
+		generated[strings.TrimSuffix(filepath.Base(src), ".gom")+".go"] = true
+	}
+	goFiles, err := filepath.Glob(filepath.Join(dir, "*.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, src := range goFiles {
+		name := filepath.Base(src)
+		if generated[name] || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		data, err := os.ReadFile(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(mod, name), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 // runStep builds dir's main.gom into a scratch module that replaces
 // github.com/podhmo/gom with the worktree, runs it with `go run`, and
 // compares stdout to expected.txt — the same flow run.sh performs.
+// Steps with nested .gom packages instead use the user-facing `gom run`
+// flow: dependency packages are emitted beside their sources, and any
+// nested .gomi must be stable under `gom info` regeneration.
 func runStep(t *testing.T, gom, gobin, root, dir string) {
 	t.Helper()
+	if hasNestedGom(t, dir) {
+		runMultiFileStep(t, gom, root, dir)
+		return
+	}
 	mod := t.TempDir()
 	src := filepath.Join(dir, "main.gom")
 	compiled := compileStep(t, root, src, false)
@@ -175,6 +330,7 @@ func runStep(t *testing.T, gom, gobin, root, dir string) {
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("gom build: %v\n%s", err, out)
 	}
+	copyHandwrittenGo(t, dir, mod)
 
 	generated, err := os.ReadFile(filepath.Join(mod, "main.go"))
 	if err != nil {

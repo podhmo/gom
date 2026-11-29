@@ -64,6 +64,8 @@ go test ./tutorial/            # the same drive as a Go test
 | 23 | `23-defined-types` | One-field records peel to Go defined types (`type UserId int64`) — literal/record spellings, no implicit conversion |
 | 24 | `24-strings` | stdlib `str` byte length/index/slice and explicit UTF-8 decoding with `runes` |
 | 25 | `25-panic-observer` | `Panic.install`, JSON Lines reports, rethrowing, and Task double-report suppression |
+| 26 | `26-packages-tooling` | Multi-file packages, abstract `.gomi` interfaces, `gom info`, and dependency emit |
+| 27 | `27-extern-shim` | `@extern fn` signatures backed by one handwritten Go shim |
 
 ## What you will notice
 

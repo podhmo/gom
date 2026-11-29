@@ -332,6 +332,20 @@ func compileSeeds(f *testing.F) [][]byte {
 		"../../tutorial/*/*.gom",
 		"../syntax/testdata/spec/*.gom",
 	)
+	// The compile canary is a single-file oracle: it typechecks the one
+	// generated compilation unit, but does not emit same-module Gom
+	// dependencies beside their sources and cannot see handwritten Go
+	// backing @extern declarations. Multi-package and extern-shim
+	// tutorials exercise those driver-level inputs in tutorial_test instead.
+	filtered := seeds[:0]
+	for _, seed := range seeds {
+		text := string(seed)
+		if strings.Contains(text, "import \"github.com/podhmo/gom/tutorial/") || strings.Contains(text, "@extern") {
+			continue
+		}
+		filtered = append(filtered, seed)
+	}
+	seeds = filtered
 	hand := []string{
 		// ADT + match + guard + ctor patterns
 		`package m

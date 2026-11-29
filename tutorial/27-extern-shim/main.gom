@@ -1,0 +1,19 @@
+// Step 27: @extern — one small handwritten Go shim.
+//
+// `@extern` makes a `fn` signature-only in Gom. The compiler still
+// resolves, type-checks, and emits calls exactly as for an ordinary `fn`,
+// but the body is supplied by handwritten Go in the same package. This is
+// for Go-specific control flow or representation-level code, not for
+// ordinary calls into existing Go packages (use `import go` for those).
+package main
+
+import go "fmt"
+
+@extern
+fn hash_string (s: String) -> Uint64
+
+fn main () -> Unit = {
+  ignore fmt.Println "empty ${hash_string ""}"
+  ignore fmt.Println "gom ${hash_string "gom"}"
+  ()
+}

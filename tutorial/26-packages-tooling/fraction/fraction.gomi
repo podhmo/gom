@@ -1,0 +1,21 @@
+package fraction
+
+//gom:private fn gcd_impl (a: Int) (b: Int) -> Int
+//gom:private fn positive (x: Int) -> Int
+//gom:private fn reduce (num: Int) (den: Int) -> Fraction
+
+//gom:abstract Fraction
+type Fraction
+
+//gom:result-notaint make 0 1
+fn make (num: Int) (den: Int) -> Result Fraction String
+
+fn num (f: Fraction) -> Int
+
+fn den (f: Fraction) -> Int
+
+//gom:result-notaint add 0 1
+fn add (a: Fraction) (b: Fraction) -> Fraction
+
+//gom:result-notaint show 0
+fn show (f: Fraction) -> String

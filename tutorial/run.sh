@@ -30,6 +30,50 @@ for dir in "$ROOT"/tutorial/*/; do
 
   # Run steps: main.gom + expected.txt
   if [ -f "$dir/main.gom" ]; then
+    # Multi-package capstones contain nested .gom sources. Use the same
+    # user-facing `gom run` flow shown by the step: dependency packages
+    # are emitted beside their sources, and each nested .gomi must be
+    # stable under `gom info` regeneration.
+    if find "$dir" -mindepth 2 -name '*.gom' -print -quit | grep -q .; then
+      multi_bad=0
+      for gomi in "$dir"*/*.gomi; do
+        [ -e "$gomi" ] || continue
+        cp "$gomi" "$tmp/$name.gomi.keep"
+        pkgdir=$(basename "$(dirname "$gomi")")
+        if ! (cd "$ROOT" && "$GOM" info "tutorial/$name/$pkgdir") > "$tmp/$name.info.json" 2>&1; then
+          echo "FAIL $name: gom info"
+          cat "$tmp/$name.info.json"
+          fail=1
+          multi_bad=1
+        elif ! cmp -s "$gomi" "$tmp/$name.gomi.keep"; then
+          echo "FAIL $name: gom info changed committed interface"
+          fail=1
+          multi_bad=1
+        fi
+      done
+      if [ "$multi_bad" -ne 0 ]; then
+        continue
+      fi
+      if ! got=$(cd "$ROOT" && "$GOM" run "tutorial/$name" 2>"$tmp/$name.run.err"); then
+        echo "FAIL $name: gom run"
+        echo "$got"
+        cat "$tmp/$name.run.err"
+        fail=1
+        continue
+      fi
+      want=$(cat "$dir/expected.txt")
+      if [ "$got" != "$want" ]; then
+        echo "FAIL $name: output mismatch"
+        echo "--- got ---"; printf '%s
+' "$got"
+        echo "--- want ---"; printf '%s
+' "$want"
+        fail=1
+        continue
+      fi
+      echo "PASS $name (multi-package)"
+      continue
+    fi
     mod="$tmp/$name"
     mkdir -p "$mod"
     if ! "$GOM" build -o "$mod/" "$dir/main.gom" > "$mod.build.json" 2>&1; then
@@ -38,6 +82,21 @@ for dir in "$ROOT"/tutorial/*/; do
       fail=1
       continue
     fi
+    # Copy handwritten Go shims (not generated files, whose names are
+    # derived from same-directory .gom sources) into the scratch module.
+    for shim in "$dir"*.go; do
+      [ -e "$shim" ] || continue
+      base=$(basename "$shim")
+      skip=0
+      case "$base" in *_test.go) skip=1 ;; esac
+      for src in "$dir"*.gom; do
+        [ -e "$src" ] || continue
+        if [ "$base" = "$(basename "$src" .gom).go" ]; then
+          skip=1
+        fi
+      done
+      [ "$skip" -eq 0 ] && cp "$shim" "$mod/$base"
+    done
     cat > "$mod/go.mod" <<EOF
 module tutorialrun/$name
 
