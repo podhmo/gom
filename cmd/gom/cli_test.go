@@ -1846,6 +1846,73 @@ let result : Box = { length = 3 }
 	}
 }
 
+func TestPhysicalInputKeyResolvesSymlinkBeforeDotDot(t *testing.T) {
+	t.Parallel()
+
+	base := t.TempDir()
+	outside := t.TempDir()
+	if err := os.Mkdir(filepath.Join(outside, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	outsideFile := filepath.Join(outside, "x.gom")
+	baseFile := filepath.Join(base, "x.gom")
+	for _, path := range []string{outsideFile, baseFile} {
+		if err := os.WriteFile(path, []byte("package x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(filepath.Join(outside, "sub"), filepath.Join(base, "link")); err != nil {
+		t.Fatal(err)
+	}
+
+	got := physicalInputKey(base + string(filepath.Separator) + "link" + string(filepath.Separator) + ".." + string(filepath.Separator) + "x.gom")
+	want, err := filepath.EvalSymlinks(outsideFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != filepath.Clean(want) {
+		t.Fatalf("physicalInputKey(link/../x.gom) = %q, want %q", got, want)
+	}
+	if got == filepath.Clean(baseFile) {
+		t.Fatalf("inputKey collapsed distinct files to %q", got)
+	}
+}
+
+func TestFixDedupesAliasedInput(t *testing.T) {
+	t.Parallel()
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	src := `package main
+
+fn f () -> Int = resul.length [1]
+`
+	dir := writeFiles(t, map[string]string{"go.mod": gomod, "main.gom": src})
+	abs := filepath.Join(dir, "main.gom")
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel, err := filepath.Rel(cwd, abs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("fix", rel, abs)
+	if code != 0 {
+		t.Fatalf("gom fix aliased input: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err := os.ReadFile(abs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(got), `import "result"`); n != 1 {
+		t.Fatalf("aliased input import count = %d; file:\n%s", n, got)
+	}
+}
+
 // TestFixImportLeadingCommentAndAlias covers the two suppression or
 // ownership boundaries of the E0201 import fix: a line-comment block
 // stays with the import it introduced, while an alias import of the

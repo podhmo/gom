@@ -60,6 +60,7 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "gom fix: %v\n", err)
 		return diag.ExitInternal
 	}
+	inputs = dedupeInputs(inputs)
 
 	writeInputs := inputs
 	resolveInputs, err := includeSiblingInputs(inputs)
@@ -103,7 +104,7 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 		var edits []diag.Edit
 		for _, a := range applied {
 			for _, e := range a.Edits {
-				if inputKey(e.Span.File) == inputKey(in.path) {
+				if physicalInputKey(e.Span.File) == physicalInputKey(in.path) {
 					edits = append(edits, e)
 				}
 			}
@@ -140,6 +141,23 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 		return diag.ExitInternal
 	}
 	return rep.ExitCode()
+}
+
+// dedupeInputs keeps the first user-facing spelling of one source file.
+// Feeding the same file through relative and absolute aliases must not
+// duplicate its diagnostics or fixes.
+func dedupeInputs(inputs []input) []input {
+	seen := map[string]bool{}
+	out := inputs[:0]
+	for _, in := range inputs {
+		key := physicalInputKey(in.path)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, in)
+	}
+	return out
 }
 
 // includeSiblingInputs adds the direct sibling .gom files of explicit
@@ -195,7 +213,7 @@ func includeSiblingInputs(inputs []input) ([]input, error) {
 func inputSet(inputs []input) map[string]bool {
 	s := make(map[string]bool, len(inputs))
 	for _, in := range inputs {
-		s[inputKey(in.path)] = true
+		s[physicalInputKey(in.path)] = true
 	}
 	return s
 }
@@ -333,10 +351,10 @@ func cloneApplied(a diag.Applied) diag.Applied {
 // Insertions at a span's edge do not overlap it.
 func fixApplicable(f diag.Fix, files map[string]bool, taken map[string][]diag.Span) bool {
 	for _, e := range f.Edits {
-		if !e.Span.Valid() || !files[inputKey(e.Span.File)] {
+		if !e.Span.Valid() || (!files[e.Span.File] && !files[physicalInputKey(e.Span.File)]) {
 			return false
 		}
-		for _, t := range taken[inputKey(e.Span.File)] {
+		for _, t := range taken[physicalInputKey(e.Span.File)] {
 			if e.Span.Start < t.End && t.Start < e.Span.End {
 				return false
 			}
