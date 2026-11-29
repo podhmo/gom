@@ -312,5 +312,6 @@
 | [compile-fuzz-oracle-boundary](2026-11-29-compile-fuzz-oracle-boundary.md) | compile fuzz oracle の package / `@extern` 境界 | 採用 |
 | [diagnostic-text-sanitization](2026-11-29-diagnostic-text-sanitization.md) | diagnostic free text の terminal control sanitization | 採用（DIAG-4 として実装済み） |
 | [e0401-generic-record-field-provenance](2026-11-29-e0401-generic-record-field-provenance.md) | generic record field の E0401 provenance | 不採用（現時点。複合 provenance は将来の条件付き方向） |
+| [runtime-value-shape](2026-11-29-runtime-value-shape.md) | 値表示・幅丸め・structural equality を rt.Shape へ集約する | 採用 |
 | [tutorial-examples-freshness](2026-11-29-tutorial-examples-freshness.md) | tutorial/examples freshness audit と更新方針 | 採用（監査済み・wave61 lane A–E として採択済み） |
 <!-- END GENERATED -->
