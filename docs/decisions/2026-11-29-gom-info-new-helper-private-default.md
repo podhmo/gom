@@ -26,7 +26,7 @@ wave61 lane E では、implementation へ追加した lowercase helper `positive
 
 ## 却下した案
 
-- 新規 lowercase member の語形だけで private と推測する → Gom では公開関数も lowercase が普通で、case は visibility を表さない。語形だけでは判断材料にならない
+- 新規 lowercase member の語形だけで private と推測する → 現行 Gom では公開関数も lowercase が普通で、case は visibility を表さないため、語形だけでは判断材料にならない。Go 式の大文字 export / lowercase unexported を言語規則へ入れればこの評価は変わりうるが、`.gomi` 所有モデルや既存の lowercase public API を巻き込む大きな再設計なので lane C の scope には入れず、open questions へ分ける
 - 公開追加を warning にする → warning は `.gomi` へ書き込まれた後の通知で、CI が warning を failure にしない限り見落とせる。新規 warning 経路だけでは API 拡大を防げない
 - `.gom` 側の宣言 annotation で visibility を書く → implementation と `.gomi` の両方に公開面の意思表示ができ、優先順位と conflict 解決が要る。小さい lane の範囲を超える
 - 現行 explicit `.gomi` 所有モデルのままにする → `.gomi` 所有モデル自体は維持するが、新規メンバを公開へ足す default は wave61 で観測した事故を再現しやすい
