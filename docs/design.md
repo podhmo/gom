@@ -244,6 +244,7 @@ gom/
 │   ├── stdlib/       埋め込み .gomi から組み込みモジュール表・シグネチャ・arity を作る配線（gomstd.Apply）＋手書きの builtin 表（`Chan`/`Task` — [decision](decisions/2026-11-04-builtin-chan-task-rt.md)）
 │   └── tool/         リポジトリのツール（同期ジェネレータなど。コンパイラのフェーズではない）
 ├── rt/               生成コードが import する補助（Tuple、Task、panic reporting、アサーションなど）。stdlib の表現を参照しない葉
+├── bench/            生成コードと handwritten Go の小さい比較ペアを置くローカル実行専用 benchmark。`scripts/bench-generated.sh` が artifact を再生成して測り、`scripts/bench-ratio.py` が gom/handwritten ratio を出す。CI 実行や閾値 failure は持たない（[decision](decisions/2026-11-29-generated-code-bench-pairs.md)）
 ├── stdlib/           Gom で書いた標準ライブラリ（list, option, result, cmp, str）。各パッケージに .gomi。
 │                     types.go が手書きの Go 表現、.go / _test.go は `gom build` / `gom test` の生成物でコミットする
 │                     bench_test.go は生成物を直接測る手書きのベンチ（P5-3、[decision](decisions/2026-11-05-generated-code-benchmark-harness.md)）
