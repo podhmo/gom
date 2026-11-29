@@ -79,7 +79,7 @@ func CheckInitCycles(files []*core.File) []diag.Diagnostic {
 			var b *core.Body
 			switch d := d.(type) {
 			case *core.FuncDecl:
-				if d.Sym == nil || d.Fn == nil {
+				if d.Sym == nil || d.Fn == nil || d.Fn.Body == nil {
 					continue
 				}
 				from, b = d.Sym, d.Fn.Body

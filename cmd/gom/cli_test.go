@@ -410,6 +410,64 @@ extern go "os" {
 	}
 }
 
+func TestExternBackingWitness(t *testing.T) {
+	haveGo(t)
+
+	src := `package main
+
+@extern
+fn unused (x: Int) -> Int
+
+@extern
+fn choose (x: a) (y: a) -> a
+
+@extern let version : String
+
+fn main () -> Unit = ()
+`
+	correct := `package main
+
+func unused(x int64) int64 { return x }
+func choose[A any](x, y A) A { return x }
+var version string
+`
+	drift := `package main
+
+func unused(x string) int64 { return 0 }
+func choose[A any](x, y A) A { return x }
+var version int
+`
+	for _, tt := range []struct {
+		name    string
+		shim    string
+		want    int
+		outs    []string
+		notouts []string
+	}{
+		{name: "missing unused backing", want: 1, outs: []string{"undefined: unused", "undefined: version", "x.gom"}},
+		{name: "correct backing", shim: correct, want: 0},
+		{name: "signature drift", shim: drift, want: 1, outs: []string{"cannot use unused", "cannot use version", "x.gom"}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			files := map[string]string{"x.gom": src}
+			if tt.shim != "" {
+				files["shim.go"] = tt.shim
+			}
+			dir := writeFiles(t, files)
+			testModule(t, dir)
+			code, out, errout := invoke("test", filepath.Join(dir, "x.gom"))
+			if code != tt.want {
+				t.Fatalf("exit code = %d, want %d; stdout=%q stderr=%q", code, tt.want, out, errout)
+			}
+			for _, want := range tt.outs {
+				if !strings.Contains(out, want) {
+					t.Errorf("output missing %q: %q", want, out)
+				}
+			}
+		})
+	}
+}
+
 func TestCheckClean(t *testing.T) {
 	t.Parallel()
 

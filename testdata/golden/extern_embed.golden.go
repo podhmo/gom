@@ -11,6 +11,9 @@ import (
 //line extern_embed.gom:4
 var hello string
 
+//line extern_embed.gom:6
+var _ string = token
+
 //line extern_embed.gom:8
 func get(_ struct{}) string {
 //line extern_embed.gom:8

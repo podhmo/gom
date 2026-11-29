@@ -22,6 +22,13 @@ func Cons[A any](x A, xs List[A]) List[A] {
 //line stdlib/list/list.gom:11
 }
 
+//line stdlib/list/list.gom:16
+func gomExternWitnessAppend[A any]() {
+//line stdlib/list/list.gom:16
+	var _ func(List[A], List[A]) List[A] = Append
+//line stdlib/list/list.gom:16
+}
+
 //line stdlib/list/list.gom:20
 func RevAppend[A any](xs, onto List[A]) List[A] {
 //line stdlib/list/list.gom:20
@@ -57,6 +64,13 @@ func RevAppend[A any](xs, onto List[A]) List[A] {
 //line stdlib/list/list.gom:20
 	}
 //line stdlib/list/list.gom:20
+}
+
+//line stdlib/list/list.gom:27
+func gomExternWitnessRev[A any]() {
+//line stdlib/list/list.gom:27
+	var _ func(List[A]) List[A] = Rev
+//line stdlib/list/list.gom:27
 }
 
 //line stdlib/list/list.gom:29
@@ -192,6 +206,13 @@ func Get[A any](n int64, xs List[A]) option.Option[A] {
 //line stdlib/list/list.gom:47
 }
 
+//line stdlib/list/list.gom:55
+func gomExternWitnessTake[A any]() {
+//line stdlib/list/list.gom:55
+	var _ func(int64, List[A]) List[A] = Take
+//line stdlib/list/list.gom:55
+}
+
 //line stdlib/list/list.gom:60
 func Drop[A any](n int64, xs List[A]) List[A] {
 //line stdlib/list/list.gom:60
@@ -295,6 +316,20 @@ func LastN[A any](n int64, xs List[A]) List[A] {
 //line stdlib/list/list.gom:75
 }
 
+//line stdlib/list/list.gom:80
+func gomExternWitnessMap[A, B any]() {
+//line stdlib/list/list.gom:80
+	var _ func(func(A) B, List[A]) List[B] = Map
+//line stdlib/list/list.gom:80
+}
+
+//line stdlib/list/list.gom:85
+func gomExternWitnessFilter[A any]() {
+//line stdlib/list/list.gom:85
+	var _ func(func(A) bool, List[A]) List[A] = Filter
+//line stdlib/list/list.gom:85
+}
+
 //line stdlib/list/list.gom:89
 func Fold[B, A any](f func(B, A) B, acc B, xs List[A]) B {
 //line stdlib/list/list.gom:89
@@ -392,6 +427,41 @@ func Find[A any](f func(A) bool, xs List[A]) option.Option[A] {
 //line stdlib/list/list.gom:97
 }
 
+//line stdlib/list/list.gom:105
+func gomExternWitnessFilterMap[A, B any]() {
+//line stdlib/list/list.gom:105
+	var _ func(func(A) option.Option[B], List[A]) List[B] = FilterMap
+//line stdlib/list/list.gom:105
+}
+
+//line stdlib/list/list.gom:110
+func gomExternWitnessFindMap[A, B any]() {
+//line stdlib/list/list.gom:110
+	var _ func(func(A) option.Option[B], List[A]) option.Option[B] = FindMap
+//line stdlib/list/list.gom:110
+}
+
+//line stdlib/list/list.gom:116
+func gomExternWitnessTraverseResult[A, B, E any]() {
+//line stdlib/list/list.gom:116
+	var _ func(func(A) result.Result[B, E], List[A]) result.Result[List[B], E] = TraverseResult
+//line stdlib/list/list.gom:116
+}
+
+//line stdlib/list/list.gom:122
+func gomExternWitnessConcat[A any]() {
+//line stdlib/list/list.gom:122
+	var _ func(List[List[A]]) List[A] = Concat
+//line stdlib/list/list.gom:122
+}
+
+//line stdlib/list/list.gom:133
+func gomExternWitnessSortBy[A any]() {
+//line stdlib/list/list.gom:133
+	var _ func(func(A, A) bool, List[A]) List[A] = SortBy
+//line stdlib/list/list.gom:133
+}
+
 //line stdlib/list/list.gom:138
 func Sum(xs List[float64]) float64 {
 //line stdlib/list/list.gom:138
@@ -405,6 +475,9 @@ func SumInt(xs List[int64]) int64 {
 	return SumiGo(0, xs)
 //line stdlib/list/list.gom:143
 }
+
+//line stdlib/list/list.gom:148
+var _ func(int64, int64) List[int64] = Range
 
 //line stdlib/list/list.gom:152
 func LengthGo[A any](acc int64, xs List[A]) int64 {

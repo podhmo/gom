@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go/ast"
 	"go/printer"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -23,10 +24,13 @@ import (
 func (g *gen) decl(d core.Decl) {
 	switch d := d.(type) {
 	case *core.FuncDecl:
-		if !d.Extern {
-			// An `@extern fn` signature claims its name (indexDecls)
-			// but emits no code — the body is the hand-written Go
-			// function of the same name in this package.
+		if d.Extern {
+			// An `@extern fn` emits no implementation, but its
+			// backing still needs a compile-time use: the witness
+			// assigns the hand-written function to the declared
+			// Go signature even when no Gom caller exists.
+			g.externFnWitness(d)
+		} else {
 			g.funcDecl(d)
 		}
 	case *core.VarDecl:
@@ -425,15 +429,104 @@ func (g *gen) methodArg(name string, t types.Type) string {
 	return name
 }
 
+// externFnWitness emits the compile-time backing check for an
+// `@extern fn`. The assignment is unused but type-checked by Go: a
+// missing backing or a signature drift fails `go build` / `go test`
+// even when no Gom caller exists. Polymorphic declarations need a
+// generated generic function because Go has no generic package-level
+// variable; inside it the backing instantiates against the witness's
+// rigid type parameters.
+func (g *gen) externFnWitness(d *core.FuncDecl) {
+	if d.Fn == nil || d.Fn.Sig == nil {
+		return
+	}
+	g.externWitness(g.symName(d.Sym), g.externFnType(d), d.TypeParams, d.Sp, d.Sym.Name)
+}
+
+// externFnType renders the direct-call Go type a handwritten backing
+// must have. It is the same shape funcDecl would emit for the declared
+// arity: parameters use the flat repr for ≥2-arrow function slots and
+// any uncovered tail of the canonical arrow chain remains the residual
+// function result.
+func (g *gen) externFnType(d *core.FuncDecl) ast.Expr {
+	fn := d.Fn
+	arity := min(len(fn.Params), len(fn.Sig.Params))
+	ft := &ast.FuncType{
+		Params:  &ast.FieldList{},
+		Results: &ast.FieldList{List: []*ast.Field{{Type: g.goType(fn.ResidualType())}}},
+	}
+	for i := range arity {
+		pt := fn.Sig.Params[i].Type
+		var typ ast.Expr
+		if flatArity(pt) >= 2 {
+			typ = g.flatFuncType(pt)
+		} else {
+			typ = g.goType(pt)
+		}
+		ft.Params.List = append(ft.Params.List, &ast.Field{Type: typ})
+	}
+	return ft
+}
+
+// externLetWitness emits the backing assignment witness of a
+// non-embed `@extern let`. Function-typed lets keep the canonical
+// value representation — unlike an `fn` declaration there is no
+// declared-arity boundary.
+func (g *gen) externLetWitness(d *core.VarDecl) {
+	g.externWitness(g.symName(d.Sym), g.goType(d.Typ), sortedFreeVars(d.Typ), d.Sp, d.Sym.Name)
+}
+
+func (g *gen) externWitness(backing string, typ ast.Expr, tparams []*types.Var, sp diag.Span, gomName string) {
+	if len(tparams) == 0 {
+		g.line(sp)
+		g.raw("var _ ")
+		g.typ(typ)
+		g.raw(" = " + backing)
+		g.nl()
+		g.nl()
+		return
+	}
+	name := g.fresh("gomExternWitness" + exportName(backing))
+	g.recordEmit(emitRecord{kind: emitInternal, gomName: gomName + " backing witness",
+		name: name, base: name, sp: sp})
+	g.line(sp)
+	g.raw("func " + name)
+	g.typeParams(tparams)
+	g.raw("()")
+	g.open()
+	g.raw("var _ ")
+	g.typ(typ)
+	g.raw(" = " + backing)
+	g.nl()
+	g.close()
+	g.nl()
+}
+
+func sortedFreeVars(t types.Type) []*types.Var {
+	free := types.FreeVars(t)
+	ids := make([]int, 0, len(free))
+	for id := range free {
+		ids = append(ids, id)
+	}
+	sort.Ints(ids)
+	out := make([]*types.Var, len(ids))
+	for i, id := range ids {
+		out[i] = free[id]
+	}
+	return out
+}
+
 // varDecl emits `var name T = init`. A statement-level initializer
 // is wrapped in the single sanctioned IIFE
 // `func() T { ... }()` (decl.go VarDecl).
 func (g *gen) varDecl(d *core.VarDecl) {
 	if d.Extern {
 		// `@extern let` — the Go variable is hand-written, so
-		// nothing emits, unless //gom:embed patterns ask codegen
-		// to generate it (spec section 8.10).
+		// only its backing witness emits, unless //gom:embed
+		// patterns ask codegen to generate the variable itself
+		// (spec section 8.10).
 		if len(d.Embed) == 0 {
+			g.externLetWitness(d)
 			return
 		}
 		g.line(d.Sp)

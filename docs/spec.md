@@ -54,7 +54,7 @@ fn main () -> Unit = {
    - この相互再帰の検査が辿るのはコンパイラが静的に解決できる参照だけである。引数として受け取った関数値を呼び戻すような、呼び出し先を特定できない経路の再帰は `@tailrec` の保証の対象外とする
    - cons 蓄積形の自己呼び出し（`match` の分岐結果が `[h, ..f 引数]` で lower がループ化するもの。7 項目）は末尾位置ではないが、スタックを増やさない変換対象として末尾呼び出しと同じく数える
    - 変換可能な自己末尾呼び出し（末尾位置にある直接の自己呼び出し）がひとつもなければエラー（E0905）。再帰呼び出し自体がない場合、別名経由でしか呼ばれない場合、`go` の中だけで再帰する場合がこれにあたる。末尾位置にない直接呼び出しは E0902 で報告される
-9. `fn` 宣言には `@extern` を付けられる。「この関数の本体は、生成される同じ Go パッケージに手書きの Go 関数としてある」ことを宣言する属性（[decisions/cons-buffer-array-extern-impl](decisions/2026-11-18-cons-buffer-array-extern-impl.md)）。宣言はシグネチャだけを持ち `= body` は書けない — 全パラメータと結果型に型注釈が必要になる。解決・型検査・`.gomi` との適合は通常の `fn` と同じで、呼び出しの出力形も変わらない。違いは宣言自身がコードを生成しないことだけで、実装は同じパッケージの手書き Go ファイルが同名（生成名 — `map` → `Map`）の関数として担う。引数なしの `@extern fn no_args () -> T` は Gom では Unit パラメータを持つので、Go 側は生成名どおり `func noArgs(_ struct{}) T` と書く。呼び出しがある場合の名前・シグネチャのずれは Gom 側ではなく Go の `go build` / `go test` が報告する。現状、どこからも参照されない backing の欠落はその package 自身の compile では検出されないことがあり、全 declaration を Go compile で検査する generated witness は別 decision の実装対象（[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)）。`let` や `.gomi` には付けられない
+9. `fn` 宣言には `@extern` を付けられる。「この関数の本体は、生成される同じ Go パッケージに手書きの Go 関数としてある」ことを宣言する属性（[decisions/cons-buffer-array-extern-impl](decisions/2026-11-18-cons-buffer-array-extern-impl.md)）。宣言はシグネチャだけを持ち `= body` は書けない — 全パラメータと結果型に型注釈が必要になる。解決・型検査・`.gomi` との適合は通常の `fn` と同じで、呼び出しの出力形も変わらない。違いは宣言自身が実装を生成しないことだけで、実装は同じパッケージの手書き Go ファイルが同名（生成名 — `map` → `Map`）の関数として担う。引数なしの `@extern fn no_args () -> T` は Gom では Unit パラメータを持つので、Go 側は生成名どおり `func noArgs(_ struct{}) T` と書く。名前・シグネチャのずれは Gom 側ではなく Go の `go build` / `go test` が報告する。生成コードは declaration ごとに backing を宣言型へ代入する未使用の witness を出すため、どこからも参照されない backing の欠落や drift も同じ Go compile error になる（[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)）。`let` や `.gomi` には付けられない
 
 ### 1.2 その他の構文
 
@@ -646,7 +646,7 @@ record の値は、その `@method` 集合が要求される Go interface のメ
 fn get () -> String = version
 ```
 
-- `@extern let name : T` は `let name : T`（`= e` なし）の形。型注釈は必須、束ねるのは単純名のみ。生成コードには何も出ない — 宣言した名は同じ生成パッケージの手書き Go が `var name <T>` で供給する（`@extern fn` の値版）。違反は E0512（注釈なし・`= e` ありは E0101）
+- `@extern let name : T` は `let name : T`（`= e` なし）の形。型注釈は必須、束ねるのは単純名のみ。宣言した名は同じ生成パッケージの手書き Go が `var name <T>` で供給する（`@extern fn` の値版）。生成コードには backing を `T` へ代入する未使用の witness だけが出る。違反は E0512（注釈なし・`= e` ありは E0101）
 - 名前はふつうの値として解決・参照できる。export は `.gomi` の `let` シグネチャで行う
 
 **`//gom:embed`** — `@extern let` の直上（doc コメントや他の `//` と同じ連続したコメント行の中）に書くと、コンパイラが `//go:embed` 変数を生成する:
