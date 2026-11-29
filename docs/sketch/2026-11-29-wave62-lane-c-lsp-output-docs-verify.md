@@ -13,7 +13,7 @@
 - design §2.3
   - 現行 renderer を JSON Lines / text と明記
   - 将来の SARIF/editor integration も内部表現からの変換とする方針は維持
-  - LSP は wave23 で撤回済みで現行出力面にないことを decision へのリンク付きで明記
+  - LSP は wave24 lane C で撤回済みで現行出力面にないことを decision へのリンク付きで明記
 - `internal/diag`
   - package comment と `Diagnostic` comment の `JSON Lines, text, LSP` を現行 2 出力へ修正
   - UTF-16 conversion helper の comment は、現行 JSON/text では使わない future conversion helper として説明

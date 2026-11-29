@@ -40,7 +40,7 @@ Gom のコード（`.gom` / `.gomi`）を書く・読む・直すときは、**�
 - `codegen` に言語の意味を判断させない。評価順、arity と呼び出し規約、Go 相互運用の変換、脱出境界、型の具体化は Core IR で確定させる（docs/design.md 2.1 節）
 - 型付き AST の適用ノードは呼び出し情報を構造化して持つ。シンボル名や AST の見た目から呼び出し方法を判定し直さない
 - 内部 AST は sealed interface＋type switch で表す。type switch には `default: panic("unreachable")` を付ける
-- 診断は必ず `internal/diag` の内部表現として作る。出力形式（JSON / text / LSP）はコンパイラ本体から見えない。位置の正は UTF-8 のバイトオフセット。`message` は 1 行の英語、詳細は `data` に構造化する。エラーコードは再利用しない
+- 診断は必ず `internal/diag` の内部表現として作る。出力形式（現行は JSON Lines / text）はコンパイラ本体から見えない。位置の正は UTF-8 のバイトオフセット。`message` は 1 行の英語、詳細は `data` に構造化する。エラーコードは再利用しない
 - 仕様の規則を実装したら、`testdata/spec/` に規則ごとの `.gom` と期待する診断 JSON を足す
 - 生成コードの変更は `testdata/golden/` を更新して差分を確認する
 - Go 相互運用を変えたら、両方向（Gom → Go、Go → Gom）のテストを足す。`nil`、スライス、named type、interface を忘れない
