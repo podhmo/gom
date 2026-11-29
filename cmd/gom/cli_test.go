@@ -2861,6 +2861,56 @@ func TestInfoFileInputTreatsBracketsInPathLiterally(t *testing.T) {
 	}
 }
 
+func TestInfoBlankPriorImportDoesNotBecomeQualifier(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go "time"
+
+fn public (d: time.Duration) -> time.Duration = d
+`,
+		"lib/lib.gomi": `package lib
+
+import go _ "time"
+
+fn public (d: time.Duration) -> time.Duration
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if strings.Contains(text, "_.") || strings.Contains(text, "import go _") {
+		t.Fatalf("blank prior import leaked into a referenced qualifier:\n%s", text)
+	}
+	if !strings.Contains(text, `import go "time"`) {
+		t.Fatalf("referenced import did not use a binding qualifier:\n%s", text)
+	}
+}
+
+func TestInfoFileInputSkipsBrokenSiblingSymlink(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/a.gom":    "package lib\n\nfn public_a () -> Int = 1\n",
+		"lib/lib.gomi": "package lib\n\nfn public_a () -> Int\n",
+	})
+	if err := os.Symlink(filepath.Join(dir, "missing.gom"), filepath.Join(dir, "lib", "broken.gom")); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("info", filepath.Join(dir, "lib", "a.gom"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+}
+
 func TestInfoImportAliasAvoidsMemberName(t *testing.T) {
 	t.Parallel()
 
