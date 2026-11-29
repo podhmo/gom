@@ -20,15 +20,21 @@ type showMeta struct {
 	fields  []string // "" is a positional variant payload slot
 }
 
-var showTypes sync.Map   // type-show key -> showMeta
-var showUnwraps sync.Map // type-show key -> field representation type
+var showTypes sync.Map    // type-show key -> showMeta
+var showUnwraps sync.Map  // type-show key -> field representation type
+var showTypeKeys sync.Map // reflect.Type -> type-show key
 
 func showTypeKey(t reflect.Type) string {
+	if key, ok := showTypeKeys.Load(t); ok {
+		return key.(string)
+	}
 	name := t.Name()
 	if i := strings.IndexByte(name, '['); i >= 0 {
 		name = name[:i]
 	}
-	return t.PkgPath() + "\x00" + name
+	key := t.PkgPath() + "\x00" + name
+	showTypeKeys.Store(t, key)
+	return key
 }
 
 // RegisterShowRecord records the Gom field spellings of a record
@@ -119,7 +125,7 @@ func runtimeShape(v reflect.Value, depth int) *Shape {
 		}
 		return runtimeRecordShape(v, meta, depth)
 	}
-	if v.CanInterface() {
+	if v.CanInterface() && v.Type().Implements(reflect.TypeOf((*error)(nil)).Elem()) {
 		if err, ok := v.Interface().(error); ok {
 			return &Shape{Kind: ShapeOpaque, Opaque: v.Interface(), OpaqueText: ShowError(err)}
 		}
@@ -252,21 +258,32 @@ func opaqueNamedSliceType(t reflect.Type) bool {
 }
 
 func runtimeScalarShape(v reflect.Value) (*Shape, bool) {
+	out := &Shape{}
+	if !fillRuntimeScalarShape(v, out) {
+		return nil, false
+	}
+	return out, true
+}
+
+func fillRuntimeScalarShape(v reflect.Value, out *Shape) bool {
+	*out = Shape{}
 	switch v.Kind() {
 	case reflect.Bool:
-		return &Shape{Kind: ShapeBool, Bool: v.Bool()}, true
+		out.Kind, out.Bool = ShapeBool, v.Bool()
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		return &Shape{Kind: ShapeInt, Int: v.Int()}, true
+		out.Kind, out.Int = ShapeInt, v.Int()
 	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
-		return &Shape{Kind: ShapeInt, Int: int64(v.Uint()), Unsigned: true}, true
+		out.Kind, out.Int, out.Unsigned = ShapeInt, int64(v.Uint()), true
 	case reflect.Float32:
-		return &Shape{Kind: ShapeFloat, Float: v.Float(), FloatWidth: 32}, true
+		out.Kind, out.Float, out.FloatWidth = ShapeFloat, v.Float(), 32
 	case reflect.Float64:
-		return &Shape{Kind: ShapeFloat, Float: v.Float(), FloatWidth: 64}, true
+		out.Kind, out.Float, out.FloatWidth = ShapeFloat, v.Float(), 64
 	case reflect.String:
-		return &Shape{Kind: ShapeString, String: v.String()}, true
+		out.Kind, out.String = ShapeString, v.String()
+	default:
+		return false
 	}
-	return nil, false
+	return true
 }
 
 // runtimeSliceShape converts a slice representation without consulting
@@ -274,11 +291,31 @@ func runtimeScalarShape(v reflect.Value) (*Shape, bool) {
 // their field representation, so this is the metadata-recursion escape
 // hatch for a slice-backed defined value.
 func runtimeSliceShape(v reflect.Value, depth int) *Shape {
-	out := &Shape{Kind: ShapeList, Elems: make([]*Shape, v.Len())}
-	for i := 0; i < v.Len(); i++ {
-		out.Elems[i] = runtimeShape(v.Index(i), depth+1)
+	// Keep the sequence lazy: the renderer pulls elements in order, so a
+	// large reflected list does not first become a complete tree of Shape
+	// values. v is immutable as a reflect.Value handle; rendering shapes is
+	// expected immediately after construction by the runtime display entry
+	// points, before user code can mutate the underlying slice.
+	var scalarScratch Shape
+	return &Shape{
+		Kind:    ShapeList,
+		elemLen: v.Len(),
+		elemAt: func(i int) *Shape {
+			iv := v.Index(i)
+			if depth+1 > 64 {
+				scalarScratch = Shape{Kind: ShapeInvalid, InvalidText: "<cycle>"}
+				return &scalarScratch
+			}
+			// Scalar elements are immutable terminal data, so they can use
+			// the sequence's borrowed scratch slot instead of allocating one
+			// Shape per rendered element. Composite children still get their
+			// own shape because rendering may recurse into them.
+			if fillRuntimeScalarShape(iv, &scalarScratch) {
+				return &scalarScratch
+			}
+			return runtimeShape(iv, depth+1)
+		},
 	}
-	return out
 }
 
 func convertRuntimeValue(v reflect.Value, target reflect.Type) (out reflect.Value, ok bool) {

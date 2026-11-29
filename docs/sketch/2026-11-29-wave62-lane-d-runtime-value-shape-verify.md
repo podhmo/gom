@@ -42,8 +42,16 @@
 - `Shape.FuncIdentity` は pointer-like comparable token 前提だが、`EqualShape` は non-comparable token や interface field 経由で comparison panic になる token を渡されても false へ落とす
 - `go test ./rt ./internal/eval -count=1` と `go test ./...` — pass
 
+## lazy rendering follow-up
+
+- reflection list/array は lazy sequence view へ変更し、`Shape.ElemCount` / `Shape.Elem` 経由で renderer が順に要素を要求する。composite child だけを必要時に変換し、scalar child は parent sequence の borrowed scratch slot を使う
+- `ShowShape` / `WriteShapeOperand` は 1 つの `strings.Builder` へ直接書く。区切りと括弧の共通 layout は rt renderer に残る
+- generic type-erased display で 1024 件の integer list を描画する `BenchmarkShowRuntimeIntList` を追加。`go test ./rt -run '^$' -bench BenchmarkShowRuntimeIntList -benchmem -count=1` で lazy は `33550 ns/op`, `18560 B/op`, `17 allocs/op`、eager view は `117257 ns/op`, `322586 B/op`, `1039 allocs/op`。変更前の production renderer は同条件で `259055 ns/op`, `342018 B/op`, `4013 allocs/op` だった
+- `go test ./rt ./internal/eval -count=1` — pass
+
 ## 残件
 
+- lazy element は borrow view であり、同じ parent の次の `Elem` call 前に consume する必要がある。rt の runtime display/equality はこの契約で使い、長期保持用の snapshot API は別途必要になったときに設計する
 - runtime reflection は type erasure 後の Char を復元しない。従来どおり runtime fallback 内では rune/Int32 の数値表示
 - deep nesting の `<cycle>` は深度制限の防御表示で、ユーザーレベルの表示仕様にはしない
 - typed display の括弧判定は静的型依存なので eval が決める。rt は `Shape.OperandParen` override を受けて layout だけを統一する

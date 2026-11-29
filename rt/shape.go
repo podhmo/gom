@@ -1,7 +1,6 @@
 package rt
 
 import (
-	"fmt"
 	"reflect"
 	"strconv"
 	"strings"
@@ -57,7 +56,14 @@ type Shape struct {
 	Name     string // variant constructor display name
 	Identity string // variant constructor identity; Name when empty
 	Fields   []ShapeField
-	Elems    []*Shape
+	// Elems is the eager element storage used by compiler-side shapes.
+	// Consumers must use ElemCount/Elem rather than reading Elems
+	// directly: reflection-backed lists may provide elements lazily so
+	// rendering does not materialize the whole sequence first.
+	Elems []*Shape
+
+	elemLen int
+	elemAt  func(int) *Shape
 
 	ErrorText string
 
@@ -75,6 +81,38 @@ type Shape struct {
 	// the shape kind. Typed display recipes use this to carry a static
 	// type-driven decision without reimplementing the layout.
 	OperandParen int
+}
+
+// ElemCount returns the number of positional elements of a tuple or
+// list shape.
+func (s *Shape) ElemCount() int {
+	if s == nil {
+		return 0
+	}
+	if s.Elems != nil {
+		return len(s.Elems)
+	}
+	return s.elemLen
+}
+
+// Elem returns positional element i of a tuple or list shape. Lazy
+// reflection-backed shapes convert the element on demand; such elements
+// are borrow views and must be consumed before the next Elem call on the
+// same parent.
+func (s *Shape) Elem(i int) *Shape {
+	if s == nil {
+		return nil
+	}
+	if s.Elems != nil {
+		return s.Elems[i]
+	}
+	if i < 0 || i >= s.elemLen {
+		panic("rt: Shape element index out of range")
+	}
+	if s.elemAt == nil {
+		return nil
+	}
+	return s.elemAt(i)
 }
 
 // FormatBool renders a boolean in Gom's canonical spelling.
@@ -143,51 +181,64 @@ func DisplayShape(v *Shape) string {
 
 // ShowShape renders a structural value in Gom's comparison display.
 func ShowShape(v *Shape) string {
+	var sb strings.Builder
+	writeShape(&sb, v)
+	return sb.String()
+}
+
+func writeShape(sb *strings.Builder, v *Shape) {
 	if v == nil {
-		return "nil"
+		sb.WriteString("nil")
+		return
 	}
 	switch v.Kind {
 	case ShapeInvalid:
 		if v.InvalidText != "" {
-			return v.InvalidText
+			sb.WriteString(v.InvalidText)
+		} else {
+			sb.WriteString("<nil>")
 		}
-		return "<nil>"
 	case ShapeUnit:
-		return "()"
+		sb.WriteString("()")
 	case ShapeBool:
-		return strconv.FormatBool(v.Bool)
+		sb.WriteString(strconv.FormatBool(v.Bool))
 	case ShapeInt:
-		return FormatInt(v.Int, v.Unsigned)
+		var buf [32]byte
+		if v.Unsigned {
+			sb.Write(strconv.AppendUint(buf[:0], uint64(v.Int), 10))
+		} else {
+			sb.Write(strconv.AppendInt(buf[:0], v.Int, 10))
+		}
 	case ShapeFloat:
-		return FormatFloat(v.Float, v.FloatWidth)
+		var buf [64]byte
+		width := 64
+		if v.FloatWidth == 32 {
+			width = 32
+		}
+		sb.Write(strconv.AppendFloat(buf[:0], v.Float, 'g', -1, width))
 	case ShapeChar:
-		return strconv.QuoteRune(v.Rune)
+		sb.WriteString(strconv.QuoteRune(v.Rune))
 	case ShapeString:
-		return strconv.Quote(v.String)
+		sb.WriteString(strconv.Quote(v.String))
 	case ShapeTuple:
-		var sb strings.Builder
 		sb.WriteByte('(')
-		for i, e := range v.Elems {
+		for i := 0; i < v.ElemCount(); i++ {
 			if i > 0 {
 				sb.WriteString(", ")
 			}
-			WriteShapeOperand(&sb, e)
+			WriteShapeOperand(sb, v.Elem(i))
 		}
 		sb.WriteByte(')')
-		return sb.String()
 	case ShapeList:
-		var sb strings.Builder
 		sb.WriteByte('[')
-		for i, e := range v.Elems {
+		for i := 0; i < v.ElemCount(); i++ {
 			if i > 0 {
 				sb.WriteString(", ")
 			}
-			WriteShapeOperand(&sb, e)
+			WriteShapeOperand(sb, v.Elem(i))
 		}
 		sb.WriteByte(']')
-		return sb.String()
 	case ShapeRecord:
-		var sb strings.Builder
 		sb.WriteString("{ ")
 		for i, f := range v.Fields {
 			if i > 0 {
@@ -195,15 +246,14 @@ func ShowShape(v *Shape) string {
 			}
 			sb.WriteString(f.Name)
 			sb.WriteString(" = ")
-			WriteShapeOperand(&sb, f.Value)
+			WriteShapeOperand(sb, f.Value)
 		}
 		sb.WriteString(" }")
-		return sb.String()
 	case ShapeVariant:
 		if len(v.Fields) == 0 {
-			return v.Name
+			sb.WriteString(v.Name)
+			return
 		}
-		var sb strings.Builder
 		sb.WriteString(v.Name)
 		for _, f := range v.Fields {
 			sb.WriteByte(' ')
@@ -212,15 +262,16 @@ func ShowShape(v *Shape) string {
 				sb.WriteString(f.Name)
 				sb.WriteString(": ")
 			}
-			WriteShapeOperand(&sb, f.Value)
+			WriteShapeOperand(sb, f.Value)
 		}
-		return sb.String()
 	case ShapeError:
-		return fmt.Sprintf("error(%s)", strconv.Quote(v.ErrorText))
+		sb.WriteString("error(")
+		sb.WriteString(strconv.Quote(v.ErrorText))
+		sb.WriteByte(')')
 	case ShapeOpaque:
-		return v.OpaqueText
+		sb.WriteString(v.OpaqueText)
 	case ShapeFunc:
-		return v.FuncText
+		sb.WriteString(v.FuncText)
 	default:
 		panic("unreachable")
 	}
@@ -250,7 +301,7 @@ func WriteShapeOperand(sb *strings.Builder, v *Shape) {
 	if paren {
 		sb.WriteByte('(')
 	}
-	sb.WriteString(ShowShape(v))
+	writeShape(sb, v)
 	if paren {
 		sb.WriteByte(')')
 	}
@@ -282,7 +333,7 @@ func EqualShape(a, b *Shape) bool {
 	case ShapeString:
 		return a.String == b.String
 	case ShapeTuple, ShapeList:
-		return equalShapeSlice(a.Elems, b.Elems)
+		return equalShapeSeq(a, b)
 	case ShapeRecord:
 		if len(a.Fields) != len(b.Fields) {
 			return false
@@ -343,12 +394,12 @@ func funcIdentityEqual(a, b any) (equal bool) {
 	return a == b
 }
 
-func equalShapeSlice(a, b []*Shape) bool {
-	if len(a) != len(b) {
+func equalShapeSeq(a, b *Shape) bool {
+	if a.ElemCount() != b.ElemCount() {
 		return false
 	}
-	for i := range a {
-		if !EqualShape(a[i], b[i]) {
+	for i := 0; i < a.ElemCount(); i++ {
+		if !EqualShape(a.Elem(i), b.Elem(i)) {
 			return false
 		}
 	}
