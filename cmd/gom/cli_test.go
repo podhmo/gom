@@ -2838,6 +2838,108 @@ fn public_b () -> Int
 	}
 }
 
+func TestInfoFileInputTreatsBracketsInPathLiterally(t *testing.T) {
+	t.Parallel()
+
+	original := "package lib\n\nfn other () -> Int\n"
+	dir := writeFiles(t, map[string]string{
+		"lib[1]/a.gom":    "package lib\n\nfn public_a () -> Int = 1\n",
+		"lib[1]/lib.gomi": "package lib\n\nfn public_a () -> Int\n",
+		"lib1/b.gom":      "package lib\n\nfn other () -> Int = 2\n",
+		"lib1/lib.gomi":   original,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib[1]", "a.gom"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	got, err := os.ReadFile(filepath.Join(dir, "lib1", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != original {
+		t.Fatalf("lib1/lib.gomi was overwritten through bracket glob expansion:\n%s", got)
+	}
+}
+
+func TestInfoImportAliasAvoidsMemberName(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go tm "time"
+
+let time : Int = 1
+
+fn helper (d: tm.Duration) -> tm.Duration = d
+`,
+		"lib/lib.gomi": `package lib
+
+let time : Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, `import go time2 "time"`) || !strings.Contains(text, "time2.Duration") {
+		t.Fatalf("import alias did not avoid the member name:\n%s", text)
+	}
+	code, out, errout = invoke("check", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom check: exit %d; stderr=%q stdout=%q\n%s", code, errout, out, text)
+	}
+}
+
+func TestInfoPriorImportAliasesSurviveNewCollisions(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go ht "html/template"
+import go "text/template"
+
+fn new_helper (h: ht.Template) -> ht.Template = h
+
+fn helper (t: template.Template) -> template.Template = t
+`,
+		"lib/lib.gomi": `package lib
+
+import go "text/template"
+
+//gom:private fn helper (t: template.Template) -> template.Template
+`,
+	})
+	info := func() string {
+		t.Helper()
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(gomi)
+	}
+	text := info()
+	if !strings.Contains(text, "//gom:private fn helper (t: template.Template) -> template.Template") {
+		t.Fatalf("prior private claim did not keep its import alias:\n%s", text)
+	}
+	if strings.Contains(text, "\nfn helper (t: template.Template)") {
+		t.Fatalf("unchanged helper re-entered the public surface:\n%s", text)
+	}
+	if again := info(); again != text {
+		t.Fatalf("collision aliasing was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
+	}
+}
+
 // TestInfoCarriesExternEscapeDirectives: extern implementations have no
 // inspectable Gom body, so regeneration carries their prior noescape /
 // result-notaint claims. Non-extern members are re-inferred instead — a

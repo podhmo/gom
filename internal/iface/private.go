@@ -192,7 +192,7 @@ func importAliases(src []byte) map[string]string {
 // stdlib table because iface sits below the import loader.
 func canonicalIfaceImportPath(path string) string {
 	switch path {
-	case "list", "option", "result", "cmp":
+	case "list", "option", "result", "cmp", "str":
 		return "github.com/podhmo/gom/stdlib/" + path
 	default:
 		return path

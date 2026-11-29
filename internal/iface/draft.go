@@ -66,6 +66,8 @@ func Draft(srcs []Source, prior []byte) []byte {
 	d.private = scanPrivate(prior)
 	d.abstract = scanAbstract(prior)
 	d.priorAbstract = priorAbstractTypes(prior)
+	d.preferredAlias, d.usedAlias = priorImportAliases(prior)
+	d.reservedAlias = sourceMemberNames(srcs)
 	var out strings.Builder
 	pkg := ""
 	for _, s := range srcs {
@@ -155,20 +157,22 @@ type imp struct {
 // type-variable naming (per declaration) and the imports the emitted
 // types refer to.
 type drafter struct {
-	vars          map[*types.Var]string // var → display name, reset per decl
-	varCount      int
-	imports       map[string]imp          // path → import
-	usedAlias     map[string]string       // alias → path (collision detection)
-	mutable       map[string]bool         // carried `//gom:mutable` names
-	noescape      map[string][]int        // prior `//gom:noescape` indices by member
-	notaint       map[string][]int        // prior `//gom:result-notaint` indices by member
-	priorSigs     map[string]string       // canonical prior member signatures
-	priorMembers  map[string]bool         // members explicitly present in the prior interface
-	priorPkg      string                  // package clause of the prior interface
-	private       map[string]privateClaim // file-level private claims by member
-	privateLines  []string                // claims carried into this draft
-	abstract      map[string]bool         // attached abstract claims by type
-	priorAbstract map[string]int          // prior abstract type parameter counts
+	vars           map[*types.Var]string // var → display name, reset per decl
+	varCount       int
+	imports        map[string]imp          // path → import
+	usedAlias      map[string]string       // alias → path (collision detection)
+	preferredAlias map[string]string       // path → alias carried from the prior interface
+	reservedAlias  map[string]bool         // member names an import alias must not rebind
+	mutable        map[string]bool         // carried `//gom:mutable` names
+	noescape       map[string][]int        // prior `//gom:noescape` indices by member
+	notaint        map[string][]int        // prior `//gom:result-notaint` indices by member
+	priorSigs      map[string]string       // canonical prior member signatures
+	priorMembers   map[string]bool         // members explicitly present in the prior interface
+	priorPkg       string                  // package clause of the prior interface
+	private        map[string]privateClaim // file-level private claims by member
+	privateLines   []string                // claims carried into this draft
+	abstract       map[string]bool         // attached abstract claims by type
+	priorAbstract  map[string]int          // prior abstract type parameter counts
 }
 
 // file renders one source's declarations into w, in surface order.
@@ -868,13 +872,24 @@ func (d *drafter) qualifier(path_ string, goImport bool) string {
 		return im.alias
 	}
 	alias := pathBase(path_)
+	if preferred := d.preferredAlias[path_]; preferred != "" {
+		alias = preferred
+	}
 	if d.usedAlias == nil {
 		d.usedAlias = map[string]string{}
 	}
-	if other, taken := d.usedAlias[alias]; taken && other != path_ {
+	conflicts := func(a string) bool {
+		if a == "Go" || d.reservedAlias[a] {
+			return true
+		}
+		other, taken := d.usedAlias[a]
+		return taken && other != path_
+	}
+	if conflicts(alias) {
+		base := alias
 		for i := 2; ; i++ {
-			cand := fmt.Sprintf("%s%d", alias, i)
-			if _, taken := d.usedAlias[cand]; !taken {
+			cand := fmt.Sprintf("%s%d", base, i)
+			if !conflicts(cand) {
 				alias = cand
 				break
 			}
@@ -883,6 +898,72 @@ func (d *drafter) qualifier(path_ string, goImport bool) string {
 	d.usedAlias[alias] = path_
 	d.imports[path_] = imp{alias: alias, goImport: goImport}
 	return alias
+}
+
+// priorImportAliases returns the prior interface's preferred import
+// aliases keyed by canonical path, plus the alias reservations those
+// imports impose. Keeping the same alias across regeneration matters
+// for `//gom:private` claims: their declarations are compared after
+// import qualifiers are canonicalized through the interface's import
+// table, so letting a newly added colliding import steal an old alias
+// would make unchanged private members look changed.
+func priorImportAliases(src []byte) (map[string]string, map[string]string) {
+	if len(src) == 0 {
+		return nil, nil
+	}
+	f, _ := syntax.ParseInterface(src, "<prior>.gomi")
+	if f == nil {
+		return nil, nil
+	}
+	preferred := map[string]string{}
+	used := map[string]string{}
+	for _, decl := range f.Decls {
+		im, ok := decl.(*syntax.ImportDecl)
+		if !ok || im.Name == nil {
+			continue
+		}
+		path := canonicalIfaceImportPath(im.Path)
+		alias := im.Name.Name
+		if _, exists := used[alias]; exists {
+			continue
+		}
+		preferred[path] = alias
+		used[alias] = path
+	}
+	return preferred, used
+}
+
+// sourceMemberNames reserves every top-level member name in the package
+// being drafted. An import alias sharing that namespace must not rebind
+// it, even when the implementation itself imported the package under a
+// different alias.
+func sourceMemberNames(srcs []Source) map[string]bool {
+	out := map[string]bool{}
+	for _, src := range srcs {
+		if src.AST == nil {
+			continue
+		}
+		for _, decl := range src.AST.Decls {
+			switch d := decl.(type) {
+			case *syntax.FnDecl:
+				if d.Name != nil {
+					out[d.Name.Name] = true
+				}
+			case *syntax.LetDecl:
+				for _, name := range patNames(d.Pat) {
+					out[name] = true
+				}
+			case *syntax.TypeDecl:
+				if d.Name != nil {
+					out[d.Name.Name] = true
+				}
+			case *syntax.ImportDecl, *syntax.TestDecl, *syntax.ExternDecl:
+			default:
+				panic("unreachable")
+			}
+		}
+	}
+	return out
 }
 
 // pathBase returns the last element of an import path — the
