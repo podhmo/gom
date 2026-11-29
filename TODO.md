@@ -24,7 +24,7 @@
 
 - [x] **TUT-1 既存 tutorial step の freshness を修正する**（依存: なし、**wave61 lane A として採択**）: step 5 の stale な stdlib List 記述を直し、step 14/19/20/10 に wave25–59 の必要な user-visible delta を小さく追加する。record literal/context inference は lane B に分離する（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)、[decision](docs/decisions/2026-11-29-tutorial-examples-freshness.md)）
 
-- [ ] **TUT-2 record literal/context inference を step 5 へ追加する**（依存: TUT-1、**wave61 lane B として採択**）: 型名前置 record literal、same-shaped record の E0407 回避、静的 expected type による bare literal、constructor application 優先の境界を step 5 で教える（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
+- [x] **TUT-2 record literal/context inference を step 5 へ追加する**（依存: TUT-1、**wave61 lane B として採択**）: 型名前置 record literal、same-shaped record の E0407 回避、静的 expected type による bare literal、constructor application 優先の境界を step 5 で教える（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
 
 - [ ] **TUT-3 stdlib `str` の短文 tutorial step を追加する**（依存: TUT-2、**wave61 lane C として採択**）: byte length/get/slice/runes、byte index 前提、invalid UTF-8 の U+FFFD、Go `strings` との使い分けを新規 step で教える（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
 
