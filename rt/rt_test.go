@@ -7,6 +7,14 @@ import (
 	"github.com/podhmo/gom/stdlib/list"
 )
 
+func TestInvalidVariantMessage(t *testing.T) {
+	err := rt.InvalidVariant("Shape", nil)
+	const want = "gom: invalid Shape value <nil>: not a declared variant"
+	if err.Error() != want {
+		t.Errorf("rt.InvalidVariant(...).Error() = %q, want %q", err.Error(), want)
+	}
+}
+
 // TestEqualNilEmptyList: a nil list.List is the empty list — the
 // representation contract in stdlib/list — and must compare equal to
 // `[]`'s non-nil empty literal even though reflect.DeepEqual keeps
