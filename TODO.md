@@ -47,6 +47,8 @@
 
 Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテストを足す。`nil`、スライス、named type、interface を忘れない。
 
+- [ ] **EXTERN-1 `@extern` backing の generated type witness を実装する**（依存: なし、wave63 lane D で採択）: non-embed の `@extern fn` / `@extern let` ごとに、宣言型の Go 表現で backing を参照する未使用 witness を generated `.go` へ emit し、unused backing の missing/signature drift も `go build` / `go test` で検出できるようにする。generic backing、Unit パラメータ、emit-name collision suffix、`//gom:embed` 除外、golden を確認する（[decision](docs/decisions/2026-11-29-extern-backing-validation-boundary.md)）
+
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）

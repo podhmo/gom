@@ -70,7 +70,7 @@
 - [x] `Result (Option T, U)` の payload Option を呼出し側でも宣言できるか: メソッド直呼びの n-ary result は verbatim 固定で `Ptr.to_option` の後包みが要る（selfish 移植 stage 4 — 同上 sketch）— **決着（wave45 lane G）**: verbatim 維持。nil ガードは後包み（pointee コピー）、同一性が要るときは `Ptr.is_nil` — [decision](decisions/2026-11-25-nary-result-ptr-verbatim.md)
 - [x] スカラーリテラルの meta bind 遅延: 共有メタを持つ部分適用で供給リテラルが `?b` を先に builtin へ commit し want 側の宣言型に materialize できない（`pair "x"` の E0401 誤拒否、#215 escalate）。数値リテラルの pendingLit 式遅延をスカラーへ広げるか、部分適用の conform 順序を want-aware にするか — **解消（wave44 lane B）**: pendingLit 式の bind 遅延ではなく、静的に決まる fill の残余パラメータを want に pin する方式を採用 — [decision](decisions/2026-11-24-partial-app-pin-params.md)
 
-- [x] `@extern` backing の Go implementation を gom toolchain が検査するか: **wave63 lane D として採択**（2026-11-29、[prompts](sketch/2026-11-29-wave63-prompts.md)）。現状は `gom check` / `gom build` が signature-only declaration を受け入れ、handwritten Go 側の emitted name や signature drift は `go build` / `go test` まで遅延する。wave61 step 27 でも `hash_string` → `hashString` の lowercase emitted name へのずれは Go 側 compile で初めて見えた。existence-only warning、隣接 `.go` を `go/types` で見る optional check、generated caller stub による検査、または現行どおり Go compiler boundary に任せるかを決める（[lane E 検証](sketch/2026-11-29-wave61-lane-e-capstone-verify.md)）
+- [x] `@extern` backing の Go implementation を gom toolchain が検査するか: **wave63 lane D で Go compiler boundary 維持 + generated type witness 追加を採択**（2026-11-29、[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)、[調査](sketch/2026-11-29-wave63-lane-d-extern-validation-verify.md)）。`gom check` は handwritten Go を parse/typecheck しない。参照される backing の drift は現行どおり `go build` / `go test` が報告し、unused backing の穴は将来 generated `.go` の type witness で埋める。wave63 lane D は調査専用で witness 実装は TODO
 
 ### 最適化
 
