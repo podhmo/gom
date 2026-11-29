@@ -465,7 +465,7 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 			continue
 		}
 		in := inputs[i]
-		key := filepath.Dir(in.path) + "\x00" + r.Typed.Package
+		key := canonicalPackageDirKey(filepath.Dir(in.path)) + "\x00" + r.Typed.Package
 		g := groups[key]
 		if g == nil {
 			g = &grp{dir: filepath.Dir(in.path), name: r.Typed.Package}
@@ -488,19 +488,38 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 	}
 
 	var writeErrs []error
+	outputPath := func(g *grp) string {
+		if *out != "" && *out != "-" {
+			if isDirFlag(*out) {
+				return filepath.Join(strings.TrimSuffix(*out, "/"), g.name+".gomi")
+			}
+			return *out
+		}
+		return filepath.Join(g.dir, g.name+".gomi")
+	}
+	planned := map[string]string{}
 	for _, key := range order {
+		g := groups[key]
+		if g.erred {
+			continue
+		}
+		dst := outputPath(g)
+		if first, ok := planned[dst]; ok {
+			writeErrs = append(writeErrs, fmt.Errorf("%s: drafts for packages in %s and %s have the same output path", dst, first, g.dir))
+		} else {
+			planned[dst] = g.dir
+		}
+	}
+	hasOutputCollision := len(writeErrs) > 0
+	for _, key := range order {
+		if hasOutputCollision {
+			break
+		}
 		g := groups[key]
 		if g.erred {
 			continue // a broken source has no meaningful draft
 		}
-		dst := filepath.Join(g.dir, g.name+".gomi")
-		if *out != "" && *out != "-" {
-			if isDirFlag(*out) {
-				dst = filepath.Join(strings.TrimSuffix(*out, "/"), g.name+".gomi")
-			} else {
-				dst = *out
-			}
-		}
+		dst := outputPath(g)
 		// A `//gom:mutable` directive names the author's claim
 		// about an impl-invisible type — nothing in the .gom
 		// sources re-derives it. Extern `//gom:noescape` and
@@ -609,6 +628,21 @@ func expandPackageSiblingInputs(paths []string) ([]string, error) {
 		}
 	}
 	return out, nil
+}
+
+// canonicalPackageDirKey makes directory identity stable across relative,
+// absolute, and symlinked spellings. The displayed/input path keeps its
+// original spelling; this key is only for deciding whether two inputs are
+// in one package directory.
+func canonicalPackageDirKey(dir string) string {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return filepath.Clean(dir)
+	}
+	if real, err := filepath.EvalSymlinks(abs); err == nil {
+		abs = real
+	}
+	return abs
 }
 
 // samePackageDir reports whether path sits in the package directory.

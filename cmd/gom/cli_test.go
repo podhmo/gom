@@ -3218,6 +3218,69 @@ fn leak (f: Unit -> Unit) -> Unit -> Unit
 	}
 }
 
+func TestInfoOutputDirectoryMergesSamePackageAcrossPathSpellings(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom":  "package lib\n\nfn public () -> Int = 1\n",
+		"lib/lib.gomi": "package lib\n\nfn public () -> Int\n",
+	})
+	outDir := filepath.Join(dir, "out")
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	absInput := filepath.Join(dir, "lib", "lib.gom")
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	relInput, err := filepath.Rel(wd, absInput)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("info", "-o", outDir+string(filepath.Separator), relInput, absInput)
+	if code != 0 {
+		t.Fatalf("gom info -o: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	b, err := os.ReadFile(filepath.Join(outDir, "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), "fn public () -> Int") {
+		t.Fatalf("merged package draft missing public member:\n%s", b)
+	}
+}
+
+func TestInfoOutputDirectoryRejectsSamePackageNameCollision(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"one/lib.gom":  "package lib\n\nfn one () -> Int = 1\n",
+		"one/lib.gomi": "package lib\n\nfn one () -> Int\n",
+		"two/lib.gom":  "package lib\n\nfn two () -> Int = 2\n",
+		"two/lib.gomi": "package lib\n\nfn two () -> Int\n",
+	})
+	outDir := filepath.Join(dir, "out")
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	outPath := filepath.Join(outDir, "lib.gomi")
+	if err := os.WriteFile(outPath, []byte("sentinel\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("info", "-o", outDir+string(filepath.Separator), filepath.Join(dir, "one", "lib.gom"), filepath.Join(dir, "two", "lib.gom"))
+	if code == 0 {
+		t.Fatalf("gom info -o succeeded despite an output collision; stderr=%q stdout=%q", errout, out)
+	}
+	b, err := os.ReadFile(outPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(b) != "sentinel\n" {
+		t.Fatalf("colliding output was overwritten:\n%s", b)
+	}
+}
+
 // TestInfoAlternateOutputSeedsItsOwnDirectives: `gom info -o` regenerates
 // the file it overwrites. Once an alternate draft carries author-maintained
 // extern directives, those — not only the canonical package interface's —
