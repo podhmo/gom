@@ -52,6 +52,1187 @@ func gomShowInit_Shape() {
 //line bench/bench.gom:9
 var _ = func() bool { gomShowInit_Shape(); return true }()
 
+//line bench/bench.gom:17
+type BenchNested interface{ isBenchNested() }
+
+//line bench/bench.gom:18
+type BenchNested_Nest0 struct{}
+
+//line bench/bench.gom:18
+func (BenchNested_Nest0) isBenchNested() {}
+
+//line bench/bench.gom:19
+type BenchNested_Nest1 struct {
+//line bench/bench.gom:19
+	Z int64
+//line bench/bench.gom:19
+}
+
+//line bench/bench.gom:19
+func (BenchNested_Nest1) isBenchNested() {}
+
+//line bench/bench.gom:19
+func gomShowInit_BenchNested() {
+//line bench/bench.gom:19
+	_ = rt.RegisterShowVariant(rt.TypeOf[BenchNested_Nest0](), "Nest0")
+//line bench/bench.gom:19
+	_ = rt.RegisterShowVariant(rt.TypeOf[BenchNested_Nest1](), "Nest1", "z")
+//line bench/bench.gom:19
+}
+
+//line bench/bench.gom:19
+var _ = func() bool { gomShowInit_BenchNested(); return true }()
+
+//line bench/bench.gom:23
+type F2P0 interface{ isF2P0() }
+
+//line bench/bench.gom:24
+type F2P0_F2P0C0 struct{}
+
+//line bench/bench.gom:24
+func (F2P0_F2P0C0) isF2P0() {}
+
+//line bench/bench.gom:25
+type F2P0_F2P0C1 struct{}
+
+//line bench/bench.gom:25
+func (F2P0_F2P0C1) isF2P0() {}
+
+//line bench/bench.gom:25
+func gomShowInit_F2P0() {
+//line bench/bench.gom:25
+	_ = rt.RegisterShowVariant(rt.TypeOf[F2P0_F2P0C0](), "F2P0C0")
+//line bench/bench.gom:25
+	_ = rt.RegisterShowVariant(rt.TypeOf[F2P0_F2P0C1](), "F2P0C1")
+//line bench/bench.gom:25
+}
+
+//line bench/bench.gom:25
+var _ = func() bool { gomShowInit_F2P0(); return true }()
+
+//line bench/bench.gom:32
+type F2P1 interface{ isF2P1() }
+
+//line bench/bench.gom:33
+type F2P1_F2P1C0 struct {
+//line bench/bench.gom:33
+	X int64
+//line bench/bench.gom:33
+}
+
+//line bench/bench.gom:33
+func (F2P1_F2P1C0) isF2P1() {}
+
+//line bench/bench.gom:34
+type F2P1_F2P1C1 struct {
+//line bench/bench.gom:34
+	X int64
+//line bench/bench.gom:34
+}
+
+//line bench/bench.gom:34
+func (F2P1_F2P1C1) isF2P1() {}
+
+//line bench/bench.gom:34
+func gomShowInit_F2P1() {
+//line bench/bench.gom:34
+	_ = rt.RegisterShowVariant(rt.TypeOf[F2P1_F2P1C0](), "F2P1C0", "x")
+//line bench/bench.gom:34
+	_ = rt.RegisterShowVariant(rt.TypeOf[F2P1_F2P1C1](), "F2P1C1", "x")
+//line bench/bench.gom:34
+}
+
+//line bench/bench.gom:34
+var _ = func() bool { gomShowInit_F2P1(); return true }()
+
+//line bench/bench.gom:41
+type F2P2 interface{ isF2P2() }
+
+//line bench/bench.gom:42
+type F2P2_F2P2C0 struct {
+//line bench/bench.gom:42
+	X int64
+//line bench/bench.gom:42
+	Y int64
+//line bench/bench.gom:42
+}
+
+//line bench/bench.gom:42
+func (F2P2_F2P2C0) isF2P2() {}
+
+//line bench/bench.gom:43
+type F2P2_F2P2C1 struct {
+//line bench/bench.gom:43
+	X int64
+//line bench/bench.gom:43
+	Y int64
+//line bench/bench.gom:43
+}
+
+//line bench/bench.gom:43
+func (F2P2_F2P2C1) isF2P2() {}
+
+//line bench/bench.gom:43
+func gomShowInit_F2P2() {
+//line bench/bench.gom:43
+	_ = rt.RegisterShowVariant(rt.TypeOf[F2P2_F2P2C0](), "F2P2C0", "x", "y")
+//line bench/bench.gom:43
+	_ = rt.RegisterShowVariant(rt.TypeOf[F2P2_F2P2C1](), "F2P2C1", "x", "y")
+//line bench/bench.gom:43
+}
+
+//line bench/bench.gom:43
+var _ = func() bool { gomShowInit_F2P2(); return true }()
+
+//line bench/bench.gom:50
+type F4P0 interface{ isF4P0() }
+
+//line bench/bench.gom:51
+type F4P0_F4P0C0 struct{}
+
+//line bench/bench.gom:51
+func (F4P0_F4P0C0) isF4P0() {}
+
+//line bench/bench.gom:52
+type F4P0_F4P0C1 struct{}
+
+//line bench/bench.gom:52
+func (F4P0_F4P0C1) isF4P0() {}
+
+//line bench/bench.gom:53
+type F4P0_F4P0C2 struct{}
+
+//line bench/bench.gom:53
+func (F4P0_F4P0C2) isF4P0() {}
+
+//line bench/bench.gom:54
+type F4P0_F4P0C3 struct{}
+
+//line bench/bench.gom:54
+func (F4P0_F4P0C3) isF4P0() {}
+
+//line bench/bench.gom:54
+func gomShowInit_F4P0() {
+//line bench/bench.gom:54
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P0_F4P0C0](), "F4P0C0")
+//line bench/bench.gom:54
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P0_F4P0C1](), "F4P0C1")
+//line bench/bench.gom:54
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P0_F4P0C2](), "F4P0C2")
+//line bench/bench.gom:54
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P0_F4P0C3](), "F4P0C3")
+//line bench/bench.gom:54
+}
+
+//line bench/bench.gom:54
+var _ = func() bool { gomShowInit_F4P0(); return true }()
+
+//line bench/bench.gom:63
+type F4P1 interface{ isF4P1() }
+
+//line bench/bench.gom:64
+type F4P1_F4P1C0 struct {
+//line bench/bench.gom:64
+	X int64
+//line bench/bench.gom:64
+}
+
+//line bench/bench.gom:64
+func (F4P1_F4P1C0) isF4P1() {}
+
+//line bench/bench.gom:65
+type F4P1_F4P1C1 struct {
+//line bench/bench.gom:65
+	X int64
+//line bench/bench.gom:65
+}
+
+//line bench/bench.gom:65
+func (F4P1_F4P1C1) isF4P1() {}
+
+//line bench/bench.gom:66
+type F4P1_F4P1C2 struct {
+//line bench/bench.gom:66
+	X int64
+//line bench/bench.gom:66
+}
+
+//line bench/bench.gom:66
+func (F4P1_F4P1C2) isF4P1() {}
+
+//line bench/bench.gom:67
+type F4P1_F4P1C3 struct {
+//line bench/bench.gom:67
+	X int64
+//line bench/bench.gom:67
+}
+
+//line bench/bench.gom:67
+func (F4P1_F4P1C3) isF4P1() {}
+
+//line bench/bench.gom:67
+func gomShowInit_F4P1() {
+//line bench/bench.gom:67
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P1_F4P1C0](), "F4P1C0", "x")
+//line bench/bench.gom:67
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P1_F4P1C1](), "F4P1C1", "x")
+//line bench/bench.gom:67
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P1_F4P1C2](), "F4P1C2", "x")
+//line bench/bench.gom:67
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P1_F4P1C3](), "F4P1C3", "x")
+//line bench/bench.gom:67
+}
+
+//line bench/bench.gom:67
+var _ = func() bool { gomShowInit_F4P1(); return true }()
+
+//line bench/bench.gom:76
+type F4P2 interface{ isF4P2() }
+
+//line bench/bench.gom:77
+type F4P2_F4P2C0 struct {
+//line bench/bench.gom:77
+	X int64
+//line bench/bench.gom:77
+	Y int64
+//line bench/bench.gom:77
+}
+
+//line bench/bench.gom:77
+func (F4P2_F4P2C0) isF4P2() {}
+
+//line bench/bench.gom:78
+type F4P2_F4P2C1 struct {
+//line bench/bench.gom:78
+	X int64
+//line bench/bench.gom:78
+	Y int64
+//line bench/bench.gom:78
+}
+
+//line bench/bench.gom:78
+func (F4P2_F4P2C1) isF4P2() {}
+
+//line bench/bench.gom:79
+type F4P2_F4P2C2 struct {
+//line bench/bench.gom:79
+	X int64
+//line bench/bench.gom:79
+	Y int64
+//line bench/bench.gom:79
+}
+
+//line bench/bench.gom:79
+func (F4P2_F4P2C2) isF4P2() {}
+
+//line bench/bench.gom:80
+type F4P2_F4P2C3 struct {
+//line bench/bench.gom:80
+	X int64
+//line bench/bench.gom:80
+	Y int64
+//line bench/bench.gom:80
+}
+
+//line bench/bench.gom:80
+func (F4P2_F4P2C3) isF4P2() {}
+
+//line bench/bench.gom:80
+func gomShowInit_F4P2() {
+//line bench/bench.gom:80
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P2_F4P2C0](), "F4P2C0", "x", "y")
+//line bench/bench.gom:80
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P2_F4P2C1](), "F4P2C1", "x", "y")
+//line bench/bench.gom:80
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P2_F4P2C2](), "F4P2C2", "x", "y")
+//line bench/bench.gom:80
+	_ = rt.RegisterShowVariant(rt.TypeOf[F4P2_F4P2C3](), "F4P2C3", "x", "y")
+//line bench/bench.gom:80
+}
+
+//line bench/bench.gom:80
+var _ = func() bool { gomShowInit_F4P2(); return true }()
+
+//line bench/bench.gom:89
+type F8P0 interface{ isF8P0() }
+
+//line bench/bench.gom:90
+type F8P0_F8P0C0 struct{}
+
+//line bench/bench.gom:90
+func (F8P0_F8P0C0) isF8P0() {}
+
+//line bench/bench.gom:91
+type F8P0_F8P0C1 struct{}
+
+//line bench/bench.gom:91
+func (F8P0_F8P0C1) isF8P0() {}
+
+//line bench/bench.gom:92
+type F8P0_F8P0C2 struct{}
+
+//line bench/bench.gom:92
+func (F8P0_F8P0C2) isF8P0() {}
+
+//line bench/bench.gom:93
+type F8P0_F8P0C3 struct{}
+
+//line bench/bench.gom:93
+func (F8P0_F8P0C3) isF8P0() {}
+
+//line bench/bench.gom:94
+type F8P0_F8P0C4 struct{}
+
+//line bench/bench.gom:94
+func (F8P0_F8P0C4) isF8P0() {}
+
+//line bench/bench.gom:95
+type F8P0_F8P0C5 struct{}
+
+//line bench/bench.gom:95
+func (F8P0_F8P0C5) isF8P0() {}
+
+//line bench/bench.gom:96
+type F8P0_F8P0C6 struct{}
+
+//line bench/bench.gom:96
+func (F8P0_F8P0C6) isF8P0() {}
+
+//line bench/bench.gom:97
+type F8P0_F8P0C7 struct{}
+
+//line bench/bench.gom:97
+func (F8P0_F8P0C7) isF8P0() {}
+
+//line bench/bench.gom:97
+func gomShowInit_F8P0() {
+//line bench/bench.gom:97
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C0](), "F8P0C0")
+//line bench/bench.gom:97
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C1](), "F8P0C1")
+//line bench/bench.gom:97
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C2](), "F8P0C2")
+//line bench/bench.gom:97
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C3](), "F8P0C3")
+//line bench/bench.gom:97
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C4](), "F8P0C4")
+//line bench/bench.gom:97
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C5](), "F8P0C5")
+//line bench/bench.gom:97
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C6](), "F8P0C6")
+//line bench/bench.gom:97
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C7](), "F8P0C7")
+//line bench/bench.gom:97
+}
+
+//line bench/bench.gom:97
+var _ = func() bool { gomShowInit_F8P0(); return true }()
+
+//line bench/bench.gom:110
+type F8P1 interface{ isF8P1() }
+
+//line bench/bench.gom:111
+type F8P1_F8P1C0 struct {
+//line bench/bench.gom:111
+	X int64
+//line bench/bench.gom:111
+}
+
+//line bench/bench.gom:111
+func (F8P1_F8P1C0) isF8P1() {}
+
+//line bench/bench.gom:112
+type F8P1_F8P1C1 struct {
+//line bench/bench.gom:112
+	X int64
+//line bench/bench.gom:112
+}
+
+//line bench/bench.gom:112
+func (F8P1_F8P1C1) isF8P1() {}
+
+//line bench/bench.gom:113
+type F8P1_F8P1C2 struct {
+//line bench/bench.gom:113
+	X int64
+//line bench/bench.gom:113
+}
+
+//line bench/bench.gom:113
+func (F8P1_F8P1C2) isF8P1() {}
+
+//line bench/bench.gom:114
+type F8P1_F8P1C3 struct {
+//line bench/bench.gom:114
+	X int64
+//line bench/bench.gom:114
+}
+
+//line bench/bench.gom:114
+func (F8P1_F8P1C3) isF8P1() {}
+
+//line bench/bench.gom:115
+type F8P1_F8P1C4 struct {
+//line bench/bench.gom:115
+	X int64
+//line bench/bench.gom:115
+}
+
+//line bench/bench.gom:115
+func (F8P1_F8P1C4) isF8P1() {}
+
+//line bench/bench.gom:116
+type F8P1_F8P1C5 struct {
+//line bench/bench.gom:116
+	X int64
+//line bench/bench.gom:116
+}
+
+//line bench/bench.gom:116
+func (F8P1_F8P1C5) isF8P1() {}
+
+//line bench/bench.gom:117
+type F8P1_F8P1C6 struct {
+//line bench/bench.gom:117
+	X int64
+//line bench/bench.gom:117
+}
+
+//line bench/bench.gom:117
+func (F8P1_F8P1C6) isF8P1() {}
+
+//line bench/bench.gom:118
+type F8P1_F8P1C7 struct {
+//line bench/bench.gom:118
+	X int64
+//line bench/bench.gom:118
+}
+
+//line bench/bench.gom:118
+func (F8P1_F8P1C7) isF8P1() {}
+
+//line bench/bench.gom:118
+func gomShowInit_F8P1() {
+//line bench/bench.gom:118
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C0](), "F8P1C0", "x")
+//line bench/bench.gom:118
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C1](), "F8P1C1", "x")
+//line bench/bench.gom:118
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C2](), "F8P1C2", "x")
+//line bench/bench.gom:118
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C3](), "F8P1C3", "x")
+//line bench/bench.gom:118
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C4](), "F8P1C4", "x")
+//line bench/bench.gom:118
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C5](), "F8P1C5", "x")
+//line bench/bench.gom:118
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C6](), "F8P1C6", "x")
+//line bench/bench.gom:118
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C7](), "F8P1C7", "x")
+//line bench/bench.gom:118
+}
+
+//line bench/bench.gom:118
+var _ = func() bool { gomShowInit_F8P1(); return true }()
+
+//line bench/bench.gom:131
+type F8P2 interface{ isF8P2() }
+
+//line bench/bench.gom:132
+type F8P2_F8P2C0 struct {
+//line bench/bench.gom:132
+	X int64
+//line bench/bench.gom:132
+	Y int64
+//line bench/bench.gom:132
+}
+
+//line bench/bench.gom:132
+func (F8P2_F8P2C0) isF8P2() {}
+
+//line bench/bench.gom:133
+type F8P2_F8P2C1 struct {
+//line bench/bench.gom:133
+	X int64
+//line bench/bench.gom:133
+	Y int64
+//line bench/bench.gom:133
+}
+
+//line bench/bench.gom:133
+func (F8P2_F8P2C1) isF8P2() {}
+
+//line bench/bench.gom:134
+type F8P2_F8P2C2 struct {
+//line bench/bench.gom:134
+	X int64
+//line bench/bench.gom:134
+	Y int64
+//line bench/bench.gom:134
+}
+
+//line bench/bench.gom:134
+func (F8P2_F8P2C2) isF8P2() {}
+
+//line bench/bench.gom:135
+type F8P2_F8P2C3 struct {
+//line bench/bench.gom:135
+	X int64
+//line bench/bench.gom:135
+	Y int64
+//line bench/bench.gom:135
+}
+
+//line bench/bench.gom:135
+func (F8P2_F8P2C3) isF8P2() {}
+
+//line bench/bench.gom:136
+type F8P2_F8P2C4 struct {
+//line bench/bench.gom:136
+	X int64
+//line bench/bench.gom:136
+	Y int64
+//line bench/bench.gom:136
+}
+
+//line bench/bench.gom:136
+func (F8P2_F8P2C4) isF8P2() {}
+
+//line bench/bench.gom:137
+type F8P2_F8P2C5 struct {
+//line bench/bench.gom:137
+	X int64
+//line bench/bench.gom:137
+	Y int64
+//line bench/bench.gom:137
+}
+
+//line bench/bench.gom:137
+func (F8P2_F8P2C5) isF8P2() {}
+
+//line bench/bench.gom:138
+type F8P2_F8P2C6 struct {
+//line bench/bench.gom:138
+	X int64
+//line bench/bench.gom:138
+	Y int64
+//line bench/bench.gom:138
+}
+
+//line bench/bench.gom:138
+func (F8P2_F8P2C6) isF8P2() {}
+
+//line bench/bench.gom:139
+type F8P2_F8P2C7 struct {
+//line bench/bench.gom:139
+	X int64
+//line bench/bench.gom:139
+	Y int64
+//line bench/bench.gom:139
+}
+
+//line bench/bench.gom:139
+func (F8P2_F8P2C7) isF8P2() {}
+
+//line bench/bench.gom:139
+func gomShowInit_F8P2() {
+//line bench/bench.gom:139
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C0](), "F8P2C0", "x", "y")
+//line bench/bench.gom:139
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C1](), "F8P2C1", "x", "y")
+//line bench/bench.gom:139
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C2](), "F8P2C2", "x", "y")
+//line bench/bench.gom:139
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C3](), "F8P2C3", "x", "y")
+//line bench/bench.gom:139
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C4](), "F8P2C4", "x", "y")
+//line bench/bench.gom:139
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C5](), "F8P2C5", "x", "y")
+//line bench/bench.gom:139
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C6](), "F8P2C6", "x", "y")
+//line bench/bench.gom:139
+	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C7](), "F8P2C7", "x", "y")
+//line bench/bench.gom:139
+}
+
+//line bench/bench.gom:139
+var _ = func() bool { gomShowInit_F8P2(); return true }()
+
+//line bench/bench.gom:152
+type N2P0 interface{ isN2P0() }
+
+//line bench/bench.gom:153
+type N2P0_N2P0C0 struct{}
+
+//line bench/bench.gom:153
+func (N2P0_N2P0C0) isN2P0() {}
+
+//line bench/bench.gom:154
+type N2P0_N2P0C1 struct{}
+
+//line bench/bench.gom:154
+func (N2P0_N2P0C1) isN2P0() {}
+
+//line bench/bench.gom:154
+func gomShowInit_N2P0() {
+//line bench/bench.gom:154
+	_ = rt.RegisterShowVariant(rt.TypeOf[N2P0_N2P0C0](), "N2P0C0")
+//line bench/bench.gom:154
+	_ = rt.RegisterShowVariant(rt.TypeOf[N2P0_N2P0C1](), "N2P0C1")
+//line bench/bench.gom:154
+}
+
+//line bench/bench.gom:154
+var _ = func() bool { gomShowInit_N2P0(); return true }()
+
+//line bench/bench.gom:164
+type N2P1 interface{ isN2P1() }
+
+//line bench/bench.gom:165
+type N2P1_N2P1C0 struct {
+//line bench/bench.gom:165
+	X int64
+//line bench/bench.gom:165
+}
+
+//line bench/bench.gom:165
+func (N2P1_N2P1C0) isN2P1() {}
+
+//line bench/bench.gom:166
+type N2P1_N2P1C1 struct {
+//line bench/bench.gom:166
+	X int64
+//line bench/bench.gom:166
+}
+
+//line bench/bench.gom:166
+func (N2P1_N2P1C1) isN2P1() {}
+
+//line bench/bench.gom:166
+func gomShowInit_N2P1() {
+//line bench/bench.gom:166
+	_ = rt.RegisterShowVariant(rt.TypeOf[N2P1_N2P1C0](), "N2P1C0", "x")
+//line bench/bench.gom:166
+	_ = rt.RegisterShowVariant(rt.TypeOf[N2P1_N2P1C1](), "N2P1C1", "x")
+//line bench/bench.gom:166
+}
+
+//line bench/bench.gom:166
+var _ = func() bool { gomShowInit_N2P1(); return true }()
+
+//line bench/bench.gom:176
+type N2P2 interface{ isN2P2() }
+
+//line bench/bench.gom:177
+type N2P2_N2P2C0 struct {
+//line bench/bench.gom:177
+	X int64
+//line bench/bench.gom:177
+	Y int64
+//line bench/bench.gom:177
+}
+
+//line bench/bench.gom:177
+func (N2P2_N2P2C0) isN2P2() {}
+
+//line bench/bench.gom:178
+type N2P2_N2P2C1 struct {
+//line bench/bench.gom:178
+	X int64
+//line bench/bench.gom:178
+	Y int64
+//line bench/bench.gom:178
+}
+
+//line bench/bench.gom:178
+func (N2P2_N2P2C1) isN2P2() {}
+
+//line bench/bench.gom:178
+func gomShowInit_N2P2() {
+//line bench/bench.gom:178
+	_ = rt.RegisterShowVariant(rt.TypeOf[N2P2_N2P2C0](), "N2P2C0", "x", "y")
+//line bench/bench.gom:178
+	_ = rt.RegisterShowVariant(rt.TypeOf[N2P2_N2P2C1](), "N2P2C1", "x", "y")
+//line bench/bench.gom:178
+}
+
+//line bench/bench.gom:178
+var _ = func() bool { gomShowInit_N2P2(); return true }()
+
+//line bench/bench.gom:188
+type N4P0 interface{ isN4P0() }
+
+//line bench/bench.gom:189
+type N4P0_N4P0C0 struct{}
+
+//line bench/bench.gom:189
+func (N4P0_N4P0C0) isN4P0() {}
+
+//line bench/bench.gom:190
+type N4P0_N4P0C1 struct{}
+
+//line bench/bench.gom:190
+func (N4P0_N4P0C1) isN4P0() {}
+
+//line bench/bench.gom:191
+type N4P0_N4P0C2 struct{}
+
+//line bench/bench.gom:191
+func (N4P0_N4P0C2) isN4P0() {}
+
+//line bench/bench.gom:192
+type N4P0_N4P0C3 struct{}
+
+//line bench/bench.gom:192
+func (N4P0_N4P0C3) isN4P0() {}
+
+//line bench/bench.gom:192
+func gomShowInit_N4P0() {
+//line bench/bench.gom:192
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P0_N4P0C0](), "N4P0C0")
+//line bench/bench.gom:192
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P0_N4P0C1](), "N4P0C1")
+//line bench/bench.gom:192
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P0_N4P0C2](), "N4P0C2")
+//line bench/bench.gom:192
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P0_N4P0C3](), "N4P0C3")
+//line bench/bench.gom:192
+}
+
+//line bench/bench.gom:192
+var _ = func() bool { gomShowInit_N4P0(); return true }()
+
+//line bench/bench.gom:204
+type N4P1 interface{ isN4P1() }
+
+//line bench/bench.gom:205
+type N4P1_N4P1C0 struct {
+//line bench/bench.gom:205
+	X int64
+//line bench/bench.gom:205
+}
+
+//line bench/bench.gom:205
+func (N4P1_N4P1C0) isN4P1() {}
+
+//line bench/bench.gom:206
+type N4P1_N4P1C1 struct {
+//line bench/bench.gom:206
+	X int64
+//line bench/bench.gom:206
+}
+
+//line bench/bench.gom:206
+func (N4P1_N4P1C1) isN4P1() {}
+
+//line bench/bench.gom:207
+type N4P1_N4P1C2 struct {
+//line bench/bench.gom:207
+	X int64
+//line bench/bench.gom:207
+}
+
+//line bench/bench.gom:207
+func (N4P1_N4P1C2) isN4P1() {}
+
+//line bench/bench.gom:208
+type N4P1_N4P1C3 struct {
+//line bench/bench.gom:208
+	X int64
+//line bench/bench.gom:208
+}
+
+//line bench/bench.gom:208
+func (N4P1_N4P1C3) isN4P1() {}
+
+//line bench/bench.gom:208
+func gomShowInit_N4P1() {
+//line bench/bench.gom:208
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P1_N4P1C0](), "N4P1C0", "x")
+//line bench/bench.gom:208
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P1_N4P1C1](), "N4P1C1", "x")
+//line bench/bench.gom:208
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P1_N4P1C2](), "N4P1C2", "x")
+//line bench/bench.gom:208
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P1_N4P1C3](), "N4P1C3", "x")
+//line bench/bench.gom:208
+}
+
+//line bench/bench.gom:208
+var _ = func() bool { gomShowInit_N4P1(); return true }()
+
+//line bench/bench.gom:220
+type N4P2 interface{ isN4P2() }
+
+//line bench/bench.gom:221
+type N4P2_N4P2C0 struct {
+//line bench/bench.gom:221
+	X int64
+//line bench/bench.gom:221
+	Y int64
+//line bench/bench.gom:221
+}
+
+//line bench/bench.gom:221
+func (N4P2_N4P2C0) isN4P2() {}
+
+//line bench/bench.gom:222
+type N4P2_N4P2C1 struct {
+//line bench/bench.gom:222
+	X int64
+//line bench/bench.gom:222
+	Y int64
+//line bench/bench.gom:222
+}
+
+//line bench/bench.gom:222
+func (N4P2_N4P2C1) isN4P2() {}
+
+//line bench/bench.gom:223
+type N4P2_N4P2C2 struct {
+//line bench/bench.gom:223
+	X int64
+//line bench/bench.gom:223
+	Y int64
+//line bench/bench.gom:223
+}
+
+//line bench/bench.gom:223
+func (N4P2_N4P2C2) isN4P2() {}
+
+//line bench/bench.gom:224
+type N4P2_N4P2C3 struct {
+//line bench/bench.gom:224
+	X int64
+//line bench/bench.gom:224
+	Y int64
+//line bench/bench.gom:224
+}
+
+//line bench/bench.gom:224
+func (N4P2_N4P2C3) isN4P2() {}
+
+//line bench/bench.gom:224
+func gomShowInit_N4P2() {
+//line bench/bench.gom:224
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P2_N4P2C0](), "N4P2C0", "x", "y")
+//line bench/bench.gom:224
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P2_N4P2C1](), "N4P2C1", "x", "y")
+//line bench/bench.gom:224
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P2_N4P2C2](), "N4P2C2", "x", "y")
+//line bench/bench.gom:224
+	_ = rt.RegisterShowVariant(rt.TypeOf[N4P2_N4P2C3](), "N4P2C3", "x", "y")
+//line bench/bench.gom:224
+}
+
+//line bench/bench.gom:224
+var _ = func() bool { gomShowInit_N4P2(); return true }()
+
+//line bench/bench.gom:236
+type N8P0 interface{ isN8P0() }
+
+//line bench/bench.gom:237
+type N8P0_N8P0C0 struct{}
+
+//line bench/bench.gom:237
+func (N8P0_N8P0C0) isN8P0() {}
+
+//line bench/bench.gom:238
+type N8P0_N8P0C1 struct{}
+
+//line bench/bench.gom:238
+func (N8P0_N8P0C1) isN8P0() {}
+
+//line bench/bench.gom:239
+type N8P0_N8P0C2 struct{}
+
+//line bench/bench.gom:239
+func (N8P0_N8P0C2) isN8P0() {}
+
+//line bench/bench.gom:240
+type N8P0_N8P0C3 struct{}
+
+//line bench/bench.gom:240
+func (N8P0_N8P0C3) isN8P0() {}
+
+//line bench/bench.gom:241
+type N8P0_N8P0C4 struct{}
+
+//line bench/bench.gom:241
+func (N8P0_N8P0C4) isN8P0() {}
+
+//line bench/bench.gom:242
+type N8P0_N8P0C5 struct{}
+
+//line bench/bench.gom:242
+func (N8P0_N8P0C5) isN8P0() {}
+
+//line bench/bench.gom:243
+type N8P0_N8P0C6 struct{}
+
+//line bench/bench.gom:243
+func (N8P0_N8P0C6) isN8P0() {}
+
+//line bench/bench.gom:244
+type N8P0_N8P0C7 struct{}
+
+//line bench/bench.gom:244
+func (N8P0_N8P0C7) isN8P0() {}
+
+//line bench/bench.gom:244
+func gomShowInit_N8P0() {
+//line bench/bench.gom:244
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C0](), "N8P0C0")
+//line bench/bench.gom:244
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C1](), "N8P0C1")
+//line bench/bench.gom:244
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C2](), "N8P0C2")
+//line bench/bench.gom:244
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C3](), "N8P0C3")
+//line bench/bench.gom:244
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C4](), "N8P0C4")
+//line bench/bench.gom:244
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C5](), "N8P0C5")
+//line bench/bench.gom:244
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C6](), "N8P0C6")
+//line bench/bench.gom:244
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C7](), "N8P0C7")
+//line bench/bench.gom:244
+}
+
+//line bench/bench.gom:244
+var _ = func() bool { gomShowInit_N8P0(); return true }()
+
+//line bench/bench.gom:260
+type N8P1 interface{ isN8P1() }
+
+//line bench/bench.gom:261
+type N8P1_N8P1C0 struct {
+//line bench/bench.gom:261
+	X int64
+//line bench/bench.gom:261
+}
+
+//line bench/bench.gom:261
+func (N8P1_N8P1C0) isN8P1() {}
+
+//line bench/bench.gom:262
+type N8P1_N8P1C1 struct {
+//line bench/bench.gom:262
+	X int64
+//line bench/bench.gom:262
+}
+
+//line bench/bench.gom:262
+func (N8P1_N8P1C1) isN8P1() {}
+
+//line bench/bench.gom:263
+type N8P1_N8P1C2 struct {
+//line bench/bench.gom:263
+	X int64
+//line bench/bench.gom:263
+}
+
+//line bench/bench.gom:263
+func (N8P1_N8P1C2) isN8P1() {}
+
+//line bench/bench.gom:264
+type N8P1_N8P1C3 struct {
+//line bench/bench.gom:264
+	X int64
+//line bench/bench.gom:264
+}
+
+//line bench/bench.gom:264
+func (N8P1_N8P1C3) isN8P1() {}
+
+//line bench/bench.gom:265
+type N8P1_N8P1C4 struct {
+//line bench/bench.gom:265
+	X int64
+//line bench/bench.gom:265
+}
+
+//line bench/bench.gom:265
+func (N8P1_N8P1C4) isN8P1() {}
+
+//line bench/bench.gom:266
+type N8P1_N8P1C5 struct {
+//line bench/bench.gom:266
+	X int64
+//line bench/bench.gom:266
+}
+
+//line bench/bench.gom:266
+func (N8P1_N8P1C5) isN8P1() {}
+
+//line bench/bench.gom:267
+type N8P1_N8P1C6 struct {
+//line bench/bench.gom:267
+	X int64
+//line bench/bench.gom:267
+}
+
+//line bench/bench.gom:267
+func (N8P1_N8P1C6) isN8P1() {}
+
+//line bench/bench.gom:268
+type N8P1_N8P1C7 struct {
+//line bench/bench.gom:268
+	X int64
+//line bench/bench.gom:268
+}
+
+//line bench/bench.gom:268
+func (N8P1_N8P1C7) isN8P1() {}
+
+//line bench/bench.gom:268
+func gomShowInit_N8P1() {
+//line bench/bench.gom:268
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C0](), "N8P1C0", "x")
+//line bench/bench.gom:268
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C1](), "N8P1C1", "x")
+//line bench/bench.gom:268
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C2](), "N8P1C2", "x")
+//line bench/bench.gom:268
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C3](), "N8P1C3", "x")
+//line bench/bench.gom:268
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C4](), "N8P1C4", "x")
+//line bench/bench.gom:268
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C5](), "N8P1C5", "x")
+//line bench/bench.gom:268
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C6](), "N8P1C6", "x")
+//line bench/bench.gom:268
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C7](), "N8P1C7", "x")
+//line bench/bench.gom:268
+}
+
+//line bench/bench.gom:268
+var _ = func() bool { gomShowInit_N8P1(); return true }()
+
+//line bench/bench.gom:284
+type N8P2 interface{ isN8P2() }
+
+//line bench/bench.gom:285
+type N8P2_N8P2C0 struct {
+//line bench/bench.gom:285
+	X int64
+//line bench/bench.gom:285
+	Y int64
+//line bench/bench.gom:285
+}
+
+//line bench/bench.gom:285
+func (N8P2_N8P2C0) isN8P2() {}
+
+//line bench/bench.gom:286
+type N8P2_N8P2C1 struct {
+//line bench/bench.gom:286
+	X int64
+//line bench/bench.gom:286
+	Y int64
+//line bench/bench.gom:286
+}
+
+//line bench/bench.gom:286
+func (N8P2_N8P2C1) isN8P2() {}
+
+//line bench/bench.gom:287
+type N8P2_N8P2C2 struct {
+//line bench/bench.gom:287
+	X int64
+//line bench/bench.gom:287
+	Y int64
+//line bench/bench.gom:287
+}
+
+//line bench/bench.gom:287
+func (N8P2_N8P2C2) isN8P2() {}
+
+//line bench/bench.gom:288
+type N8P2_N8P2C3 struct {
+//line bench/bench.gom:288
+	X int64
+//line bench/bench.gom:288
+	Y int64
+//line bench/bench.gom:288
+}
+
+//line bench/bench.gom:288
+func (N8P2_N8P2C3) isN8P2() {}
+
+//line bench/bench.gom:289
+type N8P2_N8P2C4 struct {
+//line bench/bench.gom:289
+	X int64
+//line bench/bench.gom:289
+	Y int64
+//line bench/bench.gom:289
+}
+
+//line bench/bench.gom:289
+func (N8P2_N8P2C4) isN8P2() {}
+
+//line bench/bench.gom:290
+type N8P2_N8P2C5 struct {
+//line bench/bench.gom:290
+	X int64
+//line bench/bench.gom:290
+	Y int64
+//line bench/bench.gom:290
+}
+
+//line bench/bench.gom:290
+func (N8P2_N8P2C5) isN8P2() {}
+
+//line bench/bench.gom:291
+type N8P2_N8P2C6 struct {
+//line bench/bench.gom:291
+	X int64
+//line bench/bench.gom:291
+	Y int64
+//line bench/bench.gom:291
+}
+
+//line bench/bench.gom:291
+func (N8P2_N8P2C6) isN8P2() {}
+
+//line bench/bench.gom:292
+type N8P2_N8P2C7 struct {
+//line bench/bench.gom:292
+	X int64
+//line bench/bench.gom:292
+	Y int64
+//line bench/bench.gom:292
+}
+
+//line bench/bench.gom:292
+func (N8P2_N8P2C7) isN8P2() {}
+
+//line bench/bench.gom:292
+func gomShowInit_N8P2() {
+//line bench/bench.gom:292
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C0](), "N8P2C0", "x", "y")
+//line bench/bench.gom:292
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C1](), "N8P2C1", "x", "y")
+//line bench/bench.gom:292
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C2](), "N8P2C2", "x", "y")
+//line bench/bench.gom:292
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C3](), "N8P2C3", "x", "y")
+//line bench/bench.gom:292
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C4](), "N8P2C4", "x", "y")
+//line bench/bench.gom:292
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C5](), "N8P2C5", "x", "y")
+//line bench/bench.gom:292
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C6](), "N8P2C6", "x", "y")
+//line bench/bench.gom:292
+	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C7](), "N8P2C7", "x", "y")
+//line bench/bench.gom:292
+}
+
+//line bench/bench.gom:292
+var _ = func() bool { gomShowInit_N8P2(); return true }()
+
 //line bench/bench.gom:3
 func Add(x, y int64) int64 {
 //line bench/bench.gom:3
@@ -79,11 +1260,11 @@ func Plus(tmp1 int64) func(int64) int64 {
 //line bench/bench.gom:11
 func Area(s Shape) float64 {
 //line bench/bench.gom:12
-	switch v := s.(type) {
+	switch v1 := s.(type) {
 //line bench/bench.gom:12
 	case Shape_Circle:
 //line bench/bench.gom:12
-		tmp5 := v
+		tmp5 := v1
 //line bench/bench.gom:12
 		tmp6 := tmp5.Radius
 //line bench/bench.gom:12
@@ -93,7 +1274,7 @@ func Area(s Shape) float64 {
 //line bench/bench.gom:12
 	case Shape_Rect:
 //line bench/bench.gom:12
-		tmp8 := v
+		tmp8 := v1
 //line bench/bench.gom:13
 		tmp9 := tmp8.W
 //line bench/bench.gom:13
@@ -113,33 +1294,1152 @@ func Area(s Shape) float64 {
 //line bench/bench.gom:11
 }
 
-//line bench/bench.gom:17
-func Build(n int64) list.List[int64] {
-//line bench/bench.gom:17
-	var cons list.List[int64]
-//line bench/bench.gom:17
-	for {
-//line bench/bench.gom:18
-		tmp13 := n == 0
-//line bench/bench.gom:18
-		if tmp13 {
-//line bench/bench.gom:18
-			cons = append(cons, list.List[int64]{}...)
-//line bench/bench.gom:18
-		} else {
-//line bench/bench.gom:18
-			tmp11 := n - 1
-//line bench/bench.gom:18
-			cons = append(cons, n)
-//line bench/bench.gom:18
-			n = tmp11
-//line bench/bench.gom:18
-			continue
-//line bench/bench.gom:18
-		}
-//line bench/bench.gom:18
-		return cons
-//line bench/bench.gom:17
+//line bench/bench.gom:21
+var benchNested BenchNested = BenchNested_Nest1{Z: 7}
+
+//line bench/bench.gom:27
+func scoref2p0(v F2P0) int64 {
+//line bench/bench.gom:28
+	switch v.(type) {
+//line bench/bench.gom:28
+	case F2P0_F2P0C0:
+//line bench/bench.gom:28
+		return 0
+//line bench/bench.gom:28
+	case F2P0_F2P0C1:
+//line bench/bench.gom:29
+		return 1
+//line bench/bench.gom:29
+	default:
+//line bench/bench.gom:27
+		panic(rt.InvalidVariant("F2P0", v))
+//line bench/bench.gom:28
 	}
-//line bench/bench.gom:17
+//line bench/bench.gom:27
+}
+
+//line bench/bench.gom:36
+func scoref2p1(v F2P1) int64 {
+//line bench/bench.gom:37
+	switch v2 := v.(type) {
+//line bench/bench.gom:37
+	case F2P1_F2P1C0:
+//line bench/bench.gom:37
+		tmp11 := v2
+//line bench/bench.gom:37
+		tmp12 := tmp11.X
+//line bench/bench.gom:37
+		return tmp12 + 0
+//line bench/bench.gom:37
+	case F2P1_F2P1C1:
+//line bench/bench.gom:37
+		tmp13 := v2
+//line bench/bench.gom:38
+		tmp14 := tmp13.X
+//line bench/bench.gom:38
+		return tmp14 + 1
+//line bench/bench.gom:38
+	default:
+//line bench/bench.gom:36
+		panic(rt.InvalidVariant("F2P1", v))
+//line bench/bench.gom:37
+	}
+//line bench/bench.gom:36
+}
+
+//line bench/bench.gom:45
+func scoref2p2(v F2P2) int64 {
+//line bench/bench.gom:46
+	switch v3 := v.(type) {
+//line bench/bench.gom:46
+	case F2P2_F2P2C0:
+//line bench/bench.gom:46
+		tmp15 := v3
+//line bench/bench.gom:46
+		tmp16 := tmp15.X
+//line bench/bench.gom:46
+		tmp17 := tmp15.Y
+//line bench/bench.gom:46
+		tmp18 := tmp16 + tmp17
+//line bench/bench.gom:46
+		return tmp18 + 0
+//line bench/bench.gom:46
+	case F2P2_F2P2C1:
+//line bench/bench.gom:46
+		tmp19 := v3
+//line bench/bench.gom:47
+		tmp20 := tmp19.X
+//line bench/bench.gom:47
+		tmp21 := tmp19.Y
+//line bench/bench.gom:47
+		tmp22 := tmp20 + tmp21
+//line bench/bench.gom:47
+		return tmp22 + 1
+//line bench/bench.gom:47
+	default:
+//line bench/bench.gom:45
+		panic(rt.InvalidVariant("F2P2", v))
+//line bench/bench.gom:46
+	}
+//line bench/bench.gom:45
+}
+
+//line bench/bench.gom:56
+func scoref4p0(v F4P0) int64 {
+//line bench/bench.gom:57
+	switch v.(type) {
+//line bench/bench.gom:57
+	case F4P0_F4P0C0:
+//line bench/bench.gom:57
+		return 0
+//line bench/bench.gom:57
+	case F4P0_F4P0C1:
+//line bench/bench.gom:58
+		return 1
+//line bench/bench.gom:57
+	case F4P0_F4P0C2:
+//line bench/bench.gom:59
+		return 2
+//line bench/bench.gom:57
+	case F4P0_F4P0C3:
+//line bench/bench.gom:60
+		return 3
+//line bench/bench.gom:60
+	default:
+//line bench/bench.gom:56
+		panic(rt.InvalidVariant("F4P0", v))
+//line bench/bench.gom:57
+	}
+//line bench/bench.gom:56
+}
+
+//line bench/bench.gom:69
+func scoref4p1(v F4P1) int64 {
+//line bench/bench.gom:70
+	switch v4 := v.(type) {
+//line bench/bench.gom:70
+	case F4P1_F4P1C0:
+//line bench/bench.gom:70
+		tmp23 := v4
+//line bench/bench.gom:70
+		tmp24 := tmp23.X
+//line bench/bench.gom:70
+		return tmp24 + 0
+//line bench/bench.gom:70
+	case F4P1_F4P1C1:
+//line bench/bench.gom:70
+		tmp25 := v4
+//line bench/bench.gom:71
+		tmp26 := tmp25.X
+//line bench/bench.gom:71
+		return tmp26 + 1
+//line bench/bench.gom:70
+	case F4P1_F4P1C2:
+//line bench/bench.gom:70
+		tmp27 := v4
+//line bench/bench.gom:72
+		tmp28 := tmp27.X
+//line bench/bench.gom:72
+		return tmp28 + 2
+//line bench/bench.gom:70
+	case F4P1_F4P1C3:
+//line bench/bench.gom:70
+		tmp29 := v4
+//line bench/bench.gom:73
+		tmp30 := tmp29.X
+//line bench/bench.gom:73
+		return tmp30 + 3
+//line bench/bench.gom:73
+	default:
+//line bench/bench.gom:69
+		panic(rt.InvalidVariant("F4P1", v))
+//line bench/bench.gom:70
+	}
+//line bench/bench.gom:69
+}
+
+//line bench/bench.gom:82
+func scoref4p2(v F4P2) int64 {
+//line bench/bench.gom:83
+	switch v5 := v.(type) {
+//line bench/bench.gom:83
+	case F4P2_F4P2C0:
+//line bench/bench.gom:83
+		tmp31 := v5
+//line bench/bench.gom:83
+		tmp32 := tmp31.X
+//line bench/bench.gom:83
+		tmp33 := tmp31.Y
+//line bench/bench.gom:83
+		tmp34 := tmp32 + tmp33
+//line bench/bench.gom:83
+		return tmp34 + 0
+//line bench/bench.gom:83
+	case F4P2_F4P2C1:
+//line bench/bench.gom:83
+		tmp35 := v5
+//line bench/bench.gom:84
+		tmp36 := tmp35.X
+//line bench/bench.gom:84
+		tmp37 := tmp35.Y
+//line bench/bench.gom:84
+		tmp38 := tmp36 + tmp37
+//line bench/bench.gom:84
+		return tmp38 + 1
+//line bench/bench.gom:83
+	case F4P2_F4P2C2:
+//line bench/bench.gom:83
+		tmp39 := v5
+//line bench/bench.gom:85
+		tmp40 := tmp39.X
+//line bench/bench.gom:85
+		tmp41 := tmp39.Y
+//line bench/bench.gom:85
+		tmp42 := tmp40 + tmp41
+//line bench/bench.gom:85
+		return tmp42 + 2
+//line bench/bench.gom:83
+	case F4P2_F4P2C3:
+//line bench/bench.gom:83
+		tmp43 := v5
+//line bench/bench.gom:86
+		tmp44 := tmp43.X
+//line bench/bench.gom:86
+		tmp45 := tmp43.Y
+//line bench/bench.gom:86
+		tmp46 := tmp44 + tmp45
+//line bench/bench.gom:86
+		return tmp46 + 3
+//line bench/bench.gom:86
+	default:
+//line bench/bench.gom:82
+		panic(rt.InvalidVariant("F4P2", v))
+//line bench/bench.gom:83
+	}
+//line bench/bench.gom:82
+}
+
+//line bench/bench.gom:99
+func scoref8p0(v F8P0) int64 {
+//line bench/bench.gom:100
+	switch v.(type) {
+//line bench/bench.gom:100
+	case F8P0_F8P0C0:
+//line bench/bench.gom:100
+		return 0
+//line bench/bench.gom:100
+	case F8P0_F8P0C1:
+//line bench/bench.gom:101
+		return 1
+//line bench/bench.gom:100
+	case F8P0_F8P0C2:
+//line bench/bench.gom:102
+		return 2
+//line bench/bench.gom:100
+	case F8P0_F8P0C3:
+//line bench/bench.gom:103
+		return 3
+//line bench/bench.gom:100
+	case F8P0_F8P0C4:
+//line bench/bench.gom:104
+		return 4
+//line bench/bench.gom:100
+	case F8P0_F8P0C5:
+//line bench/bench.gom:105
+		return 5
+//line bench/bench.gom:100
+	case F8P0_F8P0C6:
+//line bench/bench.gom:106
+		return 6
+//line bench/bench.gom:100
+	case F8P0_F8P0C7:
+//line bench/bench.gom:107
+		return 7
+//line bench/bench.gom:107
+	default:
+//line bench/bench.gom:99
+		panic(rt.InvalidVariant("F8P0", v))
+//line bench/bench.gom:100
+	}
+//line bench/bench.gom:99
+}
+
+//line bench/bench.gom:120
+func scoref8p1(v F8P1) int64 {
+//line bench/bench.gom:121
+	switch v6 := v.(type) {
+//line bench/bench.gom:121
+	case F8P1_F8P1C0:
+//line bench/bench.gom:121
+		tmp47 := v6
+//line bench/bench.gom:121
+		tmp48 := tmp47.X
+//line bench/bench.gom:121
+		return tmp48 + 0
+//line bench/bench.gom:121
+	case F8P1_F8P1C1:
+//line bench/bench.gom:121
+		tmp49 := v6
+//line bench/bench.gom:122
+		tmp50 := tmp49.X
+//line bench/bench.gom:122
+		return tmp50 + 1
+//line bench/bench.gom:121
+	case F8P1_F8P1C2:
+//line bench/bench.gom:121
+		tmp51 := v6
+//line bench/bench.gom:123
+		tmp52 := tmp51.X
+//line bench/bench.gom:123
+		return tmp52 + 2
+//line bench/bench.gom:121
+	case F8P1_F8P1C3:
+//line bench/bench.gom:121
+		tmp53 := v6
+//line bench/bench.gom:124
+		tmp54 := tmp53.X
+//line bench/bench.gom:124
+		return tmp54 + 3
+//line bench/bench.gom:121
+	case F8P1_F8P1C4:
+//line bench/bench.gom:121
+		tmp55 := v6
+//line bench/bench.gom:125
+		tmp56 := tmp55.X
+//line bench/bench.gom:125
+		return tmp56 + 4
+//line bench/bench.gom:121
+	case F8P1_F8P1C5:
+//line bench/bench.gom:121
+		tmp57 := v6
+//line bench/bench.gom:126
+		tmp58 := tmp57.X
+//line bench/bench.gom:126
+		return tmp58 + 5
+//line bench/bench.gom:121
+	case F8P1_F8P1C6:
+//line bench/bench.gom:121
+		tmp59 := v6
+//line bench/bench.gom:127
+		tmp60 := tmp59.X
+//line bench/bench.gom:127
+		return tmp60 + 6
+//line bench/bench.gom:121
+	case F8P1_F8P1C7:
+//line bench/bench.gom:121
+		tmp61 := v6
+//line bench/bench.gom:128
+		tmp62 := tmp61.X
+//line bench/bench.gom:128
+		return tmp62 + 7
+//line bench/bench.gom:128
+	default:
+//line bench/bench.gom:120
+		panic(rt.InvalidVariant("F8P1", v))
+//line bench/bench.gom:121
+	}
+//line bench/bench.gom:120
+}
+
+//line bench/bench.gom:141
+func scoref8p2(v F8P2) int64 {
+//line bench/bench.gom:142
+	switch v7 := v.(type) {
+//line bench/bench.gom:142
+	case F8P2_F8P2C0:
+//line bench/bench.gom:142
+		tmp63 := v7
+//line bench/bench.gom:142
+		tmp64 := tmp63.X
+//line bench/bench.gom:142
+		tmp65 := tmp63.Y
+//line bench/bench.gom:142
+		tmp66 := tmp64 + tmp65
+//line bench/bench.gom:142
+		return tmp66 + 0
+//line bench/bench.gom:142
+	case F8P2_F8P2C1:
+//line bench/bench.gom:142
+		tmp67 := v7
+//line bench/bench.gom:143
+		tmp68 := tmp67.X
+//line bench/bench.gom:143
+		tmp69 := tmp67.Y
+//line bench/bench.gom:143
+		tmp70 := tmp68 + tmp69
+//line bench/bench.gom:143
+		return tmp70 + 1
+//line bench/bench.gom:142
+	case F8P2_F8P2C2:
+//line bench/bench.gom:142
+		tmp71 := v7
+//line bench/bench.gom:144
+		tmp72 := tmp71.X
+//line bench/bench.gom:144
+		tmp73 := tmp71.Y
+//line bench/bench.gom:144
+		tmp74 := tmp72 + tmp73
+//line bench/bench.gom:144
+		return tmp74 + 2
+//line bench/bench.gom:142
+	case F8P2_F8P2C3:
+//line bench/bench.gom:142
+		tmp75 := v7
+//line bench/bench.gom:145
+		tmp76 := tmp75.X
+//line bench/bench.gom:145
+		tmp77 := tmp75.Y
+//line bench/bench.gom:145
+		tmp78 := tmp76 + tmp77
+//line bench/bench.gom:145
+		return tmp78 + 3
+//line bench/bench.gom:142
+	case F8P2_F8P2C4:
+//line bench/bench.gom:142
+		tmp79 := v7
+//line bench/bench.gom:146
+		tmp80 := tmp79.X
+//line bench/bench.gom:146
+		tmp81 := tmp79.Y
+//line bench/bench.gom:146
+		tmp82 := tmp80 + tmp81
+//line bench/bench.gom:146
+		return tmp82 + 4
+//line bench/bench.gom:142
+	case F8P2_F8P2C5:
+//line bench/bench.gom:142
+		tmp83 := v7
+//line bench/bench.gom:147
+		tmp84 := tmp83.X
+//line bench/bench.gom:147
+		tmp85 := tmp83.Y
+//line bench/bench.gom:147
+		tmp86 := tmp84 + tmp85
+//line bench/bench.gom:147
+		return tmp86 + 5
+//line bench/bench.gom:142
+	case F8P2_F8P2C6:
+//line bench/bench.gom:142
+		tmp87 := v7
+//line bench/bench.gom:148
+		tmp88 := tmp87.X
+//line bench/bench.gom:148
+		tmp89 := tmp87.Y
+//line bench/bench.gom:148
+		tmp90 := tmp88 + tmp89
+//line bench/bench.gom:148
+		return tmp90 + 6
+//line bench/bench.gom:142
+	case F8P2_F8P2C7:
+//line bench/bench.gom:142
+		tmp91 := v7
+//line bench/bench.gom:149
+		tmp92 := tmp91.X
+//line bench/bench.gom:149
+		tmp93 := tmp91.Y
+//line bench/bench.gom:149
+		tmp94 := tmp92 + tmp93
+//line bench/bench.gom:149
+		return tmp94 + 7
+//line bench/bench.gom:149
+	default:
+//line bench/bench.gom:141
+		panic(rt.InvalidVariant("F8P2", v))
+//line bench/bench.gom:142
+	}
+//line bench/bench.gom:141
+}
+
+//line bench/bench.gom:156
+func scoren2p0(v N2P0) int64 {
+//line bench/bench.gom:157
+	switch v.(type) {
+//line bench/bench.gom:157
+	case N2P0_N2P0C0:
+//line bench/bench.gom:157
+		return 0
+//line bench/bench.gom:157
+	case N2P0_N2P0C1:
+//line bench/bench.gom:158
+		var tmp97 int64
+//line bench/bench.gom:159
+		switch v8 := benchNested.(type) {
+//line bench/bench.gom:159
+		case BenchNested_Nest0:
+//line bench/bench.gom:159
+			tmp97 = 0
+//line bench/bench.gom:159
+		case BenchNested_Nest1:
+//line bench/bench.gom:159
+			tmp95 := v8
+//line bench/bench.gom:160
+			tmp96 := tmp95.Z
+//line bench/bench.gom:160
+			tmp97 = tmp96
+//line bench/bench.gom:160
+		default:
+//line bench/bench.gom:158
+			panic(rt.InvalidVariant("BenchNested", benchNested))
+//line bench/bench.gom:159
+		}
+//line bench/bench.gom:158
+		return 1 + tmp97
+//line bench/bench.gom:158
+	default:
+//line bench/bench.gom:156
+		panic(rt.InvalidVariant("N2P0", v))
+//line bench/bench.gom:157
+	}
+//line bench/bench.gom:156
+}
+
+//line bench/bench.gom:168
+func scoren2p1(v N2P1) int64 {
+//line bench/bench.gom:169
+	switch v9 := v.(type) {
+//line bench/bench.gom:169
+	case N2P1_N2P1C0:
+//line bench/bench.gom:169
+		tmp98 := v9
+//line bench/bench.gom:169
+		tmp99 := tmp98.X
+//line bench/bench.gom:169
+		return tmp99 + 0
+//line bench/bench.gom:169
+	case N2P1_N2P1C1:
+//line bench/bench.gom:169
+		tmp100 := v9
+//line bench/bench.gom:170
+		tmp101 := tmp100.X
+//line bench/bench.gom:170
+		tmp102 := tmp101 + 1
+//line bench/bench.gom:170
+		var tmp105 int64
+//line bench/bench.gom:171
+		switch v10 := benchNested.(type) {
+//line bench/bench.gom:171
+		case BenchNested_Nest0:
+//line bench/bench.gom:171
+			tmp105 = 0
+//line bench/bench.gom:171
+		case BenchNested_Nest1:
+//line bench/bench.gom:171
+			tmp103 := v10
+//line bench/bench.gom:172
+			tmp104 := tmp103.Z
+//line bench/bench.gom:172
+			tmp105 = tmp104
+//line bench/bench.gom:172
+		default:
+//line bench/bench.gom:170
+			panic(rt.InvalidVariant("BenchNested", benchNested))
+//line bench/bench.gom:171
+		}
+//line bench/bench.gom:170
+		return tmp102 + tmp105
+//line bench/bench.gom:170
+	default:
+//line bench/bench.gom:168
+		panic(rt.InvalidVariant("N2P1", v))
+//line bench/bench.gom:169
+	}
+//line bench/bench.gom:168
+}
+
+//line bench/bench.gom:180
+func scoren2p2(v N2P2) int64 {
+//line bench/bench.gom:181
+	switch v11 := v.(type) {
+//line bench/bench.gom:181
+	case N2P2_N2P2C0:
+//line bench/bench.gom:181
+		tmp106 := v11
+//line bench/bench.gom:181
+		tmp107 := tmp106.X
+//line bench/bench.gom:181
+		tmp108 := tmp106.Y
+//line bench/bench.gom:181
+		tmp109 := tmp107 + tmp108
+//line bench/bench.gom:181
+		return tmp109 + 0
+//line bench/bench.gom:181
+	case N2P2_N2P2C1:
+//line bench/bench.gom:181
+		tmp110 := v11
+//line bench/bench.gom:182
+		tmp111 := tmp110.X
+//line bench/bench.gom:182
+		tmp112 := tmp110.Y
+//line bench/bench.gom:182
+		tmp113 := tmp111 + tmp112
+//line bench/bench.gom:182
+		tmp114 := tmp113 + 1
+//line bench/bench.gom:182
+		var tmp117 int64
+//line bench/bench.gom:183
+		switch v12 := benchNested.(type) {
+//line bench/bench.gom:183
+		case BenchNested_Nest0:
+//line bench/bench.gom:183
+			tmp117 = 0
+//line bench/bench.gom:183
+		case BenchNested_Nest1:
+//line bench/bench.gom:183
+			tmp115 := v12
+//line bench/bench.gom:184
+			tmp116 := tmp115.Z
+//line bench/bench.gom:184
+			tmp117 = tmp116
+//line bench/bench.gom:184
+		default:
+//line bench/bench.gom:182
+			panic(rt.InvalidVariant("BenchNested", benchNested))
+//line bench/bench.gom:183
+		}
+//line bench/bench.gom:182
+		return tmp114 + tmp117
+//line bench/bench.gom:182
+	default:
+//line bench/bench.gom:180
+		panic(rt.InvalidVariant("N2P2", v))
+//line bench/bench.gom:181
+	}
+//line bench/bench.gom:180
+}
+
+//line bench/bench.gom:194
+func scoren4p0(v N4P0) int64 {
+//line bench/bench.gom:195
+	switch v.(type) {
+//line bench/bench.gom:195
+	case N4P0_N4P0C0:
+//line bench/bench.gom:195
+		return 0
+//line bench/bench.gom:195
+	case N4P0_N4P0C1:
+//line bench/bench.gom:196
+		return 1
+//line bench/bench.gom:195
+	case N4P0_N4P0C2:
+//line bench/bench.gom:197
+		return 2
+//line bench/bench.gom:195
+	case N4P0_N4P0C3:
+//line bench/bench.gom:198
+		var tmp120 int64
+//line bench/bench.gom:199
+		switch v13 := benchNested.(type) {
+//line bench/bench.gom:199
+		case BenchNested_Nest0:
+//line bench/bench.gom:199
+			tmp120 = 0
+//line bench/bench.gom:199
+		case BenchNested_Nest1:
+//line bench/bench.gom:199
+			tmp118 := v13
+//line bench/bench.gom:200
+			tmp119 := tmp118.Z
+//line bench/bench.gom:200
+			tmp120 = tmp119
+//line bench/bench.gom:200
+		default:
+//line bench/bench.gom:198
+			panic(rt.InvalidVariant("BenchNested", benchNested))
+//line bench/bench.gom:199
+		}
+//line bench/bench.gom:198
+		return 3 + tmp120
+//line bench/bench.gom:198
+	default:
+//line bench/bench.gom:194
+		panic(rt.InvalidVariant("N4P0", v))
+//line bench/bench.gom:195
+	}
+//line bench/bench.gom:194
+}
+
+//line bench/bench.gom:210
+func scoren4p1(v N4P1) int64 {
+//line bench/bench.gom:211
+	switch v14 := v.(type) {
+//line bench/bench.gom:211
+	case N4P1_N4P1C0:
+//line bench/bench.gom:211
+		tmp121 := v14
+//line bench/bench.gom:211
+		tmp122 := tmp121.X
+//line bench/bench.gom:211
+		return tmp122 + 0
+//line bench/bench.gom:211
+	case N4P1_N4P1C1:
+//line bench/bench.gom:211
+		tmp123 := v14
+//line bench/bench.gom:212
+		tmp124 := tmp123.X
+//line bench/bench.gom:212
+		return tmp124 + 1
+//line bench/bench.gom:211
+	case N4P1_N4P1C2:
+//line bench/bench.gom:211
+		tmp125 := v14
+//line bench/bench.gom:213
+		tmp126 := tmp125.X
+//line bench/bench.gom:213
+		return tmp126 + 2
+//line bench/bench.gom:211
+	case N4P1_N4P1C3:
+//line bench/bench.gom:211
+		tmp127 := v14
+//line bench/bench.gom:214
+		tmp128 := tmp127.X
+//line bench/bench.gom:214
+		tmp129 := tmp128 + 3
+//line bench/bench.gom:214
+		var tmp132 int64
+//line bench/bench.gom:215
+		switch v15 := benchNested.(type) {
+//line bench/bench.gom:215
+		case BenchNested_Nest0:
+//line bench/bench.gom:215
+			tmp132 = 0
+//line bench/bench.gom:215
+		case BenchNested_Nest1:
+//line bench/bench.gom:215
+			tmp130 := v15
+//line bench/bench.gom:216
+			tmp131 := tmp130.Z
+//line bench/bench.gom:216
+			tmp132 = tmp131
+//line bench/bench.gom:216
+		default:
+//line bench/bench.gom:214
+			panic(rt.InvalidVariant("BenchNested", benchNested))
+//line bench/bench.gom:215
+		}
+//line bench/bench.gom:214
+		return tmp129 + tmp132
+//line bench/bench.gom:214
+	default:
+//line bench/bench.gom:210
+		panic(rt.InvalidVariant("N4P1", v))
+//line bench/bench.gom:211
+	}
+//line bench/bench.gom:210
+}
+
+//line bench/bench.gom:226
+func scoren4p2(v N4P2) int64 {
+//line bench/bench.gom:227
+	switch v16 := v.(type) {
+//line bench/bench.gom:227
+	case N4P2_N4P2C0:
+//line bench/bench.gom:227
+		tmp133 := v16
+//line bench/bench.gom:227
+		tmp134 := tmp133.X
+//line bench/bench.gom:227
+		tmp135 := tmp133.Y
+//line bench/bench.gom:227
+		tmp136 := tmp134 + tmp135
+//line bench/bench.gom:227
+		return tmp136 + 0
+//line bench/bench.gom:227
+	case N4P2_N4P2C1:
+//line bench/bench.gom:227
+		tmp137 := v16
+//line bench/bench.gom:228
+		tmp138 := tmp137.X
+//line bench/bench.gom:228
+		tmp139 := tmp137.Y
+//line bench/bench.gom:228
+		tmp140 := tmp138 + tmp139
+//line bench/bench.gom:228
+		return tmp140 + 1
+//line bench/bench.gom:227
+	case N4P2_N4P2C2:
+//line bench/bench.gom:227
+		tmp141 := v16
+//line bench/bench.gom:229
+		tmp142 := tmp141.X
+//line bench/bench.gom:229
+		tmp143 := tmp141.Y
+//line bench/bench.gom:229
+		tmp144 := tmp142 + tmp143
+//line bench/bench.gom:229
+		return tmp144 + 2
+//line bench/bench.gom:227
+	case N4P2_N4P2C3:
+//line bench/bench.gom:227
+		tmp145 := v16
+//line bench/bench.gom:230
+		tmp146 := tmp145.X
+//line bench/bench.gom:230
+		tmp147 := tmp145.Y
+//line bench/bench.gom:230
+		tmp148 := tmp146 + tmp147
+//line bench/bench.gom:230
+		tmp149 := tmp148 + 3
+//line bench/bench.gom:230
+		var tmp152 int64
+//line bench/bench.gom:231
+		switch v17 := benchNested.(type) {
+//line bench/bench.gom:231
+		case BenchNested_Nest0:
+//line bench/bench.gom:231
+			tmp152 = 0
+//line bench/bench.gom:231
+		case BenchNested_Nest1:
+//line bench/bench.gom:231
+			tmp150 := v17
+//line bench/bench.gom:232
+			tmp151 := tmp150.Z
+//line bench/bench.gom:232
+			tmp152 = tmp151
+//line bench/bench.gom:232
+		default:
+//line bench/bench.gom:230
+			panic(rt.InvalidVariant("BenchNested", benchNested))
+//line bench/bench.gom:231
+		}
+//line bench/bench.gom:230
+		return tmp149 + tmp152
+//line bench/bench.gom:230
+	default:
+//line bench/bench.gom:226
+		panic(rt.InvalidVariant("N4P2", v))
+//line bench/bench.gom:227
+	}
+//line bench/bench.gom:226
+}
+
+//line bench/bench.gom:246
+func scoren8p0(v N8P0) int64 {
+//line bench/bench.gom:247
+	switch v.(type) {
+//line bench/bench.gom:247
+	case N8P0_N8P0C0:
+//line bench/bench.gom:247
+		return 0
+//line bench/bench.gom:247
+	case N8P0_N8P0C1:
+//line bench/bench.gom:248
+		return 1
+//line bench/bench.gom:247
+	case N8P0_N8P0C2:
+//line bench/bench.gom:249
+		return 2
+//line bench/bench.gom:247
+	case N8P0_N8P0C3:
+//line bench/bench.gom:250
+		return 3
+//line bench/bench.gom:247
+	case N8P0_N8P0C4:
+//line bench/bench.gom:251
+		return 4
+//line bench/bench.gom:247
+	case N8P0_N8P0C5:
+//line bench/bench.gom:252
+		return 5
+//line bench/bench.gom:247
+	case N8P0_N8P0C6:
+//line bench/bench.gom:253
+		return 6
+//line bench/bench.gom:247
+	case N8P0_N8P0C7:
+//line bench/bench.gom:254
+		var tmp155 int64
+//line bench/bench.gom:255
+		switch v18 := benchNested.(type) {
+//line bench/bench.gom:255
+		case BenchNested_Nest0:
+//line bench/bench.gom:255
+			tmp155 = 0
+//line bench/bench.gom:255
+		case BenchNested_Nest1:
+//line bench/bench.gom:255
+			tmp153 := v18
+//line bench/bench.gom:256
+			tmp154 := tmp153.Z
+//line bench/bench.gom:256
+			tmp155 = tmp154
+//line bench/bench.gom:256
+		default:
+//line bench/bench.gom:254
+			panic(rt.InvalidVariant("BenchNested", benchNested))
+//line bench/bench.gom:255
+		}
+//line bench/bench.gom:254
+		return 7 + tmp155
+//line bench/bench.gom:254
+	default:
+//line bench/bench.gom:246
+		panic(rt.InvalidVariant("N8P0", v))
+//line bench/bench.gom:247
+	}
+//line bench/bench.gom:246
+}
+
+//line bench/bench.gom:270
+func scoren8p1(v N8P1) int64 {
+//line bench/bench.gom:271
+	switch v19 := v.(type) {
+//line bench/bench.gom:271
+	case N8P1_N8P1C0:
+//line bench/bench.gom:271
+		tmp156 := v19
+//line bench/bench.gom:271
+		tmp157 := tmp156.X
+//line bench/bench.gom:271
+		return tmp157 + 0
+//line bench/bench.gom:271
+	case N8P1_N8P1C1:
+//line bench/bench.gom:271
+		tmp158 := v19
+//line bench/bench.gom:272
+		tmp159 := tmp158.X
+//line bench/bench.gom:272
+		return tmp159 + 1
+//line bench/bench.gom:271
+	case N8P1_N8P1C2:
+//line bench/bench.gom:271
+		tmp160 := v19
+//line bench/bench.gom:273
+		tmp161 := tmp160.X
+//line bench/bench.gom:273
+		return tmp161 + 2
+//line bench/bench.gom:271
+	case N8P1_N8P1C3:
+//line bench/bench.gom:271
+		tmp162 := v19
+//line bench/bench.gom:274
+		tmp163 := tmp162.X
+//line bench/bench.gom:274
+		return tmp163 + 3
+//line bench/bench.gom:271
+	case N8P1_N8P1C4:
+//line bench/bench.gom:271
+		tmp164 := v19
+//line bench/bench.gom:275
+		tmp165 := tmp164.X
+//line bench/bench.gom:275
+		return tmp165 + 4
+//line bench/bench.gom:271
+	case N8P1_N8P1C5:
+//line bench/bench.gom:271
+		tmp166 := v19
+//line bench/bench.gom:276
+		tmp167 := tmp166.X
+//line bench/bench.gom:276
+		return tmp167 + 5
+//line bench/bench.gom:271
+	case N8P1_N8P1C6:
+//line bench/bench.gom:271
+		tmp168 := v19
+//line bench/bench.gom:277
+		tmp169 := tmp168.X
+//line bench/bench.gom:277
+		return tmp169 + 6
+//line bench/bench.gom:271
+	case N8P1_N8P1C7:
+//line bench/bench.gom:271
+		tmp170 := v19
+//line bench/bench.gom:278
+		tmp171 := tmp170.X
+//line bench/bench.gom:278
+		tmp172 := tmp171 + 7
+//line bench/bench.gom:278
+		var tmp175 int64
+//line bench/bench.gom:279
+		switch v20 := benchNested.(type) {
+//line bench/bench.gom:279
+		case BenchNested_Nest0:
+//line bench/bench.gom:279
+			tmp175 = 0
+//line bench/bench.gom:279
+		case BenchNested_Nest1:
+//line bench/bench.gom:279
+			tmp173 := v20
+//line bench/bench.gom:280
+			tmp174 := tmp173.Z
+//line bench/bench.gom:280
+			tmp175 = tmp174
+//line bench/bench.gom:280
+		default:
+//line bench/bench.gom:278
+			panic(rt.InvalidVariant("BenchNested", benchNested))
+//line bench/bench.gom:279
+		}
+//line bench/bench.gom:278
+		return tmp172 + tmp175
+//line bench/bench.gom:278
+	default:
+//line bench/bench.gom:270
+		panic(rt.InvalidVariant("N8P1", v))
+//line bench/bench.gom:271
+	}
+//line bench/bench.gom:270
+}
+
+//line bench/bench.gom:294
+func scoren8p2(v N8P2) int64 {
+//line bench/bench.gom:295
+	switch v21 := v.(type) {
+//line bench/bench.gom:295
+	case N8P2_N8P2C0:
+//line bench/bench.gom:295
+		tmp176 := v21
+//line bench/bench.gom:295
+		tmp177 := tmp176.X
+//line bench/bench.gom:295
+		tmp178 := tmp176.Y
+//line bench/bench.gom:295
+		tmp179 := tmp177 + tmp178
+//line bench/bench.gom:295
+		return tmp179 + 0
+//line bench/bench.gom:295
+	case N8P2_N8P2C1:
+//line bench/bench.gom:295
+		tmp180 := v21
+//line bench/bench.gom:296
+		tmp181 := tmp180.X
+//line bench/bench.gom:296
+		tmp182 := tmp180.Y
+//line bench/bench.gom:296
+		tmp183 := tmp181 + tmp182
+//line bench/bench.gom:296
+		return tmp183 + 1
+//line bench/bench.gom:295
+	case N8P2_N8P2C2:
+//line bench/bench.gom:295
+		tmp184 := v21
+//line bench/bench.gom:297
+		tmp185 := tmp184.X
+//line bench/bench.gom:297
+		tmp186 := tmp184.Y
+//line bench/bench.gom:297
+		tmp187 := tmp185 + tmp186
+//line bench/bench.gom:297
+		return tmp187 + 2
+//line bench/bench.gom:295
+	case N8P2_N8P2C3:
+//line bench/bench.gom:295
+		tmp188 := v21
+//line bench/bench.gom:298
+		tmp189 := tmp188.X
+//line bench/bench.gom:298
+		tmp190 := tmp188.Y
+//line bench/bench.gom:298
+		tmp191 := tmp189 + tmp190
+//line bench/bench.gom:298
+		return tmp191 + 3
+//line bench/bench.gom:295
+	case N8P2_N8P2C4:
+//line bench/bench.gom:295
+		tmp192 := v21
+//line bench/bench.gom:299
+		tmp193 := tmp192.X
+//line bench/bench.gom:299
+		tmp194 := tmp192.Y
+//line bench/bench.gom:299
+		tmp195 := tmp193 + tmp194
+//line bench/bench.gom:299
+		return tmp195 + 4
+//line bench/bench.gom:295
+	case N8P2_N8P2C5:
+//line bench/bench.gom:295
+		tmp196 := v21
+//line bench/bench.gom:300
+		tmp197 := tmp196.X
+//line bench/bench.gom:300
+		tmp198 := tmp196.Y
+//line bench/bench.gom:300
+		tmp199 := tmp197 + tmp198
+//line bench/bench.gom:300
+		return tmp199 + 5
+//line bench/bench.gom:295
+	case N8P2_N8P2C6:
+//line bench/bench.gom:295
+		tmp200 := v21
+//line bench/bench.gom:301
+		tmp201 := tmp200.X
+//line bench/bench.gom:301
+		tmp202 := tmp200.Y
+//line bench/bench.gom:301
+		tmp203 := tmp201 + tmp202
+//line bench/bench.gom:301
+		return tmp203 + 6
+//line bench/bench.gom:295
+	case N8P2_N8P2C7:
+//line bench/bench.gom:295
+		tmp204 := v21
+//line bench/bench.gom:302
+		tmp205 := tmp204.X
+//line bench/bench.gom:302
+		tmp206 := tmp204.Y
+//line bench/bench.gom:302
+		tmp207 := tmp205 + tmp206
+//line bench/bench.gom:302
+		tmp208 := tmp207 + 7
+//line bench/bench.gom:302
+		var tmp211 int64
+//line bench/bench.gom:303
+		switch v22 := benchNested.(type) {
+//line bench/bench.gom:303
+		case BenchNested_Nest0:
+//line bench/bench.gom:303
+			tmp211 = 0
+//line bench/bench.gom:303
+		case BenchNested_Nest1:
+//line bench/bench.gom:303
+			tmp209 := v22
+//line bench/bench.gom:304
+			tmp210 := tmp209.Z
+//line bench/bench.gom:304
+			tmp211 = tmp210
+//line bench/bench.gom:304
+		default:
+//line bench/bench.gom:302
+			panic(rt.InvalidVariant("BenchNested", benchNested))
+//line bench/bench.gom:303
+		}
+//line bench/bench.gom:302
+		return tmp208 + tmp211
+//line bench/bench.gom:302
+	default:
+//line bench/bench.gom:294
+		panic(rt.InvalidVariant("N8P2", v))
+//line bench/bench.gom:295
+	}
+//line bench/bench.gom:294
+}
+
+//line bench/bench.gom:307
+func Build(n int64) list.List[int64] {
+//line bench/bench.gom:307
+	var cons list.List[int64]
+//line bench/bench.gom:307
+	for {
+//line bench/bench.gom:308
+		tmp214 := n == 0
+//line bench/bench.gom:308
+		if tmp214 {
+//line bench/bench.gom:308
+			cons = append(cons, list.List[int64]{}...)
+//line bench/bench.gom:308
+		} else {
+//line bench/bench.gom:308
+			tmp212 := n - 1
+//line bench/bench.gom:308
+			cons = append(cons, n)
+//line bench/bench.gom:308
+			n = tmp212
+//line bench/bench.gom:308
+			continue
+//line bench/bench.gom:308
+		}
+//line bench/bench.gom:308
+		return cons
+//line bench/bench.gom:307
+	}
+//line bench/bench.gom:307
 }
