@@ -313,6 +313,7 @@
 | [diagnostic-text-sanitization](2026-11-29-diagnostic-text-sanitization.md) | diagnostic free text の terminal control sanitization | 採用（DIAG-4 として実装済み） |
 | [e0401-generic-record-field-provenance](2026-11-29-e0401-generic-record-field-provenance.md) | generic record field の E0401 provenance | 不採用（現時点。複合 provenance は将来の条件付き方向） |
 | [examples-remaining-freshness](2026-11-29-examples-remaining-freshness.md) | examples の残 freshness audit と modernization 境界 | 採用 |
+| [extern-backing-validation-boundary](2026-11-29-extern-backing-validation-boundary.md) | `@extern` backing validation boundary | 採用 |
 | [generated-code-bench-pairs](2026-11-29-generated-code-bench-pairs.md) | generated code benchmark pair を bench/ に置く | 採用 |
 | [generated-go-placement-boundary](2026-11-29-generated-go-placement-boundary.md) | generated `.go` placement / ephemeral build 境界 | 採用 |
 | [gom-info-new-helper-private-default](2026-11-29-gom-info-new-helper-private-default.md) | `gom info` 再生成の新規 lowercase value は private default にする | 採用 |
