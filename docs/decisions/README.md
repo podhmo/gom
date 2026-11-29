@@ -324,5 +324,6 @@
 | [case-based-visibility-not-adopted](2026-11-30-case-based-visibility-not-adopted.md) | Go 式 case-based visibility は Gom の値名へ導入しない | 採用 |
 | [d3-d4-split-boundary](2026-11-30-d3-d4-split-boundary.md) | D-3 README 最終化と D-4 module 配置整理の分割境界 | 採用 |
 | [gom-info-canonical-formatting](2026-11-30-gom-info-canonical-formatting.md) | `gom info` の `.gomi` 出力は `gom fmt` の canonical form に合わせる | 採用 |
+| [invalid-variant-lazy-error](2026-11-30-invalid-variant-lazy-error.md) | invalid variant panic は遅延 format の error 値にする | 採用 |
 | [module-layout-example-placement](2026-11-30-module-layout-example-placement.md) | module boundary example は examples に project-template 型で置く | 採用 |
 <!-- END GENERATED -->
