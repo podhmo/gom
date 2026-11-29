@@ -15,7 +15,7 @@ wave61 lane E では、implementation へ追加した lowercase helper `positive
 `gom info` の再生成では、同じ package directory の prior `.gomi` に公開宣言としても `//gom:private` claim としても現れない新規の lowercase value メンバ（`fn` と単一名 `let`）を公開面へ足さない。代わりに canonical な宣言本文を持つ `//gom:private <declaration>` 行を生成する。
 
 - `.gomi` がまだない初回 draft は従来どおり全トップレベル定義を公開する maximal seed にする。interface 初期作成で全員を手で公開へ戻す作業は避ける
-- private default は再生成だけに適用する。公開したい新規メンバは、生成された private claim の宣言を公開面の declaration として `.gomi` へ明示的に写す。declaration だけを消すと次回再生成で再び private claim になる
+- private default は再生成だけに適用する。公開したい新規メンバは、生成された private claim の宣言を公開面の declaration として `.gomi` へ明示的に写す。declaration だけを消すと次回再生成で再び private claim になる。同名の公開宣言と private claim が両方ある状態では公開宣言を優先し、矛盾した private claim は再生成で落とす
 - 既存 `//gom:private` の exact-carry 規則は変えない。canonical 宣言文言が変わったメンバは公開面へ戻し、author が visibility を再確認する
 - 型宣言と複数名を束ねる `let` は対象外で、従来どおり公開面へ出す。wave63 lane C の対象は lowercase helper であり、型 export の default は変えない
 - prior の package clause が現在の package と違う場合は従来どおり directive seed として使わず、初回 draft と同じく公開する

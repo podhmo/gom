@@ -2723,6 +2723,38 @@ fn public () -> Int
 	}
 }
 
+func TestInfoPublicDeclarationOverridesPrivateClaim(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn helper (x: Int) -> Int = x
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private fn helper (x: Int) -> Int
+
+fn helper (x: Int) -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "\nfn helper (x: Int) -> Int") {
+		t.Fatalf("explicit public declaration missing:\n%s", text)
+	}
+	if strings.Contains(text, "//gom:private fn helper") {
+		t.Fatalf("contradictory private claim survived an explicit public declaration:\n%s", text)
+	}
+}
+
 func TestInfoRegenerationKeepsPrivateClaimImportsStable(t *testing.T) {
 	t.Parallel()
 

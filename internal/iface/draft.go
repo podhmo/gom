@@ -234,10 +234,11 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 		if len(lines) == 0 {
 			continue
 		}
-		// Hidden members keep the imports they render with: the private
-		// directive quotes those qualifiers, and the next scan needs the
-		// same import table to canonicalize them.
-		if memberName != "" {
+		// An explicit public declaration wins over a contradictory stale
+		// private claim. Hidden members keep the imports they render with:
+		// the private directive quotes those qualifiers, and the next scan
+		// needs the same import table to canonicalize them.
+		if memberName != "" && !d.priorMembers[memberName] {
 			if claim, ok := d.private[memberName]; ok {
 				if claim.canon == canonicalPrivateText(declarationLines(lines), d.currentAliases()) {
 					d.privateLines = append(d.privateLines, "//gom:private "+claim.text)
