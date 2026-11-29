@@ -7,6 +7,7 @@
 - `BenchmarkDispatch`: generated curried alias `Plus`（Gom source の `let plus`）と handwritten one-closure curried wrapper
 - `BenchmarkMatch`: generated `match` type switch と handwritten type switch
 - `BenchmarkMatchMatrix`: constructor 数（2/4/8）・payload 数（0/1/2）・nested match の有無を変えた generated/handwritten type switch pair。label は `f2p0`（flat/2 constructors/no payload）や `n8p2`（nested/8 constructors/2 payloads）。呼び出しは opaque function value 経由にし、handwritten 側だけが inline される効果を matrix 本体から外す
+- `BenchmarkInlineBoundary`: same body の `scoref2p1` / `handScoreF2P1` を direct call と opaque function value call で測る pair。generated direct、generated opaque、handwritten direct inlining、handwritten opaque を分離する
 - `BenchmarkAllocation`: generated list cons recursion と同じ algorithm の handwritten mirror
 
 ## 実行
