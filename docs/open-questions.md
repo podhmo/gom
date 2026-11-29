@@ -74,6 +74,8 @@
 - [x] 独立 dir 並列コンパイルの実測ベンチ: wave21 lane3 で Kahn 層 + GOMAXPROCS ワーカー化済み（[decision](decisions/2026-11-18-parallel-dir-compile.md)）だが wall-clock の効果は未計測。複数 dir・dep 連鎖 fixture での計測は wave22 候補（prompts 草案 案4） → wave22 lane1 で実測: serial 比約 2.8 倍（単一プロセス化が支配的）、層内並列でさらに -22〜-32%（[sketch](sketch/2026-11-18-wave22-parallel-bench.md)）
 - [ ] goimport の stdlib export data decode を process 内で共有できるか: module pool ごとの再 decode は大きな build で hotspot になりうるが、`importer.ForCompiler` の lookup は `*types.Package` ではなく export data reader を返す。decode 済み型 identity を保つ共有構成を prototype で確かめるまで実装不可（PR #256 P1、Devin Review 指摘、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 
+- [ ] type-erased runtime display の `rt.Shape` materialize memory を許容するか: wave62 lane D review で、generic function 内で大きい list を補間すると出力前に全要素の `rt.Shape` tree が残り、整数 100 万件で中間表現だけ大きな一時メモリになる指摘があった。lazy/streaming structural view へ再設計する、type-erased display のサイズ上限や使用条件を設ける、または現行 materialize を許容するかを決める（[lane D 検証](sketch/2026-11-29-wave62-lane-d-runtime-value-shape-verify.md)）
+
 - [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave62 lane E の `bench/` は dispatch/match/allocation の local ratio 基盤だけ。compile-time optimization の before/after に使うより大きい workload、memory profile、generated shape 別 matrix、結果保管をどこまで恒久化するか未決（[lane E 検証](sketch/2026-11-29-wave62-lane-e-benchmark-foundation-verify.md)）
 
 ### ツール
