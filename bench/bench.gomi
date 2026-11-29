@@ -1,5 +1,25 @@
 package bench
 
+//gom:private fn scoref2p0 (v: F2P0) -> Int
+//gom:private fn scoref2p1 (v: F2P1) -> Int
+//gom:private fn scoref2p2 (v: F2P2) -> Int
+//gom:private fn scoref4p0 (v: F4P0) -> Int
+//gom:private fn scoref4p1 (v: F4P1) -> Int
+//gom:private fn scoref4p2 (v: F4P2) -> Int
+//gom:private fn scoref8p0 (v: F8P0) -> Int
+//gom:private fn scoref8p1 (v: F8P1) -> Int
+//gom:private fn scoref8p2 (v: F8P2) -> Int
+//gom:private fn scoren2p0 (v: N2P0) -> Int
+//gom:private fn scoren2p1 (v: N2P1) -> Int
+//gom:private fn scoren2p2 (v: N2P2) -> Int
+//gom:private fn scoren4p0 (v: N4P0) -> Int
+//gom:private fn scoren4p1 (v: N4P1) -> Int
+//gom:private fn scoren4p2 (v: N4P2) -> Int
+//gom:private fn scoren8p0 (v: N8P0) -> Int
+//gom:private fn scoren8p1 (v: N8P1) -> Int
+//gom:private fn scoren8p2 (v: N8P2) -> Int
+//gom:private let bench_nested: BenchNested
+
 //gom:result-notaint add 0 1
 fn add (x: Int) (y: Int) -> Int
 
@@ -12,5 +32,129 @@ type Shape =
 
 //gom:result-notaint area 0
 fn area (s: Shape) -> Float
+
+type BenchNested =
+  | Nest0
+  | Nest1 (z: Int)
+
+type F2P0 =
+  | F2P0C0
+  | F2P0C1
+
+type F2P1 =
+  | F2P1C0 (x: Int)
+  | F2P1C1 (x: Int)
+
+type F2P2 =
+  | F2P2C0 (x: Int) (y: Int)
+  | F2P2C1 (x: Int) (y: Int)
+
+type F4P0 =
+  | F4P0C0
+  | F4P0C1
+  | F4P0C2
+  | F4P0C3
+
+type F4P1 =
+  | F4P1C0 (x: Int)
+  | F4P1C1 (x: Int)
+  | F4P1C2 (x: Int)
+  | F4P1C3 (x: Int)
+
+type F4P2 =
+  | F4P2C0 (x: Int) (y: Int)
+  | F4P2C1 (x: Int) (y: Int)
+  | F4P2C2 (x: Int) (y: Int)
+  | F4P2C3 (x: Int) (y: Int)
+
+type F8P0 =
+  | F8P0C0
+  | F8P0C1
+  | F8P0C2
+  | F8P0C3
+  | F8P0C4
+  | F8P0C5
+  | F8P0C6
+  | F8P0C7
+
+type F8P1 =
+  | F8P1C0 (x: Int)
+  | F8P1C1 (x: Int)
+  | F8P1C2 (x: Int)
+  | F8P1C3 (x: Int)
+  | F8P1C4 (x: Int)
+  | F8P1C5 (x: Int)
+  | F8P1C6 (x: Int)
+  | F8P1C7 (x: Int)
+
+type F8P2 =
+  | F8P2C0 (x: Int) (y: Int)
+  | F8P2C1 (x: Int) (y: Int)
+  | F8P2C2 (x: Int) (y: Int)
+  | F8P2C3 (x: Int) (y: Int)
+  | F8P2C4 (x: Int) (y: Int)
+  | F8P2C5 (x: Int) (y: Int)
+  | F8P2C6 (x: Int) (y: Int)
+  | F8P2C7 (x: Int) (y: Int)
+
+type N2P0 =
+  | N2P0C0
+  | N2P0C1
+
+type N2P1 =
+  | N2P1C0 (x: Int)
+  | N2P1C1 (x: Int)
+
+type N2P2 =
+  | N2P2C0 (x: Int) (y: Int)
+  | N2P2C1 (x: Int) (y: Int)
+
+type N4P0 =
+  | N4P0C0
+  | N4P0C1
+  | N4P0C2
+  | N4P0C3
+
+type N4P1 =
+  | N4P1C0 (x: Int)
+  | N4P1C1 (x: Int)
+  | N4P1C2 (x: Int)
+  | N4P1C3 (x: Int)
+
+type N4P2 =
+  | N4P2C0 (x: Int) (y: Int)
+  | N4P2C1 (x: Int) (y: Int)
+  | N4P2C2 (x: Int) (y: Int)
+  | N4P2C3 (x: Int) (y: Int)
+
+type N8P0 =
+  | N8P0C0
+  | N8P0C1
+  | N8P0C2
+  | N8P0C3
+  | N8P0C4
+  | N8P0C5
+  | N8P0C6
+  | N8P0C7
+
+type N8P1 =
+  | N8P1C0 (x: Int)
+  | N8P1C1 (x: Int)
+  | N8P1C2 (x: Int)
+  | N8P1C3 (x: Int)
+  | N8P1C4 (x: Int)
+  | N8P1C5 (x: Int)
+  | N8P1C6 (x: Int)
+  | N8P1C7 (x: Int)
+
+type N8P2 =
+  | N8P2C0 (x: Int) (y: Int)
+  | N8P2C1 (x: Int) (y: Int)
+  | N8P2C2 (x: Int) (y: Int)
+  | N8P2C3 (x: Int) (y: Int)
+  | N8P2C4 (x: Int) (y: Int)
+  | N8P2C5 (x: Int) (y: Int)
+  | N8P2C6 (x: Int) (y: Int)
+  | N8P2C7 (x: Int) (y: Int)
 
 fn build (n: Int) -> List Int

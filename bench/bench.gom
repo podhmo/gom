@@ -1,6 +1,7 @@
 package bench
 
 fn add (x: Int) (y: Int) -> Int = x + y
+
 let plus = add
 
 type Shape =
@@ -14,5 +15,322 @@ fn area (s: Shape) -> Float = match s {
   Empty -> 0.0
 }
 
-fn build (n: Int) -> List Int =
-  if n == 0 { [] } else { [n, ..build (n - 1)] }
+type BenchNested =
+  | Nest0
+  | Nest1 (z: Int)
+
+let bench_nested: BenchNested = Nest1 7
+
+type F2P0 =
+  | F2P0C0
+  | F2P0C1
+
+fn scoref2p0 (v: F2P0) -> Int = match v {
+  F2P0C0 -> 0
+  F2P0C1 -> 1
+}
+
+type F2P1 =
+  | F2P1C0 (x: Int)
+  | F2P1C1 (x: Int)
+
+fn scoref2p1 (v: F2P1) -> Int = match v {
+  F2P1C0 x -> x + 0
+  F2P1C1 x -> x + 1
+}
+
+type F2P2 =
+  | F2P2C0 (x: Int) (y: Int)
+  | F2P2C1 (x: Int) (y: Int)
+
+fn scoref2p2 (v: F2P2) -> Int = match v {
+  F2P2C0 x y -> x + y + 0
+  F2P2C1 x y -> x + y + 1
+}
+
+type F4P0 =
+  | F4P0C0
+  | F4P0C1
+  | F4P0C2
+  | F4P0C3
+
+fn scoref4p0 (v: F4P0) -> Int = match v {
+  F4P0C0 -> 0
+  F4P0C1 -> 1
+  F4P0C2 -> 2
+  F4P0C3 -> 3
+}
+
+type F4P1 =
+  | F4P1C0 (x: Int)
+  | F4P1C1 (x: Int)
+  | F4P1C2 (x: Int)
+  | F4P1C3 (x: Int)
+
+fn scoref4p1 (v: F4P1) -> Int = match v {
+  F4P1C0 x -> x + 0
+  F4P1C1 x -> x + 1
+  F4P1C2 x -> x + 2
+  F4P1C3 x -> x + 3
+}
+
+type F4P2 =
+  | F4P2C0 (x: Int) (y: Int)
+  | F4P2C1 (x: Int) (y: Int)
+  | F4P2C2 (x: Int) (y: Int)
+  | F4P2C3 (x: Int) (y: Int)
+
+fn scoref4p2 (v: F4P2) -> Int = match v {
+  F4P2C0 x y -> x + y + 0
+  F4P2C1 x y -> x + y + 1
+  F4P2C2 x y -> x + y + 2
+  F4P2C3 x y -> x + y + 3
+}
+
+type F8P0 =
+  | F8P0C0
+  | F8P0C1
+  | F8P0C2
+  | F8P0C3
+  | F8P0C4
+  | F8P0C5
+  | F8P0C6
+  | F8P0C7
+
+fn scoref8p0 (v: F8P0) -> Int = match v {
+  F8P0C0 -> 0
+  F8P0C1 -> 1
+  F8P0C2 -> 2
+  F8P0C3 -> 3
+  F8P0C4 -> 4
+  F8P0C5 -> 5
+  F8P0C6 -> 6
+  F8P0C7 -> 7
+}
+
+type F8P1 =
+  | F8P1C0 (x: Int)
+  | F8P1C1 (x: Int)
+  | F8P1C2 (x: Int)
+  | F8P1C3 (x: Int)
+  | F8P1C4 (x: Int)
+  | F8P1C5 (x: Int)
+  | F8P1C6 (x: Int)
+  | F8P1C7 (x: Int)
+
+fn scoref8p1 (v: F8P1) -> Int = match v {
+  F8P1C0 x -> x + 0
+  F8P1C1 x -> x + 1
+  F8P1C2 x -> x + 2
+  F8P1C3 x -> x + 3
+  F8P1C4 x -> x + 4
+  F8P1C5 x -> x + 5
+  F8P1C6 x -> x + 6
+  F8P1C7 x -> x + 7
+}
+
+type F8P2 =
+  | F8P2C0 (x: Int) (y: Int)
+  | F8P2C1 (x: Int) (y: Int)
+  | F8P2C2 (x: Int) (y: Int)
+  | F8P2C3 (x: Int) (y: Int)
+  | F8P2C4 (x: Int) (y: Int)
+  | F8P2C5 (x: Int) (y: Int)
+  | F8P2C6 (x: Int) (y: Int)
+  | F8P2C7 (x: Int) (y: Int)
+
+fn scoref8p2 (v: F8P2) -> Int = match v {
+  F8P2C0 x y -> x + y + 0
+  F8P2C1 x y -> x + y + 1
+  F8P2C2 x y -> x + y + 2
+  F8P2C3 x y -> x + y + 3
+  F8P2C4 x y -> x + y + 4
+  F8P2C5 x y -> x + y + 5
+  F8P2C6 x y -> x + y + 6
+  F8P2C7 x y -> x + y + 7
+}
+
+type N2P0 =
+  | N2P0C0
+  | N2P0C1
+
+fn scoren2p0 (v: N2P0) -> Int = match v {
+  N2P0C0 -> 0
+  N2P0C1 ->
+    1
+    + (match bench_nested {
+      Nest0 -> 0
+      Nest1 z -> z
+    })
+}
+
+type N2P1 =
+  | N2P1C0 (x: Int)
+  | N2P1C1 (x: Int)
+
+fn scoren2p1 (v: N2P1) -> Int = match v {
+  N2P1C0 x -> x + 0
+  N2P1C1 x ->
+    x
+    + 1
+    + (match bench_nested {
+      Nest0 -> 0
+      Nest1 z -> z
+    })
+}
+
+type N2P2 =
+  | N2P2C0 (x: Int) (y: Int)
+  | N2P2C1 (x: Int) (y: Int)
+
+fn scoren2p2 (v: N2P2) -> Int = match v {
+  N2P2C0 x y -> x + y + 0
+  N2P2C1 x y ->
+    x
+    + y
+    + 1
+    + (match bench_nested {
+      Nest0 -> 0
+      Nest1 z -> z
+    })
+}
+
+type N4P0 =
+  | N4P0C0
+  | N4P0C1
+  | N4P0C2
+  | N4P0C3
+
+fn scoren4p0 (v: N4P0) -> Int = match v {
+  N4P0C0 -> 0
+  N4P0C1 -> 1
+  N4P0C2 -> 2
+  N4P0C3 ->
+    3
+    + (match bench_nested {
+      Nest0 -> 0
+      Nest1 z -> z
+    })
+}
+
+type N4P1 =
+  | N4P1C0 (x: Int)
+  | N4P1C1 (x: Int)
+  | N4P1C2 (x: Int)
+  | N4P1C3 (x: Int)
+
+fn scoren4p1 (v: N4P1) -> Int = match v {
+  N4P1C0 x -> x + 0
+  N4P1C1 x -> x + 1
+  N4P1C2 x -> x + 2
+  N4P1C3 x ->
+    x
+    + 3
+    + (match bench_nested {
+      Nest0 -> 0
+      Nest1 z -> z
+    })
+}
+
+type N4P2 =
+  | N4P2C0 (x: Int) (y: Int)
+  | N4P2C1 (x: Int) (y: Int)
+  | N4P2C2 (x: Int) (y: Int)
+  | N4P2C3 (x: Int) (y: Int)
+
+fn scoren4p2 (v: N4P2) -> Int = match v {
+  N4P2C0 x y -> x + y + 0
+  N4P2C1 x y -> x + y + 1
+  N4P2C2 x y -> x + y + 2
+  N4P2C3 x y ->
+    x
+    + y
+    + 3
+    + (match bench_nested {
+      Nest0 -> 0
+      Nest1 z -> z
+    })
+}
+
+type N8P0 =
+  | N8P0C0
+  | N8P0C1
+  | N8P0C2
+  | N8P0C3
+  | N8P0C4
+  | N8P0C5
+  | N8P0C6
+  | N8P0C7
+
+fn scoren8p0 (v: N8P0) -> Int = match v {
+  N8P0C0 -> 0
+  N8P0C1 -> 1
+  N8P0C2 -> 2
+  N8P0C3 -> 3
+  N8P0C4 -> 4
+  N8P0C5 -> 5
+  N8P0C6 -> 6
+  N8P0C7 ->
+    7
+    + (match bench_nested {
+      Nest0 -> 0
+      Nest1 z -> z
+    })
+}
+
+type N8P1 =
+  | N8P1C0 (x: Int)
+  | N8P1C1 (x: Int)
+  | N8P1C2 (x: Int)
+  | N8P1C3 (x: Int)
+  | N8P1C4 (x: Int)
+  | N8P1C5 (x: Int)
+  | N8P1C6 (x: Int)
+  | N8P1C7 (x: Int)
+
+fn scoren8p1 (v: N8P1) -> Int = match v {
+  N8P1C0 x -> x + 0
+  N8P1C1 x -> x + 1
+  N8P1C2 x -> x + 2
+  N8P1C3 x -> x + 3
+  N8P1C4 x -> x + 4
+  N8P1C5 x -> x + 5
+  N8P1C6 x -> x + 6
+  N8P1C7 x ->
+    x
+    + 7
+    + (match bench_nested {
+      Nest0 -> 0
+      Nest1 z -> z
+    })
+}
+
+type N8P2 =
+  | N8P2C0 (x: Int) (y: Int)
+  | N8P2C1 (x: Int) (y: Int)
+  | N8P2C2 (x: Int) (y: Int)
+  | N8P2C3 (x: Int) (y: Int)
+  | N8P2C4 (x: Int) (y: Int)
+  | N8P2C5 (x: Int) (y: Int)
+  | N8P2C6 (x: Int) (y: Int)
+  | N8P2C7 (x: Int) (y: Int)
+
+fn scoren8p2 (v: N8P2) -> Int = match v {
+  N8P2C0 x y -> x + y + 0
+  N8P2C1 x y -> x + y + 1
+  N8P2C2 x y -> x + y + 2
+  N8P2C3 x y -> x + y + 3
+  N8P2C4 x y -> x + y + 4
+  N8P2C5 x y -> x + y + 5
+  N8P2C6 x y -> x + y + 6
+  N8P2C7 x y ->
+    x
+    + y
+    + 7
+    + (match bench_nested {
+      Nest0 -> 0
+      Nest1 z -> z
+    })
+}
+
+fn build (n: Int) -> List Int = if n == 0 { [] } else { [n, ..build (n - 1)] }
