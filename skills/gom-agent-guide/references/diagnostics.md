@@ -62,8 +62,12 @@ Type-error clues added by the current checker:
   module (`list`/`option`/`result`/`cmp`/`str`). Exact matches and
   distance-1 spellings appear with `path`/`match` in `data.candidates`;
   if the package is not already imported, both exact and typo matches
-  also add an `add import` note. When the same stdlib package is already
-  imported, only the typo note remains.
+  also add an `add import` note, and the first candidate carries a safe
+  fix that inserts the default short-name import in canonical import
+  order. The fix is withheld when the edit cannot preserve comment
+  ownership or canonical ordering (for example around block comments or
+  an already unsorted import list). When the same stdlib package is
+  already imported, only the typo note remains.
 - `fixes`: `applicability` is `safe` | `placeholder` | `unsafe`.
   `placeholder` inserts `todo ()` — compiles, panics at run time.
 - `kind` values per command: `diagnostic` + `summary` everywhere;

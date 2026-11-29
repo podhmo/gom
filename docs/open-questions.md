@@ -42,9 +42,12 @@
 - [x] record 未解決に伴う二次 E0401 をどこまで抑制するか: **wave54 lane C として採択・調査済み**（2026-11-27、[prompts](sketch/2026-11-27-wave54-prompts.md)、[decision](decisions/2026-11-27-record-ambiguity-secondary-mismatch.md)、[検証](sketch/2026-11-27-wave54-lane-c-secondary-e0401-verify.md)）。field-set resolution 失敗時の recovery type を quiet meta へ寄せ、backward inference が必要な形で出る `got Unit` の二次 mismatch を抑制する方針。実装済み（[検証](sketch/2026-11-28-wave55-lane-a-quiet-recovery-verify.md)）
 - [x] 診断 coverage meta-test は positive/negative assertion を区別するか: **wave52 lane C として採択**（2026-11-27、[prompts](sketch/2026-11-27-wave52-prompts.md)）。例外表が指名した test には承認済み positive assertion 形を要求する。wave52 lane C で実装済み（[decision](decisions/2026-11-27-diagnostic-coverage-positive-assertions.md)、[検証](sketch/2026-11-27-wave52-lane-c-positive-assertions-verify.md)）
 
+- [ ] UTF-16 diagnostic position helper の dead API を残すか: wave62 lane C で LSP 前提文書は現行 JSON/text renderer へ揃えたが、`internal/diag` の UTF-16 conversion helper には production caller がない。将来 LSP 復帰時の変換 helper として残すか、使われるまで削除するかを決める（[lane C 検証](sketch/2026-11-29-wave62-lane-c-lsp-output-docs-verify.md)）
+- [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
+
 ### Go 相互運用
 
-- [x] 未 import stdlib module candidate から import 追加 safe fix を出すか: **wave59 lane D で採用**。comment-aware insertion、canonical sort、`gom fix` の duplicate/ordering ownership を条件に実装する（[decision](decisions/2026-11-28-import-addition-safe-fix.md)、[調査](sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)）
+- [x] 未 import stdlib module candidate から import 追加 safe fix を出すか: **wave59 lane D で採用、wave62 lane A で実装済み**。comment-aware insertion、canonical sort、`gom fix` の duplicate/ordering ownership を条件に実装した（[decision](decisions/2026-11-28-import-addition-safe-fix.md)、[調査](sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)、[実装検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
 
 - [x] goroutine panic reporting policy を用意するか: **wave58 lane B で observer-only policy を採用**。gom が生成する `go {}` / `Task.spawn` の root で uncaught panic を structured report として同期観測し、必ず rethrow する。default は no-op、policy は process 初期化時に install、JSON Lines は encoder 例。`Task` capture 時に 1 回報告し `await` rethrow は marking で二重報告しない。Go library 内部の raw goroutine と fatal runtime error は対象外（[decision](decisions/2026-11-28-goroutine-panic-reporting-policy.md)、[調査](sketch/2026-11-28-wave58-lane-b-panic-reporting-verify.md)）。**wave59 lane A で実装済み**（2026-11-28、[実装検証](sketch/2026-11-28-wave59-lane-a-panic-reporting-verify.md)）
 - [ ] panic capture の boundary adapter を用意するか: spec は言語機能としての `recover` を提供しない。wave49 では見送り、wave58 lane B でも処理継続の capture は対象外だが、外部サービス呼び出しなどで Go 側 helper に panic を捕まえさせ `Result` 化する adapter 自体は未決のまま残す。`Go.func0` / `@extern fn` の形、置き場所、そもそも定型化するかは別途決める（[fit](sketch/ja/2026-11-26-dmmf-order-taking-fit.md)）
@@ -68,6 +71,8 @@
 - [x] `concat` の O(k) スタック: `@extern fn` で `Concat` を impl.go の buffer loop へ — 総長 prealloc の 1 回コピー、O(1) スタック・O(n)・1 alloc（k=512 で 1.51ms → 21µs、~72×）。wave19 lane 3、[sketch](sketch/2026-11-18-concat-buffer-impl.md)
 - [x] 独立 dir 並列コンパイルの実測ベンチ: wave21 lane3 で Kahn 層 + GOMAXPROCS ワーカー化済み（[decision](decisions/2026-11-18-parallel-dir-compile.md)）だが wall-clock の効果は未計測。複数 dir・dep 連鎖 fixture での計測は wave22 候補（prompts 草案 案4） → wave22 lane1 で実測: serial 比約 2.8 倍（単一プロセス化が支配的）、層内並列でさらに -22〜-32%（[sketch](sketch/2026-11-18-wave22-parallel-bench.md)）
 - [ ] goimport の stdlib export data decode を process 内で共有できるか: module pool ごとの再 decode は大きな build で hotspot になりうるが、`importer.ForCompiler` の lookup は `*types.Package` ではなく export data reader を返す。decode 済み型 identity を保つ共有構成を prototype で確かめるまで実装不可（PR #256 P1、Devin Review 指摘、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
+
+- [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave62 lane E の `bench/` は dispatch/match/allocation の local ratio 基盤だけ。compile-time optimization の before/after に使うより大きい workload、memory profile、generated shape 別 matrix、結果保管をどこまで恒久化するか未決（[lane E 検証](sketch/2026-11-29-wave62-lane-e-benchmark-foundation-verify.md)）
 
 ### ツール
 

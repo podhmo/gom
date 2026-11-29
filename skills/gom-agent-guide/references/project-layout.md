@@ -30,6 +30,7 @@ cmd/gom/            # the CLI: build / check / dump / test / fmt / fix /
 internal/           # the compiler: syntax → resolve → check → pattern
                     #   → lower → codegen; diag + types are shared
 rt/, stdlib/        # runtime + builtin-type support used by generated Go
+bench/              # local-only generated-vs-handwritten benchmark pairs
 docs/spec.md        # normative spec (Japanese)
 docs/design.md      # implementation principles
 docs/grammar.ebnf   # formal grammar
@@ -67,6 +68,11 @@ testdata/voidhost/  # host-side fixture for build/void tests
 
 `gomi` was renamed `info` — `gom gomi` prints the pointer and exits
 2. Everything in the table above is implemented.
+
+Generated-code benchmark pairs are local-only: run
+`sh scripts/bench-generated.sh /tmp/gom-bench.txt` and inspect them with
+`python3 scripts/bench-ratio.py /tmp/gom-bench.txt`. They are not CI
+thresholds.
 
 ## Running the tutorial
 

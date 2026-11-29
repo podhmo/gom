@@ -988,7 +988,7 @@ prints the pointer and exits 2).
 | `gom run FILE\|DIR... [-- ARGS]` | Compile one `package main` directory, link a temp binary, and execute it; ARGS after `--` and the child exit code pass through. Without an enclosing `go.mod`, a temporary `gom.local/scratch` module is synthesized for that invocation only; it is a bootstrap path and does not manage external dependencies — use `gom init` and the real module for those. |
 | `gom init [-dir DIR] [MODULE-PATH]` | Create `go.mod` and a runnable `main.gom` template. Existing files are not overwritten; an existing Go module gets only the additive Gom dependency it needs. If init fails, files it created or edited are rolled back, while pre-existing user files stay untouched; the directory itself and concurrent external rewrites are outside that guarantee. |
 | `gom fmt [-w\|-d\|-l\|--check] FILE...` | Canonical formatter; `-` reads stdin. stdout carries the artifact; message stream to stderr. |
-| `gom fix FILE...` | Apply the `safe` fixes diagnostics carry. |
+| `gom fix FILE...` | Apply the `safe` fixes diagnostics carry, including canonical insertion of a missing stdlib short-name import when the compiler proves that edit safe. |
 | `gom info [-o OUT] FILE\|DIR...` | Draft `.gomi` interfaces from implementations; `-o -` prints to stdout. `gom info <stdlib-short-name>` instead prints that stdlib package's existing `.gomi` read-only — the canonical way to inspect current stdlib `.gomi` members. The short-name form applies only when no same-named file/dir exists in the working directory, and external resolution uses the current module context. |
 | `gom explain [CODE]` | Error-code explanations; no argument lists them all. |
 | `gom schema` | JSON Schema of the diagnostic stream. |
