@@ -46,3 +46,5 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
+
+- [ ] **compile fuzz の mutation-time `@extern` input を skip する**: `FuzzCompile` の除外は初期 seed にだけ効き、mutation が `@extern` declaration を作ると handwritten Go backing 欠落を generated-output typecheck failure と誤判定し得る。oracle 対象外入力として compile 前に skip する。wave62 lane B review で確認されたが調査専用 lane だったため follow-up へ分離（[decision](docs/decisions/2026-11-29-compile-fuzz-oracle-boundary.md)）

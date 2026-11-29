@@ -47,6 +47,8 @@
 
 ### Go 相互運用
 
+- [ ] single-file `gom fix` の import safe fix は package sibling scope をどう扱うか: wave62 lane A review で、単一 file input では別 file の同名 top-level declaration を見ず、import 追加後にその file 内の参照が sibling binder ではなく imported module へ変わり得ると判明した。`gom fix` を package-unit input に限定する、partial package では fix を抑止する、または resolver/file scope の意味を変えるかを決める（[lane A 検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
+
 - [x] 未 import stdlib module candidate から import 追加 safe fix を出すか: **wave59 lane D で採用、wave62 lane A で実装済み**。comment-aware insertion、canonical sort、`gom fix` の duplicate/ordering ownership を条件に実装した（[decision](decisions/2026-11-28-import-addition-safe-fix.md)、[調査](sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)、[実装検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
 
 - [x] goroutine panic reporting policy を用意するか: **wave58 lane B で observer-only policy を採用**。gom が生成する `go {}` / `Task.spawn` の root で uncaught panic を structured report として同期観測し、必ず rethrow する。default は no-op、policy は process 初期化時に install、JSON Lines は encoder 例。`Task` capture 時に 1 回報告し `await` rethrow は marking で二重報告しない。Go library 内部の raw goroutine と fatal runtime error は対象外（[decision](decisions/2026-11-28-goroutine-panic-reporting-policy.md)、[調査](sketch/2026-11-28-wave58-lane-b-panic-reporting-verify.md)）。**wave59 lane A で実装済み**（2026-11-28、[実装検証](sketch/2026-11-28-wave59-lane-a-panic-reporting-verify.md)）
