@@ -1,0 +1,14 @@
+package textkit
+
+//gom:private fn normalize (style: CaseStyle) (text: String) -> String
+
+type CaseStyle =
+  | Lower
+  | Upper
+
+//gom:abstract Slug
+type Slug
+
+fn make_slug (style: CaseStyle) (text: String) -> Slug
+
+fn slug_text (slug: Slug) -> String
