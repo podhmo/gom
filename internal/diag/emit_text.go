@@ -184,7 +184,7 @@ func (tw *textWriter) printf(format string, args ...any) {
 // diagnostic renders one diagnostic block.
 func (tw *textWriter) diagnostic(d Diagnostic) error {
 	tag := d.Severity.String() + "[" + string(d.Code) + "]"
-	tw.printf("%s: %s\n", tw.paint(sevStyle(d.Severity), tag), tw.paint(ansiBold, d.Message))
+	tw.printf("%s: %s\n", tw.paint(sevStyle(d.Severity), tag), tw.paint(ansiBold, sanitizeFreeText(d.Message)))
 
 	// The gutter width is the digit count of the largest displayed
 	// line number across the primary span and secondary labels;
@@ -248,9 +248,9 @@ func (tw *textWriter) diagnostic(d Diagnostic) error {
 		tw.printf("%s\n", tw.paint(markStyle, pad+" |"))
 	}
 	for _, dt := range d.Details {
-		tw.printf("%s  %s:\n", tw.paint(markStyle, pad+" |"), dt.Label)
+		tw.printf("%s  %s:\n", tw.paint(markStyle, pad+" |"), sanitizeFreeText(dt.Label))
 		for _, line := range dt.Lines {
-			tw.printf("%s    %s\n", tw.paint(markStyle, pad+" |"), line)
+			tw.printf("%s    %s\n", tw.paint(markStyle, pad+" |"), sanitizeFreeText(line))
 		}
 	}
 	for _, n := range d.Notes {
@@ -318,11 +318,12 @@ func (tw *textWriter) spanSnippet(sp Span, gutter int, style string) error {
 	return tw.err
 }
 
-// labeled prints " = <label>: <text>" in the gutter; continuation
-// lines of a multi-line text align under the first line's text.
+// labeled prints " = <label>: <text>" in the gutter. Free text is
+// sanitized before rendering, so embedded newlines are visible control
+// pictures rather than continuation lines.
 func (tw *textWriter) labeled(pad, label, text string) {
 	cont := strings.Repeat(" ", len(pad)+len(" = "+label+": "))
-	for i, line := range strings.Split(text, "\n") {
+	for i, line := range strings.Split(sanitizeFreeText(text), "\n") {
 		if i == 0 {
 			tw.printf("%s%s%s\n", pad, tw.paint(markStyle, " = "+label+": "), line)
 		} else {
@@ -406,6 +407,15 @@ func sanitizeTerminalControls(s string) string {
 			return r
 		}
 	}, s)
+}
+
+// sanitizeFreeText applies the source-snippet terminal-control policy
+// to human-facing diagnostic text. Tabs expand to four spaces just as
+// they do in snippets; newlines and other terminal-active controls become
+// visible replacement runes, so note/fix text cannot forge diagnostic
+// structure even though Validate deliberately preserves the internal text.
+func sanitizeFreeText(s string) string {
+	return expandTabs(sanitizeTerminalControls(s))
 }
 
 // expandTabs renders a source line for display: '\t' becomes four

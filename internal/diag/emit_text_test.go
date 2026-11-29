@@ -146,6 +146,46 @@ error: aborting due to previous error
 	}
 }
 
+// TestWriteTextFreeTextSanitizesTerminalControls applies the source
+// snippet policy to every human-facing free-text slot. Newlines in
+// notes/fix titles become visible control pictures rather than forging
+// diagnostic structure; tabs expand like snippet tabs.
+func TestWriteTextFreeTextSanitizesTerminalControls(t *testing.T) {
+	src := []byte("bad\n")
+	bad := "a\x1b[2K\x7f\u0085\tb"
+	rep := diag.Report{Diagnostics: []diag.Diagnostic{
+		diag.Error("E0001", "message "+bad).
+			At(diag.SpanIn("f.gom", 0, 3)).
+			AddLabel(diag.SpanIn("f.gom", 0, 3), "label "+bad).
+			AddDetail("detail "+bad, "line "+bad).
+			AddNote("note first\nforged note " + bad).
+			AddFix(diag.Fix{Title: "fix first\nforged fix " + bad, Applicability: diag.ApplicabilityUnsafe}),
+	}}
+	res := diag.NewMapResolver(map[string][]byte{"f.gom": src})
+	got := textOf(t, rep, res)
+
+	for _, want := range []string{
+		"message a␛[2K␡�    b",
+		"label a␛[2K␡�    b",
+		"detail a␛[2K␡�    b:",
+		"line a␛[2K␡�    b",
+		"note first␊forged note a␛[2K␡�    b",
+		"fix first␊forged fix a␛[2K␡�    b (unsafe)",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("output missing %q:\n%s", want, got)
+		}
+	}
+	for _, r := range []rune{'\x1b', '\x7f', '\u0085', '\t'} {
+		if strings.ContainsRune(got, r) {
+			t.Errorf("output contains terminal control %U: %q", r, got)
+		}
+	}
+	if strings.Contains(got, "forged note line") || strings.Contains(got, "forged fix line") {
+		t.Errorf("newline forged a continuation line:\n%s", got)
+	}
+}
+
 // TestWriteTextSnippetSanitizesTerminalControls keeps control runes in
 // dependency or input source snippets from reaching the terminal. The
 // control pictures are one displayed rune, so underline alignment is
@@ -346,8 +386,8 @@ error: aborting due to previous error
 	}
 }
 
-// TestWriteTextNotesAndFixes: multi-line notes align under the first
-// line, and non-safe fixes show their applicability.
+// TestWriteTextNotesAndFixes: newlines in notes render as visible control
+// pictures rather than forged structure, and non-safe fixes show their applicability.
 func TestWriteTextNotesAndFixes(t *testing.T) {
 	src := []byte("x\n")
 	rep := diag.Report{Diagnostics: []diag.Diagnostic{
@@ -365,8 +405,7 @@ func TestWriteTextNotesAndFixes(t *testing.T) {
 1  | x
    | ^
    |
-   = note: first line
-           second line
+   = note: first line␊second line
    = help: poke it (unsafe)
    = help: fill the hole (placeholder)
 For more information about this error, run ` + "`" + `gom explain E0001` + "`" + `.
