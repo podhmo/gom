@@ -17,7 +17,12 @@ JSON object per line:
   `1` error diagnostics, `2` usage error / internal failure /
   unreadable input.
 - `-format text` renders the same diagnostics for humans
-  (`error[E0301]: ...` with source snippets and notes).
+  (`error[E0301]: ...` with source snippets and notes). That rendering
+  sanitizes human-facing free text and source snippets against terminal
+  controls: C0 controls become visible control pictures (newline in note/
+  fix free text becomes `␊`), DEL becomes `␡`, C1 becomes `�`, and tabs
+  expand to four spaces. JSON Lines payloads, `data`, and fix edit text are
+  machine-facing and stay exact.
 - Positions: byte `offset` is canonical (UTF-8); `line`/`col` are
   1-based, col in code points.
 - `data` carries the structured payload per code — `expected`/`got`
