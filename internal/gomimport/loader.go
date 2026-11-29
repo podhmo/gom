@@ -1247,6 +1247,7 @@ func (l *Loader) extract(path string, tf *check.File) (*resolve.Package, error) 
 						continue
 					}
 					v.Sym.Package = path
+					v.Sym.Owner = d.Sym
 					p.Members[v.Sym.Name] = v.Sym
 					ctab[v.Sym.Name] = v.Sym
 					params := make([]types.FuncParam, len(v.Fields))

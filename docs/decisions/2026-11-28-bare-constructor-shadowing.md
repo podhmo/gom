@@ -1,6 +1,6 @@
 # bare constructor typo candidate の owner shadowing filter
 
-- 状態: 採用
+- 状態: 採用・実装済み（wave60 lane B）
 - 日付: 2026-11-28
 
 ## 決定
@@ -34,3 +34,5 @@ owner を持たない既存/外部 constructor symbol は後方互換のため f
 - constructor の型スコープ化や bare constructor 解釈そのものの変更
 - module member table との merged candidate の再設計
 - 候補へ qualified spelling を表示する UX 変更
+
+検証記録: [調査](../sketch/2026-11-28-wave59-lane-e-ctor-shadowing-verify.md)、[実装検証](../sketch/2026-11-29-wave60-lane-b-ctor-owner-filter-verify.md)。

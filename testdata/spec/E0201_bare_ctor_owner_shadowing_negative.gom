@@ -1,0 +1,5 @@
+package ex
+
+type Option = | O
+
+fn builtin_ctor_shadowed () -> Unit = ignore (Som 1)

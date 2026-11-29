@@ -30,11 +30,7 @@ func memberTypoCandidates(table map[string]*Symbol, name string) []memberTypoCan
 }
 
 func memberTypoCandidatesForUse(table map[string]*Symbol, name string, use memberUse, namespaceHop bool) []memberTypoCandidate {
-	out := memberTypoCandidatesForUseAll(table, name, use, namespaceHop)
-	if len(out) > 3 {
-		out = out[:3]
-	}
-	return out
+	return capMemberTypoCandidates(memberTypoCandidatesForUseAll(table, name, use, namespaceHop))
 }
 
 func memberTypoCandidatesForUseAll(table map[string]*Symbol, name string, use memberUse, namespaceHop bool) []memberTypoCandidate {
@@ -53,12 +49,23 @@ func memberTypoCandidatesForUseAll(table map[string]*Symbol, name string, use me
 			out = append(out, memberTypoCandidate{name: member, distance: d})
 		}
 	}
+	sortMemberTypoCandidates(out)
+	return out
+}
+
+func sortMemberTypoCandidates(out []memberTypoCandidate) {
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].distance != out[j].distance {
 			return out[i].distance < out[j].distance
 		}
 		return out[i].name < out[j].name
 	})
+}
+
+func capMemberTypoCandidates(out []memberTypoCandidate) []memberTypoCandidate {
+	if len(out) > 3 {
+		return out[:3]
+	}
 	return out
 }
 
@@ -84,6 +91,7 @@ func valueTypoCandidates(sc *scope, name string, inTest bool) []memberTypoCandid
 		return nil
 	}
 	seen := map[string]bool{}
+	ref := sc
 	var out []memberTypoCandidate
 	for ; sc != nil; sc = sc.parent {
 		for member, sym := range sc.terms {
@@ -97,21 +105,27 @@ func valueTypoCandidates(sc *scope, name string, inTest bool) []memberTypoCandid
 			if sym.Hidden != "" || (sym.TestOnly && !inTest) || (sym.Kind == KindBuiltin && testOnlyBuiltinName(member)) {
 				continue
 			}
+			if !constructorOwnerVisible(ref, sym) {
+				continue
+			}
 			if d := osaDistance(name, member); d == 1 {
 				out = append(out, memberTypoCandidate{name: member, distance: d})
 			}
 		}
 	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].distance != out[j].distance {
-			return out[i].distance < out[j].distance
-		}
-		return out[i].name < out[j].name
-	})
-	if len(out) > 3 {
-		out = out[:3]
+	sortMemberTypoCandidates(out)
+	return capMemberTypoCandidates(out)
+}
+
+// constructorOwnerVisible reports whether a constructor typo candidate's
+// owning type still resolves to the same type symbol at the reference
+// position. Metadata-less constructors stay unfiltered: older test
+// doubles and external symbols predate the owner link.
+func constructorOwnerVisible(sc *scope, sym *Symbol) bool {
+	if sym.Kind != KindCtor || sym.Owner == nil {
+		return true
 	}
-	return out
+	return sc.lookupType(sym.Owner.Name) == sym.Owner
 }
 
 // combinedMemberCtorTypoCandidates merges module-member candidates
@@ -135,16 +149,8 @@ func combinedMemberCtorTypoCandidates(members, ctors map[string]*Symbol, name st
 		seen[c.name] = true
 		out = append(out, c)
 	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].distance != out[j].distance {
-			return out[i].distance < out[j].distance
-		}
-		return out[i].name < out[j].name
-	})
-	if len(out) > 3 {
-		out = out[:3]
-	}
-	return out
+	sortMemberTypoCandidates(out)
+	return capMemberTypoCandidates(out)
 }
 
 type importableModuleCandidate struct {
