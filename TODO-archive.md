@@ -473,6 +473,6 @@
 
 - [x] **TUT-4 panic observer の advanced tutorial step を追加する**（依存: TUT-3、**wave61 lane D として採択**）: `Panic.install`、JSON Lines report、rethrow、Task 二重報告抑制、plaintext panic が混ざる境界を新規 step で教える。capture API は入れない（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)、[運用検証](docs/sketch/2026-11-29-wave60-lane-e-panic-operations-verify.md)）
 
-- [x] **TUT-5 multi-file / `.gomi` / tooling capstone tutorial step を追加する**（依存: TUT-4、**wave61 lane E として採択**）: library package + `.gomi` + main package で abstract record invariant、`gom info`、依存 emit を通し、`@extern` は最小 shim 1 つに限定する（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
+- [x] **TUT-5 multi-file / `.gomi` / tooling capstone tutorial step を追加する**（依存: TUT-4、**wave61 lane E として採択**）: library package + `.gomi` + main package で abstract record invariant、`gom info`、依存 emit を通す。merge 前 feedback で `@extern` は独立 tutorial step へ分離（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
 
 - [x] **DIAG-4 diagnostic free text を text renderer で sanitize する**（依存: TUT-5、**wave61 lane F として採択**）: `message` / `details` / `notes` / fix title / label message に入る terminal-active control character を source snippet と同じ visible replacement へ通す。note/fix title の newline 規則と tab 展開を red-first fixture で決め、E0603 struct tag 経路の end-to-end fixture を含める。JSON payload と `data` は変えない（[decision](docs/decisions/2026-11-29-diagnostic-text-sanitization.md)、[調査](docs/sketch/2026-11-29-wave60-lane-d-text-sanitization-verify.md)）
