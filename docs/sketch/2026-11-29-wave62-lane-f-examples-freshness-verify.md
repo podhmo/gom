@@ -2,7 +2,7 @@
 
 - 日付: 2026-11-29
 - 状態: 検証記録（規範ではない）
-- lane scope: 調査のみ。examples / experimental fixture を監査し、実装しない
+- lane scope: 調査のみ。examples / experimental fixture を監査し、実装しない。ここで experimental fixture は living fixture の `experiments/dmmf-fit` を指す。`experiments/p0` / `p5` / `w23` / `defer` は decision 検証用の時点固定 probe であり、freshness 更新対象ではない
 
 ## 確認したもの
 
@@ -20,6 +20,10 @@
 - `examples/rgrep/build.sh <tmp>/rgrep` — pass
 
 生成 Go は source tree に残さない script 経路である。integration tests は別途 compiler pipeline を direct に呼び、scratch module を合成する。用途が違う二重経路だが、一方は利用者向け binary build、もう一方は hermetic test なので stale とは判断しなかった。
+
+## experimental fixture
+
+`experiments/dmmf-fit` を確認した。wave52 lane D で不足分類、wave54 lane B で recommended form 更新まで済んでおり、wave62 lane A–E の変更で教材化が必要な新しい差分は見つからなかった。`List.traverse_result` modernization は examples 側の通信/並行処理教材に限り、dmmf-fit の domain/order taking fixture へ広げない。時点固定 probe（`experiments/p0` / `p5` / `w23` / `defer`）は decision 当時の evidence なので、現行記法へ追従させず残す。
 
 ## 残差分
 

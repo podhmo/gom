@@ -18,6 +18,10 @@ wave61 で tutorial step 1–27 の主要 freshness は埋まった。wave62 lan
 
 どちらも behavior 変更ではなく、stdlib traversal の実用例になる。wave62 では実装しない。
 
+### experimental fixture の範囲
+
+living fixture は `experiments/dmmf-fit` とする。wave54 lane B で recommended form は更新済みで、wave62 の監査では新たな教材化差分を採用しない。`experiments/p0` / `p5` / `w23` / `defer` は decision 検証用の時点固定 probe であり、freshness 更新の対象外とする。
+
 ### examples 側で維持する realistic pattern
 
 - `gist-cli`: argument/config の畳み込み、`Ptr.new` + field write の HTTP client、bounded response read、Go.Map JSON adapter、multi-file pure test + integration test の責務分離は残す。`read_all` 以外を stdlib へ機械的に寄せる必要はない

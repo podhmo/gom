@@ -32,7 +32,7 @@
 
 ### ドキュメント
 
-- [ ] **examples の `read_all` を stdlib traversal へ寄せる**: `examples/gist-cli/files.gom` と `examples/linkcheck/files.gom` の手書き recursion を、意味を変えず `List.traverse_result` へ寄せる小さい modernization。wave62 lane F で実装可能と確認したが調査専用だったため後続へ分離（[decision](docs/decisions/2026-11-29-examples-remaining-freshness.md)、[監査](docs/sketch/2026-11-29-wave62-lane-f-examples-freshness-verify.md)）
+- [ ] **EX-1 examples の `read_all` を stdlib traversal へ寄せる**（依存: なし）: `examples/gist-cli/files.gom` と `examples/linkcheck/files.gom` の手書き recursion を、意味を変えず `List.traverse_result` へ寄せる小さい modernization。wave62 lane F で実装可能と確認したが調査専用だったため後続へ分離（[decision](docs/decisions/2026-11-29-examples-remaining-freshness.md)、[監査](docs/sketch/2026-11-29-wave62-lane-f-examples-freshness-verify.md)）
 
 - [ ] **DOC-LSP-1 LSP 前提文書を現行出力モデルへ揃える**（依存: なし、**wave62 lane C として採択**）: spec §12、design §2.3、`internal/diag` comment に残る LSP 前提を、wave23 の LSP 撤回と現行 JSON/text renderer に合わせて整理する。DIAG-4 の free text sanitization 記述と矛盾させない（[gap](docs/implementation-gaps.md)、[prompts](docs/sketch/2026-11-29-wave62-prompts.md)）
 
