@@ -4,7 +4,10 @@
 // `[x, ..rest]`; recursion is one way to traverse it. Step 14
 // introduces the `List` stdlib module (`List.map` and friends).
 // Records are declared inline `{ name: String, ... }` and updated
-// with `{ r with field = v }`. Tuples destructure in `let`.
+// with `{ r with field = v }`. When several record types share the
+// same fields, choose the type explicitly as `Point { ... }`; a bare
+// literal still works when a statically known expected type supplies
+// the record type. Tuples destructure in `let`.
 package main
 
 import go "fmt"
@@ -21,17 +24,40 @@ fn length (xs: List Int) -> Int = match xs {
 
 type Point = { x: Int, y: Int }
 
+// Same-shaped records make an unadorned literal ambiguous (E0407).
+type Size = { x: Int, y: Int }
+
+type CtorArg = { value: Int }
+
+type Wrap =
+  | Wrap CtorArg
+
 fn shift (p: Point) (dx: Int) -> Point = { p with x = p.x + dx }
 
 fn main () -> Unit = {
   let xs = [1, 2, 3, 4]
   ignore fmt.Println "sum ${sum xs}, len ${length xs}"
-  let p = { x = 10, y = 20 }
+  // `Point` and `Size` have the same fields, so `{ x = 10, y = 20 }`
+  // alone would be E0407 here. The type prefix chooses the record.
+  let p = Point { x = 10, y = 20 }
+  let size = Size { x = 3, y = 4 }
+  ignore fmt.Println "size ${size.x},${size.y}"
   let q = shift p 5
   ignore fmt.Println "moved to ${q.x},${q.y}"
   match q {
     { x = 0, y = 0 } -> { ignore fmt.Println "origin"; () }
     { x = a, y = b } -> { ignore fmt.Println "at ${a},${b}"; () }
+  }
+  // The annotation supplies a static expected record type, so the
+  // bare literal is unambiguous even though `Size` has the same fields.
+  let zero: Point = { x = 0, y = 0 }
+  ignore fmt.Println "zero ${zero.x},${zero.y}"
+  // A constructor head still wins over the type-prefix reading: this
+  // applies the `Wrap` constructor to a `CtorArg` record. The argument
+  // literal itself is inferred from the constructor payload type.
+  let wrapped = Wrap { value = 7 }
+  match wrapped {
+    Wrap r -> ignore fmt.Println "wrapped ${r.value}"
   }
   let (name, n) = ("answer", 42)
   ignore fmt.Println "${name} = ${n}"

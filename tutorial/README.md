@@ -43,7 +43,7 @@ go test ./tutorial/            # the same drive as a Go test
 | 2 | `02-values` | `let`, Int/Float/Bool/String, `if` as an expression, `"${x}"` interpolation |
 | 3 | `03-functions` | `fn` definitions, currying and partial application, lambdas, functions as arguments |
 | 4 | `04-match` | Sum types (`type X = \| A \| B`), nested constructor patterns, `if` guards, `==` on ADTs |
-| 5 | `05-lists-records` | `List` literals, `[x, ..rest]` recursion, records and `{ r with f = v }`, tuple destructuring |
+| 5 | `05-lists-records` | `List` literals, `[x, ..rest]` recursion, records and `{ r with f = v }`, type-prefixed/contextual record literals, tuple destructuring |
 | 6 | `06-option-result` | `Option`/`Result`, `try` escapes, `|?>` pipelines |
 | 7 | `07-go-interop` | `(T, error)` → `Result`, `(T, bool)` → tuple, `_` placeholders, method calls, `|?>` step-name wrapping |
 | 8 | `08-pipes-labels` | `\|>`, `<|`, `>>`, `<<`, `~name:` labeled arguments and punning |
