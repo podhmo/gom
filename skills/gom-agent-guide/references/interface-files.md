@@ -51,7 +51,7 @@ type Canvas
 fn area (s: Shape) -> Float
 fn new_canvas (~width: Int) (~height: Int) -> Canvas
 fn draw (c: Canvas) (s: Shape) -> Canvas
-let unit_circle : Shape
+let unit_circle: Shape
 ```
 
 Rules:
@@ -107,7 +107,7 @@ Rules:
   them. An `@method` line before an
   `fn` keeps the record→Go-interface method set.
 - Drafting command: `gom info FILE|DIR...` (`moon info`-style)
-  writes or updates the `.gomi` draft; `-o -` prints it. A stdlib
+  writes or updates the `.gomi` draft in the same canonical formatting as `gom fmt`; `-o -` prints it. A stdlib
   short name (for example `gom info list`) prints the existing
   interface read-only when no same-named file/dir exists. `gom
   gomi` is a rename stub — it prints the pointer and exits 2.

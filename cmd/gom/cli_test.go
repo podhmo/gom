@@ -2781,6 +2781,60 @@ fn public () -> Int
 	}
 }
 
+func TestInfoOutputPassesFmtCheck(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn public () -> Int = helper 1
+
+fn helper (x: Int) -> Int = x
+
+let answer : Int = 42
+
+let hidden_value : Int = 2
+`,
+		"lib/lib.gomi": `package lib
+
+fn public () -> Int
+
+let answer: Int
+`,
+	})
+	gomiPath := filepath.Join(dir, "lib", "lib.gomi")
+	info := func() string {
+		t.Helper()
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		gomi, err := os.ReadFile(gomiPath)
+		if err != nil {
+			t.Fatalf("lib.gomi not written: %v", err)
+		}
+		return string(gomi)
+	}
+
+	first := info()
+	for _, want := range []string{
+		"//gom:private fn helper (x: Int) -> Int",
+		"//gom:private let hidden_value: Int",
+		"let answer: Int",
+	} {
+		if !strings.Contains(first, want) {
+			t.Errorf("formatted draft missing %q:\n%s", want, first)
+		}
+	}
+	code, out, errout := invoke("fmt", "--check", gomiPath)
+	if code != 0 {
+		t.Fatalf("gom info output did not pass gom fmt --check: exit %d; stderr=%q stdout=%q\n%s", code, errout, out, first)
+	}
+	if second := info(); second != first {
+		t.Fatalf("formatted regeneration was not stable:\nfirst:\n%s\nsecond:\n%s", first, second)
+	}
+}
+
 func TestInfoPublicDeclarationOverridesPrivateClaim(t *testing.T) {
 	t.Parallel()
 

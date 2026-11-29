@@ -214,18 +214,12 @@ func (p *printer) seqLines(gaps []gap, items []item, s seqSpec, ind int) []*doc 
 				strings.HasPrefix(e.c.c.Text, "gom:") &&
 				(i+1 >= len(ev) || !ev[i+1].blank) {
 				keep := strings.HasPrefix(e.c.c.Text, "gom:embed") && !next.embedDir[e.c.c]
-				if !keep {
+				if !keep && p.blanks[e.c.endLine+1] {
 					// Interface directives attach only through an unbroken comment
 					// run. Blank events are normally collapsed away between decls,
-					// so restore one when the input had a blank after this directive
-					// and before the next declaration.
-					itemLine := p.lineOf(next.lo)
-					for blank := e.c.endLine + 1; blank < itemLine; blank++ {
-						if p.blanks[blank] {
-							keep = true
-							break
-						}
-					}
+					// so restore one when the blank directly followed this directive.
+					// A later blank after another comment must not split the run here.
+					keep = true
 				}
 				if keep {
 					lines = append(lines, docNil)
