@@ -314,6 +314,7 @@
 | [e0401-generic-record-field-provenance](2026-11-29-e0401-generic-record-field-provenance.md) | generic record field の E0401 provenance | 不採用（現時点。複合 provenance は将来の条件付き方向） |
 | [examples-remaining-freshness](2026-11-29-examples-remaining-freshness.md) | examples の残 freshness audit と modernization 境界 | 採用 |
 | [generated-code-bench-pairs](2026-11-29-generated-code-bench-pairs.md) | generated code benchmark pair を bench/ に置く | 採用 |
+| [generated-go-placement-boundary](2026-11-29-generated-go-placement-boundary.md) | generated `.go` placement / ephemeral build 境界 | 採用 |
 | [runtime-value-shape](2026-11-29-runtime-value-shape.md) | 値表示・幅丸め・structural equality を rt.Shape へ集約する | 採用 |
 | [tutorial-examples-freshness](2026-11-29-tutorial-examples-freshness.md) | tutorial/examples freshness audit と更新方針 | 採用（監査済み・wave61 lane A–E として採択済み） |
 <!-- END GENERATED -->
