@@ -84,6 +84,7 @@ rendering.
 | Design decisions and their rationale | [`docs/decisions/`](docs/decisions/) |
 | Known spec/implementation gaps and open concerns | [`docs/implementation-gaps.md`](docs/implementation-gaps.md), [`docs/implementation-gaps-archive.md`](docs/implementation-gaps-archive.md), [`docs/problems/`](docs/problems/) |
 | A larger example program (Gist CLI) | [`examples/gist-cli/README.md`](examples/gist-cli/README.md) |
+| Publishable library module layout | [`examples/module-layout/README.md`](examples/module-layout/README.md) |
 | Repository layout and development commands | [`skills/gom-agent-guide/references/project-layout.md`](skills/gom-agent-guide/references/project-layout.md) |
 
 The compiler itself is written in Go. Sources flow through

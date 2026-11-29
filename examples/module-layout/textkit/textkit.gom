@@ -1,0 +1,17 @@
+package textkit
+
+// CaseStyle selects the output case used by make_slug.
+type CaseStyle =
+  | Lower
+  | Upper
+
+// Slug is a validated module-facing slug value. The representation is
+// private to this package; consumers use make_slug and slug_text.
+type Slug = { value: String }
+
+@extern
+fn normalize (style: CaseStyle) (text: String) -> String
+
+fn make_slug (style: CaseStyle) (text: String) -> Slug = { value = normalize style text }
+
+fn slug_text (slug: Slug) -> String = slug.value
