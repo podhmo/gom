@@ -495,3 +495,11 @@
 - [x] **EXTERN-1 `@extern` backing の generated type witness を実装する**（依存: なし、wave63 lane D で方式採択、wave64 lane A で実装採択）: non-embed の `@extern fn` / `@extern let` ごとに、宣言型の Go 表現で backing を参照する未使用 witness を generated `.go` へ emit し、unused backing の missing/signature drift も `go build` / `go test` で検出できるようにする。generic backing、Unit パラメータ、emit-name collision suffix、`//gom:embed` 除外、golden を確認する（[decision](docs/decisions/2026-11-29-extern-backing-validation-boundary.md)） — wave64 で完了
 
 - [x] **compile fuzz の mutation-time `@extern` input を skip する**（wave64 lane B で採択）: `FuzzCompile` の除外は初期 seed にだけ効き、mutation が `@extern` declaration を作ると handwritten Go backing 欠落を generated-output typecheck failure と誤判定し得る。oracle 対象外入力として compile 前に skip する。wave62 lane B review で確認されたが調査専用 lane だったため follow-up へ分離（[decision](docs/decisions/2026-11-29-compile-fuzz-oracle-boundary.md)） — wave64 で完了
+
+- [x] **MODLIB-1 module-layout example を実装する**（依存: なし、wave65 lane B で採択）: `examples/module-layout/`（仮称）に publishable Gom library、Gom consumer module、handwritten Go consumer module、最小 `@extern` shim を追加する。third-party dependency と multi-package Gom application は入れない（[decision](docs/decisions/2026-11-30-module-layout-example-placement.md)）
+
+- [x] **TUTHTML-2 tutorial HTML の使用導線を整える**（wave65 lane D で採択）: generator の実行方法と output の見方を README/guide へ反映し、desktop/mobile 幅の実画面を確認して必要な CSS/accessibility 修正だけを行う。生成 HTML は commit しない
+
+- [x] **BENCH-3 direct/opaque inline boundary benchmark を記録する**（依存: BENCH-2、wave65 lane C で採択）: deliberate direct/opaque pair で direct call・opaque call・handwritten direct inlining の差を分離する。CI 実行や閾値 failure は入れない
+
+- [x] **GOMI-FMT-1 `gom info` / `gom fmt` serialization mismatch を直す**（wave65 lane A で採択）: `gom info` の生成する `.gomi` が `gom fmt --check` を通らず、再生成と手動 formatting の間で出力が往復する。canonical serialization の正を決め、round-trip fixture で固定する（[gap](docs/implementation-gaps.md)）
