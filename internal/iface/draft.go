@@ -182,8 +182,6 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 	for _, decl := range s.AST.Decls {
 		d.vars = map[*types.Var]string{} // names restart per decl
 		d.varCount = 0
-		importsBefore := maps.Clone(d.imports)
-		aliasesBefore := maps.Clone(d.usedAlias)
 		var lines []string
 		memberName := ""
 		valueMember := false
@@ -236,18 +234,17 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 		if len(lines) == 0 {
 			continue
 		}
+		// Hidden members keep the imports they render with: the private
+		// directive quotes those qualifiers, and the next scan needs the
+		// same import table to canonicalize them.
 		if memberName != "" {
 			if claim, ok := d.private[memberName]; ok {
 				if claim.canon == canonicalPrivateText(declarationLines(lines), d.currentAliases()) {
 					d.privateLines = append(d.privateLines, "//gom:private "+claim.text)
-					d.imports = importsBefore
-					d.usedAlias = aliasesBefore
 					continue
 				}
 			} else if valueMember && d.priorMembers != nil && !d.priorMembers[memberName] {
 				d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declarationLines(lines)))
-				d.imports = importsBefore
-				d.usedAlias = aliasesBefore
 				continue
 			}
 		}

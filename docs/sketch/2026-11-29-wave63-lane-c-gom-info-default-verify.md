@@ -24,7 +24,7 @@
 
 - `internal/iface/private.go` に prior `.gomi` の公開メンバ名 scan を追加した。signature 保持ではなく、author が公開面へ書いた member existence を見る
 - `internal/iface/draft.go` は、prior に公開宣言も private claim もない `fn` / 単一名 `let` を、生成した canonical 宣言を持つ `//gom:private` 行へ落とす
-- hidden member の import は公開 declaration に必要ではないため、既存 private claim と同じく draft import 集計へ入れない。private directive はコメントであり、次回 scan も同じ表示で比較できる
+- hidden member の import は private directive の canonical 比較に必要なので `.gomi` へ残す。import を落とすと、外部型を使う helper が次回再生成で一致判定に失敗して公開面へ戻る
 - 型宣言と複数名 `let` は対象外で従来どおり公開面へ出す
 - 既存 private claim の exact-carry は変えない。canonical declaration が変わったメンバは公開面へ戻る
 
@@ -50,5 +50,5 @@ ok github.com/podhmo/gom/internal/iface
 ## 残件
 
 - 複数名を束ねる `let` は既存 private claim と同じく個別 member identity を持たず、private default の対象外。必要なら interface member identity の仕様として別途決める
-- hidden member が import qualifier を含む場合、directive はコメントなので import 自体は公開 interface に残らない。alias collision まで含む canonical 比較の強化は既存 private carry 全体の残件であり、この lane では変えない
+- hidden member が import qualifier を含む場合、その import は private directive の canonical 比較のため `.gomi` に残る。alias collision まで含む比較の更なる強化は既存 private carry 全体の残件であり、この lane では変えない
 - 新規型の public default は今回の対象外。type export も private 寄りにするかは、型と値で公開意図の頻度が違うため別 decision にする

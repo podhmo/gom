@@ -2723,6 +2723,51 @@ fn public () -> Int
 	}
 }
 
+func TestInfoRegenerationKeepsPrivateClaimImportsStable(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go "time"
+
+fn public () -> Int = 1
+
+fn helper (d: time.Duration) -> time.Duration = d
+`,
+		"lib/lib.gomi": `package lib
+
+fn public () -> Int
+`,
+	})
+	info := func() string {
+		t.Helper()
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+		if err != nil {
+			t.Fatalf("lib.gomi not written: %v", err)
+		}
+		return string(gomi)
+	}
+
+	text := info()
+	if !strings.Contains(text, `import go "time"`) {
+		t.Fatalf("private claim lost the import its signature needs:\n%s", text)
+	}
+	if !strings.Contains(text, "//gom:private fn helper (d: time.Duration) -> time.Duration") {
+		t.Fatalf("new helper was not hidden:\n%s", text)
+	}
+	if again := info(); again != text {
+		t.Fatalf("imported private claim was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
+	}
+	if strings.Contains(info(), "\nfn helper (d: time.Duration)") {
+		t.Fatalf("unchanged helper re-entered the public surface")
+	}
+}
+
 // TestInfoCarriesExternEscapeDirectives: extern implementations have no
 // inspectable Gom body, so regeneration carries their prior noescape /
 // result-notaint claims. Non-extern members are re-inferred instead — a
