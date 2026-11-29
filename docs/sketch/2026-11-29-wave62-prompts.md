@@ -8,9 +8,9 @@
 
 TODO E0201-4。未 import stdlib module candidate に default short-name import の safe fix を付ける。canonical sort、import なしファイル、leading comment ownership、alias/重複 import 抑止、複数 diagnostic 同時適用の dedup/ordering、positive/negative fixture を含める。wave61 では教材 lane を優先するため不採用だったが、decision と調査は済んでいる。
 
-## lane B: compile fuzz oracle の multi-package 境界を調査する
+## lane B: compile fuzz oracle の multi-package / `@extern` 境界を調査する
 
-wave61 lane E で tutorial capstone は compile fuzz seed から除外した。FuzzCompile を multi-package driver 相当へ拡張するか、single-file oracle として明示的に seed policy を保つかを調査・決定する。実装はしない。生成依存 emit、clean checkout、`.gomi` だけで typecheck できる範囲、mutation が nested input を壊す意味を整理する。
+wave61 lane E で multi-package tutorial capstone と `@extern` shim tutorial は compile fuzz seed から除外した。FuzzCompile を package-unit driver 相当へ拡張するか、handwritten backing を synthetic shim で表すか、single-file oracle として明示的に seed policy を保つかを調査・決定する。実装はしない。生成依存 emit、clean checkout、`.gomi` だけで typecheck できる範囲、mutation が nested input / extern boundary を壊す意味を整理する。
 
 ## lane C: LSP 前提の spec/design/diag comment を現行出力モデルへ揃える
 
