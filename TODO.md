@@ -26,7 +26,7 @@
 
 - [x] **TUT-2 record literal/context inference を step 5 へ追加する**（依存: TUT-1、**wave61 lane B として採択**）: 型名前置 record literal、same-shaped record の E0407 回避、静的 expected type による bare literal、constructor application 優先の境界を step 5 で教える（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
 
-- [ ] **TUT-3 stdlib `str` の短文 tutorial step を追加する**（依存: TUT-2、**wave61 lane C として採択**）: byte length/get/slice/runes、byte index 前提、invalid UTF-8 の U+FFFD、Go `strings` との使い分けを新規 step で教える（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
+- [x] **TUT-3 stdlib `str` の短文 tutorial step を追加する**（依存: TUT-2、**wave61 lane C として採択**）: byte length/get/slice/runes、byte index 前提、invalid UTF-8 の U+FFFD、Go `strings` との使い分けを新規 step で教える（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)）
 
 - [ ] **TUT-4 panic observer の advanced tutorial step を追加する**（依存: TUT-3、**wave61 lane D として採択**）: `Panic.install`、JSON Lines report、rethrow、Task 二重報告抑制、plaintext panic が混ざる境界を新規 step で教える。capture API は入れない（[prompts](docs/sketch/2026-11-29-wave61-prompts.md)、[運用検証](docs/sketch/2026-11-29-wave60-lane-e-panic-operations-verify.md)）
 

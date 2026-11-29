@@ -1,0 +1,32 @@
+// Step 24: stdlib `str` — explicit byte-oriented string operations.
+//
+// A Gom `String` is Go's byte-sequence string. `import "str"` gives
+// the small stdlib surface: `length` counts bytes, `get` reads one
+// byte, `slice` takes byte indexes, and `runes` explicitly decodes
+// UTF-8 to `List Char`. Use Go's `strings` package for splitting,
+// joining, trimming, and other higher-level text operations; use
+// `str` when the byte/rune boundary itself matters.
+package main
+
+import go "fmt"
+import "str"
+
+fn main () -> Unit = {
+  let s = "hé🙂" // 3 runes, but 7 bytes: h=1, é=2, 🙂=4.
+  ignore fmt.Println "len ${str.length s}"
+  // Indexes are byte indexes. 0..3 is exactly the ASCII `h` plus
+  // both bytes of `é`; cutting inside a rune would make invalid text.
+  ignore fmt.Println "slice ${str.slice 0 3 s}"
+  ignore fmt.Println "runes ${str.runes s}"
+  // `get` returns the raw byte, not a character. Index 1 is the
+  // first byte of `é` (0xc3 = 195); out of range is None.
+  ignore fmt.Println "byte ${str.get 1 s}"
+  ignore fmt.Println "missing ${str.get 99 s}"
+  // Source strings must be valid UTF-8, but bytes converted through
+  // the Go boundary need not be. `runes` follows Go and decodes each
+  // invalid sequence as U+FFFD (`�`).
+  let badbytes = [Go.conv 97 : Byte, Go.conv 255 : Byte]
+  let bad = Go.conv badbytes : String
+  ignore fmt.Println "badrunes ${str.runes bad}"
+  ()
+}
