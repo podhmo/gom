@@ -63,6 +63,7 @@ go test ./tutorial/            # the same drive as a Go test
 | 22 | `22-struct-tags` | Go struct tags on record fields — `json:"name"` through `encoding/json` |
 | 23 | `23-defined-types` | One-field records peel to Go defined types (`type UserId int64`) — literal/record spellings, no implicit conversion |
 | 24 | `24-strings` | stdlib `str` byte length/index/slice and explicit UTF-8 decoding with `runes` |
+| 25 | `25-panic-observer` | `Panic.install`, JSON Lines reports, rethrowing, and Task double-report suppression |
 
 ## What you will notice
 

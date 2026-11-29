@@ -1,0 +1,100 @@
+// Step 25: observing uncaught goroutine panics.
+//
+// `Panic.install` installs one process-wide observer for panics that
+// escape a generated `go`/`Task` root. The callback receives a tuple
+// in schema order — payload, message, payload_type, stack, goroutine,
+// spawn — and can write a JSON Lines report. The observer is only an
+// observer: after it returns, the original panic is rethrown. There
+// is deliberately no capture/resume API.
+//
+// A real panic would end this tutorial process, so `main` re-executes
+// itself as short-lived child processes and summarizes their combined
+// stdout/stderr. The subprocess boundary is only a demonstration
+// harness — it is not panic capture inside Gom.
+package main
+
+import go "bytes"
+import go "encoding/json"
+import go "fmt"
+import go "os"
+import go "os/exec"
+import go "strings"
+import go "time"
+
+// Raw payloads are not serialized. The safe string fields become one
+// physical JSON object per report; embedded newlines/control bytes are
+// JSON escapes rather than extra log lines.
+type PanicLine = {
+  message: String  `json:"message"`,
+  payload_type: String  `json:"payload_type"`,
+  stack: String  `json:"stack"`,
+  spawn: String  `json:"spawn,omitempty"`,
+}
+
+fn write_report (report: (Go.Any, String, String, String, String, String)) -> Unit = {
+  let (_, message, payload_type, stack, _, spawn) = report
+  match json.Marshal (PanicLine ({
+    message = message,
+    payload_type = payload_type,
+    stack = stack,
+    spawn = spawn,
+  })) {
+    Ok bytes -> ignore fmt.Fprintln (os.Stderr, Go.conv bytes : String)
+    Err e -> ignore e
+  }
+}
+
+fn fail () -> Int = todo ()
+
+fn child (mode: String) -> Unit = {
+  Panic.install write_report
+  if mode == "direct" {
+    // One generated goroutine root reports once and rethrows.
+    go { todo () }
+    time.Sleep time.Second
+  } else {
+    // The Task reports where it dies. `Task.await` rethrows the same
+    // panic in another root, but the propagated marker suppresses a
+    // second report.
+    let t = Task.spawn fail
+    go { ignore Task.await t }
+    time.Sleep time.Second
+  }
+}
+
+fn json_lines (text: String) -> Int = {
+  let lines = Go.Slice.to_list (strings.Split (text, "\n"))
+  List.length (List.filter (fn line -> strings.HasPrefix (line, "{\"message\":")) lines)
+}
+
+fn has_plaintext (text: String) -> Bool =
+  strings.Contains (text, "panic: gom: todo")
+  || strings.Contains (text, "panic: gom: todo [recovered, repanicked]")
+
+fn run_child (exe: String) (mode: String) -> String = {
+  let cmd = exec.Command exe
+  let out = bytes.NewBufferString ""
+  cmd.Stdout = out
+  cmd.Stderr = out
+  cmd.Env = ["GOM_PANIC_MODE=${mode}"]
+  // The child is expected to die. Ignore the ExitError and inspect
+  // the mixed stream it produced before dying.
+  ignore cmd.Run ()
+  out.String ()
+}
+
+fn summarize (mode: String) (text: String) -> Unit =
+  ignore fmt.Println "${mode}: json-lines ${json_lines text}, plaintext-panic ${has_plaintext text}"
+
+fn main () -> Unit = {
+  let mode = os.Getenv "GOM_PANIC_MODE"
+  if mode != "" { child mode } else {
+    let exe = match os.Executable () {
+      Ok x -> x
+      Err _ -> todo ()
+    }
+    summarize "direct" (run_child exe "direct")
+    summarize "task" (run_child exe "task")
+    ()
+  }
+}

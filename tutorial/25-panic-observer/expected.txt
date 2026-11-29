@@ -1,0 +1,2 @@
+direct: json-lines 1, plaintext-panic true
+task: json-lines 1, plaintext-panic true
