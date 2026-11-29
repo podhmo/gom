@@ -1,8 +1,10 @@
 # wave62 prompts
 
-状態: 草案（2026-11-29。採否インタビュー前）
+状態: 採択済み（2026-11-29。lane A–F を採用し、lane G tutorial HTML 化調査は見送り。採用順は草案どおり A → B → C → D → E → F）
 
 根拠: [wave61 round](2026-11-29-wave61-round.md)、[wave60 round](2026-11-29-wave60-round.md)、TODO/open-questions/implementation-gaps
+
+採用順: A → B → C → D → E → F
 
 ## lane A: E0201-4 import 追加 safe fix を実装する
 
@@ -18,19 +20,19 @@ implementation gap の既存項目。spec §12、design §2.3、`internal/diag` 
 
 ## lane D: 値表示を rt の単一実装へ寄せる
 
-既存 TODO。eval 独自の表示・整数幅・float32 丸め・structural equality を rt 公開関数へ寄せ、eval 側は評価順・pattern 振分け・部分適用の oracle に絞る。wave47 lane A の runtime renderer 共通化を前提に、現状差分を測って小さい実装単位へ分ける。
+既存 TODO。wave47 lane A の runtime renderer 共通化を前提に、表示・整数幅・float32 丸め・structural equality を一括で rt 公開関数へ寄せ、eval 側は評価順・pattern 振分け・部分適用の oracle に絞る。
 
 ## lane E: 生成コード benchmark 基盤を作る
 
-既存 TODO。`bench/` に代表的な gom/手書き Go のペアを置き、`go test -bench` の比率を記録する。回帰警告の閾値や CI 実行は導入時に決める。まず小さい dispatch/allocation/match 系に限定する。
+既存 TODO。`bench/` に代表的な gom/手書き Go のペアを置き、`go test -bench` の比率を記録する。CI 実行や閾値 failure は入れず、ローカル実行専用の benchmark と結果の記録方法だけを導入する。まず小さい dispatch/allocation/match 系に限定する。
 
 ## lane F: tutorial/examples の残 freshness を調査する
 
 wave61 で tutorial step 1–27 の主要 gap は埋まった。`examples/gist-cli` と実験的 fixture だけを対象に、教材化すべき残差分と examples 側で維持すべき realistic pattern を監査する。実装はしない。`linkcheck` await modernize の扱いと D-4 最終整理へ入れる時期を決める材料にする。
 
-## lane G: tutorial HTML 化の方式を調査する
+## 見送り候補: lane G tutorial HTML 化の方式を調査する（wave62 では不採用）
 
-podhmo 指定の調査 lane。[peitho](https://github.com/mizzy/peitho) を第一候補に、tutorial を HTML として読み進められる形を調査する。実装はしない。重要な制約は次の 2 点:
+podhmo 指定候補だった調査 lane。wave62 では見送りだが、要件と比較軸は再利用できるように残す。[peitho](https://github.com/mizzy/peitho) を第一候補に、tutorial を HTML として読み進められる形を調査する。実装はしない。重要な制約は次の 2 点:
 
 1. **依存を膨らませない**: repo の build/runtime dependency、CI tool install、生成物の reproducibility を候補ごとに比較する。Node/VitePress 系や theme submodule を増やす案は重さを明示し、軽い single binary / small generator / existing Go toolchain の案と比較する
 2. **次へ/前へで最後まで読み終えられる**: index、step 間の prev/next、現在位置、最終 step 到達、mobile/keyboard navigation を acceptance criteria にする。tutorial 本文と executable fixture の source of truth を fork しない方式に限定する
