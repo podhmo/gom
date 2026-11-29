@@ -66,7 +66,7 @@ func (r *resolver) undefinedQual(id *syntax.Ident, sc *scope) {
 		At(id.Sp).
 		Set("name", id.Name).
 		Set("namespace", "module")
-	d = addImportableModuleCandidates(d, r.cfg.ImportableModules, id.Name, sc.lookupTerm)
+	d = addImportableModuleCandidates(d, r.cfg.ImportableModules, id.Name, sc.lookupTerm, r.moduleImported, r.importFixFor)
 	r.diags.Add(d)
 }
 

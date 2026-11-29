@@ -57,3 +57,55 @@ func (l *Layout) StatementLineCol(offset int) (line, col int) {
 	}
 	return line, l.firstCols[line-1]
 }
+
+// LineCount returns the number of lines in the file. A trailing
+// newline leaves a final empty line, matching diag.LineIndex.
+func (l *Layout) LineCount() int {
+	if l == nil {
+		return 0
+	}
+	return len(l.starts)
+}
+
+// LineBounds returns the byte range [start, end) covering the 1-based
+// line, excluding the line terminator. line is clamped into
+// [1, LineCount].
+func (l *Layout) LineBounds(line int) (start, end int) {
+	if l == nil || len(l.starts) == 0 {
+		return 0, 0
+	}
+	line = max(1, min(line, len(l.starts)))
+	start = l.starts[line-1]
+	if line < len(l.starts) {
+		end = l.starts[line] - 1 // drop the '\n'
+	} else {
+		end = l.len
+	}
+	return start, end
+}
+
+// StartsLine reports whether offset is the first non-whitespace byte
+// of its line.
+func (l *Layout) StartsLine(offset int) bool {
+	if l == nil {
+		return false
+	}
+	line, col := l.LineCol(offset)
+	if line == 0 {
+		return false
+	}
+	return col == l.firstCols[line-1]
+}
+
+// Len returns the source length in bytes.
+func (l *Layout) Len() int {
+	if l == nil {
+		return 0
+	}
+	return l.len
+}
+
+// HasTrailingNewline reports whether the source ends in '\n'.
+func (l *Layout) HasTrailingNewline() bool {
+	return l != nil && l.len > 0 && l.starts[len(l.starts)-1] == l.len
+}

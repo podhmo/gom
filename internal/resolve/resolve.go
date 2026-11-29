@@ -210,9 +210,11 @@ type resolver struct {
 
 	// u is the package unit this file resolves inside; file is the
 	// file-private scope — a child of u.scope — that holds the
-	// file's own import aliases.
-	u    *unit
-	file *scope
+	// file's own import aliases. fileAST is the parsed file itself,
+	// used by source-layout-aware safe fixes.
+	u       *unit
+	file    *scope
+	fileAST *syntax.File
 
 	defs  map[*syntax.Ident]*Symbol
 	uses  map[*syntax.Ident]*Symbol
@@ -325,6 +327,7 @@ func Files(fs []*syntax.File, cfg *Config) ([]*Resolved, diag.List) {
 			cfg:         c,
 			u:           u,
 			file:        pushScope(u.scope),
+			fileAST:     f,
 			defs:        make(map[*syntax.Ident]*Symbol),
 			uses:        make(map[*syntax.Ident]*Symbol),
 			ctorsOf:     u.ctorsOf,

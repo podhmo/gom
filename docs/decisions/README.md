@@ -307,7 +307,7 @@
 | [e0401-call-argument-provenance](2026-11-28-e0401-call-argument-provenance.md) | E0401 call argument provenance | 採用・実装済み（wave59 lane C） |
 | [e0401-provenance-expansion](2026-11-28-e0401-provenance-expansion.md) | E0401 expected type provenance の拡張範囲 | 採用（wave57 lane A で実装済み） |
 | [goroutine-panic-reporting-policy](2026-11-28-goroutine-panic-reporting-policy.md) | goroutine panic reporting policy: observer-only で採用する | 採用・実装済み（wave59 lane A） |
-| [import-addition-safe-fix](2026-11-28-import-addition-safe-fix.md) | import 追加 safe fix | 採用 |
+| [import-addition-safe-fix](2026-11-28-import-addition-safe-fix.md) | import 追加 safe fix | 採用・実装済み（wave62 lane A） |
 | [record-ambiguity-candidates](2026-11-28-record-ambiguity-candidates.md) | ambiguous record literal の候補表示 | 採用（実装・検証した — [検証](../sketch/2026-11-28-wave56-lane-a-record-candidates-verify.md)） |
 | [diagnostic-text-sanitization](2026-11-29-diagnostic-text-sanitization.md) | diagnostic free text の terminal control sanitization | 採用（DIAG-4 として実装済み） |
 | [e0401-generic-record-field-provenance](2026-11-29-e0401-generic-record-field-provenance.md) | generic record field の E0401 provenance | 不採用（現時点。複合 provenance は将来の条件付き方向） |

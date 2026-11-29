@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"sort"
 	"strings"
 
 	"github.com/podhmo/gom/internal/diag"
@@ -156,14 +157,114 @@ func planFixes(diags diag.List, files map[string]bool) []diag.Applied {
 				continue
 			}
 			applied = append(applied,
-				diag.Applied{Code: d.Code, Title: f.Title, Edits: f.Edits})
+				diag.Applied{Code: d.Code, Title: f.Title, Edits: f.Edits, Import: f.Import})
 			for _, e := range f.Edits {
 				taken[e.Span.File] = append(taken[e.Span.File], e.Span)
 			}
 			break // one fix per diagnostic
 		}
 	}
-	return applied
+	return orderImportFixes(applied)
+}
+
+type importGroupKey struct {
+	file       string
+	start, end int
+}
+
+type importIdentity struct {
+	path string
+	go_  bool
+	name string
+}
+
+// orderImportFixes gives simultaneous import insertions the ownership
+// rule individual diagnostics cannot express: the same import is
+// inserted once, and same-point insertions concatenate in the
+// formatter's canonical path/go/name order. When the insertions open
+// a new import group, only the last one carries the blank line that
+// separates the group from the first declaration.
+func orderImportFixes(applied []diag.Applied) []diag.Applied {
+	groups := map[importGroupKey][]int{}
+	for i, a := range applied {
+		key, ok := importGroupOf(a)
+		if !ok {
+			continue
+		}
+		groups[key] = append(groups[key], i)
+	}
+	if len(groups) == 0 {
+		return applied
+	}
+
+	emitted := map[importGroupKey]bool{}
+	out := make([]diag.Applied, 0, len(applied))
+	for _, a := range applied {
+		key, ok := importGroupOf(a)
+		if !ok {
+			out = append(out, a)
+			continue
+		}
+		if emitted[key] {
+			continue
+		}
+		emitted[key] = true
+		idxs := groups[key]
+		sort.SliceStable(idxs, func(i, j int) bool {
+			return importMetaLess(applied[idxs[i]].Import, applied[idxs[j]].Import)
+		})
+		seen := map[importIdentity]bool{}
+		entries := make([]diag.Applied, 0, len(idxs))
+		for _, idx := range idxs {
+			cur := cloneApplied(applied[idx])
+			id := importIdentityOf(cur.Import)
+			if seen[id] {
+				continue
+			}
+			seen[id] = true
+			entries = append(entries, cur)
+		}
+		if len(entries) > 0 && entries[0].Import != nil && entries[0].Import.NewGroup {
+			for i := 0; i+1 < len(entries); i++ {
+				entries[i].Edits[0].Text = strings.TrimSuffix(entries[i].Edits[0].Text, "\n")
+			}
+		}
+		out = append(out, entries...)
+	}
+	return out
+}
+
+func importGroupOf(a diag.Applied) (importGroupKey, bool) {
+	if a.Import == nil || len(a.Edits) != 1 {
+		return importGroupKey{}, false
+	}
+	sp := a.Edits[0].Span
+	if sp.Start != sp.End {
+		return importGroupKey{}, false
+	}
+	return importGroupKey{file: sp.File, start: sp.Start, end: sp.End}, true
+}
+
+func importIdentityOf(m *diag.ImportEdit) importIdentity {
+	if m == nil {
+		return importIdentity{}
+	}
+	return importIdentity{path: m.Path, go_: m.Go, name: m.Name}
+}
+
+func importMetaLess(a, b *diag.ImportEdit) bool {
+	if a.Path != b.Path {
+		return a.Path < b.Path
+	}
+	if a.Go != b.Go {
+		return a.Go
+	}
+	return a.Name < b.Name
+}
+
+func cloneApplied(a diag.Applied) diag.Applied {
+	a.Edits = append([]diag.Edit(nil), a.Edits...)
+	return a
 }
 
 // fixApplicable reports whether every edit of f lands inside the

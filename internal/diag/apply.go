@@ -20,6 +20,9 @@ type Applied struct {
 	Title string
 	// Edits are the edits that were applied.
 	Edits []Edit
+	// Import is internal import-insertion planning metadata carried
+	// from the fix; it is not serialized.
+	Import *ImportEdit
 }
 
 // wireApplied is the JSON shape of an "applied" object

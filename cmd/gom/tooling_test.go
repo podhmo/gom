@@ -9,6 +9,7 @@ package main
 // with synthetic diagnostics.
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/podhmo/gom/internal/diag"
@@ -159,5 +160,66 @@ func TestPlanFixesRejectsBadFixes(t *testing.T) {
 	got := planFixes(diags, files)
 	if len(got) != 1 || got[0].Title != "good" {
 		t.Fatalf("applied = %v, want only \"good\"", got)
+	}
+}
+
+func importFix(path, file string, at int, newGroup bool) diag.Fix {
+	text := "import \"" + path + "\"\n"
+	if newGroup {
+		text += "\n"
+	}
+	f := safeFix("add import \""+path+"\"", file, at, at, text)
+	f.Import = &diag.ImportEdit{Path: path, Name: path, NewGroup: newGroup}
+	return f
+}
+
+// TestPlanFixesDeduplicatesAndOrdersImports: simultaneous E0201
+// import fixes are one edit per imported module, ordered like gom fmt,
+// even when the diagnostics mention them in another order.
+func TestPlanFixesDeduplicatesAndOrdersImports(t *testing.T) {
+	t.Parallel()
+
+	files := map[string]bool{"a.gom": true}
+	diags := diag.List{
+		fixDiag("E0201", "a.gom", 30, importFix("option", "a.gom", 10, true)),
+		fixDiag("E0201", "a.gom", 20, importFix("list", "a.gom", 10, true)),
+		fixDiag("E0201", "a.gom", 40, importFix("list", "a.gom", 10, true)),
+	}
+
+	got := planFixes(diags, files)
+	if len(got) != 2 {
+		t.Fatalf("applied %d fixes, want 2 after dedup: %v", len(got), got)
+	}
+	if got[0].Title != `add import "list"` || got[1].Title != `add import "option"` {
+		t.Fatalf("titles = %q / %q, want list then option", got[0].Title, got[1].Title)
+	}
+	if got[0].Edits[0].Text != "import \"list\"\n" {
+		t.Errorf("first new-group edit = %q, want no blank separator yet", got[0].Edits[0].Text)
+	}
+	if got[1].Edits[0].Text != "import \"option\"\n\n" {
+		t.Errorf("last new-group edit = %q, want the declaration separator", got[1].Edits[0].Text)
+	}
+}
+
+// TestPlanFixesOrdersImportsInExistingGroup: ordering inside an
+// existing import run is canonical too, but no extra declaration
+// separator is inserted.
+func TestPlanFixesOrdersImportsInExistingGroup(t *testing.T) {
+	t.Parallel()
+
+	files := map[string]bool{"a.gom": true}
+	diags := diag.List{
+		fixDiag("E0201", "a.gom", 30, importFix("str", "a.gom", 10, false)),
+		fixDiag("E0201", "a.gom", 20, importFix("result", "a.gom", 10, false)),
+	}
+
+	got := planFixes(diags, files)
+	if len(got) != 2 || got[0].Title != `add import "result"` || got[1].Title != `add import "str"` {
+		t.Fatalf("applied = %v, want result then str", got)
+	}
+	for _, a := range got {
+		if strings.HasSuffix(a.Edits[0].Text, "\n\n") {
+			t.Errorf("existing-group edit gained a blank separator: %q", a.Edits[0].Text)
+		}
 	}
 }

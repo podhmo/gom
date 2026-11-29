@@ -93,12 +93,24 @@ type Edit struct {
 	Text string
 }
 
+// ImportEdit is internal planning metadata for a fix that inserts one
+// import clause. It is not part of the message format: gom fix uses it
+// to deduplicate simultaneous import insertions and keep same-point
+// insertions in the formatter's canonical import order.
+type ImportEdit struct {
+	Path     string // written import path
+	Name     string // bound package name
+	Go       bool   // written with the go keyword
+	NewGroup bool   // insertion starts the file's import group
+}
+
 // Fix is a named set of edits offered to repair a diagnostic, with an
 // applicability classification (docs/spec.md section 12, item 5).
 type Fix struct {
 	Title         string
 	Applicability Applicability
 	Edits         []Edit
+	Import        *ImportEdit
 }
 
 // Label is a secondary source location that explains the diagnostic's

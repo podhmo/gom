@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "data": {
+        "namespace": "module"
+      },
+      "notes_absent": [
+        "add import \"result\" to use the standard library package (github.com/podhmo/gom/stdlib/result)"
+      ],
+      "fixes": []
+    }
+  ]
+}
