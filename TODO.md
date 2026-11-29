@@ -36,8 +36,9 @@
 
 - [ ] **DIAG-4 diagnostic free text を text renderer で sanitize する**（依存: TUT-5、**wave61 lane F として採択**）: `message` / `details` / `notes` / fix title / label message に入る terminal-active control character を source snippet と同じ visible replacement へ通す。note/fix title の newline 規則と tab 展開を red-first fixture で決め、E0603 struct tag 経路の end-to-end fixture を含める。JSON payload と `data` は変えない（[decision](docs/decisions/2026-11-29-diagnostic-text-sanitization.md)、[調査](docs/sketch/2026-11-29-wave60-lane-d-text-sanitization-verify.md)）
 
+### 開発基盤 / review tooling
 
-
+- [ ] **[task] spec fixture の machine-local path を repo check で拒否する**: `testdata/**/*.expected.json` の `span.file` と nested label/fix edit span の file 系 field を JSON scan し、`/home/`・`/tmp/`・checkout 固有の absolute path を拒否する。positive/negative canary を用意し、`make check` / CI へ組み込む。path-like field の exact set は実装時に fixture schema へ合わせる（[調査](docs/sketch/ja/2026-11-29-wave-pitfalls-investigation.md)、[ドラフト](docs/sketch/ja/2026-11-29-pitfall-review-checklist-draft.md)）
 
 
 
