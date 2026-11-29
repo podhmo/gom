@@ -35,6 +35,21 @@ GO=~/go/bin/go1.27.1 tutorial/run.sh   # pick a specific toolchain
 go test ./tutorial/            # the same drive as a Go test
 ```
 
+## Reading as HTML
+
+The same executable sources can be rendered as a disposable static site:
+
+```sh
+sh scripts/tutorial-html.sh
+python3 -m http.server 8765 --directory tutorial/_site
+```
+
+Then open `http://127.0.0.1:8765/`. The default output is
+`tutorial/_site/`; it is derived, gitignored, and safe to delete. Regenerate
+it after changing `tutorial/README.md` or any numbered fixture. The HTML is
+for local reading and review only; no hosting or static-site dependency is
+part of the tutorial toolchain.
+
 ## Steps
 
 | Step | Directory | Shows |
