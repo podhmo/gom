@@ -49,6 +49,7 @@
 
 ### examples / 教材
 
+- [x] module publish workflow を実例へ落とす境界を決めるか: **wave66 lane F として採択**（[prompts](sketch/2026-11-30-wave66-prompts.md)）。wave65 lane B は repository-local `replace` consumer までなので、version tag、module proxy、local `replace` 除去、release 前 generated `.go` freshness、consumer version update を調査し、D-4 へ残す最終決定と example/README に先に書ける項目を分ける
 - [x] idiomatic-gom 的な設計・意思決定 skill を作るか: **wave66 lane B として採択**（[prompts](sketch/2026-11-30-wave66-prompts.md)）。 なぜ Gom で書くか、Gom を使うときの設計判断を整理する skill。根幹は sum types + exhaustive pattern matching の利点最大化と nil safety。一方で generated-code performance の弱点/注意（inline boundary や allocation）も扱うべき。compiler 開発者向け `gom-agent-guide` とは読者と目的を分ける（podhmo、2026-11-30、wave65 closeout）
 - [x] examples に library/module boundary の実用例を追加するか: **examples に project-template 型で追加する方針を採択**（2026-11-30、[decision](decisions/2026-11-30-module-layout-example-placement.md)、[wave64 lane F 調査](sketch/2026-11-30-wave64-lane-f-library-example-verify.md)）。初版 scope は publishable Gom library、Gom/Go consumer、最小 `@extern` shim に限定し、third-party dependency と multi-package application は含めない。実装は wave65 lane B
 

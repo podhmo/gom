@@ -39,6 +39,7 @@ docs/decisions/     # decision records; docs/sketch/ reports; docs/problems/ con
 docs/implementation-gaps.md  # spec↔impl divergence ledger
 tutorial/NN-*/      # executable tour — every chapter builds + runs
 examples/gist-cli/  # a complete CLI program (Go host bridge)
+examples/module-layout/ # publishable Gom library + Gom/Go consumers
 testdata/spec/      # rule → .gom + expected diagnostics JSON
                     #   (package-unit rule → <name>/ dir: member .gom files
                     #    compiled as one unit + bare expected.json)
@@ -51,6 +52,18 @@ testdata/goiface/   # Go-side fixtures for import/boundary tests
 testdata/sumtype/   # canary module for the check-sumtype step
 testdata/voidhost/  # host-side fixture for build/void tests
 ```
+
+## Module-facing example
+
+`examples/module-layout/` is the compact publishable-module shape: a
+Gom library module (`textkit`) with `.gomi` plus committed generated `.go`,
+a Gom consumer module, and a handwritten Go consumer module. The local
+consumers use `replace` entries only so the example stays repository-local;
+a real published module would use versioned module dependencies instead.
+Generated artifacts are refreshed from the repo root with the documented
+relative paths so `//line` references stay stable. If a module path ends in
+a hyphenated non-identifier such as `gom-textkit`, the Gom consumer needs
+an explicit alias (`import textkit "example.com/gom-textkit"`).
 
 ## Commands
 
