@@ -1,0 +1,13 @@
+package main
+
+@extern
+fn fast_map (f: Int -> Int) (xs: List Int) -> List Int
+
+fn fastMap () -> Int = 0
+
+@extern
+fn pick (lt: a -> a -> Bool) (xs: List a) -> List a
+
+@extern let version : String
+
+@extern let callback : Int -> Int

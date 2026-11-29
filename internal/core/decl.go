@@ -52,8 +52,11 @@ type FuncDecl struct {
 	TypeParams []*types.Var
 	// Extern marks an `@extern fn` signature: the node exists so
 	// indexDecls claims the package-scope name and sibling
-	// references emit it consistently, but codegen emits nothing —
-	// the body is hand-written Go in the same package.
+	// references emit it consistently. Fn carries the canonical
+	// signature and declared parameter slots but no Body — the
+	// implementation is hand-written Go in the same package, and
+	// codegen emits a backing type witness rather than a function
+	// body.
 	Extern bool
 	// Method marks an `@method fn` (decisions/2026-11-21-go-iface-impl):
 	// Fn.Params[0] is the receiver and codegen additionally emits a

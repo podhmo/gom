@@ -1125,6 +1125,13 @@ func Sort[A any](ord Ord[A], xs list.List[A]) list.List[A] {
 //line stdlib/cmp/cmp.gom:182
 }
 
+//line stdlib/cmp/cmp.gom:188
+func gomExternWitnessSortBy[A any]() {
+//line stdlib/cmp/cmp.gom:188
+	var _ func(func(A, A) bool, list.List[A]) list.List[A] = SortBy
+//line stdlib/cmp/cmp.gom:188
+}
+
 //line stdlib/cmp/cmp.gom:225
 func gomEq10943da16(a, b list.List[option.Option[int64]]) bool {
 //line stdlib/cmp/cmp.gom:225

@@ -1118,16 +1118,22 @@ func (l *lowerer) decl(d check.Decl, out *core.File) {
 		if d.Body == nil {
 			// An `@extern fn` signature declares a function whose
 			// body is hand-written Go in the same generated
-			// package. No Core body exists to lower, but the
-			// declaration node stays so codegen claims the
-			// package-scope name under the exported spelling —
-			// sibling references must emit the same identifier the
-			// hand-written implementation defines.
+			// package. No Core body exists to lower, but the node
+			// keeps the canonical signature and declared arity so
+			// codegen can emit the backing type witness. The
+			// declaration also claims the package-scope name under
+			// the exported spelling — sibling references must emit
+			// the same identifier the hand-written implementation
+			// defines.
+			sig := flatSig(d.Sig)
+			fn := &core.Func{Sp: d.Sp, Sig: sig}
+			fn.Params = l.paramBinds(d.Params, fn)
 			out.Decls = append(out.Decls, &core.FuncDecl{
 				Sp: d.Sp, Sym: d.Sym,
 				TypeParams: d.TypeParams,
 				Exported:   l.exported(d.Sym),
 				Extern:     true,
+				Fn:         fn,
 			})
 			return
 		}

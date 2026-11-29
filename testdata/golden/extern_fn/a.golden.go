@@ -6,6 +6,12 @@ import (
 	list "github.com/podhmo/gom/stdlib/list"
 )
 
+//line extern_fn/a.gom:7
+var _ func(func(int64) int64, list.List[int64]) list.List[int64] = fastMap
+
+//line extern_fn/a.gom:10
+var _ func(struct{}) int64 = noArgs
+
 //line extern_fn/a.gom:12
 func entry(_ struct{}) int64 {
 //line extern_fn/a.gom:12

@@ -471,12 +471,7 @@ func (v *validator) decl(d Decl) {
 			v.entryDecl(d)
 		}
 		if d.Extern {
-			// An `@extern fn` signature carries no Core body —
-			// the implementation is hand-written Go. Signature
-			// and symbol checks above still apply.
-			if d.Fn != nil {
-				v.err(d.Sp, "FuncDecl", "extern declaration must not carry a body")
-			}
+			v.externFnDecl(d.Fn)
 		} else {
 			v.fnDecl(d.Fn, true, "FuncDecl")
 		}
@@ -689,6 +684,48 @@ func (v *validator) fnDecl(fn *Func, isDecl bool, what string) {
 		v.err(fn.Sp, what, "ConsLoop without TailLoop")
 	}
 	v.withFunc(fn, isDecl, func() { v.body(fn.Body, true) })
+}
+
+// externFnDecl validates the signature-only Func of an `@extern
+// fn`. The shape rules are the declaration half of fnDecl — canonical
+// flat signature, declared arity within that signature, and parameter
+// types agreeing with it — but Body must stay nil because lowering
+// has no implementation to represent.
+func (v *validator) externFnDecl(fn *Func) {
+	if fn == nil {
+		v.err(diag.Span{}, "FuncDecl", "extern declaration missing signature")
+		return
+	}
+	if !fn.Sp.Valid() {
+		v.err(fn.Sp, "FuncDecl", "function has no valid source span")
+	}
+	if fn.Sig == nil {
+		v.err(fn.Sp, "FuncDecl", "extern declaration has nil signature")
+	} else {
+		if len(fn.Params) > len(fn.Sig.Params) {
+			v.err(fn.Sp, "FuncDecl", "declared arity %d exceeds signature's flat arity %d",
+				len(fn.Params), len(fn.Sig.Params))
+		}
+		if _, nested := types.Chase(fn.Sig.Ret).(*types.Func); nested {
+			v.err(fn.Sp, "FuncDecl", "signature return type is a nested *types.Func (not canonical flat form)")
+		}
+	}
+	if fn.Body != nil {
+		v.err(fn.Sp, "FuncDecl", "extern declaration must not carry a body")
+	}
+	if fn.TailLoop || fn.ConsLoop {
+		v.err(fn.Sp, "FuncDecl", "extern declaration must not carry loop lowering state")
+	}
+	v.pushScope()
+	defer v.popScope()
+	for i, p := range fn.Params {
+		v.bind(p, fmt.Sprintf("FuncDecl.Params[%d]", i))
+		if fn.Sig != nil && i < len(fn.Sig.Params) && p != nil && p.Typ != nil &&
+			!types.Equal(p.Typ, fn.Sig.Params[i].Type) {
+			v.err(p.Sp, "FuncDecl", "param %d type %s differs from signature %s",
+				i, p.Typ, fn.Sig.Params[i].Type)
+		}
+	}
 }
 
 // withFunc runs f with fn as the innermost enclosing function. A

@@ -120,7 +120,7 @@ func (p *scopeDeferPass) eachBody(out *core.File, f func(*core.Body)) {
 	for _, d := range out.Decls {
 		switch d := d.(type) {
 		case *core.FuncDecl:
-			if d.Fn != nil {
+			if d.Fn != nil && d.Fn.Body != nil {
 				f(d.Fn.Body)
 			}
 		case *core.VarDecl:

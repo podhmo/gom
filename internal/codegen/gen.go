@@ -381,6 +381,12 @@ func (g *gen) indexDecls(f *core.File) {
 	// function's scope: `let x` in f and `let x` in g never share a
 	// block, so both stay `x`.
 	for _, d := range f.Decls {
+		if fd, ok := d.(*core.FuncDecl); ok && fd.Extern {
+			// Extern parameters have no generated body or binder —
+			// they describe the backing's ABI only, so they must not
+			// evict user names in the implementation files.
+			continue
+		}
 		g.fnames = map[string]bool{}
 		walkDeclBinders(d, func(b *core.Bind) {
 			if b != nil && !b.Discard && b.Sym != nil {

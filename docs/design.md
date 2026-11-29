@@ -430,6 +430,10 @@ default:
 
 `go { e }` は `go func() { ... }()`、`Chan a` / `RecvChan a` / `SendChan a` は `chan A` / `<-chan A` / `chan<- A`、`Chan.recv` は `v, ok := <-ch` と `Option` の構築になる。`select` 式は宛先渡しで Go の `select` 文に変換する。各腕は Go の `case` に 1 対 1 で対応する。受信腕は `case v, ok := <-ch:` から `Option` を作り、腕の本体（中の `match` を含む）を通常どおり生成する。チャネル式と送信値は Core IR の時点で順序付きの束縛になっており、Go の評価規則と回数が一致する。
 
+### 4.7.0 `@extern` backing witness
+
+`@extern fn` / non-embed `@extern let` は実装を生成しないが、codegen は declaration ごとに backing を宣言型へ代入する未使用 witness を main half へ出す。monomorphic な declaration は package-level の blank variable、polymorphic な declaration は generated generic function の中の blank variable で、Go compiler が missing backing と signature drift を unused declaration でも報告する。`fn` の witness 型は通常の宣言出力と同じく declared arity と ≥2-arrow parameter の flat repr を使い、`let` は canonical な値表現を使う。`//gom:embed` は compiler が backing 自体を生成するので対象外（[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)）。
+
 ### 4.7.1 `Scope`
 
 `Scope` は `*rt.Scope` になる。`Scope` モジュールは `Ref` と同じく rt-backed な組み込みモジュールで、`run` / `defer` / `on_err` は `rt.ScopeRun` / `rt.ScopeDefer` / `rt.ScopeOnErr`、`Result` を扱う `run_result` / `defer_err` は `result.ScopeRunResult` / `result.ScopeDeferErr` を呼ぶ（rt は `stdlib/result` を import できないため）。`rt.Scope` は後片付けのスタックで、`Close` が各後片付けを個別の Go の `defer` として登録して逆順に実行し、エラーを `errors.Join` する。本体の終わり・`try` の脱出・panic の区別は Go の関数境界と `defer` に任せる。
