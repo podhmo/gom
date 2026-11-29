@@ -569,6 +569,19 @@ func expandPackageSiblingInputs(paths []string) ([]string, error) {
 			add(p)
 			continue
 		}
+		// Resolve symlinks in the containing directory, but not in the
+		// file name itself. filepath.Dir cleans `link/../pkg` before the
+		// kernel would resolve `link`, while a symlinked source file still
+		// belongs to the package directory containing the link.
+		dir, base := filepath.Split(p)
+		if dir == "" {
+			dir = "."
+		}
+		if realDir, err := filepath.EvalSymlinks(dir); err == nil {
+			p = filepath.Join(realDir, base)
+		} else if !os.IsNotExist(err) {
+			return nil, err
+		}
 		entries, err := os.ReadDir(filepath.Dir(p))
 		if err != nil {
 			if os.IsNotExist(err) {

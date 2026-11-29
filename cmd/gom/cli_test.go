@@ -2989,6 +2989,75 @@ fn public (d: time.Duration) -> time.Duration
 	}
 }
 
+func TestInfoFileInputKeepsFileSymlinkInLinkingPackage(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"shared/shared.gom": "package lib\n\nfn shared () -> Int = 1\n",
+		"shared/lib.gomi":   "package lib\n\nfn shared () -> Int\n",
+		"local/local.gom":   "package lib\n\nfn local () -> Int = 2\n",
+		"local/lib.gomi":    "package lib\n\nfn local () -> Int\n",
+	})
+	if err := os.Symlink(filepath.Join(dir, "shared", "shared.gom"), filepath.Join(dir, "local", "linked.gom")); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("info", filepath.Join(dir, "local", "linked.gom"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	sharedIface, err := os.ReadFile(filepath.Join(dir, "shared", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(sharedIface) != "package lib\n\nfn shared () -> Int\n" {
+		t.Fatalf("linked source package interface was overwritten:\n%s", sharedIface)
+	}
+	localIface, err := os.ReadFile(filepath.Join(dir, "local", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(localIface)
+	if !strings.Contains(text, "fn local () -> Int") || !strings.Contains(text, "fn shared () -> Int") {
+		t.Fatalf("linking package interface does not include local and linked members:\n%s", text)
+	}
+}
+
+func TestInfoFileInputResolvesSymlinkBeforeDotDot(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"real/other/a.gom":    "package lib\n\nfn public_a () -> Int = 1\n",
+		"real/other/lib.gomi": "package lib\n\nfn public_a () -> Int\n",
+		"other/a.gom":         "package wrong\n\nfn wrong () -> Int = 2\n",
+		"other/wrong.gomi":    "package wrong\n\nfn wrong () -> Int\n",
+	})
+	if err := os.MkdirAll(filepath.Join(dir, "real", "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(dir, "real", "sub"), filepath.Join(dir, "link")); err != nil {
+		t.Fatal(err)
+	}
+	input := filepath.Join(dir, "link") + string(filepath.Separator) + "../other/a.gom"
+	code, out, errout := invoke("info", input)
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	wrong, err := os.ReadFile(filepath.Join(dir, "other", "wrong.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(wrong) != "package wrong\n\nfn wrong () -> Int\n" {
+		t.Fatalf("lexical sibling package was overwritten:\n%s", wrong)
+	}
+	got, err := os.ReadFile(filepath.Join(dir, "real", "other", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(got), "fn public_a () -> Int") {
+		t.Fatalf("resolved package interface was not drafted:\n%s", got)
+	}
+}
+
 func TestInfoFileInputSkipsBrokenSiblingSymlink(t *testing.T) {
 	t.Parallel()
 
