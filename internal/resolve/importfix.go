@@ -187,7 +187,7 @@ func (r *resolver) inBlockComment(offset int) bool {
 		return false
 	}
 	for _, c := range r.fileAST.Comments {
-		if c.Kind == syntax.CommentBlock && c.Sp.Start <= offset && offset < c.Sp.End {
+		if c.Kind == syntax.CommentBlock && c.Sp.Start < offset && offset < c.Sp.End {
 			return true
 		}
 	}

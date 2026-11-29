@@ -1,0 +1,6 @@
+package ex
+
+import "option"
+/* following declaration notes */
+
+fn f () -> Int = resul.length [1]
