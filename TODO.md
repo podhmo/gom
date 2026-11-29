@@ -33,7 +33,8 @@
 
 ### 計測
 
-- [ ] **BENCH-1 generated-code benchmark baseline を記録する**（依存: なし、**wave63 lane E として採択**）: `bench/` の dispatch/match/allocation pair を同一マシンで実行し、ratio baseline を記録して次に測る generated shape を 1 件選ぶ。CI 実行や閾値 failure は入れない（[prompts](docs/sketch/2026-11-29-wave63-prompts.md)）
+- [x] **BENCH-1 generated-code benchmark baseline を記録する**（依存: なし、**wave63 lane E として採択**）: `bench/` の dispatch/match/allocation pair を同一マシンで実行し、ratio baseline を記録して次に測る generated shape を 1 件選ぶ。CI 実行や閾値 failure は入れない（[prompts](docs/sketch/2026-11-29-wave63-prompts.md)）
+- [ ] **BENCH-2 match constructor matrix benchmark を追加する**（依存: BENCH-1、wave63 lane E で採択）: constructor 数（2/4/8 程度）、payload 数（0/1/2）、nested match の有無を変える generated/handwritten pair を `bench/` に追加し、match の 1.32x baseline が type switch 自体か payload lowering かを分離する。CI 実行や閾値 failure は入れない（[decision](docs/decisions/2026-11-29-generated-code-next-benchmark-workload.md)、[baseline](docs/sketch/2026-11-29-wave63-lane-e-benchmark-baseline-verify.md)）
 
 ### P0 Go 出力の実現可能性の検証
 

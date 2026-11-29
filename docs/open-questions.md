@@ -80,7 +80,7 @@
 - [ ] goimport の stdlib export data decode を process 内で共有できるか: module pool ごとの再 decode は大きな build で hotspot になりうるが、`importer.ForCompiler` の lookup は `*types.Package` ではなく export data reader を返す。decode 済み型 identity を保つ共有構成を prototype で確かめるまで実装不可（PR #256 P1、Devin Review 指摘、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 
 
-- [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave62 lane E の `bench/` は dispatch/match/allocation の local ratio 基盤だけ。compile-time optimization の before/after に使うより大きい workload、memory profile、generated shape 別 matrix、結果保管をどこまで恒久化するか未決。wave63 lane E で baseline ratio と次 workload を記録し、この判断材料にする（[prompts](sketch/2026-11-29-wave63-prompts.md)）（[lane E 検証](sketch/2026-11-29-wave62-lane-e-benchmark-foundation-verify.md)）
+- [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave62 lane E の `bench/` は dispatch/match/allocation の local ratio 基盤だけ。wave63 lane E baseline は allocation 1.02x、dispatch 1.09x、match 1.32x（ns/op ratio）で、次は match constructor matrix に絞った。matrix 結果が出るまで大規模 suite・memory profile・結果保管の恒久化は保留する（[baseline](sketch/2026-11-29-wave63-lane-e-benchmark-baseline-verify.md)、[decision](decisions/2026-11-29-generated-code-next-benchmark-workload.md)）
 
 ### ツール
 
