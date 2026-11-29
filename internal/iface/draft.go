@@ -924,6 +924,9 @@ func priorImportAliases(src []byte) (map[string]string, map[string]string) {
 		}
 		path := canonicalIfaceImportPath(im.Path)
 		alias := im.Name.Name
+		if alias == "_" {
+			continue
+		}
 		if _, exists := used[alias]; exists {
 			continue
 		}
