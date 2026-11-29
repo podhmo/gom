@@ -164,7 +164,12 @@ func Draft(srcs []Source, prior []byte) []byte {
 		out.WriteString(text)
 		out.WriteByte('\n')
 	}
-	return []byte(out.String())
+	raw := []byte(out.String())
+	formatted, diags := format.Source(raw, "<draft>.gomi", true)
+	if !diags.HasError() && len(formatted) != 0 {
+		return formatted
+	}
+	return raw
 }
 
 // importKey distinguishes a Gom package import from a raw Go import of

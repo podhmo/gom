@@ -322,5 +322,6 @@
 | [tutorial-examples-freshness](2026-11-29-tutorial-examples-freshness.md) | tutorial/examples freshness audit と更新方針 | 採用（監査済み・wave61 lane A–E として採択済み） |
 | [tutorial-html-generation](2026-11-29-tutorial-html-generation.md) | tutorial HTML 化は small Go generator 方式にする | 採用 |
 | [case-based-visibility-not-adopted](2026-11-30-case-based-visibility-not-adopted.md) | Go 式 case-based visibility は Gom の値名へ導入しない | 採用 |
+| [gom-info-canonical-formatting](2026-11-30-gom-info-canonical-formatting.md) | `gom info` の `.gomi` 出力は `gom fmt` の canonical form に合わせる | 採用 |
 | [module-layout-example-placement](2026-11-30-module-layout-example-placement.md) | module boundary example は examples に project-template 型で置く | 採用 |
 <!-- END GENERATED -->

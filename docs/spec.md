@@ -144,7 +144,7 @@ let page =
 - 行幅 100 文字に収まる式は 1 行にまとめ、超える式だけを決まった位置で折り返す
 - インデントは 2 スペース。`match` の `->` や `=` の縦揃えはしない。行末コメントだけは連続する行で揃える
 - 元のソースから引き継ぐのは、コメントの位置と、ブロック内の空行（連続する空行は 1 行にまとめる）だけ
-- トップレベル定義の間は空行 1 行。`import` は並べ替えて 1 つにまとめる
+- トップレベル定義の間は空行 1 行。`import` は並べ替えて 1 つにまとめる。連続する行頭 `//gom:` directive は 1 つの run として保ち、run の内側へ空行を足さない。directive の直後に空行がある入力では、その空行を保持して宣言との分離を保つ
 - 冗長な括弧は外し、必要な括弧は付け直す
 - 保証: `fmt(fmt(x)) = fmt(x)`（冪等性）、および `parse(fmt(x))` が `parse(x)` と同じ構文木になること
 
@@ -449,7 +449,7 @@ let unit_circle : Shape
 2. 関数は `.gom` と同じ引数リストの形で書く（引数の数とラベルがインターフェースの一部になる）
 3. sum type はコンストラクタまで書けば透明、名前だけ書けば抽象。record も同じく名前だけの宣言で抽象にできる。利用側でコンストラクタやフィールドを参照する `match` / field access ができるのは透明な型だけ（wildcard arm は表現を見ないので abstract な値にも書ける）
 4. ライブラリパッケージ（`package main` 以外）は `.gomi` が必須で、ないとエラー
-5. `gom info` は、`.gomi` がまだないパッケージについて、全トップレベル定義のシグネチャを型推論の結果から書き出した下書きを作る。既存 `.gomi` を種に再生成するときは、付録 A の `//gom:abstract` / `//gom:private` directive が示す抽象化・非公開化の意図を、canonical な宣言文言が変わっていない範囲で引き継ぐ。同じ package directory の既存 `.gomi` に公開宣言としても `//gom:private` claim としても現れない新規の `fn` / 単一名 `let` メンバは、公開面へ足さず、canonical な宣言を持つ新しい `//gom:private` 行として書く。公開するときは宣言そのものを `.gomi` の公開面へ加える。公開宣言と矛盾する同名の private claim は公開宣言を優先し、再生成で落とす。private claim の宣言が import qualifier を含むとき、その import は canonical 比較のため `.gomi` に残る。型宣言と複数名を束ねる `let` はこの private default の対象外で、従来どおり公開面へ出る（[decision](decisions/2026-11-29-gom-info-new-helper-private-default.md)）
+5. `gom info` は、`.gomi` がまだないパッケージについて、全トップレベル定義のシグネチャを型推論の結果から書き出した下書きを作る。書き出す下書きは `gom fmt` と同じ canonical formatting にするため、そのまま `gom fmt --check` を通る（[decision](decisions/2026-11-30-gom-info-canonical-formatting.md)）。既存 `.gomi` を種に再生成するときは、付録 A の `//gom:abstract` / `//gom:private` directive が示す抽象化・非公開化の意図を、canonical な宣言文言が変わっていない範囲で引き継ぐ。同じ package directory の既存 `.gomi` に公開宣言としても `//gom:private` claim としても現れない新規の `fn` / 単一名 `let` メンバは、公開面へ足さず、canonical な宣言を持つ新しい `//gom:private` 行として書く。公開するときは宣言そのものを `.gomi` の公開面へ加える。公開宣言と矛盾する同名の private claim は公開宣言を優先し、再生成で落とす。private claim の宣言が import qualifier を含むとき、その import は canonical 比較のため `.gomi` に残る。型宣言と複数名を束ねる `let` はこの private default の対象外で、従来どおり公開面へ出る（[decision](decisions/2026-11-29-gom-info-new-helper-private-default.md)）
 6. 実装の型はインターフェースと一致しなければならない（v1 では型変数の名前の違いだけを許す）。`fn` 項目の実装側は本体を持つ定義でも `@extern fn` のシグネチャ宣言（1 章 9 項）でもよい — 適合検査はどちらにも同じく行う
 7. 依存パッケージの再コンパイルは、インターフェース（コメントと書式を除く）が変わったときだけ起きる。実装だけの変更では起きない
 8. 実装とインターフェースの適合（4・6）は `gom check`・`gom build`・`gom test` が検査する。不適合のパッケージは生成物を書かない（`gom test` ではテストも実行しない。[decisions/gomi-conformance-in-gom-test](decisions/2026-11-04-gomi-conformance-in-gom-test.md)）

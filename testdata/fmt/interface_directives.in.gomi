@@ -1,5 +1,8 @@
 package m
 
+//gom:private fn hidden_a (x: Int) -> Int
+//gom:private fn hidden_b (x: Int) -> Int
+
 //gom:noescape detached 0
 
 fn detached (f: Int -> Int) -> Int

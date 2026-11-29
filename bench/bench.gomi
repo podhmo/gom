@@ -23,7 +23,7 @@ package bench
 //gom:result-notaint add 0 1
 fn add (x: Int) (y: Int) -> Int
 
-let plus : Int -> Int -> Int
+let plus: Int -> Int -> Int
 
 type Shape =
   | Circle (radius: Float)
