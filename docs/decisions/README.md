@@ -129,7 +129,7 @@
 | [eval-int-width-aware-ops](2026-11-05-eval-int-width-aware-ops.md) | eval の整数演算は演算位置の静的型の幅で計算する（VInt は幅を持たない） | 採用（実装・検証した — [検証](../sketch/2026-11-05-eval-int-width.md)） |
 | [exported-value-vs-type-name](2026-11-05-exported-value-vs-type-name.md) | Exported `let foo` vs `type Foo`: type names claim first | draft（prototype verified — [sketch: V-6 residual verification](../sketch/2026-11-05-v6-residual-verification.md)） |
 | [for-over-go-slice](2026-11-05-for-over-go-slice.md) | `for` iterates `Go.Slice a` — the checker admits what `ForList` already lowers | 採用（実装・検証した — [検証](../sketch/2026-11-05-for-over-go-slice.md)。spec.md §1.1/§8.3 と SKILL.md へ反映済み） |
-| [generated-code-benchmark-harness](2026-11-05-generated-code-benchmark-harness.md) | Generated-code benchmarks live beside the artifacts they measure | 採用（実装・計測は [sketch: P5-3 generated-code perf](../sketch/2026-11-05-p5-3-generated-code-perf.md)） |
+| [generated-code-benchmark-harness](2026-11-05-generated-code-benchmark-harness.md) | Generated-code benchmarks live beside the artifacts they measure（一部を [generated-code-bench-pairs](2026-11-29-generated-code-bench-pairs.md) で置き換え） | 採用（実装・計測は [sketch: P5-3 generated-code perf](../sketch/2026-11-05-p5-3-generated-code-perf.md)） |
 | [generated-equality-comparators](2026-11-05-generated-equality-comparators.md) | Generated per-type comparators for `==`/`!=`/`assert_eq` (core.Equal + File.EqDecls)（一部を [eq-comparator-budget-and-names](2026-11-05-eq-comparator-budget-and-names.md) で置き換え） | 採用 |
 | [go-map-ops](2026-11-05-go-map-ops.md) | `Go.Map` operations: `Go.Map.<op>` member table backed by `rt` | 採用（実装・検証した — [検証](../sketch/2026-11-05-p3-7-interop-ops-verification.md)。spec.md §8.3/§8.5 へ反映済み） |
 | [go-mutation-warning](2026-11-05-go-mutation-warning.md) | W0501: warn on Unit-result Go calls that copy a `List` argument | 採用（実装・検証した — [検証](../sketch/2026-11-05-p3-7-interop-ops-verification.md)。spec.md §8.5 へ反映済み） |
@@ -312,6 +312,7 @@
 | [compile-fuzz-oracle-boundary](2026-11-29-compile-fuzz-oracle-boundary.md) | compile fuzz oracle の package / `@extern` 境界 | 採用 |
 | [diagnostic-text-sanitization](2026-11-29-diagnostic-text-sanitization.md) | diagnostic free text の terminal control sanitization | 採用（DIAG-4 として実装済み） |
 | [e0401-generic-record-field-provenance](2026-11-29-e0401-generic-record-field-provenance.md) | generic record field の E0401 provenance | 不採用（現時点。複合 provenance は将来の条件付き方向） |
+| [generated-code-bench-pairs](2026-11-29-generated-code-bench-pairs.md) | generated code benchmark pair を bench/ に置く | 採用 |
 | [runtime-value-shape](2026-11-29-runtime-value-shape.md) | 値表示・幅丸め・structural equality を rt.Shape へ集約する | 採用 |
 | [tutorial-examples-freshness](2026-11-29-tutorial-examples-freshness.md) | tutorial/examples freshness audit と更新方針 | 採用（監査済み・wave61 lane A–E として採択済み） |
 <!-- END GENERATED -->
