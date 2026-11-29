@@ -116,3 +116,13 @@ func TestShowRuntimeComposites(t *testing.T) {
 		t.Errorf("22-link chain = %q, want %q", got, want)
 	}
 }
+
+func TestShowRuntimeNestedListDepth(t *testing.T) {
+	var v any = []any{}
+	for range 40 {
+		v = []any{v}
+	}
+	if got := rt.ShowRuntime(v); !strings.Contains(got, "<cycle>") {
+		t.Fatalf("40-deep list does not hit depth guard: %q", got)
+	}
+}

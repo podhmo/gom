@@ -51,6 +51,12 @@ func TestEqualShape(t *testing.T) {
 	) {
 		t.Fatal("equal numeric payloads ignore display width metadata")
 	}
+	if rt.EqualShape(
+		&rt.Shape{Kind: rt.ShapeFunc, FuncIdentity: []int{1}},
+		&rt.Shape{Kind: rt.ShapeFunc, FuncIdentity: []int{1}},
+	) {
+		t.Fatal("non-comparable function identity compares true")
+	}
 }
 
 func TestWidthAndFloatHelpers(t *testing.T) {

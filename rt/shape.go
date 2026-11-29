@@ -318,7 +318,11 @@ func EqualShape(a, b *Shape) bool {
 		}
 		return reflect.DeepEqual(a.Opaque, b.Opaque)
 	case ShapeFunc:
-		return a.FuncIdentity != nil && a.FuncIdentity == b.FuncIdentity
+		if a.FuncIdentity == nil || b.FuncIdentity == nil {
+			return false
+		}
+		av, bv := reflect.ValueOf(a.FuncIdentity), reflect.ValueOf(b.FuncIdentity)
+		return av.Type() == bv.Type() && av.Type().Comparable() && av.Interface() == bv.Interface()
 	default:
 		panic("unreachable")
 	}

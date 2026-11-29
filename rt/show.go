@@ -168,7 +168,7 @@ func runtimeShape(v reflect.Value, depth int) *Shape {
 		if opaqueNamedSliceType(t) {
 			return &Shape{Kind: ShapeOpaque, Opaque: v.Interface(), OpaqueText: fmt.Sprintf("%v", v.Interface())}
 		}
-		return runtimeSliceShape(v, depth)
+		return runtimeSliceShape(v, depth+1)
 	case reflect.Struct:
 		if t.Name() == "" && t.NumField() == 0 {
 			return &Shape{Kind: ShapeUnit}
