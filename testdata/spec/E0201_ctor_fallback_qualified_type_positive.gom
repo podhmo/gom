@@ -1,0 +1,5 @@
+package ex
+
+import "github.com/podhmo/gom/testdata/spec/foreignpkg"
+
+fn f () -> Unit = ignore (foreignpkg.Shape.Circl 1.0)

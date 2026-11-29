@@ -299,7 +299,7 @@
 | [dependency-gomi-diagnostic-path](2026-11-28-dependency-gomi-diagnostic-path.md) | dependency `.gomi` diagnostic path: module-relative 化は採用しない | 採用（現行の host path を維持） |
 | [diagnostic-details-and-snippets](2026-11-28-diagnostic-details-and-snippets.md) | diagnostic details 昇格と近接 snippet 統合の扱い | 採用（調査済み・いずれも汎用機構は見送り） |
 | [e0201-bare-name-typo-candidates](2026-11-28-e0201-bare-name-typo-candidates.md) | E0201 typo 候補の第二段: bare value name を優先する | 採用（wave57 lane B で実装済み） |
-| [e0201-ctor-fallback-candidates](2026-11-28-e0201-ctor-fallback-candidates.md) | E0201 constructor fallback typo candidates | 採用 |
+| [e0201-ctor-fallback-candidates](2026-11-28-e0201-ctor-fallback-candidates.md) | E0201 constructor fallback typo candidates | 採用・実装済み（wave59 lane B） |
 | [e0201-member-typo-candidates](2026-11-28-e0201-member-typo-candidates.md) | E0201 module member typo 候補表示 | 採用（実装・検証した — [検証](../sketch/2026-11-28-wave56-lane-b-member-typo-verify.md)） |
 | [e0201-member-typo-kind-policy](2026-11-28-e0201-member-typo-kind-policy.md) | E0201 member typo 候補の参照位置 kind policy | 採用（wave57 lane C で実装済み） |
 | [e0201-unimported-stdlib-candidates](2026-11-28-e0201-unimported-stdlib-candidates.md) | E0201 未 import Gom stdlib module 候補: 限定的に採用する | 採用（wave58 lane A で実装） |

@@ -30,6 +30,14 @@ func memberTypoCandidates(table map[string]*Symbol, name string) []memberTypoCan
 }
 
 func memberTypoCandidatesForUse(table map[string]*Symbol, name string, use memberUse, namespaceHop bool) []memberTypoCandidate {
+	out := memberTypoCandidatesForUseAll(table, name, use, namespaceHop)
+	if len(out) > 3 {
+		out = out[:3]
+	}
+	return out
+}
+
+func memberTypoCandidatesForUseAll(table map[string]*Symbol, name string, use memberUse, namespaceHop bool) []memberTypoCandidate {
 	var out []memberTypoCandidate
 	for member, sym := range table {
 		if sym == nil {
@@ -51,9 +59,6 @@ func memberTypoCandidatesForUse(table map[string]*Symbol, name string, use membe
 		}
 		return out[i].name < out[j].name
 	})
-	if len(out) > 3 {
-		out = out[:3]
-	}
 	return out
 }
 
@@ -96,6 +101,39 @@ func valueTypoCandidates(sc *scope, name string, inTest bool) []memberTypoCandid
 				out = append(out, memberTypoCandidate{name: member, distance: d})
 			}
 		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].distance != out[j].distance {
+			return out[i].distance < out[j].distance
+		}
+		return out[i].name < out[j].name
+	})
+	if len(out) > 3 {
+		out = out[:3]
+	}
+	return out
+}
+
+// combinedMemberCtorTypoCandidates merges module-member candidates
+// with constructor candidates from the same-named owning type. A
+// module member of the same spelling shadows the constructor even
+// when that member is the wrong kind: correcting the typo would
+// resolve to the member, not to the constructor fallback.
+func combinedMemberCtorTypoCandidates(members, ctors map[string]*Symbol, name string, use memberUse, namespaceHop bool) []memberTypoCandidate {
+	out := memberTypoCandidatesForUse(members, name, use, namespaceHop)
+	seen := make(map[string]bool, len(out))
+	for _, c := range out {
+		seen[c.name] = true
+	}
+	for _, c := range memberTypoCandidatesForUseAll(ctors, name, memberUseConstructor, false) {
+		if _, shadowed := members[c.name]; shadowed {
+			continue
+		}
+		if seen[c.name] {
+			continue
+		}
+		seen[c.name] = true
+		out = append(out, c)
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].distance != out[j].distance {
@@ -206,6 +244,10 @@ func addValueTypoCandidates(d diag.Diagnostic, sc *scope, name string, inTest bo
 
 func addMemberTypoCandidates(d diag.Diagnostic, table map[string]*Symbol, name string, use memberUse, namespaceHop bool) diag.Diagnostic {
 	return addTypoCandidates(d, memberTypoCandidatesForUse(table, name, use, namespaceHop))
+}
+
+func addCombinedMemberCtorTypoCandidates(d diag.Diagnostic, members, ctors map[string]*Symbol, name string, use memberUse, namespaceHop bool) diag.Diagnostic {
+	return addTypoCandidates(d, combinedMemberCtorTypoCandidates(members, ctors, name, use, namespaceHop))
 }
 
 func addTypoCandidates(d diag.Diagnostic, candidates []memberTypoCandidate) diag.Diagnostic {

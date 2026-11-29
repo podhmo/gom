@@ -1,0 +1,7 @@
+package ex
+
+// Constructor-pattern position keeps constructor candidates.
+fn f (x: Option Int) -> Int = match x {
+  Option.Som x -> x
+  _ -> 0
+}

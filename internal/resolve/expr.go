@@ -337,13 +337,15 @@ func (r *resolver) selectMember(mod *Symbol, sel *syntax.Ident, sc *scope) {
 		}
 		return
 	}
+	var ctors map[string]*Symbol
 	if tsym := sc.lookupType(mod.Name); tsym != nil && tsym.Kind == KindType {
-		if cs := r.ctorTable(tsym)[sel.Name]; cs != nil {
+		ctors = r.ctorTable(tsym)
+		if cs := ctors[sel.Name]; cs != nil {
 			r.use(sel, cs)
 			return
 		}
 	}
-	r.undefinedMember(mod, sel, table, builtin, memberUseValue, r.inQual > 0)
+	r.undefinedMemberCtor(mod, sel, table, ctors, builtin, memberUseValue, r.inQual > 0)
 }
 
 func (r *resolver) exprCtorUse() memberUse {

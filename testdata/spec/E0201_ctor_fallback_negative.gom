@@ -1,0 +1,4 @@
+package ex
+
+// A distance-2 miss has no constructor candidate.
+fn f () -> Option Int = Option.Smx 1
