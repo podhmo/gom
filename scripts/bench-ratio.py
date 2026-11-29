@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 line_re = re.compile(
-    r"^(Benchmark(?:Dispatch|Match|Allocation))/(gom|handwritten)(?:/([0-9]+))?-\d+\s+"
+    r"^(Benchmark(?:Dispatch|Match|Allocation))/(gom|handwritten)(?:/([0-9]+))?(?:-\d+)?\s+"
     r"\d+\s+([0-9.]+)\s+ns/op\s+([0-9.]+)\s+B/op\s+([0-9.]+)\s+allocs/op"
 )
 
@@ -18,7 +18,10 @@ def main(path: str) -> int:
             bench, side, size, ns, bytes_, allocs = m.groups()
             if size:
                 bench += "/" + size
-            rows.setdefault(bench, {})[side] = tuple(float(x) for x in (ns, bytes_, allocs))
+            rows.setdefault(bench, {}).setdefault(side, []).append(tuple(float(x) for x in (ns, bytes_, allocs)))
+    for pair in rows.values():
+        for side, samples in pair.items():
+            pair[side] = tuple(sorted(values)[len(values) // 2] for values in zip(*samples))
     missing = [name for name, pair in rows.items() if "gom" not in pair or "handwritten" not in pair]
     if missing or not rows:
         raise SystemExit(f"incomplete benchmark pairs in {path}")

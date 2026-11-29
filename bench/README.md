@@ -23,7 +23,7 @@ COUNT=5 BENCHTIME=1s sh scripts/bench-generated.sh /tmp/gom-bench.txt
 
 ## 比率と記録
 
-raw output から gom/handwritten ratio を出す:
+raw output から gom/handwritten ratio を出す。`COUNT` が複数回なら各 metric の median を使う:
 
 ```sh
 python3 scripts/bench-ratio.py /tmp/gom-bench.txt
