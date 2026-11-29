@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/podhmo/gom/internal/diag"
@@ -251,7 +252,34 @@ func planFixes(diags diag.List, files map[string]bool) []diag.Applied {
 			break // one fix per diagnostic
 		}
 	}
-	return orderImportFixes(applied)
+	return dedupeApplied(orderImportFixes(applied))
+}
+
+func dedupeApplied(applied []diag.Applied) []diag.Applied {
+	seen := map[string]bool{}
+	out := applied[:0]
+	for _, a := range applied {
+		var key strings.Builder
+		key.WriteString(string(a.Code))
+		key.WriteByte(0)
+		key.WriteString(a.Title)
+		for _, e := range a.Edits {
+			key.WriteByte(0)
+			key.WriteString(physicalInputKey(e.Span.File))
+			key.WriteByte(0)
+			key.WriteString(strconv.Itoa(e.Span.Start))
+			key.WriteByte(0)
+			key.WriteString(strconv.Itoa(e.Span.End))
+			key.WriteByte(0)
+			key.WriteString(e.Text)
+		}
+		if seen[key.String()] {
+			continue
+		}
+		seen[key.String()] = true
+		out = append(out, a)
+	}
+	return out
 }
 
 type importGroupKey struct {

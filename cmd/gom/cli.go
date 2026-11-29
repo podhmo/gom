@@ -561,15 +561,14 @@ func resolveInputPath(path string) (string, bool) {
 func splitRootedPath(path string) (string, []string) {
 	vol := filepath.VolumeName(path)
 	rest := strings.TrimPrefix(path, vol)
-	if !strings.HasPrefix(rest, string(filepath.Separator)) {
+	if rest == "" || !os.IsPathSeparator(rest[0]) {
 		return "", nil
 	}
-	rest = strings.Trim(rest, string(filepath.Separator))
 	root := vol + string(filepath.Separator)
-	if rest == "" {
-		return root, nil
-	}
-	return root, strings.Split(rest, string(filepath.Separator))
+	parts := strings.FieldsFunc(rest, func(r rune) bool {
+		return r < 256 && os.IsPathSeparator(byte(r))
+	})
+	return root, parts
 }
 
 func joinRootedPath(root string, parts []string) string {

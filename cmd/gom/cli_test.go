@@ -1952,6 +1952,28 @@ fn other () -> Int = 1
 	}
 }
 
+func TestFixDeduplicatesAliasedMultiEditFix(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{"real/m.gom": midblockGom})
+	if err := os.Symlink(filepath.Join(dir, "real"), filepath.Join(dir, "linkdir")); err != nil {
+		t.Fatal(err)
+	}
+	realPath := filepath.Join(dir, "real", "m.gom")
+	aliasPath := filepath.Join(dir, "linkdir", "m.gom")
+	code, out, errout := invoke("fix", realPath, aliasPath)
+	if code != 0 {
+		t.Fatalf("gom fix file aliases: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err := os.ReadFile(realPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(got), "ignore ("); n != 1 {
+		t.Fatalf("aliased ignore count = %d; file:\n%s", n, got)
+	}
+}
+
 // TestFixImportLeadingCommentAndAlias covers the two suppression or
 // ownership boundaries of the E0201 import fix: a line-comment block
 // stays with the import it introduced, while an alias import of the
