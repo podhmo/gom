@@ -6,8 +6,9 @@ package rt
 // cell: Task copies (the SpawnTask return value versus the local the
 // goroutine writes through) must observe the same outcome.
 type Task[T any] struct {
-	done chan struct{}
-	box  *taskBox[T]
+	done  chan struct{}
+	box   *taskBox[T]
+	spawn string
 }
 
 // taskBox is the shared result cell of a Task: the spawned goroutine
@@ -25,10 +26,24 @@ type taskBox[T any] struct {
 // as func(struct{}) T — the unit parameter is part of the language's
 // calling convention.
 func SpawnTask[T any](f func(struct{}) T) Task[T] {
-	t := Task[T]{done: make(chan struct{}), box: &taskBox[T]{}}
+	spawn := ""
+	if PanicPolicyInstalled() {
+		spawn = callerSpawn()
+	}
+	t := Task[T]{done: make(chan struct{}), box: &taskBox[T]{}, spawn: spawn}
 	go func() {
 		defer close(t.done)
-		defer func() { t.box.panik = recover() }()
+		defer func() {
+			if p := recover(); p != nil {
+				if _, propagated := p.(propagatedPanic); !propagated {
+					reportPanic(p, t.spawn)
+					if PanicPolicyInstalled() {
+						p = propagatedPanic{payload: p}
+					}
+				}
+				t.box.panik = p
+			}
+		}()
 		t.box.value = f(struct{}{})
 	}()
 	return t

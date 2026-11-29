@@ -154,7 +154,7 @@ bindings rather than left for `go build` to name hidden temporaries. See
 
 内部では「Gom ソースの範囲 → Core IR の由来 → 生成した Go ソースの範囲」の対応表を持つ。`//line` ディレクティブはこの対応を Go ツールチェーンに伝える手段の 1 つにすぎず、`go build` / `go vet` のエラーを Gom の位置に戻すときや、panic のスタックの変換にも対応表を使う。位置の正は UTF-8 のバイトオフセットで、行・列や UTF-16 の位置は出力時に計算する。
 
-対応表の実体は `diag.SourceMap`（生成 Go の行 → .gom の span の `Anchor` 列）で、codegen が `//gomsrc` センチネルの splice と同じ操作で組み立てる — エクスポートされる表と実際のディレクティブは構造上ずれ得ない。`codegen.Output.SourceMap` / `TestSourceMap` 経由で `build.Result` に載り、エディタ系の問い合わせ（生成行 → span は `SpanAt`、.gom オフセット → 生成行は `LineAt`）の内部 API になる（[source-location-correspondence](decisions/2026-11-03-source-location-correspondence.md)）。戻す側は `internal/build` の `GoPosIndex` — 表示された名前をコンパイル入力に解決し `line:col` をクランプした point span に写す。`GoToolDiagnostics` が `file:line:col:` 行を E0001 `source:"go"` の診断に畳み、panic・goroutine dump のフレームは `diag.ParseStack` で分けて `GoPosIndex.ResolveStack` が span に戻す。手書きの Go ファイルや toolchain のパスは入力に解決できないので位置なしのまま残る。 dependency `.gomi` の span file も source lookup key として実際に読んだ host path を保持し、module-relative には正規化しない（[decision](decisions/2026-11-28-dependency-gomi-diagnostic-path.md)）。 goroutine panic reporting は未実装だが、observer が capture する raw stack はこの `//line` / SourceMap 前提をそのまま使い、gom が生成する `go {}` / `Task.spawn` root だけを対象にする方針（[decision](decisions/2026-11-28-goroutine-panic-reporting-policy.md)）。
+対応表の実体は `diag.SourceMap`（生成 Go の行 → .gom の span の `Anchor` 列）で、codegen が `//gomsrc` センチネルの splice と同じ操作で組み立てる — エクスポートされる表と実際のディレクティブは構造上ずれ得ない。`codegen.Output.SourceMap` / `TestSourceMap` 経由で `build.Result` に載り、エディタ系の問い合わせ（生成行 → span は `SpanAt`、.gom オフセット → 生成行は `LineAt`）の内部 API になる（[source-location-correspondence](decisions/2026-11-03-source-location-correspondence.md)）。戻す側は `internal/build` の `GoPosIndex` — 表示された名前をコンパイル入力に解決し `line:col` をクランプした point span に写す。`GoToolDiagnostics` が `file:line:col:` 行を E0001 `source:"go"` の診断に畳み、panic・goroutine dump のフレームは `diag.ParseStack` で分けて `GoPosIndex.ResolveStack` が span に戻す。手書きの Go ファイルや toolchain のパスは入力に解決できないので位置なしのまま残る。 dependency `.gomi` の span file も source lookup key として実際に読んだ host path を保持し、module-relative には正規化しない（[decision](decisions/2026-11-28-dependency-gomi-diagnostic-path.md)）。 goroutine panic reporting の observer が capture する raw stack もこの `//line` / SourceMap 前提をそのまま使い、gom が生成する `go {}` / `Task.spawn` root だけを対象にする（[decision](decisions/2026-11-28-goroutine-panic-reporting-policy.md)）。
 
 go tool の実起動は opt-in: `gom build -go` は出力先ディレクトリごとに `go build`、`gom build -vet` は `go vet` を走らせ（両者は独立に併用できる）、出力を上記の fold で `.gom` の位置に戻す（[cli-gotool-invocation](decisions/2026-11-17-cli-gotool-invocation.md)、[build-vet-flag](decisions/2026-11-18-build-vet-flag.md)）。`gom test` の `go test -json` も build-output / panic スタックを同じ経路で畳む。`gom run` は `go build` を temp バイナリへ向けてから直接起動する — 子の終了コードと stdio を素通しするため `go run` は使わない（[decisions/gom-run](decisions/2026-11-18-gom-run.md)）。module のない run package directory では `gom.local/scratch` を module path とする invocation-scoped な scratch `go.mod` を `O_EXCL` で作り、終了時に消す。toolchain 依存は release build info / source checkout / `GOM_TOOLCHAIN_ROOT` から決め、専用 cache は持たない（[module-external-run-init](decisions/2026-11-27-module-external-run-init.md)）。リンク失敗の診断だけ同じ fold を通る。
 
@@ -243,7 +243,7 @@ gom/
 │   ├── treedump/     `gom dump` の各フェーズ IR 表示
 │   ├── stdlib/       埋め込み .gomi から組み込みモジュール表・シグネチャ・arity を作る配線（gomstd.Apply）＋手書きの builtin 表（`Chan`/`Task` — [decision](decisions/2026-11-04-builtin-chan-task-rt.md)）
 │   └── tool/         リポジトリのツール（同期ジェネレータなど。コンパイラのフェーズではない）
-├── rt/               生成コードが import する補助（Tuple、Task、アサーションなど）。stdlib の表現を参照しない葉
+├── rt/               生成コードが import する補助（Tuple、Task、panic reporting、アサーションなど）。stdlib の表現を参照しない葉
 ├── stdlib/           Gom で書いた標準ライブラリ（list, option, result, cmp, str）。各パッケージに .gomi。
 │                     types.go が手書きの Go 表現、.go / _test.go は `gom build` / `gom test` の生成物でコミットする
 │                     bench_test.go は生成物を直接測る手書きのベンチ（P5-3、[decision](decisions/2026-11-05-generated-code-benchmark-harness.md)）
@@ -434,6 +434,14 @@ default:
 `Scope` は `*rt.Scope` になる。`Scope` モジュールは `Ref` と同じく rt-backed な組み込みモジュールで、`run` / `defer` / `on_err` は `rt.ScopeRun` / `rt.ScopeDefer` / `rt.ScopeOnErr`、`Result` を扱う `run_result` / `defer_err` は `result.ScopeRunResult` / `result.ScopeDeferErr` を呼ぶ（rt は `stdlib/result` を import できないため）。`rt.Scope` は後片付けのスタックで、`Close` が各後片付けを個別の Go の `defer` として登録して逆順に実行し、エラーを `errors.Join` する。本体の終わり・`try` の脱出・panic の区別は Go の関数境界と `defer` に任せる。
 
 SC-3: 本体関数が scope ハンドルを登録引数以外で使わないとき、lower 段（`internal/lower/scopedefer.go`）で登録点を `core.Defer` ノードに書き換え、呼出し側を `f (rt.NewScope())` に変える。`run_result` で `defer_err` / `on_err` があるときは `Body.ResBind` で結果を名付け、エラー join 用の `DeferErrFold` を本体先頭に置く。`s` を登録以外で使う本体（クロージャ・他呼出しへの受け渡し等）は変換せずランタイム scope を残す（[decisions/sc3-native-defer](../decisions/2026-11-22-sc3-native-defer.md)）。
+
+### 4.7.2 panic reporting policy
+
+`Panic.install` は `rt.InstallPanicPolicyGom` に進む rt-backed な組み込みモジュールで、callback は report tuple `(payload, message, payload_type, stack, goroutine, spawn)` 1 つを取る `func(rt.Tuple6[any, string, string, string, string, string]) struct{}` として渡る。内部の Go API は `rt.InstallPanicPolicy` / `rt.PanicReport` で、process-wide policy は atomic pointer に置くが、callback 自体は直列化しない — 複数 goroutine の panic は並行に同じ callback へ入り得る。`Panic.install` のような Gom callback からは raw payload を opaque に保ち、JSON Lines の例は `rt.PanicReportJSONL` が writer 注入で提供する。
+
+codegen の `go { ... }` は goroutine 先頭に `if rt.PanicPolicyInstalled() { defer rt.ObservePanic("<file>:<line>:<col>") }` を出す。policy 未設定時には defer 自体が走らず、runtime panic 出力を変えない。`Task.spawn` は capture boundary で `reportPanic` を直接呼び、observer が install されているときだけ internal な `propagatedPanic` wrapper に包んで `Task.await` へ送る。await 側を通った panic が別の `go {}` や外側 `Task` の root に届いても、wrapper marker で二重報告しない。wrapper は `Error()` を元 payload の表示へ委譲し、process 最終出力が内部 struct 名で劣化するのを避ける。
+
+`ObservePanic` / `Task` は report 後に必ず rethrow する observer-only 実装で、処理継続 recover は持たない。`message` は root の `error` / `fmt.Stringer` を panic isolate 付きで試し、複合値は reflection を depth 6・各容器 4 要素・各 string 128 rune までに制限する。map は concurrent iteration/write が fatal になり得るので中身を走査せず型名だけに留める。最後に escaping と 512 rune cap を掛けるため、cyclic slice/map や巨大文字列を `fmt` 素通りで深追いしない。policy 自身の panic は別の defer で isolate して stderr fallback を出し、元 panic を優先する。policy callback は child goroutine で走らせて完了を待つため、callback の `runtime.Goexit` は child だけを終わらせ元 panic を失わない。policy deadlock は同期的には防げないので契約違反である（[decision](decisions/2026-11-28-goroutine-panic-reporting-policy.md)）。
 
 ### 4.8 テスト
 

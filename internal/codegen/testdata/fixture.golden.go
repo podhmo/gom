@@ -140,6 +140,12 @@ func main_(u struct{}, jobs chan int64) struct{} {
 //line t.gom:12
 	go func() {
 //line t.gom:12
+		if rt.PanicPolicyInstalled() {
+//line t.gom:12
+			defer rt.ObservePanic("t.gom:12:36")
+		}
+
+//line t.gom:12
 		_ = struct{}{}
 //line t.gom:12
 	}()
@@ -432,6 +438,12 @@ func adders(u struct{}) func(int64) func(int64) int64 {
 func worker(jobs chan int64, src result.Result[int64, error]) struct{} {
 //line t.gom:34
 	go func() {
+//line t.gom:34
+		if rt.PanicPolicyInstalled() {
+//line t.gom:34
+			defer rt.ObservePanic("t.gom:34:16")
+		}
+
 //line t.gom:34
 		g := func(gu struct{}) result.Result[int64, error] {
 //line t.gom:33
