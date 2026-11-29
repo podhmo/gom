@@ -371,7 +371,9 @@ generated package with the emitted name. That name follows normal
 export rules: a `.gomi`-exported `fn map` is `func Map`, while an
 unexported/package-main `fn hash_string` is `func hashString`.
 Name/signature drift is reported by `go build`/`go test`, not
-Gom. stdlib uses it to give the cons-built combinators buffer
+Gom. Generated code includes an unused type witness for every
+non-embed extern declaration, so even an otherwise unused backing is
+checked. stdlib uses it to give the cons-built combinators buffer
 loops (`stdlib/list/impl.go`). Not allowed in `.gomi`
 (decisions/2026-11-18-cons-buffer-array-extern-impl.md).
 
@@ -400,11 +402,12 @@ rules — `"a b.txt"` and `` `c d.txt` ``. `_ "embed"` is added
 automatically; `import go _ "path"` also works as a general blank
 import (decisions/2026-11-23-extern-let-embed.md).
 
-An `@extern let` *without* `//gom:embed` that no Gom code
-references emits nothing, so a missing Go-side var goes unnoticed
-until some caller or test uses the binding — keep a reference or a
-Go-side test for every extern variable. (An embed extern always
-emits its `var` — the `//go:embed` directive needs it.)
+An `@extern let` *without* `//gom:embed` emits no value
+implementation, but generated code still includes an unused type
+witness assigning the backing variable to the declared type. Missing
+or drifting backing therefore fails `go build`/`go test` even when no
+Gom caller references it. (An embed extern is different: the compiler
+emits the backing `var` itself because `//go:embed` needs it.)
 
 ## nil and contract boundaries
 
