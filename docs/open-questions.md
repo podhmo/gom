@@ -44,7 +44,7 @@
 
 ### Go 相互運用
 
-- [ ] 未 import stdlib module candidate から import 追加 safe fix を出すか: wave58 lane A の note/data は import 手順を案内するが `fixes` は付けない。import block の有無・sorting/formatting・alias 衝突・複数 diagnostic 同時適用・`gom fix` の edit ownership を調査してから採否を決める。**wave59 lane D として採択**（2026-11-28、[prompts](sketch/2026-11-28-wave59-prompts.md)、[decision](decisions/2026-11-28-e0201-unimported-stdlib-candidates.md)）
+- [x] 未 import stdlib module candidate から import 追加 safe fix を出すか: **wave59 lane D で採用**。comment-aware insertion、canonical sort、`gom fix` の duplicate/ordering ownership を条件に実装する（[decision](decisions/2026-11-28-import-addition-safe-fix.md)、[調査](sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)）
 
 - [x] goroutine panic reporting policy を用意するか: **wave58 lane B で observer-only policy を採用**。gom が生成する `go {}` / `Task.spawn` の root で uncaught panic を structured report として同期観測し、必ず rethrow する。default は no-op、policy は process 初期化時に install、JSON Lines は encoder 例。`Task` capture 時に 1 回報告し `await` rethrow は marking で二重報告しない。Go library 内部の raw goroutine と fatal runtime error は対象外（[decision](decisions/2026-11-28-goroutine-panic-reporting-policy.md)、[調査](sketch/2026-11-28-wave58-lane-b-panic-reporting-verify.md)）。**wave59 lane A で実装済み**（2026-11-28、[実装検証](sketch/2026-11-28-wave59-lane-a-panic-reporting-verify.md)）
 - [ ] panic capture の boundary adapter を用意するか: spec は言語機能としての `recover` を提供しない。wave49 では見送り、wave58 lane B でも処理継続の capture は対象外だが、外部サービス呼び出しなどで Go 側 helper に panic を捕まえさせ `Result` 化する adapter 自体は未決のまま残す。`Go.func0` / `@extern fn` の形、置き場所、そもそも定型化するかは別途決める（[fit](sketch/ja/2026-11-26-dmmf-order-taking-fit.md)）
