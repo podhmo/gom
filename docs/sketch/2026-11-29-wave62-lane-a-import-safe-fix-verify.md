@@ -31,10 +31,13 @@
   - 新規 import group の declaration 前空行が重複しない
   - line comment ownership が保たれる
   - alias import 済み package へ重複 import が入らない
+- file 指定の `gom fix` は direct sibling `.gom` を package-unit name resolution にだけ含め、write allowlist は明示 input に限定する。兄弟 file の `result` record が stdlib `result` import fix を抑え、sibling 内の safe fix も適用されないことを CLI test で確認
 - `go test ./internal/resolve ./internal/build ./cmd/gom` — pass
 - spec §12、design §2.3、error-codes、decision index を同期
 
 ## 残件
+
+- build tag や package 条件付きの sibling `.gom` をどう解釈するかは未決。現行は directory/package unit の前提どおり direct sibling をすべて resolution context に入れる
 
 - declaration が 1 件もないファイルでは safe な declaration boundary がないため fix を出さない。需要が出たら package clause 直後の空白正規化を別途設計する
 - 既存 import 列が非 canonical な場合の並べ替えは gom fmt の責務とし、safe fix は挿入だけに限定する

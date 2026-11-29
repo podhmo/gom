@@ -1718,6 +1718,65 @@ fn f () -> Int = {
 	}
 }
 
+// TestFixUsesSiblingScopeButWritesOnlyExplicitInputs checks the
+// package-context boundary of file-scoped `gom fix`: sibling .gom
+// files resolve the same package scope, so a sibling `result` record
+// suppresses the erroneous stdlib import fix, while safe fixes in the
+// sibling itself stay unapplied because it was not an explicit input.
+func TestFixUsesSiblingScopeButWritesOnlyExplicitInputs(t *testing.T) {
+	t.Parallel()
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	mainSrc := `package main
+
+fn f () -> Int = result.length
+`
+	siblingSrc := `package main
+
+type Box = { length: Int }
+
+let result : Box = { length = 3 }
+
+fn sibling_unused () -> Unit = {
+  1 + 2
+  ()
+}
+`
+	dir := writeFiles(t, map[string]string{
+		"go.mod":      gomod,
+		"main.gom":    mainSrc,
+		"sibling.gom": siblingSrc,
+	})
+	mainPath := filepath.Join(dir, "main.gom")
+	siblingPath := filepath.Join(dir, "sibling.gom")
+
+	code, out, errout := invoke("fix", mainPath)
+	if code != 0 {
+		t.Fatalf("gom fix: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	if lines := jsonLines(t, out); len(lines) != 1 || lines[0]["kind"] != "summary" {
+		t.Fatalf("fix stream = %v, want summary only", lines)
+	}
+	got, err := os.ReadFile(mainPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != mainSrc {
+		t.Fatalf("explicit input changed: %q", got)
+	}
+	got, err = os.ReadFile(siblingPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != siblingSrc {
+		t.Fatalf("auto sibling input changed: %q", got)
+	}
+}
+
 // TestFixImportLeadingCommentAndAlias covers the two suppression or
 // ownership boundaries of the E0201 import fix: a line-comment block
 // stays with the import it introduced, while an alias import of the

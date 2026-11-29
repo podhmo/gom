@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -60,15 +61,23 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 		return diag.ExitInternal
 	}
 
+	writeInputs := inputs
+	resolveInputs, err := includeSiblingInputs(inputs)
+	if err != nil {
+		fmt.Fprintf(stderr, "gom fix: %v\n", err)
+		return diag.ExitInternal
+	}
 	srcs := map[string][]byte{}
-	for _, in := range inputs {
+	for _, in := range resolveInputs {
 		srcs[in.path] = in.src
 	}
 	// The .gom files of one directory compile as one package unit —
 	// fixes must see the same diagnostics `gom check` reports, so
 	// they attach to the same shared scope (sibling references
-	// resolve package-wide).
-	results, _, err := compileInputs(inputs, true, nil, "", nil)
+	// resolve package-wide). File arguments therefore pull their
+	// sibling .gom files into resolution, while inputSet below keeps
+	// the write allowlist limited to the files the user named.
+	results, _, err := compileInputs(resolveInputs, true, nil, "", nil)
 	if err != nil {
 		fmt.Fprintf(stderr, "gom fix: %v\n", err)
 		return diag.ExitInternal
@@ -81,13 +90,13 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 	// collection order.
 	diags.Sort()
 
-	applied := planFixes(diags, inputSet(inputs))
+	applied := planFixes(diags, inputSet(writeInputs))
 
 	// Land the accepted edits, one write per touched file; summary
 	// outputs are the files actually rewritten.
-	rep := diag.Report{Files: inputNames(inputs)}
+	rep := diag.Report{Files: inputNames(writeInputs)}
 	var writeErrs []error
-	for _, in := range inputs {
+	for _, in := range writeInputs {
 		var edits []diag.Edit
 		for _, a := range applied {
 			for _, e := range a.Edits {
@@ -128,6 +137,47 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 		return diag.ExitInternal
 	}
 	return rep.ExitCode()
+}
+
+// includeSiblingInputs adds the direct sibling .gom files of explicit
+// source inputs as auto inputs. They participate in package-unit name
+// resolution but, because inputSet is built from the original inputs,
+// are never rewrite targets. Interface files are their own scope and
+// do not pull siblings.
+func includeSiblingInputs(inputs []input) ([]input, error) {
+	out := append([]input{}, inputs...)
+	seen := map[string]bool{}
+	for _, in := range inputs {
+		seen[inputKey(in.path)] = true
+	}
+	for _, in := range inputs {
+		if in.iface {
+			continue
+		}
+		dir := filepath.Dir(filepath.Clean(in.path))
+		matches, err := filepath.Glob(filepath.Join(dir, "*.gom"))
+		if err != nil {
+			return nil, err
+		}
+		sort.Strings(matches)
+		for _, path := range matches {
+			if st, err := os.Stat(path); err != nil || st.IsDir() {
+				continue
+			}
+			clean := filepath.Clean(path)
+			key := inputKey(clean)
+			if seen[key] {
+				continue
+			}
+			src, err := os.ReadFile(clean)
+			if err != nil {
+				return nil, fmt.Errorf("read %s: %w", clean, err)
+			}
+			seen[key] = true
+			out = append(out, input{path: clean, src: src, auto: true})
+		}
+	}
+	return out, nil
 }
 
 // inputSet returns the set of input paths — the files gom fix is
