@@ -28,3 +28,7 @@ wave63 の採用 lane・順序・scope は `docs/sketch/2026-11-29-wave63-prompt
 - merge は podhmo が行う。Devin は merge しない
 - 完了前に `gofmt -l .`（空）、`go vet ./...`、`go test ./...`、`sh scripts/check-sumtype.sh` を通す
 ```
+
+## closeout 後の確認
+
+wave63 lane PR #367/#368/#370/#371/#372/#373 を podhmo が merge したら、closeout PR の round merge 状態と最新 main CI を確認する。check / fuzz advisory が失敗していれば原因を切り分け、closeout merge 前に小さい follow-up PR へ分ける。lane merge 後の実装 bug は closeout に混ぜない。closeout PR 自体は merge しない。

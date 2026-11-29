@@ -39,8 +39,12 @@ CI; blocks marked `fail` are verified to produce a diagnostic.
    read the package's existing `.gomi` directly. Do not run `gom info`
    merely to inspect one: on an implementation directory it drafts or
    rewrites the interface (`gom info -o -` prints a draft without
-   writing). Do not rely on memorized or copied member inventories —
-   they go stale first.
+   writing). During regeneration, a new lowercase `fn` or single-name
+   `let` absent from the prior public surface and private claims is
+   written as a `//gom:private` claim rather than published; make a
+   member public by moving its declaration into the `.gomi` surface.
+   Do not rely on memorized or copied member inventories — they go
+   stale first.
 3. **Read before writing.** New syntax? Check `docs/spec.md` (or the
    matching `references/` file here) and copy a working pattern from
    `tutorial/NN-*/main.gom`. Never improvise surface syntax.
