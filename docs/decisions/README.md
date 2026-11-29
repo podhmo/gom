@@ -274,7 +274,7 @@
 | [uint-first-class](2026-11-25-uint-first-class.md) | `Uint` / `Uint64` を第一級整数型にする | 採用 |
 | [write-failure-e0003](2026-11-25-write-failure-e0003.md) | write 失敗は E0003 診断（exit 2 → 1） | 採用 |
 | [writeoperand-type-driven](2026-11-25-writeoperand-type-driven.md) | nested operand の括弧判定は静的型駆動にする | 採用 |
-| [gomi-abstract-private-carry](2026-11-26-gomi-abstract-private-carry.md) | `.gomi` の abstract / private 意図は directive で再生成に引き継ぐ | 採用 |
+| [gomi-abstract-private-carry](2026-11-26-gomi-abstract-private-carry.md) | `.gomi` の abstract / private 意図は directive で再生成に引き継ぐ（一部を [gom-info-new-helper-private-default](2026-11-29-gom-info-new-helper-private-default.md) で置き換え） | 採用 |
 | [module-local-transitive-emit](2026-11-26-module-local-transitive-emit.md) | `gom build` / `gom run` は module-local の `.gom` dependency を推移的に emit する | 採用（prototype 検証済み） |
 | [string-byte-surface](2026-11-26-string-byte-surface.md) | 文字列操作は stdlib package の byte 面に置く | 採用（prototype 検証済み） |
 | [agent-skill-tool-inventory](2026-11-27-agent-skill-tool-inventory.md) | agent skill の inventory はツール問い合わせへ寄せる | 採用 |
@@ -315,6 +315,7 @@
 | [examples-remaining-freshness](2026-11-29-examples-remaining-freshness.md) | examples の残 freshness audit と modernization 境界 | 採用 |
 | [generated-code-bench-pairs](2026-11-29-generated-code-bench-pairs.md) | generated code benchmark pair を bench/ に置く | 採用 |
 | [generated-go-placement-boundary](2026-11-29-generated-go-placement-boundary.md) | generated `.go` placement / ephemeral build 境界 | 採用 |
+| [gom-info-new-helper-private-default](2026-11-29-gom-info-new-helper-private-default.md) | `gom info` 再生成の新規 lowercase value は private default にする | 採用 |
 | [runtime-value-shape](2026-11-29-runtime-value-shape.md) | 値表示・幅丸め・structural equality を rt.Shape へ集約する | 採用 |
 | [tutorial-examples-freshness](2026-11-29-tutorial-examples-freshness.md) | tutorial/examples freshness audit と更新方針 | 採用（監査済み・wave61 lane A–E として採択済み） |
 <!-- END GENERATED -->

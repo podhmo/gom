@@ -64,6 +64,43 @@ func scanPrivate(src []byte) map[string]privateClaim {
 	return out
 }
 
+// priorMemberNames returns every member named by a prior interface,
+// independent of signature preservation. Regeneration uses membership
+// as the author's explicit public API intent; private claims are
+// tracked separately because their declarations are absent here.
+func priorMemberNames(src []byte) map[string]bool {
+	if len(src) == 0 {
+		return nil
+	}
+	f, _ := syntax.ParseInterface(src, "<prior>.gomi")
+	if f == nil {
+		return nil
+	}
+	out := map[string]bool{}
+	for _, decl := range f.Decls {
+		switch d := decl.(type) {
+		case *syntax.FnDecl:
+			if d.Name != nil {
+				out[d.Name.Name] = true
+			}
+		case *syntax.LetDecl:
+			names := map[string]bool{}
+			bindNames(d.Pat, names)
+			for name := range names {
+				out[name] = true
+			}
+		case *syntax.TypeDecl:
+			if d.Name != nil {
+				out[d.Name.Name] = true
+			}
+		case *syntax.ImportDecl, *syntax.TestDecl, *syntax.ExternDecl:
+		default:
+			panic("unreachable")
+		}
+	}
+	return out
+}
+
 // directiveLines returns exact-prefix line comments outside block
 // comments. It deliberately does not apply attachment rules: private
 // claims name a member that is not present to attach to.

@@ -2516,9 +2516,9 @@ fn push (q: Queue Int) (x: Int) -> Unit
 	if err != nil {
 		t.Fatalf("lib.gomi not written: %v", err)
 	}
-	// `pop` is new in the draft, so the file really did regenerate.
-	if !strings.Contains(string(gomi), "fn pop") {
-		t.Fatalf("draft missing the new member:\n%s", gomi)
+	// `pop` is new, so regeneration hides it behind a private claim.
+	if !strings.Contains(string(gomi), "//gom:private fn pop (q: Queue Int) -> Int") {
+		t.Fatalf("draft did not hide the new member:\n%s", gomi)
 	}
 	if !strings.Contains(string(gomi), "//gom:mutable Queue") {
 		t.Fatalf("regenerated draft dropped //gom:mutable Queue:\n%s", gomi)
@@ -2663,6 +2663,63 @@ fn public () -> Int = helper 1
 	}
 	if strings.Contains(text, "//gom:private fn helper") {
 		t.Fatalf("stale private claim survived a signature change:\n%s", text)
+	}
+}
+
+func TestInfoRegenerationHidesNewMembers(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn public () -> Int = helper 1
+
+fn helper (x: Int) -> Int = x
+
+let hidden_value : Int = 2
+
+type Hidden =
+  | H1
+  | H2 Int
+`,
+		"lib/lib.gomi": `package lib
+
+fn public () -> Int
+`,
+	})
+	info := func() string {
+		t.Helper()
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+		if err != nil {
+			t.Fatalf("lib.gomi not written: %v", err)
+		}
+		return string(gomi)
+	}
+
+	text := info()
+	for _, want := range []string{
+		"//gom:private fn helper (x: Int) -> Int",
+		"//gom:private let hidden_value: Int",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("new member was not hidden as %q:\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "\nfn helper (x: Int)") {
+		t.Errorf("new member became public:\n%s", text)
+	}
+	if !strings.Contains(text, "\ntype Hidden =") {
+		t.Errorf("new type member missing — the private default applies to lowercase values, not type exports:\n%s", text)
+	}
+	if !strings.Contains(text, "\nfn public () -> Int") {
+		t.Errorf("existing public member missing:\n%s", text)
+	}
+	if again := info(); again != text {
+		t.Fatalf("second regeneration was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
 	}
 }
 

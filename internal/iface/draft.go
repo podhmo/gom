@@ -31,9 +31,13 @@ type Source struct {
 // (docs/open-questions.md). The output is canonical text; gom info
 // writes it only when it differs from the existing file.
 //
-// The draft is a starting point: it publishes every member, so the
-// author trims what should stay private and may replace a concrete
-// `type T = ...` with the abstract `type T`.
+// The initial draft is a starting point: it publishes every member,
+// so the author trims what should stay private and may replace a
+// concrete `type T = ...` with the abstract `type T`. Regeneration
+// keeps that explicit surface as the API boundary: a lowercase value
+// member absent from both the prior public declarations and private
+// claims is drafted as a new `//gom:private` claim instead of being
+// published by default.
 //
 // prior, when non-nil, is the previous .gomi text. Its
 // `//gom:mutable` directives carry across regeneration onto the
@@ -58,6 +62,7 @@ func Draft(srcs []Source, prior []byte) []byte {
 	d.noescape = ScanNoescape(prior)
 	d.notaint = ScanNotaint(prior)
 	d.priorSigs, d.priorPkg = priorSigTexts(prior)
+	d.priorMembers = priorMemberNames(prior)
 	d.private = scanPrivate(prior)
 	d.abstract = scanAbstract(prior)
 	d.priorAbstract = priorAbstractTypes(prior)
@@ -82,6 +87,7 @@ func Draft(srcs []Source, prior []byte) []byte {
 		d.noescape = nil
 		d.notaint = nil
 		d.priorSigs = nil
+		d.priorMembers = nil
 		d.private = nil
 		d.abstract = nil
 		d.priorAbstract = nil
@@ -157,6 +163,7 @@ type drafter struct {
 	noescape      map[string][]int        // prior `//gom:noescape` indices by member
 	notaint       map[string][]int        // prior `//gom:result-notaint` indices by member
 	priorSigs     map[string]string       // canonical prior member signatures
+	priorMembers  map[string]bool         // members explicitly present in the prior interface
 	priorPkg      string                  // package clause of the prior interface
 	private       map[string]privateClaim // file-level private claims by member
 	privateLines  []string                // claims carried into this draft
@@ -179,11 +186,13 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 		aliasesBefore := maps.Clone(d.usedAlias)
 		var lines []string
 		memberName := ""
+		valueMember := false
 		switch decl := decl.(type) {
 		case *syntax.FnDecl:
 			if decl.TestOnly || decl.Name == nil {
 				continue
 			}
+			valueMember = true
 			td, _ := typed[decl.Name.Name].(*check.FnDecl)
 			if td == nil {
 				continue
@@ -201,6 +210,7 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 			if decl.TestOnly {
 				continue
 			}
+			valueMember = true
 			names := patNames(decl.Pat)
 			if len(names) == 1 {
 				memberName = names[0]
@@ -226,9 +236,16 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 		if len(lines) == 0 {
 			continue
 		}
-		if claim, ok := d.private[memberName]; ok && memberName != "" {
-			if claim.canon == canonicalPrivateText(declarationLines(lines), d.currentAliases()) {
-				d.privateLines = append(d.privateLines, "//gom:private "+claim.text)
+		if memberName != "" {
+			if claim, ok := d.private[memberName]; ok {
+				if claim.canon == canonicalPrivateText(declarationLines(lines), d.currentAliases()) {
+					d.privateLines = append(d.privateLines, "//gom:private "+claim.text)
+					d.imports = importsBefore
+					d.usedAlias = aliasesBefore
+					continue
+				}
+			} else if valueMember && d.priorMembers != nil && !d.priorMembers[memberName] {
+				d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declarationLines(lines)))
 				d.imports = importsBefore
 				d.usedAlias = aliasesBefore
 				continue
