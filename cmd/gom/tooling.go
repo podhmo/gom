@@ -67,6 +67,9 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "gom fix: %v\n", err)
 		return diag.ExitInternal
 	}
+	for i := range resolveInputs {
+		resolveInputs[i].groupDir = filepath.Dir(inputKey(resolveInputs[i].path))
+	}
 	srcs := map[string][]byte{}
 	for _, in := range resolveInputs {
 		srcs[in.path] = in.src
@@ -100,7 +103,7 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 		var edits []diag.Edit
 		for _, a := range applied {
 			for _, e := range a.Edits {
-				if e.Span.File == in.path {
+				if inputKey(e.Span.File) == inputKey(in.path) {
 					edits = append(edits, e)
 				}
 			}
@@ -192,7 +195,7 @@ func includeSiblingInputs(inputs []input) ([]input, error) {
 func inputSet(inputs []input) map[string]bool {
 	s := make(map[string]bool, len(inputs))
 	for _, in := range inputs {
-		s[in.path] = true
+		s[inputKey(in.path)] = true
 	}
 	return s
 }
@@ -216,7 +219,8 @@ func planFixes(diags diag.List, files map[string]bool) []diag.Applied {
 			applied = append(applied,
 				diag.Applied{Code: d.Code, Title: f.Title, Edits: f.Edits, Import: f.Import})
 			for _, e := range f.Edits {
-				taken[e.Span.File] = append(taken[e.Span.File], e.Span)
+				key := inputKey(e.Span.File)
+				taken[key] = append(taken[key], e.Span)
 			}
 			break // one fix per diagnostic
 		}
@@ -329,10 +333,10 @@ func cloneApplied(a diag.Applied) diag.Applied {
 // Insertions at a span's edge do not overlap it.
 func fixApplicable(f diag.Fix, files map[string]bool, taken map[string][]diag.Span) bool {
 	for _, e := range f.Edits {
-		if !e.Span.Valid() || !files[e.Span.File] {
+		if !e.Span.Valid() || !files[inputKey(e.Span.File)] {
 			return false
 		}
-		for _, t := range taken[e.Span.File] {
+		for _, t := range taken[inputKey(e.Span.File)] {
 			if e.Span.Start < t.End && t.Start < e.Span.End {
 				return false
 			}

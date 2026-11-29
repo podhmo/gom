@@ -39,6 +39,9 @@ type input struct {
 	// auto marks a module-local source dependency discovered from
 	// imports rather than a file or directory the user named.
 	auto bool
+	// groupDir optionally overrides the package-unit grouping directory
+	// without changing the user-facing path carried by diagnostics.
+	groupDir string
 }
 
 // compileOptions builds the driver options for one input: a
@@ -131,13 +134,12 @@ func compileInputs(inputs []input, checkOnly bool, bc *buildCache, outFlag strin
 			results[i] = r
 			continue
 		}
-		// Canonicalize the path before grouping — `pkg/../pkg/b.gom`,
-		// `pkg/a.gom`, a relative path, and its absolute spelling name the
-		// same directory, and an unnormalized dir would split one package
-		// into two units. input.path keeps the user-facing spelling for spans.
+		// Clean the path before grouping — `pkg/../pkg/b.gom` and
+		// `pkg/a.gom` name the same directory, and an unnormalized dir
+		// would split one package into two units.
 		dir := filepath.Dir(filepath.Clean(in.path))
-		if abs, err := filepath.Abs(dir); err == nil {
-			dir = filepath.Clean(abs)
+		if in.groupDir != "" {
+			dir = in.groupDir
 		}
 		if _, ok := groups[dir]; !ok {
 			order = append(order, dir)
