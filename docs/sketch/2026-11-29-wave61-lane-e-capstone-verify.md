@@ -22,6 +22,7 @@
 - `gom info tutorial/26-packages-tooling/fraction` — private intent 追加後は byte-identical で稳定
 - abstract 確認 probe: client 側の `f.num` は `Fraction has no field or method num` で E0401
 - clean checkout 相当（generated `main.go` / `fraction.go` / `ops.go` 削除）で `go test ./tutorial -count=1` — pass。`26-packages-tooling` / `27-extern-shim` を両方含む
+- `go test -race ./internal/build -run FuzzCompile -count=1` — pass。multi-package seed に加え、handwritten Go backing を持つ `@extern` seed も single-file compile oracle から除外
 
 ## 観測
 
@@ -29,6 +30,7 @@
 - `gom run` は same-module dependency を発見し、`fraction/fraction.go` / `fraction/ops.go` / `main.go` を source tree へ emit して link した
 - `package main` の `@extern fn` は exported API がないため lowercase emitted name になる。step 27 では `hash_string` → `hashString` を shim 側で使い、library package では `.gomi` 公開面が exported Go name になる旨をコメントで示した
 - handwritten shim は scratch module harness が自動で copy しないと single-file tutorial では成立しない。generated output と handwritten source の区別は「same-directory `.gom` 由来の file 名か」で判定する
+- FuzzCompile は generated Go を単体で typecheck するため、`@extern` backing の handwritten Go が見えない。multi-package dependency emit と同じく driver-level input なので、compile fuzz seed policy 側で責務を分離した
 
 ## 残件
 
