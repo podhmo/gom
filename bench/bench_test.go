@@ -129,6 +129,29 @@ func BenchmarkAllocation(b *testing.B) {
 	}
 }
 
+func BenchmarkInlineBoundary(b *testing.B) {
+	b.Run("gom/direct", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = scoref2p1(gomf2p1Input)
+		}
+	})
+	b.Run("gom/opaque", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueGomScoref2p1(gomf2p1Input)
+		}
+	})
+	b.Run("handwritten/direct", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = handScoreF2P1(handf2p1Input)
+		}
+	})
+	b.Run("handwritten/opaque", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueHandScoref2p1(handf2p1Input)
+		}
+	})
+}
+
 func BenchmarkMatchMatrix(b *testing.B) {
 	b.Run("gom/f2p0", func(b *testing.B) {
 		for i := 0; i < b.N; i++ {

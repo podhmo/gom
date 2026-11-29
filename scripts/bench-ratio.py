@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 line_re = re.compile(
-    r"^(Benchmark(?:Dispatch|Match|MatchMatrix|Allocation))/(gom|handwritten)(?:/([0-9A-Za-z]+))?(?:-\d+)?\s+"
+    r"^(Benchmark(?:Dispatch|Match|MatchMatrix|InlineBoundary|Allocation))/(gom|handwritten)(?:/([0-9A-Za-z]+))?(?:-\d+)?\s+"
     r"\d+\s+([0-9.]+)\s+ns/op\s+([0-9.]+)\s+B/op\s+([0-9.]+)\s+allocs/op"
 )
 
