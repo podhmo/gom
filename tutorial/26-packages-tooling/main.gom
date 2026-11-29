@@ -1,0 +1,36 @@
+// Step 26: packages, interface files, and tooling — a capstone.
+//
+// `fraction/` is a two-file Gom library package. Its `fraction.gomi`
+// exports `Fraction` as an abstract type, so the invariant "den is
+// positive and nonzero, and num/den are reduced" can only be established
+// by the library's `make`/`add` functions. `gom build`/`gom run` emits
+// imported Gom dependencies beside their sources; `gom info` regenerates
+// interface drafts while preserving `//gom:abstract` / `//gom:private`
+// intent. This step also uses exactly one small `@extern` shim
+// (`fraction/gcd_impl`, implemented in `fraction/extern.go`).
+package main
+
+import go "fmt"
+import "github.com/podhmo/gom/tutorial/26-packages-tooling/fraction"
+
+fn print_make (num: Int) (den: Int) -> Unit = match fraction.make num den {
+  Ok f -> ignore fmt.Println "make ${num}/${den} = ${fraction.show f}"
+  Err e -> ignore fmt.Println "make ${num}/${den} = err ${e}"
+}
+
+fn main () -> Unit = {
+  print_make 2 4
+  print_make 10 (0 - 15)
+  print_make 1 0
+  let half = match fraction.make 1 2 {
+    Ok f -> f
+    Err _ -> todo ()
+  }
+  let third = match fraction.make 1 3 {
+    Ok f -> f
+    Err _ -> todo ()
+  }
+  let sum = fraction.add half third
+  ignore fmt.Println "sum ${fraction.show sum} (${fraction.num sum}/${fraction.den sum})"
+  ()
+}

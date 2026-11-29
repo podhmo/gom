@@ -1,0 +1,10 @@
+package fraction
+
+fn num (f: Fraction) -> Int = f.num
+
+fn den (f: Fraction) -> Int = f.den
+
+fn add (a: Fraction) (b: Fraction) -> Fraction =
+  reduce (a.num * b.den + b.num * a.den) (a.den * b.den)
+
+fn show (f: Fraction) -> String = "${f.num}/${f.den}"
