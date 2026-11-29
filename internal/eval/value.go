@@ -441,13 +441,6 @@ func shapeOf(v Value) *rt.Shape {
 	}
 }
 
-// writeOperand renders v in operand position through rt's shared shape
-// canonical: composite values are parenthesized so `Add (Num 1) (Num 2)`
-// and `[(1, 2)]` stay unambiguous.
-func writeOperand(sb *strings.Builder, v Value) {
-	rt.WriteShapeOperand(sb, shapeOf(v))
-}
-
 // hostBoxRepr names the emitted Go type a boxed value was recorded
 // with. Foreign named scalars need the static tag: their eval
 // payload is only the underlying scalar Value, so the payload alone
