@@ -7,13 +7,19 @@
 // Gom function (spec 8.8). `@method` grows a Go method on your own
 // record type so it satisfies a Go interface (spec 8.9): the fn is
 // called normally, and the record is assignable to the interface.
+// `@method(GoName)` pins a verbatim Go name such as `ServeHTTP`;
+// `Result T GoError` unwraps to Go's `(T, error)`. Interface
+// conformance compares the raw Go widths, so root `int`/`int64`
+// positions are spelled `Int`/`Int64` respectively.
 // `Go.Any` is `any`; `Go.try_as x : Option T` is the comma-ok
 // type-assertion face.
 package main
 
-import go "fmt"
-import go "errors"
 import go "context"
+import go "errors"
+import go "fmt"
+import go "io"
+import go "net/http"
 
 type Greeter = { name: String }
 
@@ -28,6 +34,27 @@ type Failure = { reason: String }
 @method
 fn (f: Failure) error () -> String = f.reason
 
+type Counter = { n: Int }
+
+// `write` emits `Write([]byte) (int, error)` because the
+// `Result Int GoError` boundary unwraps to `(int, error)`.
+@method
+fn (c: Counter) write (p: List Byte) -> Result Int GoError = Ok c.n
+
+type Handler = { tag: String }
+
+// Initialisms need the verbatim spelling: this emits ServeHTTP,
+// not ServeHttp, so the record satisfies http.Handler.
+@method(ServeHTTP)
+fn (h: Handler) serve_http (w: http.ResponseWriter) (r: Ptr http.Request) -> Unit = ()
+
+type Cursor = { pos: Int }
+
+// io.Seeker is `Seek(int64, int) (int64, error)`: the int64
+// positions must be `Int64`, while the raw int position is `Int`.
+@method
+fn (c: Cursor) seek (offset: Int64) (whence: Int) -> Result Int64 GoError = Ok 0
+
 fn show_opt (o: Option String) -> String = match o {
   Some s -> "some ${s}"
   None -> "none"
@@ -37,21 +64,31 @@ fn main () -> Unit = {
   // context.WithCancel returns a `func()` — a `Go.Func0 Unit`.
   let (_ctx, cancel) = context.WithCancel (context.Background ())
   (Go.fn0 cancel) ()
-  ignore (fmt.Println "cancelled")
+  ignore fmt.Println "cancelled"
   // @method: assignable at interface-typed positions.
   let g = { name = "world" }
-  let st : fmt.Stringer = g
-  ignore (fmt.Println st)
+  let st: fmt.Stringer = g
+  ignore fmt.Println st
   // The ordinary call takes receiver then params — `string g ()`.
-  ignore (fmt.Println (string g ()))
+  ignore fmt.Println (string g ())
   let f = { reason = "boom" }
-  let e : GoError = f
-  ignore (fmt.Println "err ${e.Error ()}, self ${errors.Is e e}")
+  let e: GoError = f
+  ignore fmt.Println "err ${e.Error ()}, self ${errors.Is e e}"
+  // These assignments are the conformance checks: they compile only
+  // because the emitted method sets match the Go interfaces.
+  let counter: Counter = { n = 3 }
+  let writer: io.Writer = counter
+  let handler: http.Handler = Handler { tag = "x" }
+  let seeker: io.Seeker = Cursor { pos = 0 }
+  ignore writer
+  ignore handler
+  ignore seeker
+  ignore fmt.Println "writer/handler/seeker conform"
   // Go.Any boxes anything; Go.try_as is the only way back out.
-  let v : Go.Any = 42
-  ignore (fmt.Println (Go.try_as v : Option Int))
-  let s : Go.Any = "text"
-  ignore (fmt.Println (show_opt (Go.try_as s : Option String)))
-  ignore (fmt.Println (show_opt (Go.try_as v : Option String)))
+  let v: Go.Any = 42
+  ignore fmt.Println (Go.try_as v : Option Int)
+  let s: Go.Any = "text"
+  ignore fmt.Println (show_opt (Go.try_as s : Option String))
+  ignore fmt.Println (show_opt (Go.try_as v : Option String))
   ()
 }

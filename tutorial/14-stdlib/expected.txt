@@ -1,6 +1,10 @@
 mapped [2, 4, 6]
 evens [2, 4, 6]
 total 12
+filter_map [10, 30]
+some 20
+traverse [10, 20]
+sequence err no
 some 2
 none
 get 9

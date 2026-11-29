@@ -2,6 +2,7 @@ cancelled
 hello world
 hello world
 err boom, self true
+writer/handler/seeker conform
 {42}
 some text
 none

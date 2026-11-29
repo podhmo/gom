@@ -52,13 +52,13 @@ go test ./tutorial/            # the same drive as a Go test
 | 11 | `11-polymorphic-functions` | Top-level polymorphism, monomorphic function aliases, partial application, captured closures, and recursive alias chains |
 | 12 | `12-result-values` | Result-valued pipelines inside a Unit function, skipped steps, continuation after failure, and explicit `try` |
 | 13 | `13-loops` | `for pat in xs` over `List`/`View`/tuples, `List.slice`/`List.view`, and `@tailrec` |
-| 14 | `14-stdlib` | Builtin `List`/`Option`/`Result` module surfaces and `import "cmp"` comparison dictionaries |
+| 14 | `14-stdlib` | Builtin `List`/`Option`/`Result` module surfaces — including `filter_map`, `find_map`, `traverse_result`, `Result.sequence` — and `import "cmp"` comparison dictionaries |
 | 15 | `15-mutable` | `Ref` cells captured by closures and `Array` build buffers |
 | 16 | `16-scope` | `Scope.run`/`defer`/`on_err` cleanup and `run_result`/`defer_err` |
 | 17 | `17-tests` | `test` blocks, `@test` helpers, `assert`/`assert_eq`/`snapshot`, and `gom test` |
 | 18 | `18-concurrency` | `go { }`, `Chan`/`RecvChan`/`SendChan`, `select` receive/send/`default` arms, `Task` |
-| 19 | `19-go-boundary` | `Ptr.new` + field writes for Go structs, `Go.conv`, `Go.nil`, `Go.Slice`, `Go.Map`, `..xs` spread |
-| 20 | `20-go-callbacks` | `Go.funcN`/`Go.fnN` conversions, `@method` interfaces, `Go.Any`/`Go.try_as` |
+| 19 | `19-go-boundary` | `Ptr.new` + field writes for Go structs, `Go.conv` and integer widths, `Go.nil`, `Go.Slice`, `Go.Map`, `..xs` spread |
+| 20 | `20-go-callbacks` | `Go.funcN`/`Go.fnN` conversions, `@method` interfaces — verbatim names, `Result` returns, raw integer widths — `Go.Any`/`Go.try_as` |
 | 21 | `21-sugar` | `type alias`, record spread `~..opts`, and labeled lambdas |
 | 22 | `22-struct-tags` | Go struct tags on record fields — `json:"name"` through `encoding/json` |
 | 23 | `23-defined-types` | One-field records peel to Go defined types (`type UserId int64`) — literal/record spellings, no implicit conversion |

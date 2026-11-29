@@ -12,8 +12,8 @@ package main
 
 import go "fmt"
 import go "net/http"
-import go "time"
 import go "slices"
+import go "time"
 
 fn show_opt (o: Option Int) -> String = match o {
   Some n -> "some ${n}"
@@ -29,33 +29,41 @@ fn main () -> Unit = {
     c.Timeout = 5 * time.Second
     c
   }
-  ignore (fmt.Println "timeout ${c.Timeout}")
+  ignore fmt.Println "timeout ${c.Timeout}"
   // `Ptr.get`/`Ptr.set` dereference; `is_nil`/`to_option` are the
   // safe nil faces.
   let p = Ptr.make 1
   Ptr.set p 42
-  ignore (fmt.Println "ptr ${Ptr.get p}")
+  ignore fmt.Println "ptr ${Ptr.get p}"
   let fresh: Ptr Int = Ptr.new ()
-  ignore (fmt.Println "nil ${Ptr.is_nil fresh}, safe ${Ptr.to_option fresh}")
+  ignore fmt.Println "nil ${Ptr.is_nil fresh}, safe ${Ptr.to_option fresh}"
   // `Go.conv`: explicit conversion where Go would allow `T(x)`.
   let n = Go.conv 300 : Int32
-  ignore (fmt.Println "i32 ${n + 1}")
+  ignore fmt.Println "i32 ${n + 1}"
+  // Width is part of the value's type: `Int`/`Int64` are signed
+  // 64-bit, `Uint`/`Uint64` unsigned 64-bit, and `Int32` signed
+  // 32-bit. A literal must fit the conversion target — the same
+  // 3000000000 below is E0417 if the target is `Int32`.
+  let wide = Go.conv 3000000000 : Int64
+  ignore fmt.Println "i64 ${wide}"
+  let unsigned = Go.conv 3000000000 : Uint64
+  ignore fmt.Println "u64 ${unsigned}"
   // `Go.Slice` shares Go's backing — in-place Go calls like
   // `slices.SortFunc` actually mutate it (a `List` would be copied,
   // and the warning W0501 tells you the sort would be invisible).
   let xs: List Int = [3, 1, 2]
   let gs: Go.Slice Int = Go.conv xs : Go.Slice Int
-  ignore (fmt.Println "len ${Go.Slice.length gs}, at 9 ${Go.Slice.get gs 9}")
-  ignore (slices.SortFunc gs (Go.func2 (fn (a: Int) (b: Int) -> a - b)))
-  ignore (fmt.Println "sorted ${Go.Slice.to_list gs}")
+  ignore fmt.Println "len ${Go.Slice.length gs}, at 9 ${Go.Slice.get gs 9}"
+  ignore slices.SortFunc gs (Go.func2 (fn (a: Int) (b: Int) -> a - b))
+  ignore fmt.Println "sorted ${Go.Slice.to_list gs}"
   // `Go.nil ()` supplies nil for nil-able types; `Go.Map` wraps maps.
   let empty: Go.Slice Int = Go.nil ()
-  ignore (fmt.Println "nil slice len ${Go.Slice.length empty}")
+  ignore fmt.Println "nil slice len ${Go.Slice.length empty}"
   let m: Go.Map String Int = Go.Map.make ()
   Go.Map.set m "one" 1
   Go.Map.set m "two" 2
-  ignore (fmt.Println "map len ${Go.Map.length m}, two ${show_opt (Go.Map.get m "two")}")
+  ignore fmt.Println "map len ${Go.Map.length m}, two ${show_opt (Go.Map.get m "two")}"
   // `..xs` spreads a List into a variadic call (spec 8.1).
-  ignore (fmt.Println (..["via", "spread"]))
+  ignore fmt.Println (..["via", "spread"])
   ()
 }
