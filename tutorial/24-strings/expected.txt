@@ -1,0 +1,6 @@
+len 7
+slice hé
+runes ['h', 'é', '🙂']
+byte Some 195
+missing None
+badrunes ['a', '�']
