@@ -95,7 +95,7 @@ func TestScanAbstractSeesThroughInlineBlockComment(t *testing.T) {
 
 func TestImportAliasesUnfoldStdlibShortNames(t *testing.T) {
 	src := []byte("package m\n\nimport \"cmp\"\n")
-	if got := importAliases(src)["cmp"]; got != "github.com/podhmo/gom/stdlib/cmp" {
+	if got := importAliases(src)["cmp"]; got != "gom:github.com/podhmo/gom/stdlib/cmp" {
 		t.Fatalf("cmp alias path = %q", got)
 	}
 }
@@ -104,7 +104,7 @@ func TestPriorSigTextsUseImportPaths(t *testing.T) {
 	src := []byte("package m\n\nimport \"cmp\"\n\nfn f (x: cmp.Eq Int) -> cmp.Eq Int\n")
 	sigs, _ := priorSigTexts(src)
 	got := sigs["f"]
-	want := canonicalPrivateText("fn f (x: cmp.Eq Int) -> cmp.Eq Int", map[string]string{"cmp": "github.com/podhmo/gom/stdlib/cmp"})
+	want := canonicalPrivateText("fn f (x: cmp.Eq Int) -> cmp.Eq Int", map[string]string{"cmp": "gom:github.com/podhmo/gom/stdlib/cmp"})
 	if got != want {
 		t.Fatalf("prior sig = %q, want %q", got, want)
 	}

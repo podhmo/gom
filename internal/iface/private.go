@@ -165,8 +165,9 @@ func priorAbstractTypes(src []byte) map[string]int {
 }
 
 // importAliases maps the interface's rendered import qualifiers to
-// their canonical paths. Import paths, not collision-dependent alias
-// numbering, are the stable identity private signatures compare.
+// their canonical import kind+paths. Kind and path, not collision-dependent
+// alias numbering, are the stable identity private signatures compare:
+// a Gom package and its raw Go implementation can share one path.
 func importAliases(src []byte) map[string]string {
 	f, _ := syntax.ParseInterface(src, "<prior>.gomi")
 	if f == nil {
@@ -182,7 +183,11 @@ func importAliases(src []byte) map[string]string {
 		if im.Name != nil && im.Name.Name != "" {
 			alias = im.Name.Name
 		}
-		out[alias] = canonicalIfaceImportPath(im.Path)
+		kind := "gom:"
+		if im.Go {
+			kind = "go:"
+		}
+		out[alias] = kind + canonicalIfaceImportPath(im.Path)
 	}
 	return out
 }

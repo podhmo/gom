@@ -2861,6 +2861,100 @@ func TestInfoFileInputTreatsBracketsInPathLiterally(t *testing.T) {
 	}
 }
 
+func TestInfoPrivateClaimFollowsChangedImportAlias(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go tm "time"
+
+let time : Int = 1
+
+fn helper (d: tm.Duration) -> tm.Duration = d
+`,
+		"lib/lib.gomi": `package lib
+
+import go "time"
+
+//gom:private fn helper (d: time.Duration) -> time.Duration
+`,
+	})
+	info := func() string {
+		t.Helper()
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(gomi)
+	}
+	text := info()
+	if !strings.Contains(text, `import go time2 "time"`) || !strings.Contains(text, "//gom:private fn helper (d: time2.Duration) -> time2.Duration") {
+		t.Fatalf("private claim did not follow the rewritten import alias:\n%s", text)
+	}
+	if again := info(); again != text {
+		t.Fatalf("rewritten private claim was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
+	}
+}
+
+func TestInfoSeparatesGomAndGoImportsOfOnePath(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import "github.com/podhmo/gom/testdata/spec/foreignpkg"
+import go goforeign "github.com/podhmo/gom/testdata/spec/foreignpkg"
+
+fn helper (x: goforeign.Point) -> goforeign.Point = x
+
+fn public (x: foreignpkg.Point) -> foreignpkg.Point = x
+`,
+		"lib/lib.gomi": `package lib
+
+import "github.com/podhmo/gom/testdata/spec/foreignpkg"
+
+fn public (x: foreignpkg.Point) -> foreignpkg.Point
+`,
+	})
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	repoRoot := filepath.Dir(filepath.Dir(wd))
+	gomod := fmt.Sprintf("module example.com/infotest\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\nreplace github.com/podhmo/gom => %s\n", repoRoot)
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	for _, want := range []string{
+		`import "github.com/podhmo/gom/testdata/spec/foreignpkg"`,
+		`import go foreignpkg2 "github.com/podhmo/gom/testdata/spec/foreignpkg"`,
+		"//gom:private fn helper (x: foreignpkg2.Point) -> foreignpkg2.Point",
+		"fn public (x: foreignpkg.Point) -> foreignpkg.Point",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("dual Gom/Go import draft missing %q:\n%s", want, text)
+		}
+	}
+	code, out, errout = invoke("check", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom check: exit %d; stderr=%q stdout=%q\n%s", code, errout, out, text)
+	}
+}
+
 func TestInfoBlankPriorImportDoesNotBecomeQualifier(t *testing.T) {
 	t.Parallel()
 

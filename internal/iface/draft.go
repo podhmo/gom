@@ -2,7 +2,6 @@ package iface
 
 import (
 	"fmt"
-	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -50,7 +49,7 @@ type Source struct {
 func Draft(srcs []Source, prior []byte) []byte {
 	d := &drafter{
 		vars:     map[*types.Var]string{},
-		imports:  map[string]imp{},
+		imports:  map[importKey]imp{},
 		varCount: 0,
 	}
 	for _, name := range ScanMutable(prior) {
@@ -66,7 +65,11 @@ func Draft(srcs []Source, prior []byte) []byte {
 	d.private = scanPrivate(prior)
 	d.abstract = scanAbstract(prior)
 	d.priorAbstract = priorAbstractTypes(prior)
-	d.preferredAlias, d.usedAlias = priorImportAliases(prior)
+	d.preferredAlias, d.priorAliases = priorImportAliases(prior)
+	d.usedAlias = map[string]importKey{}
+	for alias, key := range d.priorAliases {
+		d.usedAlias[alias] = key
+	}
 	d.reservedAlias = sourceMemberNames(srcs)
 	var out strings.Builder
 	pkg := ""
@@ -93,6 +96,9 @@ func Draft(srcs []Source, prior []byte) []byte {
 		d.private = nil
 		d.abstract = nil
 		d.priorAbstract = nil
+		d.preferredAlias = nil
+		d.priorAliases = nil
+		d.usedAlias = nil
 	}
 	fmt.Fprintf(&out, "package %s\n", pkg)
 
@@ -102,23 +108,38 @@ func Draft(srcs []Source, prior []byte) []byte {
 	}
 
 	// Imports are collected while rendering — emit them now, sorted
-	// by path for determinism.
-	paths := slices.Sorted(maps.Keys(d.imports))
-	if len(paths) > 0 {
+	// by path and import kind for determinism.
+	keys := make([]importKey, 0, len(d.imports))
+	for key := range d.imports {
+		keys = append(keys, key)
+	}
+	slices.SortFunc(keys, func(a, b importKey) int {
+		if c := strings.Compare(a.path, b.path); c != 0 {
+			return c
+		}
+		if a.goImport == b.goImport {
+			return 0
+		}
+		if a.goImport {
+			return 1
+		}
+		return -1
+	})
+	if len(keys) > 0 {
 		out.WriteByte('\n')
-		for _, p := range paths {
-			im := d.imports[p]
-			if im.goImport {
-				if im.alias != pathBase(p) {
-					fmt.Fprintf(&out, "import go %s %q\n", im.alias, p)
+		for _, key := range keys {
+			im := d.imports[key]
+			if key.goImport {
+				if im.alias != pathBase(key.path) {
+					fmt.Fprintf(&out, "import go %s %q\n", im.alias, key.path)
 				} else {
-					fmt.Fprintf(&out, "import go %q\n", p)
+					fmt.Fprintf(&out, "import go %q\n", key.path)
 				}
 			} else {
-				if im.alias != pathBase(p) {
-					fmt.Fprintf(&out, "import %s %q\n", im.alias, p)
+				if im.alias != pathBase(key.path) {
+					fmt.Fprintf(&out, "import %s %q\n", im.alias, key.path)
 				} else {
-					fmt.Fprintf(&out, "import %q\n", p)
+					fmt.Fprintf(&out, "import %q\n", key.path)
 				}
 			}
 		}
@@ -135,7 +156,7 @@ func Draft(srcs []Source, prior []byte) []byte {
 			text = priv
 		}
 	}
-	if len(paths) > 0 && text != "" {
+	if len(keys) > 0 && text != "" {
 		out.WriteByte('\n')
 	}
 	if text != "" {
@@ -146,11 +167,19 @@ func Draft(srcs []Source, prior []byte) []byte {
 	return []byte(out.String())
 }
 
-// imp is one needed import: its path, whether it is a `go` import,
-// and the alias the draft qualifies names with.
-type imp struct {
-	alias    string
+// importKey distinguishes a Gom package import from a raw Go import of
+// the same path. The two can coexist because a library's `.gomi` and
+// its generated Go implementation share one package directory.
+type importKey struct {
+	path     string
 	goImport bool
+}
+
+// imp is one needed import: its key and the alias the draft qualifies
+// names with.
+type imp struct {
+	key   importKey
+	alias string
 }
 
 // drafter carries the mutable state of one draft rendering:
@@ -159,9 +188,10 @@ type imp struct {
 type drafter struct {
 	vars           map[*types.Var]string // var → display name, reset per decl
 	varCount       int
-	imports        map[string]imp          // path → import
-	usedAlias      map[string]string       // alias → path (collision detection)
-	preferredAlias map[string]string       // path → alias carried from the prior interface
+	imports        map[importKey]imp       // import kind+path → import
+	usedAlias      map[string]importKey    // alias → import (collision detection)
+	preferredAlias map[importKey]string    // import → alias carried from the prior interface
+	priorAliases   map[string]importKey    // prior alias → import, for claim rewriting
 	reservedAlias  map[string]bool         // member names an import alias must not rebind
 	mutable        map[string]bool         // carried `//gom:mutable` names
 	noescape       map[string][]int        // prior `//gom:noescape` indices by member
@@ -245,7 +275,7 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 		if memberName != "" && !d.priorMembers[memberName] {
 			if claim, ok := d.private[memberName]; ok {
 				if claim.canon == canonicalPrivateText(declarationLines(lines), d.currentAliases()) {
-					d.privateLines = append(d.privateLines, "//gom:private "+claim.text)
+					d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
 					continue
 				}
 			} else if valueMember && d.priorMembers != nil && !d.priorMembers[memberName] {
@@ -264,10 +294,97 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 
 func (d *drafter) currentAliases() map[string]string {
 	out := map[string]string{}
-	for path, im := range d.imports {
-		out[im.alias] = path
+	for key, im := range d.imports {
+		kind := "gom:"
+		if key.goImport {
+			kind = "go:"
+		}
+		out[im.alias] = kind + key.path
 	}
 	return out
+}
+
+// rewrittenPrivateClaim preserves the author's private declaration text
+// while moving its import qualifiers to the aliases used by this draft.
+// Alias rewrites are necessary when a new member or import collision
+// forces an import to a fresh name; without them the next regeneration
+// cannot canonicalize the carried claim through the new import table.
+func (d *drafter) rewrittenPrivateClaim(text string) string {
+	replacements := map[string]string{}
+	for alias, key := range d.priorAliases {
+		if im, ok := d.imports[key]; ok {
+			replacements[alias] = im.alias
+		}
+	}
+	return rewriteQualifierAliases(text, replacements)
+}
+
+// rewriteQualifierAliases replaces qualifier prefixes in declaration
+// text without touching string literals or identifier interiors. It is
+// deliberately small lexical rewriting, not parsing: private claims can
+// carry author formatting that the formatter would otherwise rewrite.
+func rewriteQualifierAliases(text string, replacements map[string]string) string {
+	keys := make([]string, 0, len(replacements))
+	for alias := range replacements {
+		keys = append(keys, alias)
+	}
+	slices.SortFunc(keys, func(a, b string) int { return len(b) - len(a) })
+
+	var out strings.Builder
+	inRaw, inString, escaped := false, false, false
+	for i := 0; i < len(text); {
+		c := text[i]
+		if inRaw {
+			out.WriteByte(c)
+			if c == '`' {
+				inRaw = false
+			}
+			i++
+			continue
+		}
+		if inString {
+			out.WriteByte(c)
+			if escaped {
+				escaped = false
+			} else if c == '\\' {
+				escaped = true
+			} else if c == '"' {
+				inString = false
+			}
+			i++
+			continue
+		}
+		if c == '`' {
+			inRaw = true
+			out.WriteByte(c)
+			i++
+			continue
+		}
+		if c == '"' {
+			inString = true
+			out.WriteByte(c)
+			i++
+			continue
+		}
+		matched := false
+		if i == 0 || !isIdentByte(text[i-1]) {
+			for _, alias := range keys {
+				needle := alias + "."
+				if strings.HasPrefix(text[i:], needle) {
+					out.WriteString(replacements[alias])
+					out.WriteByte('.')
+					i += len(needle)
+					matched = true
+					break
+				}
+			}
+		}
+		if !matched {
+			out.WriteByte(c)
+			i++
+		}
+	}
+	return out.String()
 }
 
 // declarationLines drops directive lines from one rendered member;
@@ -868,22 +985,23 @@ func (d *drafter) qualifier(path_ string, goImport bool) string {
 	if path_ == "Go" {
 		return "Go"
 	}
-	if im, ok := d.imports[path_]; ok {
+	key := importKey{path: path_, goImport: goImport}
+	if im, ok := d.imports[key]; ok {
 		return im.alias
 	}
 	alias := pathBase(path_)
-	if preferred := d.preferredAlias[path_]; preferred != "" {
+	if preferred := d.preferredAlias[key]; preferred != "" {
 		alias = preferred
 	}
 	if d.usedAlias == nil {
-		d.usedAlias = map[string]string{}
+		d.usedAlias = map[string]importKey{}
 	}
 	conflicts := func(a string) bool {
 		if a == "Go" || d.reservedAlias[a] {
 			return true
 		}
 		other, taken := d.usedAlias[a]
-		return taken && other != path_
+		return taken && other != key
 	}
 	if conflicts(alias) {
 		base := alias
@@ -895,19 +1013,19 @@ func (d *drafter) qualifier(path_ string, goImport bool) string {
 			}
 		}
 	}
-	d.usedAlias[alias] = path_
-	d.imports[path_] = imp{alias: alias, goImport: goImport}
+	d.usedAlias[alias] = key
+	d.imports[key] = imp{key: key, alias: alias}
 	return alias
 }
 
 // priorImportAliases returns the prior interface's preferred import
-// aliases keyed by canonical path, plus the alias reservations those
+// aliases keyed by canonical kind+path, plus the alias reservations those
 // imports impose. Keeping the same alias across regeneration matters
 // for `//gom:private` claims: their declarations are compared after
 // import qualifiers are canonicalized through the interface's import
 // table, so letting a newly added colliding import steal an old alias
 // would make unchanged private members look changed.
-func priorImportAliases(src []byte) (map[string]string, map[string]string) {
+func priorImportAliases(src []byte) (map[importKey]string, map[string]importKey) {
 	if len(src) == 0 {
 		return nil, nil
 	}
@@ -915,14 +1033,14 @@ func priorImportAliases(src []byte) (map[string]string, map[string]string) {
 	if f == nil {
 		return nil, nil
 	}
-	preferred := map[string]string{}
-	used := map[string]string{}
+	preferred := map[importKey]string{}
+	used := map[string]importKey{}
 	for _, decl := range f.Decls {
 		im, ok := decl.(*syntax.ImportDecl)
 		if !ok || im.Name == nil {
 			continue
 		}
-		path := canonicalIfaceImportPath(im.Path)
+		key := importKey{path: canonicalIfaceImportPath(im.Path), goImport: im.Go}
 		alias := im.Name.Name
 		if alias == "_" {
 			continue
@@ -930,8 +1048,8 @@ func priorImportAliases(src []byte) (map[string]string, map[string]string) {
 		if _, exists := used[alias]; exists {
 			continue
 		}
-		preferred[path] = alias
-		used[alias] = path
+		preferred[key] = alias
+		used[alias] = key
 	}
 	return preferred, used
 }
