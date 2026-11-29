@@ -49,8 +49,10 @@ Type-error clues added by the current checker:
   (`name`/`edit_distance`). This covers ordinary modules and the
   `Go.Map`/`Go.Slice` operation tables; no automatic fix is attached.
   Bare value-level misses use the same distance/limit over visible
-  variables, functions, constructors, and builtins, but input names
-  shorter than three characters get no bare candidates. An unresolved
+  variables, functions, constructors, and builtins, but constructor
+  candidates are omitted when their owning type is shadowed or otherwise
+  not visible at the reference, and input names shorter than three
+  characters get no bare candidates. An unresolved
   module qualifier can additionally point at an unimported Gom stdlib
   module (`list`/`option`/`result`/`cmp`/`str`). Exact matches and
   distance-1 spellings appear with `path`/`match` in `data.candidates`;
