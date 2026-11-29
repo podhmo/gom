@@ -22,6 +22,8 @@
 
 ## To Be Implemented
 
+- [ ] **E0201-5 bare constructor typo candidate の owner shadowing filter を実装する**（依存: なし）: constructor symbol に owner type symbol metadata を持たせ、bare candidate では owner type が visible な constructor だけを残す。builtin/local/imported constructor、shadowing positive/negative fixture、lane B との helper 共有を含める。qualified candidate の責任分界は変えない（[decision](docs/decisions/2026-11-28-bare-constructor-shadowing.md)、[調査](docs/sketch/2026-11-28-wave59-lane-e-ctor-shadowing-verify.md)）
+
 - [ ] **E0201-4 import 追加 safe fix を実装する**（依存: なし）: 未 import stdlib module candidate に default short-name import の safe fix を付ける。canonical sort、import なしファイル、leading comment ownership、alias/重複 import 抑止、複数 diagnostic 同時適用の dedup/ordering、positive/negative fixture を含める（[decision](docs/decisions/2026-11-28-import-addition-safe-fix.md)、[調査](docs/sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)）
 
 - [x] **DIAG-3 E0401 provenance を call argument へ広げる**（依存: なし、**wave59 lane C として採択**）: statically resolved な Gom `fn` / constructor の明示 monomorphic parameter annotation を対象に、flattened index `pi` から declaration span を引き、通常 application の mismatch へ `expected type declared here` label を付ける。curried/labeled/partial/spread、 imported `.gomi`、positive/negative fixture、generic parameter exclusion を含める。Go callee・function value・`@method` call は対象外（[decision](docs/decisions/2026-11-28-e0401-call-argument-provenance.md)、[調査](docs/sketch/2026-11-28-wave58-lane-e-call-argument-provenance-verify.md)、[実装検証](docs/sketch/2026-11-28-wave59-lane-c-call-provenance-verify.md)）
