@@ -1,0 +1,56 @@
+name: Tutorial Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# GitHub Pages must already be enabled for this repository with the
+# "GitHub Actions" source. GitHub does not allow GITHUB_TOKEN to create
+# the initial Pages site.
+# Do not cancel an in-flight Pages deployment; queue the newer one instead.
+concurrency:
+  group: tutorial-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build tutorial site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: generate tutorial HTML
+        run: sh scripts/tutorial-html.sh tutorial/_site
+
+      - name: check generated entrypoint
+        run: |
+          test -f tutorial/_site/index.html
+          test -f tutorial/_site/style.css
+          test -f tutorial/_site/01-hello/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: tutorial/_site
+
+  deploy:
+    name: deploy tutorial site
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
