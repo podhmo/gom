@@ -23,6 +23,7 @@
 - abstract 確認 probe: client 側の `f.num` は `Fraction has no field or method num` で E0401
 - clean checkout 相当（generated `main.go` / `fraction.go` / `ops.go` 削除）で `go test ./tutorial -count=1` — pass。`26-packages-tooling` / `27-extern-shim` を両方含む
 - `go test -race ./internal/build -run FuzzCompile -count=1` — pass。multi-package seed に加え、handwritten Go backing を持つ `@extern` seed も single-file compile oracle から除外
+- `sh scripts/check-staticcheck.sh` — pass。generated caller を commit しない root-level shim では U1000 になるため、step 27 では generated `main.go` から呼ばれる旨の `//lint:ignore` を shim 側へ置く
 
 ## 観測
 
