@@ -38,8 +38,8 @@
 
 ## review follow-up
 
-- nested list の depth counting を wave62 前の renderer と揃えた。slice 自身と要素 recursion の両方で depth を進めるため、40 段 nesting が `<cycle>` guard に到達する regression test を追加
-- `Shape.FuncIdentity` は pointer-like comparable token 前提だが、`EqualShape` は non-comparable token を渡されても panic せず false へ落とす
+- nested list の depth counting を wave62 前の renderer と揃えた。slice 自身と要素 recursion の両方で depth を進めるため、空 list を 32 回包むと末端へ届き、33 回で `<cycle>` guard へ到達する regression test を追加
+- `Shape.FuncIdentity` は pointer-like comparable token 前提だが、`EqualShape` は non-comparable token や interface field 経由で comparison panic になる token を渡されても false へ落とす
 - `go test ./rt ./internal/eval -count=1` と `go test ./...` — pass
 
 ## 残件

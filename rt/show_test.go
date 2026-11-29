@@ -118,11 +118,17 @@ func TestShowRuntimeComposites(t *testing.T) {
 }
 
 func TestShowRuntimeNestedListDepth(t *testing.T) {
-	var v any = []any{}
-	for range 40 {
-		v = []any{v}
+	nest := func(n int) any {
+		var v any = []any{}
+		for range n {
+			v = []any{v}
+		}
+		return v
 	}
-	if got := rt.ShowRuntime(v); !strings.Contains(got, "<cycle>") {
-		t.Fatalf("40-deep list does not hit depth guard: %q", got)
+	if got := rt.ShowRuntime(nest(32)); strings.Contains(got, "<cycle>") || !strings.HasSuffix(got, "[]"+strings.Repeat("]", 32)) {
+		t.Fatalf("32-deep list does not reach the empty tail: %q", got)
+	}
+	if got := rt.ShowRuntime(nest(33)); !strings.Contains(got, "<cycle>") {
+		t.Fatalf("33-deep list does not hit depth guard: %q", got)
 	}
 }

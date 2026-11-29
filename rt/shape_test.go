@@ -57,6 +57,13 @@ func TestEqualShape(t *testing.T) {
 	) {
 		t.Fatal("non-comparable function identity compares true")
 	}
+	type interfaceToken struct{ V any }
+	if rt.EqualShape(
+		&rt.Shape{Kind: rt.ShapeFunc, FuncIdentity: interfaceToken{V: []int{1}}},
+		&rt.Shape{Kind: rt.ShapeFunc, FuncIdentity: interfaceToken{V: []int{1}}},
+	) {
+		t.Fatal("function identity with non-comparable interface payload compares true")
+	}
 }
 
 func TestWidthAndFloatHelpers(t *testing.T) {

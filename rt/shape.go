@@ -318,14 +318,29 @@ func EqualShape(a, b *Shape) bool {
 		}
 		return reflect.DeepEqual(a.Opaque, b.Opaque)
 	case ShapeFunc:
-		if a.FuncIdentity == nil || b.FuncIdentity == nil {
-			return false
-		}
-		av, bv := reflect.ValueOf(a.FuncIdentity), reflect.ValueOf(b.FuncIdentity)
-		return av.Type() == bv.Type() && av.Type().Comparable() && av.Interface() == bv.Interface()
+		return funcIdentityEqual(a.FuncIdentity, b.FuncIdentity)
 	default:
 		panic("unreachable")
 	}
+}
+
+func funcIdentityEqual(a, b any) (equal bool) {
+	if a == nil || b == nil {
+		return false
+	}
+	av, bv := reflect.ValueOf(a), reflect.ValueOf(b)
+	if av.Type() != bv.Type() || !av.Type().Comparable() {
+		return false
+	}
+	// A nominally comparable type can still contain interface fields whose
+	// dynamic values are non-comparable; Go panics when comparing those.
+	// FuncIdentity is only an identity token, so comparison failure is false.
+	defer func() {
+		if recover() != nil {
+			equal = false
+		}
+	}()
+	return a == b
 }
 
 func equalShapeSlice(a, b []*Shape) bool {
