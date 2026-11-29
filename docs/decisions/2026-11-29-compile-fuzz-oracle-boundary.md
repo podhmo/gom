@@ -18,7 +18,7 @@ fixed external package backing 自体は禁止しない。`testdata/spec/foreign
 
 ## 理由
 
-- `build.CompileFiles` は既に package-unit API として存在するが、native Go fuzz の入力は 1 byte string である。multi-file unit を入れるには path/file 境界を持つ framing が必要で、byte mutation は source 本体より先に framing・package 分割・import path を壊す。壊れた framing は compiler bug ではなく malformed test input で、accepted input への到達率が低い
+- `build.CompileFiles` は既に package-unit API として存在するが、native Go fuzz は複数の入力引数を取れるが、可変個数の file unit を直接表す入力型はない。fixed file count なら引数を分けられる一方、package-unit fuzz では file 数・role・path を mutation またぎで意味づける必要があり、可変長 unit には path/file 境界を持つ framing が必要になる。byte mutation は source 本体だけでなく package 分割・import path・file role を壊す。壊れた framing は compiler bug ではなく malformed test input で、accepted input への到達率が低い
 - `.gomi` は Gom 側の typecheck boundary として十分だが、generated Go の typecheck boundary ではない。`go/types` importer は compiled package の export data を要求するため、clean checkout で未 emit の module-local dependency を参照する generated caller は typecheck できない。これを in-memory dependency graph まで模倣すると、driver の compile/write scheduling と export-data materialization を fuzz harness 内に再実装することになる
 - module-local dependency emit は既に driver 側の決定済み責務で、workspace sibling / module cache / toolchain stdlib / mixed Go-Gom export-data dependency に明示的な境界がある。単体 `build.Compile` oracle を拡張しても、この driver-level coverage は自然に入らない
 - `@extern` の handwritten backing は compiler output ではなく user input である。mutation が backing か signature の片方を壊したときの mismatch は compiler bug ではなく、spec が Go compiler に委ねる user-level boundary error なので、generated-output typecheck oracle では compiler failure と区別できない

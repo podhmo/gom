@@ -49,7 +49,7 @@
 
 ### multi-file input
 
-native `testing.F` の入力は 1 byte string なので、multi-file unit にするには framing が要る。byte mutation は次を同じ確率で壊す。
+native `testing.F` は複数の入力引数を取れるが、可変個数の file unit を直接表す入力型はない。fixed file count なら引数を分けられるが、一般的な multi-file unit には framing が要る。byte mutation は次を同じ確率で壊す。
 
 - file 本体
 - file separator / length framing
@@ -87,4 +87,5 @@ synthetic shim を signature から作る方法もあるが、caller と backing
 ## 残件
 
 - mutation coverage を増やす場合は `FuzzCompile` 拡張ではなく、immutable package context を持つ structured fuzz target として別 decision にする
+- review で指摘されたとおり、現行の除外は初期 seed だけで、mutation が `@extern` を作った場合の skip は未実装。oracle 対象外入力として無視する小さい follow-up が要る
 - `@extern` backing の existence/signature drift を toolchain が optional check するかは別 open question のまま。今回決めたのは compile fuzz oracle に入れないことだけである
