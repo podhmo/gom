@@ -10,15 +10,9 @@ import go "unicode/utf8"
 // is the simplest of the language's three concurrency constructs: no
 // channel is needed when a result has exactly one destination.
 fn read_all (paths: List String) -> Result (List (String, String)) GoError =
-  await_all (List.map (fn path -> Task.spawn (fn () -> read_named path)) paths) []
-
-fn await_all (tasks: List (Task (Result (String, String) GoError))) (acc: List (String, String)) -> Result (List (
-  String,
-  String,
-)) GoError = match tasks {
-  [] -> Ok (List.rev acc)
-  [t, ..rest] -> { let pair = try Task.await t; await_all rest [pair, ..acc] }
-}
+  paths
+  |> List.map (fn path -> Task.spawn (fn () -> read_named path))
+  |> List.traverse_result Task.await
 
 fn read_named (path: String) -> Result (String, String) GoError = {
   let data = try os.ReadFile path

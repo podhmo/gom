@@ -22,14 +22,11 @@ fn first_duplicate (names: List String) -> Option String = match names {
   }
 }
 
-fn read_all (paths: List String) -> Result (List (String, String)) String = match paths {
-  [] -> Ok []
-  [path, ..rest] -> {
-    let content = try text_error (read_text path)
-    let others = try read_all rest
-    Ok [(filepath.Base path, content), ..others]
-  }
-}
+fn read_all (paths: List String) -> Result (List (String, String)) String =
+  List.traverse_result read_named paths
+
+fn read_named (path: String) -> Result (String, String) String =
+  Result.map (fn content -> (filepath.Base path, content)) (text_error (read_text path))
 
 fn read_text (path: String) -> Result String GoError = {
   let data = try os.ReadFile path
