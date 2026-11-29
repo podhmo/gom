@@ -82,6 +82,21 @@ for dir in "$ROOT"/tutorial/*/; do
       fail=1
       continue
     fi
+    # Copy handwritten Go shims (not generated files, whose names are
+    # derived from same-directory .gom sources) into the scratch module.
+    for shim in "$dir"*.go; do
+      [ -e "$shim" ] || continue
+      base=$(basename "$shim")
+      skip=0
+      case "$base" in *_test.go) skip=1 ;; esac
+      for src in "$dir"*.gom; do
+        [ -e "$src" ] || continue
+        if [ "$base" = "$(basename "$src" .gom).go" ]; then
+          skip=1
+        fi
+      done
+      [ "$skip" -eq 0 ] && cp "$shim" "$mod/$base"
+    done
     cat > "$mod/go.mod" <<EOF
 module tutorialrun/$name
 

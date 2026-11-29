@@ -274,6 +274,39 @@ func runMultiFileStep(t *testing.T, gom, root, dir string) {
 	}
 }
 
+// copyHandwrittenGo copies root-level handwritten Go shims into the
+// scratch module. Files generated from same-directory .gom sources (and
+// generated test files) are deliberately excluded: those are rebuilt by
+// gom build/test rather than treated as source.
+func copyHandwrittenGo(t *testing.T, dir, mod string) {
+	t.Helper()
+	gomFiles, err := filepath.Glob(filepath.Join(dir, "*.gom"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	generated := map[string]bool{}
+	for _, src := range gomFiles {
+		generated[strings.TrimSuffix(filepath.Base(src), ".gom")+".go"] = true
+	}
+	goFiles, err := filepath.Glob(filepath.Join(dir, "*.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, src := range goFiles {
+		name := filepath.Base(src)
+		if generated[name] || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		data, err := os.ReadFile(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(mod, name), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 // runStep builds dir's main.gom into a scratch module that replaces
 // github.com/podhmo/gom with the worktree, runs it with `go run`, and
 // compares stdout to expected.txt — the same flow run.sh performs.
@@ -297,6 +330,7 @@ func runStep(t *testing.T, gom, gobin, root, dir string) {
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("gom build: %v\n%s", err, out)
 	}
+	copyHandwrittenGo(t, dir, mod)
 
 	generated, err := os.ReadFile(filepath.Join(mod, "main.go"))
 	if err != nil {

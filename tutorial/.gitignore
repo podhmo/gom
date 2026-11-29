@@ -1,6 +1,9 @@
 generated .go output of gom build / gom test — never committed
 [0-9]*/*.go
-# Nested generated output in multi-package capstone steps. Handwritten
-# @extern shims such as extern.go are source and stay committed.
+# Nested generated output in multi-package capstone steps.
 26-packages-tooling/fraction/fraction.go
 26-packages-tooling/fraction/ops.go
+
+# Handwritten @extern shims are source and stay committed even though the
+# broad generated-output rule above matches every root-level step .go file.
+!27-extern-shim/shim.go

@@ -6,8 +6,7 @@
 // by the library's `make`/`add` functions. `gom build`/`gom run` emits
 // imported Gom dependencies beside their sources; `gom info` regenerates
 // interface drafts while preserving `//gom:abstract` / `//gom:private`
-// intent. This step also uses exactly one small `@extern` shim
-// (`fraction/gcd_impl`, implemented in `fraction/extern.go`).
+// intent. Hand-written Go shims are a separate topic (step 27).
 package main
 
 import go "fmt"

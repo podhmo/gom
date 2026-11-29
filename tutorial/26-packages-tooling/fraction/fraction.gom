@@ -6,13 +6,14 @@ package fraction
 // the fields directly.
 type Fraction = { num: Int, den: Int }
 
-// One minimal @extern shim: the Gom signature is checked normally,
-// while gcdImpl is handwritten Go in extern.go in the same package.
-@extern
-fn gcd_impl (a: Int) (b: Int) -> Int
+fn positive (x: Int) -> Int = if x < 0 { 0 - x } else { x }
+
+fn gcd_impl (a: Int) (b: Int) -> Int = if b == 0 { if a == 0 { 1 } else { a } } else {
+  gcd_impl b (a % b)
+}
 
 fn reduce (num: Int) (den: Int) -> Fraction = {
-  let g = gcd_impl num den
+  let g = gcd_impl (positive num) (positive den)
   let sign = if den < 0 { 0 - 1 } else { 1 }
   { num = sign * num / g, den = sign * den / g }
 }
