@@ -219,7 +219,7 @@ duplicate-arm checks.
   `Result _ e`. `r |?> f` chains `Result` steps; on `GoError` it
   auto-wraps each failure in a `*rt.StepError` frame — text
   `<step>: <message>`, `Unwrap()` keeps `errors.Is`/`As` working.
-  No exceptions; Go panics propagate (no `recover`).
+  No exceptions; Go panics propagate (no `recover`). Gom-created `go`/`Task.spawn` goroutines can install an observer-only `Panic` policy for structured reporting, but the original panic is rethrown.
 - **Go interop is direct:** `import go "strconv"` then
   `strconv.Atoi s`. `(T, error)` → `Result T GoError`, `(T, bool)` →
   `(T, Bool)`, `error` → `Result Unit GoError`. 3+ results map onto
