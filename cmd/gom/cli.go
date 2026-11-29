@@ -131,10 +131,14 @@ func compileInputs(inputs []input, checkOnly bool, bc *buildCache, outFlag strin
 			results[i] = r
 			continue
 		}
-		// Clean the path before grouping — `pkg/../pkg/b.gom` and
-		// `pkg/a.gom` name the same directory, and an unnormalized dir
-		// would split one package into two units.
+		// Canonicalize the path before grouping — `pkg/../pkg/b.gom`,
+		// `pkg/a.gom`, a relative path, and its absolute spelling name the
+		// same directory, and an unnormalized dir would split one package
+		// into two units. input.path keeps the user-facing spelling for spans.
 		dir := filepath.Dir(filepath.Clean(in.path))
+		if abs, err := filepath.Abs(dir); err == nil {
+			dir = filepath.Clean(abs)
+		}
 		if _, ok := groups[dir]; !ok {
 			order = append(order, dir)
 		}
