@@ -26,7 +26,26 @@ implementation gap の既存項目。spec §12、design §2.3、`internal/diag` 
 
 ## lane F: tutorial/examples の残 freshness を調査する
 
-wave61 で tutorial step 1–26 の主要 gap は埋まった。`examples/gist-cli` と実験的 fixture だけを対象に、教材化すべき残差分と examples 側で維持すべき realistic pattern を監査する。実装はしない。`linkcheck` await modernize の扱いと D-4 最終整理へ入れる時期を決める材料にする。
+wave61 で tutorial step 1–27 の主要 gap は埋まった。`examples/gist-cli` と実験的 fixture だけを対象に、教材化すべき残差分と examples 側で維持すべき realistic pattern を監査する。実装はしない。`linkcheck` await modernize の扱いと D-4 最終整理へ入れる時期を決める材料にする。
+
+## lane G: tutorial HTML 化の方式を調査する
+
+podhmo 指定の調査 lane。[peitho](https://github.com/mizzy/peitho) を第一候補に、tutorial を HTML として読み進められる形を調査する。実装はしない。重要な制約は次の 2 点:
+
+1. **依存を膨らませない**: repo の build/runtime dependency、CI tool install、生成物の reproducibility を候補ごとに比較する。Node/VitePress 系や theme submodule を増やす案は重さを明示し、軽い single binary / small generator / existing Go toolchain の案と比較する
+2. **次へ/前へで最後まで読み終えられる**: index、step 間の prev/next、現在位置、最終 step 到達、mobile/keyboard navigation を acceptance criteria にする。tutorial 本文と executable fixture の source of truth を fork しない方式に限定する
+
+比較候補:
+
+- **peitho**: Markdown source of truth、HTML/CSS layout/theme、single binary、built-in publish/preview、type-checked layout slot。presentation fixed canvas が linear tutorial reading に合うか、`dist/` shell の navigation が要件を満たすかを確認する
+- **mdBook**: book/linear documentation としては最も自然な prev/next を持つ。single binary だが Gom syntax highlighting と theme customization を調べる
+- **Hugo + hugo-book / Zola + book theme**: single binary 系だが theme 依存と更新責務を重さとして測る
+- **small Go generator**: 既存 Go toolchain と少量の repo 内 generator で step README/comment/code から static HTML を作る案。markdown parser 1 つだけを足す場合と stdlib only の場合を分けて評価する
+- **VitePress / MkDocs Material**: 機能は合うが dependency footprint が大きい可能性が高いので、採用ではなく比較基準として見る
+
+theme 候補は lane 内で実物 screenshot 付きに絞る。初期候補は peitho built-in light（紙面調 + Inter/JetBrains Mono、長文向け）、peitho scaffold dark（dark base 要件の有無を確認）、`examples/code-walkthrough` の dark mono（code-first だが長文で疲れないか要検証）、`examples/keynote` の warm serif（読み物向けだが code density が低い）とする。mdBook 側は default light/dark/navy を baseline にする。最終判断は「presentation 風」ではなく「最後まで読む教材」に合う contrast、code block density、日本語/英語混在、fonts asset サイズで行う。
+
+成果物は候補比較表、依存 footprint、navigation walkthrough、theme screenshot、採用/不採用 decision 草案。repo へ恒久 dependency は入れず、prototype は調査用に留める。
 
 ## 候補外
 
