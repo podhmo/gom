@@ -119,9 +119,15 @@ Importers spell members `pkg.Name`; variant constructors spell
 
 A `.gomi`-listed member exports as its capitalized Go name; an
 unlisted top-level definition stays a lowercase-private Go
-identifier. `import "mod/path"` resolves a Gom package through its
-`.gomi` — including packages from other modules in the build
-list and the stdlib short names (`import "list"` …).
+identifier. Visibility is not inferred from the case of the Gom
+name: lowercase public functions and values are normal when listed
+in the `.gomi`. The file is more than a visibility list — it also
+owns the transparent/abstract type choice, signatures, `//gom:`
+metadata, the implementation-conformance boundary, and the
+interface hash used for incremental rebuilds. `import "mod/path"`
+resolves a Gom package through its `.gomi` — including packages
+from other modules in the build list and the stdlib short names
+(`import "list"` …).
 `.gom`-side import cycles are detected as E0606 (only the actual
 cycle members are blamed); a cycle that exists only between
 `.gomi` files surfaces as an ordinary E0203 import-load failure

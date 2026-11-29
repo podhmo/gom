@@ -338,7 +338,7 @@ error[E0301]: non-exhaustive match on `Expr`
 
 1 ディレクトリ = 1 Gom パッケージ = 1 Go パッケージ。Go の `go.mod` とビルドツールをそのまま使う。
 
-- 公開されるのは `.gomi` に書いた定義だけ（`pub` キーワードは持たない）。Go 側では先頭大文字の識別子になる（`.gomi` の `fn area` → `Area`）
+- 公開されるのは `.gomi` に書いた定義だけ（`pub` キーワードは持たない）。visibility は Gom 名の大文字・小文字では決まらず、lowercase の `fn` / `let` も `.gomi` に書けば公開される（[decision](decisions/2026-11-30-case-based-visibility-not-adopted.md)）。Go 側では公開名は先頭大文字の識別子になる（`.gomi` の `fn area` → `Area`）
 - 非公開定義は Go 側で先頭小文字。Go の予約語と衝突する名前は `_` 接尾辞を付けてマングルする
 - 異なる宣言が同じ Go 名を要求したときは衝突が報告される: 型名・バリアント構造体（`T_Ctor`）は verbatim で両方 emit されるためエラー E0608 — 生成 Go はコンパイル不可なので出力を書かない（ファイルをまたぐ衝突ペアは各ファイルの自分側の宣言に位置付く）。値宣言は（emit base, Gom 名）の正準順で後側が数値 suffix に押し出され警告 W0602（テスト関数はファイル内の宣言順で dedup され、非テスト宣言に base を取られたときも同じ警告）。組み込み名の同名 dedup（同名テストのファイルタグ suffix、`gomEqN` 等の内部名）は警告しない。生成されるパッケージスコープ名の一覧は `gom dump -phase=emit` で確認できる（[decisions/emit-name-collision-check](decisions/2026-11-23-emit-name-collision-check.md)・[verbatim-dup-error](decisions/2026-11-23-verbatim-dup-error.md)）
 - 同じディレクトリの `.gom` ファイルは 1 つのトップレベルスコープを共有する: 型・コンストラクタ・関数・`let` はファイルの順序に関係なく相互に見える。別ファイルの同名トップレベル宣言は E0202、`package` 句の不一致は E0605（後の句に位置付く）になる。`import` 宣言はファイルローカルのまま
@@ -424,7 +424,7 @@ fn guarded (held: Ref Int) (need: Bool) -> Int =
 
 ## 7. インターフェースファイル `.gomi`
 
-パッケージの公開 API は、OCaml の `.mli` に相当するインターフェースファイル `.gomi` に書く。依存する側は相手の `.gomi` だけを読んでコンパイルする。
+パッケージの公開 API は、OCaml の `.mli` に相当するインターフェースファイル `.gomi` に書く。依存する側は相手の `.gomi` だけを読んでコンパイルする。`.gomi` は visibility の一覧だけではなく、transparent/abstract type の選択、公開シグネチャ、`//gom:` metadata、実装との conformance boundary、incremental compile が使う interface hash をまとめて持つ。
 
 ```
 // shapes/shapes.gomi
