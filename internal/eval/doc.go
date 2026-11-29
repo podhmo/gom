@@ -90,9 +90,12 @@
 //   - Integer values are canonical for their static type's width:
 //     a VInt an Int32-typed node produces holds a sign-extended
 //     int32. Op sites read the operand width from the node types
-//     (decision 2026-11-05-eval-int-width-aware-ops), so `==`,
-//     display and comparisons need no type information — matching
-//     generated code's per-operation int32 wrap (spec 3.3).
+//     (decision 2026-11-05-eval-int-width-aware-ops), so `==` and
+//     comparisons need no type information — matching generated code's
+//     per-operation int32 wrap (spec 3.3). Width narrowing and scalar
+//     rendering delegate to rt.WrapInt / rt.FormatInt, while splice
+//     display additionally carries static type information for the
+//     typed display oracle.
 //   - Host-injected VInts (NewHostFunc returns, Env.Bind,
 //     Evaluator.Apply args, hand-built lits) must arrive
 //     pre-normalized for their declared type: arithmetic, order

@@ -32,6 +32,8 @@ type showPlainError struct{}
 
 func (showPlainError) Error() string { return "plain" }
 
+type showFlag bool
+
 type showIntError int64
 
 func (e showIntError) Error() string { return "int-backed" }
@@ -72,6 +74,15 @@ func TestShowRuntimeComposites(t *testing.T) {
 	got = rt.ShowRuntime([]any{showIntError(1)})
 	if want := `[(error("int-backed"))]`; got != want {
 		t.Errorf("nested scalar-backed error = %q, want %q", got, want)
+	}
+	rt.RegisterShowRecord(rt.TypeOf[showFlag](), true, "on")
+	got = rt.ShowRuntime([]showFlag{true})
+	if want := `[({ on = true })]`; got != want {
+		t.Errorf("typed scalar record list = %q, want %q", got, want)
+	}
+	got = rt.ShowRuntime([]showIntError{1})
+	if want := `[(error("int-backed"))]`; got != want {
+		t.Errorf("typed scalar-backed error list = %q, want %q", got, want)
 	}
 	got = rt.ShowRuntime(result.Err[int64, showErrorRecord](showErrorRecord{Msg: "bad"}))
 	if want := `Err ({ msg = "bad" })`; got != want {
@@ -114,5 +125,21 @@ func TestShowRuntimeComposites(t *testing.T) {
 	got = rt.ShowRuntime(chain)
 	if want := "End"; !strings.Contains(got, want) {
 		t.Errorf("22-link chain = %q, want %q", got, want)
+	}
+}
+
+func TestShowRuntimeNestedListDepth(t *testing.T) {
+	nest := func(n int) any {
+		var v any = []any{}
+		for range n {
+			v = []any{v}
+		}
+		return v
+	}
+	if got := rt.ShowRuntime(nest(32)); strings.Contains(got, "<cycle>") || !strings.HasSuffix(got, "[]"+strings.Repeat("]", 32)) {
+		t.Fatalf("32-deep list does not reach the empty tail: %q", got)
+	}
+	if got := rt.ShowRuntime(nest(33)); !strings.Contains(got, "<cycle>") {
+		t.Fatalf("33-deep list does not hit depth guard: %q", got)
 	}
 }

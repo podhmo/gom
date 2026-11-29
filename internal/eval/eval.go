@@ -14,6 +14,7 @@ import (
 	"github.com/podhmo/gom/internal/staticalias"
 	"github.com/podhmo/gom/internal/syntax"
 	"github.com/podhmo/gom/internal/types"
+	"github.com/podhmo/gom/rt"
 )
 
 // Result is the outcome of an evaluation: the value produced, plus
@@ -1102,28 +1103,14 @@ func (e *interp) floatOperandWidth(t types.Type) int {
 
 // roundFloat narrows f to the float32 image width 32 carries —
 // the canonical form every width-32 VFloat keeps.
-func roundFloat(width int, f float64) float64 {
-	if width == 32 {
-		return float64(float32(f))
-	}
-	return f
-}
+func roundFloat(width int, f float64) float64 { return rt.RoundFloat(width, f) }
 
 // wrapInt narrows n to width bits under the operand signedness and
 // returns its canonical VInt image. Signed narrow widths sign-extend;
 // unsigned narrow widths zero-extend. Width 64 keeps the bit pattern
 // either way — uint64 values above MaxInt64 are necessarily negative
 // as int64 bits, and unsigned operations reinterpret them as uint64.
-func wrapInt(width int, unsigned bool, n int64) int64 {
-	if width >= 64 {
-		return n
-	}
-	if unsigned {
-		return int64(uint64(n) & ((uint64(1) << uint(width)) - 1))
-	}
-	shift := uint(64 - width)
-	return (n << shift) >> shift
-}
+func wrapInt(width int, unsigned bool, n int64) int64 { return rt.WrapInt(width, unsigned, n) }
 
 // evalUnary handles `-x` and `!x`.
 func (e *interp) evalUnary(x *check.Unary, env *Env) Value {
@@ -2471,12 +2458,12 @@ func (e *interp) displayValueTypedMode(v Value, t types.Type, nested, runtimeFal
 	}
 	if f, ok := v.(*VFloat); ok {
 		if w := e.floatOperandWidth(t); w == 32 {
-			return strconv.FormatFloat(f.F, 'g', -1, 32)
+			return rt.FormatFloat(f.F, 32)
 		}
 	}
 	if i, ok := v.(*VInt); ok {
 		if _, unsigned := e.intOperandShape(t); unsigned {
-			return strconv.FormatUint(uint64(i.N), 10)
+			return rt.FormatInt(i.N, true)
 		}
 	}
 	if nested {
@@ -2614,23 +2601,11 @@ func (e *interp) typedOperandParen(v Value, t types.Type) bool {
 	}
 }
 
-// writeTypedOperand writes one nested operand using its static type's
-// parenthesis canonical. It is the evaluator oracle's counterpart of
-// codegen's showOperand: the same type-driven decision, with scalar
-// leaves still rendered by displayValueTyped.
-func (e *interp) writeTypedOperand(sb *strings.Builder, v Value, t types.Type) {
-	e.writeOperandMode(sb, v, t, false)
-}
-
-// writeRuntimeOperand is the operand writer inside a whole-value
-// runtime fallback: parentheses follow the value-shaped legacy rule,
-// while scalar contents still use whatever concrete static type the
-// fallback position carries.
-func (e *interp) writeRuntimeOperand(sb *strings.Builder, v Value, t types.Type) {
-	e.writeOperandMode(sb, v, t, true)
-}
-
-func (e *interp) writeOperandMode(sb *strings.Builder, v Value, t types.Type, runtimeFallback bool) {
+// operandShape renders one nested operand and records the static or
+// runtime fallback parenthesis decision in rt.Shape. Evaluation decides
+// which type recipe applies; rt owns the actual delimiter and operand
+// layout.
+func (e *interp) operandShape(v Value, t types.Type, runtimeFallback bool) *rt.Shape {
 	paren := e.typedOperandParen(v, t)
 	if runtimeFallback {
 		switch v.(type) {
@@ -2644,12 +2619,14 @@ func (e *interp) writeOperandMode(sb *strings.Builder, v Value, t types.Type, ru
 			panic("unreachable")
 		}
 	}
+	override := -1
 	if paren {
-		sb.WriteByte('(')
+		override = 1
 	}
-	sb.WriteString(e.displayValueTypedMode(v, t, true, runtimeFallback))
-	if paren {
-		sb.WriteByte(')')
+	return &rt.Shape{
+		Kind:         rt.ShapeOpaque,
+		OpaqueText:   e.displayValueTypedMode(v, t, true, runtimeFallback),
+		OperandParen: override,
 	}
 }
 
@@ -2667,14 +2644,8 @@ func (e *interp) recordDisplayTyped(r *VRecord, t types.Type, runtimeFallback bo
 		instCon = tc
 	}
 	sub := instSubst(ri.typ, instCon)
-	var sb strings.Builder
-	sb.WriteString("{ ")
-	for i, f := range r.Fields {
-		if i > 0 {
-			sb.WriteString(", ")
-		}
-		sb.WriteString(f.Name)
-		sb.WriteString(" = ")
+	out := &rt.Shape{Kind: rt.ShapeRecord, Fields: make([]rt.ShapeField, 0, len(r.Fields))}
+	for _, f := range r.Fields {
 		ft := types.Type(nil)
 		for _, fi := range ri.fields {
 			if fi.index == f.Index {
@@ -2682,18 +2653,13 @@ func (e *interp) recordDisplayTyped(r *VRecord, t types.Type, runtimeFallback bo
 				break
 			}
 		}
+		field := shapeOf(f.V)
 		if ft != nil {
-			if runtimeFallback {
-				e.writeRuntimeOperand(&sb, f.V, ft)
-			} else {
-				e.writeTypedOperand(&sb, f.V, ft)
-			}
-		} else {
-			writeOperand(&sb, f.V)
+			field = e.operandShape(f.V, ft, runtimeFallback)
 		}
+		out.Fields = append(out.Fields, rt.ShapeField{Name: f.Name, Value: field})
 	}
-	sb.WriteString(" }")
-	return sb.String(), true
+	return rt.ShowShape(out), true
 }
 
 // tupleDisplayRuntime formats an erased tuple when no static element
@@ -2701,31 +2667,21 @@ func (e *interp) recordDisplayTyped(r *VRecord, t types.Type, runtimeFallback bo
 // representation, so elements recurse value-shape-first and Char reads
 // as its rune/Int32 machine value.
 func (e *interp) tupleDisplayRuntime(v *VTuple) string {
-	var sb strings.Builder
-	sb.WriteByte('(')
+	out := &rt.Shape{Kind: rt.ShapeTuple, Elems: make([]*rt.Shape, len(v.Elems))}
 	for i, x := range v.Elems {
-		if i > 0 {
-			sb.WriteString(", ")
-		}
-		e.writeRuntimeOperand(&sb, x, types.GoAny)
+		out.Elems[i] = e.operandShape(x, types.GoAny, true)
 	}
-	sb.WriteByte(')')
-	return sb.String()
+	return rt.ShowShape(out)
 }
 
 // listDisplayRuntime is the erased-list counterpart of
 // tupleDisplayRuntime.
 func (e *interp) listDisplayRuntime(v *VList) string {
-	var sb strings.Builder
-	sb.WriteByte('[')
+	out := &rt.Shape{Kind: rt.ShapeList, Elems: make([]*rt.Shape, len(v.Elems))}
 	for i, x := range v.Elems {
-		if i > 0 {
-			sb.WriteString(", ")
-		}
-		e.writeRuntimeOperand(&sb, x, types.GoAny)
+		out.Elems[i] = e.operandShape(x, types.GoAny, true)
 	}
-	sb.WriteByte(']')
-	return sb.String()
+	return rt.ShowShape(out)
 }
 
 // tupleDisplayTyped formats tuple elements through their static
@@ -2735,20 +2691,11 @@ func (e *interp) tupleDisplayTyped(v *VTuple, t types.Type, runtimeFallback bool
 	if !ok || len(tp.Elems) != len(v.Elems) {
 		return "", false
 	}
-	var sb strings.Builder
-	sb.WriteByte('(')
+	out := &rt.Shape{Kind: rt.ShapeTuple, Elems: make([]*rt.Shape, len(v.Elems))}
 	for i, x := range v.Elems {
-		if i > 0 {
-			sb.WriteString(", ")
-		}
-		if runtimeFallback {
-			e.writeRuntimeOperand(&sb, x, tp.Elems[i])
-		} else {
-			e.writeTypedOperand(&sb, x, tp.Elems[i])
-		}
+		out.Elems[i] = e.operandShape(x, tp.Elems[i], runtimeFallback)
 	}
-	sb.WriteByte(')')
-	return sb.String(), true
+	return rt.ShowShape(out), true
 }
 
 // listDisplayTyped formats list elements through the static List
@@ -2758,20 +2705,11 @@ func (e *interp) listDisplayTyped(v *VList, t types.Type, runtimeFallback bool) 
 	if el == nil {
 		return "", false
 	}
-	var sb strings.Builder
-	sb.WriteByte('[')
+	out := &rt.Shape{Kind: rt.ShapeList, Elems: make([]*rt.Shape, len(v.Elems))}
 	for i, x := range v.Elems {
-		if i > 0 {
-			sb.WriteString(", ")
-		}
-		if runtimeFallback {
-			e.writeRuntimeOperand(&sb, x, el)
-		} else {
-			e.writeTypedOperand(&sb, x, el)
-		}
+		out.Elems[i] = e.operandShape(x, el, runtimeFallback)
 	}
-	sb.WriteByte(']')
-	return sb.String(), true
+	return rt.ShowShape(out), true
 }
 
 // displayCtorInfo returns constructor metadata in declaration form.
@@ -2818,15 +2756,8 @@ func (e *interp) variantDisplayTyped(v *VVariant, t types.Type, runtimeFallback 
 	if name == "" {
 		name = info.name
 	}
-	var sb strings.Builder
-	sb.WriteString(name)
+	out := &rt.Shape{Kind: rt.ShapeVariant, Name: name, Fields: make([]rt.ShapeField, 0, len(v.Fields))}
 	for _, f := range v.Fields {
-		sb.WriteByte(' ')
-		if f.Name != "" {
-			sb.WriteByte('~')
-			sb.WriteString(f.Name)
-			sb.WriteString(": ")
-		}
 		ft := types.Type(nil)
 		for _, fi := range info.fields {
 			if fi.index == f.Index && fi.typ != nil {
@@ -2834,17 +2765,13 @@ func (e *interp) variantDisplayTyped(v *VVariant, t types.Type, runtimeFallback 
 				break
 			}
 		}
+		field := shapeOf(f.V)
 		if ft != nil {
-			if runtimeFallback {
-				e.writeRuntimeOperand(&sb, f.V, ft)
-			} else {
-				e.writeTypedOperand(&sb, f.V, ft)
-			}
-		} else {
-			writeOperand(&sb, f.V)
+			field = e.operandShape(f.V, ft, runtimeFallback)
 		}
+		out.Fields = append(out.Fields, rt.ShapeField{Name: f.Name, Value: field})
 	}
-	return sb.String(), true
+	return rt.ShowShape(out), true
 }
 
 // typedDisplayValue wraps a scalar value into the record shape its
@@ -2978,24 +2905,6 @@ func listElemType(t types.Type) types.Type {
 }
 
 // display renders a value inside string interpolation: scalar values
-// in their natural form, composites in the comparison format.
-func display(v Value) string {
-	switch v := v.(type) {
-	case *VUnit:
-		return "()"
-	case *VBool:
-		return v.String()
-	case *VInt:
-		return v.String()
-	case *VFloat:
-		return v.String()
-	case *VChar:
-		return string(v.R)
-	case *VStr:
-		return v.S
-	case *VTuple, *VList, *VRecord, *VVariant, *VGoErr, *VHost, *VFunc:
-		return v.String()
-	default:
-		panic("unreachable")
-	}
-}
+// in their natural form, composites in the comparison format. The root
+// scalar/composite distinction is rt's shared display implementation.
+func display(v Value) string { return rt.DisplayShape(shapeOf(v)) }

@@ -20,15 +20,21 @@ type showMeta struct {
 	fields  []string // "" is a positional variant payload slot
 }
 
-var showTypes sync.Map   // type-show key -> showMeta
-var showUnwraps sync.Map // type-show key -> field representation type
+var showTypes sync.Map    // type-show key -> showMeta
+var showUnwraps sync.Map  // type-show key -> field representation type
+var showTypeKeys sync.Map // reflect.Type -> type-show key
 
 func showTypeKey(t reflect.Type) string {
+	if key, ok := showTypeKeys.Load(t); ok {
+		return key.(string)
+	}
 	name := t.Name()
 	if i := strings.IndexByte(name, '['); i >= 0 {
 		name = name[:i]
 	}
-	return t.PkgPath() + "\x00" + name
+	key := t.PkgPath() + "\x00" + name
+	showTypeKeys.Store(t, key)
+	return key
 }
 
 // RegisterShowRecord records the Gom field spellings of a record
@@ -73,7 +79,7 @@ func RegisterShowVariant(t reflect.Type, ctor string, fields ...string) bool {
 // rt tuples, registered records and variants — while unregistered Go
 // values keep fmt's opaque rendering.
 func ShowRuntime(v any) string {
-	return showRuntimeValue(reflect.ValueOf(v), 0)
+	return ShowShape(runtimeShape(reflect.ValueOf(v), 0))
 }
 
 // ShowUnit renders Unit while keeping the generated operand
@@ -95,35 +101,148 @@ func ShowDisplay(v any) string {
 	return ShowRuntime(v)
 }
 
-func showRuntimeOperand(v reflect.Value, depth int) string {
-	s := showRuntimeValue(v, depth)
-	if !v.IsValid() {
-		return s
+// runtimeShape converts a reflected compiled-runtime representation into
+// the same structural view the evaluator oracle uses. The reflection
+// side only discovers representation shape; all rendering and operand
+// parenthesis rules live in shape.go.
+func runtimeShape(v reflect.Value, depth int) *Shape {
+	if depth > 64 {
+		return &Shape{Kind: ShapeInvalid, InvalidText: "<cycle>"}
 	}
-	for v.Kind() == reflect.Interface && !v.IsNil() {
+	if !v.IsValid() {
+		return &Shape{Kind: ShapeInvalid, InvalidText: fmt.Sprint(nil)}
+	}
+	if v.Kind() == reflect.Interface {
+		if v.IsNil() {
+			return &Shape{Kind: ShapeInvalid, InvalidText: "nil"}
+		}
+		return runtimeShape(v.Elem(), depth)
+	}
+	t := v.Type()
+	if meta, ok := lookupShowMeta(t); ok {
+		if meta.variant {
+			return runtimeVariantShape(v, meta, depth)
+		}
+		return runtimeRecordShape(v, meta, depth)
+	}
+	if v.CanInterface() && v.Type().Implements(reflect.TypeOf((*error)(nil)).Elem()) {
+		if err, ok := v.Interface().(error); ok {
+			return &Shape{Kind: ShapeOpaque, Opaque: v.Interface(), OpaqueText: ShowError(err)}
+		}
+	}
+	if isTupleType(t) {
+		out := &Shape{Kind: ShapeTuple, Elems: make([]*Shape, v.NumField())}
+		for i := 0; i < v.NumField(); i++ {
+			out.Elems[i] = runtimeShape(v.Field(i), depth+1)
+		}
+		return out
+	}
+	if isOptionVariantType(t) {
+		if strings.HasSuffix(showTypeKey(t), "Option_None") {
+			return &Shape{Kind: ShapeVariant, Name: "None"}
+		}
+		return &Shape{Kind: ShapeVariant, Name: "Some", Fields: []ShapeField{{Value: runtimeShape(v.Field(0), depth+1)}}}
+	}
+	if isResultType(t) {
+		tag := v.MethodByName("Tag")
+		if tag.IsValid() && tag.Type().NumIn() == 0 && tag.Type().NumOut() == 1 {
+			out := tag.Call(nil)[0].Uint()
+			switch out {
+			case 1:
+				return &Shape{Kind: ShapeVariant, Name: "Ok", Fields: []ShapeField{{Value: runtimeShape(v.FieldByName("Value"), depth+1)}}}
+			case 2:
+				return &Shape{Kind: ShapeVariant, Name: "Err", Fields: []ShapeField{{Value: runtimeErrorOperandShape(v.FieldByName("Error"), depth+1)}}}
+			}
+		}
+		return &Shape{Kind: ShapeOpaque, Opaque: v.Interface(), OpaqueText: fmt.Sprintf("%v", v.Interface())}
+	}
+
+	switch v.Kind() {
+	case reflect.Bool:
+		return &Shape{Kind: ShapeBool, Bool: v.Bool()}
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		return &Shape{Kind: ShapeInt, Int: v.Int()}
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
+		return &Shape{Kind: ShapeInt, Int: int64(v.Uint()), Unsigned: true}
+	case reflect.Float32:
+		return &Shape{Kind: ShapeFloat, Float: v.Float(), FloatWidth: 32}
+	case reflect.Float64:
+		return &Shape{Kind: ShapeFloat, Float: v.Float(), FloatWidth: 64}
+	case reflect.String:
+		return &Shape{Kind: ShapeString, String: v.String()}
+	case reflect.Slice, reflect.Array:
+		if opaqueNamedSliceType(t) {
+			return &Shape{Kind: ShapeOpaque, Opaque: v.Interface(), OpaqueText: fmt.Sprintf("%v", v.Interface())}
+		}
+		return runtimeSliceShape(v, depth+1)
+	case reflect.Struct:
+		if t.Name() == "" && t.NumField() == 0 {
+			return &Shape{Kind: ShapeUnit}
+		}
+	}
+	return &Shape{Kind: ShapeOpaque, Opaque: v.Interface(), OpaqueText: fmt.Sprintf("%v", v.Interface())}
+}
+
+func runtimeRecordShape(v reflect.Value, meta showMeta, depth int) *Shape {
+	if meta.defined {
+		if len(meta.fields) != 1 {
+			return &Shape{Kind: ShapeOpaque, Opaque: v.Interface(), OpaqueText: fmt.Sprintf("%v", v.Interface())}
+		}
+		var field *Shape
+		if m, ok := showUnwraps.Load(showTypeKey(v.Type())); ok {
+			if uv, ok := convertRuntimeValue(v, m.(reflect.Type)); ok {
+				field = runtimeShape(uv, depth+1)
+			}
+		}
+		if field == nil {
+			if scalar, ok := runtimeScalarShape(v); ok {
+				field = scalar
+			} else if v.Kind() == reflect.Slice || v.Kind() == reflect.Array {
+				field = runtimeSliceShape(v, depth+1)
+			} else {
+				field = &Shape{Kind: ShapeInvalid, InvalidText: fmt.Sprintf("%v", v.Interface())}
+			}
+		}
+		return &Shape{Kind: ShapeRecord, Fields: []ShapeField{{Name: meta.fields[0], Value: field}}}
+	}
+	out := &Shape{Kind: ShapeRecord, Fields: make([]ShapeField, len(meta.fields))}
+	for i, name := range meta.fields {
+		field := &Shape{Kind: ShapeInvalid, InvalidText: "<missing>"}
+		if i < v.NumField() {
+			field = runtimeShape(v.Field(i), depth+1)
+		}
+		out.Fields[i] = ShapeField{Name: name, Value: field}
+	}
+	return out
+}
+
+func runtimeVariantShape(v reflect.Value, meta showMeta, depth int) *Shape {
+	out := &Shape{Kind: ShapeVariant, Name: meta.ctor, Fields: make([]ShapeField, len(meta.fields))}
+	for i, name := range meta.fields {
+		field := &Shape{Kind: ShapeInvalid, InvalidText: "<missing>"}
+		if i < v.NumField() {
+			field = runtimeShape(v.Field(i), depth+1)
+		}
+		out.Fields[i] = ShapeField{Name: name, Value: field}
+	}
+	return out
+}
+
+// runtimeErrorOperandShape renders the statically error-typed payload of
+// the builtin Result representation. A record may implement error while
+// also carrying show metadata; inside Result's Error slot the interface
+// contract is the observable representation, so the Error() text wins.
+func runtimeErrorOperandShape(v reflect.Value, depth int) *Shape {
+	staticallyError := v.IsValid() && v.Kind() == reflect.Interface && v.Type().Implements(reflect.TypeOf((*error)(nil)).Elem())
+	for v.IsValid() && v.Kind() == reflect.Interface && !v.IsNil() {
 		v = v.Elem()
 	}
-	if meta, ok := lookupShowMeta(v.Type()); ok {
-		if meta.variant || v.Kind() == reflect.Struct || meta.defined {
-			return "(" + s + ")"
+	if staticallyError && v.IsValid() && v.CanInterface() {
+		if err, ok := v.Interface().(error); ok {
+			return &Shape{Kind: ShapeOpaque, Opaque: v.Interface(), OpaqueText: ShowError(err)}
 		}
 	}
-	if v.CanInterface() {
-		if _, ok := v.Interface().(error); ok {
-			return "(" + s + ")"
-		}
-	}
-	if isTupleType(v.Type()) || (v.Kind() == reflect.Struct && v.Type().Name() == "" && v.Type().NumField() == 0) {
-		return s
-	}
-	if (v.Kind() == reflect.Slice || v.Kind() == reflect.Array) && opaqueNamedSliceType(v.Type()) {
-		return "(" + s + ")"
-	}
-	switch v.Kind() {
-	case reflect.Struct, reflect.Func, reflect.Chan, reflect.Map, reflect.Pointer, reflect.UnsafePointer:
-		return "(" + s + ")"
-	}
-	return s
+	return runtimeShape(v, depth)
 }
 
 func lookupShowMeta(t reflect.Type) (showMeta, bool) {
@@ -134,158 +253,69 @@ func lookupShowMeta(t reflect.Type) (showMeta, bool) {
 	return m.(showMeta), true
 }
 
-func showRuntimeValue(v reflect.Value, depth int) string {
-	if depth > 64 {
-		return "<cycle>"
-	}
-	if !v.IsValid() {
-		return fmt.Sprint(nil)
-	}
-	if v.Kind() == reflect.Interface {
-		if v.IsNil() {
-			return "nil"
-		}
-		return showRuntimeValue(v.Elem(), depth)
-	}
-	t := v.Type()
-	if meta, ok := lookupShowMeta(t); ok {
-		if meta.variant {
-			return showRuntimeVariant(v, meta, depth)
-		}
-		return showRuntimeRecord(v, meta, depth)
-	}
-	if v.CanInterface() {
-		if err, ok := v.Interface().(error); ok {
-			return ShowError(err)
-		}
-	}
-	if isTupleType(t) {
-		var sb strings.Builder
-		sb.WriteByte('(')
-		for i := 0; i < v.NumField(); i++ {
-			if i > 0 {
-				sb.WriteString(", ")
-			}
-			sb.WriteString(showRuntimeOperand(v.Field(i), depth+1))
-		}
-		sb.WriteByte(')')
-		return sb.String()
-	}
-	if isOptionVariantType(t) {
-		if strings.HasSuffix(showTypeKey(t), "Option_None") {
-			return "None"
-		}
-		return "Some " + showRuntimeOperand(v.Field(0), depth+1)
-	}
-	if isResultType(t) {
-		tag := v.MethodByName("Tag")
-		if tag.IsValid() && tag.Type().NumIn() == 0 && tag.Type().NumOut() == 1 {
-			out := tag.Call(nil)[0].Uint()
-			switch out {
-			case 1:
-				return "Ok " + showRuntimeOperand(v.FieldByName("Value"), depth+1)
-			case 2:
-				return "Err " + showRuntimeErrorOperand(v.FieldByName("Error"), depth+1)
-			}
-		}
-		return fmt.Sprintf("%v", v.Interface())
-	}
-
-	switch v.Kind() {
-	case reflect.Bool:
-		return strconv.FormatBool(v.Bool())
-	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		return strconv.FormatInt(v.Int(), 10)
-	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
-		return strconv.FormatUint(v.Uint(), 10)
-	case reflect.Float32:
-		return strconv.FormatFloat(v.Float(), 'g', -1, 32)
-	case reflect.Float64:
-		return strconv.FormatFloat(v.Float(), 'g', -1, 64)
-	case reflect.String:
-		return strconv.Quote(v.String())
-	case reflect.Slice, reflect.Array:
-		if opaqueNamedSliceType(t) {
-			return fmt.Sprintf("%v", v.Interface())
-		}
-		return showRuntimeSlice(v, depth+1)
-	case reflect.Struct:
-		if t.Name() == "" && t.NumField() == 0 {
-			return "()"
-		}
-	}
-	return fmt.Sprintf("%v", v.Interface())
-}
-
 func opaqueNamedSliceType(t reflect.Type) bool {
 	return t.Name() != "" && !(t.PkgPath() == "github.com/podhmo/gom/stdlib/list" && (strings.HasPrefix(t.Name(), "List") || strings.HasPrefix(t.Name(), "View")))
 }
 
-func showRuntimeSlice(v reflect.Value, depth int) string {
-	var sb strings.Builder
-	sb.WriteByte('[')
-	for i := 0; i < v.Len(); i++ {
-		if i > 0 {
-			sb.WriteString(", ")
-		}
-		sb.WriteString(showRuntimeOperand(v.Index(i), depth+1))
+func runtimeScalarShape(v reflect.Value) (*Shape, bool) {
+	out := &Shape{}
+	if !fillRuntimeScalarShape(v, out) {
+		return nil, false
 	}
-	sb.WriteByte(']')
-	return sb.String()
+	return out, true
 }
 
-func showRuntimeScalar(v reflect.Value) (string, bool) {
+func fillRuntimeScalarShape(v reflect.Value, out *Shape) bool {
+	*out = Shape{}
 	switch v.Kind() {
 	case reflect.Bool:
-		return strconv.FormatBool(v.Bool()), true
+		out.Kind, out.Bool = ShapeBool, v.Bool()
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		return strconv.FormatInt(v.Int(), 10), true
+		out.Kind, out.Int = ShapeInt, v.Int()
 	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
-		return strconv.FormatUint(v.Uint(), 10), true
+		out.Kind, out.Int, out.Unsigned = ShapeInt, int64(v.Uint()), true
 	case reflect.Float32:
-		return strconv.FormatFloat(v.Float(), 'g', -1, 32), true
+		out.Kind, out.Float, out.FloatWidth = ShapeFloat, v.Float(), 32
 	case reflect.Float64:
-		return strconv.FormatFloat(v.Float(), 'g', -1, 64), true
+		out.Kind, out.Float, out.FloatWidth = ShapeFloat, v.Float(), 64
 	case reflect.String:
-		return strconv.Quote(v.String()), true
+		out.Kind, out.String = ShapeString, v.String()
+	default:
+		return false
 	}
-	return "", false
+	return true
 }
 
-func showRuntimeRecord(v reflect.Value, meta showMeta, depth int) string {
-	if meta.defined {
-		if len(meta.fields) == 1 {
-			if m, ok := showUnwraps.Load(showTypeKey(v.Type())); ok {
-				if uv, ok := convertRuntimeValue(v, m.(reflect.Type)); ok {
-					return "{ " + meta.fields[0] + " = " + showRuntimeOperand(uv, depth+1) + " }"
-				}
+// runtimeSliceShape converts a slice representation without consulting
+// its named type's show metadata. One-field defined records lower to
+// their field representation, so this is the metadata-recursion escape
+// hatch for a slice-backed defined value.
+func runtimeSliceShape(v reflect.Value, depth int) *Shape {
+	// Keep the sequence lazy: the renderer pulls elements in order, so a
+	// large reflected list does not first become a complete tree of Shape
+	// values. v is immutable as a reflect.Value handle; rendering shapes is
+	// expected immediately after construction by the runtime display entry
+	// points, before user code can mutate the underlying slice.
+	var scalarScratch Shape
+	return &Shape{
+		Kind:    ShapeList,
+		elemLen: v.Len(),
+		elemAt: func(i int) *Shape {
+			iv := v.Index(i)
+			if depth+1 > 64 {
+				scalarScratch = Shape{Kind: ShapeInvalid, InvalidText: "<cycle>"}
+				return &scalarScratch
 			}
-			if scalar, ok := showRuntimeScalar(v); ok {
-				return "{ " + meta.fields[0] + " = " + scalar + " }"
+			// Scalar elements are immutable terminal data, so they can use
+			// the sequence's borrowed scratch slot instead of allocating one
+			// Shape per rendered element. Composite children still get their
+			// own shape because rendering may recurse into them.
+			if iv.Type().Name() == "" && fillRuntimeScalarShape(iv, &scalarScratch) {
+				return &scalarScratch
 			}
-			if v.Kind() == reflect.Slice || v.Kind() == reflect.Array {
-				return "{ " + meta.fields[0] + " = " + showRuntimeSlice(v, depth+1) + " }"
-			}
-			return "{ " + meta.fields[0] + " = " + fmt.Sprintf("%v", v.Interface()) + " }"
-		}
-		return fmt.Sprintf("%v", v.Interface())
+			return runtimeShape(iv, depth+1)
+		},
 	}
-	var sb strings.Builder
-	sb.WriteString("{ ")
-	for i, name := range meta.fields {
-		if i > 0 {
-			sb.WriteString(", ")
-		}
-		sb.WriteString(name)
-		sb.WriteString(" = ")
-		if i < v.NumField() {
-			sb.WriteString(showRuntimeOperand(v.Field(i), depth+1))
-		} else {
-			sb.WriteString("<missing>")
-		}
-	}
-	sb.WriteString(" }")
-	return sb.String()
 }
 
 func convertRuntimeValue(v reflect.Value, target reflect.Type) (out reflect.Value, ok bool) {
@@ -298,42 +328,6 @@ func convertRuntimeValue(v reflect.Value, target reflect.Type) (out reflect.Valu
 		return reflect.Value{}, false
 	}
 	return v.Convert(target), true
-}
-
-func showRuntimeVariant(v reflect.Value, meta showMeta, depth int) string {
-	var sb strings.Builder
-	sb.WriteString(meta.ctor)
-	for i, name := range meta.fields {
-		sb.WriteByte(' ')
-		if name != "" {
-			sb.WriteByte('~')
-			sb.WriteString(name)
-			sb.WriteString(": ")
-		}
-		if i < v.NumField() {
-			sb.WriteString(showRuntimeOperand(v.Field(i), depth+1))
-		} else {
-			sb.WriteString("<missing>")
-		}
-	}
-	return sb.String()
-}
-
-// showRuntimeErrorOperand renders the statically error-typed payload of
-// the builtin Result representation. A record may implement error while
-// also carrying show metadata; inside Result's Error slot the interface
-// contract is the observable representation, so the Error() text wins.
-func showRuntimeErrorOperand(v reflect.Value, depth int) string {
-	staticallyError := v.IsValid() && v.Kind() == reflect.Interface && v.Type().Implements(reflect.TypeOf((*error)(nil)).Elem())
-	for v.IsValid() && v.Kind() == reflect.Interface && !v.IsNil() {
-		v = v.Elem()
-	}
-	if staticallyError && v.IsValid() && v.CanInterface() {
-		if err, ok := v.Interface().(error); ok {
-			return "(" + ShowError(err) + ")"
-		}
-	}
-	return showRuntimeOperand(v, depth)
 }
 
 func isTupleType(t reflect.Type) bool {

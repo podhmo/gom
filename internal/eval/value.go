@@ -2,13 +2,13 @@ package eval
 
 import (
 	"fmt"
-	"reflect"
 	"strconv"
 	"strings"
 
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/resolve"
 	"github.com/podhmo/gom/internal/types"
+	"github.com/podhmo/gom/rt"
 )
 
 // Value is a runtime value produced by the evaluator. The interface
@@ -31,13 +31,8 @@ func (*VUnit) String() string { return "()" }
 // VBool is a Bool.
 type VBool struct{ B bool }
 
-func (*VBool) isValue() {}
-func (v *VBool) String() string {
-	if v.B {
-		return "true"
-	}
-	return "false"
-}
+func (*VBool) isValue()         {}
+func (v *VBool) String() string { return rt.FormatBool(v.B) }
 
 // VInt is an Int (and the sized Int32/Int64 literals, which share the
 // 64-bit representation).
@@ -46,13 +41,8 @@ type VInt struct {
 	U bool // unsigned machine interpretation; N stores width-64 bits
 }
 
-func (*VInt) isValue() {}
-func (v *VInt) String() string {
-	if v.U {
-		return strconv.FormatUint(uint64(v.N), 10)
-	}
-	return strconv.FormatInt(v.N, 10)
-}
+func (*VInt) isValue()         {}
+func (v *VInt) String() string { return rt.FormatInt(v.N, v.U) }
 
 // VFloat is a Float.
 // VFloat is a float value. W is the machine width the value was
@@ -67,13 +57,8 @@ type VFloat struct {
 	W int
 }
 
-func (*VFloat) isValue() {}
-func (v *VFloat) String() string {
-	if v.W == 32 {
-		return strconv.FormatFloat(v.F, 'g', -1, 32)
-	}
-	return strconv.FormatFloat(v.F, 'g', -1, 64)
-}
+func (*VFloat) isValue()         {}
+func (v *VFloat) String() string { return rt.FormatFloat(v.F, v.W) }
 
 // VChar is a Char (a Unicode code point).
 type VChar struct{ R rune }
@@ -90,37 +75,15 @@ func (v *VStr) String() string { return strconv.Quote(v.S) }
 // VTuple is a tuple `(a, b, ...)`.
 type VTuple struct{ Elems []Value }
 
-func (*VTuple) isValue() {}
-func (v *VTuple) String() string {
-	var sb strings.Builder
-	sb.WriteByte('(')
-	for i, e := range v.Elems {
-		if i > 0 {
-			sb.WriteString(", ")
-		}
-		writeOperand(&sb, e)
-	}
-	sb.WriteByte(')')
-	return sb.String()
-}
+func (*VTuple) isValue()         {}
+func (v *VTuple) String() string { return rt.ShowShape(shapeOf(v)) }
 
 // VList is an immutable `List a`. Elems must not be mutated after the
 // value is built.
 type VList struct{ Elems []Value }
 
-func (*VList) isValue() {}
-func (v *VList) String() string {
-	var sb strings.Builder
-	sb.WriteByte('[')
-	for i, e := range v.Elems {
-		if i > 0 {
-			sb.WriteString(", ")
-		}
-		writeOperand(&sb, e)
-	}
-	sb.WriteByte(']')
-	return sb.String()
-}
+func (*VList) isValue()         {}
+func (v *VList) String() string { return rt.ShowShape(shapeOf(v)) }
 
 // VField is one field of a record or variant payload value. Index is
 // the declared position of the field (−1 when the layout is unknown
@@ -141,21 +104,8 @@ type VRecord struct {
 	Fields []VField
 }
 
-func (*VRecord) isValue() {}
-func (v *VRecord) String() string {
-	var sb strings.Builder
-	sb.WriteString("{ ")
-	for i, f := range v.Fields {
-		if i > 0 {
-			sb.WriteString(", ")
-		}
-		sb.WriteString(f.Name)
-		sb.WriteString(" = ")
-		writeOperand(&sb, f.V)
-	}
-	sb.WriteString(" }")
-	return sb.String()
-}
+func (*VRecord) isValue()         {}
+func (v *VRecord) String() string { return rt.ShowShape(shapeOf(v)) }
 
 // FieldByIndex returns the field at declared position i, or false.
 func (v *VRecord) FieldByIndex(i int) (VField, bool) {
@@ -196,28 +146,8 @@ type VVariant struct {
 	Fields []VField
 }
 
-func (*VVariant) isValue() {}
-func (v *VVariant) String() string {
-	name := v.Name
-	if name == "" && v.Ctor != nil {
-		name = v.Ctor.Name
-	}
-	if len(v.Fields) == 0 {
-		return name
-	}
-	var sb strings.Builder
-	sb.WriteString(name)
-	for _, f := range v.Fields {
-		sb.WriteByte(' ')
-		if f.Name != "" {
-			sb.WriteByte('~')
-			sb.WriteString(f.Name)
-			sb.WriteString(": ")
-		}
-		writeOperand(&sb, f.V)
-	}
-	return sb.String()
-}
+func (*VVariant) isValue()         {}
+func (v *VVariant) String() string { return rt.ShowShape(shapeOf(v)) }
 
 // FieldByIndex returns the payload field at declared position i, or
 // false.
@@ -269,10 +199,8 @@ type VGoErr struct {
 	Wrapped Value // nil when not produced by a wrap
 }
 
-func (*VGoErr) isValue() {}
-func (v *VGoErr) String() string {
-	return fmt.Sprintf("error(%s)", strconv.Quote(v.Text))
-}
+func (*VGoErr) isValue()         {}
+func (v *VGoErr) String() string { return rt.ShowShape(shapeOf(v)) }
 
 // Error returns the error text — Go's err.Error() equivalent.
 func (v *VGoErr) Error() string { return v.Text }
@@ -291,8 +219,10 @@ type VHost struct {
 	T types.Type
 }
 
-func (*VHost) isValue() {}
-func (v *VHost) String() string {
+func (*VHost) isValue()         {}
+func (v *VHost) String() string { return hostDisplay(v) }
+
+func hostDisplay(v *VHost) string {
 	if inner, ok := v.V.(Value); ok {
 		// A gom value inside the `any` box displays the way the
 		// emitted Go repr would under %v — `[1 2]`, `{a b}` — not
@@ -409,8 +339,10 @@ type VFunc struct {
 	gocall  *goCall                           // fnGoPartial (_ placeholder)
 }
 
-func (*VFunc) isValue() {}
-func (v *VFunc) String() string {
+func (*VFunc) isValue()         {}
+func (v *VFunc) String() string { return funcDisplay(v) }
+
+func funcDisplay(v *VFunc) string {
 	rem := 0
 	for _, s := range v.bound {
 		if !s.set {
@@ -451,17 +383,59 @@ type slot struct {
 	v   Value
 }
 
-// writeOperand renders v in operand position: composite values are
-// parenthesized so `Add (Num 1) (Num 2)` and `[(1, 2)]` stay
-// unambiguous.
-func writeOperand(sb *strings.Builder, v Value) {
-	switch v.(type) {
-	case *VUnit, *VBool, *VInt, *VFloat, *VChar, *VStr, *VTuple, *VList:
-		sb.WriteString(v.String())
-	case *VRecord, *VVariant, *VGoErr, *VHost, *VFunc:
-		sb.WriteByte('(')
-		sb.WriteString(v.String())
-		sb.WriteByte(')')
+// shapeOf converts an evaluator value into rt's representation-neutral
+// structural view. Evaluation order, matching and application stay in
+// eval; display layout and structural equality are rt's single
+// implementation.
+func shapeOf(v Value) *rt.Shape {
+	switch v := v.(type) {
+	case *VUnit:
+		return &rt.Shape{Kind: rt.ShapeUnit}
+	case *VBool:
+		return &rt.Shape{Kind: rt.ShapeBool, Bool: v.B}
+	case *VInt:
+		return &rt.Shape{Kind: rt.ShapeInt, Int: v.N, Unsigned: v.U}
+	case *VFloat:
+		return &rt.Shape{Kind: rt.ShapeFloat, Float: v.F, FloatWidth: v.W}
+	case *VChar:
+		return &rt.Shape{Kind: rt.ShapeChar, Rune: v.R}
+	case *VStr:
+		return &rt.Shape{Kind: rt.ShapeString, String: v.S}
+	case *VTuple:
+		out := &rt.Shape{Kind: rt.ShapeTuple, Elems: make([]*rt.Shape, len(v.Elems))}
+		for i, x := range v.Elems {
+			out.Elems[i] = shapeOf(x)
+		}
+		return out
+	case *VList:
+		out := &rt.Shape{Kind: rt.ShapeList, Elems: make([]*rt.Shape, len(v.Elems))}
+		for i, x := range v.Elems {
+			out.Elems[i] = shapeOf(x)
+		}
+		return out
+	case *VRecord:
+		out := &rt.Shape{Kind: rt.ShapeRecord, Fields: make([]rt.ShapeField, len(v.Fields))}
+		for i, f := range v.Fields {
+			out.Fields[i] = rt.ShapeField{Name: f.Name, Value: shapeOf(f.V)}
+		}
+		return out
+	case *VVariant:
+		name := v.Name
+		if name == "" && v.Ctor != nil {
+			name = v.Ctor.Name
+		}
+		out := &rt.Shape{Kind: rt.ShapeVariant, Name: name, Identity: v.ctorIdentity(), Fields: make([]rt.ShapeField, len(v.Fields))}
+		for i, f := range v.Fields {
+			out.Fields[i] = rt.ShapeField{Name: f.Name, Value: shapeOf(f.V)}
+		}
+		return out
+	case *VGoErr:
+		return &rt.Shape{Kind: rt.ShapeError, ErrorText: v.Text}
+	case *VHost:
+		key, _ := hostBoxRepr(v)
+		return &rt.Shape{Kind: rt.ShapeOpaque, Opaque: v.V, OpaqueText: hostDisplay(v), OpaqueTypeKey: key}
+	case *VFunc:
+		return &rt.Shape{Kind: rt.ShapeFunc, FuncText: funcDisplay(v), FuncIdentity: v}
 	default:
 		panic("unreachable")
 	}
@@ -527,102 +501,18 @@ func writeGoTypeRefKey(sb *strings.Builder, t types.Type) {
 }
 
 // Equal reports structural equality — the `==` semantics of spec
-// section 3.3 restricted to non-function types. Function values
-// compare by pointer identity (the harness uses Equal on expected
-// values; `==` in evaluated programs routes through eqValue, which
-// reports a diagnostic on functions instead).
+// section 3.3 restricted to non-function types. Evaluation owns the
+// value representation; the structural comparison itself is rt's shared
+// implementation. Function values compare by pointer identity (the
+// harness uses Equal on expected values; `==` in evaluated programs
+// routes through eqValue, which reports a diagnostic on functions
+// instead).
 func Equal(a, b Value) bool {
-	switch a := a.(type) {
-	case *VUnit:
-		_, ok := b.(*VUnit)
-		return ok
-	case *VBool:
-		bv, ok := b.(*VBool)
-		return ok && a.B == bv.B
-	case *VInt:
-		bv, ok := b.(*VInt)
-		return ok && a.N == bv.N
-	case *VFloat:
-		bv, ok := b.(*VFloat)
-		return ok && a.F == bv.F
-	case *VChar:
-		bv, ok := b.(*VChar)
-		return ok && a.R == bv.R
-	case *VStr:
-		bv, ok := b.(*VStr)
-		return ok && a.S == bv.S
-	case *VTuple:
-		bv, ok := b.(*VTuple)
-		return ok && equalSlice(a.Elems, bv.Elems)
-	case *VList:
-		bv, ok := b.(*VList)
-		return ok && equalSlice(a.Elems, bv.Elems)
-	case *VRecord:
-		bv, ok := b.(*VRecord)
-		if !ok || len(a.Fields) != len(bv.Fields) {
-			return false
-		}
-		for i := range a.Fields {
-			if a.Fields[i].Name != bv.Fields[i].Name || !Equal(a.Fields[i].V, bv.Fields[i].V) {
-				return false
-			}
-		}
-		return true
-	case *VVariant:
-		bv, ok := b.(*VVariant)
-		if !ok || a.ctorIdentity() != bv.ctorIdentity() || len(a.Fields) != len(bv.Fields) {
-			return false
-		}
-		for i := range a.Fields {
-			if !Equal(a.Fields[i].V, bv.Fields[i].V) {
-				return false
-			}
-		}
-		return true
-	case *VGoErr:
-		bv, ok := b.(*VGoErr)
-		return ok && a.Text == bv.Text
-	case *VHost:
-		bv, ok := b.(*VHost)
-		if !ok {
-			return false
-		}
-		// Eval keeps foreign named scalars as their underlying
-		// Value plus the boxed static type, so DeepEqual on the
-		// payload alone would erase the nominal type distinction
-		// compiled rt.Equal gets from reflect.DeepEqual
-		// (`time.Duration(1)` != `goiface.Ticks(1)` even though
-		// both payloads eval as VInt 1). Compare the emitted-Go
-		// type identity first when both sides name one.
-		if ar, aok := hostBoxRepr(a); aok {
-			if br, bok := hostBoxRepr(bv); bok && ar != br {
-				return false
-			}
-		}
-		return reflect.DeepEqual(a.V, bv.V)
-	case *VFunc:
-		bv, ok := b.(*VFunc)
-		return ok && a == bv
-	default:
-		panic("unreachable")
-	}
+	return rt.EqualShape(shapeOf(a), shapeOf(b))
 }
-
 func (v *VVariant) ctorIdentity() string {
 	if v.Ctor != nil {
 		return v.Ctor.Package + "\x00" + v.Ctor.Name
 	}
 	return "\x00" + v.Name
-}
-
-func equalSlice(a, b []Value) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if !Equal(a[i], b[i]) {
-			return false
-		}
-	}
-	return true
 }
