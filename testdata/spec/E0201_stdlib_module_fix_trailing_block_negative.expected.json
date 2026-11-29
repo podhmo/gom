@@ -1,0 +1,11 @@
+{
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "data": {
+        "namespace": "module"
+      },
+      "fixes": []
+    }
+  ]
+}

@@ -120,7 +120,7 @@ func (r *resolver) importInsertion(c importableModuleCandidate) (pos int, text s
 		if !ok {
 			return 0, "", false, false
 		}
-		return pos, line + "\n", true, true
+		return pos, line + "\n", true, !r.inBlockComment(pos)
 	}
 
 	for i := 1; i < len(imports); i++ {
@@ -141,6 +141,12 @@ func (r *resolver) importInsertion(c importableModuleCandidate) (pos int, text s
 	}
 	if newBefore >= 0 {
 		target := imports[newBefore]
+		if !f.Layout.StartsLine(target.Sp.Start) {
+			// A same-line `package ...; import ...` prefix has no safe
+			// line boundary at which a new import can be inserted before
+			// the existing one without moving it ahead of the package clause.
+			return 0, "", false, false
+		}
 		pos = lineStart(f.Layout, target.Sp.Start)
 		if newBefore > 0 {
 			// Above a later import, consecutive own-line comments are the
@@ -153,7 +159,7 @@ func (r *resolver) importInsertion(c importableModuleCandidate) (pos int, text s
 			}
 			pos = adj
 		}
-		return pos, line, false, true
+		return pos, line, false, !r.inBlockComment(pos)
 	}
 
 	last := imports[len(imports)-1]
@@ -163,13 +169,29 @@ func (r *resolver) importInsertion(c importableModuleCandidate) (pos int, text s
 	if lineNo < f.Layout.LineCount() {
 		// LineBounds excludes the newline, so end+1 is the next line's
 		// first byte (or EOF when the next line is the final empty line).
-		return lineEnd + 1, line, false, true
+		return lineEnd + 1, line, false, !r.inBlockComment(lineEnd + 1)
 	}
 	prefix := ""
 	if !f.Layout.HasTrailingNewline() {
 		prefix = "\n"
 	}
-	return lineEnd, prefix + line, false, true
+	return lineEnd, prefix + line, false, !r.inBlockComment(lineEnd)
+}
+
+// inBlockComment reports whether offset lies inside a block comment.
+// Import insertion is line-based, while block comments can span lines;
+// without this guard an insertion at the next physical line can land
+// inside the comment text.
+func (r *resolver) inBlockComment(offset int) bool {
+	if r.fileAST == nil {
+		return false
+	}
+	for _, c := range r.fileAST.Comments {
+		if c.Kind == syntax.CommentBlock && c.Sp.Start <= offset && offset < c.Sp.End {
+			return true
+		}
+	}
+	return false
 }
 
 func lineStart(layout *syntax.Layout, offset int) int {

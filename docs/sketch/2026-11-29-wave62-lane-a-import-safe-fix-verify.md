@@ -22,6 +22,7 @@
   - `E0201_stdlib_module_fix_no_import`: fix 未実装で failure
   - `E0201_stdlib_module_fix_comment_sort`: fix 未実装で failure
   - `E0201_stdlib_module_fix_block_negative`: 期待どおり fix なし
+  - review 後追加の `E0201_stdlib_module_fix_trailing_block_negative` / `E0201_stdlib_module_fix_same_line_negative`: 期待どおり fix なし
   - `E0201_stdlib_module_fix_alias_negative`: alias import でも import note が出て failure
 - 実装後は上記 spec fixture が pass
 - `cmd/gom` end-to-end
@@ -37,4 +38,5 @@
 
 - declaration が 1 件もないファイルでは safe な declaration boundary がないため fix を出さない。需要が出たら package clause 直後の空白正規化を別途設計する
 - 既存 import 列が非 canonical な場合の並べ替えは gom fmt の責務とし、safe fix は挿入だけに限定する
+- package 句と同じ行にある既存 import、または次行まで続く trailing block comment の中には safe fix を挿入しない。どちらも conservative に fix なしへ倒す
 - typo candidate が複数ある場合でも自動適用対象は従来の先頭候補だけ。複数候補の選択 UI は `gom fix` の単一パスモデルに入れない
