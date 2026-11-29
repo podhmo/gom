@@ -65,7 +65,7 @@
 - [x] `Result (Option T, U)` の payload Option を呼出し側でも宣言できるか: メソッド直呼びの n-ary result は verbatim 固定で `Ptr.to_option` の後包みが要る（selfish 移植 stage 4 — 同上 sketch）— **決着（wave45 lane G）**: verbatim 維持。nil ガードは後包み（pointee コピー）、同一性が要るときは `Ptr.is_nil` — [decision](decisions/2026-11-25-nary-result-ptr-verbatim.md)
 - [x] スカラーリテラルの meta bind 遅延: 共有メタを持つ部分適用で供給リテラルが `?b` を先に builtin へ commit し want 側の宣言型に materialize できない（`pair "x"` の E0401 誤拒否、#215 escalate）。数値リテラルの pendingLit 式遅延をスカラーへ広げるか、部分適用の conform 順序を want-aware にするか — **解消（wave44 lane B）**: pendingLit 式の bind 遅延ではなく、静的に決まる fill の残余パラメータを want に pin する方式を採用 — [decision](decisions/2026-11-24-partial-app-pin-params.md)
 
-- [ ] `@extern` backing の Go implementation を gom toolchain が検査するか: 現状は `gom check` / `gom build` が signature-only declaration を受け入れ、handwritten Go 側の emitted name や signature drift は `go build` / `go test` まで遅延する。wave61 step 27 でも `hash_string` → `hashString` の lowercase emitted name へのずれは Go 側 compile で初めて見えた。existence-only warning、隣接 `.go` を `go/types` で見る optional check、generated caller stub による検査、または現行どおり Go compiler boundary に任せるかを決める（[lane E 検証](sketch/2026-11-29-wave61-lane-e-capstone-verify.md)）
+- [x] `@extern` backing の Go implementation を gom toolchain が検査するか: **wave63 lane D として採択**（2026-11-29、[prompts](sketch/2026-11-29-wave63-prompts.md)）。現状は `gom check` / `gom build` が signature-only declaration を受け入れ、handwritten Go 側の emitted name や signature drift は `go build` / `go test` まで遅延する。wave61 step 27 でも `hash_string` → `hashString` の lowercase emitted name へのずれは Go 側 compile で初めて見えた。existence-only warning、隣接 `.go` を `go/types` で見る optional check、generated caller stub による検査、または現行どおり Go compiler boundary に任せるかを決める（[lane E 検証](sketch/2026-11-29-wave61-lane-e-capstone-verify.md)）
 
 ### 最適化
 
@@ -75,7 +75,7 @@
 - [ ] goimport の stdlib export data decode を process 内で共有できるか: module pool ごとの再 decode は大きな build で hotspot になりうるが、`importer.ForCompiler` の lookup は `*types.Package` ではなく export data reader を返す。decode 済み型 identity を保つ共有構成を prototype で確かめるまで実装不可（PR #256 P1、Devin Review 指摘、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 
 
-- [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave62 lane E の `bench/` は dispatch/match/allocation の local ratio 基盤だけ。compile-time optimization の before/after に使うより大きい workload、memory profile、generated shape 別 matrix、結果保管をどこまで恒久化するか未決（[lane E 検証](sketch/2026-11-29-wave62-lane-e-benchmark-foundation-verify.md)）
+- [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave62 lane E の `bench/` は dispatch/match/allocation の local ratio 基盤だけ。compile-time optimization の before/after に使うより大きい workload、memory profile、generated shape 別 matrix、結果保管をどこまで恒久化するか未決。wave63 lane E で baseline ratio と次 workload を記録し、この判断材料にする（[prompts](sketch/2026-11-29-wave63-prompts.md)）（[lane E 検証](sketch/2026-11-29-wave62-lane-e-benchmark-foundation-verify.md)）
 
 ### ツール
 
@@ -86,8 +86,8 @@
 - [x] ~~`gom run`（`go run` 相当の実行経路）~~ → wave19 で採用・実装済み: compile → temp dir への `go build -o` → 子プロセス exec（引数 passthrough・exit code 保全・signal kill は 128+signal）。実行中の出力は対象プログラムが stdout/stderr を所有し、gom の JSON message stream は失敗時のみ（[decision](decisions/2026-11-18-gom-run.md)）
 
 - [x] compile fuzz oracle を package unit / `@extern` backing 対応へ拡張するか: **wave62 lane B で現行 single-file oracle 維持を採択**。package-unit input model と synthetic `@extern` backing は入れず、multi-file/dependency emit/extern backing は deterministic integration/spec/tutorial test の責務とする。fixed dependency backing 自体は `testdata/spec/foreignpkg` 型で利用可能。structured package-context fuzz は需要が具体化した時点で別 decision（[decision](decisions/2026-11-29-compile-fuzz-oracle-boundary.md)、[調査](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
-- [ ] `gom info` が新規 implementation helper を public interface へ追加する default でよいか: wave61 lane E では `positive` を追加して regenerate すると、意図しない公開 surface として `.gomi` に出た。`//gom:private` は既存 intent の carry には効くが、新規 helper は author が忘れると公開される。新規 lowercase member を private 寄りに draft する、公開追加を warning 付きにする、`//gom:private` 以外の宣言側 annotation を用意する、または現行の explicit `.gomi` 所有モデルを維持するかを決める（[lane E 検証](sketch/2026-11-29-wave61-lane-e-capstone-verify.md)）
-- [ ] generated `.go` の配置と ephemeral build の境界をどうするか: same-module dependency emit は source tree に `.go` を置くため、tutorial では generated output を ignore し、clean checkout では handwritten shim だけが見えて staticcheck の false positive 回避が要った。通常 project では beside-source emit が readable/debuggable な利点を持つが、`gom run` や CI 向けに out-of-tree overlay/cache で依存 emit する面、generated file の commit/ignore 指針、lint との共存をどこまで tooling 側で持つか未決（[wave61 round](sketch/2026-11-29-wave61-round.md)）
+- [x] `gom info` が新規 implementation helper を public interface へ追加する default でよいか: **wave63 lane C として採択**（2026-11-29、[prompts](sketch/2026-11-29-wave63-prompts.md)）。wave61 lane E では `positive` を追加して regenerate すると、意図しない公開 surface として `.gomi` に出た。`//gom:private` は既存 intent の carry には効くが、新規 helper は author が忘れると公開される。新規 lowercase member を private 寄りに draft する、公開追加を warning 付きにする、`//gom:private` 以外の宣言側 annotation を用意する、または現行の explicit `.gomi` 所有モデルを維持するかを決める（[lane E 検証](sketch/2026-11-29-wave61-lane-e-capstone-verify.md)）
+- [x] generated `.go` の配置と ephemeral build の境界をどうするか: **wave63 lane B として採択**（2026-11-29、[prompts](sketch/2026-11-29-wave63-prompts.md)）。same-module dependency emit は source tree に `.go` を置くため、tutorial では generated output を ignore し、clean checkout では handwritten shim だけが見えて staticcheck の false positive 回避が要った。通常 project では beside-source emit が readable/debuggable な利点を持つが、`gom run` や CI 向けに out-of-tree overlay/cache で依存 emit する面、generated file の commit/ignore 指針、lint との共存をどこまで tooling 側で持つか未決（[wave61 round](sketch/2026-11-29-wave61-round.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 

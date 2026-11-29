@@ -1,8 +1,10 @@
 # wave63 prompts
 
-状態: 草案（2026-11-29。wave62 closeout 入力。採否は未確定）
+状態: 採択済み（2026-11-29。wave62 closeout インタビューで lane A–F をすべて採用。採用順は草案どおり A → B → C → D → E → F）
 
 根拠: [wave62 round](2026-11-29-wave62-round.md)、TODO/open-questions/implementation-gaps
+
+採用順: A → B → C → D → E → F
 
 ## lane A: examples の `read_all` を stdlib traversal へ寄せる
 
