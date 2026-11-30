@@ -35,3 +35,7 @@ N-ary trailing-error result `(T, U, ..., error)` でも `(T,error)` と同じ写
 - `go test ./...`: pass
 - `sh scripts/check-sumtype.sh`: pass
 - `sh scripts/check-staticcheck.sh`: pass
+
+## 残件
+
+generic type argumentが callback conversion前に既に束縛されている場合は、lane Aの provenance条件（generic Go calleeの未束縛type argument）に合わず拒否しない。instantiate後の payload shapeを検査して同じ `Option` 情報落ちを拒否する post-instantiation validationは、inference site拒否より広い規則になるため scope外とし、open question / wave72 prompt Aへ登録する。
