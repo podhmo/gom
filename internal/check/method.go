@@ -134,6 +134,12 @@ func (c *checker) emittedInterfaceType(t types.Type) bool {
 			(t.Qual == "Go" && t.Name == "Any") {
 			return true
 		}
+		// Builtin Result is sum-shaped in the language but emits as
+		// result.Result[T, E], a struct. Builtin Option and user sum
+		// types use the sealed-interface representation.
+		if t.Qual == "" && t.Name == "Result" && !c.shadowedBuiltin("Result") {
+			return false
+		}
 		if ti, ok := c.tyCons[conKey{qual: t.Qual, name: t.Name}]; ok && ti.kind == kindSum {
 			return true
 		}

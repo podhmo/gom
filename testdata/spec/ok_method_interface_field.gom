@@ -18,3 +18,10 @@ type Reason = { text: String }
 
 @method
 fn (r: Reason) reason_error () -> String = r.text
+
+// Builtin Result is sum-shaped in Gom but emits as a struct, not an
+// interface, so a one-field wrapper can carry methods.
+type ResultBox = { value: Result Int GoError }
+
+@method
+fn (r: ResultBox) result_error () -> String = "failure"
