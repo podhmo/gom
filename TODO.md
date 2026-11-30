@@ -35,7 +35,7 @@
 ### ドキュメント
 
 
-- [ ] **DMMF-1 実験で見つかった guide 記述のずれを修正する**: [implementation-gaps](docs/implementation-gaps.md) の DMMF-1 節を参照。`Go.funcN` Result-thunk 制限と `@extern`/`func(struct{})` workaround、"fn → curried" の不正確さ、`.gomi` 未記載型の exported emit、declaration 側の改行規則（param-group 間改行不可・record type trailing comma）、型名前置 literal の発見可能性を gom-agent-guide / idiomatic-gom / spec の適切な層へ反映する
+- [x] **DMMF-1 実験で見つかった guide 記述のずれを修正する**: [implementation-gaps](docs/implementation-gaps.md) の DMMF-1 節を参照。`Go.funcN` Result-thunk 制限と `@extern`/`func(struct{})` workaround、"fn → curried" の不正確さ、`.gomi` 未記載型の exported emit、declaration 側の改行規則（param-group 間改行不可・record type trailing comma）、型名前置 literal の発見可能性を gom-agent-guide / idiomatic-gom / spec の適切な層へ反映する — wave68 lane B で guide へ反映済み（[検証](docs/sketch/2026-11-30-wave68-lane-b-dmmf-guide-fixes-verify.md)）
 - [ ] **D-3 `README.md` を書く**: first-read の user-facing README として、言語の概要・compiler 入手/ビルド・最短 `gom run` / `gom init` quick start・主要ツール群・ドキュメント/examples への link map を載せる。module/publish story の詳細は D-4 へ残す（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)）。**プロジェクト終盤に書く** — 機能が増えるたびに更新対象になるのを避けるため、内容が安定してから一括で書く（ユーザー指定）。PR #3 で英語 README の初版は入ったが、十分性の最終判定は終盤に行う
 - [ ] **D-4 tutorial/examples の module 配置の最終整理**: tutorial/examples が repository 内教材・copy template・publishable module example のどれを主役にするか、generated `.go` commit/ignore、external dependency、実 publish/versioning、multi-package/workspace、`gom init` advanced semantics を最終確認する。**D-3 と同程度の後の作業**（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)、ユーザー指定。2026-11-26 に stale な前提を修正）
 
