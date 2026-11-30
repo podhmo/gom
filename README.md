@@ -43,10 +43,10 @@ maintain by hand.
 Go 1.27 or newer is required.
 
 ```sh
-go build -o gom ./cmd/gom
+go build -o ./gom ./cmd/gom
 
 cd tutorial/01-hello
-gom build main.gom
+../../gom build main.gom
 go run .
 ```
 
@@ -65,10 +65,13 @@ tutorial inputs change on `main`; generated HTML is not committed.
 | --- | --- |
 | `gom build` | Compile `.gom` files to `.go` |
 | `gom check` | Type-check and pattern-check without emitting code |
-| `gom test` | Run `test` blocks written in `.gom` files |
+| `gom test` | Compile and run `@test` functions in `.gom` files |
+| `gom run` | Compile and execute a `package main` program |
+| `gom init` | Create the initial `go.mod`/`main.gom` pair |
 | `gom fmt` | Format `.gom` files (no configuration) |
 | `gom fix` | Apply diagnostic fixes marked safe |
-| `gom info` | Generate or update `.gomi` interface drafts |
+| `gom info` | Generate `.gomi` interface drafts or inspect stdlib interfaces |
+| `gom list` | List importable stdlib short names |
 | `gom dump` | Print a compiler phase's IR (developer tool) |
 | `gom explain` | Explain an error code |
 | `gom schema` | Print the JSON Schema of the message stream |
@@ -90,7 +93,7 @@ rendering.
 | Known spec/implementation gaps and open concerns | [`docs/implementation-gaps.md`](docs/implementation-gaps.md), [`docs/implementation-gaps-archive.md`](docs/implementation-gaps-archive.md), [`docs/problems/`](docs/problems/) |
 | A larger example program (Gist CLI) | [`examples/gist-cli/README.md`](examples/gist-cli/README.md) |
 | Publishable library module layout | [`examples/module-layout/README.md`](examples/module-layout/README.md) |
-| Repository layout and development commands | [`skills/gom-agent-guide/references/project-layout.md`](skills/gom-agent-guide/references/project-layout.md) |
+| Repository layout and development commands | [`skills/gom-compiler-dev/SKILL.md`](skills/gom-compiler-dev/SKILL.md) |
 
 The compiler itself is written in Go. Sources flow through
 `syntax` → `resolve` → `check` → `pattern` → `lower` → `codegen` under

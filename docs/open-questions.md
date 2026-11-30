@@ -52,7 +52,7 @@
 - [x] module publish workflow を実例へ落とす境界を決めるか: **決着**（2026-11-30、wave66 lane F、[decision](decisions/2026-11-30-module-publish-workflow-boundary.md)）。実 publish は Go module proxy が解決する versioned dependency を正とし、toolchain release 前提・artifact freshness・local `replace` 除去・consumer update の runbook 方針を決めた。実際の初回 tag / release automation / docs 配置は後続作業
 - [x] idiomatic-gom 的な設計・意思決定 skill を作るか: **作成済み**（2026-11-30、wave66 lane B、[skill](../skills/idiomatic-gom/SKILL.md)、[検証](sketch/2026-11-30-wave66-lane-b-idiomatic-skill-verify.md)）。domain modeling、error/nil boundary、Go interop ownership、mutation/concurrency、performance measurement を扱う。実使用レビューでの改善は別途
 
-- [ ] idiomatic-gom の実使用レビューと内容分離をどう進めるか: wave67 では見送り。初版には「なぜ Gom を使うのか」（`docs/ja/why.md` 相当の導入動機）と「Gom を使うと決めた後に idiomatic なコードを書く方法」が混在している懸念があるため、次回は実使用レビュー前にこの分離方針を決める（wave67 prompts の候補外メモ）
+- [ ] idiomatic-gom の実使用レビューと内容分離をどう進めるか: wave67 では見送り。初版には「なぜ Gom を使うのか」（`docs/ja/why.md` 相当の導入動機）と「Gom を使うと決めた後に idiomatic なコードを書く方法」が混在している懸念があるため、次回は実使用レビュー前にこの分離方針を決める。wave68 prompts draft では元 lane C を lane A の先頭候補とした（[draft](sketch/2026-11-30-wave68-prompts.md)）
 - [x] examples に library/module boundary の実用例を追加するか: **examples に project-template 型で追加する方針を採択**（2026-11-30、[decision](decisions/2026-11-30-module-layout-example-placement.md)、[wave64 lane F 調査](sketch/2026-11-30-wave64-lane-f-library-example-verify.md)）。初版 scope は publishable Gom library、Gom/Go consumer、最小 `@extern` shim に限定し、third-party dependency と multi-package application は含めない。実装は wave65 lane B
 
 ### Go 相互運用
@@ -85,7 +85,7 @@
 - [ ] goimport の stdlib export data decode を process 内で共有できるか: module pool ごとの再 decode は大きな build で hotspot になりうるが、`importer.ForCompiler` の lookup は `*types.Package` ではなく export data reader を返す。decode 済み型 identity を保つ共有構成を prototype で確かめるまで実装不可（PR #256 P1、Devin Review 指摘、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 
 
-- [x] generated match の payload extraction 由来の inline cost をさらに下げるか: **wave67 lane A として採択**（[prompts](sketch/2026-11-30-wave67-prompts.md)）。wave66 lane A で invalid variant fallback の lazy error 化により direct ratio は 1.04x まで下がったが、`scoref2p1` の inline cost は handwritten 23 に対し generated 54 が残る。payload extraction の一時変数や match lowering のどこを削るかを調べる（[検証](sketch/2026-11-30-wave66-lane-a-invalid-inline-verify.md)）
+- [x] generated match の payload extraction 由来の inline cost をさらに下げるか: **wave67 lane A で調査・修正済み**（[検証](sketch/2026-11-30-wave67-lane-a-payload-inline-verify.md)）。narrowed subject copy と single-use payload projection の 2 段 copy emission を削り、`scoref2p1` inline cost 54→34、`scoref2p2` 80→50。handwritten との残差は payload extraction ではなく invalid variant fallback 側。CI benchmark / regression threshold は引き続きなし
 - [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave62 lane E の `bench/` は dispatch/match/allocation の local ratio 基盤だけ。wave63 lane E baseline は allocation 1.02x、dispatch 1.09x、match 1.32x（ns/op ratio）で、次は match constructor matrix に絞った。matrix 結果が出るまで大規模 suite・memory profile・結果保管の恒久化は保留する（[baseline](sketch/2026-11-29-wave63-lane-e-benchmark-baseline-verify.md)、[decision](decisions/2026-11-29-generated-code-next-benchmark-workload.md)）
 
 ### ツール

@@ -30,6 +30,9 @@ file is the operational detail behind them.
 - **`docs/problems/`** catalogs unresolved ambiguities an LLM will
   hit — several entries in `gom-agent-guide`'s mistakes section
   come from there.
+- **`docs/ja/release-runbook.md`** is the maintainer checklist for a
+  toolchain release: artifact freshness gates, tag/proxy smoke, and
+  rollback/retract policy.
 
 ## Add or edit a compiler spec-fixture
 
