@@ -420,12 +420,16 @@ Flags:`)
 			fmt.Fprintf(stderr, "gom info: %v\n", err)
 			return diag.ExitInternal
 		}
-		rep := diag.Report{Files: []string{gomi}}
+		// Stdlib inspection is toolchain-artifact display, not a host
+		// file inspection: keep the report path canonical and independent
+		// of whether the bytes came from a source checkout or module cache.
+		displayPath := "stdlib/" + inspections[0] + "/" + inspections[0] + ".gomi"
+		rep := diag.Report{Files: []string{displayPath}}
 		if _, err := stdout.Write(src); err != nil {
 			rep.Diagnostics = append(rep.Diagnostics,
 				diag.Error("E0003", "output could not be written").Set("error", err.Error()))
 		}
-		srcs := map[string][]byte{gomi: src}
+		srcs := map[string][]byte{displayPath: src}
 		if err := emitReport(stderr, *format, rep, srcs, nil); err != nil {
 			fmt.Fprintf(stderr, "gom info: %v\n", err)
 			return diag.ExitInternal

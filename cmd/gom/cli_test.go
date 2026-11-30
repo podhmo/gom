@@ -2441,8 +2441,17 @@ func TestInfoStdlibShortNameInspection(t *testing.T) {
 		if !strings.Contains(out, "package "+name+"\n") {
 			t.Errorf("gom info %s stdout lacks the interface package clause:\n%s", name, out)
 		}
-		if sum := lastSummary(t, errout); sum["ok"] != true {
+		sum := lastSummary(t, errout)
+		if sum["ok"] != true {
 			t.Errorf("gom info %s summary.ok = %v, want true", name, sum["ok"])
+		}
+		wantPath := "stdlib/" + name + "/" + name + ".gomi"
+		files, _ := sum["files"].([]any)
+		if len(files) != 1 || files[0] != wantPath {
+			t.Errorf("gom info %s summary.files = %v, want [%q]", name, files, wantPath)
+		}
+		if strings.Contains(errout, "/repos/") || strings.Contains(errout, "/pkg/mod/") {
+			t.Errorf("gom info %s summary leaks a host absolute path: %s", name, errout)
 		}
 	}
 	if _, err := os.Stat("list.gomi"); !os.IsNotExist(err) {
