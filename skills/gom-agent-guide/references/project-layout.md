@@ -44,6 +44,7 @@ mypkg/
 | `gom info [-o OUT] FILE\|DIR ...` | draft/update `.gomi`; lowercase `gom info list` prints the existing stdlib `.gomi`, capitalized `gom info Chan` / `gom info Go.Map` prints synthetic compiler-registered members (not a `.gomi` seed). |
 | `gom guide [-o DIR] [FILE]` | embedded `gom-agent-guide` / `idiomatic-gom` snapshot: list, print, or copy it offline. |
 | `gom explain [CODE]` | error-code explanation(s). |
+| `gom ide hover\|peek-def --loc FILE:LINE:COL --json` | exact-position inspection as one JSON object: type/doc/hit span and same-package definition span. Sibling `.gom` files compile as the package unit; references, rename, and workspace search are out of scope. |
 | `gom schema` | JSON Schema of the message stream. |
 | `-format text` | human diagnostics instead of JSON on all the above. |
 

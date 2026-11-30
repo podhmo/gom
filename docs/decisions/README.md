@@ -344,6 +344,7 @@
 | [explain-fragment-examples](2026-12-01-explain-fragment-examples.md) | `gom explain` fragment exampleの検証方針 | 採用 |
 | [go-func-generic-nary-nilable-payload](2026-12-01-go-func-generic-nary-nilable-payload.md) | generic N-ary result payload も interface payload の `Option` 落ちを拒否する | 採用（prototype 検証済み） |
 | [go-func-generic-nilable-payload](2026-12-01-go-func-generic-nilable-payload.md) | generic `Go.FuncN` inference は interface payload の `Option` 落ちを拒否する | 採用（prototype 検証済み） |
+| [gom-ide-vertical-slice](2026-12-01-gom-ide-vertical-slice.md) | `gom ide hover/peek-def` exact-position vertical slice | 採用 |
 | [instantiated-go-methodset-oracle](2026-12-01-instantiated-go-methodset-oracle.md) | instantiated named Go type の method-set は go/types instantiation で判定し、不明と反証を分ける | 採用（prototype 検証済み） |
 | [open-questions-archive-sweep](2026-12-01-open-questions-archive-sweep.md) | resolved open questions は archive へ移し live 台帳を未決だけにする | 採用 |
 | [postinstantiation-nilable-payload-validation](2026-12-01-postinstantiation-nilable-payload-validation.md) | post-instantiation nilable payload validation | 採用 |

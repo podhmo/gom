@@ -1,0 +1,92 @@
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func writeIDEProbe(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.gom")
+	src := `package main
+
+fn main () -> Unit = ignore (add 1 2)
+`
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	helper := `package main
+
+/// Add two numbers.
+fn add (x: Int) (y: Int) -> Int = x + y
+`
+	if err := os.WriteFile(filepath.Join(filepath.Dir(path), "helper.gom"), []byte(helper), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestIDEHoverAndPeekDef(t *testing.T) {
+	path := writeIDEProbe(t)
+	loc := path + ":3:30"
+
+	code, out, errout := invoke("ide", "hover", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var hover map[string]any
+	if err := json.Unmarshal([]byte(out), &hover); err != nil {
+		t.Fatalf("hover JSON: %v\n%s", err, out)
+	}
+	if hover["found"] != true || hover["type"] != "Int -> Int -> Int" || hover["doc"] != "Add two numbers." {
+		t.Fatalf("hover = %#v", hover)
+	}
+	sym := hover["symbol"].(map[string]any)
+	if sym["name"] != "add" || sym["kind"] != "func" {
+		t.Fatalf("symbol = %#v", sym)
+	}
+	def := sym["definition"].(map[string]any)
+	start := def["start"].(map[string]any)
+	if start["line"] != float64(4) || start["col"] != float64(4) {
+		t.Fatalf("definition start = %#v", start)
+	}
+
+	code, out, errout = invoke("ide", "peek-def", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("peek-def = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var peek map[string]any
+	if err := json.Unmarshal([]byte(out), &peek); err != nil {
+		t.Fatalf("peek-def JSON: %v\n%s", err, out)
+	}
+	if peek["found"] != true || peek["symbol"].(map[string]any)["definition"] == nil {
+		t.Fatalf("peek-def = %#v", peek)
+	}
+}
+
+func TestIDEHoverDefinitionPosition(t *testing.T) {
+	path := writeIDEProbe(t)
+	helper := filepath.Join(filepath.Dir(path), "helper.gom")
+	code, out, errout := invoke("ide", "hover", "--loc", helper+":4:4", "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover definition = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover definition JSON: %v\n%s", err, out)
+	}
+	if got["found"] != true || got["type"] != "Int -> Int -> Int" || got["doc"] != "Add two numbers." {
+		t.Fatalf("hover definition = %#v", got)
+	}
+}
+
+func TestIDEPositionOutsideFile(t *testing.T) {
+	path := writeIDEProbe(t)
+	code, _, errout := invoke("ide", "hover", "--loc", path+":99:1", "--json")
+	if code != 2 || errout == "" {
+		t.Fatalf("outside position = code %d stderr %q", code, errout)
+	}
+}
