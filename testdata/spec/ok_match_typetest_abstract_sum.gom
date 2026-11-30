@@ -1,0 +1,12 @@
+package ex
+
+import go "fmt"
+import "github.com/podhmo/gom/testdata/spec/abstractsum"
+
+// An abstract exported sum is interface-shaped in generated Go. Its
+// hidden representation must not be treated as a concrete empty
+// method set.
+fn abstract_sum_case (x : fmt.Stringer) -> Int = match x {
+    h : abstractsum.Hidden -> 1
+    _ -> 0
+}

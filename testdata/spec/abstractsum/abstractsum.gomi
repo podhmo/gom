@@ -1,0 +1,5 @@
+package abstractsum
+
+// The implementation is a sum type, but the interface exports it
+// abstractly: consumers must not assume its concrete representation.
+type Hidden

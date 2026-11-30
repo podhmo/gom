@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0307",
+      "severity": "error",
+      "message": "an impossible type-test arm: `PlainWriter` cannot implement the subject interface `github.com/podhmo/gom/testdata/goiface.VariadicPut`",
+      "span": {
+        "file": "E0307_match_typetest_variadic_method.gom",
+        "start": {
+          "line": 11,
+          "col": 5,
+          "offset": 233
+        },
+        "end": {
+          "line": 11,
+          "col": 25,
+          "offset": 253
+        }
+      }
+    }
+  ]
+}

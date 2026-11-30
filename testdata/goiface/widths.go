@@ -50,3 +50,31 @@ func ApplyUint(f func(uint) uint, x uint) uint { return f(x) }
 
 // UintFn exercises a raw uint callback result in the Gom→Go direction.
 func UintFn() func(uint) uint { return func(x uint) uint { return x + 1 } }
+
+// ListHead exercises the hand-written methods of builtin List's
+// named slice representation.
+type ListHead interface {
+	Head() int64
+}
+
+// VariadicPut is impossible for a Gom @method: variadicness is part
+// of the Go method type even though the final parameter is a slice.
+type VariadicPut interface {
+	Put(xs ...int64)
+}
+
+// RuneShape exercises Go's rune/int32 alias identity.
+type RuneShape interface {
+	Put(x rune) rune
+}
+
+// ArrayShape exercises Array's slice representation.
+type ArrayShape interface {
+	Put(xs []int64) []int64
+}
+
+// FnShape exercises a unary Gom function against the identical Go
+// function type.
+type FnShape interface {
+	Apply(f func(int64) int64)
+}

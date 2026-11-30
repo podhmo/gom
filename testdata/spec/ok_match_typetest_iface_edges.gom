@@ -63,3 +63,40 @@ fn result_method_case (x : goiface.ResultShape) -> Int = match x {
     r : Result Int GoError -> 1
     _ -> 0
 }
+
+// Builtin List emits a named slice whose hand-written methods are
+// part of the centralized method-set oracle.
+fn list_method_case (x : goiface.ListHead) -> Int = match x {
+    xs : List Int -> 1
+    _ -> 0
+}
+
+type RuneBox = { n: Int }
+
+@method(Put)
+fn (r: RuneBox) put_rune (x: Char) -> Char = x
+
+fn rune_method_case (x : goiface.RuneShape) -> Int = match x {
+    r : RuneBox -> 1
+    _ -> 0
+}
+
+type ArrayBox = { n: Int }
+
+@method(Put)
+fn (a: ArrayBox) put_array (xs: Array Int) -> Array Int = xs
+
+fn array_method_case (x : goiface.ArrayShape) -> Int = match x {
+    a : ArrayBox -> 1
+    _ -> 0
+}
+
+type FnBox = { n: Int }
+
+@method
+fn (f: FnBox) apply (g: Int -> Int) -> Unit = ()
+
+fn fn_method_case (x : goiface.FnShape) -> Int = match x {
+    f : FnBox -> 1
+    _ -> 0
+}

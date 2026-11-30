@@ -27,6 +27,10 @@ sh scripts/check-staticcheck.sh
 
 いずれも pass（`gofmt -l .` は空）。end-to-end fixtureでは tuple payload要素の `Option net.Conn` が raw `(net.Conn, *bufio.ReadWriter, error)` に戻ることも確認した。
 
+## review follow-up
+
+- PR reviewで指摘された4件を修正した: builtin `List` の method-set 判定、variadic methodの不一致、rune/int32・Array/slice・unary functionの emitted Go type identity、abstract export型の unknown representation。positive/negative fixtureを `ok_match_typetest_iface_edges`、`E0307_match_typetest_variadic_method`、`ok_match_typetest_abstract_sum` に追加した
+
 ## 残件
 
 - instantiated named Go typeの method set再構成は従来どおり unproven。lane Cの対象は declared Gom concrete type

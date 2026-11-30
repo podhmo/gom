@@ -66,6 +66,7 @@ func (l *Loader) InterfaceMethods(t gt.Type) ([]check.InterfaceMethod, bool) {
 			GoSig:      goMethodSig(sig),
 			RawParams:  gs.Params,
 			RawResults: gs.ResTypes,
+			Variadic:   sig.Variadic(),
 		})
 	}
 	return out, true
