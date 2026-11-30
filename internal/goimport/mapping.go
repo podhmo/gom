@@ -759,14 +759,18 @@ func (l *Loader) namedType(t *types.Named, assignable bool) (gt.Type, string) {
 		}
 		return nil, fmt.Sprintf("unsupported universe type %s", obj.Name())
 	}
+	ref := gt.NamedRef{Path: obj.Pkg().Path(), Name: obj.Name()}
+	// Register even a generic origin before rejecting the public mapping:
+	// the boundary oracle can then answer internal/future instantiated
+	// handles through go/types without depending on the admission state
+	// of generic named types themselves.
+	l.named[ref] = t.Origin()
 	if t.TypeParams().Len() > 0 {
 		return nil, fmt.Sprintf("generic named type %s is not supported yet", obj.Name())
 	}
 	if t.TypeArgs().Len() > 0 {
 		return nil, fmt.Sprintf("instantiated generic type %s is not supported yet", obj.Name())
 	}
-	ref := gt.NamedRef{Path: obj.Pkg().Path(), Name: obj.Name()}
-	l.named[ref] = t
 	// A method-less named type over a signature the FuncN mapping
 	// admits is the `Go.FuncN` itself — `context.CancelFunc` reads
 	// `func()`, `fs.WalkDirFunc` its four-parameter shape — so both

@@ -325,6 +325,11 @@ func (c *checker) impossibleTypeTest(subj, target types.Type) bool {
 		return !c.implementsIface(subj, target)
 	}
 	if c.typeTestOpaqueTarget(target) {
+		if src, ok := c.src.(InterfaceAssignabilitySource); ok {
+			if decided, assignable := src.GoInterfaceAssignable(target, subj); decided {
+				return !assignable
+			}
+		}
 		return false
 	}
 	if src, ok := c.src.(InterfaceSource); ok && src.InterfaceAssignable(target, subj) {

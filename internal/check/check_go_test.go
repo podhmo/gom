@@ -469,6 +469,37 @@ func TestConvImpossible(t *testing.T) {
 	requireCodes(t, diags, "E0507")
 }
 
+type assignabilityDecisionSource struct {
+	decided    bool
+	assignable bool
+}
+
+func (s assignabilityDecisionSource) SignatureOf(*resolve.Symbol) (Signature, bool) {
+	return Signature{}, false
+}
+
+func (s assignabilityDecisionSource) GoInterfaceAssignable(types.Type, types.Type) (bool, bool) {
+	return s.decided, s.assignable
+}
+
+func TestImpossibleTypeTestInstantiatedNamedGoDecision(t *testing.T) {
+	subj := &types.Go{Ref: types.NamedRef{Path: "example.test/dependency/model", Name: "Widther"}}
+	target := &types.Go{Ref: types.NamedRef{Path: "example.test/dependency/model", Name: "GenericPlain"}, Args: []types.Type{types.Int}}
+
+	impossible := &checker{src: assignabilityDecisionSource{decided: true}}
+	if !impossible.impossibleTypeTest(subj, target) {
+		t.Fatal("decided non-assignable instantiated target stayed possible")
+	}
+	possible := &checker{src: assignabilityDecisionSource{decided: true, assignable: true}}
+	if possible.impossibleTypeTest(subj, target) {
+		t.Fatal("decided assignable instantiated target became impossible")
+	}
+	unproven := &checker{src: assignabilityDecisionSource{}}
+	if unproven.impossibleTypeTest(subj, target) {
+		t.Fatal("undecided instantiated target became impossible")
+	}
+}
+
 // `e : T` without Go.conv is rejected — there is no general
 // ascription in the surface language yet (docs/problems).
 func TestAscribeNonConv(t *testing.T) {
