@@ -45,3 +45,99 @@ fn ptr_case (x : fmt.Stringer) -> Int = match x {
     g : Ptr PointerGreeter -> 1
     _ -> 0
 }
+
+
+// Ref and Ptr share the same emitted *T representation, so both
+// carry the base record's methods in Go.
+fn ref_case (x : fmt.Stringer) -> Int = match x {
+    g : Ref PointerGreeter -> 1
+    _ -> 0
+}
+
+
+// Ref shares Ptr's *T representation for a named Go type too.
+fn ref_go_case (x : fmt.Stringer) -> Int = match x {
+    g : Ref goiface.GoGreeter -> 1
+    _ -> 0
+}
+
+// Builtin Option and user sums emit interfaces, so they remain
+// possible type-switch targets even when the subject interface is
+// method-disjoint.
+type Choice = | Yes | No
+
+fn sum_target_case (x : fmt.Stringer) -> Int = match x {
+    o : Option Int -> 1
+    c : Choice -> 2
+    _ -> 0
+}
+
+// Builtin Result emits a struct whose hand-written methods are part
+// of the centralized method-set oracle.
+fn result_method_case (x : goiface.ResultShape) -> Int = match x {
+    r : Result Int GoError -> 1
+    _ -> 0
+}
+
+// Builtin List emits a named slice whose hand-written methods are
+// part of the centralized method-set oracle.
+fn list_method_case (x : goiface.ListHead) -> Int = match x {
+    xs : List Int -> 1
+    _ -> 0
+}
+
+type RuneBox = { n: Int }
+
+@method(Put)
+fn (r: RuneBox) put_rune (x: Char) -> Char = x
+
+fn rune_method_case (x : goiface.RuneShape) -> Int = match x {
+    r : RuneBox -> 1
+    _ -> 0
+}
+
+type ArrayBox = { n: Int }
+
+@method(Put)
+fn (a: ArrayBox) put_array (xs: Array Int) -> Array Int = xs
+
+fn array_method_case (x : goiface.ArrayShape) -> Int = match x {
+    a : ArrayBox -> 1
+    _ -> 0
+}
+
+type FnBox = { n: Int }
+
+@method
+fn (f: FnBox) apply (g: Int -> Int) -> Unit = ()
+
+fn fn_method_case (x : goiface.FnShape) -> Int = match x {
+    f : FnBox -> 1
+    _ -> 0
+}
+
+// A multi-arrow function parameter is flattened at the method
+// boundary, matching func(int64, int64) int64 rather than the curried
+// Go shape.
+type FlatFnBox = { n: Int }
+
+@method(Apply)
+fn (f: FlatFnBox) apply_flat (g: Int -> Int -> Int) -> Unit = ()
+
+fn flat_fn_method_case (x : goiface.FlatFn2Shape) -> Int = match x {
+    f : FlatFnBox -> 1
+    _ -> 0
+}
+
+fn add2 (x: Int) (y: Int) -> Int = x + y
+
+// A multi-arrow function result stays curried at the method boundary.
+type FnFactory = { n: Int }
+
+@method(Make)
+fn (f: FnFactory) make_adder () -> Int -> Int -> Int = add2
+
+fn curried_fn_result_case (x : goiface.CurriedFnResultShape) -> Int = match x {
+    f : FnFactory -> 1
+    _ -> 0
+}

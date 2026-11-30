@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0307",
+      "severity": "error",
+      "message": "an impossible type-test arm: `FnFactory` cannot implement the subject interface `github.com/podhmo/gom/testdata/goiface.FlatFnResultShape`",
+      "span": {
+        "file": "E0307_match_typetest_flat_fn_result.gom",
+        "start": {
+          "line": 13,
+          "col": 5,
+          "offset": 285
+        },
+        "end": {
+          "line": 13,
+          "col": 23,
+          "offset": 303
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+type FnWriter = { n: Int }
+
+@method(Apply)
+fn (w: FnWriter) apply (f: Int -> Unit) -> Unit = ()
+
+fn named_fn_param_case (x : goiface.NamedFnShape) -> Int = match x {
+    w : FnWriter -> 1
+    _ -> 0
+}

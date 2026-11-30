@@ -1,0 +1,15 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn add2 (x: Int) (y: Int) -> Int = x + y
+
+type FnFactory = { n: Int }
+
+@method(Make)
+fn (f: FnFactory) make_adder () -> Int -> Int -> Int = add2
+
+fn flat_result_case (x : goiface.FlatFnResultShape) -> Int = match x {
+    f : FnFactory -> 1
+    _ -> 0
+}

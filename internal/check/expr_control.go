@@ -313,16 +313,16 @@ func (c *checker) impossibleTypeTest(subj, target types.Type) bool {
 		return false
 	}
 	// A one-field record whose emitted underlying is an interface is
-	// itself an interface type in a type switch. Declared Gom types are
-	// otherwise left unproven here: their method set is the @method
-	// conformance relation, which is deliberately broader than the
-	// go/types assignability oracle this check uses for builtin and
-	// imported Go types.
+	// itself an interface type in a type switch. Concrete declared Gom
+	// types use the checker's exact method-set oracle: user records
+	// carry their @method declarations, builtin Result/List carry the
+	// methods of their hand-written representations, and the single-
+	// pointer method-set rule is applied before conformance is judged.
 	if c.emittedInterfaceType(c.definedUnderlying(target)) {
 		return false
 	}
-	if c.typeTestDeclaredGomType(target) {
-		return false
+	if _, concrete := c.gomMethodSetOf(target); concrete {
+		return !c.implementsIface(subj, target)
 	}
 	if c.typeTestOpaqueTarget(target) {
 		return false
@@ -333,36 +333,6 @@ func (c *checker) impossibleTypeTest(subj, target types.Type) bool {
 	return true
 }
 
-// typeTestDeclaredGomType reports whether target is a declared Gom
-// type whose method set the checker deliberately leaves unproven. A
-// single Ptr keeps the base type's methods, but a pointer to a
-// pointer or to an interface-defined type has an empty method set.
-func (c *checker) typeTestDeclaredGomType(t types.Type) bool {
-	t = types.Chase(t)
-	if p, ok := t.(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 &&
-		!c.shadowedBuiltin("Ptr") {
-		inner := types.Chase(p.Args[0])
-		if con, ok := inner.(*types.Con); ok && con.Qual == "" && con.Name == "Ptr" && len(con.Args) == 1 &&
-			!c.shadowedBuiltin("Ptr") {
-			return false
-		}
-		con, ok := inner.(*types.Con)
-		if !ok {
-			return false
-		}
-		if _, declared := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; !declared {
-			return false
-		}
-		return !c.emittedInterfaceType(c.definedUnderlying(inner))
-	}
-	con, ok := t.(*types.Con)
-	if !ok {
-		return false
-	}
-	_, declared := c.tyCons[conKey{qual: con.Qual, name: con.Name}]
-	return declared
-}
-
 // typeTestOpaqueTarget reports whether target's method set is hidden
 // behind an instantiated named Go type the boundary oracle cannot
 // reconstruct. A pointer keeps its base type's methods, so look
@@ -371,6 +341,11 @@ func (c *checker) typeTestOpaqueTarget(t types.Type) bool {
 	t = types.Chase(t)
 	if g, ok := t.(*types.Go); ok {
 		return len(g.Args) != 0
+	}
+	if con, ok := t.(*types.Con); ok {
+		if ti, declared := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; declared && ti.kind == kindAbstract {
+			return true
+		}
 	}
 	if p, ok := t.(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 &&
 		!c.shadowedBuiltin("Ptr") {

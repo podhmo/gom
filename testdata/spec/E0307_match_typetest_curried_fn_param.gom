@@ -1,0 +1,13 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+type FlatFnWriter = { n: Int }
+
+@method(Apply)
+fn (w: FlatFnWriter) apply_flat (f: Int -> Int -> Int) -> Unit = ()
+
+fn curried_param_case (x : goiface.CurriedFn2Shape) -> Int = match x {
+    w : FlatFnWriter -> 1
+    _ -> 0
+}

@@ -313,6 +313,28 @@ func TestGomiMethodVerbatimName(t *testing.T) {
 	}
 }
 
+func TestGomiMethodFunctionResultBoundary(t *testing.T) {
+	root := writeMod(t, "example.com/m", map[string]string{
+		"lib/lib.gomi": "package lib\n\ntype Factory = { tag: String }\n\n@method\nfn (f: Factory) make () -> Int -> Int -> Int\n",
+	})
+	l := New(&Config{Dir: root})
+	if _, err := l.Load("example.com/m/lib", false); err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	ms, ok := l.GomMethodsOf(&types.Con{Qual: "example.com/m/lib", Name: "Factory"})
+	if !ok || len(ms) != 1 {
+		t.Fatalf("GomMethodsOf = %v, ok=%v", ms, ok)
+	}
+	sig := ms[0].Sig
+	if len(sig.Params) != 0 {
+		t.Fatalf("method params = %d, want 0", len(sig.Params))
+	}
+	ret, ok := types.Chase(sig.Ret).(*types.Func)
+	if !ok || len(ret.Params) != 2 {
+		t.Fatalf("method result = %v, want a two-parameter function type", sig.Ret)
+	}
+}
+
 // SignatureOf defers to Config.Sigs for symbols it did not mint.
 type stubSigs struct{ got *resolve.Symbol }
 

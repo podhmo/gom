@@ -22,6 +22,12 @@ type GomMethod struct {
 	Name    string      // Go method name — core.ExportName of the fn's name
 	Sig     *types.Func // the signature without the receiver
 	PtrRecv bool        // declared on `Ptr T` — only `*T` carries it in Go
+	// Emitted marks a method whose Sig already uses the concrete Go
+	// method spelling (the hand-written builtin representations).
+	// Ordinary @method declarations leave it false: their Gom-facing
+	// signature still needs the method-boundary spelling (`Int`→`int`,
+	// root `List`→slice) before it can compare with a Go interface.
+	Emitted bool
 }
 
 // InterfaceMethod is one method a Go interface requires.
@@ -42,6 +48,10 @@ type InterfaceMethod struct {
 	// then falls back to the gom-view comparison.
 	RawParams  []types.Type
 	RawResults []types.Type
+	// Variadic marks a Go variadic method. Gom @method cannot
+	// declare variadic parameters, so no emitted method can conform
+	// to one even when the final slice type structurally matches.
+	Variadic bool
 }
 
 // checkMethodDecl validates an @method fn declaration and records
@@ -115,8 +125,12 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 		mname = core.ExportName(sym.Name)
 	}
 	c.methods[key] = append(c.methods[key], GomMethod{
-		Name:    mname,
-		Sig:     types.Fn(sig.Ret, ps...),
+		Name: mname,
+		// Not types.Fn: the method boundary must preserve the declared
+		// parameter/result split. Fn would flatten a function-typed
+		// result into extra parameters and misstate the emitted Go
+		// method shape.
+		Sig:     &types.Func{Params: ps, Ret: sig.Ret},
 		PtrRecv: ptrRecv,
 	})
 }
@@ -171,26 +185,27 @@ func (c *checker) implementsIface(want, got types.Type) bool {
 	if !ok || len(need) == 0 {
 		return false
 	}
-	have := c.gomMethodsOf(got)
-	if len(have) == 0 {
+	have, concrete := c.gomMethodSetOf(got)
+	if !concrete || len(have) == 0 {
 		return false
 	}
 	// Go's method-set rule: `*T` carries value and pointer methods,
 	// a bare `T` only value-receiver ones.
 	ptrGot := false
-	if p, ok := types.Chase(got).(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 {
+	if p, ok := types.Chase(got).(*types.Con); ok && p.Qual == "" && len(p.Args) == 1 &&
+		(p.Name == "Ptr" && !c.shadowedBuiltin("Ptr") || p.Name == "Ref" && !c.shadowedBuiltin("Ref")) {
 		ptrGot = true
 	}
-	set := map[string]*types.Func{}
+	set := map[string]GomMethod{}
 	for _, m := range have {
 		if m.PtrRecv && !ptrGot {
 			continue
 		}
-		set[m.Name] = m.Sig
+		set[m.Name] = m
 	}
 	for _, n := range need {
-		s, ok := set[n.Name]
-		if !ok || !c.methodSigMatch(s, n) {
+		m, ok := set[n.Name]
+		if !ok || !c.methodSigMatch(m.Sig, n, m.Emitted) {
 			return false
 		}
 	}
@@ -209,69 +224,440 @@ func (c *checker) implementsIface(want, got types.Type) bool {
 // passed but emitted a signature no interface carries, and the
 // correct `Int64`/`Int` spelling failed the folded comparison
 // (decisions/2026-11-25-method-iface-width-exact).
-func (c *checker) methodSigMatch(s *types.Func, n InterfaceMethod) bool {
+func (c *checker) methodSigMatch(s *types.Func, n InterfaceMethod, emitted bool) bool {
+	if n.RawParams != nil || n.RawResults != nil {
+		return c.methodRawSigMatch(s, n, emitted)
+	}
 	if !c.methodViewEqual(s, n.Sig) {
 		return false
 	}
-	if n.RawParams == nil && n.RawResults == nil {
-		// A source without the raw view cannot tell widths apart;
-		// fall back to the exact gom-view comparison the check
-		// used before the width pass (the relaxed comparison
-		// would admit spellings whose emit the source cannot
-		// vouch for).
-		return types.Equal(s, n.Sig)
-	}
-	sp := s.Params
-	if len(n.RawParams) != len(sp) {
-		return false
-	}
-	for i, rp := range n.RawParams {
-		if !c.methodWidthOk(sp[i].Type, rp, true) {
-			return false
-		}
-	}
-	// Correlate the folded result structure with the raw results:
-	// a `Result T GoError` payload is raw result 0, a Tuple's
-	// elements are the results in order, a plain ret is result 0.
-	ret := types.Chase(s.Ret)
-	if len(n.RawResults) == 0 {
-		return true
-	}
-	if rc, ok := ret.(*types.Con); ok && rc.Qual == "" && rc.Name == "Result" && len(rc.Args) == 2 {
-		payload := types.Chase(rc.Args[0])
-		// A Tuple payload spreads over the leading results like a
-		// plain tuple return — `(T, error)` carries the Option-
-		// unwrapped element widths positionally.
-		if tp, ok := payload.(*types.Tuple); ok {
-			return c.methodWidthResults(tp.Elems, n.RawResults)
-		}
-		if len(n.RawResults) > 0 && !c.methodWidthOk(payload, n.RawResults[0], true) {
-			return false
-		}
-		return true
-	}
-	if tp, ok := ret.(*types.Tuple); ok {
-		return c.methodWidthResults(tp.Elems, n.RawResults)
-	}
-	if types.Equal(ret, types.Unit) {
-		return true
-	}
-	return c.methodWidthOk(ret, n.RawResults[0], true)
+	// A source without the raw view cannot tell widths apart;
+	// fall back to the exact gom-view comparison the check
+	// used before the width pass (the relaxed comparison
+	// would admit spellings whose emit the source cannot
+	// vouch for).
+	return types.Equal(s, n.Sig)
 }
 
-// methodWidthResults pairs spread result elements with the raw
-// results positionally, each a root position of the emitted
-// signature.
-func (c *checker) methodWidthResults(elems, raw []types.Type) bool {
-	if len(elems) > len(raw) {
+// methodRawSigMatch compares the method the compiler will emit with
+// the interface's raw signature. The comparison happens after the
+// method-boundary spelling is applied, so the Gom views `List Int`
+// and `Go.Slice Int` (both `[]int64` at a parameter/result root) are
+// the same method type while root `Int` (`int`) and `Int64` (`int64`)
+// stay distinct.
+func (c *checker) methodRawSigMatch(s *types.Func, n InterfaceMethod, emitted bool) bool {
+	if n.Variadic {
+		return false
+	}
+	if len(s.Params) != len(n.RawParams) {
+		return false
+	}
+	for i, p := range s.Params {
+		if emitted {
+			if !c.methodRawTypeEqual(c.methodEmittedType(p.Type), n.RawParams[i]) {
+				return false
+			}
+		} else if !c.methodBoundaryParamTypeMatch(p.Type, n.RawParams[i]) {
+			return false
+		}
+	}
+	if emitted {
+		raws := c.methodEmittedResults(s.Ret)
+		if len(raws) != len(n.RawResults) {
+			return false
+		}
+		for i := range raws {
+			if !c.methodRawTypeEqual(raws[i], n.RawResults[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	return c.methodBoundaryResultsMatch(s.Ret, n.RawResults)
+}
+
+// methodBoundaryTypeMatch reports whether the declared Gom type u
+// emits exactly the raw type r at a method boundary position. The
+// comparison uses the emitted Go type identity rather than the
+// surface constructor: rune/int32, byte/uint8, Array/Go.Slice, and
+// Ref/Ptr are the same Go types, while a file-local declaration that
+// shadows a builtin name is never that builtin.
+func (c *checker) methodBoundaryTypeMatch(u, r types.Type, root bool) bool {
+	if c.typeHasShadowedBuiltin(u) {
+		return false
+	}
+	emitted := c.methodBoundaryEmittedType(u, root)
+	return types.Equal(c.methodCanonicalType(emitted), c.methodCanonicalType(r))
+}
+
+// typeHasShadowedBuiltin reports whether t mentions a file-local
+// declaration whose name steals a builtin constructor. Such a type is
+// nominal in generated Go even though types.GoRepr would spell the
+// builtin leaf of the same name.
+func (c *checker) typeHasShadowedBuiltin(t types.Type) bool {
+	switch t := types.Chase(t).(type) {
+	case *types.Con:
+		if t.Qual == "" && c.shadowedBuiltin(t.Name) {
+			return true
+		}
+		for _, a := range t.Args {
+			if c.typeHasShadowedBuiltin(a) {
+				return true
+			}
+		}
+	case *types.Go:
+		for _, a := range t.Args {
+			if c.typeHasShadowedBuiltin(a) {
+				return true
+			}
+		}
+	case *types.Tuple:
+		for _, e := range t.Elems {
+			if c.typeHasShadowedBuiltin(e) {
+				return true
+			}
+		}
+	case *types.Func:
+		for _, p := range t.Params {
+			if c.typeHasShadowedBuiltin(p.Type) {
+				return true
+			}
+		}
+		return c.typeHasShadowedBuiltin(t.Ret)
+	case *types.Meta, *types.Var:
+		return false
+	default:
+		panic("unreachable")
+	}
+	return false
+}
+
+// methodCanonicalType rewrites an internal type spelling to the
+// canonical structural form of the Go type it emits. Predeclared
+// aliases and representation-sharing constructors collapse
+// (Char/rune/int32, Array/Go.Slice, Ref/Ptr, the int/uint width
+// families). A Gom function value becomes the nested unary Go func
+// chain codegen emits; `Go.FuncN` is already the flat Go func form.
+func (c *checker) methodCanonicalType(t types.Type) types.Type {
+	t = types.Chase(t)
+	switch t := t.(type) {
+	case *types.Con:
+		if t.Qual == "" && !c.shadowedBuiltin(t.Name) {
+			switch t.Name {
+			case "Int", "Int64":
+				return types.Int
+			case "Uint", "Uint64":
+				return types.Uint
+			case "Char":
+				return types.Int32
+			case "Array":
+				if len(t.Args) == 1 {
+					return types.GoSlice(c.methodCanonicalType(t.Args[0]))
+				}
+			case "Ref", "Ptr":
+				if len(t.Args) == 1 {
+					return types.Ptr(c.methodCanonicalType(t.Args[0]))
+				}
+			}
+		}
+		if len(t.Args) == 0 {
+			return t
+		}
+		args := make([]types.Type, len(t.Args))
+		for i, a := range t.Args {
+			args[i] = c.methodCanonicalType(a)
+		}
+		return &types.Con{Qual: t.Qual, Name: t.Name, Args: args}
+	case *types.Go:
+		if len(t.Args) == 0 {
+			return t
+		}
+		args := make([]types.Type, len(t.Args))
+		for i, a := range t.Args {
+			args[i] = c.methodCanonicalType(a)
+		}
+		return &types.Go{Ref: t.Ref, Args: args}
+	case *types.Tuple:
+		elems := make([]types.Type, len(t.Elems))
+		for i, e := range t.Elems {
+			elems[i] = c.methodCanonicalType(e)
+		}
+		return &types.Tuple{Elems: elems}
+	case *types.Func:
+		ret := c.methodCanonicalType(t.Ret)
+		if len(t.Params) == 0 {
+			return types.GoFunc(0, ret)
+		}
+		for i := len(t.Params) - 1; i >= 0; i-- {
+			ret = types.GoFunc(1, c.methodCanonicalType(t.Params[i].Type), ret)
+		}
+		return ret
+	case *types.Meta, *types.Var:
+		return t
+	default:
+		panic("unreachable")
+	}
+}
+
+// methodBoundaryEmittedType applies the root-only boundary spelling
+// before the ordinary emitted-container spelling.
+func (c *checker) methodBoundaryEmittedType(t types.Type, root bool) types.Type {
+	t = types.Chase(t)
+	if root {
+		if con, ok := t.(*types.Con); ok && con.Qual == "" && !c.shadowedBuiltin(con.Name) {
+			switch {
+			case con.Name == "List" && len(con.Args) == 1:
+				return types.GoSlice(c.methodEmittedType(con.Args[0]))
+			case con.Name == "Int":
+				return types.GoInt
+			case con.Name == "Uint":
+				return types.GoUint
+			}
+		}
+	}
+	return c.methodEmittedType(t)
+}
+
+// methodBoundaryParamTypeMatch is methodBoundaryTypeMatch for an
+// @method parameter. Only this position uses codegen's flat func
+// spelling for a ≥2-arrow type; method results keep the curried repr.
+func (c *checker) methodBoundaryParamTypeMatch(u, r types.Type) bool {
+	if c.typeHasShadowedBuiltin(u) {
+		return false
+	}
+	emitted := c.methodBoundaryEmittedType(u, true)
+	if _, ok := types.Chase(u).(*types.Func); ok {
+		emitted = c.methodEmittedTypeForMethod(emitted)
+	}
+	return types.Equal(c.methodCanonicalType(emitted), c.methodCanonicalType(r))
+}
+
+// methodEmittedTypeForMethod is methodEmittedType plus the method
+// wrapper's flat representation of a multi-arrow parameter type.
+// Ordinary Gom values curry, but codegen flattens a ≥2-arrow @method
+// parameter into one Go func type.
+func (c *checker) methodEmittedTypeForMethod(t types.Type) types.Type {
+	if f, ok := types.Chase(t).(*types.Func); ok {
+		var ps []types.Type
+		ret := types.Type(f)
+		arity := 0
+		for {
+			g, ok := types.Chase(ret).(*types.Func)
+			if !ok {
+				break
+			}
+			for _, p := range g.Params {
+				ps = append(ps, c.methodEmittedType(p.Type))
+				arity++
+			}
+			ret = g.Ret
+		}
+		if arity >= 2 {
+			args := append(ps, c.methodEmittedType(ret))
+			return types.GoFunc(arity, args...)
+		}
+	}
+	return c.methodEmittedType(t)
+}
+
+// methodBoundaryResultsMatch is methodBoundaryTypeMatch over the raw
+// result list, applying the same Result/tuple spreading codegen uses
+// for method wrappers.
+func (c *checker) methodBoundaryResultsMatch(ret types.Type, raws []types.Type) bool {
+	ret = types.Chase(ret)
+	payload := ret
+	resErr := false
+	if rc, ok := ret.(*types.Con); ok && rc.Qual == "" && rc.Name == "Result" && len(rc.Args) == 2 &&
+		types.Equal(types.Chase(rc.Args[1]), types.GoError) && !c.shadowedBuiltin("Result") {
+		payload = types.Chase(rc.Args[0])
+		resErr = true
+		if oc, ok := payload.(*types.Con); ok && oc.Qual == "" && oc.Name == "Option" && len(oc.Args) == 1 &&
+			!c.shadowedBuiltin("Option") {
+			payload = types.Chase(oc.Args[0])
+		}
+	}
+	var elems []types.Type
+	if !types.Equal(payload, types.Unit) {
+		if tp, ok := payload.(*types.Tuple); ok {
+			elems = tp.Elems
+		} else {
+			elems = []types.Type{payload}
+		}
+	}
+	want := len(elems)
+	if resErr {
+		want++
+	}
+	if len(raws) != want {
 		return false
 	}
 	for i, e := range elems {
-		if !c.methodWidthOk(e, raw[i], true) {
+		e = types.Chase(e)
+		if resErr {
+			if oc, ok := e.(*types.Con); ok && oc.Qual == "" && oc.Name == "Option" && len(oc.Args) == 1 &&
+				!c.shadowedBuiltin("Option") {
+				e = types.Chase(oc.Args[0])
+			}
+		}
+		if !c.methodBoundaryTypeMatch(e, raws[i], true) {
 			return false
 		}
 	}
-	return true
+	return !resErr || types.Equal(types.Chase(raws[len(raws)-1]), types.GoError)
+}
+
+// methodRawTypeEqual compares concrete emitted method types by their
+// Go type identity. CanonGoRepr collapses the predeclared aliases
+// (rune/int32, byte/uint8); GoRepr already gives Array and Go.Slice
+// the same slice spelling and renders unary Gom functions in the same
+// shape as the corresponding Go func type.
+func (c *checker) methodRawTypeEqual(a, b types.Type) bool {
+	if c.typeHasShadowedBuiltin(a) || c.typeHasShadowedBuiltin(b) {
+		return false
+	}
+	return types.Equal(c.methodCanonicalType(a), c.methodCanonicalType(b))
+}
+
+// methodEmittedType renders the ordinary emitted type inside a
+// container: the int/uint width families collapse to the 64-bit
+// spellings goType emits there, while constructor shape is preserved.
+func (c *checker) methodEmittedType(t types.Type) types.Type {
+	t = types.Chase(t)
+	switch t := t.(type) {
+	case *types.Con:
+		if t.Qual == "" {
+			switch t.Name {
+			case "Int", "Int64":
+				if !c.shadowedBuiltin(t.Name) {
+					return types.Int
+				}
+			case "Uint", "Uint64":
+				if !c.shadowedBuiltin(t.Name) {
+					return types.Uint
+				}
+			}
+		}
+		if t.Qual == "" && !c.shadowedBuiltin(t.Name) {
+			switch {
+			case t.Name == "Char":
+				return types.Int32
+			case t.Name == "Array" && len(t.Args) == 1:
+				return types.GoSlice(c.methodEmittedType(t.Args[0]))
+			case t.Name == "Ref" && len(t.Args) == 1:
+				return types.Ptr(c.methodEmittedType(t.Args[0]))
+			}
+		}
+		if len(t.Args) == 0 {
+			return t
+		}
+		args := make([]types.Type, len(t.Args))
+		for i, a := range t.Args {
+			args[i] = c.methodEmittedType(a)
+		}
+		return &types.Con{Qual: t.Qual, Name: t.Name, Args: args}
+	case *types.Go:
+		if len(t.Args) == 0 {
+			return t
+		}
+		args := make([]types.Type, len(t.Args))
+		for i, a := range t.Args {
+			args[i] = c.methodEmittedType(a)
+		}
+		return &types.Go{Ref: t.Ref, Args: args}
+	case *types.Tuple:
+		elems := make([]types.Type, len(t.Elems))
+		for i, e := range t.Elems {
+			elems[i] = c.methodEmittedType(e)
+		}
+		return &types.Tuple{Elems: elems}
+	case *types.Func:
+		ps := make([]types.FuncParam, len(t.Params))
+		for i, p := range t.Params {
+			ps[i] = types.FuncParam{Label: p.Label, Type: c.methodEmittedType(p.Type)}
+		}
+		return &types.Func{Params: ps, Ret: c.methodEmittedType(t.Ret)}
+	case *types.Meta, *types.Var:
+		return t
+	default:
+		panic("unreachable")
+	}
+}
+
+// methodEmittedResults renders the raw results of a hand-written
+// representation method (builtin Result/List). Unlike an @method
+// wrapper there is no Gom boundary rewrite: a tuple is already the
+// Go multi-result shape and every type keeps its emitted spelling.
+func (c *checker) methodEmittedResults(ret types.Type) []types.Type {
+	ret = types.Chase(ret)
+	if types.Equal(ret, types.Unit) {
+		return nil
+	}
+	if tp, ok := ret.(*types.Tuple); ok {
+		out := make([]types.Type, len(tp.Elems))
+		for i, e := range tp.Elems {
+			out[i] = c.methodEmittedType(e)
+		}
+		return out
+	}
+	return []types.Type{c.methodEmittedType(ret)}
+}
+
+// gomMethodSetOf is the checker's single method-set oracle for
+// Gom-side emitted types. A single `*T` keeps T's methods (the
+// pointer/value receiver partition is applied by the caller); a
+// pointer-to-pointer or pointer to an interface-defined type has the
+// empty method set Go specifies. User records carry their declared
+// @method table; builtin Result and List carry the methods of their
+// hand-written Go representations. Option and user sums are sealed
+// interfaces rather than concrete implementors, so concrete is false.
+func (c *checker) gomMethodSetOf(t types.Type) ([]GomMethod, bool) {
+	base := types.Chase(t)
+	ptr := false
+	if p, ok := base.(*types.Con); ok && p.Qual == "" && len(p.Args) == 1 &&
+		(p.Name == "Ptr" && !c.shadowedBuiltin("Ptr") || p.Name == "Ref" && !c.shadowedBuiltin("Ref")) {
+		ptr = true
+		base = types.Chase(p.Args[0])
+		if q, ok := base.(*types.Con); ok && q.Qual == "" && (q.Name == "Ptr" || q.Name == "Ref") {
+			return nil, true
+		}
+	}
+	con, ok := base.(*types.Con)
+	if !ok {
+		return nil, false
+	}
+	if c.emittedInterfaceType(c.definedUnderlying(con)) {
+		if ptr {
+			return nil, true
+		}
+		return nil, false
+	}
+	if con.Qual == "" && con.Name == "Result" && len(con.Args) == 2 && !c.shadowedBuiltin("Result") {
+		resultTag := types.GoNamed("github.com/podhmo/gom/stdlib/result", "ResultTag")
+		return []GomMethod{
+			{Name: "Tag", Sig: types.Fn(resultTag), Emitted: true},
+			{Name: "IsOk", Sig: types.Fn(types.Bool), Emitted: true},
+			{Name: "Unwrap", Sig: types.Fn(types.Tup(con.Args[0], con.Args[1])), Emitted: true},
+		}, true
+	}
+	if con.Qual == "" && con.Name == "List" && len(con.Args) == 1 && !c.shadowedBuiltin("List") {
+		el := con.Args[0]
+		return []GomMethod{
+			{Name: "Head", Sig: types.Fn(el), Emitted: true},
+			{Name: "Tail", Sig: types.Fn(types.List(el)), Emitted: true},
+			{Name: "ToSlice", Sig: types.Fn(types.GoSlice(c.methodEmittedType(el))), Emitted: true},
+		}, true
+	}
+	if ti, ok := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; ok && ti.kind == kindAbstract {
+		// An abstract export hides whether the implementation emits a
+		// struct or a sealed interface. Treat it as potentially
+		// interface-like rather than claiming the empty method set.
+		return nil, false
+	}
+	if ti, ok := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; ok && ti.kind == kindSum &&
+		!(con.Qual == "" && con.Name == "Result") {
+		return nil, false
+	}
+	return c.gomMethodsOf(t), true
 }
 
 // methodViewEqual is types.Equal with the int family relaxed at
@@ -394,69 +780,13 @@ func (c *checker) methodUintFamily(t types.Type) bool {
 	return !c.shadowedBuiltin(con.Name)
 }
 
-// methodWidthOk reports whether the declared type u emits the
-// boundary width the interface's raw position r requires, mirroring
-// the emit rules exactly: at a root position (a parameter or result
-// type itself) methodType spells `Int` as `int` and `Int64` as
-// `int64`; inside a container the element emits through goType
-// instead, where both spell `int64` — so a nested raw `int64`
-// admits either, and a nested raw `int` admits neither (no
-// container spelling emits it). Only the int/uint widths can disagree —
-// everything else either compares equal in the gom view already or
-// has no method-boundary spelling.
-func (c *checker) methodWidthOk(u, r types.Type, root bool) bool {
-	uc, rc := types.Chase(u), types.Chase(r)
-	if gc, ok := rc.(*types.Con); ok && gc.Qual == "Go" && gc.Name == "Int" {
-		// A raw `int` position: only the root spelling `Int`
-		// emits `int`; nested int-family types emit `int64`.
-		if root {
-			return types.Equal(uc, types.Int) && !c.shadowedBuiltin("Int")
-		}
-		return !c.methodIntFamily(uc)
-	}
-	if types.Equal(rc, types.Int) {
-		// A raw `int64` position: the root wants `Int64`
-		// (gom `Int` spells `int` there); nested, both spellings
-		// emit `int64` — the relaxed view comparison has already
-		// pinned u to the int family at this position.
-		if root {
-			return types.Equal(uc, types.Int64) && !c.shadowedBuiltin("Int64")
-		}
-		return true
-	}
-	if gc, ok := rc.(*types.Con); ok && gc.Qual == "Go" && gc.Name == "Uint" {
-		if root {
-			return types.Equal(uc, types.Uint) && !c.shadowedBuiltin("Uint")
-		}
-		return !c.methodUintFamily(uc)
-	}
-	if types.Equal(rc, types.Uint) {
-		if root {
-			return types.Equal(uc, types.Uint64) && !c.shadowedBuiltin("Uint64")
-		}
-		return true
-	}
-	// Containers pair element-wise when the shapes mirror — a
-	// `List Int` element emits through goType, so the width rule
-	// recurses with root cleared.
-	ucon, uok := uc.(*types.Con)
-	rcon, rok := rc.(*types.Con)
-	if uok && rok && len(ucon.Args) == len(rcon.Args) {
-		for i := range ucon.Args {
-			if !c.methodWidthOk(ucon.Args[i], rcon.Args[i], false) {
-				return false
-			}
-		}
-	}
-	return true
-}
-
 // gomMethodsOf collects the declared Go methods of the Gom
 // constructor behind t — in-package declarations from the checker's
 // own table, imported ones through GomMethodSource.
 func (c *checker) gomMethodsOf(t types.Type) []GomMethod {
 	base := types.Chase(t)
-	if p, ok := base.(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 {
+	if p, ok := base.(*types.Con); ok && p.Qual == "" && len(p.Args) == 1 &&
+		(p.Name == "Ptr" && !c.shadowedBuiltin("Ptr") || p.Name == "Ref" && !c.shadowedBuiltin("Ref")) {
 		base = types.Chase(p.Args[0])
 	}
 	con, ok := base.(*types.Con)

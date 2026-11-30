@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0307",
+      "severity": "error",
+      "message": "an impossible type-test arm: `Plain` cannot implement the subject interface `github.com/podhmo/gom/testdata/goiface.WidthPutSlice`",
+      "span": {
+        "file": "E0307_match_typetest_declared_no_methods.gom",
+        "start": {
+          "line": 8,
+          "col": 5,
+          "offset": 158
+        },
+        "end": {
+          "line": 8,
+          "col": 19,
+          "offset": 172
+        }
+      }
+    }
+  ]
+}

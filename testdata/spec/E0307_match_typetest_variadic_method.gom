@@ -1,0 +1,13 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+type PlainWriter = { n: Int }
+
+@method
+fn (w: PlainWriter) put (xs: Go.Slice Int) -> Unit = ()
+
+fn variadic_method_case (x : goiface.VariadicPut) -> Int = match x {
+    w : PlainWriter -> 1
+    _ -> 0
+}

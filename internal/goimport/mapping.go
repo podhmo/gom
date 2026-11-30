@@ -42,6 +42,14 @@ type hiddenSym struct {
 }
 
 func (l *Loader) mapSignature(sig *types.Signature) (check.Signature, lower.GoSig, hiddenSym) {
+	return l.mapSignatureMode(sig, true)
+}
+
+// mapSignatureMode is mapSignature. assignable controls whether a
+// method-less named func type reads as its underlying `Go.FuncN`;
+// interface conformance needs the exact named spelling, while value
+// boundaries admit Go's assignability equivalence.
+func (l *Loader) mapSignatureMode(sig *types.Signature, assignable bool) (check.Signature, lower.GoSig, hiddenSym) {
 	if sig.RecvTypeParams().Len() > 0 {
 		return check.Signature{}, lower.GoSig{}, hiddenSym{reason: "generic receiver type parameters are not supported yet"}
 	}
@@ -77,7 +85,7 @@ func (l *Loader) mapSignature(sig *types.Signature) (check.Signature, lower.GoSi
 		if reason != "" {
 			return check.Signature{}, lower.GoSig{}, hiddenSym{reason: fmt.Sprintf("parameter %s: %s", v.Name(), reason)}
 		}
-		rt, reason := l.mapType(pt, true, true)
+		rt, reason := l.mapType(pt, true, assignable)
 		if reason != "" {
 			return check.Signature{}, lower.GoSig{}, hiddenSym{reason: fmt.Sprintf("parameter %s: %s", v.Name(), reason)}
 		}
@@ -91,7 +99,7 @@ func (l *Loader) mapSignature(sig *types.Signature) (check.Signature, lower.GoSi
 	results := sig.Results()
 	rawR := make([]gt.Type, 0, results.Len())
 	for i := 0; i < results.Len(); i++ {
-		rt, reason := l.mapType(results.At(i).Type(), true, true)
+		rt, reason := l.mapType(results.At(i).Type(), true, assignable)
 		if reason != "" {
 			return check.Signature{}, lower.GoSig{}, hiddenSym{reason: fmt.Sprintf("result %d: %s", i, reason)}
 		}

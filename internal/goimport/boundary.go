@@ -55,7 +55,7 @@ func (l *Loader) InterfaceMethods(t gt.Type) ([]check.InterfaceMethod, bool) {
 		if !ok {
 			return nil, false
 		}
-		ck, gs, _ := l.mapSignature(sig)
+		ck, gs, _ := l.mapSignatureMode(sig, false)
 		fn, ok := ck.Type.(*gt.Func)
 		if !ok {
 			return nil, false
@@ -66,6 +66,7 @@ func (l *Loader) InterfaceMethods(t gt.Type) ([]check.InterfaceMethod, bool) {
 			GoSig:      goMethodSig(sig),
 			RawParams:  gs.Params,
 			RawResults: gs.ResTypes,
+			Variadic:   sig.Variadic(),
 		})
 	}
 	return out, true
@@ -217,7 +218,8 @@ func (l *Loader) boundaryTypeOf(t gt.Type, nested bool) types.Type {
 		if t.Qual == "" && t.Name == "Unit" {
 			return types.NewStruct(nil, nil)
 		}
-		if t.Qual == "" && t.Name == "Ptr" && len(t.Args) == 1 {
+		if t.Qual == "" && (t.Name == "Ptr" || t.Name == "Ref") && len(t.Args) == 1 {
+			// Ref and Ptr share the emitted *T representation.
 			if el := l.boundaryTypeOf(t.Args[0], true); el != nil {
 				return types.NewPointer(el)
 			}
@@ -258,6 +260,14 @@ func (l *Loader) boundaryTypeOf(t gt.Type, nested bool) types.Type {
 		}
 		if gt.Equal(t, gt.GoAny) {
 			return types.Unalias(types.Universe.Lookup("any").Type())
+		}
+		if t.Qual == "" && t.Name == "Array" && len(t.Args) == 1 {
+			// Array is a mutable buffer on the same []T representation
+			// as Go.Slice.
+			if el := l.boundaryTypeOf(t.Args[0], true); el != nil {
+				return types.NewSlice(el)
+			}
+			return nil
 		}
 		if t.Qual == "Go" && t.Name == "Slice" && len(t.Args) == 1 {
 			if el := l.boundaryTypeOf(t.Args[0], true); el != nil {
