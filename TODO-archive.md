@@ -528,3 +528,5 @@
 - [x] **型名前置 record literal を toolchain から発見可能にする**（wave69 lane D として採択）: `Type { field = ... }` へ `gom explain` または diagnostic/help から辿れる小さい導線を実装する。構文自体は変えない（[gap](docs/implementation-gaps.md)、[wave69 prompts](docs/sketch/2026-11-30-wave69-prompts.md)）
 
 - [x] **`.gomi` 未記載型を generated Go でも package-private に emit する**（wave70 lane A として採択）: wave69 lane C で採択された visibility contract の実装。type declaration の export bit を lower/core/codegen へ通し、unlisted type と abstract/unlisted sum variant を private spelling にし、collision detection と golden/spec fixture を更新する（[decision](docs/decisions/2026-11-30-gomi-type-export-visibility.md)）
+
+- [x] **W72-B `gom ide` exact-position inspection vertical slice**（wave72 lane B、[prompts](docs/sketch/2026-12-01-wave72-prompts.md)）: single-unit `gom ide hover` / `peek-def` に `--loc FILE:LINE:COL --json` を実装し、型/docと definition spanを返す。reference index、rename、workspace fuzzy search、registry doc searchは scope外

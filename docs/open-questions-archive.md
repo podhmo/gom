@@ -151,6 +151,15 @@
 
 - [x] `gom ide` exact-position inspectionの single-unit vertical sliceを実装するか: **実装する**（wave72 lane B として採択、2026-12-01、[prompts](sketch/2026-12-01-wave72-prompts.md)）。残りの scope 確認: wave71 lane Dの最小候補は `hover` / `peek-def` の `--loc FILE:LINE:COL --json`。reference index、rename、workspace fuzzy search、registry doc searchは含めない（[lane D調査](sketch/2026-12-01-wave71-lane-d-moon-ide-survey.md)）
 
+
+- [x] `any` 引数経由で Go へ渡る関数値にも partial application lint を広げるか: **lintしないで決着**（wave72 lane C、2026-12-01、[decision](decisions/2026-12-01-any-partial-application-lint.md)）。raw Go `any` は値受け渡し境界であり、accidental partial applicationと deliberate function-value passingを静的に区別できない
+
+- [x] `gom explain` の fragment example をどう検証するか: **fragment種別を formalize**（wave72 lane E、2026-12-01、[decision](decisions/2026-12-01-explain-fragment-examples.md)）。exampleは self-contained programではなく diagnostic-trigger fragmentで、coverage meta-test/compile validationの対象外
+
+- [x] generic nilable payloadの post-instantiation validationを行うか: **provenance-based validationを採用**（wave72 lane A、2026-12-01、[decision](decisions/2026-12-01-postinstantiation-nilable-payload-validation.md)）。実装は TODO W72-A。direct `T` / trailing-error `Result` payloadを先に扱う
+
+- [x] `%w` や project独自 frameを扱う汎用 error wrapping ergonomicsを用意するか: **汎用helperは作らない**（wave72 lane G、2026-12-01、[decision](decisions/2026-12-01-error-wrapping-ergonomics.md)）。`fmt.Errorf` `%w`、標準 `errors`、`rt.StepError`、extern re-viewで十分
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject
