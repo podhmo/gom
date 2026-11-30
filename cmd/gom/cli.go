@@ -585,18 +585,27 @@ func outputKey(path string) string {
 	if abs, err := filepath.Abs(path); err == nil {
 		path = abs
 	}
-	if resolved, err := filepath.EvalSymlinks(path); err == nil {
-		return filepath.Clean(resolved)
-	}
 	// EvalSymlinks fails for a symlink whose target does not exist yet,
-	// but writing through it still reaches that target. Resolve the final
-	// link explicitly before falling back to the lexical path.
-	if target, err := os.Readlink(path); err == nil {
+	// but writing through it still reaches that target. Resolve the
+	// final link explicitly, iterating because the target may itself
+	// be a dangling link. 40 matches the kernel's MAXSYMLINKS bound.
+	for range 40 {
+		if resolved, err := filepath.EvalSymlinks(path); err == nil {
+			return filepath.Clean(resolved)
+		}
+		target, err := os.Readlink(path)
+		if err != nil {
+			break
+		}
 		if !filepath.IsAbs(target) {
 			target = filepath.Join(filepath.Dir(path), target)
 		}
-		return filepath.Clean(target)
+		path = target
 	}
+	// The surviving path does not exist, but its parent's chain may
+	// still contain links (a symlinked TMPDIR, or a link target under
+	// a symlinked directory) — canonicalize it so the key matches the
+	// same destination reached from its real path.
 	if parent, err := filepath.EvalSymlinks(filepath.Dir(path)); err == nil {
 		return filepath.Clean(filepath.Join(parent, filepath.Base(path)))
 	}
