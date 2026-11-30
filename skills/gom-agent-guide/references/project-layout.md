@@ -21,6 +21,15 @@ mypkg/
 - `gom init` creates the `go.mod`/`main.gom` pair in a fresh
   directory; outside a module, `gom run` synthesizes a temporary
   scratch module for that invocation only.
+- The toolchain dependency in that scratch module or initialized
+  `go.mod` comes from the `gom` binary itself. A released,
+  module-proxy-installed binary uses its own released module version;
+  a development binary uses its source checkout through a local
+  `replace` when it can find that checkout. Set `GOM_TOOLCHAIN_ROOT`
+  to the checkout root when the binary was moved, built with trimmed
+  paths, or when you want to pin the development toolchain explicitly.
+  If neither source is available the command fails with guidance
+  instead of writing an unpublished pseudo-version dependency.
 
 ## Commands
 
