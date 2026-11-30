@@ -114,7 +114,7 @@ func gluedAllowCode(rest string) bool {
 			return false
 		}
 	}
-	return len(rest) == 5 || rest[5] == ','
+	return true
 }
 
 func directiveCandidates(head string) []string {

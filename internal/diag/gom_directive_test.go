@@ -55,3 +55,10 @@ func TestScanUnknownGomDirectivesAllowsHyphenatedFutureHead(t *testing.T) {
 		t.Fatalf("diagnostics = %v, want one allow-unused W0004", ds)
 	}
 }
+
+func TestScanAllowGluedFirstCodeStillWarns(t *testing.T) {
+	allow, ds := ScanAllow([]byte("package ex\n\n//gom:allowE0301 E0302\n"), "m.gom")
+	if len(allow) != 0 || len(ds) != 1 || ds[0].Code != "W0003" {
+		t.Fatalf("allow=%v diagnostics=%v, want one W0003", allow, ds)
+	}
+}
