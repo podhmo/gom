@@ -336,4 +336,5 @@
 | [tutorial-pages-deployment](2026-11-30-tutorial-pages-deployment.md) | tutorial HTML は GitHub Pages artifact deploy で公開する（一部を [tutorial-pages-nested-url](2026-11-30-tutorial-pages-nested-url.md) で置き換え） | 採用 |
 | [tutorial-pages-nested-url](2026-11-30-tutorial-pages-nested-url.md) | tutorial HTML は `/` landing と `/tutorial/` 配下へ分ける | 採用 |
 | [unknown-gom-directive-diagnostics](2026-11-30-unknown-gom-directive-diagnostics.md) | unknown `//gom:` directive の診断方針 | 採用 |
+| [why-idiomatic-separation](2026-11-30-why-idiomatic-separation.md) | why Gom と idiomatic-gom の責務分離 | 採用 |
 <!-- END GENERATED -->

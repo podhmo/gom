@@ -5,39 +5,22 @@ description: Use when designing, reviewing, or refactoring Gom application code 
 
 # Idiomatic Gom
 
-This is the design judgment skill. Read
-[`gom-agent-guide`](../gom-agent-guide/SKILL.md) first for syntax and
-toolchain facts. This file assumes that reference instead of repeating
-it.
+This is the design judgment skill for codebases that have already chosen
+Gom. Read [`gom-agent-guide`](../gom-agent-guide/SKILL.md) first for
+syntax and toolchain facts. This file assumes that reference instead of
+repeating it. It intentionally does not carry the pre-adoption pitch:
+whether Gom is a good fit for a project or component belongs to the
+user-facing [Why Gom](https://github.com/podhmo/gom/blob/main/docs/why.md)
+document, not to this post-adoption design guide.
 
 Although Gom uses ML-style types and pattern matching, it is not simply
 Go with ML spelling. Its leverage comes from moving domain facts into
 types, validating once at boundaries, and letting exhaustive `match`
 expose every place affected by a design change. These constraints make
-idiomatic Gom different from both typical Go and typical OCaml. In a
-larger Go service, use Gom for the component that owns decisions over a
-closed set of states or outcomes. The framework lifecycle and resources
-can remain in Go.
-
-## When Gom is worth writing
-
-Choose Gom when type checking can enforce rules that Go code usually
-enforces by convention:
-
-| In typical Go | In Gom |
-| --- | --- |
-| mutually exclusive states are booleans, tags, or sentinel values | constructors in a sum type |
-| adding a state requires remembering every `switch` | exhaustive `match` reports the missing decision sites |
-| nil can mean absence, zero value, or an implementation leak | `Option` is the domain meaning; nil is quarantined at Go boundaries |
-| validation is repeated because nothing proves it happened | a narrower type can carry proof when construction is controlled |
-| error handling is hidden behind sentinel values or panics | expected failure is explicit `Result` data flow |
-
-Gom is usually a weak fit when the program is only a thin mutable
-wrapper around a Go API, when a measured hot loop needs hand-controlled
-Go representation, or when the artifact must be maintained directly as
-idiomatic Go by people who do not use Gom. Generated Go is consumable
-and debuggable. It is not a replacement for a hand-written Go API design
-surface.
+idiomatic Gom different from both typical Go and typical OCaml. Inside a
+component that already uses Gom, let Gom own the decisions over a closed
+set of states or outcomes while the framework lifecycle and resources
+remain in Go.
 
 ## The core shape
 

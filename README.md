@@ -10,7 +10,9 @@ transpiles to Go. The generated code is not meant to be clean, idiomatic
 Go, but it is meant to be readable enough for a human to inspect and
 debug. Gom combines ML-style features — sum types, exhaustive pattern
 matching, curried functions, and Hindley–Milner type inference — with
-direct calls into Go packages.
+direct calls into Go packages. It is most useful as a decision-heavy
+component inside a Go system rather than as a blanket replacement for Go;
+see [Why Gom](docs/why.md) for the adoption fit and weak-fit boundaries.
 
 ```gom
 package main
@@ -84,7 +86,9 @@ rendering.
 | Topic | File |
 | --- | --- |
 | Executable language tour | [`tutorial/README.md`](tutorial/README.md) |
+| Adoption fit and weak-fit boundaries | [`docs/why.md`](docs/why.md) |
 | Practical guide for agents and newcomers (syntax tour, common mistakes) | [`skills/gom-agent-guide/SKILL.md`](skills/gom-agent-guide/SKILL.md) |
+| Post-adoption design judgment guide | [`skills/idiomatic-gom/SKILL.md`](skills/idiomatic-gom/SKILL.md) |
 | Normative language spec (Japanese) | [`docs/spec.md`](docs/spec.md) |
 | Formal grammar | [`docs/grammar.ebnf`](docs/grammar.ebnf) |
 | Compiler design and implementation principles | [`docs/design.md`](docs/design.md) |
