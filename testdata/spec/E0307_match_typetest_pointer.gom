@@ -1,0 +1,20 @@
+package ex
+
+import go "fmt"
+
+type Greeter = { text: String }
+
+@method
+fn (g: Greeter) string () -> String = g.text
+
+fn bad_double (x : fmt.Stringer) -> Int = match x {
+    g : Ptr (Ptr Greeter) -> 1
+    _ -> 0
+}
+
+type StringerBox = { stringer: fmt.Stringer }
+
+fn bad_iface_ptr (x : fmt.Stringer) -> Int = match x {
+    b : Ptr StringerBox -> 1
+    _ -> 0
+}

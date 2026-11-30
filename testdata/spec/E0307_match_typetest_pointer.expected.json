@@ -1,0 +1,42 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0307",
+      "severity": "error",
+      "message": "an impossible type-test arm: `Ptr (Ptr Greeter)` cannot implement the subject interface `fmt.Stringer`",
+      "span": {
+        "file": "E0307_match_typetest_pointer.gom",
+        "start": {
+          "line": 11,
+          "col": 5,
+          "offset": 172
+        },
+        "end": {
+          "line": 11,
+          "col": 31,
+          "offset": 198
+        }
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0307",
+      "severity": "error",
+      "message": "an impossible type-test arm: `Ptr StringerBox` cannot implement the subject interface `fmt.Stringer`",
+      "span": {
+        "file": "E0307_match_typetest_pointer.gom",
+        "start": {
+          "line": 18,
+          "col": 5,
+          "offset": 319
+        },
+        "end": {
+          "line": 18,
+          "col": 29,
+          "offset": 343
+        }
+      }
+    }
+  ]
+}

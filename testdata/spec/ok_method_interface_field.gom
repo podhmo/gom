@@ -1,0 +1,27 @@
+package main
+
+// A multi-field record emits as a Go struct even when one field's
+// type is a sum interface — methods on the struct itself are valid.
+
+type PlaceOrderError =
+  | InvalidOrder
+  | Rejected
+
+type Failure = { cause: PlaceOrderError, retry: Bool }
+
+@method
+fn (f: Failure) error () -> String = "failure"
+
+// A one-field record whose payload is not interface-backed still
+// emits as an ordinary defined type and can carry methods.
+type Reason = { text: String }
+
+@method
+fn (r: Reason) reason_error () -> String = r.text
+
+// Builtin Result is sum-shaped in Gom but emits as a struct, not an
+// interface, so a one-field wrapper can carry methods.
+type ResultBox = { value: Result Int GoError }
+
+@method
+fn (r: ResultBox) result_error () -> String = "failure"

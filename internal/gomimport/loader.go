@@ -2031,3 +2031,11 @@ func (l *Loader) InterfaceMethods(t types.Type) ([]check.InterfaceMethod, bool) 
 	}
 	return nil, false
 }
+
+// GoInterface defers the interface-kind oracle to the Go loader.
+func (l *Loader) GoInterface(t types.Type) bool {
+	if ks, ok := l.cfg.Sigs.(check.InterfaceKindSource); ok {
+		return ks.GoInterface(t)
+	}
+	return false
+}

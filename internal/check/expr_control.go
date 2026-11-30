@@ -262,6 +262,11 @@ func (c *checker) checkTypeTestArms(e *syntax.Match, arms []MatchArm, subjT type
 					"duplicate type-test arm: an earlier arm already tests `"+key+"`").At(a.Sp))
 			} else {
 				seen[key] = a.Sp
+				if c.impossibleTypeTest(subjT, tp.Target) {
+					c.diags.Add(diag.Error("E0307",
+						"an impossible type-test arm: `"+types.Display(tp.Target, metaNamer())+
+							"` cannot implement the subject interface `"+types.Display(subjT, metaNamer())+"`").At(a.Sp))
+				}
 			}
 			// `case any` or an empty interface matches every value —
 			// it is a catch-all and must be the last arm.
@@ -282,6 +287,96 @@ func (c *checker) checkTypeTestArms(e *syntax.Match, arms []MatchArm, subjT type
 		c.diags.Add(diag.Error("E0308",
 			"a type-test match must end with a catch-all arm (`_` or a variable) — a value of any other Go type, including nil, falls through").At(e.Sp))
 	}
+}
+
+// impossibleTypeTest reports whether a concrete type-test target can
+// never appear in the subject interface's dynamic type set. Interface
+// targets stay possible even when the two interfaces are disjoint —
+// a dynamic type may implement both — and an instantiated named Go
+// type is left unproven because the boundary oracle cannot yet
+// reconstruct its method set.
+func (c *checker) impossibleTypeTest(subj, target types.Type) bool {
+	subj = types.Chase(subj)
+	target = types.Chase(target)
+	if isGoAny(subj) || isGoAny(target) || isGoErrorCon(target) {
+		return false
+	}
+	if ms, ok := c.src.(InterfaceMethodSource); ok {
+		if methods, ok := ms.InterfaceMethods(subj); ok && len(methods) == 0 {
+			return false
+		}
+		if _, ok := ms.InterfaceMethods(target); ok {
+			return false
+		}
+	}
+	if ms, ok := c.src.(InterfaceKindSource); ok && ms.GoInterface(target) {
+		return false
+	}
+	// A one-field record whose emitted underlying is an interface is
+	// itself an interface type in a type switch. Declared Gom types are
+	// otherwise left unproven here: their method set is the @method
+	// conformance relation, which is deliberately broader than the
+	// go/types assignability oracle this check uses for builtin and
+	// imported Go types.
+	if c.emittedInterfaceType(c.definedUnderlying(target)) {
+		return false
+	}
+	if c.typeTestDeclaredGomType(target) {
+		return false
+	}
+	if c.typeTestOpaqueTarget(target) {
+		return false
+	}
+	if src, ok := c.src.(InterfaceSource); ok && src.InterfaceAssignable(target, subj) {
+		return false
+	}
+	return true
+}
+
+// typeTestDeclaredGomType reports whether target is a declared Gom
+// type whose method set the checker deliberately leaves unproven. A
+// single Ptr keeps the base type's methods, but a pointer to a
+// pointer or to an interface-defined type has an empty method set.
+func (c *checker) typeTestDeclaredGomType(t types.Type) bool {
+	t = types.Chase(t)
+	if p, ok := t.(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 &&
+		!c.shadowedBuiltin("Ptr") {
+		inner := types.Chase(p.Args[0])
+		if con, ok := inner.(*types.Con); ok && con.Qual == "" && con.Name == "Ptr" && len(con.Args) == 1 &&
+			!c.shadowedBuiltin("Ptr") {
+			return false
+		}
+		con, ok := inner.(*types.Con)
+		if !ok {
+			return false
+		}
+		if _, declared := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; !declared {
+			return false
+		}
+		return !c.emittedInterfaceType(c.definedUnderlying(inner))
+	}
+	con, ok := t.(*types.Con)
+	if !ok {
+		return false
+	}
+	_, declared := c.tyCons[conKey{qual: con.Qual, name: con.Name}]
+	return declared
+}
+
+// typeTestOpaqueTarget reports whether target's method set is hidden
+// behind an instantiated named Go type the boundary oracle cannot
+// reconstruct. A pointer keeps its base type's methods, so look
+// through the pointer spelling too.
+func (c *checker) typeTestOpaqueTarget(t types.Type) bool {
+	t = types.Chase(t)
+	if g, ok := t.(*types.Go); ok {
+		return len(g.Args) != 0
+	}
+	if p, ok := t.(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 &&
+		!c.shadowedBuiltin("Ptr") {
+		return c.typeTestOpaqueTarget(p.Args[0])
+	}
+	return false
 }
 
 // checkBlock types `{ stmts }`. Every statement but the last must

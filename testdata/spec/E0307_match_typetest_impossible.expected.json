@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0307",
+      "severity": "error",
+      "message": "an impossible type-test arm: `String` cannot implement the subject interface `reflect.Type`",
+      "span": {
+        "file": "E0307_match_typetest_impossible.gom",
+        "start": {
+          "line": 9,
+          "col": 5,
+          "offset": 264
+        },
+        "end": {
+          "line": 9,
+          "col": 20,
+          "offset": 279
+        }
+      }
+    }
+  ]
+}

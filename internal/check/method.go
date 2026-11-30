@@ -80,6 +80,13 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 		fail("an \"@method\" receiver cannot be a generic record type: Go methods cannot take type parameters")
 		return
 	}
+	if len(ti.fields) == 1 {
+		if _, isVar := types.Chase(ti.fields[0].typ).(*types.Var); !isVar &&
+			c.emittedInterfaceType(c.definedUnderlying(rc)) {
+			fail("an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface")
+			return
+		}
+	}
 	if rt, ok := types.Chase(sig.Ret).(*types.Con); ok && rt.Qual == "" && rt.Name == "Result" {
 		// `Result T GoError` emits `(T, error)` — the method unwraps
 		// via result.ToGo. Any other Err payload has no interface
@@ -112,6 +119,40 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 		Sig:     types.Fn(sig.Ret, ps...),
 		PtrRecv: ptrRecv,
 	})
+}
+
+// emittedInterfaceType reports whether t's emitted Go representation
+// is an interface. Gom sum types are interfaces in the generated
+// package; `GoError`, `Go.Any`, and named Go interfaces need the
+// boundary oracle. One-field records should be peeled with
+// definedUnderlying before calling — their own defined type is not an
+// interface even when their field is.
+func (c *checker) emittedInterfaceType(t types.Type) bool {
+	switch t := types.Chase(t).(type) {
+	case *types.Con:
+		if (t.Qual == "" && t.Name == "GoError" && !c.shadowedBuiltin("GoError")) ||
+			(t.Qual == "Go" && t.Name == "Any") {
+			return true
+		}
+		// Builtin Result is sum-shaped in the language but emits as
+		// result.Result[T, E], a struct. Builtin Option and user sum
+		// types use the sealed-interface representation.
+		if t.Qual == "" && t.Name == "Result" && !c.shadowedBuiltin("Result") {
+			return false
+		}
+		if ti, ok := c.tyCons[conKey{qual: t.Qual, name: t.Name}]; ok && ti.kind == kindSum {
+			return true
+		}
+	case *types.Go:
+		if src, ok := c.src.(InterfaceKindSource); ok {
+			return src.GoInterface(t)
+		}
+	case *types.Func, *types.Meta, *types.Tuple, *types.Var:
+		return false
+	default:
+		panic("unreachable")
+	}
+	return false
 }
 
 // implementsIface reports whether the Gom type got conforms to the
