@@ -25,7 +25,7 @@
 ### compiler
 
 - [x] **unknown `//gom:` directive の warning を実装する**: [decision](docs/decisions/2026-11-30-unknown-gom-directive-diagnostics.md) に従い、main module の `.gom` / `.gomi` で未知 directive を warning、external module dependency の `.gomi` では無視とする。diagnostic code、`gom explain` / error-codes catalog、spec fixture、`gom info` seed regeneration の未知 directive verbatim 保持を含む — wave68 lane C で実装済み（[検証](docs/sketch/2026-11-30-wave68-lane-c-unknown-directive-verify.md)）
-- [ ] **`gom guide` と embedded dist guide resource を実装する**: [decision](docs/decisions/2026-11-30-dist-guide-and-builtin-index.md) に従い、`gom-agent-guide` / `idiomatic-gom` の SKILL.md と references を binary に embed し、一覧・個別 file 出力・directory copy と `gom -h` からの discovery を実装する。spec §12、CLI help、guide の tool-inventory 記述を同期する
+- [x] **`gom guide` と embedded dist guide resource を実装する**: [decision](docs/decisions/2026-11-30-dist-guide-and-builtin-index.md) に従い、`gom-agent-guide` / `idiomatic-gom` の SKILL.md と references を binary に embed し、一覧・個別 file 出力・directory copy と `gom -h` からの discovery を実装する。spec §12、CLI help、guide の tool-inventory 記述を同期する — wave68 lane D で実装済み（[検証](docs/sketch/2026-11-30-wave68-lane-d-gom-guide-verify.md)）
 - [ ] **`gom info` に compiler-registered member inspection を実装する**: [decision](docs/decisions/2026-11-30-dist-guide-and-builtin-index.md) に従い、`Chan` / `Task` / `Panic` / `Ptr` / `Ref` / `Array` / `View` / `Scope` / `Go.Map` / `Go.Slice` と compiler-registered conversion/forwarding member の read-only synthetic rendering を出す。valid `.gomi` seed ではないことを help/output に明示し、spec §12 と CLI test を同期する
 
 ### examples

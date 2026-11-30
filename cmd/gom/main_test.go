@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -61,6 +63,7 @@ func TestSubcommandHelpExplainsPositionalArgs(t *testing.T) {
 		{"init", "gom init [flags] [MODULE-PATH]"},
 		{"list", "gom info <name>"},
 		{"schema", "takes no positional arguments"},
+		{"guide", "gom guide"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.cmd, func(t *testing.T) {
@@ -84,7 +87,7 @@ func TestUsageListsAllSubcommands(t *testing.T) {
 	if code := run([]string{"-h"}, &stdout, &strings.Builder{}); code != 0 {
 		t.Fatalf("run(-h) exit code = %d, want 0", code)
 	}
-	for _, c := range []string{"build", "check", "dump", "test", "fmt", "fix", "gomi", "explain", "schema"} {
+	for _, c := range []string{"build", "check", "dump", "test", "fmt", "fix", "gomi", "explain", "schema", "guide"} {
 		if !strings.Contains(stdout.String(), c) {
 			t.Errorf("usage text does not list subcommand %q", c)
 		}
@@ -103,5 +106,90 @@ func TestGomiReportsTheRename(t *testing.T) {
 	if code != 2 || !strings.Contains(stderr.String(), `renamed to "gom info"`) {
 		t.Errorf("run(gomi) = exit %d, stderr %q; want the rename notice",
 			code, stderr.String())
+	}
+}
+
+func TestGuideListsPrintsAndCopiesEmbeddedFiles(t *testing.T) {
+	t.Parallel()
+
+	code, out, errout := invoke("guide")
+	if code != 0 {
+		t.Fatalf("gom guide exit %d stderr %q", code, errout)
+	}
+	for _, want := range []string{
+		"gom-agent-guide/SKILL.md",
+		"gom-agent-guide/references/go-interop.md",
+		"idiomatic-gom/SKILL.md",
+		"idiomatic-gom/references/go-boundary.md",
+	} {
+		if !strings.Contains(out, want+"\n") {
+			t.Errorf("gom guide list missing %q:\n%s", want, out)
+		}
+	}
+
+	code, out, errout = invoke("guide", "gom-agent-guide/SKILL.md")
+	if code != 0 {
+		t.Fatalf("gom guide file exit %d stderr %q", code, errout)
+	}
+	if !strings.Contains(out, "name: gom-agent-guide") {
+		t.Errorf("gom guide print did not emit SKILL.md:\n%s", out)
+	}
+
+	dst := filepath.Join(t.TempDir(), "guides")
+	code, _, errout = invoke("guide", "-o", dst, "idiomatic-gom/SKILL.md")
+	if code != 0 {
+		t.Fatalf("gom guide -o exit %d stderr %q", code, errout)
+	}
+	b, err := os.ReadFile(filepath.Join(dst, "idiomatic-gom", "SKILL.md"))
+	if err != nil || !strings.Contains(string(b), "name: idiomatic-gom") {
+		t.Errorf("copied guide missing or wrong: %v\n%s", err, b)
+	}
+
+	allDir := filepath.Join(t.TempDir(), "all")
+	code, _, errout = invoke("guide", "-o", allDir)
+	if code != 0 {
+		t.Fatalf("gom guide -o all exit %d stderr %q", code, errout)
+	}
+	for _, rel := range []string{
+		"gom-agent-guide/references/go-interop.md",
+		"idiomatic-gom/references/go-boundary.md",
+	} {
+		if _, err := os.Stat(filepath.Join(allDir, filepath.FromSlash(rel))); err != nil {
+			t.Errorf("full copy missing %s: %v", rel, err)
+		}
+	}
+
+	code, _, errout = invoke("guide", "no/such.md")
+	if code != 2 || !strings.Contains(errout, "no embedded guide file") {
+		t.Errorf("missing file = exit %d stderr %q", code, errout)
+	}
+
+	victim := filepath.Join(allDir, "gom-agent-guide", "SKILL.md")
+	if err := os.WriteFile(victim, []byte("user edit"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, _, errout = invoke("guide", "-o", allDir)
+	if code != 2 || !strings.Contains(errout, "exists with different contents") {
+		t.Errorf("conflicting copy = exit %d stderr %q", code, errout)
+	}
+	if b, _ := os.ReadFile(victim); string(b) != "user edit" {
+		t.Errorf("conflicting destination was overwritten: %q", b)
+	}
+}
+
+func TestGuideCopyRefusesSymlinkedDestination(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	outside := t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(root, "gom-agent-guide")); err != nil {
+		t.Skipf("symlink unsupported: %v", err)
+	}
+	code, _, errout := invoke("guide", "-o", root, "gom-agent-guide/SKILL.md")
+	if code != 2 || !strings.Contains(errout, "symlinked directory") {
+		t.Fatalf("symlinked copy = exit %d stderr %q", code, errout)
+	}
+	if _, err := os.Stat(filepath.Join(outside, "SKILL.md")); !os.IsNotExist(err) {
+		t.Fatalf("write escaped through symlink: %v", err)
 	}
 }
