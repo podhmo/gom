@@ -32,7 +32,7 @@ wave66 lane D は metadata notation の選択基準だけを決めた（[decisio
 1. `.gom` implementation input に現れた未知 directive は、file-scope / declaration-attached を区別せず warning にする。unknown な時点で付着規則を知らないため、位置による扱い分けはしない。
 2. main module 内の `.gomi` を implementation conformance や `gom info` の seed として読むときも warning にする。local artifact の typo と toolchain version skew は maintainer が対処できる。
 3. external module dependency（module cache・vendor・`replace` 先を含む、main module 外）の `.gomi` に現れた未知 directiveは、forward compatibility のため黙って読み飛ばす。既知 directive は従来どおり解釈し、未知 directive には意味を推測させない。
-4. severity は error ではなく warning とする。`-strict` では通常どおり warning を error 扱いにできる。既知 directive の malformed payload や不適切な付着は、未知 directive とは分けて既存の専用診断にする。
+4. severity は error ではなく warning とする。`-strict` では通常どおり warning を error 扱いにできる。既知 directive の malformed payload や不適切な付着は、専用診断のあるものは未知 directive とは分けてその診断にする。専用診断のない既知 directive の誤用（例: 引数数の不正な `//gom:mutable`）を新たに診断するかはこの decision の対象外で、現行どおり個別の既知 directive 実装に委ねる。
 5. `gom info` が既存 `.gomi` を seed に再生成するとき、未知 directive は解釈せず、可能な範囲で verbatim に保持する方針とする。保持は forward compatibility のためで、semantic validity を認める意味ではない。保持できない位置や重複の扱いは実装 decision で詰める。
 6. 診断 message は directive head（`//gom:` に続く最初の語）を示し、近い既知 directive があるときだけ候補を出す。compiler version skew の可能性も文面に含める。
 

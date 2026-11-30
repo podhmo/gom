@@ -16,6 +16,7 @@
 - main module の `.gom` / `.gomi` では未知 directiveを warning にする
 - external module dependency の `.gomi` では未知 directiveを黙って読み飛ばす
 - severity は error ではなく warning。`-strict` で昇格できる
+- 専用診断のない既知 directive の malformed payload まで今回の方針で扱わないことを decision に明記した
 - `gom info` の seed regeneration では未知 directiveを解釈せず、可能な範囲で verbatim に保持する方針
 - file-scope / declaration-attached で厳しさを分けない
 
