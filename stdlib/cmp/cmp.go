@@ -512,22 +512,14 @@ func OptionEq[A any](e Eq[A]) Eq[option.Option[A]] {
 			switch v := x.(type) {
 //line stdlib/cmp/cmp.gom:79
 			case option.Option_Some[A]:
-//line stdlib/cmp/cmp.gom:79
-				tmp51 := v
-//line stdlib/cmp/cmp.gom:83
-				tmp52 := tmp51.V0
 //line stdlib/cmp/cmp.gom:84
 				switch v1 := y.(type) {
 //line stdlib/cmp/cmp.gom:84
 				case option.Option_Some[A]:
 //line stdlib/cmp/cmp.gom:84
-					tmp53 := v1
+					tmp55 := (func(A) func(A) bool)(e)(v.V0)
 //line stdlib/cmp/cmp.gom:84
-					tmp54 := tmp53.V0
-//line stdlib/cmp/cmp.gom:84
-					tmp55 := (func(A) func(A) bool)(e)(tmp52)
-//line stdlib/cmp/cmp.gom:84
-					return tmp55(tmp54)
+					return tmp55(v1.V0)
 //line stdlib/cmp/cmp.gom:84
 				case option.Option_None[A]:
 //line stdlib/cmp/cmp.gom:85
@@ -581,22 +573,14 @@ func OptionOrd[A any](o Ord[A]) Ord[option.Option[A]] {
 			switch v2 := x.(type) {
 //line stdlib/cmp/cmp.gom:93
 			case option.Option_Some[A]:
-//line stdlib/cmp/cmp.gom:93
-				tmp58 := v2
-//line stdlib/cmp/cmp.gom:97
-				tmp59 := tmp58.V0
 //line stdlib/cmp/cmp.gom:98
 				switch v3 := y.(type) {
 //line stdlib/cmp/cmp.gom:98
 				case option.Option_Some[A]:
 //line stdlib/cmp/cmp.gom:98
-					tmp60 := v3
+					tmp62 := (func(A) func(A) bool)(o)(v2.V0)
 //line stdlib/cmp/cmp.gom:98
-					tmp61 := tmp60.V0
-//line stdlib/cmp/cmp.gom:98
-					tmp62 := (func(A) func(A) bool)(o)(tmp59)
-//line stdlib/cmp/cmp.gom:98
-					return tmp62(tmp61)
+					return tmp62(v3.V0)
 //line stdlib/cmp/cmp.gom:98
 				case option.Option_None[A]:
 //line stdlib/cmp/cmp.gom:99

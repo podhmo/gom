@@ -226,25 +226,17 @@ func depth[A any](t_ Tree[A]) int64 {
 //line poly_adts.gom:19
 	case Tree_Leaf[A]:
 //line poly_adts.gom:19
-		tmp1 := v
-//line poly_adts.gom:19
-		_ = tmp1.V0
+		_ = v.V0
 //line poly_adts.gom:19
 		return 0
 //line poly_adts.gom:19
 	case Tree_Node[A]:
-//line poly_adts.gom:19
-		tmp3 := v
 //line poly_adts.gom:20
-		tmp4 := tmp3.V0
-//line poly_adts.gom:20
-		tmp5 := tmp3.V1
-//line poly_adts.gom:20
-		tmp6 := depth[A](tmp4)
+		tmp6 := depth[A](v.V0)
 //line poly_adts.gom:20
 		tmp7 := 1 + tmp6
 //line poly_adts.gom:20
-		tmp8 := depth[A](tmp5)
+		tmp8 := depth[A](v.V1)
 //line poly_adts.gom:20
 		return tmp7 + tmp8
 //line poly_adts.gom:20

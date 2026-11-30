@@ -56,11 +56,7 @@ func Get[A any](o Option[A]) A {
 //line stdlib/option/option.gom:20
 	case Option_Some[A]:
 //line stdlib/option/option.gom:20
-		tmp3 := v
-//line stdlib/option/option.gom:20
-		tmp4 := tmp3.V0
-//line stdlib/option/option.gom:20
-		return tmp4
+		return v.V0
 //line stdlib/option/option.gom:20
 	case Option_None[A]:
 //line stdlib/option/option.gom:21
@@ -81,11 +77,7 @@ func GetOrElse[A any](fallback A, o Option[A]) A {
 //line stdlib/option/option.gom:26
 	case Option_Some[A]:
 //line stdlib/option/option.gom:26
-		tmp5 := v1
-//line stdlib/option/option.gom:26
-		tmp6 := tmp5.V0
-//line stdlib/option/option.gom:26
-		return tmp6
+		return v1.V0
 //line stdlib/option/option.gom:26
 	case Option_None[A]:
 //line stdlib/option/option.gom:27
@@ -106,11 +98,7 @@ func Map[A, B any](f func(A) B, o Option[A]) Option[B] {
 //line stdlib/option/option.gom:31
 	case Option_Some[A]:
 //line stdlib/option/option.gom:31
-		tmp7 := v2
-//line stdlib/option/option.gom:31
-		tmp8 := tmp7.V0
-//line stdlib/option/option.gom:31
-		tmp9 := f(tmp8)
+		tmp9 := f(v2.V0)
 //line stdlib/option/option.gom:31
 		return Option_Some[B]{V0: tmp9}
 //line stdlib/option/option.gom:31
@@ -133,11 +121,7 @@ func AndThen[A, B any](f func(A) Option[B], o Option[A]) Option[B] {
 //line stdlib/option/option.gom:37
 	case Option_Some[A]:
 //line stdlib/option/option.gom:37
-		tmp10 := v3
-//line stdlib/option/option.gom:37
-		tmp11 := tmp10.V0
-//line stdlib/option/option.gom:37
-		return f(tmp11)
+		return f(v3.V0)
 //line stdlib/option/option.gom:37
 	case Option_None[A]:
 //line stdlib/option/option.gom:38
@@ -179,9 +163,7 @@ func Filter[A any](f func(A) bool, o Option[A]) Option[A] {
 //line stdlib/option/option.gom:50
 	case Option_Some[A]:
 //line stdlib/option/option.gom:50
-		tmp13 := v4
-//line stdlib/option/option.gom:50
-		tmp14 := tmp13.V0
+		tmp14 := v4.V0
 //line stdlib/option/option.gom:50
 		tmp15 := f(tmp14)
 //line stdlib/option/option.gom:50
@@ -214,11 +196,7 @@ func Flatten[A any](oo Option[Option[A]]) Option[A] {
 //line stdlib/option/option.gom:56
 	case Option_Some[Option[A]]:
 //line stdlib/option/option.gom:56
-		tmp16 := v5
-//line stdlib/option/option.gom:56
-		tmp17 := tmp16.V0
-//line stdlib/option/option.gom:56
-		return tmp17
+		return v5.V0
 //line stdlib/option/option.gom:56
 	case Option_None[Option[A]]:
 //line stdlib/option/option.gom:57
@@ -239,11 +217,7 @@ func Iter[A any](f func(A) struct{}, o Option[A]) struct{} {
 //line stdlib/option/option.gom:62
 	case Option_Some[A]:
 //line stdlib/option/option.gom:62
-		tmp18 := v6
-//line stdlib/option/option.gom:62
-		tmp19 := tmp18.V0
-//line stdlib/option/option.gom:62
-		return f(tmp19)
+		return f(v6.V0)
 //line stdlib/option/option.gom:62
 	case Option_None[A]:
 //line stdlib/option/option.gom:63
@@ -264,11 +238,7 @@ func ToResult[E, A any](err E, o Option[A]) result.Result[A, E] {
 //line stdlib/option/option.gom:74
 	case Option_Some[A]:
 //line stdlib/option/option.gom:74
-		tmp20 := v7
-//line stdlib/option/option.gom:74
-		tmp21 := tmp20.V0
-//line stdlib/option/option.gom:74
-		return result.Ok[A, E](tmp21)
+		return result.Ok[A, E](v7.V0)
 //line stdlib/option/option.gom:74
 	case Option_None[A]:
 //line stdlib/option/option.gom:75

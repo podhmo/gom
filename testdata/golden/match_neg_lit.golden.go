@@ -65,9 +65,7 @@ func g(w W) int64 {
 //line match_neg_lit.gom:18
 	case W_A:
 //line match_neg_lit.gom:18
-		tmp1 := v
-//line match_neg_lit.gom:18
-		switch tmp1.V0 {
+		switch v.V0 {
 //line match_neg_lit.gom:18
 		case -80:
 //line match_neg_lit.gom:18

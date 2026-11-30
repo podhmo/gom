@@ -344,6 +344,8 @@ func area(s Shape) float64 {
 }
 ```
 
+codegen は type switch の guard 変数を narrowed subject の写しとして再代入せず、case 内の参照へそのまま使う。payload projection も、narrowed subject からの直接読み出しで単一参照のものは use site へ inline する。どちらも副作用のない読み出しの emission-time copy elision であり、Core IR の評価順や型付けは変えない。複数参照される payload は一時変数へ読み、参照を複製しない。
+
 網羅性と冗長性の判定は Maranget の usefulness アルゴリズム（"Warnings for pattern matching", JFP 2007）で行う。
 
 1. 型検査後の型付き AST に対して実行する（コンストラクタ集合は型から決まる）

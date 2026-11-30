@@ -185,9 +185,7 @@ func mSome(o1 option.Option[any]) string {
 //line go_any.gom:49
 	case option.Option_Some[any]:
 //line go_any.gom:49
-		tmp20 := v
-//line go_any.gom:49
-		switch tmp20.V0 {
+		switch v.V0 {
 //line go_any.gom:49
 		case int64(42):
 //line go_any.gom:49

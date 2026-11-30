@@ -131,6 +131,11 @@ type gen struct {
 	// (docs/design.md section 2.2's correspondence table).
 	marks []diag.Span
 
+	// varSubst is the stack of per-case atom substitutions used by
+	// emission-time copy elision. A substitution only rewrites the
+	// rendering of a Core Var; the Core IR itself stays unchanged.
+	varSubst []map[*resolve.Symbol]func() ast.Expr
+
 	// curSpan is the .gom span the next emitted line belongs to —
 	// set by line at each construct head and re-pinned by pad on
 	// every fresh line, so a single .gom line expanding to several
@@ -141,6 +146,23 @@ type gen struct {
 	// statement.
 	curSpan   diag.Span
 	spanStack []diag.Span
+}
+
+func (g *gen) pushVarSubst(subst map[*resolve.Symbol]func() ast.Expr) {
+	g.varSubst = append(g.varSubst, subst)
+}
+
+func (g *gen) popVarSubst() {
+	g.varSubst = g.varSubst[:len(g.varSubst)-1]
+}
+
+func (g *gen) varSubstitution(sym *resolve.Symbol) (ast.Expr, bool) {
+	for i := len(g.varSubst) - 1; i >= 0; i-- {
+		if f, ok := g.varSubst[i][sym]; ok {
+			return f(), true
+		}
+	}
+	return nil, false
 }
 
 func newGen(li *diag.LineIndex) *gen {

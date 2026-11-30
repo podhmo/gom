@@ -61,12 +61,8 @@ func neqCtorTail(s Sh) bool {
 		return false
 //line eq_variants.gom:17
 	case Sh_B:
-//line eq_variants.gom:17
-		tmp1 := v
 //line eq_variants.gom:18
-		tmp2 := tmp1.V0
-//line eq_variants.gom:18
-		tmp3 := Sh(Sh_B{V0: tmp2})
+		tmp3 := Sh(Sh_B{V0: v.V0})
 //line eq_variants.gom:18
 		return a == tmp3
 //line eq_variants.gom:18

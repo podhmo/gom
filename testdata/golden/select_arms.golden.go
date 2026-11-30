@@ -20,11 +20,7 @@ func poll(jobs <-chan int64, done <-chan struct{}) int64 {
 //line select_arms.gom:9
 		case option.Option_Some[int64]:
 //line select_arms.gom:9
-			tmp1 := v2
-//line select_arms.gom:9
-			tmp2 := tmp1.V0
-//line select_arms.gom:9
-			return tmp2
+			return v2.V0
 //line select_arms.gom:9
 		case option.Option_None[int64]:
 //line select_arms.gom:10

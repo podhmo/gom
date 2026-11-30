@@ -48,11 +48,7 @@ func direct(_ struct{}) int64 {
 //line match_ctor_scrutinee.gom:12
 	case option.Option_Some[int64]:
 //line match_ctor_scrutinee.gom:12
-		tmp2 := v
-//line match_ctor_scrutinee.gom:12
-		tmp3 := tmp2.V0
-//line match_ctor_scrutinee.gom:12
-		return tmp3
+		return v.V0
 //line match_ctor_scrutinee.gom:12
 	case option.Option_None[int64]:
 //line match_ctor_scrutinee.gom:13
@@ -75,11 +71,7 @@ func bound(_ struct{}) int64 {
 //line match_ctor_scrutinee.gom:19
 	case option.Option_Some[int64]:
 //line match_ctor_scrutinee.gom:19
-		tmp4 := v1
-//line match_ctor_scrutinee.gom:19
-		tmp5 := tmp4.V0
-//line match_ctor_scrutinee.gom:19
-		return tmp5
+		return v1.V0
 //line match_ctor_scrutinee.gom:19
 	case option.Option_None[int64]:
 //line match_ctor_scrutinee.gom:20
@@ -102,11 +94,7 @@ func none(_ struct{}) int64 {
 //line match_ctor_scrutinee.gom:26
 	case option.Option_Some[int64]:
 //line match_ctor_scrutinee.gom:26
-		tmp7 := v2
-//line match_ctor_scrutinee.gom:26
-		tmp8 := tmp7.V0
-//line match_ctor_scrutinee.gom:26
-		return tmp8
+		return v2.V0
 //line match_ctor_scrutinee.gom:26
 	case option.Option_None[int64]:
 //line match_ctor_scrutinee.gom:27
@@ -129,11 +117,7 @@ func local(_ struct{}) float64 {
 //line match_ctor_scrutinee.gom:35
 	case Shape_Circle:
 //line match_ctor_scrutinee.gom:35
-		tmp9 := v3
-//line match_ctor_scrutinee.gom:35
-		tmp10 := tmp9.R
-//line match_ctor_scrutinee.gom:35
-		return tmp10
+		return v3.R
 //line match_ctor_scrutinee.gom:35
 	case Shape_Empty:
 //line match_ctor_scrutinee.gom:36

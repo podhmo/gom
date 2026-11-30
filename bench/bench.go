@@ -1264,23 +1264,15 @@ func Area(s Shape) float64 {
 //line bench/bench.gom:13
 	case Shape_Circle:
 //line bench/bench.gom:13
-		tmp5 := v1
-//line bench/bench.gom:13
-		tmp6 := tmp5.Radius
+		tmp6 := v1.Radius
 //line bench/bench.gom:13
 		tmp7 := 3.14159 * tmp6
 //line bench/bench.gom:13
 		return tmp7 * tmp6
 //line bench/bench.gom:13
 	case Shape_Rect:
-//line bench/bench.gom:13
-		tmp8 := v1
 //line bench/bench.gom:14
-		tmp9 := tmp8.W
-//line bench/bench.gom:14
-		tmp10 := tmp8.H
-//line bench/bench.gom:14
-		return tmp9 * tmp10
+		return v1.W * v1.H
 //line bench/bench.gom:13
 	case Shape_Empty:
 //line bench/bench.gom:15
@@ -1325,19 +1317,11 @@ func scoref2p1(v F2P1) int64 {
 //line bench/bench.gom:38
 	case F2P1_F2P1C0:
 //line bench/bench.gom:38
-		tmp11 := v2
-//line bench/bench.gom:38
-		tmp12 := tmp11.X
-//line bench/bench.gom:38
-		return tmp12 + 0
+		return v2.X + 0
 //line bench/bench.gom:38
 	case F2P1_F2P1C1:
-//line bench/bench.gom:38
-		tmp13 := v2
 //line bench/bench.gom:39
-		tmp14 := tmp13.X
-//line bench/bench.gom:39
-		return tmp14 + 1
+		return v2.X + 1
 //line bench/bench.gom:39
 	default:
 //line bench/bench.gom:37
@@ -1354,25 +1338,13 @@ func scoref2p2(v F2P2) int64 {
 //line bench/bench.gom:47
 	case F2P2_F2P2C0:
 //line bench/bench.gom:47
-		tmp15 := v3
-//line bench/bench.gom:47
-		tmp16 := tmp15.X
-//line bench/bench.gom:47
-		tmp17 := tmp15.Y
-//line bench/bench.gom:47
-		tmp18 := tmp16 + tmp17
+		tmp18 := v3.X + v3.Y
 //line bench/bench.gom:47
 		return tmp18 + 0
 //line bench/bench.gom:47
 	case F2P2_F2P2C1:
-//line bench/bench.gom:47
-		tmp19 := v3
 //line bench/bench.gom:48
-		tmp20 := tmp19.X
-//line bench/bench.gom:48
-		tmp21 := tmp19.Y
-//line bench/bench.gom:48
-		tmp22 := tmp20 + tmp21
+		tmp22 := v3.X + v3.Y
 //line bench/bench.gom:48
 		return tmp22 + 1
 //line bench/bench.gom:48
@@ -1420,35 +1392,19 @@ func scoref4p1(v F4P1) int64 {
 //line bench/bench.gom:71
 	case F4P1_F4P1C0:
 //line bench/bench.gom:71
-		tmp23 := v4
-//line bench/bench.gom:71
-		tmp24 := tmp23.X
-//line bench/bench.gom:71
-		return tmp24 + 0
+		return v4.X + 0
 //line bench/bench.gom:71
 	case F4P1_F4P1C1:
-//line bench/bench.gom:71
-		tmp25 := v4
 //line bench/bench.gom:72
-		tmp26 := tmp25.X
-//line bench/bench.gom:72
-		return tmp26 + 1
+		return v4.X + 1
 //line bench/bench.gom:71
 	case F4P1_F4P1C2:
-//line bench/bench.gom:71
-		tmp27 := v4
 //line bench/bench.gom:73
-		tmp28 := tmp27.X
-//line bench/bench.gom:73
-		return tmp28 + 2
+		return v4.X + 2
 //line bench/bench.gom:71
 	case F4P1_F4P1C3:
-//line bench/bench.gom:71
-		tmp29 := v4
 //line bench/bench.gom:74
-		tmp30 := tmp29.X
-//line bench/bench.gom:74
-		return tmp30 + 3
+		return v4.X + 3
 //line bench/bench.gom:74
 	default:
 //line bench/bench.gom:70
@@ -1465,49 +1421,25 @@ func scoref4p2(v F4P2) int64 {
 //line bench/bench.gom:84
 	case F4P2_F4P2C0:
 //line bench/bench.gom:84
-		tmp31 := v5
-//line bench/bench.gom:84
-		tmp32 := tmp31.X
-//line bench/bench.gom:84
-		tmp33 := tmp31.Y
-//line bench/bench.gom:84
-		tmp34 := tmp32 + tmp33
+		tmp34 := v5.X + v5.Y
 //line bench/bench.gom:84
 		return tmp34 + 0
 //line bench/bench.gom:84
 	case F4P2_F4P2C1:
-//line bench/bench.gom:84
-		tmp35 := v5
 //line bench/bench.gom:85
-		tmp36 := tmp35.X
-//line bench/bench.gom:85
-		tmp37 := tmp35.Y
-//line bench/bench.gom:85
-		tmp38 := tmp36 + tmp37
+		tmp38 := v5.X + v5.Y
 //line bench/bench.gom:85
 		return tmp38 + 1
 //line bench/bench.gom:84
 	case F4P2_F4P2C2:
-//line bench/bench.gom:84
-		tmp39 := v5
 //line bench/bench.gom:86
-		tmp40 := tmp39.X
-//line bench/bench.gom:86
-		tmp41 := tmp39.Y
-//line bench/bench.gom:86
-		tmp42 := tmp40 + tmp41
+		tmp42 := v5.X + v5.Y
 //line bench/bench.gom:86
 		return tmp42 + 2
 //line bench/bench.gom:84
 	case F4P2_F4P2C3:
-//line bench/bench.gom:84
-		tmp43 := v5
 //line bench/bench.gom:87
-		tmp44 := tmp43.X
-//line bench/bench.gom:87
-		tmp45 := tmp43.Y
-//line bench/bench.gom:87
-		tmp46 := tmp44 + tmp45
+		tmp46 := v5.X + v5.Y
 //line bench/bench.gom:87
 		return tmp46 + 3
 //line bench/bench.gom:87
@@ -1571,67 +1503,35 @@ func scoref8p1(v F8P1) int64 {
 //line bench/bench.gom:122
 	case F8P1_F8P1C0:
 //line bench/bench.gom:122
-		tmp47 := v6
-//line bench/bench.gom:122
-		tmp48 := tmp47.X
-//line bench/bench.gom:122
-		return tmp48 + 0
+		return v6.X + 0
 //line bench/bench.gom:122
 	case F8P1_F8P1C1:
-//line bench/bench.gom:122
-		tmp49 := v6
 //line bench/bench.gom:123
-		tmp50 := tmp49.X
-//line bench/bench.gom:123
-		return tmp50 + 1
+		return v6.X + 1
 //line bench/bench.gom:122
 	case F8P1_F8P1C2:
-//line bench/bench.gom:122
-		tmp51 := v6
 //line bench/bench.gom:124
-		tmp52 := tmp51.X
-//line bench/bench.gom:124
-		return tmp52 + 2
+		return v6.X + 2
 //line bench/bench.gom:122
 	case F8P1_F8P1C3:
-//line bench/bench.gom:122
-		tmp53 := v6
 //line bench/bench.gom:125
-		tmp54 := tmp53.X
-//line bench/bench.gom:125
-		return tmp54 + 3
+		return v6.X + 3
 //line bench/bench.gom:122
 	case F8P1_F8P1C4:
-//line bench/bench.gom:122
-		tmp55 := v6
 //line bench/bench.gom:126
-		tmp56 := tmp55.X
-//line bench/bench.gom:126
-		return tmp56 + 4
+		return v6.X + 4
 //line bench/bench.gom:122
 	case F8P1_F8P1C5:
-//line bench/bench.gom:122
-		tmp57 := v6
 //line bench/bench.gom:127
-		tmp58 := tmp57.X
-//line bench/bench.gom:127
-		return tmp58 + 5
+		return v6.X + 5
 //line bench/bench.gom:122
 	case F8P1_F8P1C6:
-//line bench/bench.gom:122
-		tmp59 := v6
 //line bench/bench.gom:128
-		tmp60 := tmp59.X
-//line bench/bench.gom:128
-		return tmp60 + 6
+		return v6.X + 6
 //line bench/bench.gom:122
 	case F8P1_F8P1C7:
-//line bench/bench.gom:122
-		tmp61 := v6
 //line bench/bench.gom:129
-		tmp62 := tmp61.X
-//line bench/bench.gom:129
-		return tmp62 + 7
+		return v6.X + 7
 //line bench/bench.gom:129
 	default:
 //line bench/bench.gom:121
@@ -1648,97 +1548,49 @@ func scoref8p2(v F8P2) int64 {
 //line bench/bench.gom:143
 	case F8P2_F8P2C0:
 //line bench/bench.gom:143
-		tmp63 := v7
-//line bench/bench.gom:143
-		tmp64 := tmp63.X
-//line bench/bench.gom:143
-		tmp65 := tmp63.Y
-//line bench/bench.gom:143
-		tmp66 := tmp64 + tmp65
+		tmp66 := v7.X + v7.Y
 //line bench/bench.gom:143
 		return tmp66 + 0
 //line bench/bench.gom:143
 	case F8P2_F8P2C1:
-//line bench/bench.gom:143
-		tmp67 := v7
 //line bench/bench.gom:144
-		tmp68 := tmp67.X
-//line bench/bench.gom:144
-		tmp69 := tmp67.Y
-//line bench/bench.gom:144
-		tmp70 := tmp68 + tmp69
+		tmp70 := v7.X + v7.Y
 //line bench/bench.gom:144
 		return tmp70 + 1
 //line bench/bench.gom:143
 	case F8P2_F8P2C2:
-//line bench/bench.gom:143
-		tmp71 := v7
 //line bench/bench.gom:145
-		tmp72 := tmp71.X
-//line bench/bench.gom:145
-		tmp73 := tmp71.Y
-//line bench/bench.gom:145
-		tmp74 := tmp72 + tmp73
+		tmp74 := v7.X + v7.Y
 //line bench/bench.gom:145
 		return tmp74 + 2
 //line bench/bench.gom:143
 	case F8P2_F8P2C3:
-//line bench/bench.gom:143
-		tmp75 := v7
 //line bench/bench.gom:146
-		tmp76 := tmp75.X
-//line bench/bench.gom:146
-		tmp77 := tmp75.Y
-//line bench/bench.gom:146
-		tmp78 := tmp76 + tmp77
+		tmp78 := v7.X + v7.Y
 //line bench/bench.gom:146
 		return tmp78 + 3
 //line bench/bench.gom:143
 	case F8P2_F8P2C4:
-//line bench/bench.gom:143
-		tmp79 := v7
 //line bench/bench.gom:147
-		tmp80 := tmp79.X
-//line bench/bench.gom:147
-		tmp81 := tmp79.Y
-//line bench/bench.gom:147
-		tmp82 := tmp80 + tmp81
+		tmp82 := v7.X + v7.Y
 //line bench/bench.gom:147
 		return tmp82 + 4
 //line bench/bench.gom:143
 	case F8P2_F8P2C5:
-//line bench/bench.gom:143
-		tmp83 := v7
 //line bench/bench.gom:148
-		tmp84 := tmp83.X
-//line bench/bench.gom:148
-		tmp85 := tmp83.Y
-//line bench/bench.gom:148
-		tmp86 := tmp84 + tmp85
+		tmp86 := v7.X + v7.Y
 //line bench/bench.gom:148
 		return tmp86 + 5
 //line bench/bench.gom:143
 	case F8P2_F8P2C6:
-//line bench/bench.gom:143
-		tmp87 := v7
 //line bench/bench.gom:149
-		tmp88 := tmp87.X
-//line bench/bench.gom:149
-		tmp89 := tmp87.Y
-//line bench/bench.gom:149
-		tmp90 := tmp88 + tmp89
+		tmp90 := v7.X + v7.Y
 //line bench/bench.gom:149
 		return tmp90 + 6
 //line bench/bench.gom:143
 	case F8P2_F8P2C7:
-//line bench/bench.gom:143
-		tmp91 := v7
 //line bench/bench.gom:150
-		tmp92 := tmp91.X
-//line bench/bench.gom:150
-		tmp93 := tmp91.Y
-//line bench/bench.gom:150
-		tmp94 := tmp92 + tmp93
+		tmp94 := v7.X + v7.Y
 //line bench/bench.gom:150
 		return tmp94 + 7
 //line bench/bench.gom:150
@@ -1770,12 +1622,8 @@ func scoren2p0(v N2P0) int64 {
 			tmp97 = 0
 //line bench/bench.gom:162
 		case BenchNested_Nest1:
-//line bench/bench.gom:162
-			tmp95 := v8
 //line bench/bench.gom:163
-			tmp96 := tmp95.Z
-//line bench/bench.gom:163
-			tmp97 = tmp96
+			tmp97 = v8.Z
 //line bench/bench.gom:163
 		default:
 //line bench/bench.gom:161
@@ -1800,19 +1648,11 @@ func scoren2p1(v N2P1) int64 {
 //line bench/bench.gom:172
 	case N2P1_N2P1C0:
 //line bench/bench.gom:172
-		tmp98 := v9
-//line bench/bench.gom:172
-		tmp99 := tmp98.X
-//line bench/bench.gom:172
-		return tmp99 + 0
+		return v9.X + 0
 //line bench/bench.gom:172
 	case N2P1_N2P1C1:
-//line bench/bench.gom:172
-		tmp100 := v9
-//line bench/bench.gom:173
-		tmp101 := tmp100.X
 //line bench/bench.gom:174
-		tmp102 := tmp101 + 1
+		tmp102 := v9.X + 1
 //line bench/bench.gom:176
 		var tmp105 int64
 //line bench/bench.gom:177
@@ -1823,12 +1663,8 @@ func scoren2p1(v N2P1) int64 {
 			tmp105 = 0
 //line bench/bench.gom:177
 		case BenchNested_Nest1:
-//line bench/bench.gom:177
-			tmp103 := v10
 //line bench/bench.gom:178
-			tmp104 := tmp103.Z
-//line bench/bench.gom:178
-			tmp105 = tmp104
+			tmp105 = v10.Z
 //line bench/bench.gom:178
 		default:
 //line bench/bench.gom:176
@@ -1853,25 +1689,13 @@ func scoren2p2(v N2P2) int64 {
 //line bench/bench.gom:187
 	case N2P2_N2P2C0:
 //line bench/bench.gom:187
-		tmp106 := v11
-//line bench/bench.gom:187
-		tmp107 := tmp106.X
-//line bench/bench.gom:187
-		tmp108 := tmp106.Y
-//line bench/bench.gom:187
-		tmp109 := tmp107 + tmp108
+		tmp109 := v11.X + v11.Y
 //line bench/bench.gom:187
 		return tmp109 + 0
 //line bench/bench.gom:187
 	case N2P2_N2P2C1:
-//line bench/bench.gom:187
-		tmp110 := v11
-//line bench/bench.gom:188
-		tmp111 := tmp110.X
-//line bench/bench.gom:188
-		tmp112 := tmp110.Y
 //line bench/bench.gom:189
-		tmp113 := tmp111 + tmp112
+		tmp113 := v11.X + v11.Y
 //line bench/bench.gom:189
 		tmp114 := tmp113 + 1
 //line bench/bench.gom:192
@@ -1884,12 +1708,8 @@ func scoren2p2(v N2P2) int64 {
 			tmp117 = 0
 //line bench/bench.gom:193
 		case BenchNested_Nest1:
-//line bench/bench.gom:193
-			tmp115 := v12
 //line bench/bench.gom:194
-			tmp116 := tmp115.Z
-//line bench/bench.gom:194
-			tmp117 = tmp116
+			tmp117 = v12.Z
 //line bench/bench.gom:194
 		default:
 //line bench/bench.gom:192
@@ -1935,12 +1755,8 @@ func scoren4p0(v N4P0) int64 {
 			tmp120 = 0
 //line bench/bench.gom:211
 		case BenchNested_Nest1:
-//line bench/bench.gom:211
-			tmp118 := v13
 //line bench/bench.gom:212
-			tmp119 := tmp118.Z
-//line bench/bench.gom:212
-			tmp120 = tmp119
+			tmp120 = v13.Z
 //line bench/bench.gom:212
 		default:
 //line bench/bench.gom:210
@@ -1965,35 +1781,19 @@ func scoren4p1(v N4P1) int64 {
 //line bench/bench.gom:223
 	case N4P1_N4P1C0:
 //line bench/bench.gom:223
-		tmp121 := v14
-//line bench/bench.gom:223
-		tmp122 := tmp121.X
-//line bench/bench.gom:223
-		return tmp122 + 0
+		return v14.X + 0
 //line bench/bench.gom:223
 	case N4P1_N4P1C1:
-//line bench/bench.gom:223
-		tmp123 := v14
 //line bench/bench.gom:224
-		tmp124 := tmp123.X
-//line bench/bench.gom:224
-		return tmp124 + 1
+		return v14.X + 1
 //line bench/bench.gom:223
 	case N4P1_N4P1C2:
-//line bench/bench.gom:223
-		tmp125 := v14
 //line bench/bench.gom:225
-		tmp126 := tmp125.X
-//line bench/bench.gom:225
-		return tmp126 + 2
+		return v14.X + 2
 //line bench/bench.gom:223
 	case N4P1_N4P1C3:
-//line bench/bench.gom:223
-		tmp127 := v14
-//line bench/bench.gom:226
-		tmp128 := tmp127.X
 //line bench/bench.gom:227
-		tmp129 := tmp128 + 3
+		tmp129 := v14.X + 3
 //line bench/bench.gom:229
 		var tmp132 int64
 //line bench/bench.gom:230
@@ -2004,12 +1804,8 @@ func scoren4p1(v N4P1) int64 {
 			tmp132 = 0
 //line bench/bench.gom:230
 		case BenchNested_Nest1:
-//line bench/bench.gom:230
-			tmp130 := v15
 //line bench/bench.gom:231
-			tmp131 := tmp130.Z
-//line bench/bench.gom:231
-			tmp132 = tmp131
+			tmp132 = v15.Z
 //line bench/bench.gom:231
 		default:
 //line bench/bench.gom:229
@@ -2034,49 +1830,25 @@ func scoren4p2(v N4P2) int64 {
 //line bench/bench.gom:242
 	case N4P2_N4P2C0:
 //line bench/bench.gom:242
-		tmp133 := v16
-//line bench/bench.gom:242
-		tmp134 := tmp133.X
-//line bench/bench.gom:242
-		tmp135 := tmp133.Y
-//line bench/bench.gom:242
-		tmp136 := tmp134 + tmp135
+		tmp136 := v16.X + v16.Y
 //line bench/bench.gom:242
 		return tmp136 + 0
 //line bench/bench.gom:242
 	case N4P2_N4P2C1:
-//line bench/bench.gom:242
-		tmp137 := v16
 //line bench/bench.gom:243
-		tmp138 := tmp137.X
-//line bench/bench.gom:243
-		tmp139 := tmp137.Y
-//line bench/bench.gom:243
-		tmp140 := tmp138 + tmp139
+		tmp140 := v16.X + v16.Y
 //line bench/bench.gom:243
 		return tmp140 + 1
 //line bench/bench.gom:242
 	case N4P2_N4P2C2:
-//line bench/bench.gom:242
-		tmp141 := v16
 //line bench/bench.gom:244
-		tmp142 := tmp141.X
-//line bench/bench.gom:244
-		tmp143 := tmp141.Y
-//line bench/bench.gom:244
-		tmp144 := tmp142 + tmp143
+		tmp144 := v16.X + v16.Y
 //line bench/bench.gom:244
 		return tmp144 + 2
 //line bench/bench.gom:242
 	case N4P2_N4P2C3:
-//line bench/bench.gom:242
-		tmp145 := v16
-//line bench/bench.gom:245
-		tmp146 := tmp145.X
-//line bench/bench.gom:245
-		tmp147 := tmp145.Y
 //line bench/bench.gom:246
-		tmp148 := tmp146 + tmp147
+		tmp148 := v16.X + v16.Y
 //line bench/bench.gom:246
 		tmp149 := tmp148 + 3
 //line bench/bench.gom:249
@@ -2089,12 +1861,8 @@ func scoren4p2(v N4P2) int64 {
 			tmp152 = 0
 //line bench/bench.gom:250
 		case BenchNested_Nest1:
-//line bench/bench.gom:250
-			tmp150 := v17
 //line bench/bench.gom:251
-			tmp151 := tmp150.Z
-//line bench/bench.gom:251
-			tmp152 = tmp151
+			tmp152 = v17.Z
 //line bench/bench.gom:251
 		default:
 //line bench/bench.gom:249
@@ -2156,12 +1924,8 @@ func scoren8p0(v N8P0) int64 {
 			tmp155 = 0
 //line bench/bench.gom:276
 		case BenchNested_Nest1:
-//line bench/bench.gom:276
-			tmp153 := v18
 //line bench/bench.gom:277
-			tmp154 := tmp153.Z
-//line bench/bench.gom:277
-			tmp155 = tmp154
+			tmp155 = v18.Z
 //line bench/bench.gom:277
 		default:
 //line bench/bench.gom:275
@@ -2186,67 +1950,35 @@ func scoren8p1(v N8P1) int64 {
 //line bench/bench.gom:292
 	case N8P1_N8P1C0:
 //line bench/bench.gom:292
-		tmp156 := v19
-//line bench/bench.gom:292
-		tmp157 := tmp156.X
-//line bench/bench.gom:292
-		return tmp157 + 0
+		return v19.X + 0
 //line bench/bench.gom:292
 	case N8P1_N8P1C1:
-//line bench/bench.gom:292
-		tmp158 := v19
 //line bench/bench.gom:293
-		tmp159 := tmp158.X
-//line bench/bench.gom:293
-		return tmp159 + 1
+		return v19.X + 1
 //line bench/bench.gom:292
 	case N8P1_N8P1C2:
-//line bench/bench.gom:292
-		tmp160 := v19
 //line bench/bench.gom:294
-		tmp161 := tmp160.X
-//line bench/bench.gom:294
-		return tmp161 + 2
+		return v19.X + 2
 //line bench/bench.gom:292
 	case N8P1_N8P1C3:
-//line bench/bench.gom:292
-		tmp162 := v19
 //line bench/bench.gom:295
-		tmp163 := tmp162.X
-//line bench/bench.gom:295
-		return tmp163 + 3
+		return v19.X + 3
 //line bench/bench.gom:292
 	case N8P1_N8P1C4:
-//line bench/bench.gom:292
-		tmp164 := v19
 //line bench/bench.gom:296
-		tmp165 := tmp164.X
-//line bench/bench.gom:296
-		return tmp165 + 4
+		return v19.X + 4
 //line bench/bench.gom:292
 	case N8P1_N8P1C5:
-//line bench/bench.gom:292
-		tmp166 := v19
 //line bench/bench.gom:297
-		tmp167 := tmp166.X
-//line bench/bench.gom:297
-		return tmp167 + 5
+		return v19.X + 5
 //line bench/bench.gom:292
 	case N8P1_N8P1C6:
-//line bench/bench.gom:292
-		tmp168 := v19
 //line bench/bench.gom:298
-		tmp169 := tmp168.X
-//line bench/bench.gom:298
-		return tmp169 + 6
+		return v19.X + 6
 //line bench/bench.gom:292
 	case N8P1_N8P1C7:
-//line bench/bench.gom:292
-		tmp170 := v19
-//line bench/bench.gom:299
-		tmp171 := tmp170.X
 //line bench/bench.gom:300
-		tmp172 := tmp171 + 7
+		tmp172 := v19.X + 7
 //line bench/bench.gom:302
 		var tmp175 int64
 //line bench/bench.gom:303
@@ -2257,12 +1989,8 @@ func scoren8p1(v N8P1) int64 {
 			tmp175 = 0
 //line bench/bench.gom:303
 		case BenchNested_Nest1:
-//line bench/bench.gom:303
-			tmp173 := v20
 //line bench/bench.gom:304
-			tmp174 := tmp173.Z
-//line bench/bench.gom:304
-			tmp175 = tmp174
+			tmp175 = v20.Z
 //line bench/bench.gom:304
 		default:
 //line bench/bench.gom:302
@@ -2287,97 +2015,49 @@ func scoren8p2(v N8P2) int64 {
 //line bench/bench.gom:319
 	case N8P2_N8P2C0:
 //line bench/bench.gom:319
-		tmp176 := v21
-//line bench/bench.gom:319
-		tmp177 := tmp176.X
-//line bench/bench.gom:319
-		tmp178 := tmp176.Y
-//line bench/bench.gom:319
-		tmp179 := tmp177 + tmp178
+		tmp179 := v21.X + v21.Y
 //line bench/bench.gom:319
 		return tmp179 + 0
 //line bench/bench.gom:319
 	case N8P2_N8P2C1:
-//line bench/bench.gom:319
-		tmp180 := v21
 //line bench/bench.gom:320
-		tmp181 := tmp180.X
-//line bench/bench.gom:320
-		tmp182 := tmp180.Y
-//line bench/bench.gom:320
-		tmp183 := tmp181 + tmp182
+		tmp183 := v21.X + v21.Y
 //line bench/bench.gom:320
 		return tmp183 + 1
 //line bench/bench.gom:319
 	case N8P2_N8P2C2:
-//line bench/bench.gom:319
-		tmp184 := v21
 //line bench/bench.gom:321
-		tmp185 := tmp184.X
-//line bench/bench.gom:321
-		tmp186 := tmp184.Y
-//line bench/bench.gom:321
-		tmp187 := tmp185 + tmp186
+		tmp187 := v21.X + v21.Y
 //line bench/bench.gom:321
 		return tmp187 + 2
 //line bench/bench.gom:319
 	case N8P2_N8P2C3:
-//line bench/bench.gom:319
-		tmp188 := v21
 //line bench/bench.gom:322
-		tmp189 := tmp188.X
-//line bench/bench.gom:322
-		tmp190 := tmp188.Y
-//line bench/bench.gom:322
-		tmp191 := tmp189 + tmp190
+		tmp191 := v21.X + v21.Y
 //line bench/bench.gom:322
 		return tmp191 + 3
 //line bench/bench.gom:319
 	case N8P2_N8P2C4:
-//line bench/bench.gom:319
-		tmp192 := v21
 //line bench/bench.gom:323
-		tmp193 := tmp192.X
-//line bench/bench.gom:323
-		tmp194 := tmp192.Y
-//line bench/bench.gom:323
-		tmp195 := tmp193 + tmp194
+		tmp195 := v21.X + v21.Y
 //line bench/bench.gom:323
 		return tmp195 + 4
 //line bench/bench.gom:319
 	case N8P2_N8P2C5:
-//line bench/bench.gom:319
-		tmp196 := v21
 //line bench/bench.gom:324
-		tmp197 := tmp196.X
-//line bench/bench.gom:324
-		tmp198 := tmp196.Y
-//line bench/bench.gom:324
-		tmp199 := tmp197 + tmp198
+		tmp199 := v21.X + v21.Y
 //line bench/bench.gom:324
 		return tmp199 + 5
 //line bench/bench.gom:319
 	case N8P2_N8P2C6:
-//line bench/bench.gom:319
-		tmp200 := v21
 //line bench/bench.gom:325
-		tmp201 := tmp200.X
-//line bench/bench.gom:325
-		tmp202 := tmp200.Y
-//line bench/bench.gom:325
-		tmp203 := tmp201 + tmp202
+		tmp203 := v21.X + v21.Y
 //line bench/bench.gom:325
 		return tmp203 + 6
 //line bench/bench.gom:319
 	case N8P2_N8P2C7:
-//line bench/bench.gom:319
-		tmp204 := v21
-//line bench/bench.gom:326
-		tmp205 := tmp204.X
-//line bench/bench.gom:326
-		tmp206 := tmp204.Y
 //line bench/bench.gom:327
-		tmp207 := tmp205 + tmp206
+		tmp207 := v21.X + v21.Y
 //line bench/bench.gom:327
 		tmp208 := tmp207 + 7
 //line bench/bench.gom:330
@@ -2390,12 +2070,8 @@ func scoren8p2(v N8P2) int64 {
 			tmp211 = 0
 //line bench/bench.gom:331
 		case BenchNested_Nest1:
-//line bench/bench.gom:331
-			tmp209 := v22
 //line bench/bench.gom:332
-			tmp210 := tmp209.Z
-//line bench/bench.gom:332
-			tmp211 = tmp210
+			tmp211 = v22.Z
 //line bench/bench.gom:332
 		default:
 //line bench/bench.gom:330

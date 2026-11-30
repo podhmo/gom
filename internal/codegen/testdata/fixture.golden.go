@@ -49,12 +49,8 @@ func area(s Shape) float64 {
 	switch v1 := s.(type) {
 //line t.gom:2
 	case Shape_Circle:
-//line t.gom:2
-		c := v1
-//line t.gom:2
-		r := c.Radius
 //line t.gom:3
-		return r * 2.0
+		return v1.Radius * 2.0
 //line t.gom:3
 	case Shape_Empty:
 //line t.gom:3
@@ -229,9 +225,7 @@ func unwrap(b Box[int64]) int64 {
 //line t.gom:16
 	case Box_Boxed[int64]:
 //line t.gom:16
-		v := v2
-//line t.gom:16
-		return v.V
+		return v2.V
 //line t.gom:16
 	case Box_Nada[int64]:
 //line t.gom:17

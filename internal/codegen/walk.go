@@ -164,6 +164,20 @@ func bodyUsesFrom(b *core.Body, sym *resolve.Symbol, start int) bool {
 	return exprUses(b.Tail, sym)
 }
 
+// bodyUseCountFrom is bodyUsesFrom's counting form. Atom-inlining
+// uses it to duplicate a projection only when the original binding
+// has exactly one reference.
+func bodyUseCountFrom(b *core.Body, sym *resolve.Symbol, start int) int {
+	if b == nil {
+		return 0
+	}
+	n := 0
+	for _, l := range b.Lets[start:] {
+		n += exprUseCount(l.X, sym)
+	}
+	return n + exprUseCount(b.Tail, sym)
+}
+
 func atomUses(a core.Atom, sym *resolve.Symbol) bool {
 	switch a := a.(type) {
 	case *core.Var:
@@ -330,6 +344,197 @@ func dtreeUses(t core.DTree, sym *resolve.Symbol) bool {
 		return t.Default != nil && dtreeUses(t.Default, sym)
 	case *core.DPanic:
 		return atomUses(t.Subj, sym)
+	default:
+		panic("unreachable")
+	}
+}
+
+func atomUseCount(a core.Atom, sym *resolve.Symbol) int {
+	switch a := a.(type) {
+	case *core.Var:
+		if a.Sym == sym {
+			return 1
+		}
+		return 0
+	case *core.Lit:
+		return 0
+	case *core.FuncRef:
+		if a.Sym == sym {
+			return 1
+		}
+		return 0
+	case *core.CtorRef:
+		if a.Sym == sym {
+			return 1
+		}
+		return 0
+	case *core.GoFuncRef:
+		if a.Recv != nil {
+			return atomUseCount(a.Recv, sym)
+		}
+		return 0
+	case *core.FieldGet:
+		return atomUseCount(a.Recv, sym)
+	default:
+		panic("unreachable")
+	}
+}
+
+func atomsUseCount(as []core.Atom, sym *resolve.Symbol) int {
+	n := 0
+	for _, a := range as {
+		n += atomUseCount(a, sym)
+	}
+	return n
+}
+
+func exprUseCount(e core.Expr, sym *resolve.Symbol) int {
+	switch e := e.(type) {
+	case *core.Var, *core.Lit, *core.FuncRef, *core.CtorRef,
+		*core.GoFuncRef, *core.FieldGet:
+		return atomUseCount(e.(core.Atom), sym)
+	case *core.Closure:
+		return funcUseCount(e.Fn, sym)
+	case *core.GoFunc:
+		n := atomUseCount(e.X, sym)
+		for _, in := range e.In {
+			n += exprUseCount(in, sym)
+		}
+		return n
+	case *core.Uncurry:
+		return exprUseCount(e.X, sym)
+	case *core.CallDirect:
+		return atomsUseCount(e.Args, sym)
+	case *core.CtorApp:
+		return atomsUseCount(e.Args, sym)
+	case *core.CallFunc:
+		return atomUseCount(e.Fn, sym) + atomsUseCount(e.Args, sym)
+	case *core.CallGo:
+		return callGoUseCount(e, sym)
+	case *core.CallBuiltin:
+		return atomsUseCount(e.Args, sym)
+	case *core.Unary:
+		return atomUseCount(e.X, sym)
+	case *core.Binary:
+		return atomUseCount(e.X, sym) + atomUseCount(e.Y, sym)
+	case *core.Equal:
+		return atomUseCount(e.X, sym) + atomUseCount(e.Y, sym)
+	case *core.FieldSet:
+		return atomUseCount(e.Recv, sym) + atomUseCount(e.Value, sym)
+	case *core.If:
+		return atomUseCount(e.Cond, sym) + bodyUseCount(e.Then, sym) + bodyUseCount(e.Else, sym)
+	case *core.Match:
+		return dtreeUseCount(e.Tree, sym)
+	case *core.SelectExpr:
+		n := 0
+		for _, a := range e.Arms {
+			n += selArmUseCount(a, sym)
+		}
+		return n
+	case *core.Spawn:
+		return bodyUseCount(e.Body, sym)
+	case *core.Defer:
+		if e.F != nil {
+			return atomUseCount(e.F, sym)
+		}
+		return 0
+	case *core.ForRange:
+		return atomUseCount(e.Iter, sym) + bodyUseCount(e.Body, sym)
+	case *core.TupleNew:
+		return atomsUseCount(e.Elems, sym)
+	case *core.ListNew:
+		n := atomsUseCount(e.Elems, sym)
+		if e.Rest != nil {
+			n += atomUseCount(e.Rest, sym)
+		}
+		return n
+	case *core.RecordNew:
+		n := 0
+		for _, f := range e.Fields {
+			n += atomUseCount(f.Value, sym)
+		}
+		return n
+	case *core.RecordUpdate:
+		n := atomUseCount(e.Rec, sym)
+		for _, f := range e.Fields {
+			n += atomUseCount(f.Value, sym)
+		}
+		return n
+	case *core.TailCall:
+		return atomsUseCount(e.Args, sym) + atomsUseCount(e.Prepend, sym)
+	case *core.EscapeResult:
+		return atomUseCount(e.X, sym)
+	case *core.EscapeCall:
+		return callGoUseCount(e.Call, sym)
+	case *core.ResultFromGo:
+		return callGoUseCount(e.Call, sym)
+	case *core.OptionFromGo:
+		return callGoUseCount(e.Call, sym)
+	case *core.TryAs:
+		return atomUseCount(e.X, sym)
+	case *core.TupleFromGo:
+		return callGoUseCount(e.Call, sym)
+	case *core.ErrorFromGo:
+		return callGoUseCount(e.Call, sym)
+	case *core.Conv:
+		return atomUseCount(e.X, sym)
+	default:
+		panic("unreachable")
+	}
+}
+
+func bodyUseCount(b *core.Body, sym *resolve.Symbol) int {
+	return bodyUseCountFrom(b, sym, 0)
+}
+
+func funcUseCount(fn *core.Func, sym *resolve.Symbol) int {
+	if fn == nil {
+		return 0
+	}
+	return bodyUseCount(fn.Body, sym)
+}
+
+func callGoUseCount(c *core.CallGo, sym *resolve.Symbol) int {
+	n := atomsUseCount(c.Args, sym)
+	if c.Fn != nil {
+		n += atomUseCount(c.Fn, sym)
+	}
+	if c.Recv != nil {
+		n += atomUseCount(c.Recv, sym)
+	}
+	return n
+}
+
+func selArmUseCount(a core.SelArm, sym *resolve.Symbol) int {
+	switch a := a.(type) {
+	case *core.SelRecv:
+		return atomUseCount(a.Chan, sym) + bodyUseCount(a.Body, sym)
+	case *core.SelSend:
+		return atomUseCount(a.Chan, sym) + atomUseCount(a.Value, sym) + bodyUseCount(a.Body, sym)
+	case *core.SelDefault:
+		return bodyUseCount(a.Body, sym)
+	default:
+		panic("unreachable")
+	}
+}
+
+func dtreeUseCount(t core.DTree, sym *resolve.Symbol) int {
+	switch t := t.(type) {
+	case *core.DLeaf:
+		return bodyUseCount(t.Body, sym)
+	case *core.DGuard:
+		return atomUseCount(t.Cond, sym) + dtreeUseCount(t.Then, sym) + dtreeUseCount(t.Else, sym)
+	case *core.DSwitch:
+		n := atomUseCount(t.Subj, sym)
+		for _, c := range t.Cases {
+			n += bodyUseCount(c.Body, sym)
+		}
+		if t.Default != nil {
+			n += dtreeUseCount(t.Default, sym)
+		}
+		return n
+	case *core.DPanic:
+		return atomUseCount(t.Subj, sym)
 	default:
 		panic("unreachable")
 	}

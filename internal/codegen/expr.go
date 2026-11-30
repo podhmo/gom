@@ -54,6 +54,9 @@ func selName(sym *resolve.Symbol) string {
 // symbols, pkg.Name for symbols of another package (Gom or Go).
 func (g *gen) varRef(sym *resolve.Symbol) ast.Expr {
 	if sym.Package == "" {
+		if x, ok := g.varSubstitution(sym); ok {
+			return x
+		}
 		return ast.NewIdent(g.symName(sym))
 	}
 	return g.qualIdent(sym.Package, selName(sym))
