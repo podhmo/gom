@@ -326,6 +326,7 @@
 | [dist-guide-and-builtin-index](2026-11-30-dist-guide-and-builtin-index.md) | 配布版 guide は binary embedded resource、compiler-registered 索引は `gom info` に置く | 採用 |
 | [gom-info-canonical-formatting](2026-11-30-gom-info-canonical-formatting.md) | `gom info` の `.gomi` 出力は `gom fmt` の canonical form に合わせる | 採用 |
 | [gom-info-default-scope-unchanged](2026-11-30-gom-info-default-scope-unchanged.md) | `gom info` の新規 member private default は lowercase 単一名 value に限定したままにする | 採用 |
+| [gomi-type-export-visibility](2026-11-30-gomi-type-export-visibility.md) | `.gomi` 未記載の型は generated Go でも package-private にする | 採用（方針決定。実装は後続 lane） |
 | [guide-dist-split](2026-11-30-guide-dist-split.md) | gom-agent-guide の配布対象と repo 専用記述の分離 | 採用 |
 | [invalid-variant-lazy-error](2026-11-30-invalid-variant-lazy-error.md) | invalid variant panic は遅延 format の error 値にする | 採用 |
 | [local-toolchain-bootstrap](2026-11-30-local-toolchain-bootstrap.md) | local development binary の toolchain bootstrap は source checkout replace にする | 採用（prototype 検証済み） |
