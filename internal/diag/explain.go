@@ -24,8 +24,9 @@ type Explanation struct {
 	Spec string
 	// Explanation is the long-form prose the table carries.
 	Explanation string
-	// Example is a .gom fragment triggering the diagnostic, when
-	// the table provides one; omitted when empty.
+	// Example is a .gom fragment illustrating the diagnostic trigger,
+	// when the table provides one. It is not required to be
+	// self-contained; omitted when empty.
 	Example string
 	// Retired marks a code that is no longer emitted; omitted
 	// unless true.
