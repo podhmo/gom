@@ -345,6 +345,34 @@ func (c *checker) methodBoundaryEmittedType(t types.Type, root bool) types.Type 
 			}
 		}
 	}
+	return c.methodEmittedTypeForMethod(t)
+}
+
+// methodEmittedTypeForMethod is methodEmittedType plus the method
+// wrapper's flat representation of a multi-arrow parameter type.
+// Ordinary Gom values curry, but codegen flattens a ≥2-arrow @method
+// parameter into one Go func type.
+func (c *checker) methodEmittedTypeForMethod(t types.Type) types.Type {
+	if f, ok := types.Chase(t).(*types.Func); ok {
+		var ps []types.Type
+		ret := types.Type(f)
+		arity := 0
+		for {
+			g, ok := types.Chase(ret).(*types.Func)
+			if !ok {
+				break
+			}
+			for _, p := range g.Params {
+				ps = append(ps, c.methodEmittedType(p.Type))
+				arity++
+			}
+			ret = g.Ret
+		}
+		if arity >= 2 {
+			args := append(ps, c.methodEmittedType(ret))
+			return types.GoFunc(arity, args...)
+		}
+	}
 	return c.methodEmittedType(t)
 }
 
