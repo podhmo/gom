@@ -90,10 +90,26 @@ fn product_code_string (p: ProductCode) -> String = match p {
 }
 
 // ---- money arithmetic (domain operations, not raw constructors) ----
-fn price_mul (qty: Int) (p: Price) -> Price = MkPrice (qty * p.cents)
+// Multiplication and addition guard the Int range at each step: an
+// overflowing op wraps silently instead of panicking, so it would
+// otherwise produce a wrong (even negative) billing amount.
+fn price_mul (qty: Int) (p: Price) -> Result Price String = {
+  let v = qty * p.cents
+  if qty != 0 && v / qty != p.cents { Err "price_mul: quantity * price exceeds Int range" } else {
+    Ok (MkPrice v)
+  }
+}
 
-fn billing_of_prices (ps: List Price) -> BillingAmount =
-  MkBillingAmount (List.fold (fn acc p -> acc + p.cents) 0 ps)
+fn sum_cents (acc: Int) (ps: List Price) -> Result Int String = match ps {
+  [] -> Ok acc
+  [p, ..rest] -> {
+    let s = acc + p.cents
+    if s < acc { Err "billing_of_prices: total exceeds Int range" } else { sum_cents s rest }
+  }
+}
+
+fn billing_of_prices (ps: List Price) -> Result BillingAmount String =
+  ps |> sum_cents 0 |> Result.map MkBillingAmount
 
 // ---- staged order records ----
 type UnvalidatedOrderLine = { product_code: String, quantity: Int }
@@ -133,6 +149,7 @@ type PlaceOrderResult = { order: PricedOrder, events: List PlaceOrderEvent }
 
 type PlaceOrderError =
   | Validation (err: ValidationError)
+  | Pricing (msg: String)
   | ServiceFailure (msg: String)
 
 // ---- describe (render to text at the boundary) ----
@@ -144,5 +161,6 @@ fn describe_validation_error (e: ValidationError) -> String = match e {
 
 fn describe_place_order_error (e: PlaceOrderError) -> String = match e {
   Validation ve -> "validation failed: ${describe_validation_error ve}"
+  Pricing m -> "pricing failed: ${m}"
   ServiceFailure m -> "service failure: ${m}"
 }

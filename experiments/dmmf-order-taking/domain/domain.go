@@ -229,223 +229,235 @@ func gomShowInit_ValidationError() {
 //line domain/domain.gom:35
 var _ = func() bool { gomShowInit_ValidationError(); return true }()
 
-//line domain/domain.gom:99
+//line domain/domain.gom:115
 type UnvalidatedOrderLine struct {
-//line domain/domain.gom:99
+//line domain/domain.gom:115
 	ProductCode string
-//line domain/domain.gom:99
+//line domain/domain.gom:115
 	Quantity int64
-//line domain/domain.gom:99
+//line domain/domain.gom:115
 }
 
-//line domain/domain.gom:99
+//line domain/domain.gom:115
 func gomShowInit_UnvalidatedOrderLine() {
-//line domain/domain.gom:99
+//line domain/domain.gom:115
 	_ = rt.RegisterShowRecord(rt.TypeOf[UnvalidatedOrderLine](), false, "product_code", "quantity")
-//line domain/domain.gom:99
+//line domain/domain.gom:115
 }
 
-//line domain/domain.gom:99
+//line domain/domain.gom:115
 var _ = func() bool { gomShowInit_UnvalidatedOrderLine(); return true }()
 
-//line domain/domain.gom:101
+//line domain/domain.gom:117
 type UnvalidatedOrder struct {
-//line domain/domain.gom:102
+//line domain/domain.gom:118
 	Id string
-//line domain/domain.gom:103
+//line domain/domain.gom:119
 	CustomerName string
-//line domain/domain.gom:104
+//line domain/domain.gom:120
 	ShippingZip string
-//line domain/domain.gom:105
+//line domain/domain.gom:121
 	Lines list.List[UnvalidatedOrderLine]
-//line domain/domain.gom:101
+//line domain/domain.gom:117
 }
 
-//line domain/domain.gom:101
+//line domain/domain.gom:117
 func gomShowInit_UnvalidatedOrder() {
-//line domain/domain.gom:101
+//line domain/domain.gom:117
 	_ = rt.RegisterShowRecord(rt.TypeOf[UnvalidatedOrder](), false, "id", "customer_name", "shipping_zip", "lines")
-//line domain/domain.gom:101
+//line domain/domain.gom:117
 }
 
-//line domain/domain.gom:101
+//line domain/domain.gom:117
 var _ = func() bool { gomShowInit_UnvalidatedOrder(); return true }()
 
-//line domain/domain.gom:108
+//line domain/domain.gom:124
 type ValidatedOrderLine struct {
-//line domain/domain.gom:108
+//line domain/domain.gom:124
 	ProductCode ProductCode
-//line domain/domain.gom:108
+//line domain/domain.gom:124
 	Quantity UnitQuantity
-//line domain/domain.gom:108
+//line domain/domain.gom:124
 }
 
-//line domain/domain.gom:108
+//line domain/domain.gom:124
 func gomShowInit_ValidatedOrderLine() {
-//line domain/domain.gom:108
+//line domain/domain.gom:124
 	_ = rt.RegisterShowRecord(rt.TypeOf[ValidatedOrderLine](), false, "product_code", "quantity")
-//line domain/domain.gom:108
+//line domain/domain.gom:124
 }
 
-//line domain/domain.gom:108
+//line domain/domain.gom:124
 var _ = func() bool { gomShowInit_ValidatedOrderLine(); return true }()
 
-//line domain/domain.gom:110
+//line domain/domain.gom:126
 type ValidatedOrder struct {
-//line domain/domain.gom:111
+//line domain/domain.gom:127
 	Id OrderId
-//line domain/domain.gom:112
+//line domain/domain.gom:128
 	CustomerName String50
-//line domain/domain.gom:113
+//line domain/domain.gom:129
 	ShippingZip ZipCode
-//line domain/domain.gom:114
+//line domain/domain.gom:130
 	Lines list.List[ValidatedOrderLine]
-//line domain/domain.gom:110
+//line domain/domain.gom:126
 }
 
-//line domain/domain.gom:110
+//line domain/domain.gom:126
 func gomShowInit_ValidatedOrder() {
-//line domain/domain.gom:110
+//line domain/domain.gom:126
 	_ = rt.RegisterShowRecord(rt.TypeOf[ValidatedOrder](), false, "id", "customer_name", "shipping_zip", "lines")
-//line domain/domain.gom:110
+//line domain/domain.gom:126
 }
 
-//line domain/domain.gom:110
+//line domain/domain.gom:126
 var _ = func() bool { gomShowInit_ValidatedOrder(); return true }()
 
-//line domain/domain.gom:117
+//line domain/domain.gom:133
 type PricedOrderLine struct {
-//line domain/domain.gom:117
+//line domain/domain.gom:133
 	ProductCode ProductCode
-//line domain/domain.gom:117
+//line domain/domain.gom:133
 	Quantity UnitQuantity
-//line domain/domain.gom:117
+//line domain/domain.gom:133
 	LinePrice Price
-//line domain/domain.gom:117
+//line domain/domain.gom:133
 }
 
-//line domain/domain.gom:117
+//line domain/domain.gom:133
 func gomShowInit_PricedOrderLine() {
-//line domain/domain.gom:117
+//line domain/domain.gom:133
 	_ = rt.RegisterShowRecord(rt.TypeOf[PricedOrderLine](), false, "product_code", "quantity", "line_price")
-//line domain/domain.gom:117
+//line domain/domain.gom:133
 }
 
-//line domain/domain.gom:117
+//line domain/domain.gom:133
 var _ = func() bool { gomShowInit_PricedOrderLine(); return true }()
 
-//line domain/domain.gom:119
+//line domain/domain.gom:135
 type PricedOrder struct {
-//line domain/domain.gom:120
+//line domain/domain.gom:136
 	Id OrderId
-//line domain/domain.gom:121
+//line domain/domain.gom:137
 	CustomerName String50
-//line domain/domain.gom:122
+//line domain/domain.gom:138
 	ShippingZip ZipCode
-//line domain/domain.gom:123
+//line domain/domain.gom:139
 	Lines list.List[PricedOrderLine]
-//line domain/domain.gom:124
+//line domain/domain.gom:140
 	BillingAmount BillingAmount
-//line domain/domain.gom:119
+//line domain/domain.gom:135
 }
 
-//line domain/domain.gom:119
+//line domain/domain.gom:135
 func gomShowInit_PricedOrder() {
-//line domain/domain.gom:119
+//line domain/domain.gom:135
 	_ = rt.RegisterShowRecord(rt.TypeOf[PricedOrder](), false, "id", "customer_name", "shipping_zip", "lines", "billing_amount")
-//line domain/domain.gom:119
+//line domain/domain.gom:135
 }
 
-//line domain/domain.gom:119
+//line domain/domain.gom:135
 var _ = func() bool { gomShowInit_PricedOrder(); return true }()
 
-//line domain/domain.gom:128
+//line domain/domain.gom:144
 type PlaceOrderEvent interface{ isPlaceOrderEvent() }
 
-//line domain/domain.gom:129
+//line domain/domain.gom:145
 type PlaceOrderEvent_ShippableOrderPlaced struct {
-//line domain/domain.gom:129
+//line domain/domain.gom:145
 	OrderId string
-//line domain/domain.gom:129
+//line domain/domain.gom:145
 }
 
-//line domain/domain.gom:129
+//line domain/domain.gom:145
 func (PlaceOrderEvent_ShippableOrderPlaced) isPlaceOrderEvent() {}
 
-//line domain/domain.gom:130
+//line domain/domain.gom:146
 type PlaceOrderEvent_OrderAcknowledgmentSent struct {
-//line domain/domain.gom:130
+//line domain/domain.gom:146
 	OrderId string
-//line domain/domain.gom:130
+//line domain/domain.gom:146
 }
 
-//line domain/domain.gom:130
+//line domain/domain.gom:146
 func (PlaceOrderEvent_OrderAcknowledgmentSent) isPlaceOrderEvent() {}
 
-//line domain/domain.gom:130
+//line domain/domain.gom:146
 func gomShowInit_PlaceOrderEvent() {
-//line domain/domain.gom:130
+//line domain/domain.gom:146
 	_ = rt.RegisterShowVariant(rt.TypeOf[PlaceOrderEvent_ShippableOrderPlaced](), "ShippableOrderPlaced", "order_id")
-//line domain/domain.gom:130
+//line domain/domain.gom:146
 	_ = rt.RegisterShowVariant(rt.TypeOf[PlaceOrderEvent_OrderAcknowledgmentSent](), "OrderAcknowledgmentSent", "order_id")
-//line domain/domain.gom:130
+//line domain/domain.gom:146
 }
 
-//line domain/domain.gom:130
+//line domain/domain.gom:146
 var _ = func() bool { gomShowInit_PlaceOrderEvent(); return true }()
 
-//line domain/domain.gom:132
+//line domain/domain.gom:148
 type PlaceOrderResult struct {
-//line domain/domain.gom:132
+//line domain/domain.gom:148
 	Order PricedOrder
-//line domain/domain.gom:132
+//line domain/domain.gom:148
 	Events list.List[PlaceOrderEvent]
-//line domain/domain.gom:132
+//line domain/domain.gom:148
 }
 
-//line domain/domain.gom:132
+//line domain/domain.gom:148
 func gomShowInit_PlaceOrderResult() {
-//line domain/domain.gom:132
+//line domain/domain.gom:148
 	_ = rt.RegisterShowRecord(rt.TypeOf[PlaceOrderResult](), false, "order", "events")
-//line domain/domain.gom:132
+//line domain/domain.gom:148
 }
 
-//line domain/domain.gom:132
+//line domain/domain.gom:148
 var _ = func() bool { gomShowInit_PlaceOrderResult(); return true }()
 
-//line domain/domain.gom:134
+//line domain/domain.gom:150
 type PlaceOrderError interface{ isPlaceOrderError() }
 
-//line domain/domain.gom:135
+//line domain/domain.gom:151
 type PlaceOrderError_Validation struct {
-//line domain/domain.gom:135
+//line domain/domain.gom:151
 	Err ValidationError
-//line domain/domain.gom:135
+//line domain/domain.gom:151
 }
 
-//line domain/domain.gom:135
+//line domain/domain.gom:151
 func (PlaceOrderError_Validation) isPlaceOrderError() {}
 
-//line domain/domain.gom:136
-type PlaceOrderError_ServiceFailure struct {
-//line domain/domain.gom:136
+//line domain/domain.gom:152
+type PlaceOrderError_Pricing struct {
+//line domain/domain.gom:152
 	Msg string
-//line domain/domain.gom:136
+//line domain/domain.gom:152
 }
 
-//line domain/domain.gom:136
+//line domain/domain.gom:152
+func (PlaceOrderError_Pricing) isPlaceOrderError() {}
+
+//line domain/domain.gom:153
+type PlaceOrderError_ServiceFailure struct {
+//line domain/domain.gom:153
+	Msg string
+//line domain/domain.gom:153
+}
+
+//line domain/domain.gom:153
 func (PlaceOrderError_ServiceFailure) isPlaceOrderError() {}
 
-//line domain/domain.gom:136
+//line domain/domain.gom:153
 func gomShowInit_PlaceOrderError() {
-//line domain/domain.gom:136
+//line domain/domain.gom:153
 	_ = rt.RegisterShowVariant(rt.TypeOf[PlaceOrderError_Validation](), "Validation", "err")
-//line domain/domain.gom:136
+//line domain/domain.gom:153
+	_ = rt.RegisterShowVariant(rt.TypeOf[PlaceOrderError_Pricing](), "Pricing", "msg")
+//line domain/domain.gom:153
 	_ = rt.RegisterShowVariant(rt.TypeOf[PlaceOrderError_ServiceFailure](), "ServiceFailure", "msg")
-//line domain/domain.gom:136
+//line domain/domain.gom:153
 }
 
-//line domain/domain.gom:136
+//line domain/domain.gom:153
 var _ = func() bool { gomShowInit_PlaceOrderError(); return true }()
 
 //line domain/domain.gom:38
@@ -716,84 +728,161 @@ func ProductCodeString(p ProductCode) string {
 //line domain/domain.gom:87
 }
 
-//line domain/domain.gom:93
-func PriceMul(qty int64, p Price) Price {
-//line domain/domain.gom:93
-	tmp41 := qty * p.(Price_MkPrice).Cents
-//line domain/domain.gom:93
-	return Price_MkPrice{Cents: tmp41}
-//line domain/domain.gom:93
-}
-
-//line domain/domain.gom:95
-func BillingOfPrices(ps list.List[Price]) BillingAmount {
 //line domain/domain.gom:96
-	tmp42 := func(acc int64, p Price) int64 {
-//line domain/domain.gom:96
-		return acc + p.(Price_MkPrice).Cents
-//line domain/domain.gom:96
+func PriceMul(qty int64, p Price) result.Result[Price, string] {
+//line domain/domain.gom:97
+	v := qty * p.(Price_MkPrice).Cents
+//line domain/domain.gom:98
+	tmp42 := qty != 0
+//line domain/domain.gom:98
+	var tmp44 bool
+//line domain/domain.gom:98
+	if tmp42 {
+//line domain/domain.gom:98
+		tmp43 := v / qty
+//line domain/domain.gom:98
+		tmp44 = tmp43 != p.(Price_MkPrice).Cents
+//line domain/domain.gom:98
+	} else {
+//line domain/domain.gom:98
+		tmp44 = false
+//line domain/domain.gom:98
+	}
+//line domain/domain.gom:98
+	if tmp44 {
+//line domain/domain.gom:98
+		return result.Err[Price, string]("price_mul: quantity * price exceeds Int range")
+//line domain/domain.gom:98
+	} else {
+//line domain/domain.gom:99
+		tmp41 := Price(Price_MkPrice{Cents: v})
+//line domain/domain.gom:99
+		return result.Ok[Price, string](tmp41)
+//line domain/domain.gom:98
 	}
 //line domain/domain.gom:96
-	tmp43 := list.Fold[int64, Price](tmp42, 0, ps)
-//line domain/domain.gom:96
-	return BillingAmount_MkBillingAmount{Cents: tmp43}
-//line domain/domain.gom:95
 }
 
-//line domain/domain.gom:139
+//line domain/domain.gom:103
+func sumCents(acc int64, ps list.List[Price]) result.Result[int64, string] {
+//line domain/domain.gom:103
+	for {
+//line domain/domain.gom:104
+		switch {
+//line domain/domain.gom:104
+		case len(ps) == 0:
+//line domain/domain.gom:104
+			return result.Ok[int64, string](acc)
+//line domain/domain.gom:104
+		case len(ps) != 0:
+//line domain/domain.gom:104
+			tmp45 := ps[0]
+//line domain/domain.gom:104
+			tmp46 := ps[1:]
+//line domain/domain.gom:104
+			tmp47 := tmp45
+//line domain/domain.gom:104
+			tmp48 := tmp46
+//line domain/domain.gom:106
+			s := acc + tmp47.(Price_MkPrice).Cents
+//line domain/domain.gom:107
+			tmp49 := s < acc
+//line domain/domain.gom:107
+			if tmp49 {
+//line domain/domain.gom:107
+				return result.Err[int64, string]("billing_of_prices: total exceeds Int range")
+//line domain/domain.gom:107
+			} else {
+//line domain/domain.gom:107
+				acc, ps = s, tmp48
+//line domain/domain.gom:107
+				continue
+//line domain/domain.gom:107
+			}
+//line domain/domain.gom:107
+		default:
+//line domain/domain.gom:103
+			panic(rt.InvalidVariant("List", ps))
+//line domain/domain.gom:104
+		}
+//line domain/domain.gom:103
+	}
+//line domain/domain.gom:103
+}
+
+//line domain/domain.gom:111
+func BillingOfPrices(ps list.List[Price]) result.Result[BillingAmount, string] {
+//line domain/domain.gom:112
+	tmp50 := sumCents(0, ps)
+//line domain/domain.gom:112
+	return result.Map[int64, BillingAmount, string](func(v0 int64) BillingAmount {
+//line domain/domain.gom:112
+		return BillingAmount_MkBillingAmount{Cents: v0}
+//line domain/domain.gom:112
+	}, tmp50)
+//line domain/domain.gom:111
+}
+
+//line domain/domain.gom:156
 func DescribeValidationError(e ValidationError) string {
-//line domain/domain.gom:140
+//line domain/domain.gom:157
 	switch v2 := e.(type) {
-//line domain/domain.gom:140
+//line domain/domain.gom:157
 	case ValidationError_MissingField:
-//line domain/domain.gom:140
-		tmp46 := v2.Field
-//line domain/domain.gom:140
-		return "missing field: " + tmp46
-//line domain/domain.gom:140
+//line domain/domain.gom:157
+		tmp53 := v2.Field
+//line domain/domain.gom:157
+		return "missing field: " + tmp53
+//line domain/domain.gom:157
 	case ValidationError_InvalidFormat:
-//line domain/domain.gom:141
-		tmp49 := v2.Field
-//line domain/domain.gom:141
-		return "invalid format: " + tmp49
-//line domain/domain.gom:140
+//line domain/domain.gom:158
+		tmp56 := v2.Field
+//line domain/domain.gom:158
+		return "invalid format: " + tmp56
+//line domain/domain.gom:157
 	case ValidationError_NotFound:
-//line domain/domain.gom:142
-		tmp52 := v2.Field
-//line domain/domain.gom:142
-		return "not found: " + tmp52
-//line domain/domain.gom:142
+//line domain/domain.gom:159
+		tmp59 := v2.Field
+//line domain/domain.gom:159
+		return "not found: " + tmp59
+//line domain/domain.gom:159
 	default:
-//line domain/domain.gom:139
+//line domain/domain.gom:156
 		panic(rt.InvalidVariant("ValidationError", e))
-//line domain/domain.gom:140
+//line domain/domain.gom:157
 	}
-//line domain/domain.gom:139
+//line domain/domain.gom:156
 }
 
-//line domain/domain.gom:145
+//line domain/domain.gom:162
 func DescribePlaceOrderError(e PlaceOrderError) string {
-//line domain/domain.gom:146
+//line domain/domain.gom:163
 	switch v3 := e.(type) {
-//line domain/domain.gom:146
+//line domain/domain.gom:163
 	case PlaceOrderError_Validation:
-//line domain/domain.gom:146
-		tmp55 := DescribeValidationError(v3.Err)
-//line domain/domain.gom:146
-		tmp56 := tmp55
-//line domain/domain.gom:146
-		return "validation failed: " + tmp56
-//line domain/domain.gom:146
+//line domain/domain.gom:163
+		tmp62 := DescribeValidationError(v3.Err)
+//line domain/domain.gom:163
+		tmp63 := tmp62
+//line domain/domain.gom:163
+		return "validation failed: " + tmp63
+//line domain/domain.gom:163
+	case PlaceOrderError_Pricing:
+//line domain/domain.gom:164
+		tmp66 := v3.Msg
+//line domain/domain.gom:164
+		return "pricing failed: " + tmp66
+//line domain/domain.gom:163
 	case PlaceOrderError_ServiceFailure:
-//line domain/domain.gom:147
-		tmp59 := v3.Msg
-//line domain/domain.gom:147
-		return "service failure: " + tmp59
-//line domain/domain.gom:147
+//line domain/domain.gom:165
+		tmp69 := v3.Msg
+//line domain/domain.gom:165
+		return "service failure: " + tmp69
+//line domain/domain.gom:165
 	default:
-//line domain/domain.gom:145
+//line domain/domain.gom:162
 		panic(rt.InvalidVariant("PlaceOrderError", e))
-//line domain/domain.gom:146
+//line domain/domain.gom:163
 	}
-//line domain/domain.gom:145
+//line domain/domain.gom:162
 }

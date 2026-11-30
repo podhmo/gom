@@ -50,9 +50,9 @@ fn billing_amount_cents (v: BillingAmount) -> Int
 
 fn product_code_string (p: ProductCode) -> String
 
-fn price_mul (qty: Int) (p: Price) -> Price
+fn price_mul (qty: Int) (p: Price) -> Result Price String
 
-fn billing_of_prices (ps: List Price) -> BillingAmount
+fn billing_of_prices (ps: List Price) -> Result BillingAmount String
 
 type UnvalidatedOrderLine = { product_code: String, quantity: Int }
 
@@ -90,6 +90,7 @@ type PlaceOrderResult = { order: PricedOrder, events: List PlaceOrderEvent }
 
 type PlaceOrderError =
   | Validation (err: ValidationError)
+  | Pricing (msg: String)
   | ServiceFailure (msg: String)
 
 fn describe_validation_error (e: ValidationError) -> String

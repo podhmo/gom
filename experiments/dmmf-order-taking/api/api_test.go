@@ -122,6 +122,63 @@ func TestPlaceOrderValidationError(t *testing.T) {
 	}
 }
 
+// mul boundary: a single line whose unit_price * qty overflows Int must
+// surface as a Pricing error, not a wrapped (wrong) billing amount.
+func TestPlaceOrderPriceMulOverflow(t *testing.T) {
+	dto := api.UnvalidatedOrderDto{
+		Id:           "ORD-1",
+		CustomerName: "Alice",
+		ShippingZip:  "100-0001",
+		Lines:        []api.UnvalidatedOrderLineDto{{ProductCode: "W123", Quantity: 2}},
+	}
+	svc := stubService()
+	svc.GetProductPrice = func(domain.ProductCode) domain.Price {
+		return priceOf(int64(1) << 62) // valid Price; 2 * 2^62 wraps int64
+	}
+
+	_, err := svc.PlaceOrder(dto)
+	if err == nil {
+		t.Fatal("expected pricing error, got nil")
+	}
+	var f api.Failure
+	if !errors.As(err, &f) {
+		t.Fatalf("error type = %T, want api.Failure", err)
+	}
+	if _, ok := f.Cause.(domain.PlaceOrderError_Pricing); !ok {
+		t.Fatalf("cause = %T, want PlaceOrderError_Pricing", f.Cause)
+	}
+}
+
+// add boundary: individually valid line prices whose sum overflows Int
+// must surface as a Pricing error.
+func TestPlaceOrderBillingAddOverflow(t *testing.T) {
+	dto := api.UnvalidatedOrderDto{
+		Id:           "ORD-1",
+		CustomerName: "Alice",
+		ShippingZip:  "100-0001",
+		Lines: []api.UnvalidatedOrderLineDto{
+			{ProductCode: "W123", Quantity: 1},
+			{ProductCode: "G9", Quantity: 1},
+		},
+	}
+	svc := stubService()
+	svc.GetProductPrice = func(domain.ProductCode) domain.Price {
+		return priceOf(int64(1) << 62) // each line = 2^62; sum wraps int64
+	}
+
+	_, err := svc.PlaceOrder(dto)
+	if err == nil {
+		t.Fatal("expected pricing error, got nil")
+	}
+	var f api.Failure
+	if !errors.As(err, &f) {
+		t.Fatalf("error type = %T, want api.Failure", err)
+	}
+	if _, ok := f.Cause.(domain.PlaceOrderError_Pricing); !ok {
+		t.Fatalf("cause = %T, want PlaceOrderError_Pricing", f.Cause)
+	}
+}
+
 func TestPlaceOrderPanicAdapter(t *testing.T) {
 	dto := mustDto(t)
 	svc := stubService()

@@ -37,25 +37,30 @@ fn validate_order (check_product_code_exists: String -> Bool) (check_address_exi
 }
 
 // price_order looks up each product's unit price and multiplies by the
-// validated quantity, then sums the lines into a billing amount.
-fn price_order (get_product_price: domain.ProductCode -> domain.Price) (order: domain.ValidatedOrder) -> domain.PricedOrder = {
+// validated quantity, then sums the lines into a billing amount. Both
+// arithmetic steps can fail on the Int boundary and surface as Err.
+fn price_order (get_product_price: domain.ProductCode -> domain.Price) (order: domain.ValidatedOrder) -> Result domain.PricedOrder String = {
   let priced_lines =
-    order.lines
-    |> List.map (fn line ->
-      domain.PricedOrderLine {
-        product_code = line.product_code,
-        quantity = line.quantity,
-        line_price = (domain.price_mul
-          (domain.unit_quantity_value line.quantity)
-          (get_product_price line.product_code)),
-      })
-  domain.PricedOrder {
+    try (order.lines
+    |> List.traverse_result (fn line ->
+      (domain.price_mul
+        (domain.unit_quantity_value line.quantity)
+        (get_product_price line.product_code))
+      |> Result.map (fn lp ->
+        domain.PricedOrderLine {
+          product_code = line.product_code,
+          quantity = line.quantity,
+          line_price = lp,
+        })))
+  let billing_amount =
+    try domain.billing_of_prices (priced_lines |> List.map (fn line -> line.line_price))
+  Ok (domain.PricedOrder {
     id = order.id,
     customer_name = order.customer_name,
     shipping_zip = order.shipping_zip,
     lines = priced_lines,
-    billing_amount = domain.billing_of_prices (priced_lines |> List.map (fn line -> line.line_price)),
-  }
+    billing_amount = billing_amount,
+  })
 }
 
 fn create_events (order: domain.PricedOrder) -> List domain.PlaceOrderEvent = {
@@ -68,7 +73,7 @@ fn place_order_impl (check_product_code_exists: String -> Bool) (check_address_e
   let validated =
     try (validate_order check_product_code_exists check_address_exists order
     |> Result.map_err domain.Validation)
-  let priced = price_order get_product_price validated
+  let priced = try (price_order get_product_price validated |> Result.map_err domain.Pricing)
   Ok { order = priced, events = create_events priced }
 }
 

@@ -226,130 +226,198 @@ func ValidateOrder(checkProductCodeExists func(string) bool, checkAddressExists 
 //line workflow/workflow.gom:25
 }
 
-//line workflow/workflow.gom:41
-func PriceOrder(getProductPrice func(domain.ProductCode) domain.Price, order domain.ValidatedOrder) domain.PricedOrder {
-//line workflow/workflow.gom:44
-	tmp28 := func(line domain.ValidatedOrderLine) domain.PricedOrderLine {
-//line workflow/workflow.gom:49
-		tmp25 := domain.UnitQuantityValue(line.Quantity)
-//line workflow/workflow.gom:50
-		tmp26 := getProductPrice(line.ProductCode)
-//line workflow/workflow.gom:48
-		tmp27 := domain.PriceMul(tmp25, tmp26)
+//line workflow/workflow.gom:42
+func PriceOrder(getProductPrice func(domain.ProductCode) domain.Price, order domain.ValidatedOrder) result.Result[domain.PricedOrder, string] {
 //line workflow/workflow.gom:45
-		return domain.PricedOrderLine{ProductCode: line.ProductCode, Quantity: line.Quantity, LinePrice: tmp27}
+	tmp29 := func(line domain.ValidatedOrderLine) result.Result[domain.PricedOrderLine, string] {
+//line workflow/workflow.gom:47
+		tmp25 := domain.UnitQuantityValue(line.Quantity)
+//line workflow/workflow.gom:48
+		tmp26 := getProductPrice(line.ProductCode)
+//line workflow/workflow.gom:46
+		tmp27 := domain.PriceMul(tmp25, tmp26)
+//line workflow/workflow.gom:49
+		tmp28 := func(lp domain.Price) domain.PricedOrderLine {
+//line workflow/workflow.gom:50
+			return domain.PricedOrderLine{ProductCode: line.ProductCode, Quantity: line.Quantity, LinePrice: lp}
+//line workflow/workflow.gom:49
+		}
+//line workflow/workflow.gom:49
+		return result.Map[domain.Price, domain.PricedOrderLine, string](tmp28, tmp27)
+//line workflow/workflow.gom:45
+	}
+//line workflow/workflow.gom:45
+	tmp30 := list.TraverseResult[domain.ValidatedOrderLine, domain.PricedOrderLine, string](tmp29, order.Lines)
+//line workflow/workflow.gom:44
+	var pricedLines list.List[domain.PricedOrderLine]
+//line workflow/workflow.gom:44
+	switch tmp30.Tag() {
+//line workflow/workflow.gom:44
+	case result.ResultTagOk:
+//line workflow/workflow.gom:44
+		pricedLines = tmp30.Value
+//line workflow/workflow.gom:44
+	case result.ResultTagErr:
+//line workflow/workflow.gom:44
+		return result.Err[domain.PricedOrder, string](tmp30.Error)
+//line workflow/workflow.gom:44
+	default:
+//line workflow/workflow.gom:44
+		panic(rt.InvalidVariant("result.Result", tmp30))
 //line workflow/workflow.gom:44
 	}
-//line workflow/workflow.gom:44
-	pricedLines := list.Map[domain.ValidatedOrderLine, domain.PricedOrderLine](tmp28, order.Lines)
-//line workflow/workflow.gom:57
-	tmp29 := func(line1 domain.PricedOrderLine) domain.Price {
-//line workflow/workflow.gom:57
+//line workflow/workflow.gom:56
+	tmp31 := func(line1 domain.PricedOrderLine) domain.Price {
+//line workflow/workflow.gom:56
 		return line1.LinePrice
-//line workflow/workflow.gom:57
+//line workflow/workflow.gom:56
+	}
+//line workflow/workflow.gom:56
+	tmp32 := list.Map[domain.PricedOrderLine, domain.Price](tmp31, pricedLines)
+//line workflow/workflow.gom:56
+	tmp33 := domain.BillingOfPrices(tmp32)
+//line workflow/workflow.gom:56
+	var billingAmount domain.BillingAmount
+//line workflow/workflow.gom:56
+	switch tmp33.Tag() {
+//line workflow/workflow.gom:56
+	case result.ResultTagOk:
+//line workflow/workflow.gom:56
+		billingAmount = tmp33.Value
+//line workflow/workflow.gom:56
+	case result.ResultTagErr:
+//line workflow/workflow.gom:56
+		return result.Err[domain.PricedOrder, string](tmp33.Error)
+//line workflow/workflow.gom:56
+	default:
+//line workflow/workflow.gom:56
+		panic(rt.InvalidVariant("result.Result", tmp33))
+//line workflow/workflow.gom:56
 	}
 //line workflow/workflow.gom:57
-	tmp30 := list.Map[domain.PricedOrderLine, domain.Price](tmp29, pricedLines)
+	tmp34 := domain.PricedOrder{Id: order.Id, CustomerName: order.CustomerName, ShippingZip: order.ShippingZip, Lines: pricedLines, BillingAmount: billingAmount}
 //line workflow/workflow.gom:57
-	tmp31 := domain.BillingOfPrices(tmp30)
-//line workflow/workflow.gom:52
-	return domain.PricedOrder{Id: order.Id, CustomerName: order.CustomerName, ShippingZip: order.ShippingZip, Lines: pricedLines, BillingAmount: tmp31}
-//line workflow/workflow.gom:41
+	return result.Ok[domain.PricedOrder, string](tmp34)
+//line workflow/workflow.gom:42
 }
 
-//line workflow/workflow.gom:61
+//line workflow/workflow.gom:66
 func CreateEvents(order domain.PricedOrder) list.List[domain.PlaceOrderEvent] {
-//line workflow/workflow.gom:62
+//line workflow/workflow.gom:67
 	oid := domain.OrderIdValue(order.Id)
-//line workflow/workflow.gom:63
-	tmp32 := domain.PlaceOrderEvent(domain.PlaceOrderEvent_ShippableOrderPlaced{OrderId: oid})
-//line workflow/workflow.gom:63
-	tmp33 := domain.PlaceOrderEvent(domain.PlaceOrderEvent_OrderAcknowledgmentSent{OrderId: oid})
-//line workflow/workflow.gom:63
-	return list.List[domain.PlaceOrderEvent]{tmp32, tmp33}
-//line workflow/workflow.gom:61
+//line workflow/workflow.gom:68
+	tmp35 := domain.PlaceOrderEvent(domain.PlaceOrderEvent_ShippableOrderPlaced{OrderId: oid})
+//line workflow/workflow.gom:68
+	tmp36 := domain.PlaceOrderEvent(domain.PlaceOrderEvent_OrderAcknowledgmentSent{OrderId: oid})
+//line workflow/workflow.gom:68
+	return list.List[domain.PlaceOrderEvent]{tmp35, tmp36}
+//line workflow/workflow.gom:66
 }
 
-//line workflow/workflow.gom:66
-func placeOrderImpl(checkProductCodeExists func(string) bool, checkAddressExists func(string) result.Result[string, error], getProductPrice func(domain.ProductCode) domain.Price, order domain.UnvalidatedOrder) result.Result[domain.PlaceOrderResult, domain.PlaceOrderError] {
-//line workflow/workflow.gom:69
-	tmp34 := ValidateOrder(checkProductCodeExists, checkAddressExists, order)
-//line workflow/workflow.gom:70
-	tmp35 := result.MapErr[domain.ValidationError, domain.PlaceOrderError, domain.ValidatedOrder](func(v0 domain.ValidationError) domain.PlaceOrderError {
-//line workflow/workflow.gom:70
-		return domain.PlaceOrderError_Validation{Err: v0}
-//line workflow/workflow.gom:70
-	}, tmp34)
-//line workflow/workflow.gom:69
-	var validated domain.ValidatedOrder
-//line workflow/workflow.gom:69
-	switch tmp35.Tag() {
-//line workflow/workflow.gom:69
-	case result.ResultTagOk:
-//line workflow/workflow.gom:69
-		validated = tmp35.Value
-//line workflow/workflow.gom:69
-	case result.ResultTagErr:
-//line workflow/workflow.gom:69
-		return result.Err[domain.PlaceOrderResult, domain.PlaceOrderError](tmp35.Error)
-//line workflow/workflow.gom:69
-	default:
-//line workflow/workflow.gom:69
-		panic(rt.InvalidVariant("result.Result", tmp35))
-//line workflow/workflow.gom:69
-	}
 //line workflow/workflow.gom:71
-	priced := PriceOrder(getProductPrice, validated)
-//line workflow/workflow.gom:72
-	tmp36 := CreateEvents(priced)
-//line workflow/workflow.gom:72
-	tmp37 := domain.PlaceOrderResult{Order: priced, Events: tmp36}
-//line workflow/workflow.gom:72
-	return result.Ok[domain.PlaceOrderResult, domain.PlaceOrderError](tmp37)
-//line workflow/workflow.gom:66
+func placeOrderImpl(checkProductCodeExists func(string) bool, checkAddressExists func(string) result.Result[string, error], getProductPrice func(domain.ProductCode) domain.Price, order domain.UnvalidatedOrder) result.Result[domain.PlaceOrderResult, domain.PlaceOrderError] {
+//line workflow/workflow.gom:74
+	tmp37 := ValidateOrder(checkProductCodeExists, checkAddressExists, order)
+//line workflow/workflow.gom:75
+	tmp38 := result.MapErr[domain.ValidationError, domain.PlaceOrderError, domain.ValidatedOrder](func(v0 domain.ValidationError) domain.PlaceOrderError {
+//line workflow/workflow.gom:75
+		return domain.PlaceOrderError_Validation{Err: v0}
+//line workflow/workflow.gom:75
+	}, tmp37)
+//line workflow/workflow.gom:74
+	var validated domain.ValidatedOrder
+//line workflow/workflow.gom:74
+	switch tmp38.Tag() {
+//line workflow/workflow.gom:74
+	case result.ResultTagOk:
+//line workflow/workflow.gom:74
+		validated = tmp38.Value
+//line workflow/workflow.gom:74
+	case result.ResultTagErr:
+//line workflow/workflow.gom:74
+		return result.Err[domain.PlaceOrderResult, domain.PlaceOrderError](tmp38.Error)
+//line workflow/workflow.gom:74
+	default:
+//line workflow/workflow.gom:74
+		panic(rt.InvalidVariant("result.Result", tmp38))
+//line workflow/workflow.gom:74
+	}
+//line workflow/workflow.gom:76
+	tmp39 := PriceOrder(getProductPrice, validated)
+//line workflow/workflow.gom:76
+	tmp40 := result.MapErr[string, domain.PlaceOrderError, domain.PricedOrder](func(v0 string) domain.PlaceOrderError {
+//line workflow/workflow.gom:76
+		return domain.PlaceOrderError_Pricing{Msg: v0}
+//line workflow/workflow.gom:76
+	}, tmp39)
+//line workflow/workflow.gom:76
+	var priced domain.PricedOrder
+//line workflow/workflow.gom:76
+	switch tmp40.Tag() {
+//line workflow/workflow.gom:76
+	case result.ResultTagOk:
+//line workflow/workflow.gom:76
+		priced = tmp40.Value
+//line workflow/workflow.gom:76
+	case result.ResultTagErr:
+//line workflow/workflow.gom:76
+		return result.Err[domain.PlaceOrderResult, domain.PlaceOrderError](tmp40.Error)
+//line workflow/workflow.gom:76
+	default:
+//line workflow/workflow.gom:76
+		panic(rt.InvalidVariant("result.Result", tmp40))
+//line workflow/workflow.gom:76
+	}
+//line workflow/workflow.gom:77
+	tmp41 := CreateEvents(priced)
+//line workflow/workflow.gom:77
+	tmp42 := domain.PlaceOrderResult{Order: priced, Events: tmp41}
+//line workflow/workflow.gom:77
+	return result.Ok[domain.PlaceOrderResult, domain.PlaceOrderError](tmp42)
+//line workflow/workflow.gom:71
 }
 
-//line workflow/workflow.gom:78
+//line workflow/workflow.gom:83
 func PlaceOrder(checkProductCodeExists func(string) bool, checkAddressExists func(string) result.Result[string, error], getProductPrice func(domain.ProductCode) domain.Price, order domain.UnvalidatedOrder) result.Result[domain.PlaceOrderResult, domain.PlaceOrderError] {
-//line workflow/workflow.gom:79
-	tmp38 := func(_ struct{}) result.Result[domain.PlaceOrderResult, domain.PlaceOrderError] {
-//line workflow/workflow.gom:80
+//line workflow/workflow.gom:84
+	tmp43 := func(_ struct{}) result.Result[domain.PlaceOrderResult, domain.PlaceOrderError] {
+//line workflow/workflow.gom:85
 		return placeOrderImpl(checkProductCodeExists, checkAddressExists, getProductPrice, order)
-//line workflow/workflow.gom:79
+//line workflow/workflow.gom:84
 	}
-//line workflow/workflow.gom:79
-	tmp39 := protect[result.Result[domain.PlaceOrderResult, domain.PlaceOrderError]](tmp38)
-//line workflow/workflow.gom:81
-	switch tmp39.Tag() {
-//line workflow/workflow.gom:81
+//line workflow/workflow.gom:84
+	tmp44 := protect[result.Result[domain.PlaceOrderResult, domain.PlaceOrderError]](tmp43)
+//line workflow/workflow.gom:86
+	switch tmp44.Tag() {
+//line workflow/workflow.gom:86
 	case result.ResultTagOk:
-//line workflow/workflow.gom:81
-		tmp40 := tmp39.Value
-//line workflow/workflow.gom:81
-		tmp41 := tmp40
-//line workflow/workflow.gom:81
-		return tmp41
-//line workflow/workflow.gom:81
+//line workflow/workflow.gom:86
+		tmp45 := tmp44.Value
+//line workflow/workflow.gom:86
+		tmp46 := tmp45
+//line workflow/workflow.gom:86
+		return tmp46
+//line workflow/workflow.gom:86
 	case result.ResultTagErr:
-//line workflow/workflow.gom:81
-		tmp42 := tmp39.Error
-//line workflow/workflow.gom:81
-		tmp43 := tmp42
-//line workflow/workflow.gom:82
-		tmp44 := tmp43.Error()
-//line workflow/workflow.gom:82
-		tmp45 := tmp44
-//line workflow/workflow.gom:82
-		tmp46 := "dependency panicked: " + tmp45
-//line workflow/workflow.gom:82
-		tmp47 := domain.PlaceOrderError(domain.PlaceOrderError_ServiceFailure{Msg: tmp46})
-//line workflow/workflow.gom:82
-		return result.Err[domain.PlaceOrderResult, domain.PlaceOrderError](tmp47)
-//line workflow/workflow.gom:82
+//line workflow/workflow.gom:86
+		tmp47 := tmp44.Error
+//line workflow/workflow.gom:86
+		tmp48 := tmp47
+//line workflow/workflow.gom:87
+		tmp49 := tmp48.Error()
+//line workflow/workflow.gom:87
+		tmp50 := tmp49
+//line workflow/workflow.gom:87
+		tmp51 := "dependency panicked: " + tmp50
+//line workflow/workflow.gom:87
+		tmp52 := domain.PlaceOrderError(domain.PlaceOrderError_ServiceFailure{Msg: tmp51})
+//line workflow/workflow.gom:87
+		return result.Err[domain.PlaceOrderResult, domain.PlaceOrderError](tmp52)
+//line workflow/workflow.gom:87
 	default:
-//line workflow/workflow.gom:79
-		panic(rt.InvalidVariant("Result", tmp39))
-//line workflow/workflow.gom:81
+//line workflow/workflow.gom:84
+		panic(rt.InvalidVariant("Result", tmp44))
+//line workflow/workflow.gom:86
 	}
-//line workflow/workflow.gom:78
+//line workflow/workflow.gom:83
 }
