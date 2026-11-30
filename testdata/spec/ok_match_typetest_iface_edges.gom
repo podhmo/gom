@@ -100,3 +100,29 @@ fn fn_method_case (x : goiface.FnShape) -> Int = match x {
     f : FnBox -> 1
     _ -> 0
 }
+
+// A multi-arrow function parameter is flattened at the method
+// boundary, matching func(int64, int64) int64 rather than the curried
+// Go shape.
+type FlatFnBox = { n: Int }
+
+@method(Apply)
+fn (f: FlatFnBox) apply_flat (g: Int -> Int -> Int) -> Unit = ()
+
+fn flat_fn_method_case (x : goiface.FlatFn2Shape) -> Int = match x {
+    f : FlatFnBox -> 1
+    _ -> 0
+}
+
+fn add2 (x: Int) (y: Int) -> Int = x + y
+
+// A multi-arrow function result stays curried at the method boundary.
+type FnFactory = { n: Int }
+
+@method(Make)
+fn (f: FnFactory) make_adder () -> Int -> Int -> Int = add2
+
+fn curried_fn_result_case (x : goiface.CurriedFnResultShape) -> Int = match x {
+    f : FnFactory -> 1
+    _ -> 0
+}

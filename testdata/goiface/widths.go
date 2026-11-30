@@ -78,3 +78,27 @@ type ArrayShape interface {
 type FnShape interface {
 	Apply(f func(int64) int64)
 }
+
+// FlatFn2Shape exercises codegen's flattened representation of a
+// multi-arrow @method parameter.
+type FlatFn2Shape interface {
+	Apply(f func(int64, int64) int64)
+}
+
+// CurriedFn2Shape is dynamically different from FlatFn2Shape: the
+// function itself returns a function.
+type CurriedFn2Shape interface {
+	Apply(f func(int64) func(int64) int64)
+}
+
+// CurriedFnResultShape exercises the curried representation of a
+// multi-arrow function in a method result.
+type CurriedFnResultShape interface {
+	Make() func(int64) func(int64) int64
+}
+
+// FlatFnResultShape is the flattened result shape that a curried
+// @method result must not satisfy.
+type FlatFnResultShape interface {
+	Make() func(int64, int64) int64
+}

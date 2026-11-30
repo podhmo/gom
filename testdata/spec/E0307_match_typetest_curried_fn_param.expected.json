@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0307",
+      "severity": "error",
+      "message": "an impossible type-test arm: `FlatFnWriter` cannot implement the subject interface `github.com/podhmo/gom/testdata/goiface.CurriedFn2Shape`",
+      "span": {
+        "file": "E0307_match_typetest_curried_fn_param.gom",
+        "start": {
+          "line": 11,
+          "col": 5,
+          "offset": 255
+        },
+        "end": {
+          "line": 11,
+          "col": 26,
+          "offset": 276
+        }
+      }
+    }
+  ]
+}

@@ -125,8 +125,12 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 		mname = core.ExportName(sym.Name)
 	}
 	c.methods[key] = append(c.methods[key], GomMethod{
-		Name:    mname,
-		Sig:     types.Fn(sig.Ret, ps...),
+		Name: mname,
+		// Not types.Fn: the method boundary must preserve the declared
+		// parameter/result split. Fn would flatten a function-typed
+		// result into extra parameters and misstate the emitted Go
+		// method shape.
+		Sig:     &types.Func{Params: ps, Ret: sig.Ret},
 		PtrRecv: ptrRecv,
 	})
 }
@@ -282,9 +286,7 @@ func (c *checker) methodBoundaryTypeMatch(u, r types.Type, root bool) bool {
 		return false
 	}
 	emitted := c.methodBoundaryEmittedType(u, root)
-	uk := types.CanonGoRepr(types.GoRepr(emitted))
-	rk := types.CanonGoRepr(types.GoRepr(r))
-	return uk != "" && uk == rk
+	return types.Equal(c.methodCanonicalType(emitted), c.methodCanonicalType(r))
 }
 
 // typeHasShadowedBuiltin reports whether t mentions a file-local
@@ -329,6 +331,73 @@ func (c *checker) typeHasShadowedBuiltin(t types.Type) bool {
 	return false
 }
 
+// methodCanonicalType rewrites an internal type spelling to the
+// canonical structural form of the Go type it emits. Predeclared
+// aliases and representation-sharing constructors collapse
+// (Char/rune/int32, Array/Go.Slice, Ref/Ptr, the int/uint width
+// families). A Gom function value becomes the nested unary Go func
+// chain codegen emits; `Go.FuncN` is already the flat Go func form.
+func (c *checker) methodCanonicalType(t types.Type) types.Type {
+	t = types.Chase(t)
+	switch t := t.(type) {
+	case *types.Con:
+		if t.Qual == "" && !c.shadowedBuiltin(t.Name) {
+			switch t.Name {
+			case "Int", "Int64":
+				return types.Int
+			case "Uint", "Uint64":
+				return types.Uint
+			case "Char":
+				return types.Int32
+			case "Array":
+				if len(t.Args) == 1 {
+					return types.GoSlice(c.methodCanonicalType(t.Args[0]))
+				}
+			case "Ref", "Ptr":
+				if len(t.Args) == 1 {
+					return types.Ptr(c.methodCanonicalType(t.Args[0]))
+				}
+			}
+		}
+		if len(t.Args) == 0 {
+			return t
+		}
+		args := make([]types.Type, len(t.Args))
+		for i, a := range t.Args {
+			args[i] = c.methodCanonicalType(a)
+		}
+		return &types.Con{Qual: t.Qual, Name: t.Name, Args: args}
+	case *types.Go:
+		if len(t.Args) == 0 {
+			return t
+		}
+		args := make([]types.Type, len(t.Args))
+		for i, a := range t.Args {
+			args[i] = c.methodCanonicalType(a)
+		}
+		return &types.Go{Ref: t.Ref, Args: args}
+	case *types.Tuple:
+		elems := make([]types.Type, len(t.Elems))
+		for i, e := range t.Elems {
+			elems[i] = c.methodCanonicalType(e)
+		}
+		return &types.Tuple{Elems: elems}
+	case *types.Func:
+		ret := c.methodCanonicalType(t.Ret)
+		if len(t.Params) == 0 {
+			return types.GoFunc(0, ret)
+		}
+		for i := len(t.Params) - 1; i >= 0; i-- {
+			ret = types.GoFunc(1, c.methodCanonicalType(t.Params[i].Type), ret)
+		}
+		return ret
+	case *types.Meta, *types.Var:
+		return t
+	default:
+		panic("unreachable")
+	}
+}
+
 // methodBoundaryEmittedType applies the root-only boundary spelling
 // before the ordinary emitted-container spelling.
 func (c *checker) methodBoundaryEmittedType(t types.Type, root bool) types.Type {
@@ -359,9 +428,7 @@ func (c *checker) methodBoundaryParamTypeMatch(u, r types.Type) bool {
 	if _, ok := types.Chase(u).(*types.Func); ok {
 		emitted = c.methodEmittedTypeForMethod(emitted)
 	}
-	uk := types.CanonGoRepr(types.GoRepr(emitted))
-	rk := types.CanonGoRepr(types.GoRepr(r))
-	return uk != "" && uk == rk
+	return types.Equal(c.methodCanonicalType(emitted), c.methodCanonicalType(r))
 }
 
 // methodEmittedTypeForMethod is methodEmittedType plus the method
@@ -447,9 +514,7 @@ func (c *checker) methodRawTypeEqual(a, b types.Type) bool {
 	if c.typeHasShadowedBuiltin(a) || c.typeHasShadowedBuiltin(b) {
 		return false
 	}
-	ak := types.CanonGoRepr(types.GoRepr(a))
-	bk := types.CanonGoRepr(types.GoRepr(b))
-	return ak != "" && ak == bk
+	return types.Equal(c.methodCanonicalType(a), c.methodCanonicalType(b))
 }
 
 // methodEmittedType renders the ordinary emitted type inside a
