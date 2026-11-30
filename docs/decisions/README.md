@@ -332,6 +332,7 @@
 | [metadata-attribute-directive-boundary](2026-11-30-metadata-attribute-directive-boundary.md) | `@`-attribute と `//gom:` directive の選択基準 | 採用 |
 | [module-layout-example-placement](2026-11-30-module-layout-example-placement.md) | module boundary example は examples に project-template 型で置く | 採用 |
 | [module-publish-workflow-boundary](2026-11-30-module-publish-workflow-boundary.md) | module publish workflow は Go module proxy 前提の versioned dependency にする | 採用 |
+| [toolchain-release-preparation](2026-11-30-toolchain-release-preparation.md) | 初回 toolchain release は手動 runbook + 既存 CI freshness gate で行う | 採用 |
 | [tutorial-pages-deployment](2026-11-30-tutorial-pages-deployment.md) | tutorial HTML は GitHub Pages artifact deploy で公開する（一部を [tutorial-pages-nested-url](2026-11-30-tutorial-pages-nested-url.md) で置き換え） | 採用 |
 | [tutorial-pages-nested-url](2026-11-30-tutorial-pages-nested-url.md) | tutorial HTML は `/` landing と `/tutorial/` 配下へ分ける | 採用 |
 | [unknown-gom-directive-diagnostics](2026-11-30-unknown-gom-directive-diagnostics.md) | unknown `//gom:` directive の診断方針 | 採用 |
