@@ -21,6 +21,40 @@ func ExportNames(dir, pkg string) map[string]bool {
 	return PublicNames(f)
 }
 
+// AbstractNames is the build.Options.AbstractTypes hook: it reads
+// <dir>/<pkg>.gomi and returns the type names declared without a
+// representation (bare `type T`). A missing or unparsable interface
+// answers nil, like ExportNames.
+func AbstractNames(dir, pkg string) map[string]bool {
+	src, err := os.ReadFile(filepath.Join(dir, pkg+".gomi"))
+	if err != nil {
+		return nil
+	}
+	f, _ := syntax.ParseInterface(src, filepath.Join(dir, pkg+".gomi"))
+	return AbstractTypeNames(f)
+}
+
+// AbstractTypeNames returns the type names a parsed interface file
+// declares abstractly. A transparent sum/record/alias body is not
+// abstract even when its constructors or fields are themselves hidden
+// by visibility rules elsewhere.
+func AbstractTypeNames(f *syntax.File) map[string]bool {
+	out := map[string]bool{}
+	if f == nil {
+		return out
+	}
+	for _, d := range f.Decls {
+		td, ok := d.(*syntax.TypeDecl)
+		if !ok || td.Name == nil {
+			continue
+		}
+		if _, ok := td.Body.(*syntax.AbstractBody); ok {
+			out[td.Name.Name] = true
+		}
+	}
+	return out
+}
+
 // PublicNames returns the member names a parsed interface file
 // publishes — every `fn`, `let` and `type` name the file declares.
 // It is the names-only read of a .gomi used to decide which

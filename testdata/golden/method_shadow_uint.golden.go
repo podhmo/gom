@@ -7,57 +7,57 @@ import (
 )
 
 //line method_shadow_uint.gom:6
-type Uint uint64
+type uint_ uint64
 
 //line method_shadow_uint.gom:6
-func gomShowInit_Uint() {
+func gomShowInit_uint_() {
 //line method_shadow_uint.gom:6
-	_ = rt.RegisterShowRecord(rt.TypeOf[Uint](), true, "v")
+	_ = rt.RegisterShowRecord(rt.TypeOf[uint_](), true, "v")
 //line method_shadow_uint.gom:6
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[Uint](), rt.TypeOf[uint64]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[uint_](), rt.TypeOf[uint64]())
 //line method_shadow_uint.gom:6
 }
 
 //line method_shadow_uint.gom:6
-var _ = func() bool { gomShowInit_Uint(); return true }()
+var _ = func() bool { gomShowInit_uint_(); return true }()
 
 //line method_shadow_uint.gom:8
-type W Uint
+type w uint_
 
 //line method_shadow_uint.gom:8
-func gomShowInit_W() {
+func gomShowInit_w() {
 //line method_shadow_uint.gom:8
-	_ = rt.RegisterShowRecord(rt.TypeOf[W](), true, "n")
+	_ = rt.RegisterShowRecord(rt.TypeOf[w](), true, "n")
 //line method_shadow_uint.gom:8
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[W](), rt.TypeOf[Uint]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[w](), rt.TypeOf[uint_]())
 //line method_shadow_uint.gom:8
 }
 
 //line method_shadow_uint.gom:8
-var _ = func() bool { gomShowInit_W(); return true }()
+var _ = func() bool { gomShowInit_w(); return true }()
 
 //line method_shadow_uint.gom:11
-func value(w W, _ struct{}) Uint {
+func value(w1 w, _ struct{}) uint_ {
 //line method_shadow_uint.gom:11
-	return Uint(w)
+	return uint_(w1)
 //line method_shadow_uint.gom:11
 }
 
 //line method_shadow_uint.gom:11
-func (w W) Value() Uint {
+func (w1 w) Value() uint_ {
 //line method_shadow_uint.gom:11
-	return value(w, struct{}{})
+	return value(w1, struct{}{})
 //line method_shadow_uint.gom:11
 }
 
 //line method_shadow_uint.gom:13
 func main() {
 //line method_shadow_uint.gom:14
-	tmp1 := Uint(1)
+	tmp1 := uint_(1)
 //line method_shadow_uint.gom:14
-	w := W(tmp1)
+	w1 := w(tmp1)
 //line method_shadow_uint.gom:15
-	_ = w
+	_ = w1
 //line method_shadow_uint.gom:16
 	_ = struct{}{}
 //line method_shadow_uint.gom:13

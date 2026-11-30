@@ -9,24 +9,24 @@ import (
 )
 
 //line iter_defer_call_copy.gom:10
-type IterBox func(int64) list.List[int64]
+type iterBox func(int64) list.List[int64]
 
 //line iter_defer_call_copy.gom:10
-func gomShowInit_IterBox() {
+func gomShowInit_iterBox() {
 //line iter_defer_call_copy.gom:10
-	_ = rt.RegisterShowRecord(rt.TypeOf[IterBox](), true, "iter")
+	_ = rt.RegisterShowRecord(rt.TypeOf[iterBox](), true, "iter")
 //line iter_defer_call_copy.gom:10
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[IterBox](), rt.TypeOf[func(int64) list.List[int64]]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[iterBox](), rt.TypeOf[func(int64) list.List[int64]]())
 //line iter_defer_call_copy.gom:10
 }
 
 //line iter_defer_call_copy.gom:10
-var _ = func() bool { gomShowInit_IterBox(); return true }()
+var _ = func() bool { gomShowInit_iterBox(); return true }()
 
 //line iter_defer_call_copy.gom:12
 func viaCallResult(_ struct{}) int64 {
 //line iter_defer_call_copy.gom:13
-	g := func(x IterBox) int64 {
+	g := func(x iterBox) int64 {
 //line iter_defer_call_copy.gom:14
 		f := (func(int64) list.List[int64])(x)
 //line iter_defer_call_copy.gom:15
@@ -44,7 +44,7 @@ func viaCallResult(_ struct{}) int64 {
 //line iter_defer_call_copy.gom:18
 	}
 //line iter_defer_call_copy.gom:18
-	tmp3 := IterBox(tmp2)
+	tmp3 := iterBox(tmp2)
 //line iter_defer_call_copy.gom:18
 	return g(tmp3)
 //line iter_defer_call_copy.gom:12

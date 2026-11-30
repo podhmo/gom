@@ -8,38 +8,38 @@ import (
 )
 
 //line go_method_verbatim.gom:9
-type Handler string
+type handler string
 
 //line go_method_verbatim.gom:9
-func gomShowInit_Handler() {
+func gomShowInit_handler() {
 //line go_method_verbatim.gom:9
-	_ = rt.RegisterShowRecord(rt.TypeOf[Handler](), true, "tag")
+	_ = rt.RegisterShowRecord(rt.TypeOf[handler](), true, "tag")
 //line go_method_verbatim.gom:9
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[Handler](), rt.TypeOf[string]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[handler](), rt.TypeOf[string]())
 //line go_method_verbatim.gom:9
 }
 
 //line go_method_verbatim.gom:9
-var _ = func() bool { gomShowInit_Handler(); return true }()
+var _ = func() bool { gomShowInit_handler(); return true }()
 
 //line go_method_verbatim.gom:11
 func mk(_ struct{}) http.Handler {
 //line go_method_verbatim.gom:12
-	h := Handler("x")
+	h := handler("x")
 //line go_method_verbatim.gom:13
 	return http.Handler(h)
 //line go_method_verbatim.gom:11
 }
 
 //line go_method_verbatim.gom:17
-func serveHttp(h Handler, w http.ResponseWriter, r *http.Request) struct{} {
+func serveHttp(h handler, w http.ResponseWriter, r *http.Request) struct{} {
 //line go_method_verbatim.gom:17
 	return struct{}{}
 //line go_method_verbatim.gom:17
 }
 
 //line go_method_verbatim.gom:17
-func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+func (h handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 //line go_method_verbatim.gom:17
 	serveHttp(h, w, r)
 //line go_method_verbatim.gom:17

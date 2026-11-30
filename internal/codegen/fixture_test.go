@@ -51,8 +51,9 @@ func buildFixture() *core.File {
 
 	// --- type Shape = Circle (radius: Float) | Empty
 	f.Decls = append(f.Decls, &core.TypeDecl{
-		Sp:  tsp(),
-		Sym: &resolve.Symbol{Name: "Shape", Kind: resolve.KindType},
+		Sp:       tsp(),
+		Sym:      &resolve.Symbol{Name: "Shape", Kind: resolve.KindType},
+		Exported: true,
 		Body: &core.TSum{Sp: tsp(), Variants: []core.TVariant{
 			{Sp: tsp(), Sym: shapeCt, Fields: []core.TField{
 				{Sp: tsp(), Name: "radius", Index: 0, Sym: fdsym("radius"), Type: types.Float},
@@ -340,6 +341,7 @@ func buildFixture() *core.File {
 	f.Decls = append(f.Decls, &core.TypeDecl{
 		Sp:         tsp(),
 		Sym:        &resolve.Symbol{Name: "Box", Kind: resolve.KindType},
+		Exported:   true,
 		TypeParams: []*types.Var{boxA},
 		Body: &core.TSum{Sp: tsp(), Variants: []core.TVariant{
 			{Sp: tsp(), Sym: boxCt, Fields: []core.TField{
@@ -460,20 +462,20 @@ func buildFixture() *core.File {
 	f.Decls = append(f.Decls,
 		&core.TypeDecl{
 			Sp:  tsp(),
-			Sym: tsym("Point"),
+			Sym: tsym("Point"), Exported: true,
 			Body: &core.TRecord{Sp: tsp(), Fields: []core.TField{
 				{Sp: tsp(), Name: "x", Index: 0, Sym: pointX, Type: types.Float},
 				{Sp: tsp(), Name: "y", Index: 1, Sym: pointY, Type: types.Float},
 			}},
 		},
 		&core.TypeDecl{
-			Sp:   tsp(),
-			Sym:  tsym("Meters"),
+			Sp:  tsp(),
+			Sym: tsym("Meters"), Exported: true,
 			Body: &core.TAlias{Sp: tsp(), Type: types.Float},
 		},
 		&core.TypeDecl{
-			Sp:   tsp(),
-			Sym:  tsym("Opaque"),
+			Sp:  tsp(),
+			Sym: tsym("Opaque"), Exported: true,
 			Body: &core.TAbstract{Sp: tsp()},
 		},
 	)

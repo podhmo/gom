@@ -100,7 +100,7 @@ func TestShowRecordDecl(t *testing.T) {
 	f := &core.File{Sp: lsp(1), Package: "shapes", PkgSp: lsp(1)}
 	f.Decls = append(f.Decls, &core.TypeDecl{
 		Sp:  lsp(3),
-		Sym: tsym("Point"),
+		Sym: tsym("Point"), Exported: true,
 		Body: &core.TRecord{Sp: lsp(3), Fields: []core.TField{
 			{Sp: lsp(3), Name: "x", Index: 0, Sym: fdsym("x"), Type: types.Float},
 			{Sp: lsp(3), Name: "y", Index: 1, Sym: fdsym("y"), Type: types.Float},

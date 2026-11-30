@@ -20,6 +20,11 @@ import (
 
 func compileFiles(t *testing.T, srcs map[string]string) []*build.Result {
 	t.Helper()
+	return compileFilesOpt(t, srcs, &build.Options{})
+}
+
+func compileFilesOpt(t *testing.T, srcs map[string]string, opts *build.Options) []*build.Result {
+	t.Helper()
 	var ins []build.Input
 	// deterministic input order for stable result indexing
 	var names []string
@@ -36,11 +41,21 @@ func compileFiles(t *testing.T, srcs map[string]string) []*build.Result {
 	for _, n := range names {
 		ins = append(ins, build.Input{Path: "pkg/" + n, Src: []byte(srcs[n])})
 	}
-	rs, err := build.CompileFiles(ins, &build.Options{})
+	rs, err := build.CompileFiles(ins, opts)
 	if err != nil {
 		t.Fatalf("CompileFiles: %v", err)
 	}
 	return rs
+}
+
+func exportNames(names ...string) func(dir, pkg string) map[string]bool {
+	return func(dir, pkg string) map[string]bool {
+		out := map[string]bool{}
+		for _, n := range names {
+			out[n] = true
+		}
+		return out
+	}
 }
 
 // A sibling `let` is a package-scope var: the other file reads it
@@ -152,7 +167,7 @@ func TestCompileFilesSiblingTypeShadowsBuiltin(t *testing.T) {
 	if strings.Contains(b, "stdlib/option") || strings.Contains(b, "option.") {
 		t.Fatalf("b.go treats the sibling Option as the builtin:\n%s", b)
 	}
-	if !strings.Contains(b, "Option_Yep") {
+	if !strings.Contains(b, "option_Yep") {
 		t.Fatalf("b.go does not emit the local variant name:\n%s", b)
 	}
 }
@@ -263,7 +278,7 @@ func TestCompileFilesExportedLetVsTypeCollision(t *testing.T) {
 	}
 	rs, err := build.CompileFiles(ins, &build.Options{
 		Exports: func(dir, pkg string) map[string]bool {
-			return map[string]bool{"foo": true}
+			return map[string]bool{"foo": true, "Foo": true}
 		},
 	})
 	if err != nil {
@@ -304,7 +319,7 @@ type Foo = { x: Int }
 let foo = { x = 1 }
 `, &build.Options{
 		Exports: func(dir, pkg string) map[string]bool {
-			return map[string]bool{"foo": true}
+			return map[string]bool{"foo": true, "Foo": true}
 		},
 	})
 	if r.Diagnostics.HasError() {
@@ -577,7 +592,7 @@ func TestCompileFilesEmitNameCollisions(t *testing.T) {
 		"test \"x\" {\n  assert true\n}\n"
 	rs, err := build.CompileFiles(
 		[]build.Input{{Path: "pkg/a.gom", Src: []byte(src)}},
-		&build.Options{Lower: &lower.Env{Tests: true}})
+		&build.Options{Lower: &lower.Env{Tests: true}, Exports: exportNames("TestX")})
 	if err != nil {
 		t.Fatalf("CompileFiles: %v", err)
 	}
@@ -605,7 +620,7 @@ func TestCompileFilesEmitNameCollisionsVerbatimDup(t *testing.T) {
 		"fn main () -> Unit = ()\n"
 	rs, err := build.CompileFiles(
 		[]build.Input{{Path: "pkg/a.gom", Src: []byte(src)}},
-		&build.Options{})
+		&build.Options{Exports: exportNames("Foo_Bar", "FooBar")})
 	if err != nil {
 		t.Fatalf("CompileFiles: %v", err)
 	}
@@ -642,7 +657,7 @@ func TestCompileFilesEmitNameCollisionsVerbatimDupCrossFile(t *testing.T) {
 			{Path: "pkg/b.gom", Src: []byte("package pkg\n\ntype FooBar = { y: Int }\n")},
 			{Path: "pkg/c.gom", Src: []byte("package pkg\n\nfn c () -> Int = 1\n")},
 		},
-		&build.Options{})
+		&build.Options{Exports: exportNames("Foo_Bar", "FooBar")})
 	if err != nil {
 		t.Fatalf("CompileFiles: %v", err)
 	}
@@ -729,10 +744,10 @@ func TestCompileFilesEmitNameCollisionsTestOnlySibling(t *testing.T) {
 // claimed alongside its type name, not just the decls local to
 // this file.
 func TestCompileFilesEmitNamesSiblingSum(t *testing.T) {
-	rs := compileFiles(t, map[string]string{
+	rs := compileFilesOpt(t, map[string]string{
 		"a.gom": "package m\n\nfn f () -> Int = 1\n",
 		"b.gom": "package m\n\ntype T = | Some Int\n",
-	})
+	}, &build.Options{Exports: exportNames("T")})
 	for i, r := range rs {
 		if r.Diagnostics.HasError() {
 			t.Fatalf("result %d diagnostics: %v", i, r.Diagnostics)
@@ -764,10 +779,10 @@ func TestCompileFilesEmitNamesSiblingSum(t *testing.T) {
 // not emit an unlocated copy. The collision withholds every
 // member's output: the package cannot compile.
 func TestCompileFilesEmitNameCollisionsSiblingSumDup(t *testing.T) {
-	rs := compileFiles(t, map[string]string{
+	rs := compileFilesOpt(t, map[string]string{
 		"a.gom": "package m\n\ntype T = | Some_Opt Int | SomeOpt Int\n",
 		"b.gom": "package m\n\nfn f () -> Int = 1\n",
-	})
+	}, &build.Options{Exports: exportNames("T")})
 	var e0608 []diag.Diagnostic
 	for i, r := range rs {
 		for _, d := range r.Diagnostics {
@@ -793,11 +808,11 @@ func TestCompileFilesEmitNameCollisionsSiblingSumDup(t *testing.T) {
 // reports E0608 — sibling↔sibling suppression only silences
 // uninvolved third files, never the pair itself.
 func TestCompileFilesEmitNameCollisionsCrossFile(t *testing.T) {
-	rs := compileFiles(t, map[string]string{
+	rs := compileFilesOpt(t, map[string]string{
 		"a.gom": "package m\n\ntype Foo_Bar = { x: Int }\n",
 		"b.gom": "package m\n\ntype FooBar = { y: Int }\n",
 		"c.gom": "package m\n\nfn f () -> Int = 1\n",
-	})
+	}, &build.Options{Exports: exportNames("Foo_Bar", "FooBar")})
 	byFile := map[string]int{}
 	for _, r := range rs {
 		for _, d := range r.Diagnostics {

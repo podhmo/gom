@@ -35,6 +35,15 @@ type ctorDecl struct {
 	fields   []core.TField
 }
 
+// typeVisibility is the .gomi-derived visibility of one local unit
+// type. Abstract matters only to representation details: an exported
+// transparent sum keeps exported variant structs, while an exported
+// abstract sum's variants are package-private.
+type typeVisibility struct {
+	exported bool
+	abstract bool
+}
+
 // gen is the per-file generator state. It owns the output buffer, the
 // import table, the name map, and the local declaration indexes.
 type gen struct {
@@ -62,7 +71,17 @@ type gen struct {
 	fnames map[string]bool
 
 	ctors  map[*resolve.Symbol]*ctorDecl // locally declared variants
-	localT map[string]bool               // type names declared in this file
+	localT map[string]bool               // Gom type names declared in this package unit
+
+	// typeFacts/typeNames are the unit's .gomi-derived type visibility
+	// and the final emitted type identifier for each local Gom type
+	// name. variantNames does the same for local unit sum variant
+	// structs. types.Con carries no symbol, so type references resolve
+	// through the package-unique Gom name; constructor nodes do carry
+	// their symbol and use variantNames directly.
+	typeFacts    map[string]typeVisibility
+	typeNames    map[string]string
+	variantNames map[*resolve.Symbol]string
 
 	// exported is the package's public surface — the decl symbols
 	// lowering flagged Exported (spec section 5): they emit
@@ -180,6 +199,9 @@ func newGen(li *diag.LineIndex) *gen {
 		pused:         map[string]bool{},
 		ctors:         map[*resolve.Symbol]*ctorDecl{},
 		localT:        map[string]bool{},
+		typeFacts:     map[string]typeVisibility{},
+		typeNames:     map[string]string{},
+		variantNames:  map[*resolve.Symbol]string{},
 		exported:      map[*resolve.Symbol]bool{},
 		entry:         map[*resolve.Symbol]bool{},
 		emitOwner:     map[string]emitRecord{},
@@ -190,11 +212,10 @@ func newGen(li *diag.LineIndex) *gen {
 // name, every local variant constructor, and every local type name —
 // used names block fresh temps, local types shadow the builtin map.
 // Package-scope claiming is unit-wide: f.Unit.Decls carries the
-// sibling files' value declarations (with their export status) and
-// f.Unit.Types the sibling type names, so every member file of a
-// package unit resolves a declaration symbol to the same emitted
-// identifier, and no member's binder or temp can steal a package
-// name a sibling declared.
+// sibling files' value and type declarations (with their interface
+// visibility), so every member file of a package unit resolves a
+// declaration symbol to the same emitted identifier, and no member's
+// binder or temp can steal a package name a sibling declared.
 func (g *gen) indexDecls(f *core.File) {
 	// The public surface is settled before any name is claimed:
 	// exported decls claim their capitalized identifier. Sibling
@@ -214,8 +235,9 @@ func (g *gen) indexDecls(f *core.File) {
 				g.exported[d.Sym] = true
 			}
 		case *core.TypeDecl:
-			// no exported flag yet — type names are always
-			// emitted capitalized (see typeDeclName).
+			if d.Sym != nil && d.Exported {
+				g.exported[d.Sym] = true
+			}
 		case *core.TestDecl:
 			// test functions are named from d.Name, deduplicated later
 		default:
@@ -232,100 +254,189 @@ func (g *gen) indexDecls(f *core.File) {
 			}
 		}
 	}
-	// Type names claim their exact spelling before any value name is
-	// assigned: a declared type emits its capitalized Gom name
-	// verbatim — signatures, struct literals and a .gomi type member
-	// all spell it — so an exported `let foo` that wants `Foo` must
-	// dedup against `type Foo`, not the other way around. Sibling
-	// type names register identically: a `type Unit`/`type Option`
-	// in a sibling file shadows the builtin map package-wide, and a
-	// sibling type blocks this file's value names just the same.
+
+	// Type names are claimed before every value name. Public types keep
+	// the exported verbatim contract; implementation-only types use the
+	// package-private spelling and take the deterministic numeric suffix
+	// other private declarations use when two emitted bases collide.
+	type typeRow struct {
+		sym      *resolve.Symbol
+		name     string
+		exported bool
+		abstract bool
+		show     bool
+		sum      bool
+		base     string
+		sp       diag.Span
+		sibling  bool
+	}
+	var types []typeRow
+	seenType := map[string]bool{}
+	addType := func(row typeRow) {
+		if row.sym == nil || seenType[row.name] {
+			return
+		}
+		seenType[row.name] = true
+		if row.exported {
+			row.base = g.safeIdent(exportName(row.name))
+		} else {
+			row.base = g.safeIdent(core.PrivateTypeName(row.name))
+		}
+		types = append(types, row)
+	}
 	for _, d := range f.Decls {
-		if td, ok := d.(*core.TypeDecl); ok {
-			if td.Sym != nil {
-				name := g.typeDeclName(td.Sym)
-				g.localT[name] = true
-				g.pused[name] = true
-				g.used[name] = true
-				g.recordEmit(emitRecord{kind: emitType, gomName: td.Sym.Name,
-					name: name, base: name, sp: td.Sym.DefSpan()})
-				switch td.Body.(type) {
-				case *core.TRecord, *core.TSum:
-					g.showInitTypes = append(g.showInitTypes, name)
-				case *core.TAlias, *core.TAbstract:
-					// no representation metadata of their own
-				default:
-					panic("unreachable")
-				}
-				if _, ok := td.Body.(*core.TSum); ok {
-					m := markerName(name)
-					g.recordEmit(emitRecord{kind: emitMarker, gomName: td.Sym.Name,
-						name: m, base: m, sp: td.Sym.DefSpan()})
-				}
+		td, ok := d.(*core.TypeDecl)
+		if !ok || td.Sym == nil {
+			continue
+		}
+		row := typeRow{sym: td.Sym, name: td.Sym.Name,
+			exported: td.Exported, abstract: td.Abstract,
+			sp: td.Sym.DefSpan()}
+		switch td.Body.(type) {
+		case *core.TRecord:
+			row.show = true
+		case *core.TSum:
+			row.show = true
+			row.sum = true
+		case *core.TAlias, *core.TAbstract:
+			// no representation metadata of their own
+		default:
+			panic("unreachable")
+		}
+		addType(row)
+	}
+	if u := f.Unit; u != nil {
+		for _, d := range u.Decls {
+			if d.Sym == nil || d.Sym.Kind != resolve.KindType {
+				continue
 			}
-			if sum, ok := td.Body.(*core.TSum); ok {
-				for i := range sum.Variants {
-					v := &sum.Variants[i]
-					if v.Sym != nil && td.Sym != nil {
-						g.ctors[v.Sym] = &ctorDecl{typeName: td.Sym.Name, fields: v.Fields}
-						vname := g.typeName(td.Sym) + "_" + exportName(v.Sym.Name)
-						g.recordEmit(emitRecord{kind: emitVariant, gomName: td.Sym.Name + "." + v.Sym.Name,
-							name: vname, base: vname, sp: v.Sym.DefSpan()})
-					}
-				}
+			addType(typeRow{sym: d.Sym, name: d.Sym.Name,
+				exported: d.Exported, abstract: d.Abstract,
+				show: u.ShowTypes[d.Sym.Name], sum: len(u.Sums[d.Sym.Name]) > 0,
+				sibling: true})
+		}
+	}
+	sort.Slice(types, func(i, j int) bool {
+		if types[i].base != types[j].base {
+			return types[i].base < types[j].base
+		}
+		return types[i].name < types[j].name
+	})
+	for _, row := range types {
+		name := row.base
+		if row.exported {
+			g.claimVerbatim(row.sym, name)
+		} else {
+			name = g.claimBase(row.sym, row.base, g.pused, g.pused)
+		}
+		g.typeFacts[row.name] = typeVisibility{exported: row.exported, abstract: row.abstract}
+		g.typeNames[row.name] = name
+		g.localT[row.name] = true
+		g.recordEmit(emitRecord{kind: emitType, gomName: row.name,
+			name: name, base: row.base, sp: row.sp, sibling: row.sibling})
+		if row.show {
+			g.showInitTypes = append(g.showInitTypes, name)
+		}
+		if row.sum {
+			m := markerName(name)
+			g.recordEmit(emitRecord{kind: emitMarker, gomName: row.name,
+				name: m, base: m, sp: row.sp, sibling: row.sibling})
+		}
+	}
+
+	// Variant structs claim next. A transparent public sum keeps the
+	// exported Type_Ctor spelling; an implementation-only or interface-
+	// abstract sum lowers the same spelling's first letter and uses the
+	// suffix escape on collisions.
+	type variantRow struct {
+		sym      *resolve.Symbol
+		typeName string
+		exported bool
+		base     string
+		sp       diag.Span
+		sibling  bool
+	}
+	var variants []variantRow
+	addVariant := func(owner *core.TypeDecl, tname string, sym *resolve.Symbol, sp diag.Span, sibling bool) {
+		if sym == nil {
+			return
+		}
+		vis := g.typeFacts[tname]
+		exported := vis.exported && !vis.abstract
+		typeBase := g.typeNames[tname]
+		if typeBase == "" {
+			typeBase = exportName(tname)
+		}
+		base := typeBase + "_" + exportName(sym.Name)
+		if !exported {
+			base = core.UnexportedName(base)
+		}
+		base = g.safeIdent(base)
+		variants = append(variants, variantRow{sym: sym, typeName: tname,
+			exported: exported, base: base, sp: sp, sibling: sibling})
+	}
+	for _, d := range f.Decls {
+		td, ok := d.(*core.TypeDecl)
+		if !ok || td.Sym == nil {
+			continue
+		}
+		sum, ok := td.Body.(*core.TSum)
+		if !ok {
+			continue
+		}
+		for i := range sum.Variants {
+			v := &sum.Variants[i]
+			if v.Sym == nil {
+				continue
 			}
+			g.ctors[v.Sym] = &ctorDecl{typeName: td.Sym.Name, fields: v.Fields}
+			addVariant(td, td.Sym.Name, v.Sym, v.Sym.DefSpan(), false)
 		}
 	}
 	if u := f.Unit; u != nil {
-		for tname := range u.Types {
-			name := exportName(tname)
-			if u.ShowTypes[tname] {
-				g.showInitTypes = append(g.showInitTypes, name)
-			}
-			g.localT[name] = true
-			g.pused[name] = true
-			g.used[name] = true
-			g.recordEmit(emitRecord{kind: emitType, gomName: tname,
-				name: name, base: name, sibling: true})
-		}
-		// A sibling sum emits more than its type name: `type T =
-		// | Some` also puts the `T_Some` struct and the `isT`
-		// sealing method into the shared package. The variant
-		// struct names claim verbatim — a local `type T_Some`
-		// would redeclare — while the marker is recorded for
-		// the listing only (a method name shares no namespace
-		// with package decls). Type order is sorted so the
-		// ledger — and `gom dump -phase=emit` — is stable.
 		var sumNames []string
 		for tname := range u.Sums {
 			sumNames = append(sumNames, tname)
 		}
 		sort.Strings(sumNames)
 		for _, tname := range sumNames {
-			tn := exportName(tname)
-			m := markerName(tn)
-			g.recordEmit(emitRecord{kind: emitMarker, gomName: tname,
-				name: m, base: m, sibling: true})
 			for _, v := range u.Sums[tname] {
-				vname := tn + "_" + exportName(v)
-				g.pused[vname] = true
-				g.used[vname] = true
-				g.recordEmit(emitRecord{kind: emitVariant,
-					gomName: tname + "." + v, name: vname, base: vname,
-					sibling: true})
+				addVariant(nil, tname, v.Sym, diag.Span{}, true)
 			}
 		}
+	}
+	sort.Slice(variants, func(i, j int) bool {
+		if variants[i].base != variants[j].base {
+			return variants[i].base < variants[j].base
+		}
+		ki := variants[i].typeName + "." + variants[i].sym.Name
+		kj := variants[j].typeName + "." + variants[j].sym.Name
+		return ki < kj
+	})
+	for _, row := range variants {
+		name := row.base
+		if row.exported {
+			g.claimVerbatim(row.sym, name)
+		} else {
+			name = g.claimBase(row.sym, row.base, g.pused, g.pused)
+		}
+		g.variantNames[row.sym] = name
+		g.recordEmit(emitRecord{kind: emitVariant,
+			gomName: row.typeName + "." + row.sym.Name,
+			name:    name, base: row.base, sp: row.sp, sibling: row.sibling})
+	}
+
+	if u := f.Unit; u != nil && len(u.Tests) > 0 {
 		// A test name a sibling file also declares takes the file
 		// tag — the fnv32a-of-path convention the lowering temps
 		// use — so the two `func TestX` emissions cannot collide in
 		// the shared Go package.
-		if len(u.Tests) > 0 {
-			h := fnv.New32a()
-			_, _ = h.Write([]byte(f.Sp.File))
-			g.testTag = fmt.Sprintf("%08x", h.Sum32())
-			g.testCollide = u.Tests
-		}
+		h := fnv.New32a()
+		_, _ = h.Write([]byte(f.Sp.File))
+		g.testTag = fmt.Sprintf("%08x", h.Sum32())
+		g.testCollide = u.Tests
 	}
+
 	// Type registration functions are internal package-scope names too:
 	// claim them before user values so a collision cannot silently remove
 	// the registration call generic runtime display relies on.
@@ -375,6 +486,9 @@ func (g *gen) indexDecls(f *core.File) {
 	if u := f.Unit; u != nil {
 		for _, d := range u.Decls {
 			if d.Sym != nil {
+				if d.Sym.Kind == resolve.KindType {
+					continue // already claimed in the type pass
+				}
 				if d.Sym.TestOnly && !f.Tests {
 					// A sibling's `@test` helper emits only into
 					// that file's _test.go half — absent from a
@@ -431,6 +545,18 @@ func (g *gen) indexDecls(f *core.File) {
 			g.declSymName(d.Sym, emitInternal)
 		}
 	}
+}
+
+// claimVerbatim registers a fixed package-scope type identifier.
+// Public type and transparent public variant names are part of the
+// generated Go surface, so they do not suffix: a duplicate is E0608
+// and the output is withheld rather than silently renamed.
+func (g *gen) claimVerbatim(sym *resolve.Symbol, name string) {
+	if _, ok := g.names[sym]; !ok {
+		g.names[sym] = name
+	}
+	g.pused[name] = true
+	g.used[name] = true
 }
 
 // --- names ---
@@ -526,10 +652,14 @@ func (g *gen) bindName(b *core.Bind) string {
 	return g.symName(b.Sym)
 }
 
-// typeDeclName is the emitted name of a declared type: the Gom type
-// name already carries its case (`Shape`, `Option`).
+// typeDeclName is the emitted base of a declared type. Public types
+// keep the exported spelling; implementation-only types lower its
+// first letter under the .gomi visibility contract.
 func (g *gen) typeDeclName(sym *resolve.Symbol) string {
-	return exportName(sym.Name)
+	if g.exported[sym] {
+		return exportName(sym.Name)
+	}
+	return core.PrivateTypeName(sym.Name)
 }
 
 // typeName renders a declared type's name from its symbol.
@@ -537,7 +667,7 @@ func (g *gen) typeName(sym *resolve.Symbol) string {
 	if n, ok := g.names[sym]; ok {
 		return n
 	}
-	n := exportName(sym.Name)
+	n := g.typeDeclName(sym)
 	g.names[sym] = n
 	return n
 }
@@ -856,7 +986,7 @@ func (g *gen) intLitConv(t types.Type, x core.Expr) string {
 		return ""
 	}
 	c, ok := types.Chase(t).(*types.Con)
-	if !ok || c.Qual != "" || g.localT[exportName(c.Name)] {
+	if !ok || c.Qual != "" || g.localT[c.Name] {
 		return ""
 	}
 	switch c.Name {
@@ -876,7 +1006,7 @@ func (g *gen) intLitConv(t types.Type, x core.Expr) string {
 // the builtin name and cannot type a numeric literal anyway.
 func (g *gen) floatTyped(t types.Type) bool {
 	c, ok := types.Chase(t).(*types.Con)
-	return ok && c.Qual == "" && c.Name == "Float" && !g.localT[exportName(c.Name)]
+	return ok && c.Qual == "" && c.Name == "Float" && !g.localT[c.Name]
 }
 
 // untypedConst reports whether a core expr emits as a Go untyped

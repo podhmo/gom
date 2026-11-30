@@ -203,7 +203,7 @@ func TestCtorLetConversion(t *testing.T) {
 	aCt, bCt := csym("A"), csym("B")
 	f := &core.File{Sp: lsp(1), Package: "shapes", PkgSp: lsp(1)}
 	f.Decls = append(f.Decls, &core.TypeDecl{
-		Sp: lsp(3), Sym: shSym,
+		Sp: lsp(3), Sym: shSym, Exported: true,
 		Body: &core.TSum{Sp: lsp(3), Variants: []core.TVariant{
 			{Sp: lsp(3), Sym: aCt},
 			{Sp: lsp(3), Sym: bCt, Fields: []core.TField{

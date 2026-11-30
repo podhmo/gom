@@ -13,19 +13,19 @@ import (
 type String50 interface{ isString50() }
 
 //line domain/domain.gom:10
-type String50_MkString50 struct {
+type string50_MkString50 struct {
 //line domain/domain.gom:10
 	Value string
 //line domain/domain.gom:10
 }
 
 //line domain/domain.gom:10
-func (String50_MkString50) isString50() {}
+func (string50_MkString50) isString50() {}
 
 //line domain/domain.gom:10
 func gomShowInit_String50() {
 //line domain/domain.gom:10
-	_ = rt.RegisterShowVariant(rt.TypeOf[String50_MkString50](), "MkString50", "value")
+	_ = rt.RegisterShowVariant(rt.TypeOf[string50_MkString50](), "MkString50", "value")
 //line domain/domain.gom:10
 }
 
@@ -36,19 +36,19 @@ var _ = func() bool { gomShowInit_String50(); return true }()
 type ZipCode interface{ isZipCode() }
 
 //line domain/domain.gom:13
-type ZipCode_MkZipCode struct {
+type zipCode_MkZipCode struct {
 //line domain/domain.gom:13
 	Value string
 //line domain/domain.gom:13
 }
 
 //line domain/domain.gom:13
-func (ZipCode_MkZipCode) isZipCode() {}
+func (zipCode_MkZipCode) isZipCode() {}
 
 //line domain/domain.gom:13
 func gomShowInit_ZipCode() {
 //line domain/domain.gom:13
-	_ = rt.RegisterShowVariant(rt.TypeOf[ZipCode_MkZipCode](), "MkZipCode", "value")
+	_ = rt.RegisterShowVariant(rt.TypeOf[zipCode_MkZipCode](), "MkZipCode", "value")
 //line domain/domain.gom:13
 }
 
@@ -59,19 +59,19 @@ var _ = func() bool { gomShowInit_ZipCode(); return true }()
 type OrderId interface{ isOrderId() }
 
 //line domain/domain.gom:16
-type OrderId_MkOrderId struct {
+type orderId_MkOrderId struct {
 //line domain/domain.gom:16
 	Value string
 //line domain/domain.gom:16
 }
 
 //line domain/domain.gom:16
-func (OrderId_MkOrderId) isOrderId() {}
+func (orderId_MkOrderId) isOrderId() {}
 
 //line domain/domain.gom:16
 func gomShowInit_OrderId() {
 //line domain/domain.gom:16
-	_ = rt.RegisterShowVariant(rt.TypeOf[OrderId_MkOrderId](), "MkOrderId", "value")
+	_ = rt.RegisterShowVariant(rt.TypeOf[orderId_MkOrderId](), "MkOrderId", "value")
 //line domain/domain.gom:16
 }
 
@@ -82,19 +82,19 @@ var _ = func() bool { gomShowInit_OrderId(); return true }()
 type UnitQuantity interface{ isUnitQuantity() }
 
 //line domain/domain.gom:19
-type UnitQuantity_MkUnitQuantity struct {
+type unitQuantity_MkUnitQuantity struct {
 //line domain/domain.gom:19
 	Value int64
 //line domain/domain.gom:19
 }
 
 //line domain/domain.gom:19
-func (UnitQuantity_MkUnitQuantity) isUnitQuantity() {}
+func (unitQuantity_MkUnitQuantity) isUnitQuantity() {}
 
 //line domain/domain.gom:19
 func gomShowInit_UnitQuantity() {
 //line domain/domain.gom:19
-	_ = rt.RegisterShowVariant(rt.TypeOf[UnitQuantity_MkUnitQuantity](), "MkUnitQuantity", "value")
+	_ = rt.RegisterShowVariant(rt.TypeOf[unitQuantity_MkUnitQuantity](), "MkUnitQuantity", "value")
 //line domain/domain.gom:19
 }
 
@@ -105,19 +105,19 @@ var _ = func() bool { gomShowInit_UnitQuantity(); return true }()
 type Price interface{ isPrice() }
 
 //line domain/domain.gom:23
-type Price_MkPrice struct {
+type price_MkPrice struct {
 //line domain/domain.gom:23
 	Cents int64
 //line domain/domain.gom:23
 }
 
 //line domain/domain.gom:23
-func (Price_MkPrice) isPrice() {}
+func (price_MkPrice) isPrice() {}
 
 //line domain/domain.gom:23
 func gomShowInit_Price() {
 //line domain/domain.gom:23
-	_ = rt.RegisterShowVariant(rt.TypeOf[Price_MkPrice](), "MkPrice", "cents")
+	_ = rt.RegisterShowVariant(rt.TypeOf[price_MkPrice](), "MkPrice", "cents")
 //line domain/domain.gom:23
 }
 
@@ -128,19 +128,19 @@ var _ = func() bool { gomShowInit_Price(); return true }()
 type BillingAmount interface{ isBillingAmount() }
 
 //line domain/domain.gom:26
-type BillingAmount_MkBillingAmount struct {
+type billingAmount_MkBillingAmount struct {
 //line domain/domain.gom:26
 	Cents int64
 //line domain/domain.gom:26
 }
 
 //line domain/domain.gom:26
-func (BillingAmount_MkBillingAmount) isBillingAmount() {}
+func (billingAmount_MkBillingAmount) isBillingAmount() {}
 
 //line domain/domain.gom:26
 func gomShowInit_BillingAmount() {
 //line domain/domain.gom:26
-	_ = rt.RegisterShowVariant(rt.TypeOf[BillingAmount_MkBillingAmount](), "MkBillingAmount", "cents")
+	_ = rt.RegisterShowVariant(rt.TypeOf[billingAmount_MkBillingAmount](), "MkBillingAmount", "cents")
 //line domain/domain.gom:26
 }
 
@@ -151,31 +151,31 @@ var _ = func() bool { gomShowInit_BillingAmount(); return true }()
 type ProductCode interface{ isProductCode() }
 
 //line domain/domain.gom:29
-type ProductCode_Widget struct {
+type productCode_Widget struct {
 //line domain/domain.gom:29
 	Code string
 //line domain/domain.gom:29
 }
 
 //line domain/domain.gom:29
-func (ProductCode_Widget) isProductCode() {}
+func (productCode_Widget) isProductCode() {}
 
 //line domain/domain.gom:30
-type ProductCode_Gizmo struct {
+type productCode_Gizmo struct {
 //line domain/domain.gom:30
 	Code string
 //line domain/domain.gom:30
 }
 
 //line domain/domain.gom:30
-func (ProductCode_Gizmo) isProductCode() {}
+func (productCode_Gizmo) isProductCode() {}
 
 //line domain/domain.gom:30
 func gomShowInit_ProductCode() {
 //line domain/domain.gom:30
-	_ = rt.RegisterShowVariant(rt.TypeOf[ProductCode_Widget](), "Widget", "code")
+	_ = rt.RegisterShowVariant(rt.TypeOf[productCode_Widget](), "Widget", "code")
 //line domain/domain.gom:30
-	_ = rt.RegisterShowVariant(rt.TypeOf[ProductCode_Gizmo](), "Gizmo", "code")
+	_ = rt.RegisterShowVariant(rt.TypeOf[productCode_Gizmo](), "Gizmo", "code")
 //line domain/domain.gom:30
 }
 
@@ -491,7 +491,7 @@ func NewString50(field, value string) result.Result[String50, ValidationError] {
 //line domain/domain.gom:41
 		} else {
 //line domain/domain.gom:42
-			tmp2 := String50(String50_MkString50{Value: value})
+			tmp2 := String50(string50_MkString50{Value: value})
 //line domain/domain.gom:42
 			return result.Ok[String50, ValidationError](tmp2)
 //line domain/domain.gom:41
@@ -514,7 +514,7 @@ func NewZipCode(field, value string) result.Result[ZipCode, ValidationError] {
 //line domain/domain.gom:47
 	} else {
 //line domain/domain.gom:49
-		tmp9 := ZipCode(ZipCode_MkZipCode{Value: value})
+		tmp9 := ZipCode(zipCode_MkZipCode{Value: value})
 //line domain/domain.gom:49
 		return result.Ok[ZipCode, ValidationError](tmp9)
 //line domain/domain.gom:47
@@ -535,7 +535,7 @@ func NewOrderId(field, value string) result.Result[OrderId, ValidationError] {
 //line domain/domain.gom:51
 	} else {
 //line domain/domain.gom:53
-		tmp12 := OrderId(OrderId_MkOrderId{Value: value})
+		tmp12 := OrderId(orderId_MkOrderId{Value: value})
 //line domain/domain.gom:53
 		return result.Ok[OrderId, ValidationError](tmp12)
 //line domain/domain.gom:51
@@ -572,7 +572,7 @@ func NewUnitQuantity(field string, n int64) result.Result[UnitQuantity, Validati
 //line domain/domain.gom:55
 	} else {
 //line domain/domain.gom:56
-		tmp15 := UnitQuantity(UnitQuantity_MkUnitQuantity{Value: n})
+		tmp15 := UnitQuantity(unitQuantity_MkUnitQuantity{Value: n})
 //line domain/domain.gom:56
 		return result.Ok[UnitQuantity, ValidationError](tmp15)
 //line domain/domain.gom:55
@@ -597,7 +597,7 @@ func NewPrice(field string, cents int64) result.Result[Price, ValidationError] {
 //line domain/domain.gom:58
 	} else {
 //line domain/domain.gom:60
-		tmp21 := Price(Price_MkPrice{Cents: cents})
+		tmp21 := Price(price_MkPrice{Cents: cents})
 //line domain/domain.gom:60
 		return result.Ok[Price, ValidationError](tmp21)
 //line domain/domain.gom:58
@@ -631,7 +631,7 @@ func NewProductCode(field, value string) result.Result[ProductCode, ValidationEr
 //line domain/domain.gom:67
 		if tmp33 {
 //line domain/domain.gom:67
-			tmp34 := ProductCode(ProductCode_Widget{Code: value})
+			tmp34 := ProductCode(productCode_Widget{Code: value})
 //line domain/domain.gom:67
 			return result.Ok[ProductCode, ValidationError](tmp34)
 //line domain/domain.gom:67
@@ -643,7 +643,7 @@ func NewProductCode(field, value string) result.Result[ProductCode, ValidationEr
 //line domain/domain.gom:68
 			if tmp30 {
 //line domain/domain.gom:68
-				tmp31 := ProductCode(ProductCode_Gizmo{Code: value})
+				tmp31 := ProductCode(productCode_Gizmo{Code: value})
 //line domain/domain.gom:68
 				return result.Ok[ProductCode, ValidationError](tmp31)
 //line domain/domain.gom:68
@@ -668,42 +668,42 @@ func NewProductCode(field, value string) result.Result[ProductCode, ValidationEr
 //line domain/domain.gom:75
 func String50Value(v String50) string {
 //line domain/domain.gom:75
-	return v.(String50_MkString50).Value
+	return v.(string50_MkString50).Value
 //line domain/domain.gom:75
 }
 
 //line domain/domain.gom:77
 func ZipCodeValue(v ZipCode) string {
 //line domain/domain.gom:77
-	return v.(ZipCode_MkZipCode).Value
+	return v.(zipCode_MkZipCode).Value
 //line domain/domain.gom:77
 }
 
 //line domain/domain.gom:79
 func OrderIdValue(v OrderId) string {
 //line domain/domain.gom:79
-	return v.(OrderId_MkOrderId).Value
+	return v.(orderId_MkOrderId).Value
 //line domain/domain.gom:79
 }
 
 //line domain/domain.gom:81
 func UnitQuantityValue(v UnitQuantity) int64 {
 //line domain/domain.gom:81
-	return v.(UnitQuantity_MkUnitQuantity).Value
+	return v.(unitQuantity_MkUnitQuantity).Value
 //line domain/domain.gom:81
 }
 
 //line domain/domain.gom:83
 func PriceCents(v Price) int64 {
 //line domain/domain.gom:83
-	return v.(Price_MkPrice).Cents
+	return v.(price_MkPrice).Cents
 //line domain/domain.gom:83
 }
 
 //line domain/domain.gom:85
 func BillingAmountCents(v BillingAmount) int64 {
 //line domain/domain.gom:85
-	return v.(BillingAmount_MkBillingAmount).Cents
+	return v.(billingAmount_MkBillingAmount).Cents
 //line domain/domain.gom:85
 }
 
@@ -712,11 +712,11 @@ func ProductCodeString(p ProductCode) string {
 //line domain/domain.gom:88
 	switch v1 := p.(type) {
 //line domain/domain.gom:88
-	case ProductCode_Widget:
+	case productCode_Widget:
 //line domain/domain.gom:88
 		return v1.Code
 //line domain/domain.gom:88
-	case ProductCode_Gizmo:
+	case productCode_Gizmo:
 //line domain/domain.gom:89
 		return v1.Code
 //line domain/domain.gom:89
@@ -731,7 +731,7 @@ func ProductCodeString(p ProductCode) string {
 //line domain/domain.gom:96
 func PriceMul(qty int64, p Price) result.Result[Price, string] {
 //line domain/domain.gom:97
-	v := qty * p.(Price_MkPrice).Cents
+	v := qty * p.(price_MkPrice).Cents
 //line domain/domain.gom:98
 	tmp42 := qty != 0
 //line domain/domain.gom:98
@@ -741,7 +741,7 @@ func PriceMul(qty int64, p Price) result.Result[Price, string] {
 //line domain/domain.gom:98
 		tmp43 := v / qty
 //line domain/domain.gom:98
-		tmp44 = tmp43 != p.(Price_MkPrice).Cents
+		tmp44 = tmp43 != p.(price_MkPrice).Cents
 //line domain/domain.gom:98
 	} else {
 //line domain/domain.gom:98
@@ -755,7 +755,7 @@ func PriceMul(qty int64, p Price) result.Result[Price, string] {
 //line domain/domain.gom:98
 	} else {
 //line domain/domain.gom:99
-		tmp41 := Price(Price_MkPrice{Cents: v})
+		tmp41 := Price(price_MkPrice{Cents: v})
 //line domain/domain.gom:99
 		return result.Ok[Price, string](tmp41)
 //line domain/domain.gom:98
@@ -784,7 +784,7 @@ func sumCents(acc int64, ps list.List[Price]) result.Result[int64, string] {
 //line domain/domain.gom:104
 			tmp48 := tmp46
 //line domain/domain.gom:106
-			s := acc + tmp47.(Price_MkPrice).Cents
+			s := acc + tmp47.(price_MkPrice).Cents
 //line domain/domain.gom:107
 			tmp49 := s < acc
 //line domain/domain.gom:107
@@ -817,7 +817,7 @@ func BillingOfPrices(ps list.List[Price]) result.Result[BillingAmount, string] {
 //line domain/domain.gom:112
 	return result.Map[int64, BillingAmount, string](func(v0 int64) BillingAmount {
 //line domain/domain.gom:112
-		return BillingAmount_MkBillingAmount{Cents: v0}
+		return billingAmount_MkBillingAmount{Cents: v0}
 //line domain/domain.gom:112
 	}, tmp50)
 //line domain/domain.gom:111

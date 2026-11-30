@@ -7,23 +7,23 @@ import (
 )
 
 //line type_alias.gom:5
-type UserId = int64
+type userId = int64
 
 //line type_alias.gom:6
-type Wrap[A any] = list.List[A]
+type wrap[A any] = list.List[A]
 
 //line type_alias.gom:7
-type Id = int64
+type id = int64
 
 //line type_alias.gom:9
-func takes(id int64) int64 {
+func takes(id1 int64) int64 {
 //line type_alias.gom:9
-	return id
+	return id1
 //line type_alias.gom:9
 }
 
 //line type_alias.gom:10
-func wrap(xs list.List[int64]) int64 {
+func wrap1(xs list.List[int64]) int64 {
 //line type_alias.gom:10
 	return list.Length[int64](xs)
 //line type_alias.gom:10

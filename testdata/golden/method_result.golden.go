@@ -11,44 +11,44 @@ import (
 )
 
 //line method_result.gom:11
-type Counter int64
+type counter int64
 
 //line method_result.gom:11
-func gomShowInit_Counter() {
+func gomShowInit_counter() {
 //line method_result.gom:11
-	_ = rt.RegisterShowRecord(rt.TypeOf[Counter](), true, "n")
+	_ = rt.RegisterShowRecord(rt.TypeOf[counter](), true, "n")
 //line method_result.gom:11
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[Counter](), rt.TypeOf[int64]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[counter](), rt.TypeOf[int64]())
 //line method_result.gom:11
 }
 
 //line method_result.gom:11
-var _ = func() bool { gomShowInit_Counter(); return true }()
+var _ = func() bool { gomShowInit_counter(); return true }()
 
 //line method_result.gom:16
-type U int64
+type u int64
 
 //line method_result.gom:16
-func gomShowInit_U() {
+func gomShowInit_u() {
 //line method_result.gom:16
-	_ = rt.RegisterShowRecord(rt.TypeOf[U](), true, "v")
+	_ = rt.RegisterShowRecord(rt.TypeOf[u](), true, "v")
 //line method_result.gom:16
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[U](), rt.TypeOf[int64]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[u](), rt.TypeOf[int64]())
 //line method_result.gom:16
 }
 
 //line method_result.gom:16
-var _ = func() bool { gomShowInit_U(); return true }()
+var _ = func() bool { gomShowInit_u(); return true }()
 
 //line method_result.gom:14
-func write(c Counter, p list.List[byte]) result.Result[int64, error] {
+func write(c counter, p list.List[byte]) result.Result[int64, error] {
 //line method_result.gom:14
 	return result.Ok[int64, error](int64(c))
 //line method_result.gom:14
 }
 
 //line method_result.gom:14
-func (c Counter) Write(p []byte) (int, error) {
+func (c counter) Write(p []byte) (int, error) {
 //line method_result.gom:14
 	v, err := result.ToGo(write(c, list.List[byte](append([]byte{}, p...))))
 //line method_result.gom:14
@@ -57,16 +57,16 @@ func (c Counter) Write(p []byte) (int, error) {
 }
 
 //line method_result.gom:19
-func unmarshalText(u U, p list.List[byte]) result.Result[struct{}, error] {
+func unmarshalText(u1 u, p list.List[byte]) result.Result[struct{}, error] {
 //line method_result.gom:19
 	return result.Ok[struct{}, error](struct{}{})
 //line method_result.gom:19
 }
 
 //line method_result.gom:19
-func (u U) UnmarshalText(p []byte) error {
+func (u1 u) UnmarshalText(p []byte) error {
 //line method_result.gom:19
-	_, err := result.ToGo(unmarshalText(u, list.List[byte](append([]byte{}, p...))))
+	_, err := result.ToGo(unmarshalText(u1, list.List[byte](append([]byte{}, p...))))
 //line method_result.gom:19
 	return err
 //line method_result.gom:19
@@ -75,7 +75,7 @@ func (u U) UnmarshalText(p []byte) error {
 //line method_result.gom:21
 func main() {
 //line method_result.gom:22
-	c := Counter(3)
+	c := counter(3)
 //line method_result.gom:23
 	w := io.Writer(c)
 //line method_result.gom:24

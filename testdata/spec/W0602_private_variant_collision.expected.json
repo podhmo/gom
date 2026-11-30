@@ -1,0 +1,28 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "W0602",
+      "severity": "warning",
+      "message": "generated Go name \"t__SomeOpt\" is taken — \"T.Some_Opt\" emits \"t__SomeOpt1\"",
+      "span": {
+        "file": "W0602_private_variant_collision.gom",
+        "start": {
+          "line": 7,
+          "col": 5,
+          "offset": 222
+        },
+        "end": {
+          "line": 7,
+          "col": 13,
+          "offset": 230
+        }
+      },
+      "data": {
+        "base": "t__SomeOpt",
+        "emitted": "t__SomeOpt1",
+        "taken_by": "T.SomeOpt"
+      }
+    }
+  ]
+}

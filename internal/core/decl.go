@@ -124,6 +124,16 @@ func (n *TestDecl) Span() diag.Span { return n.Sp }
 type TypeDecl struct {
 	Sp  diag.Span
 	Sym *resolve.Symbol // KindType
+	// Exported marks a type the package's .gomi names. Lowering
+	// decides it from Env.Exported; codegen emits exported types in
+	// PascalCase and implementation-only types in the package-private
+	// spelling of decisions/2026-11-30-gomi-type-export-visibility.
+	Exported bool
+	// Abstract marks a type whose .gomi declaration hides its
+	// representation (a bare `type T`). The implementation body is
+	// still Body; the flag only controls the generated visibility of
+	// representation details such as sum variant structs.
+	Abstract bool
 	// TypeParams are the declared type parameters in source order —
 	// `type Result a e` yields [a, e]. Nil for monomorphic types.
 	TypeParams []*types.Var
@@ -291,23 +301,22 @@ type UnitScope struct {
 	// functions and constructors, for FuncRef/CtorRef type-argument
 	// counts.
 	TParams map[*resolve.Symbol]int
-	// Decls are the sibling files' package-scope value declarations
-	// — fn and `let` symbols — each carrying the export status the
-	// unit's shared .gomi oracle gave it. Codegen claims emitted
-	// names for the whole unit's decls in one canonical order so a
-	// sibling reference and the declaring file spell a symbol
+	// Decls are the sibling files' package-scope declarations —
+	// fn, `let` and type symbols — each carrying the export status
+	// the unit's shared .gomi oracle gave it. Codegen claims emitted
+	// names for the whole unit's decls in one deterministic order so
+	// a sibling reference and the declaring file spell a symbol
 	// identically, and so no member's binder can steal a package
 	// name a sibling declared (docs/decisions/
 	// 2026-11-05-package-compilation-unit.md section 3).
 	Decls []UnitDecl
 	// Sums are the sibling files' sum type declarations: Gom type
-	// name → its variant names, in declaration order. `Types`
-	// carries only the type's own name, but a sibling
-	// `type T = | Some` also emits `T_Some` struct and `isT`
-	// marker names into the shared package — codegen claims those
-	// verbatim so a local `type T_Some` colliding with a sibling
-	// variant surfaces as E0608 instead of broken Go.
-	Sums map[string][]string
+	// name → its variant constructor symbols, in declaration order.
+	// `Types` carries only the type's own name, but a sibling
+	// `type T = | Some` also emits a `T_Some`-shaped struct and an
+	// `isT` marker name into the shared package — codegen claims
+	// those so a collision surfaces instead of broken Go.
+	Sums map[string][]UnitVariant
 	// Tests are the sibling files' emitted test-function base names
 	// (core.TestFuncBase of each `test "name"`). Two files of one
 	// package declaring the same test name would emit the same
@@ -316,18 +325,24 @@ type UnitScope struct {
 	Tests map[string]bool
 }
 
-// UnitDecl is a sibling package-scope value declaration fact: the
-// declared symbol plus whether the package's .gomi exports it. Type
-// declarations carry no entry — their emitted name is a
-// deterministic function of the Gom name (Types covers their
-// package-wide shadowing facts), and variant constructors resolve
-// through the node's own type and Fields.
+// UnitDecl is a sibling package-scope declaration fact: the declared
+// symbol plus whether the package's .gomi exports it. For a type
+// symbol, Abstract records whether the interface hides the type's
+// representation; it is meaningless for value declarations.
 type UnitDecl struct {
 	Sym      *resolve.Symbol
 	Exported bool
+	Abstract bool
 	// Entry marks a sibling `fn main () -> Unit` in `package main`
 	// — the package's entry point. Codegen keeps its emitted name
 	// `main` (it emits `func main()` by contract) instead of the
 	// reserved-name escape other `main`/`init` declarations take.
 	Entry bool
+}
+
+// UnitVariant is a sibling sum variant constructor fact. The symbol
+// carries the constructor's KindCtor identity; its owner type is the
+// Sums map key.
+type UnitVariant struct {
+	Sym *resolve.Symbol
 }

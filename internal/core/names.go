@@ -57,6 +57,23 @@ func ExportName(s string) string {
 	return capitalize(ValueName(s))
 }
 
+// PrivateTypeName renders a type hidden from the package's .gomi as
+// the package-private Go identifier codegen emits: the exported
+// spelling with its first letter lowered (`Protected` → `protected`,
+// `PlaceOrderError` → `placeOrderError`). It is the codegen/iface
+// contract for implementation-only type names; collision suffixing
+// stays a codegen concern.
+func PrivateTypeName(s string) string {
+	return unexported(ExportName(s))
+}
+
+// UnexportedName lower-cases the first letter of an already rendered
+// Go identifier. Variant struct names use it when their owner type is
+// public but abstract: `Shape_Circle` → `shape_Circle`.
+func UnexportedName(s string) string {
+	return unexported(s)
+}
+
 // ValueName renders a Gom value name as the Go identifier a
 // non-exported declaration emits: `use_answer` → `useAnswer`,
 // `area` → `area` — the case it was written in, underscores
@@ -83,4 +100,13 @@ func capitalize(s string) string {
 	}
 	r, size := utf8.DecodeRuneInString(s)
 	return string(unicode.ToUpper(r)) + s[size:]
+}
+
+// unexported lower-cases the first letter of s.
+func unexported(s string) string {
+	if s == "" {
+		return s
+	}
+	r, size := utf8.DecodeRuneInString(s)
+	return string(unicode.ToLower(r)) + s[size:]
 }

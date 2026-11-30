@@ -1,0 +1,9 @@
+package main
+
+// Two implementation-only type names lower to the same package-private
+// Go identifier — both "fooBar" — so the later claimant takes the
+// ordinary numeric suffix and warns instead of breaking the package.
+type Foo_Bar = { x: Int }
+type FooBar = { y: Int }
+
+fn main () -> Unit = ()

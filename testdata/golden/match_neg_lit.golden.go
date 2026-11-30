@@ -7,35 +7,35 @@ import (
 )
 
 //line match_neg_lit.gom:3
-type W interface{ isW() }
+type w interface{ isw() }
 
 //line match_neg_lit.gom:3
-type W_A struct {
+type w_A struct {
 //line match_neg_lit.gom:3
 	V0 int64
 //line match_neg_lit.gom:3
 }
 
 //line match_neg_lit.gom:3
-func (W_A) isW() {}
+func (w_A) isw() {}
 
 //line match_neg_lit.gom:3
-type W_B struct{}
+type w_B struct{}
 
 //line match_neg_lit.gom:3
-func (W_B) isW() {}
+func (w_B) isw() {}
 
 //line match_neg_lit.gom:3
-func gomShowInit_W() {
+func gomShowInit_w() {
 //line match_neg_lit.gom:3
-	_ = rt.RegisterShowVariant(rt.TypeOf[W_A](), "A", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[w_A](), "A", "")
 //line match_neg_lit.gom:3
-	_ = rt.RegisterShowVariant(rt.TypeOf[W_B](), "B")
+	_ = rt.RegisterShowVariant(rt.TypeOf[w_B](), "B")
 //line match_neg_lit.gom:3
 }
 
 //line match_neg_lit.gom:3
-var _ = func() bool { gomShowInit_W(); return true }()
+var _ = func() bool { gomShowInit_w(); return true }()
 
 //line match_neg_lit.gom:9
 func f(n int64) int64 {
@@ -59,11 +59,11 @@ func f(n int64) int64 {
 }
 
 //line match_neg_lit.gom:16
-func g(w W) int64 {
+func g(w1 w) int64 {
 //line match_neg_lit.gom:18
-	switch v := w.(type) {
+	switch v := w1.(type) {
 //line match_neg_lit.gom:18
-	case W_A:
+	case w_A:
 //line match_neg_lit.gom:18
 		switch v.V0 {
 //line match_neg_lit.gom:18
@@ -77,13 +77,13 @@ func g(w W) int64 {
 //line match_neg_lit.gom:18
 		}
 //line match_neg_lit.gom:18
-	case W_B:
+	case w_B:
 //line match_neg_lit.gom:20
 		return 0
 //line match_neg_lit.gom:20
 	default:
 //line match_neg_lit.gom:17
-		panic(rt.InvalidVariant("W", w))
+		panic(rt.InvalidVariant("W", w1))
 //line match_neg_lit.gom:18
 	}
 //line match_neg_lit.gom:16

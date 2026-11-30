@@ -9,19 +9,19 @@ import (
 )
 
 //line partial_app_pin.gom:9
-type Name string
+type name string
 
 //line partial_app_pin.gom:9
-func gomShowInit_Name() {
+func gomShowInit_name() {
 //line partial_app_pin.gom:9
-	_ = rt.RegisterShowRecord(rt.TypeOf[Name](), true, "n")
+	_ = rt.RegisterShowRecord(rt.TypeOf[name](), true, "n")
 //line partial_app_pin.gom:9
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[Name](), rt.TypeOf[string]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[name](), rt.TypeOf[string]())
 //line partial_app_pin.gom:9
 }
 
 //line partial_app_pin.gom:9
-var _ = func() bool { gomShowInit_Name(); return true }()
+var _ = func() bool { gomShowInit_name(); return true }()
 
 //line partial_app_pin.gom:11
 func pair[B any](x, y B) string {
@@ -40,11 +40,11 @@ func apply[A, B any](f A, x, y B) A {
 //line partial_app_pin.gom:15
 func main() {
 //line partial_app_pin.gom:16
-	tmp1 := Name("x")
+	tmp1 := name("x")
 //line partial_app_pin.gom:16
-	g := func(tmp2 Name) string {
+	g := func(tmp2 name) string {
 //line partial_app_pin.gom:16
-		return pair[Name](tmp1, tmp2)
+		return pair[name](tmp1, tmp2)
 //line partial_app_pin.gom:16
 	}
 //line partial_app_pin.gom:17
@@ -54,15 +54,15 @@ func main() {
 //line partial_app_pin.gom:17
 	}
 //line partial_app_pin.gom:17
-	tmp4 := Name("x")
+	tmp4 := name("x")
 //line partial_app_pin.gom:17
-	g2 := func(tmp5 Name) func(int64) string {
+	g2 := func(tmp5 name) func(int64) string {
 //line partial_app_pin.gom:17
-		return apply[func(int64) string, Name](tmp3, tmp4, tmp5)
+		return apply[func(int64) string, name](tmp3, tmp4, tmp5)
 //line partial_app_pin.gom:17
 	}
 //line partial_app_pin.gom:18
-	tmp6 := Name("v")
+	tmp6 := name("v")
 //line partial_app_pin.gom:18
 	tmp7 := g(tmp6)
 //line partial_app_pin.gom:18
@@ -72,7 +72,7 @@ func main() {
 //line partial_app_pin.gom:18
 	_ = result.FromGo(int64(v), err)
 //line partial_app_pin.gom:19
-	tmp9 := Name("w")
+	tmp9 := name("w")
 //line partial_app_pin.gom:19
 	tmp10 := g2(tmp9)
 //line partial_app_pin.gom:19

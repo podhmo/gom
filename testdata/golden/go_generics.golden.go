@@ -10,19 +10,19 @@ import (
 )
 
 //line go_generics.gom:33
-type UserId int64
+type userId int64
 
 //line go_generics.gom:33
-func gomShowInit_UserId() {
+func gomShowInit_userId() {
 //line go_generics.gom:33
-	_ = rt.RegisterShowRecord(rt.TypeOf[UserId](), true, "value")
+	_ = rt.RegisterShowRecord(rt.TypeOf[userId](), true, "value")
 //line go_generics.gom:33
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[UserId](), rt.TypeOf[int64]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[userId](), rt.TypeOf[int64]())
 //line go_generics.gom:33
 }
 
 //line go_generics.gom:33
-var _ = func() bool { gomShowInit_UserId(); return true }()
+var _ = func() bool { gomShowInit_userId(); return true }()
 
 //line go_generics.gom:9
 func ident(n int64) int64 {
@@ -116,36 +116,36 @@ func index(xs list.List[int64], n int64) int64 {
 }
 
 //line go_generics.gom:34
-func clampId(u, lo, hi UserId) UserId {
+func clampId(u, lo, hi userId) userId {
 //line go_generics.gom:34
-	return goiface.Clamp64[UserId](u, lo, hi)
+	return goiface.Clamp64[userId](u, lo, hi)
 //line go_generics.gom:34
 }
 
 //line go_generics.gom:39
-func clampIdLit(u UserId) UserId {
+func clampIdLit(u userId) userId {
 //line go_generics.gom:39
-	tmp6 := UserId(0)
+	tmp6 := userId(0)
 //line go_generics.gom:39
-	tmp7 := UserId(100)
+	tmp7 := userId(100)
 //line go_generics.gom:39
-	return goiface.Clamp64[UserId](u, tmp6, tmp7)
+	return goiface.Clamp64[userId](u, tmp6, tmp7)
 //line go_generics.gom:39
 }
 
 //line go_generics.gom:40
-func bumpId(u UserId) UserId {
+func bumpId(u userId) userId {
 //line go_generics.gom:40
-	tmp8 := UserId(0)
+	tmp8 := userId(0)
 //line go_generics.gom:40
 	return u + tmp8
 //line go_generics.gom:40
 }
 
 //line go_generics.gom:41
-func idBound(_ struct{}) UserId {
+func idBound(_ struct{}) userId {
 //line go_generics.gom:42
-	x := UserId(0)
+	x := userId(0)
 //line go_generics.gom:43
 	return x
 //line go_generics.gom:41

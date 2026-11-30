@@ -7,53 +7,53 @@ import (
 )
 
 //line local_result.gom:9
-type Result interface{ isResult() }
+type result interface{ isresult() }
 
 //line local_result.gom:9
-type Result_Ok struct {
+type result_Ok struct {
 //line local_result.gom:9
 	V0 int64
 //line local_result.gom:9
 }
 
 //line local_result.gom:9
-func (Result_Ok) isResult() {}
+func (result_Ok) isresult() {}
 
 //line local_result.gom:9
-type Result_Err struct {
+type result_Err struct {
 //line local_result.gom:9
 	V0 string
 //line local_result.gom:9
 }
 
 //line local_result.gom:9
-func (Result_Err) isResult() {}
+func (result_Err) isresult() {}
 
 //line local_result.gom:9
-func gomShowInit_Result() {
+func gomShowInit_result() {
 //line local_result.gom:9
-	_ = rt.RegisterShowVariant(rt.TypeOf[Result_Ok](), "Ok", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[result_Ok](), "Ok", "")
 //line local_result.gom:9
-	_ = rt.RegisterShowVariant(rt.TypeOf[Result_Err](), "Err", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[result_Err](), "Err", "")
 //line local_result.gom:9
 }
 
 //line local_result.gom:9
-var _ = func() bool { gomShowInit_Result(); return true }()
+var _ = func() bool { gomShowInit_result(); return true }()
 
 //line local_result.gom:11
-var r Result = Result_Ok{V0: 1}
+var r result = result_Ok{V0: 1}
 
 //line local_result.gom:12
 var m int64 = func() int64 {
 //line local_result.gom:12
 	switch v := r.(type) {
 //line local_result.gom:12
-	case Result_Ok:
+	case result_Ok:
 //line local_result.gom:12
 		return v.V0
 //line local_result.gom:12
-	case Result_Err:
+	case result_Err:
 //line local_result.gom:12
 		return 0
 //line local_result.gom:12
@@ -66,15 +66,15 @@ var m int64 = func() int64 {
 }()
 
 //line local_result.gom:14
-func describe(x Result) int64 {
+func describe(x result) int64 {
 //line local_result.gom:16
 	switch v1 := x.(type) {
 //line local_result.gom:16
-	case Result_Ok:
+	case result_Ok:
 //line local_result.gom:16
 		return v1.V0
 //line local_result.gom:16
-	case Result_Err:
+	case result_Err:
 //line local_result.gom:17
 		_ = v1.V0
 //line local_result.gom:17

@@ -1,0 +1,20 @@
+package sample
+
+type Public = { x: Int }
+type Hidden = { y: Int }
+type Transparent =
+  | A
+  | B
+type Abstract =
+  | C (v: Int)
+  | D
+type HiddenSum =
+  | E
+  | F
+
+fn read_hidden (h: Hidden) -> Int = h.y
+fn make_hidden_sum () -> HiddenSum = E
+fn use_transparent (t: Transparent) -> Int = match t {
+  A -> 1
+  B -> 2
+}

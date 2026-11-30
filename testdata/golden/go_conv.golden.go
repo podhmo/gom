@@ -13,34 +13,34 @@ import (
 )
 
 //line go_conv.gom:49
-type UserId int64
+type userId int64
 
 //line go_conv.gom:49
-func gomShowInit_UserId() {
+func gomShowInit_userId() {
 //line go_conv.gom:49
-	_ = rt.RegisterShowRecord(rt.TypeOf[UserId](), true, "value")
+	_ = rt.RegisterShowRecord(rt.TypeOf[userId](), true, "value")
 //line go_conv.gom:49
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[UserId](), rt.TypeOf[int64]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[userId](), rt.TypeOf[int64]())
 //line go_conv.gom:49
 }
 
 //line go_conv.gom:49
-var _ = func() bool { gomShowInit_UserId(); return true }()
+var _ = func() bool { gomShowInit_userId(); return true }()
 
 //line go_conv.gom:50
-type P *int64
+type p *int64
 
 //line go_conv.gom:50
-func gomShowInit_P() {
+func gomShowInit_p() {
 //line go_conv.gom:50
-	_ = rt.RegisterShowRecord(rt.TypeOf[P](), true, "p")
+	_ = rt.RegisterShowRecord(rt.TypeOf[p](), true, "p")
 //line go_conv.gom:50
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[P](), rt.TypeOf[*int64]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[p](), rt.TypeOf[*int64]())
 //line go_conv.gom:50
 }
 
 //line go_conv.gom:50
-var _ = func() bool { gomShowInit_P(); return true }()
+var _ = func() bool { gomShowInit_p(); return true }()
 
 //line go_conv.gom:13
 func duration(n int64) time.Duration {
@@ -128,36 +128,36 @@ func toArrp(xs list.List[int64]) goiface.Int64ArrPtr {
 }
 
 //line go_conv.gom:52
-func unwrap(u UserId) int64 {
+func unwrap(u userId) int64 {
 //line go_conv.gom:52
 	return int64(u)
 //line go_conv.gom:52
 }
 
 //line go_conv.gom:54
-func wrap(n int64) UserId {
+func wrap(n int64) userId {
 //line go_conv.gom:54
-	return UserId(n)
+	return userId(n)
 //line go_conv.gom:54
 }
 
 //line go_conv.gom:56
-func widen(u UserId) int64 {
+func widen(u userId) int64 {
 //line go_conv.gom:56
 	return int64(u)
 //line go_conv.gom:56
 }
 
 //line go_conv.gom:58
-func derefT(p P) *int64 {
+func derefT(p1 p) *int64 {
 //line go_conv.gom:58
-	return (*int64)(p)
+	return (*int64)(p1)
 //line go_conv.gom:58
 }
 
 //line go_conv.gom:60
-func refT(p *int64) P {
+func refT(p1 *int64) p {
 //line go_conv.gom:60
-	return P(p)
+	return p(p1)
 //line go_conv.gom:60
 }

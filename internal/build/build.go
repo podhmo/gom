@@ -64,6 +64,11 @@ type Options struct {
 	// exported (the package-main behavior; package main itself is
 	// never consulted).
 	Exports func(dir, pkg string) map[string]bool
+	// AbstractTypes reports the type names the input package's .gomi
+	// declares abstractly (bare `type T` — spec section 7). It has the
+	// same consultation contract as Exports. Nil: no type is
+	// interface-abstract.
+	AbstractTypes func(dir, pkg string) map[string]bool
 	// SelfImportPath is the Go import path the input's own output
 	// package occupies — the input's directory rendered relative to
 	// the main module (gomimport's EntryPath answers it). References
@@ -236,18 +241,7 @@ func Compile(in Input, opts *Options) (*Result, error) {
 		le.Lines = diag.NewLineIndex(in.Src)
 		le.Siblings = siblings
 	}
-	if o.Exports != nil && tf.Package != "main" {
-		exports := o.Exports(filepath.Dir(in.Path), tf.Package)
-		if len(exports) > 0 {
-			base := le.Exported
-			le.Exported = func(sym *resolve.Symbol) bool {
-				if sym.Package == "" && exports[sym.Name] {
-					return true
-				}
-				return base != nil && base(sym)
-			}
-		}
-	}
+	applyInterfaceSurface(&le, &o, filepath.Dir(in.Path), tf.Package)
 	coref, ldiags := lower.File(tf, &le)
 	coref.SelfImportPath = o.SelfImportPath
 	r.Core = coref
@@ -285,6 +279,42 @@ func Compile(in Input, opts *Options) (*Result, error) {
 		r.Output = out
 	}
 	return r, nil
+}
+
+// applyInterfaceSurface wires the input package's .gomi visibility
+// facts into lowering. Exports decides the exported/private spelling
+// of every declaration kind; AbstractTypes decides whether a sum
+// type's implementation variants may remain exported. Package main has
+// no interface surface and keeps the zero (private, transparent)
+// answer.
+func applyInterfaceSurface(le *lower.Env, o *Options, dir, pkg string) {
+	if pkg == "main" {
+		return
+	}
+	if o.Exports != nil {
+		exports := o.Exports(dir, pkg)
+		if len(exports) > 0 {
+			base := le.Exported
+			le.Exported = func(sym *resolve.Symbol) bool {
+				if sym.Package == "" && exports[sym.Name] {
+					return true
+				}
+				return base != nil && base(sym)
+			}
+		}
+	}
+	if o.AbstractTypes != nil {
+		abstract := o.AbstractTypes(dir, pkg)
+		if len(abstract) > 0 {
+			base := le.TypeAbstract
+			le.TypeAbstract = func(sym *resolve.Symbol) bool {
+				if sym.Package == "" && abstract[sym.Name] {
+					return true
+				}
+				return base != nil && base(sym)
+			}
+		}
+	}
 }
 
 // resolveConfig builds the resolver configuration of a compile:
@@ -515,18 +545,7 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 			le.Lines = diag.NewLineIndex(in.Src)
 			le.Siblings = siblings
 		}
-		if o.Exports != nil && tf.Package != "main" {
-			exports := o.Exports(filepath.Dir(in.Path), tf.Package)
-			if len(exports) > 0 {
-				base := le.Exported
-				le.Exported = func(sym *resolve.Symbol) bool {
-					if sym.Package == "" && exports[sym.Name] {
-						return true
-					}
-					return base != nil && base(sym)
-				}
-			}
-		}
+		applyInterfaceSurface(&le, &o, filepath.Dir(in.Path), tf.Package)
 		coref, ldiags := lower.File(tf, &le)
 		coref.SelfImportPath = o.SelfImportPath
 		ldiags = diag.DemoteAllowed(ldiags, allows)

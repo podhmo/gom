@@ -76,16 +76,17 @@ func Check(iface, impl *Package, complete bool) diag.List {
 // (docs/decisions/2026-11-05-exported-value-vs-type-name.md).
 //
 // The check models codegen's claiming over the impl surface: a
-// member reports the earliest claimant of its base — an impl type
-// (types precede all values) or the first same-base value — that is
-// not the member's own implementation.
+// member reports the earliest claimant of its base — an exported impl
+// type (types precede all values) or the first same-base value — that
+// is not the member's own implementation.
 func checkEmittedNames(iface, impl *Package) diag.List {
 	var diags diag.List
-	// Type claims first — every impl type, public or private,
-	// takes its exported name verbatim.
+	// Exported type claims come first. Implementation-only types emit
+	// in the package-private lowercase spelling, so they cannot steal
+	// the exported identifier an interface member promises.
 	typeClaims := map[string]*Member{}
 	for _, t := range sortedMembers(impl) {
-		if t.Kind != MemberType {
+		if t.Kind != MemberType || iface.Members[t.Name] == nil {
 			continue
 		}
 		base := core.ExportName(t.Name)

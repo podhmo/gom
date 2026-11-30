@@ -456,7 +456,7 @@ func (g *gen) display(c *core.CallBuiltin) ast.Expr {
 	a := c.Args[0]
 	x := g.atom(a)
 	if con, ok := types.Chase(a.Type()).(*types.Con); ok && con.Qual == "" &&
-		!g.localT[exportName(con.Name)] {
+		!g.localT[con.Name] {
 		// The name switch only fires on builtin spellings — a
 		// file-local `type Bool`/`type Int` is an ADT and takes the
 		// fmt fallback like every other composite.
@@ -591,11 +591,14 @@ func (g *gen) ctorGoType(sym *resolve.Symbol, typ types.Type) ast.Expr {
 		typeName = c.Name
 	}
 	variant := exportName(typeName) + "_" + exportName(sym.Name)
+	if n, ok := g.variantNames[sym]; ok {
+		variant = n
+	}
 
 	var x ast.Expr
 	switch {
-	case g.ctors[sym] != nil:
-		// local variant
+	case g.variantNames[sym] != "":
+		// local or sibling-unit variant
 		x = ast.NewIdent(variant)
 	case typeName == "Option" && !g.localT["Option"]:
 		x = ast.NewIdent(g.pkgQual(optionPath) + variant)

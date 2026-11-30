@@ -12,77 +12,77 @@ import (
 )
 
 //line record_one_field.gom:8
-type UserId int64
+type userId int64
 
 //line record_one_field.gom:8
-func gomShowInit_UserId() {
+func gomShowInit_userId() {
 //line record_one_field.gom:8
-	_ = rt.RegisterShowRecord(rt.TypeOf[UserId](), true, "value")
+	_ = rt.RegisterShowRecord(rt.TypeOf[userId](), true, "value")
 //line record_one_field.gom:8
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[UserId](), rt.TypeOf[int64]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[userId](), rt.TypeOf[int64]())
 //line record_one_field.gom:8
 }
 
 //line record_one_field.gom:8
-var _ = func() bool { gomShowInit_UserId(); return true }()
+var _ = func() bool { gomShowInit_userId(); return true }()
 
 //line record_one_field.gom:12
-type Box[A any] struct {
+type box[A any] struct {
 //line record_one_field.gom:12
 	Item A
 //line record_one_field.gom:12
 }
 
 //line record_one_field.gom:12
-func gomShowInit_Box() {
+func gomShowInit_box() {
 //line record_one_field.gom:12
-	_ = rt.RegisterShowRecord(rt.TypeOf[Box[any]](), false, "item")
+	_ = rt.RegisterShowRecord(rt.TypeOf[box[any]](), false, "item")
 //line record_one_field.gom:12
 }
 
 //line record_one_field.gom:12
-var _ = func() bool { gomShowInit_Box(); return true }()
+var _ = func() bool { gomShowInit_box(); return true }()
 
 //line record_one_field.gom:24
-type Bag list.List[int64]
+type bag list.List[int64]
 
 //line record_one_field.gom:24
-func gomShowInit_Bag() {
+func gomShowInit_bag() {
 //line record_one_field.gom:24
-	_ = rt.RegisterShowRecord(rt.TypeOf[Bag](), true, "xs")
+	_ = rt.RegisterShowRecord(rt.TypeOf[bag](), true, "xs")
 //line record_one_field.gom:24
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[Bag](), rt.TypeOf[list.List[int64]]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[bag](), rt.TypeOf[list.List[int64]]())
 //line record_one_field.gom:24
 }
 
 //line record_one_field.gom:24
-var _ = func() bool { gomShowInit_Bag(); return true }()
+var _ = func() bool { gomShowInit_bag(); return true }()
 
 //line record_one_field.gom:14
-func get(u UserId) int64 {
+func get(u userId) int64 {
 //line record_one_field.gom:14
 	return int64(u)
 //line record_one_field.gom:14
 }
 
 //line record_one_field.gom:16
-func bump(u UserId) UserId {
+func bump(u userId) userId {
 //line record_one_field.gom:16
 	tmp1 := int64(u) + 1
 //line record_one_field.gom:16
-	return UserId(tmp1)
+	return userId(tmp1)
 //line record_one_field.gom:16
 }
 
 //line record_one_field.gom:18
-func eqId(a, b UserId) bool {
+func eqId(a, b userId) bool {
 //line record_one_field.gom:18
 	return a == b
 //line record_one_field.gom:18
 }
 
 //line record_one_field.gom:20
-func unbox(b Box[int64]) int64 {
+func unbox(b box[int64]) int64 {
 //line record_one_field.gom:20
 	tmp2 := b.Item
 //line record_one_field.gom:20
@@ -91,7 +91,7 @@ func unbox(b Box[int64]) int64 {
 }
 
 //line record_one_field.gom:26
-func eqBag(a, b Bag) bool {
+func eqBag(a, b bag) bool {
 //line record_one_field.gom:26
 	return gomEq1E79ede37(a, b)
 //line record_one_field.gom:26
@@ -100,13 +100,13 @@ func eqBag(a, b Bag) bool {
 //line record_one_field.gom:28
 func main() {
 //line record_one_field.gom:29
-	u := UserId(7)
+	u := userId(7)
 //line record_one_field.gom:30
 	v := int64(u)
 //line record_one_field.gom:31
 	tmp3 := list.List[int64]{1, 2}
 //line record_one_field.gom:31
-	bag := Bag(tmp3)
+	bag1 := bag(tmp3)
 //line record_one_field.gom:32
 	tmp4 := strconv.FormatInt(v, 10)
 //line record_one_field.gom:32
@@ -118,11 +118,11 @@ func main() {
 //line record_one_field.gom:32
 	tmp8 := strconv.FormatBool(tmp7)
 //line record_one_field.gom:32
-	tmp9 := eqBag(bag, bag)
+	tmp9 := eqBag(bag1, bag1)
 //line record_one_field.gom:32
 	tmp10 := strconv.FormatBool(tmp9)
 //line record_one_field.gom:32
-	tmp11 := gomShow2E79ede37(bag)
+	tmp11 := gomShow2E79ede37(bag1)
 //line record_one_field.gom:32
 	tmp12 := tmp4 + " " + tmp6 + " " + tmp8 + " " + tmp10 + " " + tmp11
 //line record_one_field.gom:32
@@ -137,7 +137,7 @@ func main() {
 }
 
 //line record_one_field.gom:26
-func gomEq1E79ede37(a, b Bag) bool {
+func gomEq1E79ede37(a, b bag) bool {
 //line record_one_field.gom:26
 	return gomEq2E79ede37(list.List[int64](a), list.List[int64](b))
 //line record_one_field.gom:26
@@ -167,14 +167,14 @@ func gomEq2E79ede37(a, b list.List[int64]) bool {
 }
 
 //line record_one_field.gom:32
-func gomShow1E79ede37(v UserId) string {
+func gomShow1E79ede37(v userId) string {
 //line record_one_field.gom:32
 	return "" + "{ " + "value = " + strconv.FormatInt(int64(v), 10) + " }"
 //line record_one_field.gom:32
 }
 
 //line record_one_field.gom:32
-func gomShow2E79ede37(v Bag) string {
+func gomShow2E79ede37(v bag) string {
 //line record_one_field.gom:32
 	return "" + "{ " + "xs = " + gomShow3E79ede37(list.List[int64](v)) + " }"
 //line record_one_field.gom:32
