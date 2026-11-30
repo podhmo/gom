@@ -35,13 +35,9 @@ func drain(ch chan int64, acc int64) int64 {
 //line chan_ops.gom:15
 	case option.Option_Some[int64]:
 //line chan_ops.gom:15
-		tmp2 := v2
-//line chan_ops.gom:15
-		tmp3 := tmp2.V0
-//line chan_ops.gom:15
 		tmp4 := drain(ch, acc)
 //line chan_ops.gom:15
-		return tmp4 + tmp3
+		return tmp4 + v2.V0
 //line chan_ops.gom:15
 	case option.Option_None[int64]:
 //line chan_ops.gom:16

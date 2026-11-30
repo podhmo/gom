@@ -102,11 +102,7 @@ var tmp1143e771d9 func(int64) int64 = func() func(int64) int64 {
 //line aggregate_function_alias.gom:15
 	case Box_Box:
 //line aggregate_function_alias.gom:15
-		tmp9 := v
-//line aggregate_function_alias.gom:15
-		tmp10 := tmp9.V0
-//line aggregate_function_alias.gom:15
-		return tmp10
+		return v.V0
 //line aggregate_function_alias.gom:15
 	default:
 //line aggregate_function_alias.gom:15

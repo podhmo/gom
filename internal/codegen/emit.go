@@ -710,12 +710,63 @@ func (g *gen) dcaseType(c core.DCase, guard string, s *core.DSwitch, d dest) {
 		g.expr(g.ctorGoType(ct.Ctor, s.Subj.Type()))
 	})
 	// A SwitchType case carries at most one bind — the narrowed
-	// subject alias (tree.go).
+	// subject alias (tree.go). The type-switch guard already is that
+	// narrowed value in this arm, so substitute it at use sites instead
+	// of emitting a copy. Single-use payload projections off the
+	// narrowed value are inlined the same way: they are side-effect-free
+	// reads of an immutable case-local struct copy, and keeping them as
+	// temporaries only costs generated-code readability and inline budget.
 	if len(c.Binds) == 1 && guard != "" && bindUsed(c.Binds[0], c.Body) {
-		g.raw(g.bindName(c.Binds[0]) + " := " + guard)
-		g.nl()
+		narrowed := c.Binds[0].Sym
+		body, subst := g.inlinePayloadProjections(c.Body, narrowed)
+		subst[narrowed] = func() ast.Expr { return ast.NewIdent(guard) }
+		g.pushVarSubst(subst)
+		g.body(body, d)
+		g.popVarSubst()
+		return
 	}
 	g.body(c.Body, d)
+}
+
+// inlinePayloadProjections removes single-use let bindings whose RHS is
+// a direct payload field read from a SwitchType case's narrowed subject.
+// The returned substitution is render-time only: nested FieldGet atoms
+// still compose through varSubstitution when the output is emitted.
+func (g *gen) inlinePayloadProjections(b *core.Body, narrowed *resolve.Symbol) (*core.Body, map[*resolve.Symbol]func() ast.Expr) {
+	subst := map[*resolve.Symbol]func() ast.Expr{}
+	if b == nil {
+		return b, subst
+	}
+	drop := map[int]bool{}
+	for i, l := range b.Lets {
+		if l.Name.Discard || l.Name.Sym == nil || !types.Equal(l.Name.Typ, l.X.Type()) {
+			continue
+		}
+		fg, ok := l.X.(*core.FieldGet)
+		if !ok || fg.Ctor != nil || fg.Unwrap {
+			continue
+		}
+		rv, ok := fg.Recv.(*core.Var)
+		if !ok || rv.Sym != narrowed {
+			continue
+		}
+		if bodyUseCountFrom(b, l.Name.Sym, i+1) != 1 {
+			continue
+		}
+		drop[i] = true
+		proj := fg
+		subst[l.Name.Sym] = func() ast.Expr { return g.atom(proj) }
+	}
+	if len(drop) == 0 {
+		return b, subst
+	}
+	lets := make([]*core.Let, 0, len(b.Lets)-len(drop))
+	for i, l := range b.Lets {
+		if !drop[i] {
+			lets = append(lets, l)
+		}
+	}
+	return &core.Body{Lets: lets, Tail: b.Tail}, subst
 }
 
 // switchTag emits `switch s.Tag()` over the flat2 Result

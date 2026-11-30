@@ -69,11 +69,7 @@ func mapOps(_ struct{}) int64 {
 //line ptr_map_ops.gom:26
 	case option.Option_Some[int64]:
 //line ptr_map_ops.gom:26
-		tmp7 := v3
-//line ptr_map_ops.gom:26
-		tmp8 := tmp7.V0
-//line ptr_map_ops.gom:26
-		v = tmp8
+		v = v3.V0
 //line ptr_map_ops.gom:26
 	case option.Option_None[int64]:
 //line ptr_map_ops.gom:27

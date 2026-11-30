@@ -51,11 +51,7 @@ var m int64 = func() int64 {
 //line local_result.gom:12
 	case Result_Ok:
 //line local_result.gom:12
-		tmp1 := v
-//line local_result.gom:12
-		tmp2 := tmp1.V0
-//line local_result.gom:12
-		return tmp2
+		return v.V0
 //line local_result.gom:12
 	case Result_Err:
 //line local_result.gom:12
@@ -76,17 +72,11 @@ func describe(x Result) int64 {
 //line local_result.gom:16
 	case Result_Ok:
 //line local_result.gom:16
-		tmp4 := v1
-//line local_result.gom:16
-		tmp5 := tmp4.V0
-//line local_result.gom:16
-		return tmp5
+		return v1.V0
 //line local_result.gom:16
 	case Result_Err:
-//line local_result.gom:16
-		tmp6 := v1
 //line local_result.gom:17
-		_ = tmp6.V0
+		_ = v1.V0
 //line local_result.gom:17
 		return 0
 //line local_result.gom:17

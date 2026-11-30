@@ -25,11 +25,7 @@ func ops(gs []int64) int64 {
 //line go_slice_ops.gom:11
 	case option.Option_Some[int64]:
 //line go_slice_ops.gom:11
-		tmp2 := v2
-//line go_slice_ops.gom:11
-		tmp3 := tmp2.V0
-//line go_slice_ops.gom:11
-		first = tmp3
+		first = v2.V0
 //line go_slice_ops.gom:11
 	case option.Option_None[int64]:
 //line go_slice_ops.gom:12
