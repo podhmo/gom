@@ -33,3 +33,15 @@ fn slice_method_case (x : goiface.WidthPutSlice) -> Int = match x {
     w : SliceWriter -> 1
     _ -> 0
 }
+
+// A pointer carries the base record's value-receiver methods, so it
+// is a possible target of the interface it implements.
+type PointerGreeter = { text: String }
+
+@method
+fn (g: PointerGreeter) string () -> String = g.text
+
+fn ptr_case (x : fmt.Stringer) -> Int = match x {
+    g : Ptr PointerGreeter -> 1
+    _ -> 0
+}

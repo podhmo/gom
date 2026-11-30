@@ -321,10 +321,8 @@ func (c *checker) impossibleTypeTest(subj, target types.Type) bool {
 	if c.emittedInterfaceType(c.definedUnderlying(target)) {
 		return false
 	}
-	if con, ok := target.(*types.Con); ok {
-		if _, declared := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; declared {
-			return false
-		}
+	if c.typeTestDeclaredGomType(target) {
+		return false
 	}
 	if c.typeTestOpaqueTarget(target) {
 		return false
@@ -333,6 +331,23 @@ func (c *checker) impossibleTypeTest(subj, target types.Type) bool {
 		return false
 	}
 	return true
+}
+
+// typeTestDeclaredGomType reports whether target is a declared Gom
+// type, looking through Ptr because a pointer keeps the base type's
+// method set.
+func (c *checker) typeTestDeclaredGomType(t types.Type) bool {
+	t = types.Chase(t)
+	if p, ok := t.(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 &&
+		!c.shadowedBuiltin("Ptr") {
+		return c.typeTestDeclaredGomType(p.Args[0])
+	}
+	con, ok := t.(*types.Con)
+	if !ok {
+		return false
+	}
+	_, declared := c.tyCons[conKey{qual: con.Qual, name: con.Name}]
+	return declared
 }
 
 // typeTestOpaqueTarget reports whether target's method set is hidden
