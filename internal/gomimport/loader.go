@@ -48,6 +48,7 @@ import (
 	"github.com/podhmo/gom/internal/build"
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/core"
+	"github.com/podhmo/gom/internal/diag"
 	"github.com/podhmo/gom/internal/iface"
 	"github.com/podhmo/gom/internal/lower"
 	"github.com/podhmo/gom/internal/resolve"
@@ -93,6 +94,12 @@ type Config struct {
 	// imports load through here too, so one hook covers the whole
 	// dependency graph.
 	OnLoadGomi func(path string, src []byte)
+
+	// OnDiagnostics, when set, receives actionable warnings produced
+	// while compiling a main-module .gomi. Loader errors return through
+	// Load; warnings need this side channel because a successful load
+	// otherwise carries no diagnostic stream.
+	OnDiagnostics func(diags diag.List)
 }
 
 // Loader is the Gom import oracle; see the package comment.
@@ -297,10 +304,25 @@ func (l *Loader) load(path string) (*resolve.Package, error) {
 	// go` clauses delegate to Config.Go, nested Gom imports load
 	// through here, and both kinds of symbols find their signatures
 	// in the shared tables (SignatureOf falls back to Config.Sigs).
+	mainModule := false
+	if modPath, _, err := l.module(); err == nil {
+		mainModule = path == modPath || strings.HasPrefix(path, modPath+"/")
+	}
 	r, err := build.Compile(build.Input{Path: gomi, Src: src, Interface: true},
-		&build.Options{Loader: l, Sigs: l, Modules: l.cfg.Modules})
+		&build.Options{Loader: l, Sigs: l, Modules: l.cfg.Modules, IgnoreUnknownDirectives: !mainModule})
 	if err != nil {
 		return nil, fmt.Errorf("compile %s: %w", gomi, err)
+	}
+	if l.cfg.OnDiagnostics != nil {
+		var warnings diag.List
+		for _, d := range r.Diagnostics {
+			if d.Code == "W0004" {
+				warnings.Add(d)
+			}
+		}
+		if len(warnings) > 0 {
+			l.cfg.OnDiagnostics(warnings)
+		}
 	}
 	if r.Diagnostics.HasError() {
 		// A cycle detected deeper in the graph surfaced inside this

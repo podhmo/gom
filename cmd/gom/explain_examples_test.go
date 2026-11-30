@@ -22,7 +22,7 @@ var executableExplainExamples = []diag.Code{
 	"E0509", "E0510", "E0513",
 	"E0705",
 	"E0801", "E0802", "E0803",
-	"W0003",
+	"W0003", "W0004",
 }
 
 var fragmentExplainExamples = []diag.Code{

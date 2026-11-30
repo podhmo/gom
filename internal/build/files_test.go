@@ -818,3 +818,21 @@ func TestCompileFilesEmitNameCollisionsCrossFile(t *testing.T) {
 		t.Errorf("uninvolved file reports E0608: %v", byFile)
 	}
 }
+
+func TestCompileFilesWarnsUnknownDirectiveInMultiFileUnit(t *testing.T) {
+	rs := compileFiles(t, map[string]string{
+		"a.gom": "package m\n\n//gom:future fn answer () -> Int\nfn answer () -> Int = 42\n",
+		"b.gom": "package m\n\nfn use () -> Int = answer()\n",
+	})
+	var found bool
+	for _, r := range rs {
+		for _, d := range r.Diagnostics {
+			if d.Code == "W0004" {
+				found = true
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("no W0004 in multi-file CompileFiles results: %#v", rs)
+	}
+}

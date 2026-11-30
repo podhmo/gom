@@ -34,9 +34,13 @@ func ScanAllow(src []byte, path string) (allow map[Code]bool, diags List) {
 		if rest != "" && rest[0] != ' ' && rest[0] != '\t' {
 			// `//gom:allowE0301` is not a directive but its intent is
 			// obvious — warn rather than demote anything on a line
-			// that only looks like the directive.
-			diags.Add(Warning("W0003", "malformed `//gom:allow` directive: expected whitespace after `allow`").
-				At(Span{File: path, Start: start, End: start + len(line)}))
+			// that only looks like the directive. Hyphenated or otherwise
+			// non-code extensions are unknown heads (W0004), not malformed
+			// payload-less allow directives.
+			if gluedAllowCode(rest) {
+				diags.Add(Warning("W0003", "malformed `//gom:allow` directive: expected whitespace after `allow`").
+					At(Span{File: path, Start: start, End: start + len(line)}))
+			}
 			continue
 		}
 		rest = strings.TrimSpace(rest)
@@ -115,7 +119,10 @@ type allowStrFrame struct {
 // not starting the line — reports ok=false.
 func (st *allowLexState) scan(line string) (text string, ok bool) {
 	i := 0
-	onlySpace := true
+	// A line that begins inside a block comment, raw string, or quoted
+	// string already has token text before any later `//`; even when the
+	// construct closes first, that trailing comment is not line-leading.
+	onlySpace := !st.block && !st.raw && len(st.frames) == 0
 	for i < len(line) {
 		if st.block {
 			if line[i] == '*' && i+1 < len(line) && line[i+1] == '/' {
@@ -188,10 +195,12 @@ func (st *allowLexState) scan(line string) (text string, ok bool) {
 			onlySpace = false
 		}
 	}
-	// Quoted literals cannot span lines — an unterminated string or
-	// char is a lex error the lexer recovers from at the newline
-	// (lexer.go scanString), so the next line scans as plain code
-	// again. Only backtick raw strings and block comments carry.
-	st.frames = st.frames[:0]
+	// A quoted literal body cannot span lines — an unterminated string
+	// or char is a lex error the lexer recovers from at the newline —
+	// but `${ ... }` interpolation code can. Drop only frames that are
+	// in string-body state; interpolation frames carry to the next line.
+	for len(st.frames) > 0 && st.frames[len(st.frames)-1].depth == 0 {
+		st.frames = st.frames[:len(st.frames)-1]
+	}
 	return "", false
 }

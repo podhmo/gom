@@ -84,6 +84,11 @@ type Options struct {
 	// lowering, no code generation (gom check, spec section 12). It
 	// is implied for interface inputs.
 	CheckOnly bool
+
+	// IgnoreUnknownDirectives suppresses W0004 for unknown //gom:
+	// directive heads. External dependency interfaces set this for
+	// forward compatibility; main-module sources leave it false.
+	IgnoreUnknownDirectives bool
 }
 
 // Result is the output of compiling one file: every diagnostic the
@@ -166,6 +171,9 @@ func Compile(in Input, opts *Options) (*Result, error) {
 	// report W0003 now (spec section 12).
 	allow, wdiags := diag.ScanAllow(in.Src, in.Path)
 	allows := map[string]map[diag.Code]bool{in.Path: allow}
+	if !o.IgnoreUnknownDirectives {
+		wdiags = append(wdiags, diag.ScanUnknownGomDirectives(in.Src, in.Path)...)
+	}
 	wdiags = diag.DemoteAllowed(wdiags, allows)
 	r.Diagnostics = append(r.Diagnostics, wdiags...)
 
@@ -398,6 +406,9 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 	for _, i := range impl {
 		allow, wdiags := diag.ScanAllow(ins[i].Src, ins[i].Path)
 		allows[ins[i].Path] = allow
+		if !o.IgnoreUnknownDirectives {
+			wdiags = append(wdiags, diag.ScanUnknownGomDirectives(ins[i].Src, ins[i].Path)...)
+		}
 		wdiags = diag.DemoteAllowed(wdiags, allows)
 		results[i].Diagnostics = append(results[i].Diagnostics, wdiags...)
 	}

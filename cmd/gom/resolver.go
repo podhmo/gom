@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"strconv"
 	"sync"
 
 	"github.com/podhmo/gom/internal/diag"
@@ -15,6 +16,10 @@ import (
 // long-lived child program.
 type gomiSourceCache struct {
 	sources sync.Map // path string -> []byte
+
+	diagMu  sync.Mutex
+	diagSet map[string]bool
+	diags   diag.List
 }
 
 func newGomiSourceCache() *gomiSourceCache {
@@ -26,6 +31,38 @@ func (c *gomiSourceCache) note(path string, src []byte) {
 		return
 	}
 	c.sources.Store(path, append([]byte(nil), src...))
+}
+
+// noteDiagnostics records loader-side warnings once per span/code/message.
+// Package groups compile in parallel and may load the same interface through
+// separate loader sessions; the key keeps that duplication out of output.
+func (c *gomiSourceCache) noteDiagnostics(ds diag.List) {
+	if c == nil {
+		return
+	}
+	c.diagMu.Lock()
+	defer c.diagMu.Unlock()
+	if c.diagSet == nil {
+		c.diagSet = map[string]bool{}
+	}
+	for _, d := range ds {
+		key := string(d.Code) + "\x1f" + d.Span.File + "\x1f" + d.Message + "\x1f" + strconv.Itoa(d.Span.Start) + "\x1f" + strconv.Itoa(d.Span.End)
+		if c.diagSet[key] {
+			continue
+		}
+		c.diagSet[key] = true
+		c.diags.Add(d)
+	}
+	c.diags.Sort()
+}
+
+func (c *gomiSourceCache) diagnostics() diag.List {
+	if c == nil {
+		return nil
+	}
+	c.diagMu.Lock()
+	defer c.diagMu.Unlock()
+	return append(diag.List(nil), c.diags...)
 }
 
 func (c *gomiSourceCache) load(path string) ([]byte, bool) {

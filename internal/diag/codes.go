@@ -1596,6 +1596,24 @@ let x : Int = "a"`,
 	},
 
 	{
+		Code:     "W0004",
+		Severity: SeverityWarning,
+		Title:    "unknown `//gom:` directive",
+		Phase:    PhaseDriver,
+		Spec:     "12",
+		Explanation: `A line comment uses a "//gom:" directive head outside the
+closed vocabulary known to this toolchain. Unknown directives are warnings
+in main-module sources because they are often spelling mistakes, but they
+can also be metadata written by a newer toolchain. The compiler does not
+guess a meaning for the line. Fix the spelling when it is a typo; when the
+directive comes from newer generated output, use a toolchain that
+understands it. External dependency interfaces ignore unknown directives
+for forward compatibility.`,
+		Example: `//gom:privte fn helper (x: Int) -> Int
+fn helper (x: Int) -> Int = x`,
+	},
+
+	{
 		Code:     "W0501",
 		Severity: SeverityWarning,
 		Title:    "Go call receives a copied List where mutation may be expected",

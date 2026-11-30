@@ -102,6 +102,24 @@ Malformed or code-less directives warn the same way.
 let x : Int = "a"
 ```
 
+### W0004 — unknown `//gom:` directive
+
+**Severity:** warning · **Phase:** driver · **Spec:** §12
+
+A line comment uses a "//gom:" directive head outside the
+closed vocabulary known to this toolchain. Unknown directives are warnings
+in main-module sources because they are often spelling mistakes, but they
+can also be metadata written by a newer toolchain. The compiler does not
+guess a meaning for the line. Fix the spelling when it is a typo; when the
+directive comes from newer generated output, use a toolchain that
+understands it. External dependency interfaces ignore unknown directives
+for forward compatibility.
+
+```gom
+//gom:privte fn helper (x: Int) -> Int
+fn helper (x: Int) -> Int = x
+```
+
 ## 01xx — Syntax
 
 ### E0101 — syntax error
