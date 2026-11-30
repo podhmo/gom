@@ -1,0 +1,35 @@
+package ex
+
+import go "encoding/json"
+import go "fmt"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// A named empty interface accepts every concrete target.
+type TokenBox = { value: Int }
+
+fn token_case (x : json.Token) -> Int = match x {
+    b : TokenBox -> 1
+    _ -> 0
+}
+
+// A one-field record whose emitted underlying type is an interface
+// is itself an interface type-switch target, so disjoint method sets
+// are still possible dynamically.
+type StringerBox = { stringer: fmt.Stringer }
+
+fn iface_target_case (x : fmt.Stringer) -> Int = match x {
+    b : StringerBox -> 1
+    _ -> 0
+}
+
+// `Go.Slice Int` is the raw-spelling form of the method boundary's
+// slice parameter. A record using it is a possible concrete target.
+type SliceWriter = { n: Int }
+
+@method
+fn (w: SliceWriter) put (xs: Go.Slice Int) -> Int64 = 0
+
+fn slice_method_case (x : goiface.WidthPutSlice) -> Int = match x {
+    w : SliceWriter -> 1
+    _ -> 0
+}

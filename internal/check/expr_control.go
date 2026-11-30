@@ -301,18 +301,32 @@ func (c *checker) impossibleTypeTest(subj, target types.Type) bool {
 	if isGoAny(subj) || isGoAny(target) || isGoErrorCon(target) {
 		return false
 	}
-	if ms, ok := c.src.(InterfaceKindSource); ok && ms.GoInterface(target) {
-		return false
-	}
 	if ms, ok := c.src.(InterfaceMethodSource); ok {
+		if methods, ok := ms.InterfaceMethods(subj); ok && len(methods) == 0 {
+			return false
+		}
 		if _, ok := ms.InterfaceMethods(target); ok {
 			return false
 		}
 	}
-	if c.typeTestOpaqueTarget(target) {
+	if ms, ok := c.src.(InterfaceKindSource); ok && ms.GoInterface(target) {
 		return false
 	}
-	if c.implementsIface(subj, target) {
+	// A one-field record whose emitted underlying is an interface is
+	// itself an interface type in a type switch. Declared Gom types are
+	// otherwise left unproven here: their method set is the @method
+	// conformance relation, which is deliberately broader than the
+	// go/types assignability oracle this check uses for builtin and
+	// imported Go types.
+	if c.emittedInterfaceType(c.definedUnderlying(target)) {
+		return false
+	}
+	if con, ok := target.(*types.Con); ok {
+		if _, declared := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; declared {
+			return false
+		}
+	}
+	if c.typeTestOpaqueTarget(target) {
 		return false
 	}
 	if src, ok := c.src.(InterfaceSource); ok && src.InterfaceAssignable(target, subj) {

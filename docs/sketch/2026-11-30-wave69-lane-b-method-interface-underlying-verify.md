@@ -30,7 +30,7 @@
 ## 検証
 
 ```sh
-go test ./internal/build -run 'TestSpec/(E0420_method_interface_underlying|ok_method_interface_field|ok_gom_iface_method|E0307_match_typetest_impossible|ok_match_typetest_iface_subject)$' -count=1
+go test ./internal/build -run 'TestSpec/(E0420_method_interface_underlying|ok_method_interface_field|ok_gom_iface_method|E0307_match_typetest_impossible|ok_match_typetest_iface_subject|ok_match_typetest_iface_edges)$' -count=1
 go test ./internal/check ./internal/gomimport ./internal/build -count=1
 gofmt -l .
 go vet ./...
@@ -47,5 +47,5 @@ sh scripts/check-sumtype.sh
 ## review 追加修正
 
 - builtin `Result` は言語上 sum でも emitted Go は `result.Result[T, E]` struct なので、1-field wrapper 上の `@method` を許す。positive fixture に `ResultBox` を追加した
-- `InterfaceKindSource` forwarding で `reflect.Type` のような unmappable メソッドを持つ named interface も type-test subject として認識されるようになったため、Go type switch と同じく concrete target が subject interface を implement 不可能な arm を E0307 で弾く検査を足した。interface target は動的型が両方を implement しうるので対象外。`E0307_match_typetest_impossible` / `ok_match_typetest_iface_subject` で確認した
+- `InterfaceKindSource` forwarding で `reflect.Type` のような unmappable メソッドを持つ named interface も type-test subject として認識されるようになったため、Go type switch と同じく concrete target が subject interface を implement 不可能な arm を E0307 で弾く検査を足した。interface target は動的型が両方を implement しうるので対象外。`E0307_match_typetest_impossible` / `ok_match_typetest_iface_subject` で確認した。review 追加分では named empty interface（`json.Token`）を全 concrete target が満たすこと、interface underlying の 1-field record target は interface target として扱うこと、declared Gom type の method-set 判定はこの検査では unproven 扱いにして false positive を避けることを `ok_match_typetest_iface_edges` で確認した
 
