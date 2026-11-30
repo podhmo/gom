@@ -1,12 +1,12 @@
-# wave68 prompts draft
+# wave68 prompts
 
-状態: draft（2026-11-30 closeout 時点。採否インタビュー未実施。採用 lane・順序・scope はここでは確定していない）
+状態: 採択済み（2026-11-30 closeout 時点。採否インタビューで lane A–F をすべて採用。順序は A → B → C → D → E → F）
 
 根拠: [wave67 round](2026-11-30-wave67-round.md)、[PR #415 DMMF-1 experiment](https://github.com/podhmo/gom/pull/415)、[DMMF-1 実験記録](2026-11-30-dmmf-1-ordertaking-experiment.md)、main 予定の TODO.md / open-questions.md / implementation-gaps
 
 前提: PR #415 は wave67 closeout の上に stack へ追加済み。DMMF-1 の成果物・台帳登録は #415 merge 後に main へ入る。
 
-推奨順のたたき台: A → B → C → D → E → F
+採用順: A → B → C → D → E → F
 
 ## lane A: idiomatic-gom の why/idiomatic 分離を決めて反映する
 
