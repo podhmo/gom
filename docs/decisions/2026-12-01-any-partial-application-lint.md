@@ -3,6 +3,10 @@
 - 状態: 採用
 - 日付: 2026-12-01
 
+## 前提: なぜ必要か
+
+wave40の partial application lintは、curried functionを途中適用のまま捨てる事故を止めるために入れた。一方 Go interopでは `fmt.Println` / `fmt.Printf` のような `...any` APIへ関数値を渡す形が普通に現れ、そこには「適用を忘れて渡した」のか「関数値そのものを観察・保持したい」のかの両方がありうる。lint対象を広げるかどうかを決めないままだと、安全側に倒した broad warningが正常なGo boundaryまで noise化するか、逆に `any` 経路だけ lint抜けとして暗黙の例外になる。ここで `any` boundaryの意味を decisionとして固定する必要があった。
+
 ## 決定
 
 raw Go `any` 引数へ渡る関数値を一律 warningにはしない。wave40の W0901 は「捨てる面」に限定し、`any` 引数は値を受け渡す面として現行どおり警告しない。
