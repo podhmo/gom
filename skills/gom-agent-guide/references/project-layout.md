@@ -41,6 +41,7 @@ mypkg/
 | `gom fmt [-w|-d|-l|--check] FILE...` | canonical formatter; `-` = stdin→stdout. Streams go to stderr. |
 | `gom test FILE|DIR ... [-- FLAGS]` | compiles in test mode, writes `.go` + `_test.go` beside each input, runs `go test -json` per package directory, reports one `test` message per test plus `summary.tests` counts. FLAGS after `--` pass verbatim to `go test` (`-race`, `-run`); `-q`/`--quiet` drops the raw half of panic stacks. Library packages need their `<pkg>.gomi` — the conformance gate runs here too. |
 | `gom fix FILE...` | applies the fixes diagnostics mark `safe`. |
+| `gom guide [-o DIR] [FILE]` | embedded `gom-agent-guide` / `idiomatic-gom` snapshot: list, print, or copy it offline. |
 | `gom explain [CODE]` | error-code explanation(s). |
 | `gom schema` | JSON Schema of the message stream. |
 | `-format text` | human diagnostics instead of JSON on all the above. |

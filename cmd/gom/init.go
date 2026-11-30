@@ -43,7 +43,8 @@ func runInitWithWriter(args []string, stdout, stderr io.Writer, requirement func
 	                        without overwriting either file. With no module path,
 	                        derives example.com/<directory-name>. In an existing
 	                        Go module, preserves go.mod and appends the Gom
-	                        require/replace entries when needed.
+	                        require/replace entries when needed. Run "gom guide" for
+	                        the embedded language guides.
 
 Flags:`)
 		fs.PrintDefaults()
@@ -143,6 +144,7 @@ Flags:`)
 	} else {
 		fmt.Fprintf(stdout, "kept existing %s\n", mainPath)
 	}
+	fmt.Fprintln(stdout, `run "gom guide" for the embedded language guides`)
 	return 0
 }
 
