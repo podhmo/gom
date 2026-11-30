@@ -16,19 +16,14 @@
 
 - [ ] resolve/type error 後のエラー回復をどこまで広げるか: 未定義名を error type として check に通す、pattern を宣言単位で走らせると 1 回の check で見える情報は増えるが、連鎖診断の抑止と fixture 設計が未決（PR #256 U5、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 - [ ] `gom eval` / REPL を利用者へ公開するか: `internal/eval` は oracle としてあるが、Go interop や並行のカバー範囲が compiled より狭い。eval で返す式と compiled へ落とす式の境界、表示方法、REPL の需要が未決（PR #256 U9、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
-- [ ] moonbit `moon ide` 相当の inspection/search 面を gom toolingへ提供するか: Hoogle 相当の実装は前提にしない。**wave71 lane D として moonbit `moon ide` コマンド群の調査を採択**（2026-12-01、[prompts](sketch/2026-12-01-wave71-prompts.md)）。機能/UXを調べ、真似る価値のある最小機能と過剰な機能を切り分ける
 - [ ] `gom explain` の fragment example をどう検証するか: 59 件の fragment を self-contained な例へ育てるか、例示用 fragment という種別を formalize して coverage meta-test の対象外にするか（[lane A 検証](sketch/2026-11-27-wave50-lane-a-diag-meta-verify.md)）。wave51 では扱わず明示保留（2026-11-27、[wave51 prompts](sketch/2026-11-27-wave51-prompts.md)）
 
 - [ ] UTF-16 diagnostic position helper の dead API を残すか: wave62 lane C で LSP 前提文書は現行 JSON/text renderer へ揃えたが、`internal/diag` の UTF-16 conversion helper には production caller がない。将来 LSP 復帰時の変換 helper として残すか、使われるまで削除するかを決める（[lane C 検証](sketch/2026-11-29-wave62-lane-c-lsp-output-docs-verify.md)）
 - [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
-- [ ] resolved open questions archive sweep の基準と形式を決めるか: **wave71 lane E として採択**（2026-12-01、[prompts](sketch/2026-12-01-wave71-prompts.md)）。`[x]` open questionを live 台帳から archiveへ移す対象基準と archive 形式を決め、採用できるなら sweep まで行う
 - [ ] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）
 
 ### Go 相互運用
 
-- [ ] N-ary `(T, U, ..., error)` payloadでも generic nilable payload inference の写像落ちを拒否するか: **wave71 lane A として調査採択**（2026-12-01、[prompts](sketch/2026-12-01-wave71-prompts.md)）。3要素以上の tuple payloadと Option 要素位置を分類し、必要なら wave70 lane B の provenance付き拒否を拡張する
-- [ ] instantiated named Go type の method-set を type-test oracle へ載せるか: **wave71 lane B として調査採択**（2026-12-01、[prompts](sketch/2026-12-01-wave71-prompts.md)）。false negative の残量を測り、`go/types` instantiation を oracleへ載せる可否を調べる
-- [ ] stack を持つ error 値生成を stdlib helperへ入れるか、project-local shim recipeに留めるか: **wave71 lane C として採択**（2026-12-01、[prompts](sketch/2026-12-01-wave71-prompts.md)、[gap](implementation-gaps.md)）
 - [ ] `gom fix` の sibling `.gom` resolution は build tag や条件付き package 構成をどう扱うか: wave62 lane A は direct sibling `.gom` を name resolution にだけ含め、write allowlist は明示 input に限定した。異なる tag の兄弟 file で同名 binder が意図的に衝突し得る場合の扱いは未決（[lane A 検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
 
 ### 最適化

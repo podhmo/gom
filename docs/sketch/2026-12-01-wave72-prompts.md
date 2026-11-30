@@ -1,0 +1,25 @@
+# wave72 prompts
+
+- 日付: 2026-12-01
+- 状態: 草案（採否インタビュー前）
+- 入力: [wave71 round](2026-12-01-wave71-round.md)
+
+## A. post-instantiation nilable payload validationを設計する（中）
+
+wave71 lane Aは generic Go calleeの type argumentが未束縛な inference siteだけを拒否した。generic pass-through等で先に束縛済みの type argumentが method-bearing interfaceへ instantiateされる場合も、同じ `Option` 情報落ちを post-instantiation validationで拒否できるか調べる。inference rejectionと何が違うか、false positiveを避ける provenanceを決める。
+
+## B. `gom ide hover/peek-def --loc --json` の single-unit vertical sliceを作る（中）
+
+wave71 lane Dの最小 scope。同一package/unit内で exact source positionから型/docと definition spanを JSONで返す。reference index、rename、workspace fuzzy search、registry doc searchは入れない。
+
+## C. `any` 経由で Goへ渡る関数値の partial application lintを決める（小）
+
+wave40 lintの残問。`fmt.Println f` のような `any` 引数経由は現行対象外。raw Go `any` への関数値流入を warningにすると誤検出がどこまで出るかを probeし、採否を決める。
+
+## D. match constructor matrix benchmarkを実測する（小〜中）
+
+generated matchの constructor数・payload数・nested match有無で generated/handwritten ratioを測る。結果に応じて payload extraction loweringを最適化するか、performance suite拡張を保留するかを分ける。
+
+## E. `gom explain` fragment exampleの検証方針を決める（小）
+
+59件の fragmentを self-contained exampleへ育てるか、fragment種別を formalizeして coverage meta-testの対象外にするか。現行 coverageの意図と保守costを比較する。

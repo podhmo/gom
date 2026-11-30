@@ -62,6 +62,9 @@
 
 - [x] 診断 coverage meta-test は positive/negative assertion を区別するか: **wave52 lane C として採択**（2026-11-27、[prompts](sketch/2026-11-27-wave52-prompts.md)）。例外表が指名した test には承認済み positive assertion 形を要求する。wave52 lane C で実装済み（[decision](decisions/2026-11-27-diagnostic-coverage-positive-assertions.md)、[検証](sketch/2026-11-27-wave52-lane-c-positive-assertions-verify.md)）
 
+
+- [x] resolved open questions archive sweep の基準と形式を決めるか: **実施済み**（wave71 lane E、[decision](decisions/2026-12-01-open-questions-archive-sweep.md)、[検証](sketch/2026-12-01-wave71-lane-e-openq-archive-verify.md)）。`[x]` は archive へ移し、埋め込まれた残問だけ liveへ分離する
+
 ### examples / 教材
 
 - [x] module publish workflow を実例へ落とす境界を決めるか: **決着**（2026-11-30、wave66 lane F、[decision](decisions/2026-11-30-module-publish-workflow-boundary.md)）。実 publish は Go module proxy が解決する versioned dependency を正とし、toolchain release 前提・artifact freshness・local `replace` 除去・consumer update の runbook 方針を決めた。実際の初回 tag / release automation / docs 配置は後続作業
@@ -104,6 +107,11 @@
 
 - [x] `@extern` backing の Go implementation を gom toolchain が検査するか: **wave63 lane D で Go compiler boundary 維持 + generated type witness 追加を採択**（2026-11-29、[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)、[調査](sketch/2026-11-29-wave63-lane-d-extern-validation-verify.md)）。`gom check` は handwritten Go を parse/typecheck しない。参照される backing の drift は現行どおり `go build` / `go test` が報告し、unused backing の穴は将来 generated `.go` の type witness で埋める。wave63 lane D は調査専用で witness 実装は TODO
 
+
+- [x] N-ary `(T, U, ..., error)` payloadでも generic nilable payload inference の写像落ちを拒否するか: **拒否する**（wave71 lane A、[decision](decisions/2026-12-01-go-func-generic-nary-nilable-payload.md)、[検証](sketch/2026-12-01-wave71-lane-a-nary-payload-verify.md)）。trailing-error payload の各要素について、generic Go callee type argument が method-bearing interfaceへ bindされる raw-view inferenceを E0510 で拒否する
+- [x] instantiated named Go type の method-set を type-test oracle へ載せるか: **載せる**（wave71 lane B、[decision](decisions/2026-12-01-instantiated-go-methodset-oracle.md)、[検証](sketch/2026-12-01-wave71-lane-b-methodset-oracle-verify.md)）。`types.Named.Origin()` + `types.Instantiate` で exact に判定し、不明と反証を分ける。公開 surface は generic named typeを隠す現行のまま変えない
+- [x] stack を持つ error 値生成を stdlib helperへ入れるか、project-local shim recipeに留めるか: **extern recipeを案内する**（wave71 lane C、[decision](decisions/2026-12-01-stack-error-ergonomics.md)、[検証](sketch/2026-12-01-wave71-lane-c-stack-error-verify.md)）。stdlib helperや compiler special caseは入れない
+
 ### 最適化
 
 - [x] 生成コード特殊化ポリシー（curried HOF 側）: 呼出側 uncurry（flat fn params）を採択 — 宣言 >=2 本矢印パラメータを flat `func(T1',...,Tk') R'` にし、`Fold` の要素ごと確保を解消（~12×）。wave20 lane 2、[decision](decisions/2026-11-18-flat-fn-params.md)、[検証](sketch/2026-11-18-flat-fn-params-verify.md)。コピーしない共有スライス型（View）の案は [problems](problems/2026-11-04-shared-slice-view-type.md)
@@ -137,6 +145,9 @@
 - [x] 配布版の skill/docs を利用者へどう届けるか: **決着**（2026-11-30、wave67 lane G、[decision](decisions/2026-11-30-dist-guide-and-builtin-index.md)、[調査](sketch/2026-11-30-wave67-lane-g-dist-index-verify.md)）。dist guide の正は binary embedded resource + `gom guide` とし、`gom init` による SKILL.md 生成・module 同梱・upstream link は正にしない。実装は TODO の `gom guide` タスクで行う
 
 - [x] compiler-registered メンバ（`Go.Map`/`Go.Slice`/`Ptr`/`Go.conv` 等）の署名索引をどう提供するか: **決着**（2026-11-30、wave67 lane G、[decision](decisions/2026-11-30-dist-guide-and-builtin-index.md)、[調査](sketch/2026-11-30-wave67-lane-g-dist-index-verify.md)）。compiler-owned member table の署名索引は `gom info` の read-only inspection 拡張に置き、`gom explain` や static reference の exhaustive table には置かない。`Go.conv` の変換関係や `os.Args` の型写像は semantics/reference の責務
+
+
+- [x] moonbit `moon ide` 相当の inspection/search 面を gom toolingへ提供するか: **調査済み**（wave71 lane D、[調査](sketch/2026-12-01-wave71-lane-d-moon-ide-survey.md)）。最小候補は single-unit `gom ide hover/peek-def --loc --json`。registry/wildcard doc search、workspace fuzzy symbols、references/rename、codelensは現時点では過剰
 
 ## Future work（v1 では扱わないと決めたもの）
 
