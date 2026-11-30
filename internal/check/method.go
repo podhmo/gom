@@ -192,7 +192,8 @@ func (c *checker) implementsIface(want, got types.Type) bool {
 	// Go's method-set rule: `*T` carries value and pointer methods,
 	// a bare `T` only value-receiver ones.
 	ptrGot := false
-	if p, ok := types.Chase(got).(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 {
+	if p, ok := types.Chase(got).(*types.Con); ok && p.Qual == "" && len(p.Args) == 1 &&
+		(p.Name == "Ptr" && !c.shadowedBuiltin("Ptr") || p.Name == "Ref" && !c.shadowedBuiltin("Ref")) {
 		ptrGot = true
 	}
 	set := map[string]GomMethod{}
@@ -612,11 +613,11 @@ func (c *checker) methodEmittedResults(ret types.Type) []types.Type {
 func (c *checker) gomMethodSetOf(t types.Type) ([]GomMethod, bool) {
 	base := types.Chase(t)
 	ptr := false
-	if p, ok := base.(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 &&
-		!c.shadowedBuiltin("Ptr") {
+	if p, ok := base.(*types.Con); ok && p.Qual == "" && len(p.Args) == 1 &&
+		(p.Name == "Ptr" && !c.shadowedBuiltin("Ptr") || p.Name == "Ref" && !c.shadowedBuiltin("Ref")) {
 		ptr = true
 		base = types.Chase(p.Args[0])
-		if q, ok := base.(*types.Con); ok && q.Qual == "" && q.Name == "Ptr" {
+		if q, ok := base.(*types.Con); ok && q.Qual == "" && (q.Name == "Ptr" || q.Name == "Ref") {
 			return nil, true
 		}
 	}
@@ -784,7 +785,8 @@ func (c *checker) methodUintFamily(t types.Type) bool {
 // own table, imported ones through GomMethodSource.
 func (c *checker) gomMethodsOf(t types.Type) []GomMethod {
 	base := types.Chase(t)
-	if p, ok := base.(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 {
+	if p, ok := base.(*types.Con); ok && p.Qual == "" && len(p.Args) == 1 &&
+		(p.Name == "Ptr" && !c.shadowedBuiltin("Ptr") || p.Name == "Ref" && !c.shadowedBuiltin("Ref")) {
 		base = types.Chase(p.Args[0])
 	}
 	con, ok := base.(*types.Con)

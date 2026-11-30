@@ -46,6 +46,14 @@ fn ptr_case (x : fmt.Stringer) -> Int = match x {
     _ -> 0
 }
 
+
+// Ref and Ptr share the same emitted *T representation, so both
+// carry the base record's methods in Go.
+fn ref_case (x : fmt.Stringer) -> Int = match x {
+    g : Ref PointerGreeter -> 1
+    _ -> 0
+}
+
 // Builtin Option and user sums emit interfaces, so they remain
 // possible type-switch targets even when the subject interface is
 // method-disjoint.
