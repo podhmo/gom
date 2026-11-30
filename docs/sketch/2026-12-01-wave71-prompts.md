@@ -16,9 +16,9 @@ wave70 lane Cは declared Gom concrete typeを exact化したが、instantiated 
 
 `pkg/errors`系で `%+v` stackを持つ errorを作るには現状 project-local `@extern` shimが要る。stdlib helperを足すか、shim recipeの guide整備に留めるかを決める。
 
-## D. moonbit `moon ide` コマンド群を調査し、型シグネチャ検索の要否を判断する（小・候補）
+## D. moonbit `moon ide` コマンド群を調査する（小・候補）
 
-Hoogle相当の検索は時期尚早・オーバーエンジニアリングの懸念がある。実装候補へ進める前に、moonbit の `moon ide` コマンド群が何を提供しているかを調べ、gom に必要な水準と過剰な水準を切り分ける。出力は採否判断材料と、やる場合の最小 scope 案。
+Hoogle相当の検索実装は前提にしない。moonbit の `moon ide` コマンド群がどの機能をどういう UX で提供しているかを調べ、gom の tooling が真似る価値のある最小機能と、現時点では過剰な機能を切り分ける。出力は調査メモと、次候補へ進める場合の最小 scope 案。
 
 ## E. resolved open questions archive sweep（小・wave70持ち越し候補）
 
