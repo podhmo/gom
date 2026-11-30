@@ -503,3 +503,11 @@
 - [x] **BENCH-3 direct/opaque inline boundary benchmark を記録する**（依存: BENCH-2、wave65 lane C で採択）: deliberate direct/opaque pair で direct call・opaque call・handwritten direct inlining の差を分離する。CI 実行や閾値 failure は入れない
 
 - [x] **GOMI-FMT-1 `gom info` / `gom fmt` serialization mismatch を直す**（wave65 lane A で採択）: `gom info` の生成する `.gomi` が `gom fmt --check` を通らず、再生成と手動 formatting の間で出力が往復する。canonical serialization の正を決め、round-trip fixture で固定する（[gap](docs/implementation-gaps.md)）
+
+- [x] **BENCH-4 invalid variant fallback の inline cost を下げる**（依存: BENCH-3、wave66 lane A で採択）: generated match の direct call inline を阻害している invalid variant fallback を調べ、cold helper / cheaper panic path / 生成形の小さい修正と before/after benchmark を入れる。match lowering 全面や benchmark suite 拡張は入れない
+
+- [x] **IDIOMATIC-1 idiomatic-gom skill を作る**（依存: なし、wave66 lane B で採択）: なぜ Gom で書くか、設計・意思決定の思考、sum types + exhaustive pattern matching、nil safety、performance caveats を扱う利用者向け skill を作る。compiler 内部 guide と分離し、言語仕様は変えない
+
+- [x] **TUTHTML-3 tutorial HTML を GitHub Pages で公開する**（依存: TUTHTML-2、wave66 lane C で採択）: generated static site を commit せず、main branch への push 時に CI で生成して Pages artifact として deploy する最小経路を実装する。custom domain/versioned archive/external static site dependency は入れない
+
+- [x] **GUIDE-DIST-1 `gom-agent-guide` の配布対象と compiler repo 開発向け記述を分離する**: 現在の skill には Gom repository 内で compiler 開発する前提の記述（repo layout、compiler checks、内部ハーネス）が混ざる。`gom` コマンドとして publish された環境で使うエージェント向け説明書として、配布に残す言語/ツール利用知識と repo 専用 knowledge の分離基準・配置を整理する（[decision](docs/decisions/2026-11-30-guide-dist-split.md)、[実験](docs/sketch/2026-11-30-guide-dist-experiment.md)、issue #401）
