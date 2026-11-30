@@ -12,7 +12,10 @@ toolchain facts; do not use this file as a language reference.
 Gom is not "Go with ML spelling". Its leverage comes from moving domain
 facts into types, validating once at boundaries, and letting exhaustive
 `match` expose every place affected by a design change. Idiomatic code
-therefore looks different from both typical Go and typical OCaml.
+therefore looks different from both typical Go and typical OCaml. In a
+larger Go service, Gom fits the component that owns decisions over a
+closed set of states or outcomes; framework lifecycle and resources can
+remain in Go.
 
 ## When Gom is worth writing
 
@@ -314,8 +317,9 @@ callback-driven:
 
 - construct the Go object close to its use;
 - copy or convert data into Gom values before it enters the core, while
-  remembering that conversion copies only the outer container — nested
-  slices are still shared unless converted too;
+  remembering that conversion copies only the outer container — for
+  example, the inner slices of `List (Go.Slice T)` still share Go
+  storage unless converted too;
 - do not share mutable `Ptr`, `Go.Map`, slices, or client objects
   across goroutines unless Go documents that sharing is safe;
 - convert Go's `(T, error)` to `Result` immediately and use `try` or
@@ -391,8 +395,9 @@ Algorithmic traps matter more:
 - nested slices are not deep-copied merely because the outer container
   was converted.
 
-Measure with `go test -run '^$' -bench . -benchmem -count 5` and
-inspect inlining/escapes with `-gcflags=-m=2`. If one measured hot path
+Measure with `go test -run '^$' -bench . -benchmem -count 5`, include
+the conversions paid by the production call site, and inspect
+inlining/escapes with `-gcflags=-m=2`. If one measured hot path
 truly needs a handwritten Go shape, use `@extern fn` for that function
 rather than distorting the domain model. See
 [references/performance.md](references/performance.md) for the cost

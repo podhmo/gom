@@ -16,7 +16,7 @@
 - `.devin/skills/idiomatic-gom` symlink を追加し、この repo の Devin skill として参照できるようにした
 - `skills/gom-agent-guide/SKILL.md` から design judgment 用の導線だけを張った。言語仕様・compiler guide の本文は変更しない
 - `skills/snippets_test.go` の snippet extraction を `gom-agent-guide` 固定から `skills/<name>/` 全般へ広げ、idiomatic-gom の `gom` block も `gom check` で検証されるようにした。`gom-agent-guide` だけは snippet 0 件を fail にして、従来の guard を維持した
-- review feedback を受け、nil boundary の具体手段、abstract type による validate once、Go boundary tool ladder、Go-facing ownership caveat、dated performance measurements、typed nil/shallow copy の注意を追加した。詳細は `references/go-boundary.md` / `references/performance.md` に分けた
+- review feedback を受け、nil boundary の具体手段、abstract type による validate once、Go boundary tool ladder、Go-facing ownership caveat、dated performance measurements、typed nil/shallow copy（`List (Go.Slice T)` の内側共有を含む）の注意を追加した。詳細は `references/go-boundary.md` / `references/performance.md` に分けた
 - `agents/openai.yaml` を追加し、`gom-agent-guide` と同じ OpenAI skill 配布形に揃えた
 
 ## 検証
