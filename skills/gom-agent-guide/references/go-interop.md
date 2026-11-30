@@ -169,13 +169,16 @@ wrap; Gom values still box as before.
   pkg.F` casts a `Go.FuncN` into it.
   `Go.funcN` is deliberately narrower than "any thunk": only the
   supported `Result _ GoError` shapes remap to Go `(T, error)` results.
-  A `Unit -> Result X DomainError` function is just a Gom function
+  Type variables inside an expected `Go.FuncN` parameter do participate
+  in inference — `ProtectResult[T](func() (T, error))` accepts a
+  shape-matched `Go.func0` thunk and solves `T` from the callback —
+  but that does not widen the adapter shapes. A
+  `Unit -> Result X DomainError` function is just a Gom function
   returning a `Result` value, so it cannot adapt a generic Go helper
-  such as `Protect[T](func() T) (T, error)`; type variables inside a
-  `Go.FuncN` parameter are not inferred in that shape either. For a
-  panic-capture or callback adapter with domain errors, write a small
-  `@extern fn` whose backing is hand-written Go, convert the error at
-  that boundary, and keep the adapter thin.
+  such as `Protect[T](func() T) (T, error)`. For a panic-capture or
+  callback adapter with domain errors, write a small `@extern fn`
+  whose backing is hand-written Go, convert the error at that
+  boundary, and keep the adapter thin.
 - Generic Go fns: callable when every constraint is `any`,
   `comparable`, a structural constraint (`S ~[]E`, `M ~map[K]V`),
   or a type-param-free union (`cmp.Ordered` and friends — including

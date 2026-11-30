@@ -1,0 +1,13 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// A raw `Go.FuncN` mismatch must still reject the conversion after
+// the first argument pinned the generic callee's type argument.
+
+fn cbi () -> Result Int GoError = Ok 1
+
+fn cbs () -> Result String GoError = Ok "x"
+
+fn bad () -> Result Int GoError =
+  goiface.ProtectPair ((Go.func0 cbi), (Go.func0 cbs))

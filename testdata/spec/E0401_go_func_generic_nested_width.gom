@@ -1,0 +1,10 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// Numeric widening is a boundary conversion of the callback's own
+// parameter/result positions. It must not reach inside a function type
+// nested in those positions: Go function values are invariant there.
+
+fn bad () -> Result (Go.Func2 Int Int Int) GoError =
+  goiface.ProtectPair ((Go.func0 goiface.FuncPair64), (Go.func0 goiface.FuncPairInt))
