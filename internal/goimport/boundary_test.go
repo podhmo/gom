@@ -39,6 +39,10 @@ func boundaryLoader(t *testing.T) (*Loader, string) {
  func IsNil(r Reader) bool { return r==nil }
  func Use(r Reader) string { return r.Read() }
  type Other interface { Other() string }
+ type Widther interface { Width() int64 }
+ type GenericBox[T any] struct{}
+ func (GenericBox[T]) Width() int64 { return 0 }
+ type GenericPlain[T any] struct{}
  type OtherEmbedded struct { Count int }
  type Both struct { Embedded; OtherEmbedded }
  func Ambiguous() Both { return Both{} }
@@ -47,6 +51,36 @@ func boundaryLoader(t *testing.T) (*Loader, string) {
 		t.Fatal(err)
 	}
 	return l, dir
+}
+
+func TestInstantiatedNamedTypeInterfaceAssignability(t *testing.T) {
+	t.Parallel()
+
+	l, _ := boundaryLoader(t)
+	pkg := membersOf(t, l, "example.test/dependency/model")
+	if got := pkg.Members["GenericBox"].Hidden; !strings.Contains(got, "generic named type") {
+		t.Fatalf("GenericBox hidden reason = %q; the user-visible residual depends on generic named types staying unrepresentable", got)
+	}
+	ref := func(name string) gt.NamedRef {
+		return gt.NamedRef{Path: "example.test/dependency/model", Name: name}
+	}
+	widther := &gt.Go{Ref: ref("Widther")}
+	box := &gt.Go{Ref: ref("GenericBox"), Args: []gt.Type{gt.Int}}
+	plain := &gt.Go{Ref: ref("GenericPlain"), Args: []gt.Type{gt.Int}}
+
+	decided, assignable := l.GoInterfaceAssignable(box, widther)
+	if !decided || !assignable {
+		t.Fatalf("GenericBox[Int] Widther verdict = (%v, %v), want decided assignable", decided, assignable)
+	}
+	decided, assignable = l.GoInterfaceAssignable(plain, widther)
+	if !decided || assignable {
+		t.Fatalf("GenericPlain[Int] Widther verdict = (%v, %v), want decided non-assignable", decided, assignable)
+	}
+	opaque := &gt.Go{Ref: ref("GenericBox"), Args: []gt.Type{&gt.Tuple{Elems: []gt.Type{gt.Int, gt.Int}}}}
+	decided, assignable = l.GoInterfaceAssignable(opaque, widther)
+	if decided || assignable {
+		t.Fatalf("unmappable type argument verdict = (%v, %v), want undecided", decided, assignable)
+	}
 }
 
 func TestInterfaceAssignmentAndFieldsBothDirections(t *testing.T) {

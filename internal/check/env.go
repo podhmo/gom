@@ -383,6 +383,15 @@ type InterfaceSource interface {
 	InterfaceAssignable(from, to types.Type) bool
 }
 
+// InterfaceAssignabilitySource is an optional extension for positions
+// where undecided must stay distinct from disproven. Type-test
+// implementability is such a position: an instantiated named Go type
+// whose type arguments cannot all be reconstructed is unproven, while a
+// fully reconstructed one has an exact go/types verdict.
+type InterfaceAssignabilitySource interface {
+	GoInterfaceAssignable(from, to types.Type) (decided, assignable bool)
+}
+
 // InterfaceMethodSource is an optional extension: the methods a Go
 // interface type requires, so a Gom type's declared @method set can
 // be tested for conformance (decisions/2026-11-21-go-iface-impl).
@@ -483,6 +492,17 @@ func (c chain) InterfaceAssignable(from, to types.Type) bool {
 		}
 	}
 	return false
+}
+
+func (c chain) GoInterfaceAssignable(from, to types.Type) (bool, bool) {
+	for _, s := range c {
+		if src, ok := s.(InterfaceAssignabilitySource); ok {
+			if decided, assignable := src.GoInterfaceAssignable(from, to); decided {
+				return true, assignable
+			}
+		}
+	}
+	return false, false
 }
 
 func (c chain) GoInterface(t types.Type) bool {

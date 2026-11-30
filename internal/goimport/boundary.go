@@ -14,17 +14,29 @@ import (
 // InterfaceAssignable uses the same Go type identities as signature loading.
 // It is deliberately an assignment relation, never type unification.
 func (l *Loader) InterfaceAssignable(from, to gt.Type) bool {
+	_, assignable := l.GoInterfaceAssignable(from, to)
+	return assignable
+}
+
+// GoInterfaceAssignable is the tri-state form of InterfaceAssignable.
+// decided=false means the boundary reconstruction is incomplete (for
+// example an instantiated named type with an unmappable type argument),
+// not that Go disproves the assignment.
+func (l *Loader) GoInterfaceAssignable(from, to gt.Type) (bool, bool) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	dst := l.boundaryType(to)
 	if dst == nil {
-		return false
+		return false, false
 	}
 	if _, ok := dst.Underlying().(*types.Interface); !ok {
-		return false
+		return true, false
 	}
 	src := l.boundaryType(from)
-	return src != nil && types.AssignableTo(src, dst)
+	if src == nil {
+		return false, false
+	}
+	return true, types.AssignableTo(src, dst)
 }
 
 // InterfaceMethods lists the methods a Go interface requires — the
@@ -207,13 +219,30 @@ func (l *Loader) boundaryType(t gt.Type) types.Type {
 func (l *Loader) boundaryTypeOf(t gt.Type, nested bool) types.Type {
 	switch t := gt.Chase(t).(type) {
 	case *gt.Go:
-		if len(t.Args) != 0 {
+		named, ok := l.named[t.Ref]
+		if !ok {
 			return nil
 		}
-		if named, ok := l.named[t.Ref]; ok {
+		if len(t.Args) == 0 {
 			return named
 		}
-		return nil
+		origin := named.Origin()
+		if origin.TypeParams().Len() != len(t.Args) {
+			return nil
+		}
+		args := make([]types.Type, len(t.Args))
+		for i, a := range t.Args {
+			bt := l.boundaryTypeOf(a, true)
+			if bt == nil {
+				return nil
+			}
+			args[i] = bt
+		}
+		inst, err := types.Instantiate(nil, origin, args, true)
+		if err != nil {
+			return nil
+		}
+		return inst
 	case *gt.Con:
 		if t.Qual == "" && t.Name == "Unit" {
 			return types.NewStruct(nil, nil)
