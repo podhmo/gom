@@ -1,0 +1,14 @@
+package ex
+
+// `Int64`/`Uint64` spell the same Go element types as `Int`/`Uint`.
+// That representation equality holds inside containers too — unlike
+// the `int`/`int64` width conversion, which exists only at the
+// callback's own boundary positions.
+
+fn ints () -> List Int64 = [1]
+
+fn use_ints () -> Go.Func0 (Go.Slice Int64) = Go.func0 ints
+
+fn uints () -> List Uint64 = [1]
+
+fn use_uints () -> Go.Func0 (Go.Slice Uint64) = Go.func0 uints

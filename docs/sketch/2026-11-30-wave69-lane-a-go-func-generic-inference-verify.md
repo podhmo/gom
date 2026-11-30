@@ -14,12 +14,13 @@
 - `gom-agent-guide` の go-interop 参照から「type variables inside a `Go.FuncN` parameter are not inferred」という現行制限の記述を更新し、shape-matched `Result _ GoError` adapter は推論されるが arbitrary `Result` thunk の適応は広がらないことを明示
 - positive fixture `ok_go_func_generic_inference`、negative fixture `E0401_go_func_generic_conflict` を追加。negative は 1 つ目の callback が bind した type argument と 2 つ目の produced raw view が食い違うことを確認する
 - review finding に対応し、negative fixture `E0401_go_func_generic_nested_width` を追加。`func(int64,...)` と `func(int,...)` のようにネストした func 型内部の幅違いを raw-view 互換と誤認し、`gom check` 後の lowering が E0901 で止まる入力が check 段階の E0401 になることを確認した
+- あわせて positive fixture `ok_go_func_nested_width64` を追加。`Int`/`Int64`・`Uint`/`Uint64` は幅変換ではなく同じ emitted type の別綴りなので、container 内側の invariant 比較でも一致することを確認した
 - golden `go_generics` に generated-code witness を追加し、`goiface.ProtectResult[int64]` が emit されることを確認
 
 ## 検証
 
 ```sh
-go test ./internal/build -run 'TestSpec/(ok_go_func_generic_inference|E0401_go_func_generic_conflict|E0401_go_func_generic_nested_width)$' -count=1
+go test ./internal/build -run 'TestSpec/(ok_go_func_generic_inference|E0401_go_func_generic_conflict|E0401_go_func_generic_nested_width|ok_go_func_nested_width64)$' -count=1
 go test ./internal/check ./internal/build -count=1
 go test ./internal/build -run 'Test(Spec|Golden)' -count=1
 gofmt -l .
