@@ -3,6 +3,10 @@
 - 状態: 採用
 - 日付: 2026-12-01
 
+## 前提: なぜ必要か
+
+`gom explain` の `Example` は長く「短い例」として積み増されてきたが、その多くは説明したい診断だけを triggerする fragmentであり、package宣言や補助定義を持たない。coverage meta-testやdocs品質の文脈では executable exampleのように見えるため、self-contained化を求めるべきか、説明用fragmentとして正式に許すかが曖昧だった。このままでは example追加ごとに検証基準が揺れ、compile不能な例を無理に直して説明力を失うか、未検証の例が無秩序に増えるかのどちらかになる。schema上の種別を先に決める必要があった。
+
 ## 決定
 
 `gom explain` の `Example` は self-contained programではなく diagnostic-trigger fragmentと明文化する。coverage meta-testやcompile validationの対象にはしない。診断挙動の正は従来どおり `testdata/spec` / CLI / unit coverageであり、`Example` は説明用の最短 illustrationに留める。
