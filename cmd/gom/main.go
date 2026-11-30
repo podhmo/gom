@@ -16,7 +16,8 @@ import (
 )
 
 // usage is printed when gom is invoked without a valid subcommand.
-const usage = `gom is the compiler for the Gom language.
+const usage = `gom is the compiler for Gom, a statically typed functional language
+that transpiles to readable Go.
 
 Usage:
 
@@ -38,6 +39,10 @@ The commands are:
 	schema    print the JSON Schema of the message format
 
 Run "gom <command> -h" for command-specific help.
+
+Discover the toolchain with the binary itself: "gom explain" lists every
+error code with example programs, "gom list" prints the importable stdlib
+package names, and "gom info <name>" prints a package's interface.
 `
 
 // run executes the CLI with the given arguments (excluding the program

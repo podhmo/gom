@@ -1,6 +1,6 @@
 # Gom ↔ Go interoperability
 
-Condensed from `docs/spec.md` chapter 8. `import go "pkg"` reads the
+Condensed from the language spec, chapter 8. `import go "pkg"` reads the
 package's types automatically via the Go toolchain — no declarations,
 no bindings files.
 
@@ -42,7 +42,8 @@ Key rules:
 - Methods: `x.M(args)` on Go-typed values only (Gom types have no
   methods — E0502/E0401). Receiver comes from the Go value.
 - Go package vars/consts resolve too: `math.Pi`, `os.Args` —
-  untyped constants adopt the expected Gom type.
+  untyped constants adopt the expected Gom type. `os.Args` surfaces
+  as `List String` — element access is `List.get n os.Args`.
 
 ## Result mapping — the important one
 
@@ -52,6 +53,7 @@ Key rules:
 | `func f(...) (T, error)` | `... -> Result T GoError` |
 | `func f(...) (T, bool)` | `... -> (T, Bool)` |
 | `func f(...) error` | `... -> Result Unit GoError` — unless a declared view applies: `GoError` (never-nil claim, panic-checked at the boundary) or `Option GoError` (nil-able value). `errors.New`/`fmt.Errorf` are `GoError`, `errors.Join`/`errors.Unwrap` are `Option GoError` by standard binding |
+| `func f(...)` (no results) | `... -> Unit` — `os.Exit` is `Int -> Unit` |
 | `func f(...) (A, B)` (other multi-value) | `... -> (A, B)` |
 
 A `(T, error)` call in `-> Unit` position still *produces* a
@@ -349,9 +351,7 @@ the same admission: `errors.New` and `fmt.Errorf` are `-> GoError`,
 `errors.Join` and `errors.Unwrap` are `-> Option GoError`. An
 explicit extern wins — `extern go "errors" { fn New (msg: String)
 -> Result Unit GoError }` restores the default. (P3-5 +
-error-result-bindings — see
-docs/decisions/2026-11-03-extern-override-binding.md and
-docs/decisions/2026-11-05-error-result-bindings.md.)
+error-result-bindings — compiler decisions, Nov 2026.)
 
 Evaluator note: `gom test`/eval does not run the Go side, so an
 extern-bound member still needs a stub — and the stub returns the

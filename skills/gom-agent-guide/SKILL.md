@@ -18,8 +18,8 @@ Haskell / Go habits fire: application has no commas, there is no
 `let ... in`, labeled arguments exist, `Result` + `try` replaces
 `if err != nil`, and `match` must be exhaustive. **Do not guess — use
 this file first**, then the `references/` files for depth, then
-`docs/spec.md` (the normative spec, in Japanese) when a question
-remains.
+`gom explain`/`gom list`/`gom info`/`gom dump` for what the installed
+toolchain itself can tell you.
 
 Every `gom`-fenced block in this skill is verified by `gom check` in
 CI; blocks marked `fail` are verified to produce a diagnostic.
@@ -45,9 +45,9 @@ CI; blocks marked `fail` are verified to produce a diagnostic.
    member public by moving its declaration into the `.gomi` surface.
    Do not rely on memorized or copied member inventories — they go
    stale first.
-3. **Read before writing.** New syntax? Check `docs/spec.md` (or the
-   matching `references/` file here) and copy a working pattern from
-   `tutorial/NN-*/main.gom`. Never improvise surface syntax.
+3. **Read before writing.** New syntax? Check the matching
+   `references/` file here and copy a working pattern from the
+   verified examples in this guide. Never improvise surface syntax.
 4. **Write the smallest possible `.gom`.** Prefer editing an existing
    compiling file over generating a large new one.
 5. **Check early and often:** `gom check file.gom` — read the JSON
@@ -97,24 +97,14 @@ the `go.mod`/`main.gom` pair and never overwrites existing files.
 
 1. Run `gom check -format text file.gom`; work top-down from the
    first `error[E0xxx]` line.
-2. Look the code up in `docs/error-codes.md` (or
-   `references/diagnostics.md` here) — each entry states the phase,
-   spec section, and a minimal example.
+2. Look the code up with `gom explain CODE` (or
+   `references/diagnostics.md` here) — each entry states the phase
+   and a minimal example.
 3. Many diagnostics carry `fixes` in the JSON: `applicability:
    "placeholder"` inserts `todo ()` holes (compiles, panics at run
    time); `"safe"` edits are mechanical.
 4. Most newcomer errors are habit collisions — check
    `# Common LLM Mistakes` below before debugging deeply.
-
-## Add or edit a compiler spec-fixture (this repo)
-
-A spec rule → a case in `testdata/spec/`: `<name>.gom` plus
-`<name>.expected.json` holding the expected diagnostics. A
-package-unit rule (sibling files sharing scope) → a directory case:
-`testdata/spec/<name>/` holding the member `.gom` files plus a bare
-`expected.json` — all members compile as one unit. Regenerate
-with `go test ./internal/build -run Spec -update`. Generated-Go
-changes → `testdata/golden/`. See `references/project-layout.md`.
 
 ## Read generated Go
 
@@ -261,10 +251,14 @@ duplicate-arm checks.
 - **Stdlib modules exist; query their exact surface.** `gom list`
   prints the importable short names, and `gom info <short-name>`
   prints the current `.gomi` — use those before choosing a member.
-  The important library-wide convention is data-last:
-  `xs |> List.map f` pipelines because the collection being worked
-  on is the final parameter. Functions that can miss generally
-  return `Option` rather than panicking.
+  Two namespace flavors: builtin-type surfaces (`List`, `Option`,
+  `Result`, `Go`, `Array`, `Ref`, `Chan`, `Task`, …) are capitalized
+  and prebound — `List.map` needs no import. The `.gomi` packages
+  bind lowercase short names through `import "str"` — `str.length`,
+  not `Str.length` (E0201). The important library-wide convention
+  is data-last: `xs |> List.map f` pipelines because the collection
+  being worked on is the final parameter. Functions that can miss
+  generally return `Option` rather than panicking.
   Some surfaces are compiler-registered rather than `.gomi` modules,
   so `gom info` cannot enumerate them: use
   [references/language-fundamentals.md](references/language-fundamentals.md)
@@ -391,8 +385,7 @@ fn ratio_pipe (a: Int) (b: Int) (c: Int) -> Result Int String =
   continues. Only `try` escapes.
 - To control the `step: message` wording yourself: read `Step` off
   `*rt.StepError` via `errors.As` (with
-  `import go "github.com/podhmo/gom/rt"`, see
-  `testdata/realworld/errwalk`), wrap errors in your own frame with
+  `import go "github.com/podhmo/gom/rt"`), wrap errors in your own frame with
   `rt.StepErr` via `Result.map_err` (declare it as
   `fn StepErr (step: String) (err: GoError) -> GoError` in an
   `extern go` block — the standard view returns
@@ -1002,7 +995,7 @@ prints the pointer and exits 2).
 Diagnostics are JSON Lines: one object per line, `kind:
 "diagnostic"` entries then a final `kind: "summary"`. Exit codes:
 `0` ok, `1` diagnostics, `2` usage/internal error. Details:
-`references/diagnostics.md`, `docs/error-codes.md`.
+`references/diagnostics.md`; `gom explain` prints the same catalog.
 
 `import go` answers are file-cached across `gom` invocations
 (`os.UserCacheDir()/gom/goexport/`) — `GOM_GOIMPORT_NOCACHE=1`
@@ -1013,17 +1006,15 @@ Useful: `gom check f.gom | jq -r 'select(.kind=="diagnostic") |
 
 # What to trust
 
-- **`docs/spec.md`** is normative for user-visible behavior — it is
-  written in Japanese; this skill is the English operational summary.
-- **`docs/grammar.ebnf`** is the formal grammar.
-- **`docs/error-codes.md`** is the generated catalog of every
-  diagnostic code.
-- **`tutorial/01-hello` … `27-extern-shim`** are executable,
-  current examples — prefer copying them over inventing syntax.
-- **`docs/implementation-gaps.md`** lists known spec↔implementation
-  divergences — check it when "the spec says X but check says Y".
-- **`docs/problems/`** catalogs unresolved ambiguities an LLM will
-  hit — several mistakes above come from there.
+- **The `gom` binary answers for itself.** `gom explain CODE`
+  explains a diagnostic, `gom explain` lists all codes,
+  `gom list` prints importable stdlib short names,
+  `gom info <short-name>` prints that package's current `.gomi`,
+  `gom dump -phase=...` shows intermediate IR, `gom schema` prints
+  the diagnostic-stream schema.
+- **`references/` in this skill** holds the deeper language and
+  interop notes — load the file matching your task before inventing
+  syntax.
 
 # References (load on demand)
 
@@ -1035,4 +1026,4 @@ Useful: `gom check f.gom | jq -r 'select(.kind=="diagnostic") |
 | `.gomi` files, visibility, abstract types | [references/interface-files.md](references/interface-files.md) |
 | Typeclass-like polymorphism (dictionary passing, `Ord`/`Monoid`) | [references/ad-hoc-polymorphism.md](references/ad-hoc-polymorphism.md) |
 | JSON diagnostics, error codes, fixes, jq recipes | [references/diagnostics.md](references/diagnostics.md) |
-| Repo layout, testdata suites, tutorial, dev commands | [references/project-layout.md](references/project-layout.md) |
+| Gom project layout on a Go module, command reference | [references/project-layout.md](references/project-layout.md) |

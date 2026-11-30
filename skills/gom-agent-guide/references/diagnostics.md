@@ -1,7 +1,8 @@
 # Gom diagnostics
 
-Condensed from `docs/spec.md` chapter 12. The authoritative catalog
-is `docs/error-codes.md` (generated from `internal/diag/codes.go`).
+Condensed from the language spec, chapter 12. The authoritative
+catalog is what `gom explain` prints (generated from the compiler's
+error-code table).
 
 ## Stream shape
 
@@ -131,8 +132,8 @@ pass must not mask warnings).
 
 1. `gom check f.gom` → read first error only (phases stop at the
    first error boundary — later messages are often downstream noise).
-2. `docs/error-codes.md` for the code's full write-up + example.
-3. If the error doesn't match what spec promises, check
-   `docs/implementation-gaps.md` — it may be a known divergence.
+2. `gom explain CODE` prints the code's full write-up + example.
+3. If the error doesn't match what this guide promises, trust the
+   check — documentation may lag the compiler.
 4. `gom dump -phase=check f.gom` shows the typed AST the checker
    produced when you need the compiler's view.

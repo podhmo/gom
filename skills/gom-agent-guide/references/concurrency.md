@@ -1,6 +1,6 @@
 # Gom concurrency
 
-Condensed from `docs/spec.md` chapter 10. Gom uses Go's goroutines
+Condensed from the language spec, chapter 10. Gom uses Go's goroutines
 and channels directly; the language adds exactly three pieces of
 syntax: the `go` expression, channel types, and the `select`
 expression.

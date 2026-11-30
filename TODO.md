@@ -24,10 +24,11 @@
 
 ### examples
 
+- [ ] **DMMF-1 DMMF 的なコードが `.gomi` と modifier を使って実際に書けるか検証する**: [fit レポート](docs/sketch/ja/2026-11-26-dmmf-order-taking-fit.md)（監査: [wave48 lane H](docs/sketch/2026-11-27-wave48-lane-h-dmmf-fit-audit.md)）は紙面＋小さい probe で「書ける/代替/不足」を判定済みだが、OrderTaking 相当の bounded context を `.gomi` 非公開・`@extern`/`@method` 等の modifier・JSON DTO・panic capture adapter まで含むまとまった形で書いた記録はない。`experiments/dmmf-fit/` を拡張するか別途 module を立て、9 点の摩擦（record literal 推論・型名 module 相当・friend visibility・traverse helpers・panic capture・JSON tagged union・exact decimal・constructor 名衝突・zero value bypass）が実作業でどこまで残るかを確かめる
 
 ### ドキュメント
 
-- [ ] **GUIDE-DIST-1 `gom-agent-guide` の配布対象と compiler repo 開発向け記述を分離する**: 現在の skill には Gom repository 内で compiler 開発する前提の記述（repo layout、compiler checks、内部ハーネス）が混ざる。`gom` コマンドとして publish された環境で使うエージェント向け説明書として、配布に残す言語/ツール利用知識と repo 専用 knowledge の分離基準・配置を整理する
+- [x] **GUIDE-DIST-1 `gom-agent-guide` の配布対象と compiler repo 開発向け記述を分離する**: 現在の skill には Gom repository 内で compiler 開発する前提の記述（repo layout、compiler checks、内部ハーネス）が混ざる。`gom` コマンドとして publish された環境で使うエージェント向け説明書として、配布に残す言語/ツール利用知識と repo 専用 knowledge の分離基準・配置を整理する（[decision](docs/decisions/2026-11-30-guide-dist-split.md)、[実験](docs/sketch/2026-11-30-guide-dist-experiment.md)、issue #401）
 - [ ] **IDIOMATIC-1 idiomatic-gom skill を作る**（依存: なし、wave66 lane B で採択）: なぜ Gom で書くか、設計・意思決定の思考、sum types + exhaustive pattern matching、nil safety、performance caveats を扱う利用者向け skill を作る。compiler 内部 guide と分離し、言語仕様は変えない
 - [ ] **TUTHTML-3 tutorial HTML を GitHub Pages で公開する**（依存: TUTHTML-2、wave66 lane C で採択）: generated static site を commit せず、main branch への push 時に CI で生成して Pages artifact として deploy する最小経路を実装する。custom domain/versioned archive/external static site dependency は入れない
 
@@ -55,3 +56,8 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
+
+- [ ] **CLI help の identity と positional args を整備する**: `gom -h` は言語の identity（Go へのトランスパイラ、ML 系構文）と `gom explain` が例付きカタログを出すことへの誘導を持たない。`gom info -h` 等のサブコマンド usage は flag のみで positional arg を説明せず、`gom info <stdlib 短名>` 形は help から発見不能（クリーン環境実験で無スキルエージェントが「メンバ一覧を出す術がない」と誤結論 — [実験](docs/sketch/2026-11-30-guide-dist-experiment.md)、issue #401）。PR #402 で `gom -h` に identity + discovery pointer、`gom info -h`/`gom explain -h` に positional arg の説明を追加済み — 残りは他サブコマンド（build/check/test/run/fmt/fix/list/schema/dump/init）の positional 記述と arm5 実験結果の評価
+- [ ] **`gom info` の stdlib 短名 inspection がビルド機の絶対パスを出力する**: 埋め込み stdlib `.gomi` の表示パスにビルドホストの絶対パスが出る — 配布バイナリでは環境リーク相当（実験で観測、issue #401）
+- [ ] **module 外 `gom run` / `gom init` が未公開ローカルビルドで失敗する**: scratch module が `require github.com/podhmo/gom` に HEAD の pseudo-version を書くため、未 publish のバイナリ + オフライン環境では `go mod download` が 404/接続失敗になる（実験で観測、issue #401）
+- [ ] **`TestBuildRejectsDanglingSymlinkOutputCollision` が macOS で失敗する**: main のクリーンな状態でも `gom build` が collision rejection せず exit 0 になる（cmd/gom/cli_test.go:795、dangling symlink の扱いが環境依存か要調査）

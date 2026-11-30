@@ -91,12 +91,12 @@ fn traverse_result (f: a -> Result b e) (xs: List a) -> Result (List b) e
 fn concat (xss: List (List a)) -> List a
 
 /// sort_by lt xs is xs sorted ascending under lt — a fresh list.
-/// slices.SortFunc-backed Go impl (impl.go), O(n log n). `Cmp.sort`
+/// slices.SortFunc-backed Go impl (impl.go), O(n log n). `cmp.sort`
 /// packages the same shape behind an `Ord` dictionary.
 ///
 /// lt must be a strict weak order — plain `<` is NOT one for
 /// floats: lt(NaN, x) and lt(x, NaN) are both false, which reports
-/// every NaN equal to everything. Use `Cmp.float_ord`'s `lt`
+/// every NaN equal to everything. Use `cmp.float_ord`'s `lt`
 /// (NaN-aware total order) when sorting Float lists.
 //gom:result-notaint sort_by 0
 //gom:noescape sort_by 0

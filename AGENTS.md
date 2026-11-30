@@ -25,6 +25,8 @@ prompts 草案・採否インタビュー・lane 分割・締め作業（round �
 
 Gom のコード（`.gom` / `.gomi`）を書く・読む・直すときは、**最初に `$gom-agent-guide` を読む**こと。`skills/gom-agent-guide/` に canonical なスキルがあり、`.devin/skills/gom-agent-guide` はそこへの symlink（`skills/snippets_test.go` が解決先を検査する）。LLM の事前知識に Gom はほぼ存在しないため、OCaml / F# / Go の習慣で書くと構文を間違える — スキルに言語ツアーと「ありがちな間違い」集、ツールチェーンの使い方がまとめてある。この AGENTS.md はコンパイラ開発者向けの文書であり、言語知識はスキル側に置く（設計: [docs/sketch/2026-11-02-agent-skill-for-gom.md](docs/sketch/2026-11-02-agent-skill-for-gom.md)）。
 
+`gom-agent-guide` は `gom` バイナリの配布対象とするため言語/ツール利用知識だけを持つ。この repo 内での開発作業知識（spec fixture・`testdata` ハーネス・tutorial/bench 運用・repo checks・normative な docs の一覧）は `skills/gom-compiler-dev` に分離した（[decision](docs/decisions/2026-11-30-guide-dist-split.md)）。compiler 開発の作業をするときはそちらも読む。
+
 ## ドキュメント更新のルール
 
 - 未決事項が決着したら: `docs/decisions/YYYY-MM-DD-<slug>.md`（日付は作成日。以後ファイル名は変えない）を追加 → spec.md / design.md を更新 → open-questions.md から消す → 作業が生じたら TODO.md に追加

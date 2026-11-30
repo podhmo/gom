@@ -1,6 +1,6 @@
 # `.gomi` interface files
 
-Condensed from `docs/spec.md` chapter 7. The `.gomi` is Gom's
+Condensed from the language spec, chapter 7. The `.gomi` is Gom's
 `.mli`: a package's public API, written separately from its `.gom`
 implementation. Dependents compile against the `.gomi` alone.
 
