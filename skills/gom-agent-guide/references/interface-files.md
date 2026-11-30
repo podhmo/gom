@@ -119,9 +119,11 @@ Importers spell members `pkg.Name`; variant constructors spell
 
 A `.gomi`-listed member exports as its capitalized Go name. An
 unlisted top-level `fn` or value stays a lowercase-private Go
-identifier, but an unlisted *type* currently still emits an exported
-Go type name; `.gomi` privacy is enforced for Gom consumers, not as
-Go-side type sealing. Visibility is not inferred from the case of the
+identifier. The adopted interface contract makes an unlisted *type*
+package-private in generated Go too, but the compiler implementation
+still emits it with an exported Go type name; until that follow-up
+lands, `.gomi` privacy is enforced for Gom consumers, not as Go-side
+type sealing. Visibility is not inferred from the case of the
 Gom name: lowercase public functions and values are normal when listed
 in the `.gomi`. The file is more than a visibility list — it also
 owns the transparent/abstract type choice, signatures, `//gom:`
