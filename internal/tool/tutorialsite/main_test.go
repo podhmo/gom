@@ -51,7 +51,12 @@ func TestNavigationAcceptance(t *testing.T) {
 	if len(steps) == 0 {
 		t.Fatal("no steps")
 	}
-	index := readFile(t, filepath.Join(out, "index.html"))
+	landing := readFile(t, filepath.Join(out, "index.html"))
+	if !strings.Contains(landing, `href="tutorial/"`) {
+		t.Error("landing page does not link to tutorial/")
+	}
+
+	index := readFile(t, filepath.Join(out, "tutorial", "index.html"))
 	if got := strings.Count(index, `<span class="stepnum">`); got != len(steps) {
 		t.Fatalf("index has %d steps, want %d", got, len(steps))
 	}
@@ -61,7 +66,7 @@ func TestNavigationAcceptance(t *testing.T) {
 		}
 	}
 
-	first := readFile(t, filepath.Join(out, steps[0].Dir, "index.html"))
+	first := readFile(t, filepath.Join(out, "tutorial", steps[0].Dir, "index.html"))
 	if !strings.Contains(first, `aria-disabled="true">← previous`) {
 		t.Error("first step previous link is not disabled")
 	}
@@ -81,7 +86,7 @@ func TestNavigationAcceptance(t *testing.T) {
 		t.Error("first step must not emit a keyboard previous navigation")
 	}
 
-	last := readFile(t, filepath.Join(out, steps[len(steps)-1].Dir, "index.html"))
+	last := readFile(t, filepath.Join(out, "tutorial", steps[len(steps)-1].Dir, "index.html"))
 	if !strings.Contains(last, `aria-disabled="true">next →`) {
 		t.Error("last step next link is not disabled")
 	}
@@ -95,7 +100,7 @@ func TestNavigationAcceptance(t *testing.T) {
 		t.Error("last step must not emit a keyboard next navigation")
 	}
 
-	css := readFile(t, filepath.Join(out, "style.css"))
+	css := readFile(t, filepath.Join(out, "tutorial", "style.css"))
 	for _, want := range []string{"@media (max-width: 680px)", "min-height: 48px", "grid-template-columns: 1fr", "pre.code:focus-visible"} {
 		if !strings.Contains(css, want) {
 			t.Errorf("mobile CSS missing %q", want)
@@ -107,13 +112,13 @@ func strconvItoa(n int) string { return strconv.Itoa(n) }
 
 func TestGeneratedSiteIncludesCompanionSources(t *testing.T) {
 	out, _ := generateRealSite(t)
-	packages := readFile(t, filepath.Join(out, "26-packages-tooling", "index.html"))
+	packages := readFile(t, filepath.Join(out, "tutorial", "26-packages-tooling", "index.html"))
 	for _, want := range []string{"fraction/fraction.gom", "fraction/ops.gom", "fraction/fraction.gomi"} {
 		if !strings.Contains(packages, want) {
 			t.Errorf("step 26 missing companion source %s", want)
 		}
 	}
-	extern := readFile(t, filepath.Join(out, "27-extern-shim", "index.html"))
+	extern := readFile(t, filepath.Join(out, "tutorial", "27-extern-shim", "index.html"))
 	if !strings.Contains(extern, "shim.go") || !strings.Contains(extern, "hashString") {
 		t.Error("step 27 does not include the handwritten shim source")
 	}

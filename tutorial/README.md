@@ -48,7 +48,8 @@ Then open `http://127.0.0.1:8765/`. The default output is
 `tutorial/_site/`; it is derived, gitignored, and safe to delete. Regenerate
 it after changing `tutorial/README.md` or any numbered fixture.
 
-The public copy is <https://podhmo.github.io/gom/>. The Tutorial Pages
+The public copy is <https://podhmo.github.io/gom/tutorial/>, linked from the
+documentation entrypoint at <https://podhmo.github.io/gom/>. The Tutorial Pages
 workflow regenerates it from these executable sources and deploys it when
 tutorial inputs change on `main`; generated HTML is not committed. Local
 generation remains useful for review before pushing.
