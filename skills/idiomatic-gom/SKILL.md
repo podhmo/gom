@@ -17,10 +17,10 @@ Although Gom uses ML-style types and pattern matching, it is not simply
 Go with ML spelling. Its leverage comes from moving domain facts into
 types, validating once at boundaries, and letting exhaustive `match`
 expose every place affected by a design change. These constraints make
-idiomatic Gom different from both typical Go and typical OCaml. In a
-larger Go service, use Gom for the component that owns decisions over a
-closed set of states or outcomes. The framework lifecycle and resources
-can remain in Go.
+idiomatic Gom different from both typical Go and typical OCaml. Inside a
+component that already uses Gom, let Gom own the decisions over a closed
+set of states or outcomes while the framework lifecycle and resources
+remain in Go.
 
 ## The core shape
 
