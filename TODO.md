@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **`.gomi` 未記載型を generated Go でも package-private に emit する**: wave69 lane C で採択された visibility contract の実装。type declaration の export bit を lower/core/codegen へ通し、unlisted type と abstract/unlisted sum variant を private spelling にし、collision detection と golden/spec fixture を更新する（[decision](docs/decisions/2026-11-30-gomi-type-export-visibility.md)）
+- [ ] **`.gomi` 未記載型を generated Go でも package-private に emit する**（wave70 lane A として採択）: wave69 lane C で採択された visibility contract の実装。type declaration の export bit を lower/core/codegen へ通し、unlisted type と abstract/unlisted sum variant を private spelling にし、collision detection と golden/spec fixture を更新する（[decision](docs/decisions/2026-11-30-gomi-type-export-visibility.md)）
 
 ### examples
 

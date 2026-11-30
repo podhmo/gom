@@ -47,6 +47,7 @@
 
 - [ ] UTF-16 diagnostic position helper の dead API を残すか: wave62 lane C で LSP 前提文書は現行 JSON/text renderer へ揃えたが、`internal/diag` の UTF-16 conversion helper には production caller がない。将来 LSP 復帰時の変換 helper として残すか、使われるまで削除するかを決める（[lane C 検証](sketch/2026-11-29-wave62-lane-c-lsp-output-docs-verify.md)）
 - [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
+- [ ] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）
 
 ### examples / 教材
 
@@ -58,6 +59,8 @@
 
 ### Go 相互運用
 
+- [ ] generic `(T, error)` の interface payload で落ちる `Option` 情報をどう復元するか: `ProtectResult[T](func() (T,error))` に `Result (Option GoError) GoError` thunk を渡すと raw view では `T=GoError` に bind され、nil 成功値が `Ok None` ではなく nil を抱えた `Ok` に見える。instantiate 後の結果写像を再適用するか、raw 化で情報が落ちる推論を拒否するかを決める（wave69 lane A review で発見、[gap](implementation-gaps.md)。**wave70 lane B として採択**）
+- [ ] declared Gom type target の type-test implementability oracle を作るか: builtin / imported Go concrete target は E0307 を出せるが、declared Gom type は `@method` conformance を `Go.Slice Int` のような boundary spelling まで exact に評価できず unproven のまま。builtin `Result`/`Option`/user sum/record/pointer の method-set 表現を一か所に寄せる設計が要る（wave69 lane B review で発見、[gap](implementation-gaps.md)。**wave70 lane C として採択**）
 - [ ] `gom fix` の sibling `.gom` resolution は build tag や条件付き package 構成をどう扱うか: wave62 lane A は direct sibling `.gom` を name resolution にだけ含め、write allowlist は明示 input に限定した。異なる tag の兄弟 file で同名 binder が意図的に衝突し得る場合の扱いは未決（[lane A 検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
 
 - [x] 未 import stdlib module candidate から import 追加 safe fix を出すか: **wave59 lane D で採用、wave62 lane A で実装済み**。comment-aware insertion、canonical sort、`gom fix` の duplicate/ordering ownership を条件に実装した（[decision](decisions/2026-11-28-import-addition-safe-fix.md)、[調査](sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)、[実装検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）

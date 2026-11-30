@@ -1,7 +1,7 @@
-# wave70 prompts 草案
+# wave70 prompts
 
 - 日付: 2026-11-30
-- 状態: 草案（採否インタビュー未実施）
+- 状態: lane A–D 採択済み（2026-12-01、実行順 A → B → C → D）。lane E は追加候補で採否保留
 - 入力: [wave69 round](2026-11-30-wave69-round.md)
 
 wave69 は DMMF-1 由来の compiler correctness と `.gomi` visibility contract を閉じた。wave70 は決定済み contract の実装を先に行い、review で残った 2 つの型表現 gap を処理する。
@@ -20,4 +20,8 @@ declared Gom concrete type の `@method` conformance を boundary spelling ま�
 
 ## D. wave69 lane merge 後の CI/review follow-up を処理する（小）
 
-lane merge 後に出た実装 bug や CI failure は closeout に混ぜず、小さい follow-up PR として処理する。内容は merge 後に確定する。
+lane merge 後に出た実装 bug や CI failure は closeout に混ぜず、小さい follow-up PR として処理する。wave69 lane merge 後の main CI は success で現時点の対象はないが、lane merge/review で追加 finding が出た場合はここで処理する。
+
+## E. resolved open questions の archive sweep を設計する（小・採否保留）
+
+spec/decision へ落ちた `[x]` open question を live 台帳から archive へ移す sweep の対象基準と archive 形式を決める。今回の closeout では実施しない（podhmo 提案、2026-12-01）。
