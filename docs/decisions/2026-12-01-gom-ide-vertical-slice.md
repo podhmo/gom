@@ -3,6 +3,10 @@
 - 状態: 採用
 - 日付: 2026-12-01
 
+## 前提: なぜ必要か
+
+Gomでは editor supportや semantic toolingが未整備で、agentは source位置から型や定義を得るために compiler outputやdumpを人手で解釈する必要がある。一方で、最初からLSP・workspace index・renameまで作るのは基盤が大きく、wave71 lane Dの調査でも現時点では過剰と判断した。compilerが既に持つ型付きASTとdefinition情報を、exact position入力の小さいCLIとして公開する境界を決めなければ、「何もない」状態と「大きすぎて作れない」状態の間で tooling改善が止まる。ここで最小のmachine-readable contractを定義する必要があった。
+
 ## 決定
 
 `gom ide` の最小公開面は `gom ide hover --loc FILE:LINE:COL --json` と `gom ide peek-def --loc FILE:LINE:COL --json` とする。line/columnは1-basedで、columnは UTF-8 text上の Unicode code point位置として解釈する。FILEを含む directory の直接 sibling `.gom` を1つの package unitとして compileし、exact positionを含む最小の typed expressionまたは binderを選ぶ。
