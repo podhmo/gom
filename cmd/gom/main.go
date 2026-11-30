@@ -38,6 +38,7 @@ The commands are:
 	list      print the importable stdlib package names
 	explain   explain an error code
 	schema    print the JSON Schema of the message format
+	ide       inspect one exact source position (hover/peek-def)
 
 Run "gom <command> -h" for command-specific help.
 
@@ -86,6 +87,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runExplain(args[1:], stdout, stderr)
 	case "schema":
 		return runSchema(args[1:], stdout, stderr)
+	case "ide":
+		return runIDE(args[1:], stdout, stderr)
 	case "test":
 		return runTest(args[1:], stdout, stderr)
 	case "run":
