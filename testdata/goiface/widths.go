@@ -110,3 +110,8 @@ type NamedFn func(int64)
 type NamedFnShape interface {
 	Apply(f NamedFn)
 }
+
+// GoGreeter is a named concrete Go type with a pointer method.
+type GoGreeter struct{}
+
+func (*GoGreeter) String() string { return "go" }

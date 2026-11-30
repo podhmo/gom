@@ -54,6 +54,13 @@ fn ref_case (x : fmt.Stringer) -> Int = match x {
     _ -> 0
 }
 
+
+// Ref shares Ptr's *T representation for a named Go type too.
+fn ref_go_case (x : fmt.Stringer) -> Int = match x {
+    g : Ref goiface.GoGreeter -> 1
+    _ -> 0
+}
+
 // Builtin Option and user sums emit interfaces, so they remain
 // possible type-switch targets even when the subject interface is
 // method-disjoint.
