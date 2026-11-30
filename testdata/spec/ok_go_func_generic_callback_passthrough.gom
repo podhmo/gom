@@ -1,0 +1,8 @@
+package ex
+
+fn passthrough (f: Go.Func0 a GoError) -> Go.Func0 a GoError = f
+
+fn cb () -> Result (Option GoError) GoError = Ok None
+
+fn roundtrip () -> Go.Func0 GoError GoError =
+  passthrough (Go.func0 cb)

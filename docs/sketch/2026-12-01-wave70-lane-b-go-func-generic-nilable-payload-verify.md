@@ -9,8 +9,8 @@
 
 - fixture を先に追加し、`ProtectResult[T](func() (T, error)) (T, error)` へ `Result (Option GoError) GoError` thunk を渡す positive 期待が現行では `type mismatch: expected Option GoError, got GoError` の E0401 になることを確認した（red）。raw view では `T=GoError` に bind され、呼び出し結果の `Option` が落ちていた
 - decision では instantiate 後の結果写像を再適用する案を退け、raw 化で `Option` 情報が落ちる generic inference を E0510 で拒否する方針を採った
-- `Go.funcN` の produced/expected raw-view 比較へ guarded rejection を追加した。expected `Go.FuncN` の `(T, error)` payload位置が未解決 meta で、produced payloadが method-bearing interface の場合は bind せず E0510 にする
-- negative fixture `E0510_go_func_generic_nilable_payload` は builtin `error` に加え、named method-bearing interface（`goiface.NetError`）でも同じ診断を確認する
+- `Go.funcN` の produced/expected raw-view 比較へ guarded rejection を追加した。expected `Go.FuncN` の `(T, error)` payload位置が未解決の generic Go type argument で、produced payloadが method-bearing interface の場合は bind せず E0510 にする
+- negative fixture `E0510_go_func_generic_nilable_payload` は builtin `error` に加え、named method-bearing interface（`goiface.NetError`）でも同じ診断を確認する。positive fixture `ok_go_func_generic_callback_passthrough` は generic Gom 関数を通るだけで generic Go callee の instantiated result を介さない callback 受け渡しを従来どおり許すことを確認する
 - spec §8.8、E0510 の explain/error-codes、go-interop guide を同期した
 
 ## 検証
@@ -27,7 +27,7 @@ sh scripts/check-staticcheck.sh
 
 すべて pass（`gofmt -l .` は空）。
 
-`ok_go_func_generic_inference` は non-interface payload（`Int`）の generic inference が従来どおり通ること、`ok_go_fn_adapter` は concrete な `(error, error)` boundary で `Result (Option GoError) GoError` の round-trip が従来どおり通ることを確認する。
+`ok_go_func_generic_callback_passthrough` は Gom 内の pass-through が拒否されないこと、`ok_go_func_generic_inference` は non-interface payload（`Int`）の generic inference が従来どおり通ること、`ok_go_fn_adapter` は concrete な `(error, error)` boundary で `Result (Option GoError) GoError` の round-trip が従来どおり通ることを確認する。
 
 ## 残件
 

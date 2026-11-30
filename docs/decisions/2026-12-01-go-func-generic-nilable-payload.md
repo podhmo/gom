@@ -13,9 +13,9 @@ wave69 lane A で、generic Go callee の type argument は expected `Go.FuncN` 
 
 raw view への写像で `Option` 情報が落ちる generic inference は reject する。
 
-具体的には、expected `Go.FuncN` の `(T, error)` payload位置がまだ未解決の generic type argument meta で、produced callback の対応する raw payload が method-bearing interface（`error`、`net.Error`、`io.Reader`、ユーザー定義 interface など）なら、その meta を bind せず E0510 とする。利用者は interface payload を generic `(T, error)` helper へ直接推論させず、concrete な Go adapter（多くは project-local `@extern` shim）に分ける。
+具体的には、expected `Go.FuncN` の `(T, error)` payload位置がまだ未解決の generic Go callee type argument meta で、produced callback の対応する raw payload が method-bearing interface（`error`、`net.Error`、`io.Reader`、ユーザー定義 interface など）なら、その meta を bind せず E0510 とする。利用者は interface payload を generic `(T, error)` helper へ直接推論させず、concrete な Go adapter（多くは project-local `@extern` shim）に分ける。
 
-non-interface な payload への generic inference、および最初から concrete な `Go.FuncN` boundary での `(error, error)` adapter は従来どおり許す。direct adapter では callback 側の declared view が分かるため、`Result (Option GoError) GoError` から `func() (error, error)` への round-trip は変更しない。
+non-interface な payload への generic inference、Gom の generic pass-through（`fn id (f: Go.Func0 a GoError) -> Go.Func0 a GoError = f` など、generic Go callee の instantiated result を介さない値の受け渡し）、および最初から concrete な `Go.FuncN` boundary での `(error, error)` adapter は従来どおり許す。direct adapter では callback 側の declared view が分かるため、`Result (Option GoError) GoError` から `func() (error, error)` への round-trip は変更しない。
 
 ## 理由
 
@@ -31,4 +31,4 @@ reject は表現力を狭めるが、落ちる情報は nil かどうかとい�
 
 ## 検証
 
-[wave70 lane B verification](../sketch/2026-12-01-wave70-lane-b-go-func-generic-nilable-payload-verify.md)。builtin `error` と named method-bearing interface の 2 ケースが E0510 になり、non-interface payload の generic inference と direct concrete adapter は従来どおり通ることを spec fixture で確認した。
+[wave70 lane B verification](../sketch/2026-12-01-wave70-lane-b-go-func-generic-nilable-payload-verify.md)。builtin `error` と named method-bearing interface の 2 ケースが E0510 になり、non-interface payload の generic inference、Gom generic pass-through、direct concrete adapter は従来どおり通ることを spec fixture で確認した。
