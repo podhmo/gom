@@ -1,0 +1,30 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0608",
+      "severity": "error",
+      "message": "generated Go name \"T_SomeOpt\" is emitted by both \"T.SomeOpt\" and \"T.Some_Opt\"",
+      "span": {
+        "file": "E0608_variant_struct_dup/a.gom",
+        "start": {
+          "line": 6,
+          "col": 5,
+          "offset": 161
+        },
+        "end": {
+          "line": 6,
+          "col": 13,
+          "offset": 169
+        }
+      },
+      "data": {
+        "emitted": "T_SomeOpt",
+        "gom_names": [
+          "T.SomeOpt",
+          "T.Some_Opt"
+        ]
+      }
+    }
+  ]
+}

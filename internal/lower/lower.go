@@ -81,12 +81,17 @@ type Env struct {
 	FuncType func(sym *resolve.Symbol) (*types.Func, bool)
 
 	// Exported reports whether a package-level symbol is part of the
-	// package's public surface — a `fn`/`let` name the package's
+	// package's public surface — a `fn`/`let`/`type` name the package's
 	// .gomi declares (spec section 5). It sets the Exported flag on
-	// the Core declaration, which codegen turns into the
-	// capitalized identifier contract. Nil: nothing is exported —
+	// the Core declaration, which codegen turns into the exported or
+	// package-private identifier contract. Nil: nothing is exported —
 	// the package-main behavior.
 	Exported func(sym *resolve.Symbol) bool
+
+	// TypeAbstract reports whether a locally declared type's .gomi
+	// declaration hides its representation (a bare `type T`). Nil:
+	// no local type is interface-abstract.
+	TypeAbstract func(sym *resolve.Symbol) bool
 
 	// Siblings lists the checked declarations of the package's other
 	// files — the compilation unit's sibling .gom files
@@ -315,7 +320,7 @@ func (l *lowerer) unitScope(pkg string, siblings []check.Decl) *core.UnitScope {
 		Types:     map[string]bool{},
 		ShowTypes: map[string]bool{},
 		TParams:   map[*resolve.Symbol]int{},
-		Sums:      map[string][]string{},
+		Sums:      map[string][]core.UnitVariant{},
 		Tests:     map[string]bool{},
 	}
 	for _, d := range siblings {
@@ -331,6 +336,7 @@ func (l *lowerer) unitScope(pkg string, siblings []check.Decl) *core.UnitScope {
 			local := d.Sym != nil && d.Sym.Package == ""
 			if local {
 				u.Types[d.Sym.Name] = true
+				u.Decls = append(u.Decls, core.UnitDecl{Sym: d.Sym, Exported: l.exported(d.Sym), Abstract: l.typeAbstract(d.Sym)})
 				switch d.Body.(type) {
 				case *check.RecordType, *check.SumType:
 					u.ShowTypes[d.Sym.Name] = true
@@ -345,7 +351,7 @@ func (l *lowerer) unitScope(pkg string, siblings []check.Decl) *core.UnitScope {
 					if v.Sym != nil {
 						u.TParams[v.Sym] = len(d.TypeParams)
 						if local {
-							u.Sums[d.Sym.Name] = append(u.Sums[d.Sym.Name], v.Sym.Name)
+							u.Sums[d.Sym.Name] = append(u.Sums[d.Sym.Name], core.UnitVariant{Sym: v.Sym})
 						}
 					}
 				}
@@ -620,6 +626,12 @@ func (l *lowerer) err(sp diag.Span, msg string) {
 // also the package-main behavior.
 func (l *lowerer) exported(sym *resolve.Symbol) bool {
 	return sym != nil && l.env.Exported != nil && l.env.Exported(sym)
+}
+
+// typeAbstract reports whether the interface hides sym's type
+// representation. Nil-sym and missing oracle both answer transparent.
+func (l *lowerer) typeAbstract(sym *resolve.Symbol) bool {
+	return sym != nil && l.env.TypeAbstract != nil && l.env.TypeAbstract(sym)
 }
 
 // funcArity is the declared arity of a Gom function symbol — its
@@ -1214,6 +1226,7 @@ func (l *lowerer) decl(d check.Decl, out *core.File) {
 		}
 		out.Decls = append(out.Decls, &core.TypeDecl{
 			Sp: d.Sp, Sym: d.Sym, TypeParams: d.TypeParams,
+			Exported: l.exported(d.Sym), Abstract: l.typeAbstract(d.Sym),
 			Body: body,
 		})
 	case *check.TestDecl:

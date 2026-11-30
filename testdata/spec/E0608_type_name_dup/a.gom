@@ -1,0 +1,7 @@
+package m
+
+// Two public type names emitting the same Go identifier verbatim —
+// both "FooBar" — redeclare it: the generated package does not
+// compile, so the collision is an error and the build withholds output.
+type Foo_Bar = { x: Int }
+type FooBar = { y: Int }

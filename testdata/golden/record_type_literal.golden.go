@@ -7,24 +7,24 @@ import (
 )
 
 //line record_type_literal.gom:7
-type Box[A any] struct {
+type box[A any] struct {
 //line record_type_literal.gom:7
 	Value A
 //line record_type_literal.gom:7
 }
 
 //line record_type_literal.gom:7
-func gomShowInit_Box() {
+func gomShowInit_box() {
 //line record_type_literal.gom:7
-	_ = rt.RegisterShowRecord(rt.TypeOf[Box[any]](), false, "value")
+	_ = rt.RegisterShowRecord(rt.TypeOf[box[any]](), false, "value")
 //line record_type_literal.gom:7
 }
 
 //line record_type_literal.gom:7
-var _ = func() bool { gomShowInit_Box(); return true }()
+var _ = func() bool { gomShowInit_box(); return true }()
 
 //line record_type_literal.gom:8
-type ValidatedOrder struct {
+type validatedOrder struct {
 //line record_type_literal.gom:8
 	Id int64
 //line record_type_literal.gom:8
@@ -33,17 +33,17 @@ type ValidatedOrder struct {
 }
 
 //line record_type_literal.gom:8
-func gomShowInit_ValidatedOrder() {
+func gomShowInit_validatedOrder() {
 //line record_type_literal.gom:8
-	_ = rt.RegisterShowRecord(rt.TypeOf[ValidatedOrder](), false, "id", "total")
+	_ = rt.RegisterShowRecord(rt.TypeOf[validatedOrder](), false, "id", "total")
 //line record_type_literal.gom:8
 }
 
 //line record_type_literal.gom:8
-var _ = func() bool { gomShowInit_ValidatedOrder(); return true }()
+var _ = func() bool { gomShowInit_validatedOrder(); return true }()
 
 //line record_type_literal.gom:9
-type PricedOrder struct {
+type pricedOrder struct {
 //line record_type_literal.gom:9
 	Id int64
 //line record_type_literal.gom:9
@@ -52,137 +52,137 @@ type PricedOrder struct {
 }
 
 //line record_type_literal.gom:9
-func gomShowInit_PricedOrder() {
+func gomShowInit_pricedOrder() {
 //line record_type_literal.gom:9
-	_ = rt.RegisterShowRecord(rt.TypeOf[PricedOrder](), false, "id", "total")
+	_ = rt.RegisterShowRecord(rt.TypeOf[pricedOrder](), false, "id", "total")
 //line record_type_literal.gom:9
 }
 
 //line record_type_literal.gom:9
-var _ = func() bool { gomShowInit_PricedOrder(); return true }()
+var _ = func() bool { gomShowInit_pricedOrder(); return true }()
 
 //line record_type_literal.gom:10
-type CtorArg int64
+type ctorArg int64
 
 //line record_type_literal.gom:10
-func gomShowInit_CtorArg() {
+func gomShowInit_ctorArg() {
 //line record_type_literal.gom:10
-	_ = rt.RegisterShowRecord(rt.TypeOf[CtorArg](), true, "value")
+	_ = rt.RegisterShowRecord(rt.TypeOf[ctorArg](), true, "value")
 //line record_type_literal.gom:10
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[CtorArg](), rt.TypeOf[int64]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[ctorArg](), rt.TypeOf[int64]())
 //line record_type_literal.gom:10
 }
 
 //line record_type_literal.gom:10
-var _ = func() bool { gomShowInit_CtorArg(); return true }()
+var _ = func() bool { gomShowInit_ctorArg(); return true }()
 
 //line record_type_literal.gom:11
-type Wrap interface{ isWrap() }
+type wrap interface{ iswrap() }
 
 //line record_type_literal.gom:12
-type Wrap_Wrap struct {
+type wrap_Wrap struct {
 //line record_type_literal.gom:12
-	V0 CtorArg
+	V0 ctorArg
 //line record_type_literal.gom:12
 }
 
 //line record_type_literal.gom:12
-func (Wrap_Wrap) isWrap() {}
+func (wrap_Wrap) iswrap() {}
 
 //line record_type_literal.gom:12
-func gomShowInit_Wrap() {
+func gomShowInit_wrap() {
 //line record_type_literal.gom:12
-	_ = rt.RegisterShowVariant(rt.TypeOf[Wrap_Wrap](), "Wrap", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[wrap_Wrap](), "Wrap", "")
 //line record_type_literal.gom:12
 }
 
 //line record_type_literal.gom:12
-var _ = func() bool { gomShowInit_Wrap(); return true }()
+var _ = func() bool { gomShowInit_wrap(); return true }()
 
 //line record_type_literal.gom:14
-type OrderAlias = ValidatedOrder
+type orderAlias = validatedOrder
 
 //line record_type_literal.gom:15
-type BoxAlias[A any] = Box[A]
+type boxAlias[A any] = box[A]
 
 //line record_type_literal.gom:16
-type ConstBox[A any] = Box[int64]
+type constBox[A any] = box[int64]
 
 //line record_type_literal.gom:17
-type IntBox = Box[int64]
+type intBox = box[int64]
 
 //line record_type_literal.gom:18
-type PairBox[A any] = Box[rt.Tuple2[A, A]]
+type pairBox[A any] = box[rt.Tuple2[A, A]]
 
 //line record_type_literal.gom:19
-type FnBox[F any] = Box[func(int64) F]
+type fnBox[F any] = box[func(int64) F]
 
 //line record_type_literal.gom:21
-func build(id, total int64) ValidatedOrder {
+func build(id, total int64) validatedOrder {
 //line record_type_literal.gom:22
-	return ValidatedOrder{Id: id, Total: total}
+	return validatedOrder{Id: id, Total: total}
 //line record_type_literal.gom:21
 }
 
 //line record_type_literal.gom:24
-func generic(x int64) Box[int64] {
+func generic(x int64) box[int64] {
 //line record_type_literal.gom:24
-	return Box[int64]{Value: x}
+	return box[int64]{Value: x}
 //line record_type_literal.gom:24
 }
 
 //line record_type_literal.gom:26
-func ctor(x int64) Wrap {
+func ctor(x int64) wrap {
 //line record_type_literal.gom:26
-	tmp1 := CtorArg(x)
+	tmp1 := ctorArg(x)
 //line record_type_literal.gom:26
-	return Wrap_Wrap{V0: tmp1}
+	return wrap_Wrap{V0: tmp1}
 //line record_type_literal.gom:26
 }
 
 //line record_type_literal.gom:28
-func ambiguous(id, total int64) PricedOrder {
+func ambiguous(id, total int64) pricedOrder {
 //line record_type_literal.gom:29
-	return PricedOrder{Id: id, Total: total}
+	return pricedOrder{Id: id, Total: total}
 //line record_type_literal.gom:28
 }
 
 //line record_type_literal.gom:31
 func localDisambiguated(id, total int64) int64 {
 //line record_type_literal.gom:32
-	x := ValidatedOrder{Id: id, Total: total}
+	x := validatedOrder{Id: id, Total: total}
 //line record_type_literal.gom:33
 	return x.Id + x.Total
 //line record_type_literal.gom:31
 }
 
 //line record_type_literal.gom:36
-func anyBox(_ struct{}) Box[any] {
+func anyBox(_ struct{}) box[any] {
 //line record_type_literal.gom:36
 	tmp2 := any("text")
 //line record_type_literal.gom:36
-	return Box[any]{Value: tmp2}
+	return box[any]{Value: tmp2}
 //line record_type_literal.gom:36
 }
 
 //line record_type_literal.gom:38
-func aliasBuild(id, total int64) ValidatedOrder {
+func aliasBuild(id, total int64) validatedOrder {
 //line record_type_literal.gom:39
-	return ValidatedOrder{Id: id, Total: total}
+	return validatedOrder{Id: id, Total: total}
 //line record_type_literal.gom:38
 }
 
 //line record_type_literal.gom:41
-func aliasGeneric(x int64) Box[int64] {
+func aliasGeneric(x int64) box[int64] {
 //line record_type_literal.gom:41
-	return Box[int64]{Value: x}
+	return box[int64]{Value: x}
 //line record_type_literal.gom:41
 }
 
 //line record_type_literal.gom:43
 func localAlias(x int64) int64 {
 //line record_type_literal.gom:44
-	b := Box[int64]{Value: x}
+	b := box[int64]{Value: x}
 //line record_type_literal.gom:45
 	return b.Value
 //line record_type_literal.gom:43
@@ -191,30 +191,30 @@ func localAlias(x int64) int64 {
 //line record_type_literal.gom:48
 func aliasUnusedParam(x int64) int64 {
 //line record_type_literal.gom:49
-	b := Box[int64]{Value: x}
+	b := box[int64]{Value: x}
 //line record_type_literal.gom:50
 	return b.Value
 //line record_type_literal.gom:48
 }
 
 //line record_type_literal.gom:53
-func aliasFixed(_ struct{}) Box[int64] {
+func aliasFixed(_ struct{}) box[int64] {
 //line record_type_literal.gom:53
-	return Box[int64]{Value: 1}
+	return box[int64]{Value: 1}
 //line record_type_literal.gom:53
 }
 
 //line record_type_literal.gom:55
-func aliasRepeated(_ struct{}) Box[rt.Tuple2[int64, int64]] {
+func aliasRepeated(_ struct{}) box[rt.Tuple2[int64, int64]] {
 //line record_type_literal.gom:55
 	tmp3 := rt.Tuple2[int64, int64]{V0: 1, V1: 2}
 //line record_type_literal.gom:55
-	return Box[rt.Tuple2[int64, int64]]{Value: tmp3}
+	return box[rt.Tuple2[int64, int64]]{Value: tmp3}
 //line record_type_literal.gom:55
 }
 
 //line record_type_literal.gom:57
-func aliasCurriedTail(_ struct{}) Box[func(int64) func(string) any] {
+func aliasCurriedTail(_ struct{}) box[func(int64) func(string) any] {
 //line record_type_literal.gom:58
 	tmp4 := func(x int64) func(string) any {
 //line record_type_literal.gom:58
@@ -226,19 +226,19 @@ func aliasCurriedTail(_ struct{}) Box[func(int64) func(string) any] {
 //line record_type_literal.gom:58
 	}
 //line record_type_literal.gom:58
-	return Box[func(int64) func(string) any]{Value: tmp4}
+	return box[func(int64) func(string) any]{Value: tmp4}
 //line record_type_literal.gom:57
 }
 
 //line record_type_literal.gom:60
-func choosePair[A any](x Box[rt.Tuple2[A, any]]) Box[rt.Tuple2[A, any]] {
+func choosePair[A any](x box[rt.Tuple2[A, any]]) box[rt.Tuple2[A, any]] {
 //line record_type_literal.gom:60
 	return x
 //line record_type_literal.gom:60
 }
 
 //line record_type_literal.gom:62
-func aliasSharedExpected(x string) Box[rt.Tuple2[any, any]] {
+func aliasSharedExpected(x string) box[rt.Tuple2[any, any]] {
 //line record_type_literal.gom:63
 	tmp5 := any(x)
 //line record_type_literal.gom:63
@@ -246,27 +246,27 @@ func aliasSharedExpected(x string) Box[rt.Tuple2[any, any]] {
 //line record_type_literal.gom:63
 	tmp7 := rt.Tuple2[any, any]{V0: tmp5, V1: tmp6}
 //line record_type_literal.gom:63
-	tmp8 := Box[rt.Tuple2[any, any]]{Value: tmp7}
+	tmp8 := box[rt.Tuple2[any, any]]{Value: tmp7}
 //line record_type_literal.gom:63
 	return choosePair[any](tmp8)
 //line record_type_literal.gom:62
 }
 
 //line record_type_literal.gom:65
-func chooseBox[A any](x Box[rt.Tuple2[any, A]]) Box[rt.Tuple2[any, A]] {
+func chooseBox[A any](x box[rt.Tuple2[any, A]]) box[rt.Tuple2[any, A]] {
 //line record_type_literal.gom:65
 	return x
 //line record_type_literal.gom:65
 }
 
 //line record_type_literal.gom:67
-func partiallyConcreteExpected(_ struct{}) Box[rt.Tuple2[any, int64]] {
+func partiallyConcreteExpected(_ struct{}) box[rt.Tuple2[any, int64]] {
 //line record_type_literal.gom:68
 	tmp9 := any("x")
 //line record_type_literal.gom:68
 	tmp10 := rt.Tuple2[any, int64]{V0: tmp9, V1: 1}
 //line record_type_literal.gom:68
-	tmp11 := Box[rt.Tuple2[any, int64]]{Value: tmp10}
+	tmp11 := box[rt.Tuple2[any, int64]]{Value: tmp10}
 //line record_type_literal.gom:68
 	return chooseBox[int64](tmp11)
 //line record_type_literal.gom:67

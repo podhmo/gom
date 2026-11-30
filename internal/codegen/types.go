@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"slices"
 
+	"github.com/podhmo/gom/internal/core"
 	"github.com/podhmo/gom/internal/types"
 )
 
@@ -85,7 +86,7 @@ func (g *gen) conType(c *types.Con) ast.Expr {
 		}
 	}
 
-	if c.Qual == "" && !g.localT[exportName(c.Name)] {
+	if c.Qual == "" && !g.localT[c.Name] {
 		switch builtinConKind(c.Name) {
 		case conUnit:
 			// A real ast.StructType with an empty FieldList prints
@@ -134,10 +135,22 @@ func (g *gen) conType(c *types.Con) ast.Expr {
 	}
 
 	// Local (Qual == "") or package-qualified (Qual == path) nominal
-	// type: Name or pkg.Name, with type arguments when applied.
-	var x ast.Expr = ast.NewIdent(exportName(c.Name))
+	// type: Name or pkg.Name, with type arguments when applied. Local
+	// names come from the unit's visibility-aware emission table —
+	// implementation-only types are package-private. Imported types are
+	// public by construction (their .gomi is the only visible surface),
+	// so they keep the exported spelling.
+	name := exportName(c.Name)
+	if c.Qual == "" {
+		if n, ok := g.typeNames[c.Name]; ok {
+			name = n
+		} else if g.localT[c.Name] {
+			name = core.PrivateTypeName(c.Name)
+		}
+	}
+	var x ast.Expr = ast.NewIdent(name)
 	if c.Qual != "" {
-		x = g.qualIdent(c.Qual, exportName(c.Name))
+		x = g.qualIdent(c.Qual, name)
 	}
 	switch len(c.Args) {
 	case 0:

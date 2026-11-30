@@ -9,115 +9,115 @@ import (
 )
 
 //line method_iface.gom:9
-type Greeter string
+type greeter string
 
 //line method_iface.gom:9
-func gomShowInit_Greeter() {
+func gomShowInit_greeter() {
 //line method_iface.gom:9
-	_ = rt.RegisterShowRecord(rt.TypeOf[Greeter](), true, "name")
+	_ = rt.RegisterShowRecord(rt.TypeOf[greeter](), true, "name")
 //line method_iface.gom:9
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[Greeter](), rt.TypeOf[string]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[greeter](), rt.TypeOf[string]())
 //line method_iface.gom:9
 }
 
 //line method_iface.gom:9
-var _ = func() bool { gomShowInit_Greeter(); return true }()
+var _ = func() bool { gomShowInit_greeter(); return true }()
 
 //line method_iface.gom:20
-type Failure string
+type failure string
 
 //line method_iface.gom:20
-func gomShowInit_Failure() {
+func gomShowInit_failure() {
 //line method_iface.gom:20
-	_ = rt.RegisterShowRecord(rt.TypeOf[Failure](), true, "reason")
+	_ = rt.RegisterShowRecord(rt.TypeOf[failure](), true, "reason")
 //line method_iface.gom:20
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[Failure](), rt.TypeOf[string]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[failure](), rt.TypeOf[string]())
 //line method_iface.gom:20
 }
 
 //line method_iface.gom:20
-var _ = func() bool { gomShowInit_Failure(); return true }()
+var _ = func() bool { gomShowInit_failure(); return true }()
 
 //line method_iface.gom:26
-type Box int64
+type box int64
 
 //line method_iface.gom:26
-func gomShowInit_Box() {
+func gomShowInit_box() {
 //line method_iface.gom:26
-	_ = rt.RegisterShowRecord(rt.TypeOf[Box](), true, "v")
+	_ = rt.RegisterShowRecord(rt.TypeOf[box](), true, "v")
 //line method_iface.gom:26
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[Box](), rt.TypeOf[int64]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[box](), rt.TypeOf[int64]())
 //line method_iface.gom:26
 }
 
 //line method_iface.gom:26
-var _ = func() bool { gomShowInit_Box(); return true }()
+var _ = func() bool { gomShowInit_box(); return true }()
 
 //line method_iface.gom:12
-func string_(g Greeter, _ struct{}) string {
+func string_(g greeter, _ struct{}) string {
 //line method_iface.gom:12
 	return string(g)
 //line method_iface.gom:12
 }
 
 //line method_iface.gom:12
-func (g Greeter) String() string {
+func (g greeter) String() string {
 //line method_iface.gom:12
 	return string_(g, struct{}{})
 //line method_iface.gom:12
 }
 
 //line method_iface.gom:15
-func shout(_ Greeter, x int64) string {
+func shout(_ greeter, x int64) string {
 //line method_iface.gom:15
 	return "hey"
 //line method_iface.gom:15
 }
 
 //line method_iface.gom:15
-func (arg Greeter) Shout(x int) string {
+func (arg greeter) Shout(x int) string {
 //line method_iface.gom:15
 	return shout(arg, int64(x))
 //line method_iface.gom:15
 }
 
 //line method_iface.gom:18
-func uintv(_ Greeter, x uint64) uint64 {
+func uintv(_ greeter, x uint64) uint64 {
 //line method_iface.gom:18
 	return x
 //line method_iface.gom:18
 }
 
 //line method_iface.gom:18
-func (arg1 Greeter) Uintv(x uint) uint {
+func (arg1 greeter) Uintv(x uint) uint {
 //line method_iface.gom:18
 	return uint(uintv(arg1, uint64(x)))
 //line method_iface.gom:18
 }
 
 //line method_iface.gom:23
-func error_(f Failure, _ struct{}) string {
+func error_(f failure, _ struct{}) string {
 //line method_iface.gom:23
 	return string(f)
 //line method_iface.gom:23
 }
 
 //line method_iface.gom:23
-func (f Failure) Error() string {
+func (f failure) Error() string {
 //line method_iface.gom:23
 	return error_(f, struct{}{})
 //line method_iface.gom:23
 }
 
 //line method_iface.gom:29
-func describe(b *Box, _ struct{}) string {
+func describe(b *box, _ struct{}) string {
 //line method_iface.gom:29
 	return "boxed"
 //line method_iface.gom:29
 }
 
 //line method_iface.gom:29
-func (b *Box) Describe() string {
+func (b *box) Describe() string {
 //line method_iface.gom:29
 	return describe(b, struct{}{})
 //line method_iface.gom:29
@@ -126,11 +126,11 @@ func (b *Box) Describe() string {
 //line method_iface.gom:31
 func main() {
 //line method_iface.gom:32
-	g := Greeter("world")
+	g := greeter("world")
 //line method_iface.gom:34
 	st := fmt.Stringer(g)
 //line method_iface.gom:35
-	f := Failure("boom")
+	f := failure("boom")
 //line method_iface.gom:36
 	e := error(f)
 //line method_iface.gom:38

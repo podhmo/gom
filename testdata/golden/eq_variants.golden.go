@@ -8,61 +8,61 @@ import (
 )
 
 //line eq_variants.gom:6
-type Sh interface{ isSh() }
+type sh interface{ issh() }
 
 //line eq_variants.gom:6
-type Sh_A struct{}
+type sh_A struct{}
 
 //line eq_variants.gom:6
-func (Sh_A) isSh() {}
+func (sh_A) issh() {}
 
 //line eq_variants.gom:6
-type Sh_B struct {
+type sh_B struct {
 //line eq_variants.gom:6
 	V0 int64
 //line eq_variants.gom:6
 }
 
 //line eq_variants.gom:6
-func (Sh_B) isSh() {}
+func (sh_B) issh() {}
 
 //line eq_variants.gom:6
-func gomShowInit_Sh() {
+func gomShowInit_sh() {
 //line eq_variants.gom:6
-	_ = rt.RegisterShowVariant(rt.TypeOf[Sh_A](), "A")
+	_ = rt.RegisterShowVariant(rt.TypeOf[sh_A](), "A")
 //line eq_variants.gom:6
-	_ = rt.RegisterShowVariant(rt.TypeOf[Sh_B](), "B", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[sh_B](), "B", "")
 //line eq_variants.gom:6
 }
 
 //line eq_variants.gom:6
-var _ = func() bool { gomShowInit_Sh(); return true }()
+var _ = func() bool { gomShowInit_sh(); return true }()
 
 //line eq_variants.gom:8
 func neqVars(_ struct{}) bool {
 //line eq_variants.gom:9
-	a := Sh(Sh_A{})
+	a := sh(sh_A{})
 //line eq_variants.gom:10
-	b := Sh(Sh_B{V0: 1})
+	b := sh(sh_B{V0: 1})
 //line eq_variants.gom:11
 	return a == b
 //line eq_variants.gom:8
 }
 
 //line eq_variants.gom:14
-func neqCtorTail(s Sh) bool {
+func neqCtorTail(s sh) bool {
 //line eq_variants.gom:15
-	a := Sh(Sh_A{})
+	a := sh(sh_A{})
 //line eq_variants.gom:17
 	switch v := s.(type) {
 //line eq_variants.gom:17
-	case Sh_A:
+	case sh_A:
 //line eq_variants.gom:17
 		return false
 //line eq_variants.gom:17
-	case Sh_B:
+	case sh_B:
 //line eq_variants.gom:18
-		tmp3 := Sh(Sh_B{V0: v.V0})
+		tmp3 := sh(sh_B{V0: v.V0})
 //line eq_variants.gom:18
 		return a == tmp3
 //line eq_variants.gom:18

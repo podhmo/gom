@@ -1,0 +1,7 @@
+package sample
+
+type Public = { x: Int }
+type Transparent =
+  | A
+  | B
+type Abstract

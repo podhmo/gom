@@ -118,6 +118,27 @@ func (g *gen) fresh(base string) string {
 	}
 }
 
+// freshTypeSafe returns a function-local operand name that cannot
+// shadow a package-level declaration in type position. Private type
+// names share Go's single value/type namespace, so a comparator
+// parameter named `a` would make `type a` unreferenceable inside its
+// own body. Value names are conservative collateral: package-level
+// values live in pused too, and avoiding them costs only a numeric
+// suffix in a generated operand name.
+func (g *gen) freshTypeSafe(base string, taken map[string]bool) string {
+	for i := 0; ; i++ {
+		cand := base
+		if i > 0 {
+			cand = base + itoa(i)
+		}
+		if !g.pused[cand] && !taken[cand] && !goKeywords[cand] {
+			taken[cand] = true
+			g.used[cand] = true
+			return cand
+		}
+	}
+}
+
 // emitKind classifies a package-level Go identifier codegen emits.
 // emitInternal marks generated helpers whose names carry no
 // user-visible contract — evicting them is silent (the
@@ -165,7 +186,7 @@ func (k emitKind) String() string {
 // emitRecord logs one package-level emitted name and the Gom decl it
 // answers for. base is the name the naming rule predicts before
 // collision suffixing; it equals name for verbatim claimants (types
-// and variant structs have no suffix escape). sibling marks records
+// — implementation-only types and variants can suffix). sibling marks records
 // from other member files of the package unit — sibling↔sibling
 // duplicate claims are the owning file's to report at its local
 // span, so they stay silent here.
@@ -198,8 +219,8 @@ func (g *gen) recordEmit(rec emitRecord) {
 		g.emitOwner[rec.name] = rec
 	} else if g.reportEmit && warnsOnDup(rec.kind) &&
 		!(rec.sibling && owner.sibling) {
-		// The losing claimant may be a sibling type (Unit.Types
-		// carries no span) — report at whichever decl is local.
+		// The losing claimant may be a sibling type (the unit scope
+		// carries no span for it) — report at whichever decl is local.
 		sp := rec.sp
 		if !sp.Valid() {
 			sp = owner.sp
@@ -238,11 +259,11 @@ func warnsOnDup(k emitKind) bool {
 
 // warnsOnEvict reports whether a decl that lost its predicted name
 // to the suffix mechanism is worth surfacing: user-facing members
-// (fn/let, test funcs) promise a name the user can spell; internal
-// helpers are outside the promise.
+// (fn/let/type/variant, test funcs) promise a name the user can spell;
+// internal helpers are outside the promise.
 func warnsOnEvict(k emitKind) bool {
 	switch k {
-	case emitFunc, emitVar, emitTest:
+	case emitFunc, emitVar, emitType, emitVariant, emitTest:
 		return true
 	}
 	return false

@@ -10,10 +10,10 @@ import (
 )
 
 //line poly_adts.gom:3
-type Pair[A, B any] interface{ isPair() (A, B) }
+type pair[A, B any] interface{ ispair() (A, B) }
 
 //line poly_adts.gom:3
-type Pair_MkPair[A, B any] struct {
+type pair_MkPair[A, B any] struct {
 //line poly_adts.gom:3
 	Fst A
 //line poly_adts.gom:3
@@ -22,7 +22,7 @@ type Pair_MkPair[A, B any] struct {
 }
 
 //line poly_adts.gom:3
-func (Pair_MkPair[A, B]) isPair() (A, B) {
+func (pair_MkPair[A, B]) ispair() (A, B) {
 //line poly_adts.gom:3
 	var z0 A
 //line poly_adts.gom:3
@@ -33,44 +33,44 @@ func (Pair_MkPair[A, B]) isPair() (A, B) {
 }
 
 //line poly_adts.gom:3
-func gomShowInit_Pair() {
+func gomShowInit_pair() {
 //line poly_adts.gom:3
-	_ = rt.RegisterShowVariant(rt.TypeOf[Pair_MkPair[any, any]](), "MkPair", "fst", "snd")
+	_ = rt.RegisterShowVariant(rt.TypeOf[pair_MkPair[any, any]](), "MkPair", "fst", "snd")
 //line poly_adts.gom:3
 }
 
 //line poly_adts.gom:3
-var _ = func() bool { gomShowInit_Pair(); return true }()
+var _ = func() bool { gomShowInit_pair(); return true }()
 
 //line poly_adts.gom:4
-type Box[A any] struct {
+type box[A any] struct {
 //line poly_adts.gom:4
 	V A
 //line poly_adts.gom:4
 }
 
 //line poly_adts.gom:4
-func gomShowInit_Box() {
+func gomShowInit_box() {
 //line poly_adts.gom:4
-	_ = rt.RegisterShowRecord(rt.TypeOf[Box[any]](), false, "v")
+	_ = rt.RegisterShowRecord(rt.TypeOf[box[any]](), false, "v")
 //line poly_adts.gom:4
 }
 
 //line poly_adts.gom:4
-var _ = func() bool { gomShowInit_Box(); return true }()
+var _ = func() bool { gomShowInit_box(); return true }()
 
 //line poly_adts.gom:5
-type Phantom[A any] interface{ isPhantom() A }
+type phantom[A any] interface{ isphantom() A }
 
 //line poly_adts.gom:5
-type Phantom_MkP[A any] struct {
+type phantom_MkP[A any] struct {
 //line poly_adts.gom:5
 	V0 int64
 //line poly_adts.gom:5
 }
 
 //line poly_adts.gom:5
-func (Phantom_MkP[A]) isPhantom() A {
+func (phantom_MkP[A]) isphantom() A {
 //line poly_adts.gom:5
 	var z0 A
 //line poly_adts.gom:5
@@ -79,27 +79,27 @@ func (Phantom_MkP[A]) isPhantom() A {
 }
 
 //line poly_adts.gom:5
-func gomShowInit_Phantom() {
+func gomShowInit_phantom() {
 //line poly_adts.gom:5
-	_ = rt.RegisterShowVariant(rt.TypeOf[Phantom_MkP[any]](), "MkP", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[phantom_MkP[any]](), "MkP", "")
 //line poly_adts.gom:5
 }
 
 //line poly_adts.gom:5
-var _ = func() bool { gomShowInit_Phantom(); return true }()
+var _ = func() bool { gomShowInit_phantom(); return true }()
 
 //line poly_adts.gom:6
-type W[A any] interface{ isW() A }
+type w[A any] interface{ isw() A }
 
 //line poly_adts.gom:6
-type W_WLeaf[A any] struct {
+type w_WLeaf[A any] struct {
 //line poly_adts.gom:6
 	V0 A
 //line poly_adts.gom:6
 }
 
 //line poly_adts.gom:6
-func (W_WLeaf[A]) isW() A {
+func (w_WLeaf[A]) isw() A {
 //line poly_adts.gom:6
 	var z0 A
 //line poly_adts.gom:6
@@ -108,14 +108,14 @@ func (W_WLeaf[A]) isW() A {
 }
 
 //line poly_adts.gom:6
-type W_WNode[A any] struct {
+type w_WNode[A any] struct {
 //line poly_adts.gom:6
-	V0 W[list.List[A]]
+	V0 w[list.List[A]]
 //line poly_adts.gom:6
 }
 
 //line poly_adts.gom:6
-func (W_WNode[A]) isW() A {
+func (w_WNode[A]) isw() A {
 //line poly_adts.gom:6
 	var z0 A
 //line poly_adts.gom:6
@@ -124,29 +124,29 @@ func (W_WNode[A]) isW() A {
 }
 
 //line poly_adts.gom:6
-func gomShowInit_W() {
+func gomShowInit_w() {
 //line poly_adts.gom:6
-	_ = rt.RegisterShowVariant(rt.TypeOf[W_WLeaf[any]](), "WLeaf", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[w_WLeaf[any]](), "WLeaf", "")
 //line poly_adts.gom:6
-	_ = rt.RegisterShowVariant(rt.TypeOf[W_WNode[any]](), "WNode", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[w_WNode[any]](), "WNode", "")
 //line poly_adts.gom:6
 }
 
 //line poly_adts.gom:6
-var _ = func() bool { gomShowInit_W(); return true }()
+var _ = func() bool { gomShowInit_w(); return true }()
 
 //line poly_adts.gom:7
-type Tree[A any] interface{ isTree() A }
+type tree[A any] interface{ istree() A }
 
 //line poly_adts.gom:7
-type Tree_Leaf[A any] struct {
+type tree_Leaf[A any] struct {
 //line poly_adts.gom:7
 	V0 A
 //line poly_adts.gom:7
 }
 
 //line poly_adts.gom:7
-func (Tree_Leaf[A]) isTree() A {
+func (tree_Leaf[A]) istree() A {
 //line poly_adts.gom:7
 	var z0 A
 //line poly_adts.gom:7
@@ -155,16 +155,16 @@ func (Tree_Leaf[A]) isTree() A {
 }
 
 //line poly_adts.gom:7
-type Tree_Node[A any] struct {
+type tree_Node[A any] struct {
 //line poly_adts.gom:7
-	V0 Tree[A]
+	V0 tree[A]
 //line poly_adts.gom:7
-	V1 Tree[A]
+	V1 tree[A]
 //line poly_adts.gom:7
 }
 
 //line poly_adts.gom:7
-func (Tree_Node[A]) isTree() A {
+func (tree_Node[A]) istree() A {
 //line poly_adts.gom:7
 	var z0 A
 //line poly_adts.gom:7
@@ -173,16 +173,16 @@ func (Tree_Node[A]) isTree() A {
 }
 
 //line poly_adts.gom:7
-func gomShowInit_Tree() {
+func gomShowInit_tree() {
 //line poly_adts.gom:7
-	_ = rt.RegisterShowVariant(rt.TypeOf[Tree_Leaf[any]](), "Leaf", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[tree_Leaf[any]](), "Leaf", "")
 //line poly_adts.gom:7
-	_ = rt.RegisterShowVariant(rt.TypeOf[Tree_Node[any]](), "Node", "", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[tree_Node[any]](), "Node", "", "")
 //line poly_adts.gom:7
 }
 
 //line poly_adts.gom:7
-var _ = func() bool { gomShowInit_Tree(); return true }()
+var _ = func() bool { gomShowInit_tree(); return true }()
 
 //line poly_adts.gom:9
 func none[A any]() option.Option[A] {
@@ -192,45 +192,45 @@ func none[A any]() option.Option[A] {
 }
 
 //line poly_adts.gom:11
-func fst[A, B any](p Pair[A, B]) A {
+func fst[A, B any](p pair[A, B]) A {
 //line poly_adts.gom:11
-	return p.(Pair_MkPair[A, B]).Fst
+	return p.(pair_MkPair[A, B]).Fst
 //line poly_adts.gom:11
 }
 
 //line poly_adts.gom:12
-func unbox[A any](b Box[A]) A {
+func unbox[A any](b box[A]) A {
 //line poly_adts.gom:12
 	return b.V
 //line poly_adts.gom:12
 }
 
 //line poly_adts.gom:14
-func make_[A any](x A) Phantom[A] {
+func make_[A any](x A) phantom[A] {
 //line poly_adts.gom:14
-	return Phantom_MkP[A]{V0: 0}
+	return phantom_MkP[A]{V0: 0}
 //line poly_adts.gom:14
 }
 
 //line poly_adts.gom:15
-func leaf[A any](x A) W[A] {
+func leaf[A any](x A) w[A] {
 //line poly_adts.gom:15
-	return W_WLeaf[A]{V0: x}
+	return w_WLeaf[A]{V0: x}
 //line poly_adts.gom:15
 }
 
 //line poly_adts.gom:17
-func depth[A any](t_ Tree[A]) int64 {
+func depth[A any](t_ tree[A]) int64 {
 //line poly_adts.gom:19
 	switch v := t_.(type) {
 //line poly_adts.gom:19
-	case Tree_Leaf[A]:
+	case tree_Leaf[A]:
 //line poly_adts.gom:19
 		_ = v.V0
 //line poly_adts.gom:19
 		return 0
 //line poly_adts.gom:19
-	case Tree_Node[A]:
+	case tree_Node[A]:
 //line poly_adts.gom:20
 		tmp6 := depth[A](v.V0)
 //line poly_adts.gom:20
@@ -251,33 +251,33 @@ func depth[A any](t_ Tree[A]) int64 {
 //line poly_adts.gom:23
 func answer(_ struct{}) string {
 //line poly_adts.gom:24
-	p := Pair[int64, string](Pair_MkPair[int64, string]{Fst: 1, Snd: "one"})
+	p := pair[int64, string](pair_MkPair[int64, string]{Fst: 1, Snd: "one"})
 //line poly_adts.gom:25
-	q := Pair[string, int64](Pair_MkPair[string, int64]{Fst: "two", Snd: 2})
+	q := pair[string, int64](pair_MkPair[string, int64]{Fst: "two", Snd: 2})
 //line poly_adts.gom:26
 	tmp9 := fst[int64, string](p)
 //line poly_adts.gom:26
 	tmp10 := strconv.FormatInt(tmp9, 10)
 //line poly_adts.gom:26
-	tmp11 := p.(Pair_MkPair[int64, string]).Snd
+	tmp11 := p.(pair_MkPair[int64, string]).Snd
 //line poly_adts.gom:26
 	tmp12 := fst[string, int64](q)
 //line poly_adts.gom:26
 	tmp13 := tmp12
 //line poly_adts.gom:26
-	tmp14 := strconv.FormatInt(q.(Pair_MkPair[string, int64]).Snd, 10)
+	tmp14 := strconv.FormatInt(q.(pair_MkPair[string, int64]).Snd, 10)
 //line poly_adts.gom:26
-	tmp15 := Box[int64]{V: 42}
+	tmp15 := box[int64]{V: 42}
 //line poly_adts.gom:26
 	tmp16 := unbox[int64](tmp15)
 //line poly_adts.gom:26
 	tmp17 := strconv.FormatInt(tmp16, 10)
 //line poly_adts.gom:26
-	tmp18 := Tree[int64](Tree_Leaf[int64]{V0: 1})
+	tmp18 := tree[int64](tree_Leaf[int64]{V0: 1})
 //line poly_adts.gom:26
-	tmp19 := Tree[int64](Tree_Leaf[int64]{V0: 2})
+	tmp19 := tree[int64](tree_Leaf[int64]{V0: 2})
 //line poly_adts.gom:26
-	tmp20 := Tree[int64](Tree_Node[int64]{V0: tmp18, V1: tmp19})
+	tmp20 := tree[int64](tree_Node[int64]{V0: tmp18, V1: tmp19})
 //line poly_adts.gom:26
 	tmp21 := depth[int64](tmp20)
 //line poly_adts.gom:26

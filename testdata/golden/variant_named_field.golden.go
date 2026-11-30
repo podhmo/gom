@@ -7,41 +7,41 @@ import (
 )
 
 //line variant_named_field.gom:15
-type Shape interface{ isShape() }
+type shape interface{ isshape() }
 
 //line variant_named_field.gom:15
-type Shape_Circle struct {
+type shape_Circle struct {
 //line variant_named_field.gom:15
 	R float64
 //line variant_named_field.gom:15
 }
 
 //line variant_named_field.gom:15
-func (Shape_Circle) isShape() {}
+func (shape_Circle) isshape() {}
 
 //line variant_named_field.gom:15
-type Shape_Empty struct{}
+type shape_Empty struct{}
 
 //line variant_named_field.gom:15
-func (Shape_Empty) isShape() {}
+func (shape_Empty) isshape() {}
 
 //line variant_named_field.gom:15
-func gomShowInit_Shape() {
+func gomShowInit_shape() {
 //line variant_named_field.gom:15
-	_ = rt.RegisterShowVariant(rt.TypeOf[Shape_Circle](), "Circle", "r")
+	_ = rt.RegisterShowVariant(rt.TypeOf[shape_Circle](), "Circle", "r")
 //line variant_named_field.gom:15
-	_ = rt.RegisterShowVariant(rt.TypeOf[Shape_Empty](), "Empty")
+	_ = rt.RegisterShowVariant(rt.TypeOf[shape_Empty](), "Empty")
 //line variant_named_field.gom:15
 }
 
 //line variant_named_field.gom:15
-var _ = func() bool { gomShowInit_Shape(); return true }()
+var _ = func() bool { gomShowInit_shape(); return true }()
 
 //line variant_named_field.gom:31
-type Pair[A any] interface{ isPair() A }
+type pair[A any] interface{ ispair() A }
 
 //line variant_named_field.gom:31
-type Pair_MkPair[A any] struct {
+type pair_MkPair[A any] struct {
 //line variant_named_field.gom:31
 	Fst A
 //line variant_named_field.gom:31
@@ -50,7 +50,7 @@ type Pair_MkPair[A any] struct {
 }
 
 //line variant_named_field.gom:31
-func (Pair_MkPair[A]) isPair() A {
+func (pair_MkPair[A]) ispair() A {
 //line variant_named_field.gom:31
 	var z0 A
 //line variant_named_field.gom:31
@@ -59,44 +59,44 @@ func (Pair_MkPair[A]) isPair() A {
 }
 
 //line variant_named_field.gom:31
-func gomShowInit_Pair() {
+func gomShowInit_pair() {
 //line variant_named_field.gom:31
-	_ = rt.RegisterShowVariant(rt.TypeOf[Pair_MkPair[any]](), "MkPair", "fst", "snd")
+	_ = rt.RegisterShowVariant(rt.TypeOf[pair_MkPair[any]](), "MkPair", "fst", "snd")
 //line variant_named_field.gom:31
 }
 
 //line variant_named_field.gom:31
-var _ = func() bool { gomShowInit_Pair(); return true }()
+var _ = func() bool { gomShowInit_pair(); return true }()
 
 //line variant_named_field.gom:17
-func getr(s Shape) float64 {
+func getr(s shape) float64 {
 //line variant_named_field.gom:17
-	return s.(Shape_Circle).R
+	return s.(shape_Circle).R
 //line variant_named_field.gom:17
 }
 
 //line variant_named_field.gom:19
 func letbound(_ struct{}) float64 {
 //line variant_named_field.gom:20
-	s := Shape(Shape_Circle{R: 1.0})
+	s := shape(shape_Circle{R: 1.0})
 //line variant_named_field.gom:21
-	return s.(Shape_Circle).R
+	return s.(shape_Circle).R
 //line variant_named_field.gom:19
 }
 
 //line variant_named_field.gom:24
-func rebound(s Shape) float64 {
+func rebound(s shape) float64 {
 //line variant_named_field.gom:25
 	t_ := s
 //line variant_named_field.gom:26
-	return t_.(Shape_Circle).R
+	return t_.(shape_Circle).R
 //line variant_named_field.gom:24
 }
 
 //line variant_named_field.gom:33
-func pfst[A any](p Pair[A]) A {
+func pfst[A any](p pair[A]) A {
 //line variant_named_field.gom:33
-	return p.(Pair_MkPair[A]).Fst
+	return p.(pair_MkPair[A]).Fst
 //line variant_named_field.gom:33
 }
 

@@ -10,10 +10,10 @@ import (
 )
 
 //line labeled_args.gom:13
-type Tx interface{ isTx() }
+type tx interface{ istx() }
 
 //line labeled_args.gom:14
-type Tx_Transfer struct {
+type tx_Transfer struct {
 //line labeled_args.gom:14
 	To string
 //line labeled_args.gom:14
@@ -22,25 +22,25 @@ type Tx_Transfer struct {
 }
 
 //line labeled_args.gom:14
-func (Tx_Transfer) isTx() {}
+func (tx_Transfer) istx() {}
 
 //line labeled_args.gom:15
-type Tx_Noop struct{}
+type tx_Noop struct{}
 
 //line labeled_args.gom:15
-func (Tx_Noop) isTx() {}
+func (tx_Noop) istx() {}
 
 //line labeled_args.gom:15
-func gomShowInit_Tx() {
+func gomShowInit_tx() {
 //line labeled_args.gom:15
-	_ = rt.RegisterShowVariant(rt.TypeOf[Tx_Transfer](), "Transfer", "to", "amount")
+	_ = rt.RegisterShowVariant(rt.TypeOf[tx_Transfer](), "Transfer", "to", "amount")
 //line labeled_args.gom:15
-	_ = rt.RegisterShowVariant(rt.TypeOf[Tx_Noop](), "Noop")
+	_ = rt.RegisterShowVariant(rt.TypeOf[tx_Noop](), "Noop")
 //line labeled_args.gom:15
 }
 
 //line labeled_args.gom:15
-var _ = func() bool { gomShowInit_Tx(); return true }()
+var _ = func() bool { gomShowInit_tx(); return true }()
 
 //line labeled_args.gom:5
 func trace(tag, v string) string {
@@ -161,7 +161,7 @@ func main() {
 //line labeled_args.gom:41
 	_ = result.FromGo(int64(v7), err6)
 //line labeled_args.gom:43
-	_ = Tx_Transfer{To: "bob", Amount: 5}
+	_ = tx_Transfer{To: "bob", Amount: 5}
 //line labeled_args.gom:44
 	_ = struct{}{}
 //line labeled_args.gom:17

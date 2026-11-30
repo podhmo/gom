@@ -8,7 +8,7 @@ import (
 )
 
 //line builtins.gom:7
-type Pair struct {
+type pair struct {
 //line builtins.gom:7
 	X int64
 //line builtins.gom:7
@@ -17,49 +17,49 @@ type Pair struct {
 }
 
 //line builtins.gom:7
-func gomShowInit_Pair() {
+func gomShowInit_pair() {
 //line builtins.gom:7
-	_ = rt.RegisterShowRecord(rt.TypeOf[Pair](), false, "x", "xs")
+	_ = rt.RegisterShowRecord(rt.TypeOf[pair](), false, "x", "xs")
 //line builtins.gom:7
 }
 
 //line builtins.gom:7
-var _ = func() bool { gomShowInit_Pair(); return true }()
+var _ = func() bool { gomShowInit_pair(); return true }()
 
 //line builtins.gom:9
-type Shape interface{ isShape() }
+type shape interface{ isshape() }
 
 //line builtins.gom:9
-type Shape_Circle struct {
+type shape_Circle struct {
 //line builtins.gom:9
 	V0 int64
 //line builtins.gom:9
 }
 
 //line builtins.gom:9
-func (Shape_Circle) isShape() {}
+func (shape_Circle) isshape() {}
 
 //line builtins.gom:9
-type Shape_Square struct {
+type shape_Square struct {
 //line builtins.gom:9
 	V0 list.List[int64]
 //line builtins.gom:9
 }
 
 //line builtins.gom:9
-func (Shape_Square) isShape() {}
+func (shape_Square) isshape() {}
 
 //line builtins.gom:9
-func gomShowInit_Shape() {
+func gomShowInit_shape() {
 //line builtins.gom:9
-	_ = rt.RegisterShowVariant(rt.TypeOf[Shape_Circle](), "Circle", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[shape_Circle](), "Circle", "")
 //line builtins.gom:9
-	_ = rt.RegisterShowVariant(rt.TypeOf[Shape_Square](), "Square", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[shape_Square](), "Square", "")
 //line builtins.gom:9
 }
 
 //line builtins.gom:9
-var _ = func() bool { gomShowInit_Shape(); return true }()
+var _ = func() bool { gomShowInit_shape(); return true }()
 
 //line builtins.gom:3
 func notNeg(b bool) bool {
@@ -97,14 +97,14 @@ func eqTuple(a, b rt.Tuple2[int64, list.List[int64]]) bool {
 }
 
 //line builtins.gom:17
-func eqRecord(a, b Pair) bool {
+func eqRecord(a, b pair) bool {
 //line builtins.gom:17
 	return gomEq3A8f80f72(a, b)
 //line builtins.gom:17
 }
 
 //line builtins.gom:19
-func eqAdt(a, b Shape) bool {
+func eqAdt(a, b shape) bool {
 //line builtins.gom:19
 	return gomEq4A8f80f72(a, b)
 //line builtins.gom:19
@@ -168,14 +168,14 @@ func gomEq2A8f80f72(a, b rt.Tuple2[int64, list.List[int64]]) bool {
 }
 
 //line builtins.gom:17
-func gomEq3A8f80f72(a, b Pair) bool {
+func gomEq3A8f80f72(a, b pair) bool {
 //line builtins.gom:17
 	return a.X == b.X && gomEq1A8f80f72(a.Xs, b.Xs)
 //line builtins.gom:17
 }
 
 //line builtins.gom:19
-func gomEq4A8f80f72(a, b Shape) bool {
+func gomEq4A8f80f72(a, b shape) bool {
 //line builtins.gom:19
 	if a == nil || b == nil {
 //line builtins.gom:19
@@ -185,15 +185,15 @@ func gomEq4A8f80f72(a, b Shape) bool {
 //line builtins.gom:19
 	switch av := a.(type) {
 //line builtins.gom:19
-	case Shape_Circle:
+	case shape_Circle:
 //line builtins.gom:19
-		bv, ok := b.(Shape_Circle)
+		bv, ok := b.(shape_Circle)
 //line builtins.gom:19
 		return ok && av.V0 == bv.V0
 //line builtins.gom:19
-	case Shape_Square:
+	case shape_Square:
 //line builtins.gom:19
-		bv, ok := b.(Shape_Square)
+		bv, ok := b.(shape_Square)
 //line builtins.gom:19
 		return ok && gomEq1A8f80f72(av.V0, bv.V0)
 //line builtins.gom:19

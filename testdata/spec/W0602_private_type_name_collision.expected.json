@@ -1,0 +1,28 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "W0602",
+      "severity": "warning",
+      "message": "generated Go name \"fooBar\" is taken — \"Foo_Bar\" emits \"fooBar1\"",
+      "span": {
+        "file": "W0602_private_type_name_collision.gom",
+        "start": {
+          "line": 6,
+          "col": 1,
+          "offset": 227
+        },
+        "end": {
+          "line": 6,
+          "col": 26,
+          "offset": 252
+        }
+      },
+      "data": {
+        "base": "fooBar",
+        "emitted": "fooBar1",
+        "taken_by": "FooBar"
+      }
+    }
+  ]
+}

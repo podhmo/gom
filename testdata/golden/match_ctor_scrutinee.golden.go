@@ -9,35 +9,35 @@ import (
 )
 
 //line match_ctor_scrutinee.gom:30
-type Shape interface{ isShape() }
+type shape interface{ isshape() }
 
 //line match_ctor_scrutinee.gom:30
-type Shape_Circle struct {
+type shape_Circle struct {
 //line match_ctor_scrutinee.gom:30
 	R float64
 //line match_ctor_scrutinee.gom:30
 }
 
 //line match_ctor_scrutinee.gom:30
-func (Shape_Circle) isShape() {}
+func (shape_Circle) isshape() {}
 
 //line match_ctor_scrutinee.gom:30
-type Shape_Empty struct{}
+type shape_Empty struct{}
 
 //line match_ctor_scrutinee.gom:30
-func (Shape_Empty) isShape() {}
+func (shape_Empty) isshape() {}
 
 //line match_ctor_scrutinee.gom:30
-func gomShowInit_Shape() {
+func gomShowInit_shape() {
 //line match_ctor_scrutinee.gom:30
-	_ = rt.RegisterShowVariant(rt.TypeOf[Shape_Circle](), "Circle", "r")
+	_ = rt.RegisterShowVariant(rt.TypeOf[shape_Circle](), "Circle", "r")
 //line match_ctor_scrutinee.gom:30
-	_ = rt.RegisterShowVariant(rt.TypeOf[Shape_Empty](), "Empty")
+	_ = rt.RegisterShowVariant(rt.TypeOf[shape_Empty](), "Empty")
 //line match_ctor_scrutinee.gom:30
 }
 
 //line match_ctor_scrutinee.gom:30
-var _ = func() bool { gomShowInit_Shape(); return true }()
+var _ = func() bool { gomShowInit_shape(); return true }()
 
 //line match_ctor_scrutinee.gom:10
 func direct(_ struct{}) int64 {
@@ -111,15 +111,15 @@ func none(_ struct{}) int64 {
 //line match_ctor_scrutinee.gom:32
 func local(_ struct{}) float64 {
 //line match_ctor_scrutinee.gom:33
-	s := Shape(Shape_Circle{R: 1.0})
+	s := shape(shape_Circle{R: 1.0})
 //line match_ctor_scrutinee.gom:35
 	switch v3 := s.(type) {
 //line match_ctor_scrutinee.gom:35
-	case Shape_Circle:
+	case shape_Circle:
 //line match_ctor_scrutinee.gom:35
 		return v3.R
 //line match_ctor_scrutinee.gom:35
-	case Shape_Empty:
+	case shape_Empty:
 //line match_ctor_scrutinee.gom:36
 		return 0.0
 //line match_ctor_scrutinee.gom:36

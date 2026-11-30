@@ -4,25 +4,25 @@
       "kind": "diagnostic",
       "code": "E0608",
       "severity": "error",
-      "message": "generated Go name \"FooBar\" is emitted by both \"Foo_Bar\" and \"FooBar\"",
+      "message": "generated Go name \"FooBar\" is emitted by both \"FooBar\" and \"Foo_Bar\"",
       "span": {
-        "file": "E0608_type_name_dup.gom",
+        "file": "E0608_type_name_dup/a.gom",
         "start": {
-          "line": 7,
+          "line": 6,
           "col": 1,
-          "offset": 254
+          "offset": 220
         },
         "end": {
-          "line": 7,
-          "col": 25,
-          "offset": 278
+          "line": 6,
+          "col": 26,
+          "offset": 245
         }
       },
       "data": {
         "emitted": "FooBar",
         "gom_names": [
-          "Foo_Bar",
-          "FooBar"
+          "FooBar",
+          "Foo_Bar"
         ]
       }
     }

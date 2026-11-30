@@ -161,11 +161,13 @@ func (g *gen) showField(f *core.ShowField, base string) ast.Expr {
 // kind; every nested operand is a leaf recipe rendered inline.
 func (g *gen) showDecl(d *core.ShowDecl) {
 	g.line(d.Sp)
-	g.raw("func " + g.symName(d.Sym) + "(v ")
+	taken := map[string]bool{}
+	v := g.freshTypeSafe("v", taken)
+	g.raw("func " + g.symName(d.Sym) + "(" + v + " ")
 	g.typ(g.goType(d.Typ))
 	g.raw(") string")
 	g.open()
-	g.showBody(d)
+	g.showBody(d, v)
 	g.close()
 	g.nl()
 }
@@ -186,7 +188,7 @@ func strLit(s string) ast.Expr {
 }
 
 // showBody emits a display function body for its root plan.
-func (g *gen) showBody(d *core.ShowDecl) {
+func (g *gen) showBody(d *core.ShowDecl, v string) {
 	p := d.Plan
 	switch p.Kind {
 	case core.ShowTuple:
@@ -197,7 +199,7 @@ func (g *gen) showBody(d *core.ShowDecl) {
 			if i > 0 {
 				xs = append(xs, strLit(", "))
 			}
-			elem := &ast.SelectorExpr{X: ast.NewIdent("v"), Sel: ast.NewIdent(fmt.Sprintf("V%d", i))}
+			elem := &ast.SelectorExpr{X: ast.NewIdent(v), Sel: ast.NewIdent(fmt.Sprintf("V%d", i))}
 			xs = append(xs, g.showOperand(e, elem))
 		}
 		xs = append(xs, strLit(")"))
@@ -213,9 +215,9 @@ func (g *gen) showBody(d *core.ShowDecl) {
 		// A constant element recipe (`List Unit` renders `()`)
 		// never reads the element — bind only the index.
 		if p.Elem.Kind == core.ShowScalar && p.Elem.Scalar == "Unit" {
-			g.raw("for i := range v")
+			g.raw("for i := range " + v + "")
 		} else {
-			g.raw("for i, e := range v")
+			g.raw("for i, e := range " + v + "")
 		}
 		g.open()
 		g.raw("if i > 0")
@@ -240,20 +242,20 @@ func (g *gen) showBody(d *core.ShowDecl) {
 			if i > 0 {
 				xs = append(xs, strLit(", "))
 			}
-			xs = append(xs, strLit(f.Name+" = "), g.showOperand(f.Plan, g.showField(f, "v")))
+			xs = append(xs, strLit(f.Name+" = "), g.showOperand(f.Plan, g.showField(f, v)))
 		}
 		xs = append(xs, strLit(" }"))
 		g.raw("return ")
 		g.expr(concat(xs...))
 		g.nl()
 	case core.ShowSum:
-		g.showSum(d)
+		g.showSum(d, v)
 	case core.ShowResult:
-		g.showResult(d)
+		g.showResult(d, v)
 	case core.ShowScalar, core.ShowGoScalar, core.ShowRuntime, core.ShowError, core.ShowCall:
 		// A leaf recipe at a decl's root — the defensive plans.
 		g.raw("return ")
-		g.expr(g.showExpr(p, ast.NewIdent("v")))
+		g.expr(g.showExpr(p, ast.NewIdent(v)))
 		g.nl()
 	default:
 		panic("unreachable")
@@ -262,13 +264,15 @@ func (g *gen) showBody(d *core.ShowDecl) {
 
 // showSum emits the sealed-ADT display: a nil guard, then a variant
 // type switch whose arms render `Ctor ~name: v ...`.
-func (g *gen) showSum(d *core.ShowDecl) {
-	g.raw("if v == nil")
+func (g *gen) showSum(d *core.ShowDecl, v string) {
+	taken := map[string]bool{}
+	x := g.freshTypeSafe("x", taken)
+	g.raw("if " + v + " == nil")
 	g.open()
 	g.raw("return \"nil\"")
 	g.nl()
 	g.close()
-	g.raw("switch x := v.(type)")
+	g.raw("switch " + x + " := " + v + ".(type)")
 	g.open()
 	for i := range d.Plan.Variants {
 		v := &d.Plan.Variants[i]
@@ -281,7 +285,7 @@ func (g *gen) showSum(d *core.ShowDecl) {
 		if len(v.Fields) == 0 {
 			// A payload-free variant's narrowed `x` is never read —
 			// mark it used or `go build` rejects the decl.
-			g.raw("_ = x")
+			g.raw("_ = " + x)
 			g.nl()
 		}
 		for j := range v.Fields {
@@ -292,7 +296,7 @@ func (g *gen) showSum(d *core.ShowDecl) {
 				// evaluator's VVariant field marker.
 				xs = append(xs, strLit("~"+f.Name+": "))
 			}
-			xs = append(xs, g.showOperand(f.Plan, g.showField(f, "x")))
+			xs = append(xs, g.showOperand(f.Plan, g.showField(f, x)))
 		}
 		g.raw("return ")
 		g.expr(concat(xs...))
@@ -303,26 +307,26 @@ func (g *gen) showSum(d *core.ShowDecl) {
 	g.caseLabel(func() { g.raw("default") })
 	g.raw("panic(" + g.pkgQual(rtPath) + "InvalidVariant(")
 	g.expr(strLit(d.Typ.String()))
-	g.raw(", v))")
+	g.raw(", " + v + "))")
 	g.nl()
 	g.close()
 }
 
 // showResult emits the flat-Result display — a Tag() switch
 // rendering `Ok v` / `Err e`.
-func (g *gen) showResult(d *core.ShowDecl) {
-	g.raw("switch v.Tag()")
+func (g *gen) showResult(d *core.ShowDecl, v string) {
+	g.raw("switch " + v + ".Tag()")
 	g.open()
 	for i := range d.Plan.Variants {
-		v := &d.Plan.Variants[i]
-		tag := g.pkgQual(resultPath) + "ResultTag" + exportName(v.Sym.Name)
+		vv := &d.Plan.Variants[i]
+		tag := g.pkgQual(resultPath) + "ResultTag" + exportName(vv.Sym.Name)
 		g.caseLabel(func() {
 			g.raw("case " + tag)
 		})
-		xs := []ast.Expr{strLit(v.Sym.Name)}
-		for j := range v.Fields {
-			f := &v.Fields[j]
-			xs = append(xs, strLit(" "), g.showOperand(f.Plan, g.showField(f, "v")))
+		xs := []ast.Expr{strLit(vv.Sym.Name)}
+		for j := range vv.Fields {
+			f := &vv.Fields[j]
+			xs = append(xs, strLit(" "), g.showOperand(f.Plan, g.showField(f, v)))
 		}
 		g.raw("return ")
 		g.expr(concat(xs...))
@@ -331,7 +335,7 @@ func (g *gen) showResult(d *core.ShowDecl) {
 	g.caseLabel(func() { g.raw("default") })
 	g.raw("panic(" + g.pkgQual(rtPath) + "InvalidVariant(")
 	g.expr(strLit("result.Result"))
-	g.raw(", v))")
+	g.raw(", " + v + "))")
 	g.nl()
 	g.close()
 }

@@ -7,7 +7,7 @@ import (
 )
 
 //line aggregate_function_alias.gom:11
-type Pair struct {
+type pair struct {
 //line aggregate_function_alias.gom:11
 	F func(int64) int64
 //line aggregate_function_alias.gom:11
@@ -16,37 +16,37 @@ type Pair struct {
 }
 
 //line aggregate_function_alias.gom:11
-func gomShowInit_Pair() {
+func gomShowInit_pair() {
 //line aggregate_function_alias.gom:11
-	_ = rt.RegisterShowRecord(rt.TypeOf[Pair](), false, "f", "x")
+	_ = rt.RegisterShowRecord(rt.TypeOf[pair](), false, "f", "x")
 //line aggregate_function_alias.gom:11
 }
 
 //line aggregate_function_alias.gom:11
-var _ = func() bool { gomShowInit_Pair(); return true }()
+var _ = func() bool { gomShowInit_pair(); return true }()
 
 //line aggregate_function_alias.gom:14
-type Box interface{ isBox() }
+type box interface{ isbox() }
 
 //line aggregate_function_alias.gom:14
-type Box_Box struct {
+type box_Box struct {
 //line aggregate_function_alias.gom:14
 	V0 func(int64) int64
 //line aggregate_function_alias.gom:14
 }
 
 //line aggregate_function_alias.gom:14
-func (Box_Box) isBox() {}
+func (box_Box) isbox() {}
 
 //line aggregate_function_alias.gom:14
-func gomShowInit_Box() {
+func gomShowInit_box() {
 //line aggregate_function_alias.gom:14
-	_ = rt.RegisterShowVariant(rt.TypeOf[Box_Box](), "Box", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[box_Box](), "Box", "")
 //line aggregate_function_alias.gom:14
 }
 
 //line aggregate_function_alias.gom:14
-var _ = func() bool { gomShowInit_Box(); return true }()
+var _ = func() bool { gomShowInit_box(); return true }()
 
 //line aggregate_function_alias.gom:8
 func count(n int64) int64 {
@@ -80,7 +80,7 @@ func again(tmp5 int64) int64 {
 }
 
 //line aggregate_function_alias.gom:12
-var tmp643e771d9 Pair = Pair{F: count, X: 7}
+var tmp643e771d9 pair = pair{F: count, X: 7}
 
 //line aggregate_function_alias.gom:12
 func ragain(tmp7 int64) int64 {
@@ -93,14 +93,14 @@ func ragain(tmp7 int64) int64 {
 var rx int64 = tmp643e771d9.X
 
 //line aggregate_function_alias.gom:15
-var tmp843e771d9 Box = Box_Box{V0: count}
+var tmp843e771d9 box = box_Box{V0: count}
 
 //line aggregate_function_alias.gom:15
 var tmp1143e771d9 func(int64) int64 = func() func(int64) int64 {
 //line aggregate_function_alias.gom:15
 	switch v := tmp843e771d9.(type) {
 //line aggregate_function_alias.gom:15
-	case Box_Box:
+	case box_Box:
 //line aggregate_function_alias.gom:15
 		return v.V0
 //line aggregate_function_alias.gom:15

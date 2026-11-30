@@ -238,7 +238,7 @@ func (g *gen) methodDecl(d *core.FuncDecl) {
 // spelling a method boundary rewrites. A file-local declaration of
 // the same name is nominal and must keep its declared Go type.
 func (g *gen) methodBuiltin(t, builtin types.Type, name string) bool {
-	return types.Equal(types.Chase(t), builtin) && !g.localT[exportName(name)]
+	return types.Equal(types.Chase(t), builtin) && !g.localT[name]
 }
 
 // methodResult reports the method's Result unwrap shape: resErr is
@@ -741,7 +741,10 @@ func (g *gen) showVariantRegistrationExpr(d *core.TypeDecl, v *core.TVariant) st
 	for i, f := range v.Fields {
 		fields[i] = f.Name
 	}
-	vname := g.typeName(d.Sym) + "_" + exportName(v.Sym.Name)
+	vname := g.variantNames[v.Sym]
+	if vname == "" {
+		vname = g.typeName(d.Sym) + "_" + exportName(v.Sym.Name)
+	}
 	typeExpr := showTypeInstantiation(vname, d.TypeParams)
 	args := ""
 	if len(fields) > 0 {
@@ -805,7 +808,10 @@ func (g *gen) tsum(d *core.TypeDecl, b *core.TSum) {
 		if v.Sym == nil {
 			continue
 		}
-		vname := tname + "_" + exportName(v.Sym.Name)
+		vname := g.variantNames[v.Sym]
+		if vname == "" {
+			vname = tname + "_" + exportName(v.Sym.Name)
+		}
 		g.line(v.Sp)
 
 		// type Name_Ctor[A] struct { fields }

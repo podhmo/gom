@@ -81,33 +81,38 @@ func (g *gen) eqExpr(p *core.EqPlan, x, y ast.Expr) ast.Expr {
 // declarations. The body's shape comes from the root plan kind;
 // every nested pair is a leaf recipe rendered inline.
 func (g *gen) eqDecl(d *core.EqDecl) {
+	// Private type names share Go's single value/type namespace, so
+	// comparator operands take package-type-safe names rather than the
+	// historical fixed a/b — `type a` is legal output now.
+	taken := map[string]bool{}
+	a, b := g.freshTypeSafe("a", taken), g.freshTypeSafe("b", taken)
 	g.line(d.Sp)
-	g.raw("func " + g.symName(d.Sym) + "(a, b ")
+	g.raw("func " + g.symName(d.Sym) + "(" + a + ", " + b + " ")
 	g.typ(g.goType(d.Typ))
 	g.raw(") bool")
 	g.open()
-	g.eqBody(d)
+	g.eqBody(d, a, b)
 	g.close()
 	g.nl()
 }
 
 // eqBody emits a comparator body for its root plan.
-func (g *gen) eqBody(d *core.EqDecl) {
+func (g *gen) eqBody(d *core.EqDecl, a, b string) {
 	p := d.Plan
 	switch p.Kind {
 	case core.EqSlice:
 		// Elementwise: nil and empty both have length 0 — spec's
 		// nil==empty rule — and identical backing stores still
 		// compare element by element (no DeepEqual shortcut).
-		g.raw("if len(a) != len(b)")
+		g.raw("if len(" + a + ") != len(" + b + ")")
 		g.open()
 		g.raw("return false")
 		g.nl()
 		g.close()
-		g.raw("for i := range a")
+		g.raw("for i := range " + a)
 		g.open()
 		g.raw("if !(")
-		g.expr(g.eqExpr(p.Elem, g.eqIndex(ast.NewIdent("a")), g.eqIndex(ast.NewIdent("b"))))
+		g.expr(g.eqExpr(p.Elem, g.eqIndex(ast.NewIdent(a)), g.eqIndex(ast.NewIdent(b))))
 		g.raw(")")
 		g.open()
 		g.raw("return false")
@@ -119,14 +124,14 @@ func (g *gen) eqBody(d *core.EqDecl) {
 	case core.EqMap:
 		// Key sets equal plus every shared key's values Eq-ing —
 		// keys are Go-comparable by construction.
-		g.raw("if len(a) != len(b)")
+		g.raw("if len(" + a + ") != len(" + b + ")")
 		g.open()
 		g.raw("return false")
 		g.nl()
 		g.close()
-		g.raw("for k, av := range a")
+		g.raw("for k, av := range " + a)
 		g.open()
-		g.raw("bv, ok := b[k]")
+		g.raw("bv, ok := " + b + "[k]")
 		g.nl()
 		g.raw("if !ok || !(")
 		g.expr(g.eqExpr(p.Elem, ast.NewIdent("av"), ast.NewIdent("bv")))
@@ -139,9 +144,9 @@ func (g *gen) eqBody(d *core.EqDecl) {
 		g.raw("return true")
 		g.nl()
 	case core.EqSum:
-		g.eqSum(d)
+		g.eqSum(d, a, b)
 	case core.EqResult:
-		g.eqResult(d)
+		g.eqResult(d, a, b)
 	case core.EqTuple, core.EqRecord:
 		// The fieldwise conjunction — `a.V0 == b.V0 && ...`.
 		g.raw("return ")
@@ -150,14 +155,14 @@ func (g *gen) eqBody(d *core.EqDecl) {
 			if i > 0 {
 				g.raw(" && ")
 			}
-			g.expr(g.eqExpr(f.Plan, g.eqField(f, "a"), g.eqField(f, "b")))
+			g.expr(g.eqExpr(f.Plan, g.eqField(f, a), g.eqField(f, b)))
 		}
 		g.nl()
 	case core.EqNative, core.EqRuntime, core.EqError, core.EqCall:
 		// A leaf recipe at a comparator's root — the defensive
 		// plans (e.g. an alias that slipped through).
 		g.raw("return ")
-		g.expr(g.eqExpr(p, ast.NewIdent("a"), ast.NewIdent("b")))
+		g.expr(g.eqExpr(p, ast.NewIdent(a), ast.NewIdent(b)))
 		g.nl()
 	default:
 		panic("unreachable")
@@ -193,13 +198,15 @@ func (g *gen) eqField(f *core.EqField, base string) ast.Expr {
 // eqSum emits the sealed-ADT comparison: nil-aware, then a variant
 // type switch whose arms compare payloads — the dynamic reading the
 // evaluator's VVariant case performs.
-func (g *gen) eqSum(d *core.EqDecl) {
-	g.raw("if a == nil || b == nil")
+func (g *gen) eqSum(d *core.EqDecl, a, b string) {
+	taken := map[string]bool{}
+	av, bv := g.freshTypeSafe("av", taken), g.freshTypeSafe("bv", taken)
+	g.raw("if " + a + " == nil || " + b + " == nil")
 	g.open()
-	g.raw("return a == nil && b == nil")
+	g.raw("return " + a + " == nil && " + b + " == nil")
 	g.nl()
 	g.close()
-	g.raw("switch av := a.(type)")
+	g.raw("switch " + av + " := " + a + ".(type)")
 	g.open()
 	for i := range d.Plan.Variants {
 		v := &d.Plan.Variants[i]
@@ -209,7 +216,7 @@ func (g *gen) eqSum(d *core.EqDecl) {
 			g.typ(vt)
 		})
 		if len(v.Fields) == 0 {
-			g.raw("_, ok := b.(")
+			g.raw("_, ok := " + b + ".(")
 			g.typ(vt)
 			g.raw(")")
 			g.nl()
@@ -217,7 +224,7 @@ func (g *gen) eqSum(d *core.EqDecl) {
 			g.nl()
 			continue
 		}
-		g.raw("bv, ok := b.(")
+		g.raw(bv + ", ok := " + b + ".(")
 		g.typ(vt)
 		g.raw(")")
 		g.nl()
@@ -225,7 +232,7 @@ func (g *gen) eqSum(d *core.EqDecl) {
 		for j := range v.Fields {
 			f := &v.Fields[j]
 			g.raw(" && ")
-			g.expr(g.eqExpr(f.Plan, g.eqVariantField(f, "av"), g.eqVariantField(f, "bv")))
+			g.expr(g.eqExpr(f.Plan, g.eqVariantField(f, av), g.eqVariantField(f, bv)))
 		}
 		g.nl()
 	}
@@ -240,15 +247,15 @@ func (g *gen) eqSum(d *core.EqDecl) {
 
 // eqResult emits the flat-Result comparison — same tag, then the
 // payload the tag selects (Value for Ok, Error for Err).
-func (g *gen) eqResult(d *core.EqDecl) {
-	g.raw("return a.Tag() == b.Tag()")
+func (g *gen) eqResult(d *core.EqDecl, a, b string) {
+	g.raw("return " + a + ".Tag() == " + b + ".Tag()")
 	for i := range d.Plan.Variants {
 		v := &d.Plan.Variants[i]
 		tag := g.pkgQual(resultPath) + "ResultTag" + exportName(v.Sym.Name)
 		for j := range v.Fields {
 			f := &v.Fields[j]
-			g.raw(" && (a.Tag() != " + tag + " || ")
-			g.expr(g.eqExpr(f.Plan, g.eqField(f, "a"), g.eqField(f, "b")))
+			g.raw(" && (" + a + ".Tag() != " + tag + " || ")
+			g.expr(g.eqExpr(f.Plan, g.eqField(f, a), g.eqField(f, b)))
 			g.raw(")")
 		}
 	}

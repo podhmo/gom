@@ -118,6 +118,9 @@ func testCompileOptions(t *testing.T, root, relDir string) *build.Options {
 		Exports: func(dir, pkg string) map[string]bool {
 			return iface.ExportNames(filepath.Join(root, dir), pkg)
 		},
+		AbstractTypes: func(dir, pkg string) map[string]bool {
+			return iface.AbstractNames(filepath.Join(root, dir), pkg)
+		},
 		SelfImportPath: ml.EntryPath(),
 	})
 }

@@ -13,7 +13,7 @@ import (
 )
 
 //line record_field_tag.gom:8
-type User struct {
+type user struct {
 //line record_field_tag.gom:8
 	Name string `json:"name"`
 //line record_field_tag.gom:8
@@ -22,19 +22,19 @@ type User struct {
 }
 
 //line record_field_tag.gom:8
-func gomShowInit_User() {
+func gomShowInit_user() {
 //line record_field_tag.gom:8
-	_ = rt.RegisterShowRecord(rt.TypeOf[User](), false, "name", "mail")
+	_ = rt.RegisterShowRecord(rt.TypeOf[user](), false, "name", "mail")
 //line record_field_tag.gom:8
 }
 
 //line record_field_tag.gom:8
-var _ = func() bool { gomShowInit_User(); return true }()
+var _ = func() bool { gomShowInit_user(); return true }()
 
 //line record_field_tag.gom:10
 func main() {
 //line record_field_tag.gom:11
-	u := User{Name: "a", Mail: ""}
+	u := user{Name: "a", Mail: ""}
 //line record_field_tag.gom:12
 	tmp1 := any(u)
 //line record_field_tag.gom:12
@@ -87,7 +87,7 @@ func main() {
 }
 
 //line record_field_tag.gom:13
-func gomShow1261e7e4b(v User) string {
+func gomShow1261e7e4b(v user) string {
 //line record_field_tag.gom:13
 	return "" + "{ " + "name = " + strconv.Quote(v.Name) + ", " + "mail = " + strconv.Quote(v.Mail) + " }"
 //line record_field_tag.gom:13

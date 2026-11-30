@@ -869,8 +869,9 @@ func TestBuildVerbatimDupCrossFile(t *testing.T) {
 	t.Parallel()
 
 	dir := writeFiles(t, map[string]string{
-		"pkg/a.gom": "package pkg\n\ntype Foo_Bar = { x: Int }\n",
-		"pkg/b.gom": "package pkg\n\ntype FooBar = { y: Int }\n",
+		"pkg/pkg.gomi": "package pkg\n\ntype Foo_Bar = { x: Int }\ntype FooBar = { y: Int }\n",
+		"pkg/a.gom":    "package pkg\n\ntype Foo_Bar = { x: Int }\n",
+		"pkg/b.gom":    "package pkg\n\ntype FooBar = { y: Int }\n",
 	})
 	outDir := filepath.Join(dir, "out")
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
@@ -2558,6 +2559,19 @@ fn area (s: Shape) -> Float = match s {
 	if code != 0 {
 		t.Fatalf("gom check after info: exit %d; stdout=%q", code, out)
 	}
+	code, out, _ = invoke("build", filepath.Join(dir, "shapes"))
+	if code != 0 {
+		t.Fatalf("gom build after info: exit %d; stdout=%q", code, out)
+	}
+	generated, err := os.ReadFile(filepath.Join(dir, "shapes", "shapes.go"))
+	if err != nil {
+		t.Fatalf("generated shapes.go not written: %v", err)
+	}
+	for _, want := range []string{"type Shape interface", "type Shape_Circle struct", "type Shape_Rect struct"} {
+		if !strings.Contains(string(generated), want) {
+			t.Errorf("info round-trip did not keep public type emission %q:\n%s", want, generated)
+		}
+	}
 }
 
 // TestInfoCarriesMutableDirective: `gom info` keeps an existing
@@ -2670,6 +2684,22 @@ fn empty () -> Queue Int
 	if strings.Contains(text, "QNil") {
 		t.Fatalf("abstract type became transparent:\n%s", text)
 	}
+	code, out, _ = invoke("build", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom build after abstract info: exit %d; stdout=%q", code, out)
+	}
+	generated, err := os.ReadFile(filepath.Join(dir, "lib", "lib.go"))
+	if err != nil {
+		t.Fatalf("generated lib.go not written: %v", err)
+	}
+	for _, want := range []string{"type Queue[A any] interface", "type queue_QNil", "type queue_QCons"} {
+		if !strings.Contains(string(generated), want) {
+			t.Errorf("abstract sum round-trip emission missing %q:\n%s", want, generated)
+		}
+	}
+	if strings.Contains(string(generated), "type Queue_QNil") {
+		t.Errorf("abstract sum variant stayed exported:\n%s", generated)
+	}
 }
 
 func TestInfoCarriesAbstractAliasAsBareType(t *testing.T) {
@@ -2775,6 +2805,20 @@ fn public () -> Int = helper 1
 	}
 	if strings.Contains(text, "//gom:private fn helper") {
 		t.Fatalf("stale private claim survived a signature change:\n%s", text)
+	}
+	code, out, _ = invoke("build", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom build after private-claim info: exit %d; stdout=%q", code, out)
+	}
+	generated, err := os.ReadFile(filepath.Join(dir, "lib", "lib.go"))
+	if err != nil {
+		t.Fatalf("generated lib.go not written: %v", err)
+	}
+	if !strings.Contains(string(generated), "type secret int64") {
+		t.Errorf("private-claimed type did not emit package-private:\n%s", generated)
+	}
+	if strings.Contains(string(generated), "type Secret") {
+		t.Errorf("private-claimed type emitted exported:\n%s", generated)
 	}
 }
 

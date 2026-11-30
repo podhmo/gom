@@ -1,0 +1,6 @@
+package sample
+
+fn hidden_sum_is_e () -> Bool = match make_hidden_sum () {
+  E -> true
+  F -> false
+}

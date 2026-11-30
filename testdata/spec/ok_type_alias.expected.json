@@ -1,3 +1,28 @@
 {
-  "diagnostics": []
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "W0602",
+      "severity": "warning",
+      "message": "generated Go name \"wrap\" is taken — \"wrap\" emits \"wrap1\"",
+      "span": {
+        "file": "ok_type_alias.gom",
+        "start": {
+          "line": 11,
+          "col": 1,
+          "offset": 326
+        },
+        "end": {
+          "line": 11,
+          "col": 47,
+          "offset": 372
+        }
+      },
+      "data": {
+        "base": "wrap",
+        "emitted": "wrap1",
+        "taken_by": "Wrap"
+      }
+    }
+  ]
 }

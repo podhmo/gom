@@ -523,11 +523,12 @@ func compileOracles(t testing.TB) (opts *build.Options, imp types.Importer) {
 	mods := map[string]map[string]*resolve.Symbol{}
 	ml := gomimport.New(&gomimport.Config{Dir: root, Go: allowLoader{gl}, Sigs: gl, Modules: mods})
 	opts = gomstd.Apply(&build.Options{
-		Loader:  ml,
-		Sigs:    ml,
-		Modules: mods,
-		Lower:   &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncType: ml.FuncTypeOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
-		Exports: iface.ExportNames,
+		Loader:        ml,
+		Sigs:          ml,
+		Modules:       mods,
+		Lower:         &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncType: ml.FuncTypeOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
+		Exports:       iface.ExportNames,
+		AbstractTypes: iface.AbstractNames,
 	})
 	imp = newExportImporter(gobin, root)
 	return opts, imp

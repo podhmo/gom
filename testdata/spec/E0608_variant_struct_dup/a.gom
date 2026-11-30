@@ -1,0 +1,7 @@
+package m
+
+// Public transparent-sum variant constructor names camelize onto each
+// other — Some_Opt and SomeOpt both emit the struct T_SomeOpt.
+type T =
+  | Some_Opt
+  | SomeOpt

@@ -10,52 +10,52 @@ import (
 )
 
 //line scalar_lit_declared.gom:8
-type Name string
+type name string
 
 //line scalar_lit_declared.gom:8
-func gomShowInit_Name() {
+func gomShowInit_name() {
 //line scalar_lit_declared.gom:8
-	_ = rt.RegisterShowRecord(rt.TypeOf[Name](), true, "n")
+	_ = rt.RegisterShowRecord(rt.TypeOf[name](), true, "n")
 //line scalar_lit_declared.gom:8
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[Name](), rt.TypeOf[string]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[name](), rt.TypeOf[string]())
 //line scalar_lit_declared.gom:8
 }
 
 //line scalar_lit_declared.gom:8
-var _ = func() bool { gomShowInit_Name(); return true }()
+var _ = func() bool { gomShowInit_name(); return true }()
 
 //line scalar_lit_declared.gom:9
-type Flag bool
+type flag bool
 
 //line scalar_lit_declared.gom:9
-func gomShowInit_Flag() {
+func gomShowInit_flag() {
 //line scalar_lit_declared.gom:9
-	_ = rt.RegisterShowRecord(rt.TypeOf[Flag](), true, "on")
+	_ = rt.RegisterShowRecord(rt.TypeOf[flag](), true, "on")
 //line scalar_lit_declared.gom:9
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[Flag](), rt.TypeOf[bool]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[flag](), rt.TypeOf[bool]())
 //line scalar_lit_declared.gom:9
 }
 
 //line scalar_lit_declared.gom:9
-var _ = func() bool { gomShowInit_Flag(); return true }()
+var _ = func() bool { gomShowInit_flag(); return true }()
 
 //line scalar_lit_declared.gom:10
-type Ch rune
+type ch rune
 
 //line scalar_lit_declared.gom:10
-func gomShowInit_Ch() {
+func gomShowInit_ch() {
 //line scalar_lit_declared.gom:10
-	_ = rt.RegisterShowRecord(rt.TypeOf[Ch](), true, "c")
+	_ = rt.RegisterShowRecord(rt.TypeOf[ch](), true, "c")
 //line scalar_lit_declared.gom:10
-	_ = rt.RegisterShowUnwrap(rt.TypeOf[Ch](), rt.TypeOf[rune]())
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[ch](), rt.TypeOf[rune]())
 //line scalar_lit_declared.gom:10
 }
 
 //line scalar_lit_declared.gom:10
-var _ = func() bool { gomShowInit_Ch(); return true }()
+var _ = func() bool { gomShowInit_ch(); return true }()
 
 //line scalar_lit_declared.gom:12
-func greet(n Name) string {
+func greet(n name) string {
 //line scalar_lit_declared.gom:12
 	return "hi"
 //line scalar_lit_declared.gom:12
@@ -64,11 +64,11 @@ func greet(n Name) string {
 //line scalar_lit_declared.gom:14
 func main() {
 //line scalar_lit_declared.gom:15
-	n := Name("x")
+	n := name("x")
 //line scalar_lit_declared.gom:16
-	f := Flag(true)
+	f := flag(true)
 //line scalar_lit_declared.gom:17
-	ch := Ch('z')
+	ch1 := ch('z')
 //line scalar_lit_declared.gom:18
 	tmp1 := greet(n)
 //line scalar_lit_declared.gom:18
@@ -80,7 +80,7 @@ func main() {
 //line scalar_lit_declared.gom:19
 	tmp3 := gomShow1746ba3a5(f)
 //line scalar_lit_declared.gom:19
-	tmp4 := gomShow2746ba3a5(ch)
+	tmp4 := gomShow2746ba3a5(ch1)
 //line scalar_lit_declared.gom:19
 	tmp5 := tmp3 + " " + tmp4
 //line scalar_lit_declared.gom:19
@@ -95,14 +95,14 @@ func main() {
 }
 
 //line scalar_lit_declared.gom:19
-func gomShow1746ba3a5(v Flag) string {
+func gomShow1746ba3a5(v flag) string {
 //line scalar_lit_declared.gom:19
 	return "" + "{ " + "on = " + strconv.FormatBool(bool(v)) + " }"
 //line scalar_lit_declared.gom:19
 }
 
 //line scalar_lit_declared.gom:19
-func gomShow2746ba3a5(v Ch) string {
+func gomShow2746ba3a5(v ch) string {
 //line scalar_lit_declared.gom:19
 	return "" + "{ " + "c = " + strconv.QuoteRune(rune(v)) + " }"
 //line scalar_lit_declared.gom:19

@@ -2,6 +2,7 @@ package build_test
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -115,10 +116,11 @@ func suiteOptions() *build.Options {
 // plain maps.
 func suiteOptionsWith(gl *goimport.Loader) *build.Options {
 	return gomstd.Apply(&build.Options{
-		Loader:  gl,
-		Sigs:    gl,
-		Lower:   &lower.Env{GoSig: gl.GoSigOf, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
-		Exports: iface.ExportNames,
+		Loader:        gl,
+		Sigs:          gl,
+		Lower:         &lower.Env{GoSig: gl.GoSigOf, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
+		Exports:       iface.ExportNames,
+		AbstractTypes: iface.AbstractNames,
 	})
 }
 
@@ -144,6 +146,38 @@ func sharedSuiteLoader(t *testing.T, srcs ...string) *goimport.Loader {
 	return gl
 }
 
+// fixtureInterfaceSurface rewrites the interface-file callbacks for
+// one fixture compilation. Case inputs use suite-relative paths, while
+// iface.ExportNames reads from the filesystem: joining the callback's
+// relative directory onto the case's suite directory makes a directory
+// case's physical .gomi visible without changing build.Options' API.
+func fixtureInterfaceSurface(opts *build.Options, fs []gomtest.File) *build.Options {
+	if len(fs) == 0 {
+		return opts
+	}
+	out := *opts
+	root := fs[0].Dir
+	join := func(dir string) string {
+		if filepath.IsAbs(dir) {
+			return dir
+		}
+		return filepath.Join(root, filepath.FromSlash(dir))
+	}
+	if opts.Exports != nil {
+		base := opts.Exports
+		out.Exports = func(dir, pkg string) map[string]bool {
+			return base(join(dir), pkg)
+		}
+	}
+	if opts.AbstractTypes != nil {
+		base := opts.AbstractTypes
+		out.AbstractTypes = func(dir, pkg string) map[string]bool {
+			return base(join(dir), pkg)
+		}
+	}
+	return &out
+}
+
 // specCompile drives the full pipeline — the superset of what
 // `gom check` reports — and returns the collected diagnostics. A
 // case's files compile as one package unit (build.CompileFiles), so
@@ -167,13 +201,14 @@ func specCompile(gl *goimport.Loader) func([]gomtest.File) ([]diag.Diagnostic, e
 		ImportableModules: gomimport.StdlibModulePaths(),
 		Lower:             &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
 		Exports:           iface.ExportNames,
+		AbstractTypes:     iface.AbstractNames,
 	})
 	return func(fs []gomtest.File) ([]diag.Diagnostic, error) {
 		ins := make([]build.Input, len(fs))
 		for i, f := range fs {
 			ins[i] = build.Input{Path: f.Path, Src: f.Src}
 		}
-		rs, err := build.CompileFiles(ins, opts)
+		rs, err := build.CompileFiles(ins, fixtureInterfaceSurface(opts, fs))
 		if err != nil {
 			return nil, err
 		}
@@ -202,7 +237,7 @@ func goldenGenerate(gl *goimport.Loader) func([]gomtest.File, gomtest.CaseOption
 		// decls stay in the pipeline so members emit their _test.go
 		// half (the sibling test-name tagging surface).
 		o.Lower.Tests = opts.Tests
-		rs, err := build.CompileFiles(ins, o)
+		rs, err := build.CompileFiles(ins, fixtureInterfaceSurface(o, fs))
 		if err != nil {
 			return nil, err
 		}
