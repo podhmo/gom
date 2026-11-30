@@ -104,9 +104,10 @@ Spec 8.7 defines what Go sees:
   one, but the compiler does not diagnose such writes. State the
   read-only contract in the `///` doc comment.
 - An abstract type is `type T` alone in the `.gomi`. It is the best way
-  to keep *Gom* callers from constructing invalid values. It is not
-  complete Go-side sealing: variant structs and unlisted types can still
-  be exported in generated Go. When Go callers must not bypass smart
+  to keep *Gom* callers from constructing invalid values. The adopted
+  contract makes abstract variants and unlisted types package-private in
+  generated Go too, but the compiler does not implement that yet: variant
+  structs and unlisted types can still be exported in generated Go. When Go callers must not bypass smart
   constructors, expose operations or wrap the value in a small sealed
   Go interface adapter instead of treating `.gomi` as a Go visibility
   mechanism.
