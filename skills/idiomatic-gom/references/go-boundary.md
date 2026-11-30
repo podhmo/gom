@@ -2,7 +2,7 @@
 
 The mechanics of each tool are in
 [`gom-agent-guide` → go-interop](../../gom-agent-guide/references/go-interop.md).
-This file is about **which** tool to reach for and where to put it.
+This file explains which tool to reach for and where to put it.
 
 ## Layering
 
@@ -16,38 +16,41 @@ This file is about **which** tool to reach for and where to put it.
                    Go libraries, OS, network
 ```
 
-- Keep `import go` in a few shell files of the package (files in one
-  directory share scope, so a separate `io.gom` costs nothing).
-- Shell functions take and return **Gom types**: they convert
-  `(v, ok)`/nil into `Option`, `error` into a domain error (or keep
-  `GoError` if the caller only logs), `[]T` into `List`.
+- Keep `import go` in a few shell files of the package. Files in one
+  directory share scope, so a separate `io.gom` costs nothing.
+- Shell functions take and return Gom types. They convert `(v, ok)` and
+  nil into `Option`, convert `error` into a domain error, keep `GoError`
+  when the caller only logs, and convert `[]T` into `List`.
 - The domain core should not mention `Ptr`, `Go.Slice`, `Go.Map`,
-  `Go.Any`, `GoError`, or Go named types unless the domain *is* the
-  Go value (e.g. a `time.Duration` field is fine — it is a value
-  type with no nil).
+  `Go.Any`, `GoError`, or Go named types unless the domain value is the
+  Go value itself. A `time.Duration` field is acceptable because it is a
+  value type with no nil.
 
-## Tool ladder (lightest first)
+## Tool ladder, lightest first
 
-1. **Plain `import go`.** The default mapping already turns
+1. Plain `import go`. The default mapping already turns
    `(T, error)` into `Result T GoError` and `(T, bool)` into
-   `(T, Bool)`. Use it as-is when that is the truth.
-2. **`extern go` override.** When the default mapping is honest but
-   not *precise*: `(T, bool)` → `Option T`, `*T` that may be nil →
-   `Option (Ptr T)`, a lone `error` that is a value → `Option
-   GoError`, an `error` that is guaranteed non-nil → `GoError`, or to
-   add labels to a confusing parameter order. The compiler checks the
-   override against the raw Go signature (E0509), so it is a cheap,
-   safe way to write the contract down once.
-3. **`@extern fn`.** Signature in Gom, body hand-written in Go in the
-   generated package. Use it when Gom cannot express the Go side
-   (unsupported types, arity > 3, generic constraints with methods,
-   `unsafe`) or when a benchmark shows a hot path needs a Go shape.
-   Drift is caught by `go build`/`go test`, not by `gom check`; keep
-   these few and small. `gom test`'s evaluator cannot run the Go
-   body, so test them through `go test`.
-4. **`@method` on a record.** When a Go API wants your value as an
-   interface. Only records of the same package, no generics, no
-   `@extern` (E0420).
+   `(T, Bool)`. Use it unchanged when that mapping states the contract.
+2. `extern go` override. Use this when the default mapping is
+   honest but not precise. It can state `(T, bool)` as `Option T`, a
+   nil-able `*T` as `Option (Ptr T)`, a lone error value as
+   `Option GoError`, or a guaranteed non-nil error as `GoError`. It can
+   also add labels to a confusing parameter order. The compiler checks
+   the override against the raw Go signature and reports E0509 on a
+   mismatch, so the contract is written once without giving up checking.
+3. `@extern fn`. Put the signature in Gom and write the body in Go
+   in the generated package. Use it when Gom cannot express the Go side,
+   such as unsupported types, func types outside the supported `Go.FuncN`
+   shape, generic constraints with methods, or `unsafe`. It is also
+   appropriate when a benchmark shows that a hot path needs a handwritten
+   Go shape. `gom check` still checks the Gom-side signature, while
+   `go build` and `go test` check the Go body. Keep these functions few
+   and small. `gom test` compiles the package and runs `go test`, so it
+   exercises the Go backing.
+4. `@method` on a record. Use this when a Go API wants your value
+   as an interface. The receiver must be a record of the same package,
+   generic records are unsupported, and `@extern` cannot be combined
+   with it. Violations are E0420.
 
 ```gom
 package main
@@ -72,43 +75,45 @@ fn as_go (e: NotFound) -> GoError = e
 | `Go.Map K V` | shared | shared | read with `Go.Map.get` (→ `Option`); keep it in the shell |
 | records / sums | by value (Go struct / interface) | by value | Go sees sealed interfaces; see below |
 
-The copy means an in-place Go call (`sort.Strings xs`) on a `List`
-has no visible effect; the compiler warns W0501. Either use the
-returning form, or sort a `Go.Slice`.
+Because the outer slice is copied, an in-place Go call such as
+`sort.Strings xs` has no visible effect on a `List`; the compiler warns
+W0501. Use the returning form or sort a `Go.Slice`.
 
 ## Designing a Gom package that Go calls
 
-When the package is consumed from Go, the `.gomi` is a Go API too.
-What Go sees (spec 8.7):
+When the package is consumed from Go, the `.gomi` is also a Go API.
+Spec 8.7 defines what Go sees:
 
 - Sum types are sealed interfaces with one struct per variant. Go
-  type-switches on them **without exhaustiveness checking** — every
-  new variant is a silent behavior change for Go callers. Keep Go-
-  facing sums small and stable, or expose functions (`describe`,
-  `is_ready`) instead of the sum itself.
-- `Result a e` is a struct with `Ok`/`Err` constructors and
-  `Tag()`/`Unwrap()`. Go callers usually prefer `(T, error)`: provide
-  it through an `@method` returning `Result T GoError`, or an
-  exported function shaped for Go.
-- One-field records are Go defined types (`UserId(7)`, `int64(u)`) —
-  pleasant for Go. Multi-field records are structs with exported
-  fields.
-- `List` arguments/results share backing with the Go caller and an
-  exported `let` is a writable package `var`. Go must not write
-  either; this is undiagnosed. Say so in the `///` doc comment.
-- Abstract types (`type T` alone in the `.gomi`) are the best way to
-  keep Go callers from constructing invalid values.
-- A nil sum value passed in from Go panics at `match`
-  (`rt.InvalidVariant`, with the type name) — the contract violation
-  is loud, not silent.
+  type switches on them receive no exhaustiveness checking, so every new
+  variant can change behavior without a compile error in Go callers.
+  Keep Go-facing sums small and stable, or expose functions such as
+  `describe` and `is_ready` instead of the sum itself.
+- `Result a e` is a struct with `Ok` and `Err` constructors plus
+  `Tag()` and `Unwrap()`. Go APIs conventionally expose failure as
+  `(T, error)`. Provide that shape through an `@method` returning
+  `Result T GoError` or through an exported function shaped for Go.
+- One-field records are Go defined types, so Go can write
+  `UserId(7)` or convert back with `int64(u)`. Multi-field records are
+  structs with exported fields.
+- `List` arguments and results share backing with the Go caller. An
+  exported `let` is a writable package `var`. Go must not write either
+  one, but the compiler does not diagnose such writes. State the
+  read-only contract in the `///` doc comment.
+- An abstract type is `type T` alone in the `.gomi`. It is the best way
+  to keep Go callers from constructing invalid values.
+- A nil sum value passed in from Go panics at `match` through
+  `rt.InvalidVariant` with the type name. The contract violation is
+  reported loudly instead of passing silently.
 
 ## Errors across the edge
 
-- Inside: domain error sums, matched by variant.
-- At a Go call: `Result.map_err` once, right where the call is.
-- Leaving to Go: a record with `@method ... error () -> String`, or
-  `GoError` built with `errors.New` / `fmt.Errorf` (with `%w` to keep
-  `errors.Is`/`As` chains).
-- `|?>` step frames (`*rt.StepError`) are useful context in logs;
-  read `.Step` via `errors.As` if you need it as data. Do not parse
-  error *strings* to decide control flow.
+- Inside the domain, use error sums matched by variant.
+- At a Go call, apply `Result.map_err` once at the call site.
+- When an error leaves for Go, use a record with
+  `@method ... error () -> String` or a `GoError` built with
+  `errors.New` or `fmt.Errorf`. Use `%w` when the `errors.Is` and
+  `errors.As` chain must be preserved.
+- `|?>` step frames are `*rt.StepError` values and provide useful log
+  context. Read `.Step` through `errors.As` when it is needed as data.
+  Do not parse error strings to decide control flow.

@@ -17,11 +17,13 @@
 - `skills/gom-agent-guide/SKILL.md` から design judgment 用の導線だけを張った。言語仕様・compiler guide の本文は変更しない
 - `skills/snippets_test.go` の snippet extraction を `gom-agent-guide` 固定から `skills/<name>/` 全般へ広げ、idiomatic-gom の `gom` block も `gom check` で検証されるようにした。`gom-agent-guide` だけは snippet 0 件を fail にして、従来の guard を維持した
 - review feedback を受け、nil boundary の具体手段、abstract type による validate once、Go boundary tool ladder、Go-facing ownership caveat、dated performance measurements、typed nil/shallow copy（`List (Go.Slice T)` の内側共有を含む）の注意を追加した。詳細は `references/go-boundary.md` / `references/performance.md` に分けた
+- refine-slops の基準を仮想適用して文章を推敲し、強調記号・カッコ書き・曖昧な理由節を減らした。事実確認では `gom test` が `go test` を実行すること、recognized shape に限る match-cons loop、monomorphic one-field record の defined type、nil-able named Go type、benchmark count を修正した
 - `agents/openai.yaml` を追加し、`gom-agent-guide` と同じ OpenAI skill 配布形に揃えた
 
 ## 検証
 
 - `go test -count=1 ./skills` pass
+- code fence の内容は推敲前後で同一であることを script で確認
 - symlink contract は既存 `TestSkillSymlinks` が検査する
 - skill 内の compiling examples は `TestSkillSnippets` が検査する
 
