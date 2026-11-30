@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -38,15 +39,54 @@ func cleanGuidePath(arg string) (string, bool) {
 	return p, true
 }
 
+func guideDestination(root, rel string) (string, error) {
+	abs, err := filepath.Abs(root)
+	if err != nil {
+		return "", err
+	}
+	if resolved, err := filepath.EvalSymlinks(abs); err == nil {
+		abs = resolved
+	}
+	cur := abs
+	parts := strings.Split(filepath.ToSlash(filepath.Dir(rel)), "/")
+	for _, part := range parts {
+		if part == "." || part == "" {
+			continue
+		}
+		cur = filepath.Join(cur, part)
+		info, err := os.Lstat(cur)
+		if err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				break
+			}
+			return "", err
+		}
+		if info.Mode()&os.ModeSymlink != 0 {
+			return "", fmt.Errorf("refusing to write through symlinked directory %s", cur)
+		}
+		if !info.IsDir() {
+			return "", fmt.Errorf("%s exists and is not a directory", cur)
+		}
+	}
+	return filepath.Join(abs, rel), nil
+}
+
 func writeGuideFile(dst string, data []byte) error {
+	if info, err := os.Lstat(dst); err == nil && info.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("refusing to overwrite symlink %s", dst)
+	}
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return err
 	}
-	if old, err := os.ReadFile(dst); err == nil {
+	old, err := os.ReadFile(dst)
+	if err == nil {
 		if bytes.Equal(old, data) {
 			return nil
 		}
 		return fmt.Errorf("%s exists with different contents", dst)
+	}
+	if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("read existing %s: %w", dst, err)
 	}
 	return os.WriteFile(dst, data, 0o644)
 }
@@ -123,7 +163,11 @@ Flags:`)
 			fmt.Fprintf(stderr, "gom guide: %v\n", err)
 			return 2
 		}
-		dst := filepath.Join(*outDir, filepath.FromSlash(f))
+		dst, err := guideDestination(*outDir, filepath.FromSlash(f))
+		if err != nil {
+			fmt.Fprintf(stderr, "gom guide: %v\n", err)
+			return 2
+		}
 		if err := writeGuideFile(dst, b); err != nil {
 			fmt.Fprintf(stderr, "gom guide: %v\n", err)
 			return 2

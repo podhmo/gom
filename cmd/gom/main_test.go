@@ -176,3 +176,20 @@ func TestGuideListsPrintsAndCopiesEmbeddedFiles(t *testing.T) {
 		t.Errorf("conflicting destination was overwritten: %q", b)
 	}
 }
+
+func TestGuideCopyRefusesSymlinkedDestination(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	outside := t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(root, "gom-agent-guide")); err != nil {
+		t.Skipf("symlink unsupported: %v", err)
+	}
+	code, _, errout := invoke("guide", "-o", root, "gom-agent-guide/SKILL.md")
+	if code != 2 || !strings.Contains(errout, "symlinked directory") {
+		t.Fatalf("symlinked copy = exit %d stderr %q", code, errout)
+	}
+	if _, err := os.Stat(filepath.Join(outside, "SKILL.md")); !os.IsNotExist(err) {
+		t.Fatalf("write escaped through symlink: %v", err)
+	}
+}
