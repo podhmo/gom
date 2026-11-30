@@ -556,6 +556,12 @@ Flags:`)
 		var prior []byte
 		if b, err := os.ReadFile(priorPath); err == nil {
 			prior = b
+			// The seed itself is a main-module interface artifact even
+			// when nothing imports it during this run; unknown metadata in
+			// it is actionable locally and must not wait for a dependency
+			// compile to be noticed.
+			rep.Diagnostics = append(rep.Diagnostics, diag.ScanUnknownGomDirectives(prior, priorPath)...)
+			srcs[priorPath] = prior
 		}
 		draft := iface.Draft(g.srcs, prior)
 		if *out == "-" {

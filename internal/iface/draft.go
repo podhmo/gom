@@ -61,6 +61,7 @@ func Draft(srcs []Source, prior []byte) []byte {
 	d.noescape = ScanNoescape(prior)
 	d.notaint = ScanNotaint(prior)
 	d.priorSigs, d.priorPkg = priorSigTexts(prior)
+	d.unknownTop, d.unknownMember = scanUnknownDirectives(prior)
 	d.priorMembers = priorMemberNames(prior)
 	d.private = scanPrivate(prior)
 	d.abstract = scanAbstract(prior)
@@ -92,6 +93,8 @@ func Draft(srcs []Source, prior []byte) []byte {
 		d.noescape = nil
 		d.notaint = nil
 		d.priorSigs = nil
+		d.unknownTop = nil
+		d.unknownMember = nil
 		d.priorMembers = nil
 		d.private = nil
 		d.abstract = nil
@@ -105,6 +108,22 @@ func Draft(srcs []Source, prior []byte) []byte {
 	var body strings.Builder
 	for _, s := range srcs {
 		d.file(&body, s)
+	}
+
+	// A member hidden behind a private claim is not rendered, but its
+	// unknown directives still need forward-compatible preservation.
+	// Without attachment semantics to keep, they join the top-level block.
+	if len(d.unknownMember) > 0 {
+		names := make([]string, 0, len(d.unknownMember))
+		for name := range d.unknownMember {
+			names = append(names, name)
+		}
+		slices.Sort(names)
+		for _, name := range names {
+			if !d.unknownUsed[name] {
+				d.unknownTop = append(d.unknownTop, d.unknownMember[name]...)
+			}
+		}
 	}
 
 	// Imports are collected while rendering — emit them now, sorted
@@ -147,6 +166,14 @@ func Draft(srcs []Source, prior []byte) []byte {
 	// Sections are separated by a blank line; the file ends with a
 	// single newline.
 	text := strings.TrimRight(body.String(), "\n")
+	if len(d.unknownTop) > 0 {
+		unknown := strings.Join(d.unknownTop, "\n")
+		if text != "" {
+			text = unknown + "\n\n" + text
+		} else {
+			text = unknown
+		}
+	}
 	if len(d.privateLines) > 0 {
 		slices.Sort(d.privateLines)
 		priv := strings.Join(d.privateLines, "\n")
@@ -208,6 +235,9 @@ type drafter struct {
 	privateLines   []string                // claims carried into this draft
 	abstract       map[string]bool         // attached abstract claims by type
 	priorAbstract  map[string]int          // prior abstract type parameter counts
+	unknownTop     []string                // unattached unknown directives carried verbatim
+	unknownMember  map[string][]string     // unknown directives carried before a member
+	unknownUsed    map[string]bool         // member names whose unknown directives were emitted
 }
 
 // file renders one source's declarations into w, in surface order.
@@ -289,6 +319,16 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 			}
 		}
 		writeDoc(w, declDoc(decl))
+		if len(d.unknownMember[memberName]) > 0 {
+			if d.unknownUsed == nil {
+				d.unknownUsed = map[string]bool{}
+			}
+			d.unknownUsed[memberName] = true
+		}
+		for _, l := range d.unknownMember[memberName] {
+			w.WriteString(l)
+			w.WriteByte('\n')
+		}
 		for _, l := range lines {
 			w.WriteString(l)
 			w.WriteByte('\n')
@@ -459,6 +499,85 @@ func (d *drafter) fnDecl(name string, td *check.FnDecl) string {
 	sb.WriteString(" -> ")
 	d.writeType(&sb, ret)
 	return sb.String()
+}
+
+// scanUnknownDirectives collects unknown `//gom:` directive lines from
+// a prior interface for forward-compatible regeneration. Directives in
+// a contiguous comment/attribute run directly above a declaration are
+// carried with that member; all others are carried as a top-level block.
+// The compiler cannot know an unknown directive's attachment rules, so
+// this is deliberately positional preservation rather than semantics.
+func scanUnknownDirectives(src []byte) ([]string, map[string][]string) {
+	if len(src) == 0 {
+		return nil, nil
+	}
+	var unknown []diag.GomDirective
+	for _, gd := range diag.ScanGomDirectives(src, "<prior>.gomi") {
+		if diag.UnknownGomDirectiveHead(gd.Head) {
+			unknown = append(unknown, gd)
+		}
+	}
+	if len(unknown) == 0 {
+		return nil, nil
+	}
+
+	byLine := map[int]string{}
+	if f, diags := syntax.ParseInterface(src, "<prior>.gomi"); f != nil && !diags.HasError() {
+		li := diag.NewLineIndex(src)
+		for _, decl := range f.Decls {
+			name := ""
+			switch d := decl.(type) {
+			case *syntax.FnDecl:
+				if d.Name != nil {
+					name = d.Name.Name
+				}
+			case *syntax.LetDecl:
+				names := map[string]bool{}
+				bindNames(d.Pat, names)
+				for n := range names {
+					name = n
+					break
+				}
+			case *syntax.TypeDecl:
+				if d.Name != nil {
+					name = d.Name.Name
+				}
+			case *syntax.ImportDecl, *syntax.TestDecl, *syntax.ExternDecl:
+			default:
+				panic("unreachable")
+			}
+			if name != "" {
+				byLine[li.Pos(decl.Span().Start).Line] = name
+			}
+		}
+	}
+
+	lines := strings.Split(string(src), "\n")
+	li := diag.NewLineIndex(src)
+	var top []string
+	byMember := map[string][]string{}
+	for _, gd := range unknown {
+		member := ""
+		line := li.Pos(gd.Span.Start).Line + 1
+		for line <= len(lines) {
+			trim := strings.TrimSpace(lines[line-1])
+			if trim == "" {
+				break
+			}
+			if strings.HasPrefix(trim, "//") || strings.HasPrefix(trim, "@") {
+				line++
+				continue
+			}
+			member = byLine[line]
+			break
+		}
+		if member != "" {
+			byMember[member] = append(byMember[member], gd.Text)
+		} else {
+			top = append(top, gd.Text)
+		}
+	}
+	return top, byMember
 }
 
 // priorSigTexts extracts the normalized declaration text of each

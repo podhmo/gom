@@ -1,0 +1,34 @@
+package diag
+
+import "testing"
+
+func TestScanUnknownGomDirectives(t *testing.T) {
+	src := []byte(`package ex
+
+//gom:privte fn hidden (x: Int) -> Int
+fn hidden (x: Int) -> Int = x
+`)
+	ds := ScanUnknownGomDirectives(src, "m.gom")
+	if len(ds) != 1 {
+		t.Fatalf("diagnostics = %d, want 1: %v", len(ds), ds)
+	}
+	d := ds[0]
+	if d.Code != "W0004" || d.Data["directive"] != "privte" {
+		t.Fatalf("diagnostic = %v", d)
+	}
+	cands, ok := d.Data["candidates"].([]string)
+	if !ok || len(cands) != 1 || cands[0] != "private" {
+		t.Fatalf("candidates = %#v", d.Data["candidates"])
+	}
+}
+
+func TestScanUnknownGomDirectivesSkipsKnownAndNonDirectives(t *testing.T) {
+	src := []byte("package ex\n\n" +
+		"//gom:private fn hidden (x: Int) -> Int\n" +
+		"/* //gom:unknown-in-block */\n" +
+		"let s = \"//gom:unknown-in-string\"\n" +
+		"let x = 1 //gom:unknown-trailing\n")
+	if ds := ScanUnknownGomDirectives(src, "m.gom"); len(ds) != 0 {
+		t.Fatalf("diagnostics = %v, want none", ds)
+	}
+}

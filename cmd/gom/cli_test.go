@@ -3810,3 +3810,151 @@ func TestCheckUncleanGomiInput(t *testing.T) {
 		t.Errorf("diagnostic codes = %v, want [E0201] exactly once", codes)
 	}
 }
+
+func TestCheckWarnsUnknownDirectiveInMainModuleGomi(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"go.mod": "module example.com/m\n\ngo 1.27\n",
+		"lib/lib.gomi": `package lib
+
+//gom:future fn answer () -> Int
+fn answer () -> Int
+`,
+		"lib/lib.gom": `package lib
+
+fn answer () -> Int = 42
+`,
+		"main.gom": `package main
+
+import "example.com/m/lib"
+
+fn answer () -> Int = lib.answer ()
+`,
+	})
+	code, out, errout := invoke("check", filepath.Join(dir, "main.gom"), filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0; stdout=%q stderr=%q", code, out, errout)
+	}
+	if !strings.Contains(out, `"directive":"future"`) {
+		t.Errorf("main-module .gomi unknown directive warning missing: %q", out)
+	}
+	if n := strings.Count(out, `"code":"W0004"`); n != 1 {
+		t.Errorf("W0004 count = %d, want 1: %q", n, out)
+	}
+}
+
+func TestCheckIgnoresUnknownDirectiveInExternalModuleGomi(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	mainDir := filepath.Join(root, "main")
+	libDir := filepath.Join(root, "lib")
+	for _, dir := range []string{mainDir, libDir} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	files := map[string]string{
+		filepath.Join(mainDir, "go.mod"): `module example.com/main
+
+go 1.27
+
+require example.com/lib v0.0.0
+
+replace example.com/lib => ../lib
+`,
+		filepath.Join(mainDir, "main.gom"): `package main
+
+import "example.com/lib"
+
+fn answer () -> Int = lib.answer ()
+`,
+		filepath.Join(libDir, "go.mod"): "module example.com/lib\n\ngo 1.27\n",
+		filepath.Join(libDir, "lib.gomi"): `package lib
+
+//gom:future fn answer () -> Int
+fn answer () -> Int
+`,
+	}
+	for path, body := range files {
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	code, out, errout := invoke("check", filepath.Join(mainDir, "main.gom"))
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0; stdout=%q stderr=%q", code, out, errout)
+	}
+	if strings.Contains(out, "W0004") {
+		t.Errorf("external .gomi unknown directive warned: %q", out)
+	}
+}
+
+func TestInfoCarriesUnknownDirectivesVerbatim(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn answer () -> Int = 42
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:future-file metadata
+
+//gom:future-answer 1
+fn answer () -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"W0004"`) || !strings.Contains(errout, `"directive":"future-file"`) {
+		t.Errorf("gom info seed did not warn about an unknown directive: %q", errout)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(b)
+	if !strings.Contains(text, "//gom:future-file metadata") {
+		t.Errorf("regenerated draft dropped an unattached unknown directive:\n%s", text)
+	}
+	unknown := strings.Index(text, "//gom:future-answer 1")
+	member := strings.Index(text, "fn answer () -> Int")
+	if unknown < 0 || member < 0 || unknown > member {
+		t.Errorf("regenerated draft did not keep an attached unknown directive before its member:\n%s", text)
+	}
+}
+
+func TestInfoKeepsUnknownDirectiveWhenMemberBecomesPrivate(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn answer () -> Int = 42
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:future-answer 1
+fn answer () -> Int
+
+//gom:private fn answer () -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(b)
+	if !strings.Contains(text, "//gom:future-answer 1") {
+		t.Errorf("regenerated draft dropped a hidden member's unknown directive:\n%s", text)
+	}
+}

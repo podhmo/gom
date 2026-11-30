@@ -66,6 +66,7 @@ func compileOptions(in input, checkOnly bool, seen *depSeen, gl *goimport.Loader
 			seen.noteGomi(p, src)
 		}
 	}
+	gc.OnDiagnostics = gomi.noteDiagnostics
 	ml := gomimport.New(gc)
 	return gomstd.Apply(&build.Options{
 		Loader:            ml,
@@ -358,6 +359,15 @@ func compileInputs(inputs []input, checkOnly bool, bc *buildCache, outFlag strin
 		for _, err := range errs {
 			if err != nil {
 				return nil, gomi, err
+			}
+		}
+	}
+	if ds := gomi.diagnostics(); len(ds) > 0 {
+		for _, r := range results {
+			if r != nil {
+				r.Diagnostics = append(r.Diagnostics, ds...)
+				r.Diagnostics.Sort()
+				break
 			}
 		}
 	}
@@ -1460,11 +1470,37 @@ func checkFormat(format string) error {
 // is borrowed only while this report resolves its spans; its caller
 // controls the cache lifetime.
 func emitReport(w io.Writer, format string, rep diag.Report, srcs map[string][]byte, gomi *gomiSourceCache) error {
+	rep.Diagnostics = dedupeW0004(rep.Diagnostics)
 	res := newDiskFallbackResolver(diag.NewMapResolver(srcs), gomi)
 	if format == "text" {
 		return rep.WriteText(w, res, diag.TextOptions{})
 	}
 	return rep.WriteJSONLines(w, res)
+}
+
+// dedupeW0004 removes exact duplicate unknown-directive warnings. One
+// main-module .gomi can be compiled both as the package interface under
+// conformance checking and as an import dependency; either path reports
+// the same actionable warning, but the user should see it once.
+func dedupeW0004(ds []diag.Diagnostic) []diag.Diagnostic {
+	type key struct {
+		file       string
+		message    string
+		start, end int
+	}
+	seen := map[key]bool{}
+	out := ds[:0]
+	for _, d := range ds {
+		if d.Code == "W0004" {
+			k := key{file: d.Span.File, message: d.Message, start: d.Span.Start, end: d.Span.End}
+			if seen[k] {
+				continue
+			}
+			seen[k] = true
+		}
+		out = append(out, d)
+	}
+	return out
 }
 
 // flagError maps flag.Parse's result to an exit code: ErrHelp means

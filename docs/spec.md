@@ -896,7 +896,7 @@ test "rendered items" {
 | `gom fix` | `applied`（適用した編集）、`summary` |
 | `gom explain <code>` | `explanation`（エラーコードの説明・例・修正例） |
 | `gom schema` | メッセージ形式の JSON Schema |
-| `gom info` | `.gom` 入力には `.gomi` 下書きをファイルまたは `-o -` で stdout に書く。ファイル入力も package-wide artifact を作るため同じ directory の直接 sibling `.gom` を含める。再生成時の directive 引き継ぎは、明示した出力ファイルが同じ package directory に既にあればそれを（symlink 経由を含む）、それ以外では canonical `.gomi` を種にする。stdlib 短名（同名のファイル/ディレクトリがない場合）は既存 `.gomi` の read-only inspection として stdout に書く。診断は stderr の同形式ストリーム |
+| `gom info` | `.gom` 入力には `.gomi` 下書きをファイルまたは `-o -` で stdout に書く。ファイル入力も package-wide artifact を作るため同じ directory の直接 sibling `.gom` を含める。再生成時の directive 引き継ぎは、明示した出力ファイルが同じ package directory に既にあればそれを（symlink 経由を含む）、それ以外では canonical `.gomi` を種にする。未知 directive は解釈せず verbatim に保持する（付録 A）。stdlib 短名（同名のファイル/ディレクトリがない場合）は既存 `.gomi` の read-only inspection として stdout に書く。診断は stderr の同形式ストリーム |
 | `gom list` | import 可能な stdlib の短名を 1 行 1 件で stdout に書く（`import "list"` 等が受理する表そのもの）。`-external` は代わりに、作業ディレクトリの module 文脈から import 可能な Gom パッケージ（main module 内の `.gomi` 所在ディレクトリと `go list -m all` の build list 内の同。vendor mode が有効なら vendor 配下の `.gomi` 所在も vendored パスで列挙する — module vendoring は `<modRoot>/vendor`、workspace vendoring（`go work vendor`）は `<workroot>/vendor`（`modules.txt` に `## workspace` のあるものに限る）。workspace vendoring 下では `go list -m all` が使えないため `use` 成员は go.work と各 go.mod から読む）を import パスで列挙する — ファイルシステムを walk するため opt-in。メッセージは出さない |
 | `gom dump -phase` | フェーズの IR ツリーを stdout に書く。診断は stderr の同形式ストリーム |
 
@@ -935,6 +935,8 @@ test "rendered items" {
 - 行頭の `//gom:` だけが対象 — `x + //gom:...` のような行末は無効
 - 宣言に付着する形は doc コメントと同じ規則: 宣言直上に連続するコメント行の run の中にある行だけが付着し、空行を挟むと外れる
 - `gom fmt` はフォーマットでディレクティブ行を移動しない（付着 run を壊さない）
+- この表にない directive head は、main module の `.gom` / `.gomi` では W0004 warning になる。unknown な時点で付着規則を知らないため、file-scope と declaration-attached を区別しない。external module dependency（module cache・vendor・`replace` 先を含む）の `.gomi` では、forward compatibility のため未知 directive を黙って読み飛ばす
+- `gom info` が既存 `.gomi` を種に再生成するとき、未知 directive は解釈せず verbatim に保持する。宣言直上の連続した comment/attribute run にあるものはその宣言と一緒に、それ以外は top-level block として書く — 付着規則を推測する意味ではなく、将来の toolchain 向けの positional preservation である
 
 | ディレクティブ | 引数 | 付着位置 | 効果 | 関連 |
 | --- | --- | --- | --- | --- |

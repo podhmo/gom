@@ -1,0 +1,4 @@
+package ex
+
+//gom:privte fn hidden (x: Int) -> Int
+fn hidden (x: Int) -> Int = x
