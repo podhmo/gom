@@ -321,6 +321,7 @@ error[E0301]: non-exhaustive match on `Expr`
 - 末尾の catch-all は必須（ない場合 E0308 — Go の型スイッチに相当する `default` が必要; `gom:allow` で緩和可能だが、どの腕にも当たらない値は網羅性違反の panic になる）
 - `any` または空 interface を目標にした型テスト腕も catch-all として数え、末尾に限る
 - 同じ Go 表現の目標を重複して書けない（`Char` と `Int32` は同じ `case` になるため E0309）
+- 対象が named Go interface のとき、interface でない目標はその interface を implement できる型に限る（E0307 — Go の type switch は不可能な concrete case を拒否する）。interface 型の目標は、動的な値が両方の interface を implement しうるため許す
 - ガード（`if cond`）は使えない（E0307 — 型スイッチは fallthrough しないのでガードの意味を持てない）
 - 対象が `Go.Any` / named Go interface 以外のときは E0306
 

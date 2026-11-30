@@ -505,7 +505,8 @@ arm is either redundant or a mistake.`,
 interface value, and every arm must fit the Go type-switch shape:
 "type-test" arms (name : T / _ : T), then one catch-all ("_" or a
 plain variable) as the last arm. Literal, constructor and composite
-patterns cannot appear, the catch-all must come last, and guards
+patterns cannot appear, the catch-all must come last, a concrete
+target must be able to implement the subject interface, and guards
 ("if cond") are not supported on type-test matches yet — a Go type
 switch cannot fall through to a later case.`,
 		Example: `match x {   // x : Go.Any

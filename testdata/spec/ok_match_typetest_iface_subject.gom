@@ -1,0 +1,16 @@
+package ex
+
+import go "fmt"
+
+// A concrete target is legal when its emitted type implements the
+// subject interface. The Gom declared type's @method set carries the
+// implementation here.
+type Name = { text: String }
+
+@method
+fn (n: Name) string () -> String = n.text
+
+fn use (x : fmt.Stringer) -> String = match x {
+    n : Name -> n.text
+    _ -> "other"
+}

@@ -262,6 +262,11 @@ func (c *checker) checkTypeTestArms(e *syntax.Match, arms []MatchArm, subjT type
 					"duplicate type-test arm: an earlier arm already tests `"+key+"`").At(a.Sp))
 			} else {
 				seen[key] = a.Sp
+				if c.impossibleTypeTest(subjT, tp.Target) {
+					c.diags.Add(diag.Error("E0307",
+						"an impossible type-test arm: `"+types.Display(tp.Target, metaNamer())+
+							"` cannot implement the subject interface `"+types.Display(subjT, metaNamer())+"`").At(a.Sp))
+				}
 			}
 			// `case any` or an empty interface matches every value —
 			// it is a catch-all and must be the last arm.
@@ -282,6 +287,54 @@ func (c *checker) checkTypeTestArms(e *syntax.Match, arms []MatchArm, subjT type
 		c.diags.Add(diag.Error("E0308",
 			"a type-test match must end with a catch-all arm (`_` or a variable) — a value of any other Go type, including nil, falls through").At(e.Sp))
 	}
+}
+
+// impossibleTypeTest reports whether a concrete type-test target can
+// never appear in the subject interface's dynamic type set. Interface
+// targets stay possible even when the two interfaces are disjoint —
+// a dynamic type may implement both — and an instantiated named Go
+// type is left unproven because the boundary oracle cannot yet
+// reconstruct its method set.
+func (c *checker) impossibleTypeTest(subj, target types.Type) bool {
+	subj = types.Chase(subj)
+	target = types.Chase(target)
+	if isGoAny(subj) || isGoAny(target) || isGoErrorCon(target) {
+		return false
+	}
+	if ms, ok := c.src.(InterfaceKindSource); ok && ms.GoInterface(target) {
+		return false
+	}
+	if ms, ok := c.src.(InterfaceMethodSource); ok {
+		if _, ok := ms.InterfaceMethods(target); ok {
+			return false
+		}
+	}
+	if c.typeTestOpaqueTarget(target) {
+		return false
+	}
+	if c.implementsIface(subj, target) {
+		return false
+	}
+	if src, ok := c.src.(InterfaceSource); ok && src.InterfaceAssignable(target, subj) {
+		return false
+	}
+	return true
+}
+
+// typeTestOpaqueTarget reports whether target's method set is hidden
+// behind an instantiated named Go type the boundary oracle cannot
+// reconstruct. A pointer keeps its base type's methods, so look
+// through the pointer spelling too.
+func (c *checker) typeTestOpaqueTarget(t types.Type) bool {
+	t = types.Chase(t)
+	if g, ok := t.(*types.Go); ok {
+		return len(g.Args) != 0
+	}
+	if p, ok := t.(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 &&
+		!c.shadowedBuiltin("Ptr") {
+		return c.typeTestOpaqueTarget(p.Args[0])
+	}
+	return false
 }
 
 // checkBlock types `{ stmts }`. Every statement but the last must

@@ -1,0 +1,11 @@
+package ex
+
+import go "reflect"
+
+// A type-switch case over a named Go interface must be able to
+// implement that interface. `String` has none of reflect.Type's
+// methods, so Go rejects the generated type switch.
+fn bad (x : reflect.Type) -> Int = match x {
+    s : String -> 1
+    _ -> 0
+}
