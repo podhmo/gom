@@ -14,6 +14,10 @@ facts into types, validating once at boundaries, and letting exhaustive
 `match` expose every place affected by a design change. Idiomatic code
 therefore looks different from both typical Go and typical OCaml.
 
+Choose Gom for the part of a program that owns decisions over a closed
+set of states or outcomes. A Go service can keep its framework lifecycle
+and resources in Go and call Gom for those decisions.
+
 ## The core shape
 
 Prefer this pipeline:
@@ -104,6 +108,13 @@ until validation has enough context to reject or default it.
 because Go can produce it, but do not use nil as the internal missing
 value representation. Convert or reject it at the boundary.
 
+Use `Ptr.to_option` when you need a copy of a nullable pointee. Use
+`Ptr.is_nil` and keep the pointer when identity or shared mutation matters.
+A Go interface holding a typed nil pointer can itself be non-nil. Check
+the concrete pointer before boxing it when you own the producer. If an
+external interface contract permits typed nils, normalize the relevant
+concrete types in a Go adapter before passing the value into the core.
+
 ## Errors are data flow, not hidden control flow
 
 Use `Result` for expected failure. Use `try` when the function's own
@@ -154,10 +165,11 @@ fn validate_limit (raw: RawLimit) -> Result (Option Limit) String = match raw.te
 }
 ```
 
-The exact constructors are less important than the direction: once a
-`Limit` exists, functions accepting `Limit` do not parse or range-check
-it again. If validation is expensive or easy to forget, make the type
-boundary explicit.
+To preserve the positive limit invariant across a Gom package boundary,
+declare `type Limit` without a body in `.gomi` and expose validated
+construction and any operations callers need. Expose a sum's constructors
+when callers should own their own exhaustive decisions. Keep its
+representation abstract when the defining package owns those decisions.
 
 ## Put Go interop at ownership boundaries
 
@@ -177,6 +189,12 @@ callback-driven:
 Direct interop is fine for small scripts and CLI edges. A separate
 adapter package earns its cost when the same external object crosses
 several features or when its lifecycle/invariants are non-local.
+
+When Gom code converts between `List` and `Go.Slice`, only the outer
+slice is copied. For example, the inner slices of `List (Go.Slice T)`
+can still share Go storage. A Go caller of a generated Gom API passes
+or receives the Gom representation directly, so it must treat shared
+`List` backing as read-only.
 
 For package APIs, treat `.gomi` as the designed public surface. Hide
 implementation helpers rather than letting regeneration accidentally
@@ -218,17 +236,21 @@ zero-cost. The important caveats are:
 
 - curried functions can allocate or cross inline boundaries when stored
   as function values;
-- generated `match` may introduce payload temporaries even when the
-  handwritten Go equivalent is smaller;
+- a generated `match` and its handwritten equivalent can have different
+  inlining costs;
 - boundary conversions can copy slices or box values;
 - the invalid-variant fallback is intentionally present because Go can
   construct values outside Gom's contract.
 
-Measure before contorting source. The repository's `bench/` harness
-compares generated and handwritten shapes; use before/after medians on
-the same machine, and separate direct calls from opaque function-value
-calls when inlining matters. Readability normally wins unless a hot
-path measurement says otherwise.
+Measure before contorting source. The repository's
+[benchmark harness](../../bench/README.md) compares generated and
+handwritten shapes. Use before/after medians on the same machine and
+separate direct calls from opaque function-value calls when inlining
+matters. If a direct-call gap shrinks with opaque calls, check the Go
+compiler's `-gcflags=-m=2` output for inlining
+decisions before changing the match. Compare `ns/op`, `B/op`, and
+`allocs/op` with `-benchmem`, including any conversions paid by the
+production call site.
 
 ## Decision checklist
 
