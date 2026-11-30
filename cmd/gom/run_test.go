@@ -335,6 +335,65 @@ fn main () -> Unit = {
 	}
 }
 
+// TestLocalDevelopmentBinaryRunAndInitOffline: a binary built from an
+// unpublished source checkout must bootstrap through that checkout rather
+// than treating its VCS pseudo-version as a released module dependency.
+// The explicit-source environment is empty here: the compiler finds the
+// checkout embedded in its own build metadata.
+func TestLocalDevelopmentBinaryRunAndInitOffline(t *testing.T) {
+	if testing.Short() {
+		t.Skipf("long test: builds gom, then runs go build + exec, skipping in short mode")
+	}
+
+	haveGo(t)
+	root := mustRepoRoot(t)
+	bin := filepath.Join(t.TempDir(), "gom")
+	build := exec.Command("go", "build", "-o", bin, "./cmd/gom")
+	build.Dir = root
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build local gom binary: %v\n%s", err, out)
+	}
+
+	env := replaceEnv(os.Environ(), "GOM_TOOLCHAIN_ROOT", "")
+	env = replaceEnv(env, "GOPROXY", "off")
+	env = replaceEnv(env, "GOSUMDB", "off")
+	env = replaceEnv(env, "GOWORK", "off")
+	env = replaceEnv(env, "GOMODCACHE", isolatedModCache(t))
+
+	dir := writeFiles(t, map[string]string{
+		"m.gom": `package main
+
+import go "fmt"
+
+fn main () -> Unit = {
+  ignore (fmt.Println "offline")
+  ()
+}
+`,
+	})
+	runCmd := exec.Command(bin, "run", filepath.Join(dir, "m.gom"))
+	runCmd.Dir = dir
+	runCmd.Env = env
+	if out, err := runCmd.CombinedOutput(); err != nil {
+		t.Fatalf("offline module-external run: %v\n%s", err, out)
+	} else if string(out) != "offline\n" {
+		t.Fatalf("offline run output = %q", out)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "go.mod")); !os.IsNotExist(err) {
+		t.Fatalf("scratch go.mod remained or stat failed: %v", err)
+	}
+
+	initDir := filepath.Join(t.TempDir(), "hello")
+	initCmd := exec.Command(bin, "init", "-dir", initDir, "example.com/hello")
+	initCmd.Env = env
+	if out, err := initCmd.CombinedOutput(); err != nil {
+		t.Fatalf("offline gom init: %v\n%s", err, out)
+	}
+	if _, err := os.Stat(filepath.Join(initDir, "go.mod")); err != nil {
+		t.Fatalf("init go.mod missing: %v", err)
+	}
+}
+
 // TestRunOutsideModuleLocalDependency: the scratch module is rooted at
 // the run package directory. Imports under its fixed module path resolve
 // module-local packages just as they do in a real module.

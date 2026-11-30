@@ -19,9 +19,11 @@ const scratchModulePath = "gom.local/scratch"
 
 // toolchainRequirement renders the require/replace pair a generated
 // module needs so generated imports of github.com/podhmo/gom/rt and
-// stdlib resolve. Release builds use their own module version. A local
-// source checkout is used for development binaries; GOM_TOOLCHAIN_ROOT
-// is the explicit override for test and vendor setups.
+// stdlib resolve. Module-proxy builds use their own module version.
+// VCS-stamped local builds are development binaries even when Go gives
+// them a pseudo-version: they use their source checkout instead. The
+// checkout path is compile-time metadata, so a moved or trimmed binary
+// needs GOM_TOOLCHAIN_ROOT as the explicit override.
 func toolchainRequirement() (requirement, replace string, err error) {
 	if root := os.Getenv("GOM_TOOLCHAIN_ROOT"); root != "" {
 		abs, e := filepath.Abs(root)
@@ -33,15 +35,41 @@ func toolchainRequirement() (requirement, replace string, err error) {
 		}
 		return "github.com/podhmo/gom v0.0.0", "github.com/podhmo/gom => " + modPathLiteral(abs), nil
 	}
-	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
-		if strings.HasPrefix(bi.Main.Path, "github.com/podhmo/gom") {
-			return "github.com/podhmo/gom " + bi.Main.Version, "", nil
+	bi, hasBuildInfo := debug.ReadBuildInfo()
+	if hasBuildInfo && isModuleProxyToolchainBuild(bi) {
+		return "github.com/podhmo/gom " + bi.Main.Version, "", nil
+	}
+	if root, ok := compileTimeSourceRoot(); ok {
+		return "github.com/podhmo/gom v0.0.0", "github.com/podhmo/gom => " + modPathLiteral(root), nil
+	}
+	if hasBuildInfo && strings.HasPrefix(bi.Main.Path, "github.com/podhmo/gom") && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		return "", "", fmt.Errorf("gom binary was built from source version %s, but that source checkout is unavailable; set GOM_TOOLCHAIN_ROOT to a github.com/podhmo/gom checkout or use a released gom binary", bi.Main.Version)
+	}
+	return "", "", fmt.Errorf("cannot determine the github.com/podhmo/gom module version used by this gom binary; set GOM_TOOLCHAIN_ROOT to a github.com/podhmo/gom checkout or use a released gom binary")
+}
+
+// isModuleProxyToolchainBuild distinguishes binaries fetched through the
+// Go module proxy (`go install github.com/podhmo/gom/cmd/gom@vX.Y.Z`)
+// from local repository builds. Local module builds receive a pseudo-
+// version plus vcs stamps; treating that pseudo-version as a require
+// would ask the proxy for a commit that may never be published.
+func isModuleProxyToolchainBuild(bi *debug.BuildInfo) bool {
+	if bi.Main.Version == "" || bi.Main.Version == "(devel)" || !strings.HasPrefix(bi.Main.Path, "github.com/podhmo/gom") {
+		return false
+	}
+	for _, setting := range bi.Settings {
+		if setting.Key == "vcs.revision" && setting.Value != "" {
+			return false
 		}
 	}
+	return true
+}
+
+func compileTimeSourceRoot() (string, bool) {
 	if _, file, _, ok := runtime.Caller(0); ok {
 		for d := filepath.Dir(file); ; d = filepath.Dir(d) {
 			if isGomSourceRoot(d) {
-				return "github.com/podhmo/gom v0.0.0", "github.com/podhmo/gom => " + modPathLiteral(d), nil
+				return d, true
 			}
 			parent := filepath.Dir(d)
 			if parent == d {
@@ -49,7 +77,7 @@ func toolchainRequirement() (requirement, replace string, err error) {
 			}
 		}
 	}
-	return "", "", fmt.Errorf("cannot determine the github.com/podhmo/gom module version used by this gom binary")
+	return "", false
 }
 
 func modPathLiteral(path string) string {
