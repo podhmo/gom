@@ -252,7 +252,7 @@ func (c *checker) methodRawSigMatch(s *types.Func, n InterfaceMethod, emitted bo
 			if !c.methodRawTypeEqual(c.methodEmittedType(p.Type), n.RawParams[i]) {
 				return false
 			}
-		} else if !c.methodBoundaryTypeMatch(p.Type, n.RawParams[i], true) {
+		} else if !c.methodBoundaryParamTypeMatch(p.Type, n.RawParams[i]) {
 			return false
 		}
 	}
@@ -345,7 +345,23 @@ func (c *checker) methodBoundaryEmittedType(t types.Type, root bool) types.Type 
 			}
 		}
 	}
-	return c.methodEmittedTypeForMethod(t)
+	return c.methodEmittedType(t)
+}
+
+// methodBoundaryParamTypeMatch is methodBoundaryTypeMatch for an
+// @method parameter. Only this position uses codegen's flat func
+// spelling for a ≥2-arrow type; method results keep the curried repr.
+func (c *checker) methodBoundaryParamTypeMatch(u, r types.Type) bool {
+	if c.typeHasShadowedBuiltin(u) {
+		return false
+	}
+	emitted := c.methodBoundaryEmittedType(u, true)
+	if _, ok := types.Chase(u).(*types.Func); ok {
+		emitted = c.methodEmittedTypeForMethod(emitted)
+	}
+	uk := types.CanonGoRepr(types.GoRepr(emitted))
+	rk := types.CanonGoRepr(types.GoRepr(r))
+	return uk != "" && uk == rk
 }
 
 // methodEmittedTypeForMethod is methodEmittedType plus the method
