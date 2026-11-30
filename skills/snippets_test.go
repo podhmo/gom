@@ -198,7 +198,11 @@ func TestSkillSnippets(t *testing.T) {
 	var snippets []snippet
 	for _, e := range entries {
 		if e.IsDir() && e.Name() != "testdata" {
-			snippets = append(snippets, extractSnippets(t, e.Name())...)
+			found := extractSnippets(t, e.Name())
+			if e.Name() == "gom-agent-guide" && len(found) == 0 {
+				t.Fatal("no gom/gomi snippets found under skills/gom-agent-guide")
+			}
+			snippets = append(snippets, found...)
 		}
 	}
 	if len(snippets) == 0 {

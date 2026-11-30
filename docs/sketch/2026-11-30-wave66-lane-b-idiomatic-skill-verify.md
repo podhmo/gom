@@ -15,7 +15,9 @@
   - generated-code performance は benchmark で判断する
 - `.devin/skills/idiomatic-gom` symlink を追加し、この repo の Devin skill として参照できるようにした
 - `skills/gom-agent-guide/SKILL.md` から design judgment 用の導線だけを張った。言語仕様・compiler guide の本文は変更しない
-- `skills/snippets_test.go` の snippet extraction を `gom-agent-guide` 固定から `skills/<name>/` 全般へ広げ、idiomatic-gom の `gom` block も `gom check` で検証されるようにした
+- `skills/snippets_test.go` の snippet extraction を `gom-agent-guide` 固定から `skills/<name>/` 全般へ広げ、idiomatic-gom の `gom` block も `gom check` で検証されるようにした。`gom-agent-guide` だけは snippet 0 件を fail にして、従来の guard を維持した
+- review feedback を受け、nil boundary の具体手段、abstract type による validate once、Go boundary tool ladder、Go-facing ownership caveat、dated performance measurements、typed nil/shallow copy の注意を追加した。詳細は `references/go-boundary.md` / `references/performance.md` に分けた
+- `agents/openai.yaml` を追加し、`gom-agent-guide` と同じ OpenAI skill 配布形に揃えた
 
 ## 検証
 
@@ -27,9 +29,9 @@
 
 初版は「意思決定の checklist」に寄せ、個別構文の再説明を避けた。`gom-agent-guide` と重複する syntax/toolchain 知識はリンクに留め、こちらは type design・boundary・ownership・measurement だけを持つ。
 
-言語仕様の変更、compiler 内部 guide の再編、tutorial/examples の改修は scope 外。performance 節は wave66 lane A の invalid variant fallback 改善後も残る一般的注意として書き、特定 version の cost 数値は skill へ埋め込まなかった。
+言語仕様の変更、compiler 内部 guide の再編、tutorial/examples の改修は scope 外。performance 節は wave66 lane A の invalid variant fallback 改善後の数値を日付付きで書き、恒久仕様ではなく再計測対象として扱う。
 
 ## 残件
 
-- 実使用レビューはまだない。利用者/エージェントが迷った箇所を見て、例や checklist の不足を後続 wave で補う
+- 実使用レビューはまだない。利用者/エージェントが迷った箇所を見て、例や checklist の不足を後続 wave で補う。PR review で指摘された nil safety / validate once / interop ladder / performance facts は取り込み済み
 - `.gomi` 公開面・module publish との関係は最小限の記述。publish workflow は wave66 lane F の調査対象
