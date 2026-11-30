@@ -849,10 +849,36 @@ func (l *lowerer) sameEmittedType(a, b types.Type) bool {
 	if types.Equal(a, b) {
 		return true
 	}
-	ac, aok := types.Chase(a).(*types.Con)
-	bc, bok := types.Chase(b).(*types.Con)
-	if !aok || !bok || ac.Qual != "" || bc.Qual != "" ||
-		len(ac.Args) != 0 || len(bc.Args) != 0 || l.declaredT(ac) || l.declaredT(bc) {
+	a = types.Chase(a)
+	b = types.Chase(b)
+	if ag, ok := a.(*types.Go); ok {
+		bg, ok := b.(*types.Go)
+		if !ok || ag.Ref != bg.Ref || len(ag.Args) != len(bg.Args) {
+			return false
+		}
+		for i := range ag.Args {
+			if !l.sameEmittedType(ag.Args[i], bg.Args[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	ac, aok := a.(*types.Con)
+	bc, bok := b.(*types.Con)
+	if !aok || !bok || ac.Qual != bc.Qual {
+		return false
+	}
+	if ac.Name == bc.Name && len(ac.Args) == len(bc.Args) &&
+		(ac.Qual != "" || !l.declaredT(ac)) {
+		for i := range ac.Args {
+			if !l.sameEmittedType(ac.Args[i], bc.Args[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	if len(ac.Args) != 0 || len(bc.Args) != 0 || ac.Qual != "" ||
+		l.declaredT(ac) || l.declaredT(bc) {
 		return false
 	}
 	return (ac.Name == "Int" && bc.Name == "Int64") ||
