@@ -32,4 +32,6 @@ uppercase は constructor/type 側の語彙で、uppercase value helper は通�
 
 ## 検証
 
+記載場所の確認: 現行挙動は `docs/spec.md` §7 の `gom info` 項と付録 A `//gom:private`、`docs/design.md` §3 `internal/iface/`、`gom-agent-guide` Agent Workflow にすでに書かれている。lane E decision へもその cross-reference を足した。
+
 ドキュメントのみの変更。`go generate ./internal/tool/decisionsdoc`、`gofmt -l .` 空、`go vet ./...`、`go test ./...`、`sh scripts/check-sumtype.sh` を通した。

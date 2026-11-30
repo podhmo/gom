@@ -7,6 +7,8 @@
 
 wave63 で、prior `.gomi` の公開宣言にも `//gom:private` claim にもない新規 lowercase `fn` / 単一名 `let` を再生成時に private 側へ置く default を採用した。当時は型宣言と複数名 `let` を対象外とし、uppercase value を含めた再検討は wave66 lane E に残った。
 
+この挙動はすでに利用者向けの正へ書かれている。`docs/spec.md` §7 の `gom info` 項は新規 `fn` / 単一名 `let` の private default と、型宣言・複数名 `let` が対象外であることを明示し、付録 A の `//gom:private` 行も同じ再生成規則を説明する。`docs/design.md` §3 の `internal/iface/` 項は compiler 内部の責務として新規 lowercase value private default を持つ。`gom-agent-guide` の Agent Workflow も、再生成時に新規 lowercase `fn` / single-name `let` が private claim になることを案内している。この decision は新規規則の追加ではなく、既存規則の対象範囲を再確認した記録である。
+
 ## 調査結果
 
 - repository 内の top-level `let` を粗く走査すると、uppercase 単名の `let` は 0 件だった。Gom では uppercase は constructor/type 側の語彙であり、uppercase value helper は通常の書き方ではない
