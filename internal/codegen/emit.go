@@ -738,6 +738,11 @@ func (g *gen) inlinePayloadProjections(b *core.Body, narrowed *resolve.Symbol) (
 		return b, subst
 	}
 	drop := map[int]bool{}
+	type projectionKey struct {
+		field string
+		index int
+	}
+	claimed := map[projectionKey]bool{}
 	for i, l := range b.Lets {
 		if l.Name.Discard || l.Name.Sym == nil || !types.Equal(l.Name.Typ, l.X.Type()) {
 			continue
@@ -753,6 +758,19 @@ func (g *gen) inlinePayloadProjections(b *core.Body, narrowed *resolve.Symbol) (
 		if bodyUseCountFrom(b, l.Name.Sym, i+1) != 1 {
 			continue
 		}
+		field := ""
+		if fg.Field != nil {
+			field = fg.Field.Name
+		}
+		key := projectionKey{field: field, index: fg.Index}
+		if claimed[key] {
+			// Two bindings of the same payload projection are independent
+			// copies in the unoptimized emission. Inlining both would make
+			// them aliases of the narrowed subject's field, so a mutating
+			// Go method call through one would be visible through the other.
+			continue
+		}
+		claimed[key] = true
 		drop[i] = true
 		proj := fg
 		subst[l.Name.Sym] = func() ast.Expr { return g.atom(proj) }

@@ -294,3 +294,36 @@ func fakeSrc() []byte {
 	}
 	return b
 }
+
+func TestInlinePayloadProjectionsKeepsOneCopyPerProjection(t *testing.T) {
+	nB, narrowed := vbind("v", shapeT)
+	xB, xS := vbind("x", types.Int)
+	yB, yS := vbind("y", types.Int)
+	projection := func() *core.FieldGet {
+		return &core.FieldGet{Sp: tsp(), Typ: types.Int,
+			Recv: vref(narrowed, shapeT), Field: fdsym("x"), Index: 0}
+	}
+	body := &core.Body{
+		Lets: []*core.Let{
+			{Sp: tsp(), Name: xB, X: projection()},
+			{Sp: tsp(), Name: yB, X: projection()},
+		},
+		Tail: &core.Binary{Sp: tsp(), Typ: types.Int, Op: syntax.BinAdd,
+			X: vref(xS, types.Int), Y: vref(yS, types.Int)},
+	}
+	g := &gen{}
+	got, subst := g.inlinePayloadProjections(body, narrowed)
+	if len(got.Lets) != 1 {
+		t.Fatalf("len(lets) = %d, want 1 — duplicate projections must not both inline", len(got.Lets))
+	}
+	if len(subst) != 1 {
+		t.Fatalf("len(subst) = %d, want 1", len(subst))
+	}
+	if _, ok := subst[xS]; !ok {
+		t.Fatalf("first projection binding was not inlined; got bindings %#v", subst)
+	}
+	if got.Lets[0].Name.Sym != yS {
+		t.Fatalf("remaining copy binds %v, want the second projection binding", got.Lets[0].Name.Sym)
+	}
+	_ = nB
+}
