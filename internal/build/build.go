@@ -406,6 +406,9 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 	for _, i := range impl {
 		allow, wdiags := diag.ScanAllow(ins[i].Src, ins[i].Path)
 		allows[ins[i].Path] = allow
+		if !o.IgnoreUnknownDirectives {
+			wdiags = append(wdiags, diag.ScanUnknownGomDirectives(ins[i].Src, ins[i].Path)...)
+		}
 		wdiags = diag.DemoteAllowed(wdiags, allows)
 		results[i].Diagnostics = append(results[i].Diagnostics, wdiags...)
 	}
