@@ -153,7 +153,15 @@ func bodyUses(b *core.Body, sym *resolve.Symbol) bool {
 // after index start, or by the tail — the scope of a binding at
 // index start-1.
 func bodyUsesFrom(b *core.Body, sym *resolve.Symbol, start int) bool {
-	return bodyUseCountFrom(b, sym, start) != 0
+	if b == nil {
+		return false
+	}
+	for _, l := range b.Lets[start:] {
+		if exprUses(l.X, sym) {
+			return true
+		}
+	}
+	return exprUses(b.Tail, sym)
 }
 
 // bodyUseCountFrom is bodyUsesFrom's counting form. Atom-inlining
@@ -168,6 +176,177 @@ func bodyUseCountFrom(b *core.Body, sym *resolve.Symbol, start int) int {
 		n += exprUseCount(l.X, sym)
 	}
 	return n + exprUseCount(b.Tail, sym)
+}
+
+func atomUses(a core.Atom, sym *resolve.Symbol) bool {
+	switch a := a.(type) {
+	case *core.Var:
+		return a.Sym == sym
+	case *core.Lit:
+		return false
+	case *core.FuncRef:
+		return a.Sym == sym
+	case *core.CtorRef:
+		return a.Sym == sym
+	case *core.GoFuncRef:
+		return a.Recv != nil && atomUses(a.Recv, sym)
+	case *core.FieldGet:
+		return atomUses(a.Recv, sym)
+	default:
+		panic("unreachable")
+	}
+}
+
+func atomsUses(as []core.Atom, sym *resolve.Symbol) bool {
+	for _, a := range as {
+		if atomUses(a, sym) {
+			return true
+		}
+	}
+	return false
+}
+
+func exprUses(e core.Expr, sym *resolve.Symbol) bool {
+	switch e := e.(type) {
+	case *core.Var, *core.Lit, *core.FuncRef, *core.CtorRef,
+		*core.GoFuncRef, *core.FieldGet:
+		return atomUses(e.(core.Atom), sym)
+	case *core.Closure:
+		return funcUses(e.Fn, sym)
+	case *core.GoFunc:
+		if atomUses(e.X, sym) {
+			return true
+		}
+		for _, in := range e.In {
+			if exprUses(in, sym) {
+				return true
+			}
+		}
+		return false
+	case *core.Uncurry:
+		return exprUses(e.X, sym)
+	case *core.CallDirect:
+		return atomsUses(e.Args, sym)
+	case *core.CtorApp:
+		return atomsUses(e.Args, sym)
+	case *core.CallFunc:
+		return atomUses(e.Fn, sym) || atomsUses(e.Args, sym)
+	case *core.CallGo:
+		return callGoUses(e, sym)
+	case *core.CallBuiltin:
+		return atomsUses(e.Args, sym)
+	case *core.Unary:
+		return atomUses(e.X, sym)
+	case *core.Binary:
+		return atomUses(e.X, sym) || atomUses(e.Y, sym)
+	case *core.Equal:
+		return atomUses(e.X, sym) || atomUses(e.Y, sym)
+	case *core.FieldSet:
+		return atomUses(e.Recv, sym) || atomUses(e.Value, sym)
+	case *core.If:
+		return atomUses(e.Cond, sym) || bodyUses(e.Then, sym) || bodyUses(e.Else, sym)
+	case *core.Match:
+		return dtreeUses(e.Tree, sym)
+	case *core.SelectExpr:
+		for _, a := range e.Arms {
+			if selArmUses(a, sym) {
+				return true
+			}
+		}
+		return false
+	case *core.Spawn:
+		return bodyUses(e.Body, sym)
+	case *core.Defer:
+		return e.F != nil && atomUses(e.F, sym)
+	case *core.ForRange:
+		return atomUses(e.Iter, sym) || bodyUses(e.Body, sym)
+	case *core.TupleNew:
+		return atomsUses(e.Elems, sym)
+	case *core.ListNew:
+		return atomsUses(e.Elems, sym) || (e.Rest != nil && atomUses(e.Rest, sym))
+	case *core.RecordNew:
+		for _, f := range e.Fields {
+			if atomUses(f.Value, sym) {
+				return true
+			}
+		}
+		return false
+	case *core.RecordUpdate:
+		if atomUses(e.Rec, sym) {
+			return true
+		}
+		for _, f := range e.Fields {
+			if atomUses(f.Value, sym) {
+				return true
+			}
+		}
+		return false
+	case *core.TailCall:
+		return atomsUses(e.Args, sym) || atomsUses(e.Prepend, sym)
+	case *core.EscapeResult:
+		return atomUses(e.X, sym)
+	case *core.EscapeCall:
+		return callGoUses(e.Call, sym)
+	case *core.ResultFromGo:
+		return callGoUses(e.Call, sym)
+	case *core.OptionFromGo:
+		return callGoUses(e.Call, sym)
+	case *core.TryAs:
+		return atomUses(e.X, sym)
+	case *core.TupleFromGo:
+		return callGoUses(e.Call, sym)
+	case *core.ErrorFromGo:
+		return callGoUses(e.Call, sym)
+	case *core.Conv:
+		return atomUses(e.X, sym)
+	default:
+		panic("unreachable")
+	}
+}
+
+func funcUses(fn *core.Func, sym *resolve.Symbol) bool {
+	return fn != nil && bodyUses(fn.Body, sym)
+}
+
+func callGoUses(c *core.CallGo, sym *resolve.Symbol) bool {
+	return (c.Fn != nil && atomUses(c.Fn, sym)) ||
+		(c.Recv != nil && atomUses(c.Recv, sym)) || atomsUses(c.Args, sym)
+}
+
+func selArmUses(a core.SelArm, sym *resolve.Symbol) bool {
+	switch a := a.(type) {
+	case *core.SelRecv:
+		return atomUses(a.Chan, sym) || bodyUses(a.Body, sym)
+	case *core.SelSend:
+		return atomUses(a.Chan, sym) || atomUses(a.Value, sym) || bodyUses(a.Body, sym)
+	case *core.SelDefault:
+		return bodyUses(a.Body, sym)
+	default:
+		panic("unreachable")
+	}
+}
+
+func dtreeUses(t core.DTree, sym *resolve.Symbol) bool {
+	switch t := t.(type) {
+	case *core.DLeaf:
+		return bodyUses(t.Body, sym)
+	case *core.DGuard:
+		return atomUses(t.Cond, sym) || dtreeUses(t.Then, sym) || dtreeUses(t.Else, sym)
+	case *core.DSwitch:
+		if atomUses(t.Subj, sym) {
+			return true
+		}
+		for _, c := range t.Cases {
+			if bodyUses(c.Body, sym) {
+				return true
+			}
+		}
+		return t.Default != nil && dtreeUses(t.Default, sym)
+	case *core.DPanic:
+		return atomUses(t.Subj, sym)
+	default:
+		panic("unreachable")
+	}
 }
 
 func atomUseCount(a core.Atom, sym *resolve.Symbol) int {
