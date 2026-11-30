@@ -281,6 +281,9 @@ func (g *gen) indexDecls(f *core.File) {
 			row.base = g.safeIdent(exportName(row.name))
 		} else {
 			row.base = g.safeIdent(core.PrivateTypeName(row.name))
+			if row.base == "main" || row.base == "init" {
+				row.base += "1"
+			}
 		}
 		types = append(types, row)
 	}

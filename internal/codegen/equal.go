@@ -199,12 +199,14 @@ func (g *gen) eqField(f *core.EqField, base string) ast.Expr {
 // type switch whose arms compare payloads — the dynamic reading the
 // evaluator's VVariant case performs.
 func (g *gen) eqSum(d *core.EqDecl, a, b string) {
+	taken := map[string]bool{}
+	av, bv := g.freshTypeSafe("av", taken), g.freshTypeSafe("bv", taken)
 	g.raw("if " + a + " == nil || " + b + " == nil")
 	g.open()
 	g.raw("return " + a + " == nil && " + b + " == nil")
 	g.nl()
 	g.close()
-	g.raw("switch av := " + a + ".(type)")
+	g.raw("switch " + av + " := " + a + ".(type)")
 	g.open()
 	for i := range d.Plan.Variants {
 		v := &d.Plan.Variants[i]
@@ -222,7 +224,7 @@ func (g *gen) eqSum(d *core.EqDecl, a, b string) {
 			g.nl()
 			continue
 		}
-		g.raw("bv, ok := " + b + ".(")
+		g.raw(bv + ", ok := " + b + ".(")
 		g.typ(vt)
 		g.raw(")")
 		g.nl()
@@ -230,7 +232,7 @@ func (g *gen) eqSum(d *core.EqDecl, a, b string) {
 		for j := range v.Fields {
 			f := &v.Fields[j]
 			g.raw(" && ")
-			g.expr(g.eqExpr(f.Plan, g.eqVariantField(f, "av"), g.eqVariantField(f, "bv")))
+			g.expr(g.eqExpr(f.Plan, g.eqVariantField(f, av), g.eqVariantField(f, bv)))
 		}
 		g.nl()
 	}
