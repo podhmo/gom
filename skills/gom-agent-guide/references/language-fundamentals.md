@@ -385,7 +385,9 @@ fn add_res (a: Int) (b: Int) -> Result Int String = Ok (a + b)
 ## Compiler-registered helpers
 
 `View`, `Array`, and `Ref` are compiler-registered rather than
-`.gomi` modules, so `gom info` cannot enumerate their members.
+`.gomi` modules. Query exact member signatures with `gom info View`,
+`gom info Array`, or `gom info Ref` — synthetic read-only output, not
+a `.gomi` seed.
 Their important semantic constraints are:
 
 - **`View a`** is a read-only sub-view of a `List`; sub-slicing and

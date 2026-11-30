@@ -2477,6 +2477,51 @@ func TestInfoStdlibShortNameInspection(t *testing.T) {
 	}
 }
 
+// TestInfoCompilerRegisteredInspection exercises the synthetic
+// read-only inventory of members that have no .gomi artifact.
+func TestInfoCompilerRegisteredInspection(t *testing.T) {
+	t.Parallel()
+
+	code, out, errout := invoke("info", "Go.Map")
+	if code != 0 {
+		t.Fatalf("gom info Go.Map: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	for _, want := range []string{
+		"synthetic compiler-registered member inspection",
+		"not a valid .gomi seed",
+		"fn make [k comparable, v any] () -> Go.Map k v",
+		"// backing: github.com/podhmo/gom/rt.MapMake",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("gom info Go.Map stdout missing %q:\n%s", want, out)
+		}
+	}
+	sum := lastSummary(t, errout)
+	if sum["ok"] != true {
+		t.Errorf("gom info Go.Map summary.ok = %v, want true", sum["ok"])
+	}
+
+	code, out, errout = invoke("info", "List")
+	if code != 0 {
+		t.Fatalf("gom info List: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(out, "fn view [a any] (p0: List a) -> View a") {
+		t.Errorf("gom info List missing compiler-added view:\n%s", out)
+	}
+	if strings.Contains(out, "fn map ") {
+		t.Errorf("gom info List duplicates .gomi-owned members:\n%s", out)
+	}
+
+	code, _, errout = invoke("info", "-o", "x.gomi", "Chan")
+	if code == 0 || !strings.Contains(errout, "synthetic and read-only") {
+		t.Fatalf("compiler inspection with output file: exit %d, stderr=%q", code, errout)
+	}
+	code, _, errout = invoke("info", "Chan", "Ptr")
+	if code == 0 || !strings.Contains(errout, "exactly one module name") {
+		t.Fatalf("multiple compiler modules: exit %d, stderr=%q", code, errout)
+	}
+}
+
 // TestInfoDraftWritesGomi exercises `gom info`: a package without an
 // interface file gets a draft .gomi generated beside its sources, and
 // a subsequent `gom check` accepts implementation and interface.

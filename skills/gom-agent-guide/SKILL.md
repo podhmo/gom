@@ -268,11 +268,13 @@ duplicate-arm checks.
   is data-last: `xs |> List.map f` pipelines because the collection
   being worked on is the final parameter. Functions that can miss
   generally return `Option` rather than panicking.
-  Some surfaces are compiler-registered rather than `.gomi` modules,
-  so `gom info` cannot enumerate them: use
+  Some surfaces are compiler-registered rather than `.gomi` modules.
+  Query their exact signatures with capitalized synthetic inspections
+  such as `gom info Chan`, `gom info Array`, `gom info Go.Map`, or
+  `gom info List` (the mixed modules show only compiler-added members;
+  lowercase `gom info list` prints the `.gomi`). Use
   [references/language-fundamentals.md](references/language-fundamentals.md)
-  for `View`/`Array`/`Ref` rules and the compiler-only conversion
-  members, and
+  for `View`/`Array`/`Ref` rules and
   [references/concurrency.md](references/concurrency.md) for
   `Chan`/`Task` rules.
 
@@ -1008,7 +1010,7 @@ prints the pointer and exits 2).
 | `gom init [-dir DIR] [MODULE-PATH]` | Create `go.mod` and a runnable `main.gom` template. Existing files are not overwritten; an existing Go module gets only the additive Gom dependency it needs. If init fails, files it created or edited are rolled back, while pre-existing user files stay untouched; the directory itself and concurrent external rewrites are outside that guarantee. |
 | `gom fmt [-w\|-d\|-l\|--check] FILE...` | Canonical formatter; `-` reads stdin. stdout carries the artifact; message stream to stderr. |
 | `gom fix FILE...` | Apply the `safe` fixes diagnostics carry, including canonical insertion of a missing stdlib short-name import when the compiler proves that edit safe. |
-| `gom info [-o OUT] FILE\|DIR...` | Draft `.gomi` interfaces from implementations; `-o -` prints to stdout. `gom info <stdlib-short-name>` instead prints that stdlib package's existing `.gomi` read-only — the canonical way to inspect current stdlib `.gomi` members. The short-name form applies only when no same-named file/dir exists in the working directory, and external resolution uses the current module context. |
+| `gom info [-o OUT] FILE\|DIR...` | Draft `.gomi` interfaces from implementations; `-o -` prints to stdout. `gom info <stdlib-short-name>` instead prints that stdlib package's existing `.gomi` read-only — the canonical way to inspect current stdlib `.gomi` members. `gom info <CapitalizedName>` prints a synthetic compiler-registered member inspection (`Chan`, `Task`, `Ptr`, `Array`, `Go.Map`, ...); it is read-only and not a valid `.gomi` seed. Name forms apply only when no same-named file/dir exists in the working directory. |
 | `gom guide [-o DIR] [FILE]` | List or print the `gom-agent-guide` / `idiomatic-gom` files embedded in this exact binary, or copy them into DIR for an agent-specific installation. Works offline and matches the installed toolchain version. |
 | `gom explain [CODE]` | Error-code explanations; no argument lists them all. |
 | `gom schema` | JSON Schema of the diagnostic stream. |
@@ -1033,6 +1035,7 @@ Useful: `gom check f.gom | jq -r 'select(.kind=="diagnostic") |
   explains a diagnostic, `gom explain` lists all codes,
   `gom list` prints importable stdlib short names,
   `gom info <short-name>` prints that package's current `.gomi`,
+  capitalized `gom info <Name>` prints compiler-registered members,
   `gom dump -phase=...` shows intermediate IR, `gom schema` prints
   the diagnostic-stream schema, and `gom guide` prints or copies this
   embedded guide snapshot.
