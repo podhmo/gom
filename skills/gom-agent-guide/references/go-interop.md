@@ -371,6 +371,28 @@ explicit extern wins — `extern go "errors" { fn New (msg: String)
 -> Result Unit GoError }` restores the default. (P3-5 +
 error-result-bindings — compiler decisions, Nov 2026.)
 
+For a third-party error constructor that returns a lone `error`, the
+same override avoids a handwritten Go shim. `github.com/pkg/errors.Errorf`
+otherwise imports as `Result Unit GoError` (a fallible operation), even
+though it always constructs a non-nil stack-carrying error. Rebind it as
+never-nil and call it with ordinary variadic syntax:
+
+```gom skip
+import go "github.com/pkg/errors"
+
+extern go "github.com/pkg/errors" {
+  fn Errorf (format: String) (args: List Go.Any) -> GoError
+}
+
+fn missing () -> GoError = errors.Errorf("missing %s: %d", "gist", 42)
+```
+
+The variadic parameter keeps the imported list shape in the extern
+declaration; callers still write `errors.Errorf("...", a, b)`. `%+v`
+prints the package's stack trace, and generated `//line` pragmas let the
+frame point at the `.gom` source. Use `@extern` + handwritten Go only
+when adapting behavior beyond this signature re-view.
+
 Evaluator note: `gom test`/eval does not run the Go side, so an
 extern-bound member still needs a stub — and the stub returns the
 *declared* shape directly. For `Option`/`Result` overrides that
