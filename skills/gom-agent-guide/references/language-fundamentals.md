@@ -291,7 +291,11 @@ Pattern forms (spec 4.1):
   and must be last; guards are not allowed; `p : Go.Any` is itself
   a catch-all that keeps the box's recorded type. Targets dedupe
   by emitted Go repr — `Char` and `Int32` collide (E0309). A
-  function-type target needs parens: `f : (Int -> Int)`.
+  concrete target of a named-interface subject must be able to
+  implement that interface; declared Gom records are judged by their
+  `@method` set, while `Option`/user-sum targets are interfaces and
+  stay possible. A function-type target needs parens:
+  `f : (Int -> Int)`.
 
 ## try, Result, |?>
 
