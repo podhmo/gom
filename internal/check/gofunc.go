@@ -182,11 +182,16 @@ func (c *checker) checkGoFuncCall(e *syntax.Apply, fn Expr, callee *resolve.Symb
 	}
 	outTyp := c.goFuncNType(e, n, ps, ret)
 	if wCon != nil {
-		if pc, ok := types.Chase(outTyp).(*types.Con); ok &&
-			!c.gomRawUnify(pc, wCon, e.Sp) {
-			c.diags.Add(diag.Error("E0401",
-				fmt.Sprintf("type mismatch: `Go.func%d` produces `%s`, expected `%s`", n,
-					types.Display(pc, metaNamer()), types.Display(wCon, metaNamer()))).At(e.Sp))
+		if pc, ok := types.Chase(outTyp).(*types.Con); ok {
+			switch {
+			case c.genericNilablePayloadLoss(pc, wCon):
+				c.diags.Add(diag.Error("E0510",
+					fmt.Sprintf("`Go.func%d` cannot infer a method-bearing-interface payload through the generic Go type parameter — its `(T, error)` result would lose the `Option` wrap; use a concrete adapter instead", n)).At(e.Sp))
+			case !c.gomRawUnify(pc, wCon, e.Sp):
+				c.diags.Add(diag.Error("E0401",
+					fmt.Sprintf("type mismatch: `Go.func%d` produces `%s`, expected `%s`", n,
+						types.Display(pc, metaNamer()), types.Display(wCon, metaNamer()))).At(e.Sp))
+			}
 		}
 		outTyp = wCon
 	}
@@ -305,6 +310,51 @@ func (c *checker) checkGoFnCall(e *syntax.Apply, fn Expr, callee *resolve.Symbol
 		panic(fmt.Sprintf("check: invalid CallInfo for %T: %v", e.Fn, err))
 	}
 	return out
+}
+
+// genericNilablePayloadLoss reports the generic Go-callee inference case where
+// a `(T, error)` callback's first raw result is an unbound type
+// parameter and the produced evidence binds it to a method-bearing
+// interface. The imported generic signature spells its own result as
+// `Result T GoError`; once T is `error`/`net.Error`/..., the concrete
+// boundary mapping would instead be `Result (Option T) GoError`. The
+// checker cannot change that already-instantiated result shape, so it
+// rejects the raw-view inference rather than silently dropping the
+// Option wrap (wave70 lane B).
+func (c *checker) genericNilablePayloadLoss(produced, want *types.Con) bool {
+	if produced.Qual != "Go" || want.Qual != "Go" || produced.Name != want.Name {
+		return false
+	}
+	n, ok := goFuncTypeArity(want.Name)
+	if !ok || len(produced.Args) != len(want.Args) || len(want.Args) != n+2 {
+		return false
+	}
+	payload := n
+	if !isGoErrorCon(types.Chase(want.Args[payload+1])) {
+		return false
+	}
+	m, ok := types.Chase(want.Args[payload]).(*types.Meta)
+	if !ok || m.Bound() || !c.isGoGenericTypeArg(m) {
+		return false
+	}
+	return c.fnSeedNilable(produced.Args[payload])
+}
+
+// isGoGenericTypeArg reports whether m is one of the type arguments
+// minted for an instantiated generic Go callee. The rejection above
+// applies only there: a generic Gom pass-through such as
+// `fn id (f: Go.Func0 a GoError) -> Go.Func0 a GoError = f` never
+// crosses the generic callee boundary whose instantiated result
+// spelling would lose the interface payload's Option wrap.
+func (c *checker) isGoGenericTypeArg(m *types.Meta) bool {
+	for _, use := range c.pendingGens {
+		for _, arg := range use.targs {
+			if arg == m {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // goFuncNType computes the `Go.FuncN` type a `Go.funcN` conversion

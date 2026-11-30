@@ -1,0 +1,13 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn cb () -> Result (Option GoError) GoError = Ok None
+
+fn protect () -> Result (Option GoError) GoError =
+  goiface.ProtectResult (Go.func0 cb)
+
+fn cb_net () -> Result (Option goiface.NetError) GoError = Ok None
+
+fn protect_net () -> Result (Option goiface.NetError) GoError =
+  goiface.ProtectResult (Go.func0 cb_net)

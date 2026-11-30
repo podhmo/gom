@@ -1,0 +1,42 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0510",
+      "severity": "error",
+      "message": "`Go.func0` cannot infer a method-bearing-interface payload through the generic Go type parameter — its `(T, error)` result would lose the `Option` wrap; use a concrete adapter instead",
+      "span": {
+        "file": "E0510_go_func_generic_nilable_payload.gom",
+        "start": {
+          "line": 8,
+          "col": 26,
+          "offset": 195
+        },
+        "end": {
+          "line": 8,
+          "col": 37,
+          "offset": 206
+        }
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0510",
+      "severity": "error",
+      "message": "`Go.func0` cannot infer a method-bearing-interface payload through the generic Go type parameter — its `(T, error)` result would lose the `Option` wrap; use a concrete adapter instead",
+      "span": {
+        "file": "E0510_go_func_generic_nilable_payload.gom",
+        "start": {
+          "line": 13,
+          "col": 26,
+          "offset": 366
+        },
+        "end": {
+          "line": 13,
+          "col": 41,
+          "offset": 381
+        }
+      }
+    }
+  ]
+}

@@ -339,4 +339,5 @@
 | [tutorial-pages-nested-url](2026-11-30-tutorial-pages-nested-url.md) | tutorial HTML は `/` landing と `/tutorial/` 配下へ分ける | 採用 |
 | [unknown-gom-directive-diagnostics](2026-11-30-unknown-gom-directive-diagnostics.md) | unknown `//gom:` directive の診断方針 | 採用 |
 | [why-idiomatic-separation](2026-11-30-why-idiomatic-separation.md) | why Gom と idiomatic-gom の責務分離 | 採用 |
+| [go-func-generic-nilable-payload](2026-12-01-go-func-generic-nilable-payload.md) | generic `Go.FuncN` inference は interface payload の `Option` 落ちを拒否する | 採用（prototype 検証済み） |
 <!-- END GENERATED -->
