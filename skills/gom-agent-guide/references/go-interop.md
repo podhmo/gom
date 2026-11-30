@@ -124,9 +124,9 @@ wrap; Gom values still box as before.
   Constraints (E0420): the receiver must be a record of the same
   package (no generics — Go methods take no type args), no
   `@extern`. A one-field record whose Go emission is a defined type
-  with an interface underlying type is additionally unsafe today:
-  `gom check` accepts the method but `go build` rejects methods on
-  that receiver shape, so use a multi-field record wrapper there.
+  with an interface underlying type is rejected at check time (Go
+  methods cannot use that receiver base type); use a multi-field
+  record wrapper there.
   `Result _ GoError` returns are allowed and unwrap —
   `Result T GoError` emits `(T, error)`, `Result Unit GoError` /
   `Result (Option T) GoError` emit `error`/`(T, error)`, covering

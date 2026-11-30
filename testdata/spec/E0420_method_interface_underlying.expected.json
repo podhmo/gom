@@ -1,0 +1,118 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "span": {
+        "file": "E0420_method_interface_underlying.gom",
+        "start": {
+          "line": 17,
+          "col": 1,
+          "offset": 400
+        },
+        "end": {
+          "line": 17,
+          "col": 47,
+          "offset": 446
+        }
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "span": {
+        "file": "E0420_method_interface_underlying.gom",
+        "start": {
+          "line": 23,
+          "col": 1,
+          "offset": 570
+        },
+        "end": {
+          "line": 23,
+          "col": 58,
+          "offset": 627
+        }
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "span": {
+        "file": "E0420_method_interface_underlying.gom",
+        "start": {
+          "line": 29,
+          "col": 1,
+          "offset": 745
+        },
+        "end": {
+          "line": 29,
+          "col": 52,
+          "offset": 796
+        }
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "span": {
+        "file": "E0420_method_interface_underlying.gom",
+        "start": {
+          "line": 34,
+          "col": 1,
+          "offset": 839
+        },
+        "end": {
+          "line": 34,
+          "col": 50,
+          "offset": 888
+        }
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "span": {
+        "file": "E0420_method_interface_underlying.gom",
+        "start": {
+          "line": 39,
+          "col": 1,
+          "offset": 945
+        },
+        "end": {
+          "line": 39,
+          "col": 60,
+          "offset": 1004
+        }
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "span": {
+        "file": "E0420_method_interface_underlying.gom",
+        "start": {
+          "line": 45,
+          "col": 1,
+          "offset": 1103
+        },
+        "end": {
+          "line": 45,
+          "col": 56,
+          "offset": 1158
+        }
+      }
+    }
+  ]
+}

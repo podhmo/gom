@@ -1,0 +1,45 @@
+package main
+
+import go "fmt"
+
+// A one-field record emits as the Go defined type `type Failure PlaceOrderError`.
+// A sum type emits as an interface, and Go receiver base types cannot be
+// interface types — reject the method at check time instead of emitting
+// Go that `go build` rejects.
+
+type PlaceOrderError =
+  | InvalidOrder
+  | Rejected
+
+type Failure = { cause: PlaceOrderError }
+
+@method
+fn (f: Failure) error () -> String = "failure"
+
+// The same rejection applies through a chain of one-field defined types.
+type FailureChain = { inner: Failure }
+
+@method
+fn (f: FailureChain) chain_error () -> String = "failure"
+
+// Builtin and imported Go interfaces are interface underlying types too.
+type ErrorBox = { err: GoError }
+
+@method
+fn (e: ErrorBox) box_error () -> String = "failure"
+
+type AnyBox = { value: Go.Any }
+
+@method
+fn (a: AnyBox) any_error () -> String = "failure"
+
+type StringerBox = { stringer: fmt.Stringer }
+
+@method
+fn (s: StringerBox) stringer_error () -> String = "failure"
+
+// Builtin sum types emit as interfaces as well.
+type OptionBox = { value: Option Int }
+
+@method
+fn (o: OptionBox) option_error () -> String = "failure"

@@ -50,11 +50,10 @@ This file explains which tool to reach for and where to put it.
 4. `@method` on a record. Use this when a Go API wants your value
    as an interface. The receiver must be a record of the same package,
    generic records are unsupported, and `@extern` cannot be combined
-   with it. Violations are E0420. Do not put `@method` on a one-field
-   record whose Go emission is a defined type with an interface
-   underlying type: `gom check` currently accepts it but Go rejects
-   methods on that receiver shape at `go build`. Use a multi-field
-   record wrapper there.
+   with it. Violations are E0420. `@method` on a one-field record
+   whose Go emission is a defined type with an interface underlying
+   type is rejected at check time. Use a multi-field record wrapper
+   there.
 
 ```gom
 package main
