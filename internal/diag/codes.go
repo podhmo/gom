@@ -146,8 +146,12 @@ type CodeInfo struct {
 	// Spec optionally names the spec.md section that defines the rule,
 	// e.g. "4" or "8.2".
 	Spec string
-	// Example is an optional .gom fragment that triggers the
-	// diagnostic, shown by `gom explain`.
+	// Example is an optional .gom fragment that illustrates the
+	// diagnostic trigger, shown by `gom explain`. Fragments are
+	// explanatory, not self-contained programs: they may omit
+	// declarations/imports and may be intentionally invalid. Diagnostic
+	// behavior is validated by spec fixtures or the explicit coverage
+	// classification, not by compiling these fragments.
 	Example string
 	// Retired marks a code that is no longer emitted. Retired codes
 	// stay in the table forever so their numbers are never reused

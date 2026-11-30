@@ -341,6 +341,7 @@
 | [why-idiomatic-separation](2026-11-30-why-idiomatic-separation.md) | why Gom と idiomatic-gom の責務分離 | 採用 |
 | [any-partial-application-lint](2026-12-01-any-partial-application-lint.md) | `any` 引数経由で Go へ渡る関数値の partial application lint | 採用 |
 | [error-wrapping-ergonomics](2026-12-01-error-wrapping-ergonomics.md) | 汎用 error wrapping ergonomics | 採用 |
+| [explain-fragment-examples](2026-12-01-explain-fragment-examples.md) | `gom explain` fragment exampleの検証方針 | 採用 |
 | [go-func-generic-nary-nilable-payload](2026-12-01-go-func-generic-nary-nilable-payload.md) | generic N-ary result payload も interface payload の `Option` 落ちを拒否する | 採用（prototype 検証済み） |
 | [go-func-generic-nilable-payload](2026-12-01-go-func-generic-nilable-payload.md) | generic `Go.FuncN` inference は interface payload の `Option` 落ちを拒否する | 採用（prototype 検証済み） |
 | [instantiated-go-methodset-oracle](2026-12-01-instantiated-go-methodset-oracle.md) | instantiated named Go type の method-set は go/types instantiation で判定し、不明と反証を分ける | 採用（prototype 検証済み） |
