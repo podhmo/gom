@@ -219,3 +219,6 @@ func (h Handler) Fire(n int64) int64 { return h(n) }
 
 // NewHandler returns the method-bearing named func value.
 func NewHandler() Handler { return func(n int64) int64 { return n + 1 } }
+
+// ProtectAfter binds its type argument before the callback parameter.
+func ProtectAfter[T any](x T, fn func() (T, error)) (T, error) { return fn() }
