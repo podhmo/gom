@@ -1,7 +1,7 @@
 # wave72 prompts
 
 - 日付: 2026-12-01
-- 状態: 草案（採否インタビュー前）
+- 状態: lane A/C/G/E/B 採択済み（2026-12-01、実行順 A → C → G → E → B）。lane D/F は今回見送り
 - 入力: [wave71 round](2026-12-01-wave71-round.md)
 
 ## A. post-instantiation nilable payload validationを設計する（中）

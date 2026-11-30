@@ -149,6 +149,8 @@
 
 - [x] moonbit `moon ide` 相当の inspection/search 面を gom toolingへ提供するか: **調査済み**（wave71 lane D、[調査](sketch/2026-12-01-wave71-lane-d-moon-ide-survey.md)）。最小候補は single-unit `gom ide hover/peek-def --loc --json`。registry/wildcard doc search、workspace fuzzy symbols、references/rename、codelensは現時点では過剰
 
+- [x] `gom ide` exact-position inspectionの single-unit vertical sliceを実装するか: **実装する**（wave72 lane B として採択、2026-12-01、[prompts](sketch/2026-12-01-wave72-prompts.md)）。残りの scope 確認: wave71 lane Dの最小候補は `hover` / `peek-def` の `--loc FILE:LINE:COL --json`。reference index、rename、workspace fuzzy search、registry doc searchは含めない（[lane D調査](sketch/2026-12-01-wave71-lane-d-moon-ide-survey.md)）
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject

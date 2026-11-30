@@ -24,6 +24,8 @@
 
 ### compiler
 
+- [ ] **W72-B `gom ide` exact-position inspection vertical slice**（wave72 lane B、[prompts](docs/sketch/2026-12-01-wave72-prompts.md)）: single-unit `gom ide hover` / `peek-def` に `--loc FILE:LINE:COL --json` を実装し、型/docと definition spanを返す。reference index、rename、workspace fuzzy search、registry doc searchは scope外
+
 
 ### examples
 
