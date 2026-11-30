@@ -55,8 +55,8 @@ Tutorial steps share this repository's Go module. `tutorial/run.sh` and
 directive that points generated code at this repository.
 
 The rendered tutorial is published at <https://podhmo.github.io/gom/>. It is
-regenerated and deployed by the Tutorial Pages workflow on every push to
-`main`; generated HTML is not committed.
+regenerated and deployed by the Tutorial Pages workflow when tutorial inputs
+change on `main`; generated HTML is not committed.
 
 ## Commands
 

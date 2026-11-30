@@ -49,9 +49,9 @@ Then open `http://127.0.0.1:8765/`. The default output is
 it after changing `tutorial/README.md` or any numbered fixture.
 
 The public copy is <https://podhmo.github.io/gom/>. The Tutorial Pages
-workflow regenerates it from these executable sources and deploys it on every
-push to `main`; generated HTML is not committed. Local generation remains
-useful for review before pushing.
+workflow regenerates it from these executable sources and deploys it when
+tutorial inputs change on `main`; generated HTML is not committed. Local
+generation remains useful for review before pushing.
 
 ## Steps
 

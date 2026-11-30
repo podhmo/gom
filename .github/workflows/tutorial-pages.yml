@@ -3,6 +3,11 @@ name: Tutorial Pages
 on:
   push:
     branches: [main]
+    paths:
+      - "tutorial/**"
+      - "scripts/tutorial-html.sh"
+      - "internal/tool/tutorialsite/**"
+      - ".github/workflows/tutorial-pages.yml"
   workflow_dispatch:
 
 permissions:
