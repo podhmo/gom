@@ -30,6 +30,8 @@ sh scripts/check-staticcheck.sh
 ## review follow-up
 
 - PR reviewで指摘された4件を修正した: builtin `List` の method-set 判定、variadic methodの不一致、rune/int32・Array/slice・unary functionの emitted Go type identity、abstract export型の unknown representation。positive/negative fixtureを `ok_match_typetest_iface_edges`、`E0307_match_typetest_variadic_method`、`ok_match_typetest_abstract_sum` に追加した
+- 続くreviewでは flat/curried function の境界を修正した。`@method` 表と `.gomi` 読み戻しで declared parameter/result split を保持し、複数矢印の parameter だけ flat・result は curried のまま比較する。`E0307_match_typetest_curried_fn_param` / `E0307_match_typetest_flat_fn_result` と positive fixtureで固定した
+- emitted Go identity の follow-up として `Ref`/`Ptr` の method-set、`Ref`/`Array` の boundary reconstruction、defined func typeの exact な区別も fixture化した（`E0307_match_typetest_named_fn_param`）
 
 ## 残件
 
