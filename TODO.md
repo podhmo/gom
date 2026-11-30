@@ -24,9 +24,7 @@
 
 ### compiler
 
-- [ ] **generic Go func の `Go.FuncN` parameter 内 type argument inference を直す**（wave69 lane A として採択）: `ProtectResult[T](func() (T, error)) (T, error)` に `Go.func0` の `Result T GoError` thunk を渡す shape-matched adapter で、現行は expected `Go.Func0 ?1 GoError` と produced `Go.Func0 Int GoError` が unify せず E0407/E0401。`Go.funcN` の raw-view 互換判定を保ちつつ expected `Go.FuncN` 内の type argument meta を bind する（[decision](docs/decisions/2026-11-30-panic-capture-boundary-adapter.md)、[probe](docs/sketch/2026-11-30-wave68-lane-f-panic-adapter-verify.md)）
-- [ ] **interface underlying の 1-field record に `@method` を付けたとき check 段階で弾く**（wave69 lane B として採択）: DMMF-1 で `Failure { cause: PlaceOrderError }` のような interface underlying defined type へ `@method` を付けると `gom check` は通るが generated Go が `go build` で落ちる。前段診断と positive/negative fixture を入れる（[gap](docs/implementation-gaps.md)、[wave69 prompts](docs/sketch/2026-11-30-wave69-prompts.md)）
-- [ ] **`.gomi` 未記載型を generated Go でも package-private に emit する**: wave69 lane C で採択された visibility contract の実装。type declaration の export bit を lower/core/codegen へ通し、unlisted type と abstract/unlisted sum variant を private spelling にし、collision detection と golden/spec fixture を更新する（[decision](docs/decisions/2026-11-30-gomi-type-export-visibility.md)）
+- [ ] **`.gomi` 未記載型を generated Go でも package-private に emit する**（wave70 lane A として採択）: wave69 lane C で採択された visibility contract の実装。type declaration の export bit を lower/core/codegen へ通し、unlisted type と abstract/unlisted sum variant を private spelling にし、collision detection と golden/spec fixture を更新する（[decision](docs/decisions/2026-11-30-gomi-type-export-visibility.md)）
 
 ### examples
 
@@ -34,7 +32,6 @@
 ### ドキュメント
 
 
-- [ ] **型名前置 record literal を toolchain から発見可能にする**（wave69 lane D として採択）: `Type { field = ... }` へ `gom explain` または diagnostic/help から辿れる小さい導線を実装する。構文自体は変えない（[gap](docs/implementation-gaps.md)、[wave69 prompts](docs/sketch/2026-11-30-wave69-prompts.md)）
 - [ ] **D-3 `README.md` を書く**: first-read の user-facing README として、言語の概要・compiler 入手/ビルド・最短 `gom run` / `gom init` quick start・主要ツール群・ドキュメント/examples への link map を載せる。module/publish story の詳細は D-4 へ残す（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)）。**プロジェクト終盤に書く** — 機能が増えるたびに更新対象になるのを避けるため、内容が安定してから一括で書く（ユーザー指定）。PR #3 で英語 README の初版は入ったが、十分性の最終判定は終盤に行う
 - [ ] **D-4 tutorial/examples の module 配置の最終整理**: tutorial/examples が repository 内教材・copy template・publishable module example のどれを主役にするか、generated `.go` commit/ignore、external dependency、実 publish/versioning、multi-package/workspace、`gom init` advanced semantics を最終確認する。**D-3 と同程度の後の作業**（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)、ユーザー指定。2026-11-26 に stale な前提を修正）
 
