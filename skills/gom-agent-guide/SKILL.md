@@ -1036,3 +1036,4 @@ Useful: `gom check f.gom | jq -r 'select(.kind=="diagnostic") |
 | Typeclass-like polymorphism (dictionary passing, `Ord`/`Monoid`) | [references/ad-hoc-polymorphism.md](references/ad-hoc-polymorphism.md) |
 | JSON diagnostics, error codes, fixes, jq recipes | [references/diagnostics.md](references/diagnostics.md) |
 | Repo layout, testdata suites, tutorial, dev commands | [references/project-layout.md](references/project-layout.md) |
+| Design decisions — sum-type modeling, nil safety, Go boundary choice, generated-code performance | [`idiomatic-gom` skill](../idiomatic-gom/SKILL.md) |

@@ -194,8 +194,10 @@ func TestSkillSnippets(t *testing.T) {
 
 	root := repoRoot(t)
 	_, goErr := exec.LookPath("go")
-	skillDir := "gom-agent-guide"
-	snippets := extractSnippets(t, skillDir)
+	var snippets []snippet
+	for _, skillDir := range []string{"gom-agent-guide", "idiomatic-gom"} {
+		snippets = append(snippets, extractSnippets(t, skillDir)...)
+	}
 	for _, s := range snippets {
 		wantErr, wantCode, skip := s.expectation()
 		if skip {
