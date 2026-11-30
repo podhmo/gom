@@ -39,9 +39,11 @@ func runInitWithWriter(args []string, stdout, stderr io.Writer, requirement func
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, `Usage of init:
 
-	gom init [MODULE-PATH]    initialize go.mod and main.gom in -dir
+	gom init [flags] [MODULE-PATH]    initialize go.mod and main.gom in -dir
 	                        without overwriting either file. With no module path,
-	                        derives example.com/<directory-name>.
+	                        derives example.com/<directory-name>. In an existing
+	                        Go module, preserves go.mod and appends the Gom
+	                        require/replace entries when needed.
 
 Flags:`)
 		fs.PrintDefaults()

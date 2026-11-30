@@ -38,7 +38,7 @@ func runTest(args []string, stdout, stderr io.Writer) int {
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, `Usage of test:
 
-	gom test [FILE|DIR ...] [-- GO-TEST-FLAGS]
+	gom test [flags] [FILE|DIR ...] [-- GO-TEST-FLAGS]
 	    compile and run tests in the input packages; no arguments means the
 	    current directory. Arguments after -- pass verbatim to go test.
 

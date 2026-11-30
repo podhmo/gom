@@ -46,7 +46,7 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, `Usage of fix:
 
-	gom fix [FILE|DIR ...]    apply the safe fixes diagnostics carry
+	gom fix [flags] [FILE|DIR ...]    apply the safe fixes diagnostics carry
 	                        directories expand to direct source files;
 	                        no arguments means the current directory
 
@@ -439,7 +439,7 @@ func runExplain(args []string, stdout, stderr io.Writer) int {
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, `Usage of explain:
 
-	gom explain [CODE ...]    explain diagnostic codes, e.g. "gom explain E0401"
+	gom explain [flags] [CODE ...]    explain diagnostic codes, e.g. "gom explain E0401"
 	                        with no code, prints the index of every registered
 	                        code (text) or all explanations (json)
 

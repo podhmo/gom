@@ -54,7 +54,7 @@ func runGomRunWithHooks(args []string, stdout, stderr io.Writer, hooks *runChild
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, `Usage of run:
 
-	gom run [FILE|DIR ...] [-- ARGS]
+	gom run [flags] [FILE|DIR ...] [-- ARGS]
 	    build one package main and execute it; no arguments means the current
 	    directory. Inputs must belong to a single package directory, and
 	    arguments after -- pass to the program.

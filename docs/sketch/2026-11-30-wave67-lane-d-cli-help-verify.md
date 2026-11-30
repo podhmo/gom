@@ -16,3 +16,4 @@ wave66 lane H arm5 では、無スキルエージェントが `gom -h` → `gom 
 ## 検証
 
 - `go test ./cmd/gom -run 'Test(SubcommandHelpExplainsPositionalArgs|Run|UsageListsAllSubcommands)'`
+- review 指摘を受け、usage 例では flags を positional args の前に置く形へ統一した。`gom init` の既存 go.mod への additive な require/replace 追記と、`gom dump` が 1 source に展開される directory を受け付けることも help に明記した

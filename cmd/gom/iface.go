@@ -366,7 +366,7 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, `Usage of info:
 
-	gom info [paths]    draft or update <package>.gomi interface files
+	gom info [flags] [paths]    draft or update <package>.gomi interface files
 	                    for the .gom packages under each path
 	gom info <name>     print the interface (.gomi) of a stdlib package
 	                    given by its importable short name, e.g. "gom info str"

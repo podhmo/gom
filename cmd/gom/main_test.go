@@ -51,14 +51,14 @@ func TestSubcommandHelpExplainsPositionalArgs(t *testing.T) {
 		cmd  string
 		want string
 	}{
-		{"build", "gom build [FILE|DIR ...]"},
-		{"check", "gom check [FILE|DIR ...]"},
-		{"test", "gom test [FILE|DIR ...] [-- GO-TEST-FLAGS]"},
-		{"run", "gom run [FILE|DIR ...] [-- ARGS]"},
-		{"fmt", "gom fmt [FILE|DIR ...]"},
-		{"fix", "gom fix [FILE|DIR ...]"},
-		{"dump", "gom dump -phase=PHASE FILE"},
-		{"init", "gom init [MODULE-PATH]"},
+		{"build", "gom build [flags] [FILE|DIR ...]"},
+		{"check", "gom check [flags] [FILE|DIR ...]"},
+		{"test", "gom test [flags] [FILE|DIR ...] [-- GO-TEST-FLAGS]"},
+		{"run", "gom run [flags] [FILE|DIR ...] [-- ARGS]"},
+		{"fmt", "gom fmt [flags] [FILE|DIR ...]"},
+		{"fix", "gom fix [flags] [FILE|DIR ...]"},
+		{"dump", "gom dump [flags] -phase=PHASE FILE|DIR"},
+		{"init", "gom init [flags] [MODULE-PATH]"},
 		{"list", "gom info <name>"},
 		{"schema", "takes no positional arguments"},
 	}

@@ -729,7 +729,7 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, `Usage of check:
 
-	gom check [FILE|DIR ...]    type-check .gom and .gomi inputs without writing Go
+	gom check [flags] [FILE|DIR ...]    type-check .gom and .gomi inputs without writing Go
 	                          directories expand to their direct source files;
 	                          no arguments means the current directory
 
@@ -793,7 +793,7 @@ func runBuild(args []string, stdout, stderr io.Writer) int {
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, `Usage of build:
 
-	gom build [FILE|DIR ...]    compile .gom inputs and write generated .go files
+	gom build [flags] [FILE|DIR ...]    compile .gom inputs and write generated .go files
 	                          directories expand to direct .gom children;
 	                          no arguments means the current directory
 
@@ -984,7 +984,9 @@ func runDump(args []string, stdout, stderr io.Writer) int {
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, `Usage of dump:
 
-	gom dump -phase=PHASE FILE    print one compiler phase's IR for a single source
+	gom dump [flags] -phase=PHASE FILE|DIR    print one compiler phase's IR
+	                            FILE names the source directly; DIR is accepted
+	                            when it expands to exactly one source file.
 	                            PHASE is syntax, resolve, check, core, or emit
 
 Flags:`)
@@ -1151,7 +1153,7 @@ func runFmt(args []string, stdout, stderr io.Writer) int {
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, `Usage of fmt:
 
-	gom fmt [FILE|DIR ...]    format .gom/.gomi inputs; no arguments means the current directory
+	gom fmt [flags] [FILE|DIR ...]    format .gom/.gomi inputs; no arguments means the current directory
 	gom fmt -                 read stdin and write formatted output to stdout
 
 	By default formatted source goes to stdout. Use -w to rewrite files,
