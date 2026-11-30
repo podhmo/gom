@@ -1,6 +1,6 @@
 # wave69 prompts
 
-状態: 草案（2026-11-30、wave68 closeout 作成時点）。採否は未確定。
+状態: 採択済み（2026-11-30）。lane A–D をすべて採用し、実行順は A → B → C → D。
 
 前提: wave68 lane PR #416–#422 と closeout が merge 済みであること。未 merge なら最新の stack top から続ける。運用は従来どおり単一セッション直列、日本語簡潔報告、closeout PR 分離、Devin は merge しない。
 
@@ -28,9 +28,9 @@ DMMF-1 で `Failure { cause: PlaceOrderError }` のような interface underlyin
 
 入口: `docs/implementation-gaps.md` DMMF-1 節、`gom explain` catalog、E0407 record candidate diagnostics。
 
-## 採否の推奨
+## 採否
 
-推奨順は A → B → C → D。A/B は明確な correctness bug、C は公開前に決めたい interface contract、D は小さい discoverability 改善。全部採用しても直列 1 wave に収まる見積もりだが、C だけ decision lane なので切り離しやすい。
+2026-11-30 に lane A–D がすべて採択された。推奨順どおり A → B → C → D で実行する。A/B は correctness bug、C は公開前に決めたい interface contract の decision、D は小さい discoverability 改善。
 
 ## closeout で残ること
 
