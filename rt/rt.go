@@ -13,7 +13,20 @@ import (
 // cannot: a nil interface, a zero struct, or a struct with a corrupted
 // tag (docs/spec.md section 8.6).
 func InvalidVariant(typeName string, v any) error {
-	return fmt.Errorf("gom: invalid %s value %#v: not a declared variant", typeName, v)
+	return invalidVariantError{typeName: typeName, value: v}
+}
+
+// invalidVariantError keeps the invalid value unformatted until the
+// panic is reported. Formatting it eagerly makes the generated match's
+// cold default arm expensive enough to exceed Go's inline budget even
+// when every live arm is small.
+type invalidVariantError struct {
+	typeName string
+	value    any
+}
+
+func (e invalidVariantError) Error() string {
+	return fmt.Sprintf("gom: invalid %s value %#v: not a declared variant", e.typeName, e.value)
 }
 
 // Todo is the body of the `todo` builtin: a hole that panics when

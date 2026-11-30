@@ -304,7 +304,7 @@ func (Shape_Rect) isShape()   {}
 func (Shape_Empty) isShape()  {}
 ```
 
-非公開メソッド `isShape()` によりパッケージ外から新しいバリアントを足せない（sealed）。ただし Go 側では `var s Shape` が `nil` になり得るので、type switch の `default` は `panic("unreachable")` ではなく、型名を含む契約違反のメッセージで panic する（`rt.InvalidVariant("shapes.Shape", s)`）。引数なしバリアントはゼロサイズ struct なので割り当ては発生しない。バリアントはポインタ型ではなく値 struct にし、Go 側から typed nil が渡されても `default` で `rt.InvalidVariant` に落ちるようにする。
+非公開メソッド `isShape()` によりパッケージ外から新しいバリアントを足せない（sealed）。ただし Go 側では `var s Shape` が `nil` になり得るので、type switch の `default` は `panic("unreachable")` ではなく、型名を含む契約違反のメッセージで panic する（`rt.InvalidVariant("shapes.Shape", s)`）。`rt.InvalidVariant` の error は型名と値だけを保持し、表示時に文字列を format する — cold path の即時 format が generated match の inline budget を消費するのを避けるためである（[decision](decisions/2026-11-30-invalid-variant-lazy-error.md)）。引数なしバリアントはゼロサイズ struct なので割り当ては発生しない。バリアントはポインタ型ではなく値 struct にし、Go 側から typed nil が渡されても `default` で `rt.InvalidVariant` に落ちるようにする。
 
 ジェネリックな ADT では、マーカーメソッドのシグネチャに型パラメータを含める。シグネチャに出ない型パラメータは phantom になり、呼び出し側の型推論が束縛できない——`Option[int64]` の値が `Option[int]` の引数を構造的に満たしてコンパイルが通り、実行時に `default` へ素通りする静かな誤推論が起きる（P0-1・P0-3 で確認。全 generic sealed ADT に効く罠）。
 
