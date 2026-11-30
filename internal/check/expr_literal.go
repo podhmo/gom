@@ -300,6 +300,7 @@ func (c *checker) recordByFields(e *syntax.RecordLit) *typeInfo {
 			}
 		}
 		d = d.Set("candidates", data)
+		d = d.AddNote("choose the record type directly with a type-prefixed literal, for example TypeName { field = ... }")
 		if len(candidates) > 5 {
 			d = d.AddNote(fmt.Sprintf("and %d more candidate records", len(candidates)-5))
 		}

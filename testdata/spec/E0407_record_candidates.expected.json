@@ -63,6 +63,9 @@
           },
           "message": "candidate record Second declared here"
         }
+      ],
+      "notes": [
+        "choose the record type directly with a type-prefixed literal, for example TypeName { field = ... }"
       ]
     }
   ]
