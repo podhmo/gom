@@ -1470,7 +1470,9 @@ func checkFormat(format string) error {
 // is borrowed only while this report resolves its spans; its caller
 // controls the cache lifetime.
 func emitReport(w io.Writer, format string, rep diag.Report, srcs map[string][]byte, gomi *gomiSourceCache) error {
+	rep.Diagnostics = append(rep.Diagnostics, gomi.diagnostics()...)
 	rep.Diagnostics = dedupeW0004(rep.Diagnostics)
+	diag.List(rep.Diagnostics).Sort()
 	res := newDiskFallbackResolver(diag.NewMapResolver(srcs), gomi)
 	if format == "text" {
 		return rep.WriteText(w, res, diag.TextOptions{})
