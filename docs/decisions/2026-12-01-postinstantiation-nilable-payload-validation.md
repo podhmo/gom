@@ -3,6 +3,12 @@
 - 状態: 採用
 - 日付: 2026-12-01
 
+## 前提: なぜ必要か
+
+Gomは method-bearing interfaceのnil可能性を `Option` payloadとして型へ残し、成功値がbare nil interfaceとして `Ok` に入るのを防ぐ。ところが generic Go calleeへcallbackを渡すと、raw `Go.FuncN` 上では payloadが type parameter経由の Go interface型へ潰れる。instantiation後の型だけからは、もとのGom型が `Option GoError`だったのか intentionalなbare `GoError`だったのかを区別できない。
+
+wave70/71の rejectionは type argumentが未束縛な inference siteだけを止める。しかし `ProtectAfter[T]` のように先に `T` が束縛されると、同じ情報落ちが diagnosticsなく通り、callee結果側でnil payloadをbare interfaceとして受け取りうる。bound済みなら安全に見えるため、なぜ追加validationが必要かを型形だけからは読み取りにくい。ここで記録する provenance-based validationは、この「束縛済みでも表現情報は既に落ちている」穴を塞ぐために必要である。
+
 ## 決定
 
 generic Go calleeの type argumentが callback conversion以前に束縛済みでも、method-bearing interfaceを `Option` payloadに持つ callbackをその type argumentへ流す場合は拒否する。ただし全 instantiationを一律に拒否するのではなく、conversion boundaryで次の provenanceがそろった場合だけに限定する。
