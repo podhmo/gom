@@ -20,6 +20,11 @@
 - `boundaryType` で type argumentsを全て reconstructできた instantiated named typeを `types.Instantiate` する
 - `GoInterfaceAssignable` tri-state oracleを追加し、unmappable/invalid instantiationを反証と区別する
 - type-test は opaque targetのみ tri-state verdictを使い、undecidedは従来どおり possibleに残す
+- instantiationには loader-localな `types.Context` を使い、go/typesが dedupeできる同一instanceの再利用を許す
+
+## 性能確認
+
+lane Bは `go/types` への依存を新規追加しない。`import go` loaderは既に `go list -export` + `go/importer` + `go/types` を使っている。`types.Instantiate` は decoded type object上の in-memory操作であり、`go list` / package compile / source typecheckingを追加で起動しない。cold build cache時の dependency compile costは既存の import loading経路にあり、この laneでは変わらない。
 
 ## 検証ケース
 

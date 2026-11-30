@@ -19,6 +19,12 @@ instantiated named Go type の boundary reconstruction に `go/types` の instan
 - type-test は opaque target についてだけ tri-state oracle を参照する。decided なら go/types の verdictどおり impossible/possible を決め、undecided は従来どおり possible に残す
 - generic named type の公開 admission は広げない。`import go` でそれらの型名が hidden になる現状は変えない
 
+## 性能上の境界
+
+ここで使う `go/types` は `golang.org/x/tools/go/packages` ではなく、Go標準ライブラリの型表現 APIである。`import go` loaderは lane B以前から `go list -export` で得た compiled export dataを `go/importer` 経由で `go/types` の型として decodeしている。したがって lane Bは依存 packageの loading/typechecking経路を新規追加しない。
+
+cold build cache時に依存がcompileされる costは既存の `go list -export` 経路にあり、この変更で増えない。`types.Instantiate` は既に decodeされた type object上で generic originへ type argumentを適用し constraint validationを行う in-memory操作で、`go` subprocessや package source loadを起動しない。同一loader内での繰り返し instantiationを軽くするため `types.Context` を保持し、go/typesが identity dedupeできるケースでは instanceを再利用する。大きな依存グラフの cold-cache cost自体は import loading mechanismと export cacheの責務として従来どおり扱う。
+
 ## 却下した案
 
 - `InterfaceAssignable` の false を反証とみなす: unmappable type argument まで impossible と誤診する

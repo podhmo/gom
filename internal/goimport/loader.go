@@ -100,6 +100,10 @@ type Loader struct {
 	// listNamed is the lazily built `list.List` named type
 	// boundaryType spells inside identity positions.
 	listNamed *types.Named
+	// instCtx deduplicates repeated go/types instantiations inside
+	// this importer session. It never crosses Loader boundaries because
+	// type identity is session-local.
+	instCtx *types.Context
 
 	// tps scopes a generic signature's type parameters while
 	// mapSignature maps it: the go/types.TypeParam objects map to
@@ -136,11 +140,12 @@ func New(cfg *Config) *Loader {
 		c = *cfg
 	}
 	l := &Loader{
-		fset:  token.NewFileSet(),
-		pkgs:  map[string]*resolve.Package{},
-		syms:  map[*resolve.Symbol]*member{},
-		msyms: map[string]*resolve.Symbol{},
-		named: map[gt.NamedRef]*types.Named{},
+		fset:    token.NewFileSet(),
+		pkgs:    map[string]*resolve.Package{},
+		syms:    map[*resolve.Symbol]*member{},
+		msyms:   map[string]*resolve.Symbol{},
+		named:   map[gt.NamedRef]*types.Named{},
+		instCtx: types.NewContext(),
 	}
 	gobin := c.GoBin
 	if gobin == "" {

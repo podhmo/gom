@@ -238,7 +238,7 @@ func (l *Loader) boundaryTypeOf(t gt.Type, nested bool) types.Type {
 			}
 			args[i] = bt
 		}
-		inst, err := types.Instantiate(nil, origin, args, true)
+		inst, err := types.Instantiate(l.instCtx, origin, args, true)
 		if err != nil {
 			return nil
 		}
@@ -379,7 +379,7 @@ func (l *Loader) listType(el types.Type) types.Type {
 		named.SetUnderlying(types.NewSlice(tp))
 		l.listNamed = named
 	}
-	t, err := types.Instantiate(nil, l.listNamed, []types.Type{el}, true)
+	t, err := types.Instantiate(l.instCtx, l.listNamed, []types.Type{el}, true)
 	if err != nil {
 		return nil
 	}
