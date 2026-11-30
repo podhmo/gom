@@ -27,3 +27,7 @@ generated matchの constructor数・payload数・nested match有無で generated
 ## F. goimport cold export-data costの扱いを決める（中）
 
 `go list -export` は cold build cache時に依存 package compileを伴い、大きな依存グラフでは初回 costになる。Go build cache前提で許容するか、prefetch/並列化/利用範囲縮小/別 loading 経路を設計するかを調べる。subprocess batching、file cache、decoded type共有との境界を分ける。
+
+## G. 汎用 error wrapping ergonomicsを決める（小〜中）
+
+wave71 lane Cは stack-carrying constructorを extern recipeへ限定した。`%w` や project独自 frameを扱う wrap/unwrap ergonomicsは別課題として残る。stdlib/helper化するか、Go compositionとextern recipeの併用で十分かを決める。
