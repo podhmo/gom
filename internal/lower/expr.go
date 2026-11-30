@@ -820,7 +820,7 @@ func (l *lowerer) goConvKindOf(from, to types.Type) (core.ConvKind, bool) {
 	toList := tc.Qual == "" && tc.Name == "List" && len(tc.Args) == 1 && !l.declaredT(tc)
 	fromList := fc.Qual == "" && fc.Name == "List" && len(fc.Args) == 1 && !l.declaredT(fc)
 	switch {
-	case toSlice && fromList && types.Equal(fc.Args[0], tc.Args[0]):
+	case toSlice && fromList && sameEmittedType(fc.Args[0], tc.Args[0]):
 		// A Gom list feeding a Go slice — copy in (`.ToSlice()`).
 		return core.ConvSliceToGo, true
 	case toSlice && (fromList || fromSlice) &&
@@ -828,7 +828,7 @@ func (l *lowerer) goConvKindOf(from, to types.Type) (core.ConvKind, bool) {
 		// A slice or list feeding a Go `[]any` — copy and box each
 		// element (`rt.BoxSlice`), the spread `..xs` needs.
 		return core.ConvSliceBox, true
-	case toList && fromSlice && types.Equal(fc.Args[0], tc.Args[0]):
+	case toList && fromSlice && sameEmittedType(fc.Args[0], tc.Args[0]):
 		// A Go slice reaching a List position — copy out
 		// (`list.FromSlice`).
 		return core.ConvSliceFromGo, true
@@ -838,6 +838,18 @@ func (l *lowerer) goConvKindOf(from, to types.Type) (core.ConvKind, bool) {
 		return core.ConvChanDir, true
 	}
 	return 0, false
+}
+
+// sameEmittedType reports whether two spellings carry the same emitted
+// Go type. `Int`/`Int64` and `Uint`/`Uint64` are representation-equal
+// spellings, so a List/slice copy does not need an element conversion
+// merely because the two sides chose different spellings.
+func sameEmittedType(a, b types.Type) bool {
+	if types.Equal(a, b) {
+		return true
+	}
+	ar, br := types.GoRepr(a), types.GoRepr(b)
+	return ar != "" && ar == br
 }
 
 // namedGoSliceOrArrayPtr reports whether t is a named Go type whose
