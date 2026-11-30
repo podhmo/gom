@@ -1,0 +1,6 @@
+interface:
+  display_name: "Idiomatic Gom"
+  short_description: "Design decisions for Gom code: sum types and exhaustive match, nil safety, Go boundary choice, generated-code performance"
+  default_prompt: "Use the idiomatic-gom guidance when designing or reviewing Gom code; read gom-agent-guide first for syntax, and verify with `gom check`."
+policy:
+  allow_implicit_invocation: true

@@ -141,9 +141,6 @@ func extractSnippets(t *testing.T, dir string) []snippet {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(out) == 0 {
-		t.Fatalf("no gom/gomi snippets found under %s", dir)
-	}
 	return out
 }
 
@@ -194,8 +191,23 @@ func TestSkillSnippets(t *testing.T) {
 
 	root := repoRoot(t)
 	_, goErr := exec.LookPath("go")
-	skillDir := "gom-agent-guide"
-	snippets := extractSnippets(t, skillDir)
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var snippets []snippet
+	for _, e := range entries {
+		if e.IsDir() && e.Name() != "testdata" {
+			found := extractSnippets(t, e.Name())
+			if e.Name() == "gom-agent-guide" && len(found) == 0 {
+				t.Fatal("no gom/gomi snippets found under skills/gom-agent-guide")
+			}
+			snippets = append(snippets, found...)
+		}
+	}
+	if len(snippets) == 0 {
+		t.Fatal("no gom/gomi snippets found under skills/")
+	}
 	for _, s := range snippets {
 		wantErr, wantCode, skip := s.expectation()
 		if skip {
