@@ -22,6 +22,10 @@ func LookAll(f func(int64) (string, error)) (string, error) { return f(0) }
 // argument is inferable only through the callback's raw FuncN view.
 func ProtectResult[T any](fn func() (T, error)) (T, error) { return fn() }
 
+// ProtectTriple is the generic `(T, U, error)` thunk shape — each
+// payload element binds its own type argument through the raw FuncN view.
+func ProtectTriple[T any, U any](fn func() (T, U, error)) (T, U, error) { return fn() }
+
 // ProtectPair is the same inference shape twice — the second callback
 // must agree with the type argument the first one pinned.
 func ProtectPair[T any](a func() (T, error), b func() (T, error)) (T, error) {

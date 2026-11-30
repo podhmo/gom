@@ -1,0 +1,18 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn cb () -> Result (Int, String) GoError = Ok (1, "x")
+
+fn protect () -> Result (Int, String) GoError =
+  goiface.ProtectTriple (Go.func0 cb)
+
+fn direct_concrete () -> Result (Option goiface.NetError, Int) GoError =
+  goiface.NetErrTriple 1
+
+fn passthrough (f: Go.Func0 a b GoError) -> Go.Func0 a b GoError = f
+
+fn cb_iface () -> Result (Option GoError, Int) GoError = Ok (None, 1)
+
+fn roundtrip () -> Go.Func0 GoError Int GoError =
+  passthrough (Go.func0 cb_iface)

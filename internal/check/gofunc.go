@@ -186,7 +186,7 @@ func (c *checker) checkGoFuncCall(e *syntax.Apply, fn Expr, callee *resolve.Symb
 			switch {
 			case c.genericNilablePayloadLoss(pc, wCon):
 				c.diags.Add(diag.Error("E0510",
-					fmt.Sprintf("`Go.func%d` cannot infer a method-bearing-interface payload through the generic Go type parameter — its `(T, error)` result would lose the `Option` wrap; use a concrete adapter instead", n)).At(e.Sp))
+					fmt.Sprintf("`Go.func%d` cannot infer a method-bearing-interface payload through the generic Go type parameter — its result payload would lose the `Option` wrap; use a concrete adapter instead", n)).At(e.Sp))
 			case !c.gomRawUnify(pc, wCon, e.Sp):
 				c.diags.Add(diag.Error("E0401",
 					fmt.Sprintf("type mismatch: `Go.func%d` produces `%s`, expected `%s`", n,
@@ -313,31 +313,37 @@ func (c *checker) checkGoFnCall(e *syntax.Apply, fn Expr, callee *resolve.Symbol
 }
 
 // genericNilablePayloadLoss reports the generic Go-callee inference case where
-// a `(T, error)` callback's first raw result is an unbound type
+// a trailing-error callback's raw payload element is an unbound type
 // parameter and the produced evidence binds it to a method-bearing
 // interface. The imported generic signature spells its own result as
-// `Result T GoError`; once T is `error`/`net.Error`/..., the concrete
-// boundary mapping would instead be `Result (Option T) GoError`. The
-// checker cannot change that already-instantiated result shape, so it
-// rejects the raw-view inference rather than silently dropping the
-// Option wrap (wave70 lane B).
+// `Result T GoError` or `Result (T, U, ...) GoError`; once a payload
+// type argument is `error`/`net.Error`/..., the concrete boundary
+// mapping would instead wrap that element in `Option`. The checker
+// cannot change that already-instantiated result shape, so it rejects
+// the raw-view inference rather than silently dropping the Option wrap
+// (wave70 lane B, generalized to N-ary payloads in wave71 lane A).
 func (c *checker) genericNilablePayloadLoss(produced, want *types.Con) bool {
 	if produced.Qual != "Go" || want.Qual != "Go" || produced.Name != want.Name {
 		return false
 	}
 	n, ok := goFuncTypeArity(want.Name)
-	if !ok || len(produced.Args) != len(want.Args) || len(want.Args) != n+2 {
+	if !ok || len(produced.Args) != len(want.Args) || len(want.Args) < n+2 {
 		return false
 	}
-	payload := n
-	if !isGoErrorCon(types.Chase(want.Args[payload+1])) {
+	payloadEnd := len(want.Args) - 1
+	if !isGoErrorCon(types.Chase(want.Args[payloadEnd])) {
 		return false
 	}
-	m, ok := types.Chase(want.Args[payload]).(*types.Meta)
-	if !ok || m.Bound() || !c.isGoGenericTypeArg(m) {
-		return false
+	for i := n; i < payloadEnd; i++ {
+		m, ok := types.Chase(want.Args[i]).(*types.Meta)
+		if !ok || m.Bound() || !c.isGoGenericTypeArg(m) {
+			continue
+		}
+		if c.fnSeedNilable(produced.Args[i]) {
+			return true
+		}
 	}
-	return c.fnSeedNilable(produced.Args[payload])
+	return false
 }
 
 // isGoGenericTypeArg reports whether m is one of the type arguments

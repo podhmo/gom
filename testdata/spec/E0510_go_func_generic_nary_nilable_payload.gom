@@ -1,0 +1,13 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn cb_first () -> Result (Option GoError, Int) GoError = Ok (None, 1)
+
+fn protect_first () -> Result (Option GoError, Int) GoError =
+  goiface.ProtectTriple (Go.func0 cb_first)
+
+fn cb_second () -> Result (Int, Option goiface.NetError) GoError = Ok (1, None)
+
+fn protect_second () -> Result (Int, Option goiface.NetError) GoError =
+  goiface.ProtectTriple (Go.func0 cb_second)

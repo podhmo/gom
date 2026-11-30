@@ -953,8 +953,8 @@ user ADTs, tuples) — a type the section-8.5 boundary table cannot
 bridge — is rejected. The produced "Go.FuncN" is compared to the
 expected one on raw views; a mismatch there is E0401. Generic Go callee
 inference through that comparison is also rejected when it would bind
-a "(T, error)" payload type parameter to a method-bearing interface,
-because the instantiated "Result T GoError" cannot recover the
+a trailing-error payload type parameter to a method-bearing interface,
+because the instantiated unwrapped "Result" payload cannot recover the
 "Option" wrap a concrete interface-payload boundary would carry.
 
 ```gom
