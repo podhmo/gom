@@ -374,8 +374,11 @@ error-result-bindings — compiler decisions, Nov 2026.)
 For a third-party error constructor that returns a lone `error`, the
 same override avoids a handwritten Go shim. `github.com/pkg/errors.Errorf`
 otherwise imports as `Result Unit GoError` (a fallible operation), even
-though it always constructs a non-nil stack-carrying error. Rebind it as
-never-nil and call it with ordinary variadic syntax:
+though it always constructs a non-nil stack-carrying error. `pkg/errors` is
+in maintenance mode, so treat this as the recipe for projects that already
+use it or explicitly choose stack-carrying errors — not as a recommendation
+to add the dependency to every new project. Rebind it as never-nil and call
+it with ordinary variadic syntax:
 
 ```gom skip
 import go "github.com/pkg/errors"

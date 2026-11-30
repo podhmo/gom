@@ -13,6 +13,8 @@
 
 stdlib helper は追加しない。`extern go` による signature re-view を公式 recipe として guide に書く。
 
+なお `github.com/pkg/errors` は maintenance mode の third-party packageである。この recipe は新規 projectへ同 packageの採用を推すものではなく、既に使っている project、または stack-carrying error を明示的に選ぶ projectで handwritten Go shimを不要にするためのものとする。
+
 - `github.com/pkg/errors.Errorf` は `fn Errorf (format: String) (args: List Go.Any) -> GoError` と宣言し、呼び出しは通常の variadic syntaxを使う
 - handwritten Go shim が要るのは、signature re-viewを超えて挙動を adapt する場合だけにする
 - compiler 側に `github.com/pkg/errors` 専用の standard binding も入れない
