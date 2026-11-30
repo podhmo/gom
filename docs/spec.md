@@ -321,7 +321,7 @@ error[E0301]: non-exhaustive match on `Expr`
 - 末尾の catch-all は必須（ない場合 E0308 — Go の型スイッチに相当する `default` が必要; `gom:allow` で緩和可能だが、どの腕にも当たらない値は網羅性違反の panic になる）
 - `any` または空 interface を目標にした型テスト腕も catch-all として数え、末尾に限る
 - 同じ Go 表現の目標を重複して書けない（`Char` と `Int32` は同じ `case` になるため E0309）
-- 対象が named Go interface のとき、interface でない目標はその interface を implement できる型に限る（E0307 — Go の type switch は不可能な concrete case を拒否する）。interface 型の目標は、動的な値が両方の interface を implement しうるため許す
+- 対象が named Go interface のとき、interface でない目標はその interface を implement できる型に限る（E0307 — Go の type switch は不可能な concrete case を拒否する）。Gom で宣言した concrete な目標は compiler が method set を exact に評価する: record は `@method` 表、builtin `Result` / `List` は hand-written Go 表現のメソッド、単一の `Ptr T` は T の value/pointer method を両方持ち、pointer-to-pointer や interface-defined type への pointer は空の method set を持つ。`@method` のシグネチャ比較は method boundary の raw な綴りで行い、root の `List T` は `[]T`、root の `Int` / `Uint` は `int` / `uint`、コンテナ内部の int/uint 系は `int64` / `uint64` として扱う。interface 型の目標（builtin `Option`、user sum、underlying が interface の 1-field record）は、動的な値が両方の interface を implement しうるため許す
 - ガード（`if cond`）は使えない（E0307 — 型スイッチは fallthrough しないのでガードの意味を持てない）
 - 対象が `Go.Any` / named Go interface 以外のときは E0306
 

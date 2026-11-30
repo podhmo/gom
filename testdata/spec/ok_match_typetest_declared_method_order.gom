@@ -1,0 +1,13 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn slice_method_case (x : goiface.WidthPutSlice) -> Int = match x {
+    w : SliceWriter -> 1
+    _ -> 0
+}
+
+type SliceWriter = { n: Int }
+
+@method
+fn (w: SliceWriter) put (xs: Go.Slice Int) -> Int64 = 0

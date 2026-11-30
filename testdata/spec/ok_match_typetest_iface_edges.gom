@@ -45,3 +45,21 @@ fn ptr_case (x : fmt.Stringer) -> Int = match x {
     g : Ptr PointerGreeter -> 1
     _ -> 0
 }
+
+// Builtin Option and user sums emit interfaces, so they remain
+// possible type-switch targets even when the subject interface is
+// method-disjoint.
+type Choice = | Yes | No
+
+fn sum_target_case (x : fmt.Stringer) -> Int = match x {
+    o : Option Int -> 1
+    c : Choice -> 2
+    _ -> 0
+}
+
+// Builtin Result emits a struct whose hand-written methods are part
+// of the centralized method-set oracle.
+fn result_method_case (x : goiface.ResultShape) -> Int = match x {
+    r : Result Int GoError -> 1
+    _ -> 0
+}

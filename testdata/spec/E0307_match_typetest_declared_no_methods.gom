@@ -1,0 +1,10 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+type Plain = { n: Int }
+
+fn no_method_case (x : goiface.WidthPutSlice) -> Int = match x {
+    w : Plain -> 1
+    _ -> 0
+}

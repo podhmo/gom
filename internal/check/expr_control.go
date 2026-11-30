@@ -313,16 +313,16 @@ func (c *checker) impossibleTypeTest(subj, target types.Type) bool {
 		return false
 	}
 	// A one-field record whose emitted underlying is an interface is
-	// itself an interface type in a type switch. Declared Gom types are
-	// otherwise left unproven here: their method set is the @method
-	// conformance relation, which is deliberately broader than the
-	// go/types assignability oracle this check uses for builtin and
-	// imported Go types.
+	// itself an interface type in a type switch. Concrete declared Gom
+	// types use the checker's exact method-set oracle: user records
+	// carry their @method declarations, builtin Result/List carry the
+	// methods of their hand-written representations, and the single-
+	// pointer method-set rule is applied before conformance is judged.
 	if c.emittedInterfaceType(c.definedUnderlying(target)) {
 		return false
 	}
 	if c.typeTestDeclaredGomType(target) {
-		return false
+		return !c.implementsIface(subj, target)
 	}
 	if c.typeTestOpaqueTarget(target) {
 		return false
@@ -334,7 +334,7 @@ func (c *checker) impossibleTypeTest(subj, target types.Type) bool {
 }
 
 // typeTestDeclaredGomType reports whether target is a declared Gom
-// type whose method set the checker deliberately leaves unproven. A
+// type whose concrete method set gomMethodSetOf can evaluate. A
 // single Ptr keeps the base type's methods, but a pointer to a
 // pointer or to an interface-defined type has an empty method set.
 func (c *checker) typeTestDeclaredGomType(t types.Type) bool {

@@ -38,6 +38,13 @@ type WidthUintElem interface {
 	Take(xs []uint) uint
 }
 
+// ResultShape exercises the hand-written methods of builtin Result's
+// struct representation.
+type ResultShape interface {
+	IsOk() bool
+	Unwrap() (int64, error)
+}
+
 // ApplyUint exercises a raw uint callback parameter in the Go→Gom direction.
 func ApplyUint(f func(uint) uint, x uint) uint { return f(x) }
 
