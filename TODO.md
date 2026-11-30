@@ -25,18 +25,13 @@
 ### compiler
 
 - [ ] **generic Go func の `Go.FuncN` parameter 内 type argument inference を直す**: `ProtectResult[T](func() (T, error)) (T, error)` に `Go.func0` の `Result T GoError` thunk を渡す shape-matched adapter で、現行は expected `Go.Func0 ?1 GoError` と produced `Go.Func0 Int GoError` が unify せず E0407/E0401。`Go.funcN` の raw-view 互換判定を保ちつつ expected `Go.FuncN` 内の type argument meta を bind する（[decision](docs/decisions/2026-11-30-panic-capture-boundary-adapter.md)、[probe](docs/sketch/2026-11-30-wave68-lane-f-panic-adapter-verify.md)）
-- [x] **unknown `//gom:` directive の warning を実装する**: [decision](docs/decisions/2026-11-30-unknown-gom-directive-diagnostics.md) に従い、main module の `.gom` / `.gomi` で未知 directive を warning、external module dependency の `.gomi` では無視とする。diagnostic code、`gom explain` / error-codes catalog、spec fixture、`gom info` seed regeneration の未知 directive verbatim 保持を含む — wave68 lane C で実装済み（[検証](docs/sketch/2026-11-30-wave68-lane-c-unknown-directive-verify.md)）
-- [x] **`gom guide` と embedded dist guide resource を実装する**: [decision](docs/decisions/2026-11-30-dist-guide-and-builtin-index.md) に従い、`gom-agent-guide` / `idiomatic-gom` の SKILL.md と references を binary に embed し、一覧・個別 file 出力・directory copy と `gom -h` からの discovery を実装する。spec §12、CLI help、guide の tool-inventory 記述を同期する — wave68 lane D で実装済み（[検証](docs/sketch/2026-11-30-wave68-lane-d-gom-guide-verify.md)）
-- [x] **`gom info` に compiler-registered member inspection を実装する**: [decision](docs/decisions/2026-11-30-dist-guide-and-builtin-index.md) に従い、`Chan` / `Task` / `Panic` / `Ptr` / `Ref` / `Array` / `View` / `Scope` / `Go.Map` / `Go.Slice` と compiler-registered conversion/forwarding member の read-only synthetic rendering を出す。valid `.gomi` seed ではないことを help/output に明示し、spec §12 と CLI test を同期する — wave68 lane E で実装済み（[検証](docs/sketch/2026-11-30-wave68-lane-e-compiler-registered-inspection-verify.md)）
 
 ### examples
 
-- [x] **DMMF-1 DMMF 的なコードが `.gomi` と modifier を使って実際に書けるか検証する**: 3 アーム（無スキル / gom-agent-guide / +idiomatic-gom）のクリーン環境サブエージェント実験で OrderTaking 相当 bounded context を全アーム完走させた。成果物は [experiments/dmmf-order-taking](experiments/dmmf-order-taking/)、記録は [sketch](docs/sketch/2026-11-30-dmmf-1-ordertaking-experiment.md) と issue #401、発見したずれは [implementation-gaps](docs/implementation-gaps.md) へ登録済み
 
 ### ドキュメント
 
 
-- [x] **DMMF-1 実験で見つかった guide 記述のずれを修正する**: [implementation-gaps](docs/implementation-gaps.md) の DMMF-1 節を参照。`Go.funcN` Result-thunk 制限と `@extern`/`func(struct{})` workaround、"fn → curried" の不正確さ、`.gomi` 未記載型の exported emit、declaration 側の改行規則（param-group 間改行不可・record type trailing comma）、型名前置 literal の発見可能性を gom-agent-guide / idiomatic-gom / spec の適切な層へ反映する — wave68 lane B で guide へ反映済み（[検証](docs/sketch/2026-11-30-wave68-lane-b-dmmf-guide-fixes-verify.md)）
 - [ ] **D-3 `README.md` を書く**: first-read の user-facing README として、言語の概要・compiler 入手/ビルド・最短 `gom run` / `gom init` quick start・主要ツール群・ドキュメント/examples への link map を載せる。module/publish story の詳細は D-4 へ残す（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)）。**プロジェクト終盤に書く** — 機能が増えるたびに更新対象になるのを避けるため、内容が安定してから一括で書く（ユーザー指定）。PR #3 で英語 README の初版は入ったが、十分性の最終判定は終盤に行う
 - [ ] **D-4 tutorial/examples の module 配置の最終整理**: tutorial/examples が repository 内教材・copy template・publishable module example のどれを主役にするか、generated `.go` commit/ignore、external dependency、実 publish/versioning、multi-package/workspace、`gom init` advanced semantics を最終確認する。**D-3 と同程度の後の作業**（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)、ユーザー指定。2026-11-26 に stale な前提を修正）
 
