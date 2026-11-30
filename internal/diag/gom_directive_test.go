@@ -32,3 +32,18 @@ func TestScanUnknownGomDirectivesSkipsKnownAndNonDirectives(t *testing.T) {
 		t.Fatalf("diagnostics = %v, want none", ds)
 	}
 }
+
+func TestScanUnknownGomDirectivesMultilineLexicalBoundaries(t *testing.T) {
+	src := []byte("package ex\n" +
+		"/*\n" +
+		"*/ //gom:after-block\n" +
+		"let tag = `abc\n" +
+		"` //gom:after-raw\n" +
+		"let s = \"value ${\n" +
+		"//gom:in-interpolation\n" +
+		"x\n" +
+		"}\"\n")
+	if ds := ScanUnknownGomDirectives(src, "m.gom"); len(ds) != 0 {
+		t.Fatalf("diagnostics = %v, want none inside multiline constructs", ds)
+	}
+}
