@@ -90,8 +90,10 @@ func ScanUnknownGomDirectives(src []byte, path string) List {
 }
 
 func gluedKnownDirective(head string) bool {
-	if strings.HasPrefix(head, "allow") && head != "allow" {
-		// ScanAllow diagnoses every glued allow spelling as malformed.
+	if rest, ok := strings.CutPrefix(head, "allow"); ok && gluedAllowCode(rest) {
+		// ScanAllow diagnoses `allowE0301`-style glued code lists as malformed.
+		// Hyphenated or lowercase extensions such as `allow-unused` are
+		// unknown heads instead, so future metadata can carry forward.
 		return true
 	}
 	if rest, ok := strings.CutPrefix(head, "embed"); ok && rest != "" {
@@ -101,6 +103,18 @@ func gluedKnownDirective(head string) bool {
 		return c != '-' && c != '_' && !(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z') && !(c >= '0' && c <= '9')
 	}
 	return false
+}
+
+func gluedAllowCode(rest string) bool {
+	if len(rest) < 5 || (rest[0] != 'E' && rest[0] != 'W' && rest[0] != 'N') {
+		return false
+	}
+	for i := 1; i < 5; i++ {
+		if rest[i] < '0' || rest[i] > '9' {
+			return false
+		}
+	}
+	return len(rest) == 5 || rest[5] == ','
 }
 
 func directiveCandidates(head string) []string {

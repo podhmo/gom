@@ -47,3 +47,11 @@ func TestScanUnknownGomDirectivesMultilineLexicalBoundaries(t *testing.T) {
 		t.Fatalf("diagnostics = %v, want none inside multiline constructs", ds)
 	}
 }
+
+func TestScanUnknownGomDirectivesAllowsHyphenatedFutureHead(t *testing.T) {
+	src := []byte("package ex\n\n//gom:allow-unused fn hidden (x: Int) -> Int\n")
+	ds := ScanUnknownGomDirectives(src, "m.gom")
+	if len(ds) != 1 || ds[0].Data["directive"] != "allow-unused" {
+		t.Fatalf("diagnostics = %v, want one allow-unused W0004", ds)
+	}
+}

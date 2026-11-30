@@ -34,9 +34,13 @@ func ScanAllow(src []byte, path string) (allow map[Code]bool, diags List) {
 		if rest != "" && rest[0] != ' ' && rest[0] != '\t' {
 			// `//gom:allowE0301` is not a directive but its intent is
 			// obvious — warn rather than demote anything on a line
-			// that only looks like the directive.
-			diags.Add(Warning("W0003", "malformed `//gom:allow` directive: expected whitespace after `allow`").
-				At(Span{File: path, Start: start, End: start + len(line)}))
+			// that only looks like the directive. Hyphenated or otherwise
+			// non-code extensions are unknown heads (W0004), not malformed
+			// payload-less allow directives.
+			if gluedAllowCode(rest) {
+				diags.Add(Warning("W0003", "malformed `//gom:allow` directive: expected whitespace after `allow`").
+					At(Span{File: path, Start: start, End: start + len(line)}))
+			}
 			continue
 		}
 		rest = strings.TrimSpace(rest)
