@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: `Go.func0` produces `Go.Func0 (Go.Slice Int)`, expected `Go.Func0 (Go.Slice Int64)`",
+      "span": {
+        "file": "E0401_go_func_shadowed_width64.gom",
+        "start": {
+          "line": 11,
+          "col": 42,
+          "offset": 302
+        },
+        "end": {
+          "line": 11,
+          "col": 53,
+          "offset": 313
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+package ex
+
+// A file-local `type Int` is a nominal declared type, not the builtin
+// int64 spelling. It must not representation-match `Int64` inside a
+// slice element merely because the names coincide.
+
+type Int = { x: Bool }
+
+fn xs () -> List Int = todo ()
+
+fn bad () -> Go.Func0 (Go.Slice Int64) = Go.func0 xs

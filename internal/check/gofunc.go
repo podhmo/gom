@@ -871,7 +871,8 @@ func (c *checker) gomRawUnifyAt(a, b types.Type, sp diag.Span, boundary bool) bo
 	// emitted type, not a boundary conversion — they are interchangeable
 	// inside invariant constructor arguments too. (`Go.Int`/`Go.Uint`
 	// are the genuinely different widths.)
-	if ac.Qual == "" && bc.Qual == "" && len(ac.Args) == 0 && len(bc.Args) == 0 {
+	if ac.Qual == "" && bc.Qual == "" && len(ac.Args) == 0 && len(bc.Args) == 0 &&
+		!c.shadowedBuiltin(ac.Name) && !c.shadowedBuiltin(bc.Name) {
 		if (ac.Name == "Int" && bc.Name == "Int64") ||
 			(ac.Name == "Int64" && bc.Name == "Int") ||
 			(ac.Name == "Uint" && bc.Name == "Uint64") ||

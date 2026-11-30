@@ -820,7 +820,7 @@ func (l *lowerer) goConvKindOf(from, to types.Type) (core.ConvKind, bool) {
 	toList := tc.Qual == "" && tc.Name == "List" && len(tc.Args) == 1 && !l.declaredT(tc)
 	fromList := fc.Qual == "" && fc.Name == "List" && len(fc.Args) == 1 && !l.declaredT(fc)
 	switch {
-	case toSlice && fromList && sameEmittedType(fc.Args[0], tc.Args[0]):
+	case toSlice && fromList && l.sameEmittedType(fc.Args[0], tc.Args[0]):
 		// A Gom list feeding a Go slice — copy in (`.ToSlice()`).
 		return core.ConvSliceToGo, true
 	case toSlice && (fromList || fromSlice) &&
@@ -828,7 +828,7 @@ func (l *lowerer) goConvKindOf(from, to types.Type) (core.ConvKind, bool) {
 		// A slice or list feeding a Go `[]any` — copy and box each
 		// element (`rt.BoxSlice`), the spread `..xs` needs.
 		return core.ConvSliceBox, true
-	case toList && fromSlice && sameEmittedType(fc.Args[0], tc.Args[0]):
+	case toList && fromSlice && l.sameEmittedType(fc.Args[0], tc.Args[0]):
 		// A Go slice reaching a List position — copy out
 		// (`list.FromSlice`).
 		return core.ConvSliceFromGo, true
@@ -843,13 +843,22 @@ func (l *lowerer) goConvKindOf(from, to types.Type) (core.ConvKind, bool) {
 // sameEmittedType reports whether two spellings carry the same emitted
 // Go type. `Int`/`Int64` and `Uint`/`Uint64` are representation-equal
 // spellings, so a List/slice copy does not need an element conversion
-// merely because the two sides chose different spellings.
-func sameEmittedType(a, b types.Type) bool {
+// merely because the two sides chose different spellings. A declared
+// type shadowing either name is nominal, never the builtin spelling.
+func (l *lowerer) sameEmittedType(a, b types.Type) bool {
 	if types.Equal(a, b) {
 		return true
 	}
-	ar, br := types.GoRepr(a), types.GoRepr(b)
-	return ar != "" && ar == br
+	ac, aok := types.Chase(a).(*types.Con)
+	bc, bok := types.Chase(b).(*types.Con)
+	if !aok || !bok || ac.Qual != "" || bc.Qual != "" ||
+		len(ac.Args) != 0 || len(bc.Args) != 0 || l.declaredT(ac) || l.declaredT(bc) {
+		return false
+	}
+	return (ac.Name == "Int" && bc.Name == "Int64") ||
+		(ac.Name == "Int64" && bc.Name == "Int") ||
+		(ac.Name == "Uint" && bc.Name == "Uint64") ||
+		(ac.Name == "Uint64" && bc.Name == "Uint")
 }
 
 // namedGoSliceOrArrayPtr reports whether t is a named Go type whose
