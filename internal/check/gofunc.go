@@ -811,6 +811,33 @@ func (c *checker) goFuncRawResults(ret types.Type) ([]types.Type, string) {
 // that solves it.
 func (c *checker) gomRawUnify(a, b types.Type, sp diag.Span) bool {
 	a, b = types.Chase(a), types.Chase(b)
+	af, aIsFunc := a.(*types.Con)
+	bf, bIsFunc := b.(*types.Con)
+	if aIsFunc && bIsFunc && af.Qual == "Go" && bf.Qual == "Go" &&
+		af.Name == bf.Name && strings.HasPrefix(af.Name, "Func") &&
+		len(af.Args) == len(bf.Args) {
+		// The arguments of the outer FuncN are the callback's own
+		// parameter/result positions — the adapter can convert there.
+		okAll := true
+		for i := range af.Args {
+			if !c.gomRawUnifyAt(af.Args[i], bf.Args[i], sp, true) {
+				okAll = false
+			}
+		}
+		return okAll
+	}
+	return c.gomRawUnifyAt(a, b, sp, false)
+}
+
+// gomRawUnifyAt is gomRawUnify's recursive comparison. boundary is
+// true only at the outer callback's own parameter/result positions:
+// int/uint width conversions and List/slice copies exist there, while
+// the same spellings nested inside another type constructor would need
+// a deep element-wise or function-value conversion the adapter does
+// not emit. Nested positions still unify metas so repeated type
+// arguments pin one another.
+func (c *checker) gomRawUnifyAt(a, b types.Type, sp diag.Span, boundary bool) bool {
+	a, b = types.Chase(a), types.Chase(b)
 	if types.Equal(a, b) {
 		return true
 	}
@@ -829,7 +856,7 @@ func (c *checker) gomRawUnify(a, b types.Type, sp diag.Span) bool {
 		}
 		okAll := true
 		for i := range ag.Args {
-			if !c.gomRawUnify(ag.Args[i], bg.Args[i], sp) {
+			if !c.gomRawUnifyAt(ag.Args[i], bg.Args[i], sp, false) {
 				okAll = false
 			}
 		}
@@ -840,53 +867,58 @@ func (c *checker) gomRawUnify(a, b types.Type, sp diag.Span) bool {
 	if !aok || !bok {
 		return false
 	}
-	// The int/int64 pair — `Go.Int` against either bare `Int`.
-	if ac.Name == "Int" && len(ac.Args) == 0 && bc.Name == "Int" &&
-		len(bc.Args) == 0 && (ac.Qual == "Go") != (bc.Qual == "Go") &&
-		(ac.Qual == "" || ac.Qual == "Go") && (bc.Qual == "" || bc.Qual == "Go") {
-		return true
+	if boundary {
+		// The int/int64 pair — `Go.Int` against either bare `Int`.
+		if ac.Name == "Int" && len(ac.Args) == 0 && bc.Name == "Int" &&
+			len(bc.Args) == 0 && (ac.Qual == "Go") != (bc.Qual == "Go") &&
+			(ac.Qual == "" || ac.Qual == "Go") && (bc.Qual == "" || bc.Qual == "Go") {
+			return true
+		}
+		// `Int64` spells the same int64 `Int` renders
+		// (viewsCompatible's rule, mirrored).
+		if ac.Qual == "" && ac.Name == "Int64" && len(ac.Args) == 0 &&
+			bc.Name == "Int" && len(bc.Args) == 0 &&
+			(bc.Qual == "" || bc.Qual == "Go") {
+			return true
+		}
+		if bc.Qual == "" && bc.Name == "Int64" && len(bc.Args) == 0 &&
+			ac.Name == "Int" && len(ac.Args) == 0 &&
+			(ac.Qual == "" || ac.Qual == "Go") {
+			return true
+		}
+		if ac.Name == "Uint" && len(ac.Args) == 0 && bc.Name == "Uint" &&
+			len(bc.Args) == 0 && (ac.Qual == "Go") != (bc.Qual == "Go") &&
+			(ac.Qual == "" || ac.Qual == "Go") && (bc.Qual == "" || bc.Qual == "Go") {
+			return true
+		}
+		if ac.Qual == "" && ac.Name == "Uint64" && len(ac.Args) == 0 &&
+			bc.Name == "Uint" && len(bc.Args) == 0 &&
+			(bc.Qual == "" || bc.Qual == "Go") {
+			return true
+		}
+		if bc.Qual == "" && bc.Name == "Uint64" && len(bc.Args) == 0 &&
+			ac.Name == "Uint" && len(ac.Args) == 0 &&
+			(ac.Qual == "" || ac.Qual == "Go") {
+			return true
+		}
+		// `List T` against `Go.Slice T` — the copy exists at the
+		// boundary itself, but its elements still require the same
+		// representation.
+		if ac.Qual == "" && ac.Name == "List" && len(ac.Args) == 1 &&
+			bc.Qual == "Go" && bc.Name == "Slice" && len(bc.Args) == 1 {
+			return c.gomRawUnifyAt(ac.Args[0], bc.Args[0], sp, false)
+		}
+		if bc.Qual == "" && bc.Name == "List" && len(bc.Args) == 1 &&
+			ac.Qual == "Go" && ac.Name == "Slice" && len(ac.Args) == 1 {
+			return c.gomRawUnifyAt(ac.Args[0], bc.Args[0], sp, false)
+		}
 	}
-	// `Int64` spells the same int64 `Int` renders (viewsCompatible's
-	// rule, mirrored).
-	if ac.Qual == "" && ac.Name == "Int64" && len(ac.Args) == 0 &&
-		bc.Name == "Int" && len(bc.Args) == 0 &&
-		(bc.Qual == "" || bc.Qual == "Go") {
-		return true
-	}
-	if bc.Qual == "" && bc.Name == "Int64" && len(bc.Args) == 0 &&
-		ac.Name == "Int" && len(ac.Args) == 0 &&
-		(ac.Qual == "" || ac.Qual == "Go") {
-		return true
-	}
-	if ac.Name == "Uint" && len(ac.Args) == 0 && bc.Name == "Uint" &&
-		len(bc.Args) == 0 && (ac.Qual == "Go") != (bc.Qual == "Go") &&
-		(ac.Qual == "" || ac.Qual == "Go") && (bc.Qual == "" || bc.Qual == "Go") {
-		return true
-	}
-	if ac.Qual == "" && ac.Name == "Uint64" && len(ac.Args) == 0 &&
-		bc.Name == "Uint" && len(bc.Args) == 0 &&
-		(bc.Qual == "" || bc.Qual == "Go") {
-		return true
-	}
-	if bc.Qual == "" && bc.Name == "Uint64" && len(bc.Args) == 0 &&
-		ac.Name == "Uint" && len(ac.Args) == 0 &&
-		(ac.Qual == "" || ac.Qual == "Go") {
-		return true
-	}
-	// `List T` against `Go.Slice T` — element-wise.
-	if ac.Qual == "" && ac.Name == "List" && len(ac.Args) == 1 &&
-		bc.Qual == "Go" && bc.Name == "Slice" && len(bc.Args) == 1 {
-		return c.gomRawUnify(ac.Args[0], bc.Args[0], sp)
-	}
-	if bc.Qual == "" && bc.Name == "List" && len(bc.Args) == 1 &&
-		ac.Qual == "Go" && ac.Name == "Slice" && len(ac.Args) == 1 {
-		return c.gomRawUnify(ac.Args[0], bc.Args[0], sp)
-	}
-	// Same constructor, argument-wise.
+	// Same constructor, argument-wise. Constructor arguments are
+	// invariant nested positions, never adapter conversion positions.
 	if ac.Qual == bc.Qual && ac.Name == bc.Name && len(ac.Args) == len(bc.Args) {
 		okAll := true
 		for i := range ac.Args {
-			if !c.gomRawUnify(ac.Args[i], bc.Args[i], sp) {
+			if !c.gomRawUnifyAt(ac.Args[i], bc.Args[i], sp, false) {
 				okAll = false
 			}
 		}

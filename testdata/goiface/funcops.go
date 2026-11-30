@@ -32,6 +32,14 @@ func ProtectPair[T any](a func() (T, error), b func() (T, error)) (T, error) {
 	return b()
 }
 
+// FuncPair64 returns an int64 callback in the payload position — the
+// outer conversion can adapt the callback boundary, but not the width
+// inside the nested func type.
+func FuncPair64() (func(int64, int64) int64, error) { return Adder(), nil }
+
+// FuncPairInt is FuncPair64 with Go's int width inside the nested func.
+func FuncPairInt() (func(int, int) int, error) { return IntAdder(), nil }
+
 // Give is a `(string, error)` value to feed Lookup's callback.
 func Give(n int64) (string, error) {
 	if n == 0 {

@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: `Go.func0` produces `Go.Func0 (Go.Func2 Go.Int Go.Int Go.Int) GoError`, expected `Go.Func0 (Go.Func2 Int Int Int) GoError`",
+      "span": {
+        "file": "E0401_go_func_generic_nested_width.gom",
+        "start": {
+          "line": 10,
+          "col": 56,
+          "offset": 382
+        },
+        "end": {
+          "line": 10,
+          "col": 84,
+          "offset": 410
+        }
+      }
+    }
+  ]
+}

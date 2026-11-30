@@ -9,16 +9,17 @@
 
 - fixture を先に追加し、`ProtectResult[T](func() (T, error)) (T, error)` へ `Go.func0` の `Result Int GoError` thunkを渡す positive case が現行どおり `type mismatch: Go.func0 produces Go.Func0 Int GoError, expected Go.Func0 ?1 GoError` で落ちることを確認した（red）
 - `Go.funcN` の produced-vs-expected raw-view 判定を純粋な一致判定から unification に変え、expected `Go.FuncN` 内の未解決 meta を produced raw view へ bind するようにした
-- raw-view 互換規則（`int`/`int64`、`uint`/`uint64`、`List`/`Go.Slice`）は維持し、型引数を再帰的に比較する。不一致時の E0401 形状も維持した
+- raw-view 互換規則（`int`/`int64`、`uint`/`uint64`、`List`/`Go.Slice`）はコールバック自身のパラメータ・結果位置に限って適用し、型 constructor 内側は invariant に比較する。不一致時の E0401 形状も維持した
 - spec §8.8 に expected 側の generic type argument meta が produced raw view から bind されることを明記
 - `gom-agent-guide` の go-interop 参照から「type variables inside a `Go.FuncN` parameter are not inferred」という現行制限の記述を更新し、shape-matched `Result _ GoError` adapter は推論されるが arbitrary `Result` thunk の適応は広がらないことを明示
 - positive fixture `ok_go_func_generic_inference`、negative fixture `E0401_go_func_generic_conflict` を追加。negative は 1 つ目の callback が bind した type argument と 2 つ目の produced raw view が食い違うことを確認する
+- review finding に対応し、negative fixture `E0401_go_func_generic_nested_width` を追加。`func(int64,...)` と `func(int,...)` のようにネストした func 型内部の幅違いを raw-view 互換と誤認し、`gom check` 後の lowering が E0901 で止まる入力が check 段階の E0401 になることを確認した
 - golden `go_generics` に generated-code witness を追加し、`goiface.ProtectResult[int64]` が emit されることを確認
 
 ## 検証
 
 ```sh
-go test ./internal/build -run 'TestSpec/(ok_go_func_generic_inference|E0401_go_func_generic_conflict)$' -count=1
+go test ./internal/build -run 'TestSpec/(ok_go_func_generic_inference|E0401_go_func_generic_conflict|E0401_go_func_generic_nested_width)$' -count=1
 go test ./internal/check ./internal/build -count=1
 go test ./internal/build -run 'Test(Spec|Golden)' -count=1
 gofmt -l .
@@ -33,3 +34,4 @@ sh scripts/check-sumtype.sh
 
 - lane F decision どおり、`Result X DomainError` を raw Go func signature に直接通す arbitrary thunk adaptation は開かない。domain error の写像は project-local adapter に残る
 - 今回の修正は `Go.funcN` conversion の produced type と expected `Go.FuncN` が比較できる shape に限る。`Go.funcN` 自体が raw view を作れない Gom-only type は従来どおり E0510
+- generic `(T, error)` の `T` が interface に instantiate されると `(I,error)` payload の `Option` 写像が失われる論点は lane A review で発見し、設計判断を要するため未解消のまま implementation-gaps へ登録した
