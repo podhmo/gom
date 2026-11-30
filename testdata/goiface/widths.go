@@ -102,3 +102,11 @@ type CurriedFnResultShape interface {
 type FlatFnResultShape interface {
 	Make() func(int64, int64) int64
 }
+
+// NamedFn is a defined func type. Go method identity does not erase
+// it to the underlying func spelling.
+type NamedFn func(int64)
+
+type NamedFnShape interface {
+	Apply(f NamedFn)
+}

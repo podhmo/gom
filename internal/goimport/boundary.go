@@ -55,7 +55,7 @@ func (l *Loader) InterfaceMethods(t gt.Type) ([]check.InterfaceMethod, bool) {
 		if !ok {
 			return nil, false
 		}
-		ck, gs, _ := l.mapSignature(sig)
+		ck, gs, _ := l.mapSignatureMode(sig, false)
 		fn, ok := ck.Type.(*gt.Func)
 		if !ok {
 			return nil, false

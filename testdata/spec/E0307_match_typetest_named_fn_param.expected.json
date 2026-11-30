@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0307",
+      "severity": "error",
+      "message": "an impossible type-test arm: `FnWriter` cannot implement the subject interface `github.com/podhmo/gom/testdata/goiface.NamedFnShape`",
+      "span": {
+        "file": "E0307_match_typetest_named_fn_param.gom",
+        "start": {
+          "line": 11,
+          "col": 5,
+          "offset": 234
+        },
+        "end": {
+          "line": 11,
+          "col": 22,
+          "offset": 251
+        }
+      }
+    }
+  ]
+}
