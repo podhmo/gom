@@ -332,4 +332,5 @@
 | [module-publish-workflow-boundary](2026-11-30-module-publish-workflow-boundary.md) | module publish workflow は Go module proxy 前提の versioned dependency にする | 採用 |
 | [tutorial-pages-deployment](2026-11-30-tutorial-pages-deployment.md) | tutorial HTML は GitHub Pages artifact deploy で公開する（一部を [tutorial-pages-nested-url](2026-11-30-tutorial-pages-nested-url.md) で置き換え） | 採用 |
 | [tutorial-pages-nested-url](2026-11-30-tutorial-pages-nested-url.md) | tutorial HTML は `/` landing と `/tutorial/` 配下へ分ける | 採用 |
+| [unknown-gom-directive-diagnostics](2026-11-30-unknown-gom-directive-diagnostics.md) | unknown `//gom:` directive の診断方針 | 採用 |
 <!-- END GENERATED -->

@@ -22,6 +22,10 @@
 
 ## To Be Implemented
 
+### compiler
+
+- [ ] **unknown `//gom:` directive の warning を実装する**: [decision](docs/decisions/2026-11-30-unknown-gom-directive-diagnostics.md) に従い、main module の `.gom` / `.gomi` で未知 directive を warning、external module dependency の `.gomi` では無視とする。diagnostic code、`gom explain` / error-codes catalog、spec fixture、`gom info` seed regeneration の未知 directive verbatim 保持を含む
+
 ### examples
 
 - [ ] **DMMF-1 DMMF 的なコードが `.gomi` と modifier を使って実際に書けるか検証する**: [fit レポート](docs/sketch/ja/2026-11-26-dmmf-order-taking-fit.md)（監査: [wave48 lane H](docs/sketch/2026-11-27-wave48-lane-h-dmmf-fit-audit.md)）は紙面＋小さい probe で「書ける/代替/不足」を判定済みだが、OrderTaking 相当の bounded context を `.gomi` 非公開・`@extern`/`@method` 等の modifier・JSON DTO・panic capture adapter まで含むまとまった形で書いた記録はない。`experiments/dmmf-fit/` を拡張するか別途 module を立て、9 点の摩擦（record literal 推論・型名 module 相当・friend visibility・traverse helpers・panic capture・JSON tagged union・exact decimal・constructor 名衝突・zero value bypass）が実作業でどこまで残るかを確かめる
