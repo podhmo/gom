@@ -1,0 +1,33 @@
+package api
+
+import "github.com/podhmo/gom/experiments/dmmf-order-taking/domain"
+
+type UnvalidatedOrderLineDto = {
+  product_code: String  `json:"productCode"`,
+  quantity: Int  `json:"quantity"`,
+}
+
+type UnvalidatedOrderDto = {
+  id: String  `json:"id"`,
+  customer_name: String  `json:"customerName"`,
+  shipping_zip: String  `json:"shippingZip"`,
+  lines: List UnvalidatedOrderLineDto  `json:"lines"`,
+}
+
+type Service = {
+  check_product_code_exists: String -> Bool,
+  check_address_exists: String -> Result String GoError,
+  get_product_price: domain.ProductCode -> domain.Price,
+}
+
+type Failure = { cause: domain.PlaceOrderError, order_id: String }
+
+@method
+fn (f: Failure) error () -> String
+
+@method
+fn (s: Service) place_order (input: UnvalidatedOrderDto) -> Result domain.PlaceOrderResult GoError
+
+type alias EventDto = Go.Map String Go.Any
+
+fn event_to_dto (e: domain.PlaceOrderEvent) -> EventDto

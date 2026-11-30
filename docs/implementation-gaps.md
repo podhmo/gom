@@ -27,3 +27,13 @@
 未解消項目は網羅的な未実装機能一覧ではない。
 
 - [ ] **stack を持つ error 値の生成が書けない（`pkg/errors` 系）**: `fmt.Errorf("ctx: %w", e)` のユーザーコードは生成される Go-call で問題なく通る（[errwalk fixture](../testdata/realworld/errwalk/main.gom)）が、`%+v` で stack trace を出す `pkg/errors.Errorf` 相当の「stack を持つ error 値」の生成には `@extern` shim が要った — `%+v` 出力自体は生成コードで動くが、stack を持つ値の作成側だけ shim（selfish 移植の観測 — [sketch](sketch/ja/2026-11-24-selfish-port.md)、wave43 lane F）
+
+以下は DMMF-1 実験（OrderTaking bounded context、3 アーム — [sketch](sketch/2026-11-30-dmmf-1-ordertaking-experiment.md)、issue #401）で発見したずれ。guide/spec の記述と実際の挙動・発見可能性のずれを含む。
+
+- [ ] **`Go.funcN` の Result-remap が `func() Result[X, NonGoError]` thunk を全て塞ぐ**: `Go.func0` は `Result _ GoError` 系のみ `(T, error)` に読むので panic-capture 用の `Protect[T](func() T) (T, error)` を直接呼べず E0510。回避は `@extern` + `func(struct{})` backing か record boxing。3/3 アームが被弾したが workaround は guide/spec 未記載（`Unit -> T` が `func(struct{}) T` に emit される点も guide 未記載）
+- [ ] **generic Go fn の `Go.FuncN` パラメータ内の型変数が推論されない**: `Protect[T](fn func() T)` は `Go.Func0 ?1 -> Result ?1 GoError` に import されるが、`Go.func0 thunk` が作る `Go.Func0 Int` と `Go.Func0 ?1` は unify せず E0401/E0510。gom lambda の `Go.Func0` 引数への自動適応もない
+- [ ] **1-field record 上の `@method` が `gom check` を通るが `go build` で落ちる**: interface underlying の defined type に method は生やせない。spec §8.7/struct-tag 節は defined type emit を説明するが `@method` 側に前段検査がない（arm-C: `Failure { cause: PlaceOrderError }` で発覚）
+- [ ] **`.gomi` 未記載の *型* が exported Go 名で出る**: SKILL.md の private-claims 記述は `fn`/`let` への言及が主で、型の unlisted export が残る点と齟齬（arm-B: 私的 `type Protected a` が `Protected[A]` で出る）。go-boundary.md の abstract-type sealing の説明も Go 側には半分しか効かない
+- [ ] **guide の "fn → curried `func(A) func(B) C`" 記述**: top-level fn は flat に emit され、curry adapter は値使用点でのみ materialize（arm-B/C 両者が指摘）
+- [ ] **改行規則が declaration 側をカバーしていない**: `fn` シグネチャは param group 間で改行不可（E0101、arm-C で 54 件）、複数行 record *type* 宣言は `}` 単独行の前に trailing comma が必要。SKILL.md の Newlines 節は expression のみ記述
+- [ ] **型名前置 record literal が toolchain から発見不能**: `gom explain`/stdlib/`gom -h` のいずれからも `Type { }` 前置構文に辿り着けず、arm-A（無スキル）は発見できず E0407 を distinct field name で回避した（guide の language-fundamentals.md には記載あり）

@@ -1,0 +1,97 @@
+package domain
+
+/// The validated value types are ABSTRACT: no representation leaks, so
+/// the only way to obtain one outside this package is a smart
+/// constructor returning Result ... ValidationError.
+type String50
+
+type ZipCode
+
+type OrderId
+
+type UnitQuantity
+
+type Price
+
+type BillingAmount
+
+type ProductCode
+
+type ValidationError =
+  | MissingField (field: String)
+  | InvalidFormat (field: String)
+  | NotFound (field: String)
+
+fn new_string50 (field: String) (value: String) -> Result String50 ValidationError
+
+fn new_zip_code (field: String) (value: String) -> Result ZipCode ValidationError
+
+fn new_order_id (field: String) (value: String) -> Result OrderId ValidationError
+
+fn new_unit_quantity (field: String) (n: Int) -> Result UnitQuantity ValidationError
+
+fn new_price (field: String) (cents: Int) -> Result Price ValidationError
+
+fn price_from_cents (cents: Int) -> Result Price ValidationError
+
+fn new_product_code (field: String) (value: String) -> Result ProductCode ValidationError
+
+fn string50_value (v: String50) -> String
+
+fn zip_code_value (v: ZipCode) -> String
+
+fn order_id_value (v: OrderId) -> String
+
+fn unit_quantity_value (v: UnitQuantity) -> Int
+
+fn price_cents (v: Price) -> Int
+
+fn billing_amount_cents (v: BillingAmount) -> Int
+
+fn product_code_string (p: ProductCode) -> String
+
+fn price_mul (qty: Int) (p: Price) -> Price
+
+fn billing_of_prices (ps: List Price) -> BillingAmount
+
+type UnvalidatedOrderLine = { product_code: String, quantity: Int }
+
+type UnvalidatedOrder = {
+  id: String,
+  customer_name: String,
+  shipping_zip: String,
+  lines: List UnvalidatedOrderLine,
+}
+
+type ValidatedOrderLine = { product_code: ProductCode, quantity: UnitQuantity }
+
+type ValidatedOrder = {
+  id: OrderId,
+  customer_name: String50,
+  shipping_zip: ZipCode,
+  lines: List ValidatedOrderLine,
+}
+
+type PricedOrderLine = { product_code: ProductCode, quantity: UnitQuantity, line_price: Price }
+
+type PricedOrder = {
+  id: OrderId,
+  customer_name: String50,
+  shipping_zip: ZipCode,
+  lines: List PricedOrderLine,
+  billing_amount: BillingAmount,
+}
+
+type PlaceOrderEvent =
+  | ShippableOrderPlaced (order_id: String)
+  | OrderAcknowledgmentSent (order_id: String)
+
+type PlaceOrderResult = { order: PricedOrder, events: List PlaceOrderEvent }
+
+type PlaceOrderError =
+  | Validation (err: ValidationError)
+  | ServiceFailure (msg: String)
+
+fn describe_validation_error (e: ValidationError) -> String
+
+fn describe_place_order_error (e: PlaceOrderError) -> String

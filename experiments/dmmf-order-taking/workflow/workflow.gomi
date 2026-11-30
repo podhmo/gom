@@ -1,0 +1,13 @@
+package workflow
+
+import "github.com/podhmo/gom/experiments/dmmf-order-taking/domain"
+
+fn validate_order (check_product_code_exists: String -> Bool) (check_address_exists: String ->
+  Result String GoError) (order: domain.UnvalidatedOrder) -> Result domain.ValidatedOrder domain.ValidationError
+
+fn price_order (get_product_price: domain.ProductCode -> domain.Price) (order: domain.ValidatedOrder) -> domain.PricedOrder
+
+fn create_events (order: domain.PricedOrder) -> List domain.PlaceOrderEvent
+
+fn place_order (check_product_code_exists: String -> Bool) (check_address_exists: String ->
+  Result String GoError) (get_product_price: domain.ProductCode -> domain.Price) (order: domain.UnvalidatedOrder) -> Result domain.PlaceOrderResult domain.PlaceOrderError

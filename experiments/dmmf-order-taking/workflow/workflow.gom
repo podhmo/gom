@@ -1,0 +1,83 @@
+package workflow
+
+import "github.com/podhmo/gom/experiments/dmmf-order-taking/domain"
+
+// protect is backed by a hand-written Go function in shim.go (same
+// package): it calls f inside adapter.Protect, so a panicking
+// dependency becomes Err rather than crashing the process.
+@extern
+fn protect (f: Unit -> b) -> Result b GoError
+
+// validate_line checks one raw line: the product code must parse and
+// exist in the catalog, and the quantity must be in range.
+fn validate_line (check_product_code_exists: String -> Bool) (line: domain.UnvalidatedOrderLine) -> Result domain.ValidatedOrderLine domain.ValidationError = {
+  let pc = try domain.new_product_code "product_code" line.product_code
+  if not (check_product_code_exists (domain.product_code_string pc)) {
+    Err (domain.NotFound "product_code ${line.product_code}")
+  } else {
+    let qty = try domain.new_unit_quantity "quantity" line.quantity
+    Ok { product_code = pc, quantity = qty }
+  }
+}
+
+// validate_order checks every field, then each line, failing on the
+// first error. check_address_exists returns the canonical zip on Ok.
+fn validate_order (check_product_code_exists: String -> Bool) (check_address_exists: String ->
+  Result String GoError) (order: domain.UnvalidatedOrder) -> Result domain.ValidatedOrder domain.ValidationError = {
+  let id = try domain.new_order_id "id" order.id
+  let customer_name = try domain.new_string50 "customer_name" order.customer_name
+  let checked_zip =
+    try (check_address_exists order.shipping_zip
+    |> Result.map_err (fn e -> domain.NotFound "shipping_zip: ${e.Error ()}"))
+  let shipping_zip = try domain.new_zip_code "shipping_zip" checked_zip
+  if List.is_empty order.lines { Err (domain.MissingField "lines") } else {
+    let lines = try (order.lines |> List.traverse_result (validate_line check_product_code_exists))
+    Ok { id = id, customer_name = customer_name, shipping_zip = shipping_zip, lines = lines }
+  }
+}
+
+// price_order looks up each product's unit price and multiplies by the
+// validated quantity, then sums the lines into a billing amount.
+fn price_order (get_product_price: domain.ProductCode -> domain.Price) (order: domain.ValidatedOrder) -> domain.PricedOrder = {
+  let priced_lines =
+    order.lines
+    |> List.map (fn line ->
+      domain.PricedOrderLine {
+        product_code = line.product_code,
+        quantity = line.quantity,
+        line_price = (domain.price_mul
+          (domain.unit_quantity_value line.quantity)
+          (get_product_price line.product_code)),
+      })
+  domain.PricedOrder {
+    id = order.id,
+    customer_name = order.customer_name,
+    shipping_zip = order.shipping_zip,
+    lines = priced_lines,
+    billing_amount = domain.billing_of_prices (priced_lines |> List.map (fn line -> line.line_price)),
+  }
+}
+
+fn create_events (order: domain.PricedOrder) -> List domain.PlaceOrderEvent = {
+  let oid = domain.order_id_value order.id
+  [domain.ShippableOrderPlaced oid, domain.OrderAcknowledgmentSent oid]
+}
+
+fn place_order_impl (check_product_code_exists: String -> Bool) (check_address_exists: String ->
+  Result String GoError) (get_product_price: domain.ProductCode -> domain.Price) (order: domain.UnvalidatedOrder) -> Result domain.PlaceOrderResult domain.PlaceOrderError = {
+  let validated =
+    try (validate_order check_product_code_exists check_address_exists order
+    |> Result.map_err domain.Validation)
+  let priced = price_order get_product_price validated
+  Ok { order = priced, events = create_events priced }
+}
+
+// place_order runs the pipeline inside adapter.Protect so a dependency
+// that panics surfaces as PlaceOrderError::ServiceFailure instead of
+// crashing the caller.
+fn place_order (check_product_code_exists: String -> Bool) (check_address_exists: String ->
+  Result String GoError) (get_product_price: domain.ProductCode -> domain.Price) (order: domain.UnvalidatedOrder) -> Result domain.PlaceOrderResult domain.PlaceOrderError = match protect (fn () ->
+  place_order_impl check_product_code_exists check_address_exists get_product_price order) {
+  Ok r -> r
+  Err e -> Err (domain.ServiceFailure "dependency panicked: ${e.Error ()}")
+}

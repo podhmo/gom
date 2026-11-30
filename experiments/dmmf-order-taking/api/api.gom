@@ -1,0 +1,80 @@
+package api
+
+import "github.com/podhmo/gom/experiments/dmmf-order-taking/domain"
+import "github.com/podhmo/gom/experiments/dmmf-order-taking/workflow"
+
+// DTO records carry the json tags for the wire format; encoding/json
+// unmarshals straight into them.
+type UnvalidatedOrderLineDto = {
+  product_code: String  `json:"productCode"`,
+  quantity: Int  `json:"quantity"`,
+}
+
+type UnvalidatedOrderDto = {
+  id: String  `json:"id"`,
+  customer_name: String  `json:"customerName"`,
+  shipping_zip: String  `json:"shippingZip"`,
+  lines: List UnvalidatedOrderLineDto  `json:"lines"`,
+}
+
+fn dto_line_to_domain (d: UnvalidatedOrderLineDto) -> domain.UnvalidatedOrderLine =
+  domain.UnvalidatedOrderLine { product_code = d.product_code, quantity = d.quantity }
+
+fn dto_to_unvalidated (d: UnvalidatedOrderDto) -> domain.UnvalidatedOrder =
+  domain.UnvalidatedOrder {
+    id = d.id,
+    customer_name = d.customer_name,
+    shipping_zip = d.shipping_zip,
+    lines = d.lines |> List.map dto_line_to_domain,
+  }
+
+// Service bundles the external dependencies the workflow needs; Go
+// callers fill the fields with ordinary func values.
+type Service = {
+  check_product_code_exists: String -> Bool,
+  check_address_exists: String -> Result String GoError,
+  get_product_price: domain.ProductCode -> domain.Price,
+}
+
+// Failure is the Go-facing error: it wraps a PlaceOrderError (plus the
+// failing order's id) so the domain error survives errors.As on the
+// Go side. Two fields keep it a Go struct — a one-field record over an
+// interface type would emit a defined type, which cannot have methods.
+type Failure = { cause: domain.PlaceOrderError, order_id: String }
+
+@method
+fn (f: Failure) error () -> String =
+  "order ${f.order_id}: ${domain.describe_place_order_error f.cause}"
+
+fn failure_go (order_id: String) (e: domain.PlaceOrderError) -> GoError =
+  Failure { cause = e, order_id = order_id }
+
+// PlaceOrder is the Go-facing entry point: it takes a DTO and returns
+// (PlaceOrderResult, error) on the Go side.
+@method
+fn (s: Service) place_order (input: UnvalidatedOrderDto) -> Result domain.PlaceOrderResult GoError = (workflow.place_order
+  s.check_product_code_exists
+  s.check_address_exists
+  s.get_product_price
+  (dto_to_unvalidated input))
+|> Result.map_err (failure_go input.id)
+
+// Events marshal as a tagged union: {"VariantName":{"orderId":"..."}}.
+// The conversion is written by hand — map of tag -> payload map —
+// rather than using the compiler's default sum encoding. (A one-field
+// record cannot carry the inner tag: it would emit a defined type and
+// marshal as a bare string.)
+type alias EventDto = Go.Map String Go.Any
+
+fn tagged_event (tag: String) (order_id: String) -> EventDto = {
+  let payload: EventDto = Go.Map.make ()
+  Go.Map.set payload "orderId" order_id
+  let m: EventDto = Go.Map.make ()
+  Go.Map.set m tag payload
+  m
+}
+
+fn event_to_dto (e: domain.PlaceOrderEvent) -> EventDto = match e {
+  domain.ShippableOrderPlaced oid -> tagged_event "ShippableOrderPlaced" oid
+  domain.OrderAcknowledgmentSent oid -> tagged_event "OrderAcknowledgmentSent" oid
+}

@@ -1,0 +1,148 @@
+package domain
+
+import "str"
+
+// Validated value types. Each is a single-variant (or closed) sum so the
+// .gomi can keep the representation abstract: outside this package the
+// only way to obtain one is through a smart constructor that returns
+// Result ... ValidationError. Reading is via the *_value/*_cents functions.
+type String50 =
+  | MkString50 (value: String)
+
+type ZipCode =
+  | MkZipCode (value: String)
+
+type OrderId =
+  | MkOrderId (value: String)
+
+type UnitQuantity =
+  | MkUnitQuantity (value: Int)
+
+// Money is integer cents — no binary64 rounding artifacts.
+type Price =
+  | MkPrice (cents: Int)
+
+type BillingAmount =
+  | MkBillingAmount (cents: Int)
+
+type ProductCode =
+  | Widget (code: String)
+  | Gizmo (code: String)
+
+type ValidationError =
+  | MissingField (field: String)
+  | InvalidFormat (field: String)
+  | NotFound (field: String)
+
+// ---- smart constructors ----
+fn new_string50 (field: String) (value: String) -> Result String50 ValidationError = {
+  let n = str.runes value |> List.length
+  if n == 0 { Err (MissingField field) } else {
+    if n > 50 { Err (InvalidFormat "${field}: must be at most 50 characters") } else {
+      Ok (MkString50 value)
+    }
+  }
+}
+
+fn new_zip_code (field: String) (value: String) -> Result ZipCode ValidationError = if value == "" {
+  Err (MissingField field)
+} else { Ok (MkZipCode value) }
+
+fn new_order_id (field: String) (value: String) -> Result OrderId ValidationError = if value == "" {
+  Err (MissingField field)
+} else { Ok (MkOrderId value) }
+
+fn new_unit_quantity (field: String) (n: Int) -> Result UnitQuantity ValidationError = if n < 1
+|| n > 1000 { Err (InvalidFormat "${field}: must be in 1..1000") } else { Ok (MkUnitQuantity n) }
+
+fn new_price (field: String) (cents: Int) -> Result Price ValidationError = if cents < 0 {
+  Err (InvalidFormat "${field}: must be >= 0")
+} else { Ok (MkPrice cents) }
+
+// Convenience for callers (e.g. Go price stubs) that already have cents.
+fn price_from_cents (cents: Int) -> Result Price ValidationError = new_price "price" cents
+
+fn new_product_code (field: String) (value: String) -> Result ProductCode ValidationError = if value
+== "" { Err (MissingField field) } else {
+  if str.slice 0 1 value == "W" { Ok (Widget value) } else {
+    if str.slice 0 1 value == "G" { Ok (Gizmo value) } else {
+      Err (InvalidFormat "${field}: must start with W or G")
+    }
+  }
+}
+
+// ---- readers ----
+fn string50_value (v: String50) -> String = v.value
+
+fn zip_code_value (v: ZipCode) -> String = v.value
+
+fn order_id_value (v: OrderId) -> String = v.value
+
+fn unit_quantity_value (v: UnitQuantity) -> Int = v.value
+
+fn price_cents (v: Price) -> Int = v.cents
+
+fn billing_amount_cents (v: BillingAmount) -> Int = v.cents
+
+fn product_code_string (p: ProductCode) -> String = match p {
+  Widget c -> c
+  Gizmo c -> c
+}
+
+// ---- money arithmetic (domain operations, not raw constructors) ----
+fn price_mul (qty: Int) (p: Price) -> Price = MkPrice (qty * p.cents)
+
+fn billing_of_prices (ps: List Price) -> BillingAmount =
+  MkBillingAmount (List.fold (fn acc p -> acc + p.cents) 0 ps)
+
+// ---- staged order records ----
+type UnvalidatedOrderLine = { product_code: String, quantity: Int }
+
+type UnvalidatedOrder = {
+  id: String,
+  customer_name: String,
+  shipping_zip: String,
+  lines: List UnvalidatedOrderLine,
+}
+
+type ValidatedOrderLine = { product_code: ProductCode, quantity: UnitQuantity }
+
+type ValidatedOrder = {
+  id: OrderId,
+  customer_name: String50,
+  shipping_zip: ZipCode,
+  lines: List ValidatedOrderLine,
+}
+
+type PricedOrderLine = { product_code: ProductCode, quantity: UnitQuantity, line_price: Price }
+
+type PricedOrder = {
+  id: OrderId,
+  customer_name: String50,
+  shipping_zip: ZipCode,
+  lines: List PricedOrderLine,
+  billing_amount: BillingAmount,
+}
+
+// ---- events & errors ----
+type PlaceOrderEvent =
+  | ShippableOrderPlaced (order_id: String)
+  | OrderAcknowledgmentSent (order_id: String)
+
+type PlaceOrderResult = { order: PricedOrder, events: List PlaceOrderEvent }
+
+type PlaceOrderError =
+  | Validation (err: ValidationError)
+  | ServiceFailure (msg: String)
+
+// ---- describe (render to text at the boundary) ----
+fn describe_validation_error (e: ValidationError) -> String = match e {
+  MissingField f -> "missing field: ${f}"
+  InvalidFormat m -> "invalid format: ${m}"
+  NotFound f -> "not found: ${f}"
+}
+
+fn describe_place_order_error (e: PlaceOrderError) -> String = match e {
+  Validation ve -> "validation failed: ${describe_validation_error ve}"
+  ServiceFailure m -> "service failure: ${m}"
+}
