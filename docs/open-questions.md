@@ -29,6 +29,7 @@
 ### 最適化
 
 - [ ] goimport の stdlib export data decode を process 内で共有できるか: module pool ごとの再 decode は大きな build で hotspot になりうるが、`importer.ForCompiler` の lookup は `*types.Package` ではなく export data reader を返す。decode 済み型 identity を保つ共有構成を prototype で確かめるまで実装不可（PR #256 P1、Devin Review 指摘、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
+- [ ] goimport が要求する compiled export data の cold build cache cost をどこまで許容・低減するか: `go list -export` は export data が無ければ依存 package を compile し、大きな依存グラフでは初回 cost になる。subprocess batching・file cache・decode共有は個別に記録済みだが、cold compile 自体を Go build cache前提で許容するか、prefetch/並列化/利用範囲縮小/別 loading 経路で扱うかは未決（wave71 lane B review、PR #437）
 
 - [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave62 lane E の `bench/` は dispatch/match/allocation の local ratio 基盤だけ。wave63 lane E baseline は allocation 1.02x、dispatch 1.09x、match 1.32x（ns/op ratio）で、次は match constructor matrix に絞った。matrix 結果が出るまで大規模 suite・memory profile・結果保管の恒久化は保留する（[baseline](sketch/2026-11-29-wave63-lane-e-benchmark-baseline-verify.md)、[decision](decisions/2026-11-29-generated-code-next-benchmark-workload.md)）
 

@@ -23,3 +23,7 @@ generated matchの constructor数・payload数・nested match有無で generated
 ## E. `gom explain` fragment exampleの検証方針を決める（小）
 
 59件の fragmentを self-contained exampleへ育てるか、fragment種別を formalizeして coverage meta-testの対象外にするか。現行 coverageの意図と保守costを比較する。
+
+## F. goimport cold export-data costの扱いを決める（中）
+
+`go list -export` は cold build cache時に依存 package compileを伴い、大きな依存グラフでは初回 costになる。Go build cache前提で許容するか、prefetch/並列化/利用範囲縮小/別 loading 経路を設計するかを調べる。subprocess batching、file cache、decoded type共有との境界を分ける。
