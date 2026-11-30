@@ -326,6 +326,7 @@
 | [gom-info-canonical-formatting](2026-11-30-gom-info-canonical-formatting.md) | `gom info` の `.gomi` 出力は `gom fmt` の canonical form に合わせる | 採用 |
 | [guide-dist-split](2026-11-30-guide-dist-split.md) | gom-agent-guide の配布対象と repo 専用記述の分離 | 採用 |
 | [invalid-variant-lazy-error](2026-11-30-invalid-variant-lazy-error.md) | invalid variant panic は遅延 format の error 値にする | 採用 |
+| [metadata-attribute-directive-boundary](2026-11-30-metadata-attribute-directive-boundary.md) | `@`-attribute と `//gom:` directive の選択基準 | 採用 |
 | [module-layout-example-placement](2026-11-30-module-layout-example-placement.md) | module boundary example は examples に project-template 型で置く | 採用 |
 | [tutorial-pages-deployment](2026-11-30-tutorial-pages-deployment.md) | tutorial HTML は GitHub Pages artifact deploy で公開する | 採用 |
 <!-- END GENERATED -->
