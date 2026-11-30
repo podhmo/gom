@@ -14,6 +14,94 @@
 3 アームを**同一タスク**（wordfreq CLI: `os.Args`/`os.ReadFile`/
 `strings`/`Go.conv`/`List.*`/ソート/エラーハンドリング）で比較:
 
+## タスク
+
+サブエージェントに与えた問題（各アーム同一、skill/バイナリのみ差分）:
+
+> `work/` に go.mod と sample.txt がある。`os.Args` の第 1 引数の
+> テキストファイルを読み、出現頻度上位 10 の単語を
+> `COUNT WORD` の形式で 1 行ずつ出力する CLI を `main.gom` に書け。
+> 単語は空白区切り（case-sensitive）。ソートは頻度降順・同数は
+> 辞書順昇順。10 種未満なら全件出力。.gom ソースのみ書くこと
+> （Go を手で書かない）。`gom` で check/build/run して最終的に
+> エラー診断 0 にすること。
+
+`sample.txt` は 6 行の短文で、期待出力は:
+
+```
+5 a
+4 b
+4 the
+3 apple
+3 c
+3 hello
+3 orange
+2 d
+2 dog
+2 foo
+```
+
+`os.Args`（Go package var の型写像）・`os.ReadFile` の
+`Result (List Byte) GoError`・`Go.conv` の `List Byte`→`String`・
+`strings.Fields`・辞書渡しソート（`cmp`）・`list.*` が解に必要で、
+API 発見力が問われる課題として選んだ。
+
+## 回答例
+
+arm5（無スキル + 新 help）の最終版 — 発見経路が最も多く、かつ
+素直な形に収まったもの:
+
+```gom
+package main
+
+import "cmp"
+import go "fmt"
+import "list"
+import "option"
+import go "os"
+import go "strings"
+
+// group sorted words into (word, count) runs
+fn group (words: List String) -> List (String, Int) = (list.fold
+  (fn acc w ->
+    match acc {
+      [(h, n), ..rest] -> if h == w { [(w, n + 1), ..rest] } else { [(w, 1), ..acc] }
+      _ -> [(w, 1)]
+    })
+  []
+  words)
+
+// order: count descending, then word ascending
+fn by_freq (p: (String, Int)) (q: (String, Int)) -> Bool = {
+  let (pw, pn) = p
+  let (qw, qn) = q
+  if pn == qn { pw < qw } else { pn > qn }
+}
+
+fn run () -> Result Unit GoError = {
+  let path = option.get_or_else "sample.txt" (list.get 1 os.Args)
+  let bytes = try os.ReadFile path
+  let text: String = Go.conv bytes : String
+  let words = strings.Fields text
+  let sorted = list.sort_by cmp.string_ord.lt words
+  let ranked = list.sort_by by_freq (group sorted)
+  list.iter (fn p -> { let (w, n) = p; ignore fmt.Println "${n} ${w}"; () }) (list.take 10 ranked)
+  Ok ()
+}
+
+fn main () -> Unit = match run () {
+  Ok () -> ()
+  Err e -> { ignore fmt.Fprintln (os.Stderr, "error: ${e}"); os.Exit 1 }
+}
+```
+
+全アームで解の骨格は同じ（`try` + `Go.conv` + `strings.Fields`
+で単語列を得て `list.fold`/match で頻度表を組み、`list.sort_by`
+のカスタム `lt` でランク付け）だが、頻度表の構築に
+`Go.Map`/`Go.Map.to_list` を使う系と、事前ソート + run-length
+grouping（上記）に分かれた — 後者は `Go.Map.to_list` のタプル順を
+probe せずに済む回避経路でもあった。
+
 | アーム | スキル | gom 起動回数 | 本番ファイルの診断 |
 | --- | --- | --- | --- |
 | 1 baseline | 無し | ~20 | 成功（probe `check` ~12 回で発見） |
