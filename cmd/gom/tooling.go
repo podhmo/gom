@@ -43,6 +43,16 @@ import (
 func runFix(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("fix", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of fix:
+
+	gom fix [FILE|DIR ...]    apply the safe fixes diagnostics carry
+	                        directories expand to direct source files;
+	                        no arguments means the current directory
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	format := fs.String("format", "json", "diagnostic format: json or text")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
@@ -509,6 +519,15 @@ func writeSummaryLine(w io.Writer) int {
 func runSchema(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("schema", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of schema:
+
+	gom schema    print the JSON Schema of gom's compiler message format;
+	              takes no positional arguments
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}

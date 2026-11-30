@@ -44,6 +44,37 @@ func TestRun(t *testing.T) {
 	}
 }
 
+func TestSubcommandHelpExplainsPositionalArgs(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		cmd  string
+		want string
+	}{
+		{"build", "gom build [FILE|DIR ...]"},
+		{"check", "gom check [FILE|DIR ...]"},
+		{"test", "gom test [FILE|DIR ...] [-- GO-TEST-FLAGS]"},
+		{"run", "gom run [FILE|DIR ...] [-- ARGS]"},
+		{"fmt", "gom fmt [FILE|DIR ...]"},
+		{"fix", "gom fix [FILE|DIR ...]"},
+		{"dump", "gom dump -phase=PHASE FILE"},
+		{"init", "gom init [MODULE-PATH]"},
+		{"list", "gom info <name>"},
+		{"schema", "takes no positional arguments"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.cmd, func(t *testing.T) {
+			var stdout, stderr strings.Builder
+			if code := run([]string{tt.cmd, "-h"}, &stdout, &stderr); code != 0 {
+				t.Fatalf("gom %s -h exit code = %d, want 0 (stderr %q)", tt.cmd, code, stderr.String())
+			}
+			if !strings.Contains(stderr.String(), tt.want) {
+				t.Errorf("gom %s -h stderr does not contain %q:\n%s", tt.cmd, tt.want, stderr.String())
+			}
+		})
+	}
+}
+
 // TestUsageListsAllSubcommands ensures the usage text stays in sync with
 // the subcommands the CLI claims to support.
 func TestUsageListsAllSubcommands(t *testing.T) {

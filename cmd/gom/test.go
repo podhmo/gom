@@ -35,6 +35,16 @@ func runTest(args []string, stdout, stderr io.Writer) int {
 	}
 	fs := flag.NewFlagSet("test", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of test:
+
+	gom test [FILE|DIR ...] [-- GO-TEST-FLAGS]
+	    compile and run tests in the input packages; no arguments means the
+	    current directory. Arguments after -- pass verbatim to go test.
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	format := fs.String("format", "json", "diagnostic format: json or text")
 	quiet := fs.Bool("q", false, "suppress the raw Go stack trace in panic output")
 	fs.BoolVar(quiet, "quiet", false, "suppress the raw Go stack trace in panic output")

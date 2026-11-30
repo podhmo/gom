@@ -726,6 +726,16 @@ func expandModuleLocalDeps(inputs []input) ([]input, error) {
 func runCheck(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of check:
+
+	gom check [FILE|DIR ...]    type-check .gom and .gomi inputs without writing Go
+	                          directories expand to their direct source files;
+	                          no arguments means the current directory
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	format := fs.String("format", "json", "diagnostic format: json or text")
 	strict := &strictFlag{}
 	fs.Var(strict, "strict", "exit non-zero on warnings; -strict=CODES limits to the listed codes")
@@ -780,6 +790,16 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 func runBuild(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("build", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of build:
+
+	gom build [FILE|DIR ...]    compile .gom inputs and write generated .go files
+	                          directories expand to direct .gom children;
+	                          no arguments means the current directory
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	format := fs.String("format", "json", "diagnostic format: json or text")
 	out := fs.String("o", "", "output file (single input) or directory")
 	goBuild := fs.Bool("go", false, "run `go build` on written packages and fold its diagnostics")
@@ -961,6 +981,15 @@ func runBuild(args []string, stdout, stderr io.Writer) int {
 func runDump(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("dump", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of dump:
+
+	gom dump -phase=PHASE FILE    print one compiler phase's IR for a single source
+	                            PHASE is syntax, resolve, check, core, or emit
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	phase := fs.String("phase", "", "phase to dump: syntax, resolve, check, core, or emit")
 	format := fs.String("format", "json", "diagnostic format: json or text")
 	if err := fs.Parse(args); err != nil {
@@ -1119,6 +1148,18 @@ func runDump(args []string, stdout, stderr io.Writer) int {
 func runFmt(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("fmt", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of fmt:
+
+	gom fmt [FILE|DIR ...]    format .gom/.gomi inputs; no arguments means the current directory
+	gom fmt -                 read stdin and write formatted output to stdout
+
+	By default formatted source goes to stdout. Use -w to rewrite files,
+	-d for diffs, -l to list dirty files, or --check as a formatting gate.
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	w := fs.Bool("w", false, "write result to source file instead of stdout")
 	d := fs.Bool("d", false, "display diffs instead of rewriting files")
 	l := fs.Bool("l", false, "list files whose formatting differs from gom fmt's")
