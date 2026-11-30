@@ -58,6 +58,9 @@
           },
           "message": "candidate record github.com/podhmo/gom/testdata/spec/foreignpkg.Point declared here"
         }
+      ],
+      "notes": [
+        "choose the record type directly with a type-prefixed literal, for example TypeName { field = ... }"
       ]
     }
   ]

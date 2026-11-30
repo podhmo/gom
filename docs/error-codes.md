@@ -561,7 +561,9 @@ An ambiguous record literal is another form of this error: several
 record types own the written fields. Its diagnostic points at up to
 five candidate record declarations with secondary labels and carries
 every candidate in data.candidates as {name, qual}; extra candidates
-are counted in a note.
+are counted in a note. The diagnostic also points out the direct
+escape hatch: write the record type before the literal, as in
+TypeName { field = ... }.
 
 ```gom
 let x = read_number () + 1   // + stays ambiguous: annotate x
