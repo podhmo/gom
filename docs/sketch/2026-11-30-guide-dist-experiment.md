@@ -24,6 +24,18 @@
 E0201/E0401 のシグネチャエコーを probe として使い到達可能だったが、
 スキル有りでは構文エラー自体が発生しなかった。
 
+追記（分離実装後の再実験 arm4 — この PR の dist 版スキルで再実行）:
+`main.gom` は初回 `gom check` で 0 diagnostic、~14 回の gom 起動で完了
+（arm2/3 と同等）。repo ポインタは全除去済みのため死リンク指摘は
+消えた。新たに浮上した gap: **stdlib 名前空間の束縛規則** —
+`List.map` 等の組み込み member 面は import 無しで capitalized
+名前空間で解決するが、`.gomi` パッケージは `import "str"` の
+lowercase 短名に束縛される（`Str` は E0201）。どちらが prebound か
+の規則が guide に未記載で、エージェントは probe で発見した —
+implementation-gaps.md に登録済み。`Go.Map.to_list` の返り値タプル順・
+`Go.conv` の `List Byte`→`String` 可否・`os.Args` の型は arm2/3 と
+同じく probe 依存（open-questions のメンバ索引論点で追跡）。
+
 ## 実測で価値が確認された記述（dist に残す）
 
 - SKILL.md の言語知識全体: Agent Workflow / Language Tour /
