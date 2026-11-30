@@ -3,6 +3,10 @@
 - 状態: 採用
 - 日付: 2026-12-01
 
+## 前提: なぜ必要か
+
+wave71 lane Cでは stack-carrying error constructorを言語組み込みへ入れず、extern recipeへ限定した。しかし errorへ文脈を足す wrapping自体は日常操作であり、`%w`、multi-wrap、project独自frame、`rt.StepError`のどれを公式の書き方にするかがなければ、利用者ごとに薄いhelperが乱立する。逆に需要だけを見て汎用helperをstdlibへ入れると、Go error contractを弱く模倣したAPIになりかねない。何をGom側のergonomicsとして持ち、何をGo compositionへ委ねるかを決める必要があった。
+
 ## 決定
 
 汎用 error wrapping helperは stdlib/runtimeへ追加しない。Go compositionと既存の `|?>` frame、extern signature re-viewの併用を公式の境界とする。
