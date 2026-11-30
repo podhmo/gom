@@ -35,15 +35,11 @@ from.
 
 ## Measured caveats
 
-These numbers come from the Gom repository's local `bench/` suite
-with `go1.27.1 linux/amd64`. The baseline allocation and dispatch runs
-used `COUNT=3 BENCHTIME=0.2s`; the wave66 inline-boundary comparison
-used `COUNT=5 BENCHTIME=0.2s`. Treat the ratios as relative evidence,
-not portable absolute costs. See
-`bench/README.md` and the sketches
-`docs/sketch/2026-11-29-wave63-lane-e-benchmark-baseline-verify.md`,
-`docs/sketch/2026-11-30-wave65-lane-c-inline-boundary-verify.md`, and
-`docs/sketch/2026-11-30-wave66-lane-a-invalid-inline-verify.md`.
+These numbers were measured in the compiler repository's generated-code
+benchmark suite with `go1.27.1 linux/amd64`. The baseline allocation and
+dispatch runs used `COUNT=3 BENCHTIME=0.2s`; the inline-boundary
+comparison used `COUNT=5 BENCHTIME=0.2s`. Treat the ratios as relative
+evidence, not portable absolute costs.
 
 | Workload (generated vs handwritten) | Ratio | Notes |
 | --- | ---: | --- |
@@ -52,15 +48,15 @@ not portable absolute costs. See
 | `match` type switch, called through a function value after lazy invalid-variant errors (`InlineBoundary/opaque`) | 0.99× | neither side relies on inlining |
 | same `match`, called directly after lazy invalid-variant errors (`InlineBoundary/direct`) | 1.04× | before the fix: 1.69× |
 
-Before wave66 lane A, `go test -gcflags=-m=2` reported inline cost 104
-for the generated two-variant match function, above the budget of 80,
-and cost 23 for the handwritten one. The type switch was not the cause.
-The cold fallback arm eagerly constructed the `fmt.Errorf` payload.
-Making `rt.InvalidVariant` lazy lowered the same function to cost 54 and
-made direct-call performance approximately handwritten in that
-benchmark. Payload extraction still leaves generated cost above the
-handwritten 23. Re-measure before designing around any particular
-number.
+With eager invalid-variant formatting, `go test -gcflags=-m=2` reported
+inline cost 104 for the generated two-variant match function, above the
+budget of 80, and cost 23 for the handwritten one. The type switch was
+not the cause. The cold fallback arm eagerly constructed the
+`fmt.Errorf` payload. Making `rt.InvalidVariant` lazy lowered the same
+function to cost 54 and made direct-call performance approximately
+handwritten in that benchmark. Payload extraction still leaves generated
+cost above the handwritten 23. Measure the target before designing
+around any particular number.
 
 Practical consequences:
 

@@ -19,6 +19,7 @@
 - review feedback を受け、nil boundary の具体手段、abstract type による validate once、Go boundary tool ladder、Go-facing ownership caveat、dated performance measurements、typed nil/shallow copy（`List (Go.Slice T)` の内側共有を含む）の注意を追加した。詳細は `references/go-boundary.md` / `references/performance.md` に分けた
 - refine-slops の基準を仮想適用して文章を推敲し、強調記号・カッコ書き・曖昧な理由節を減らした。事実確認では `gom test` が `go test` を実行すること、recognized shape に限る match-cons loop、monomorphic one-field record の defined type、nil-able named Go type、benchmark count を修正した
 - `agents/openai.yaml` を追加し、`gom-agent-guide` と同じ OpenAI skill 配布形に揃えた
+- main の guide-dist 分割（`gom-agent-guide` は配布向け、repo 専用知識は `gom-compiler-dev`）に合わせ、performance 節から `bench/`・`docs/sketch/` への配布環境では辿れない参照を外した。測定値自体は generated-code performance の利用者向け知識として残し、再現は「自分の生成コードを測る」手順へ寄せた
 
 ## 検証
 

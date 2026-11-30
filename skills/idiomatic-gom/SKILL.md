@@ -382,15 +382,15 @@ passed as a value creates a closure and can make the call indirect.
 Calling `add 1 2` directly does not pay that closure cost. Sum types are
 interfaces with per-variant structs, while `Result` is a tagged struct.
 
-The repository's local `bench/` suite produced these relative results
-on 2026-11-30. Cons-building list recursion cost 1.02× the handwritten
-baseline, curried alias dispatch cost 1.09×, and after lazy
+Generated-code benchmark measurements from 2026-11-30 produced these
+relative results. Cons-building list recursion cost 1.02× the
+handwritten baseline, curried alias dispatch cost 1.09×, and after lazy
 invalid-variant errors the small `match` inline-boundary benchmark was
 1.04× for direct calls and 0.99× for opaque calls. Before that fix the
 direct case was 1.69× because the cold fallback eagerly formatted the
 panic payload. Payload extraction still adds inline cost. Treat these as
-dated measurements and re-run the benchmark before designing around
-them.
+dated measurements and measure your own generated code before designing
+around them.
 
 As inputs grow, algorithmic traps often cost more than call-shape
 effects:
