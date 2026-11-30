@@ -78,10 +78,17 @@ func generate(tutorial, out string) error {
 	if err := os.MkdirAll(out, 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(out, "style.css"), []byte(styleCSS), 0o644); err != nil {
+	tutorialOut := filepath.Join(out, "tutorial")
+	if err := os.MkdirAll(tutorialOut, 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(out, "index.html"), []byte(renderIndex(steps, intro)), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(out, "index.html"), []byte(renderLanding()), 0o644); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(tutorialOut, "style.css"), []byte(styleCSS), 0o644); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(tutorialOut, "index.html"), []byte(renderIndex(steps, intro)), 0o644); err != nil {
 		return err
 	}
 	for i, st := range steps {
@@ -98,7 +105,7 @@ func generate(tutorial, out string) error {
 			next := steps[i+1]
 			p.Next = &next
 		}
-		dir := filepath.Join(out, st.Dir)
+		dir := filepath.Join(tutorialOut, st.Dir)
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return err
 		}
@@ -269,6 +276,28 @@ func extractBlocks(src string) []block {
 	flushProse()
 	flushCode()
 	return out
+}
+
+func renderLanding() string {
+	return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gom documentation</title>
+<link rel="stylesheet" href="tutorial/style.css">
+</head>
+<body>
+<header class="hero"><p class="kicker">documentation</p><h1>Gom documentation</h1><p class="position">public HTML entrypoint</p></header>
+<main>
+<section class="prose intro">
+<p>Gom is a statically typed, expression-oriented functional language that transpiles to Go.</p>
+<p><a href="tutorial/">Read the executable tutorial</a>.</p>
+</section>
+</main>
+</body>
+</html>
+`
 }
 
 func renderIndex(steps []stepInfo, intro string) string {

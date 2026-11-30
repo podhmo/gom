@@ -40,8 +40,9 @@ jobs:
       - name: check generated entrypoint
         run: |
           test -f tutorial/_site/index.html
-          test -f tutorial/_site/style.css
-          test -f tutorial/_site/01-hello/index.html
+          test -f tutorial/_site/tutorial/index.html
+          test -f tutorial/_site/tutorial/style.css
+          test -f tutorial/_site/tutorial/01-hello/index.html
 
       - uses: actions/configure-pages@v5
 
