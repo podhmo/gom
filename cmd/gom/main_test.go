@@ -136,7 +136,7 @@ func TestGuideListsPrintsAndCopiesEmbeddedFiles(t *testing.T) {
 	}
 
 	dst := filepath.Join(t.TempDir(), "guides")
-	code, out, errout = invoke("guide", "-o", dst, "idiomatic-gom/SKILL.md")
+	code, _, errout = invoke("guide", "-o", dst, "idiomatic-gom/SKILL.md")
 	if code != 0 {
 		t.Fatalf("gom guide -o exit %d stderr %q", code, errout)
 	}
