@@ -201,20 +201,12 @@ func atomUseCount(a core.Atom, sym *resolve.Symbol) int {
 	}
 }
 
-func atomUses(a core.Atom, sym *resolve.Symbol) bool {
-	return atomUseCount(a, sym) != 0
-}
-
 func atomsUseCount(as []core.Atom, sym *resolve.Symbol) int {
 	n := 0
 	for _, a := range as {
 		n += atomUseCount(a, sym)
 	}
 	return n
-}
-
-func atomsUses(as []core.Atom, sym *resolve.Symbol) bool {
-	return atomsUseCount(as, sym) != 0
 }
 
 func exprUseCount(e core.Expr, sym *resolve.Symbol) int {
@@ -312,10 +304,6 @@ func exprUseCount(e core.Expr, sym *resolve.Symbol) int {
 	}
 }
 
-func exprUses(e core.Expr, sym *resolve.Symbol) bool {
-	return exprUseCount(e, sym) != 0
-}
-
 func bodyUseCount(b *core.Body, sym *resolve.Symbol) int {
 	return bodyUseCountFrom(b, sym, 0)
 }
@@ -325,10 +313,6 @@ func funcUseCount(fn *core.Func, sym *resolve.Symbol) int {
 		return 0
 	}
 	return bodyUseCount(fn.Body, sym)
-}
-
-func funcUses(fn *core.Func, sym *resolve.Symbol) bool {
-	return funcUseCount(fn, sym) != 0
 }
 
 func callGoUseCount(c *core.CallGo, sym *resolve.Symbol) int {
@@ -342,10 +326,6 @@ func callGoUseCount(c *core.CallGo, sym *resolve.Symbol) int {
 	return n
 }
 
-func callGoUses(c *core.CallGo, sym *resolve.Symbol) bool {
-	return callGoUseCount(c, sym) != 0
-}
-
 func selArmUseCount(a core.SelArm, sym *resolve.Symbol) int {
 	switch a := a.(type) {
 	case *core.SelRecv:
@@ -357,10 +337,6 @@ func selArmUseCount(a core.SelArm, sym *resolve.Symbol) int {
 	default:
 		panic("unreachable")
 	}
-}
-
-func selArmUses(a core.SelArm, sym *resolve.Symbol) bool {
-	return selArmUseCount(a, sym) != 0
 }
 
 func dtreeUseCount(t core.DTree, sym *resolve.Symbol) int {
@@ -383,8 +359,4 @@ func dtreeUseCount(t core.DTree, sym *resolve.Symbol) int {
 	default:
 		panic("unreachable")
 	}
-}
-
-func dtreeUses(t core.DTree, sym *resolve.Symbol) bool {
-	return dtreeUseCount(t, sym) != 0
 }
