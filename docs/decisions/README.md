@@ -342,6 +342,7 @@
 | [go-func-generic-nary-nilable-payload](2026-12-01-go-func-generic-nary-nilable-payload.md) | generic N-ary result payload も interface payload の `Option` 落ちを拒否する | 採用（prototype 検証済み） |
 | [go-func-generic-nilable-payload](2026-12-01-go-func-generic-nilable-payload.md) | generic `Go.FuncN` inference は interface payload の `Option` 落ちを拒否する | 採用（prototype 検証済み） |
 | [instantiated-go-methodset-oracle](2026-12-01-instantiated-go-methodset-oracle.md) | instantiated named Go type の method-set は go/types instantiation で判定し、不明と反証を分ける | 採用（prototype 検証済み） |
+| [open-questions-archive-sweep](2026-12-01-open-questions-archive-sweep.md) | resolved open questions は archive へ移し live 台帳を未決だけにする | 採用 |
 | [stack-error-ergonomics](2026-12-01-stack-error-ergonomics.md) | stack を持つ error 値生成は stdlib helper ではなく extern recipe を案内する | 採用（prototype 検証済み） |
 | [type-test-gom-methodset-oracle](2026-12-01-type-test-gom-methodset-oracle.md) | declared Gom type の type-test implementability は一元化した method-set oracle で判定する | 採用（prototype 検証済み） |
 <!-- END GENERATED -->

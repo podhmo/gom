@@ -1,0 +1,155 @@
+# 未決事項と future work archive
+
+解消済み (`[x]`) の open question を保管する。live 台帳は
+[open-questions.md](open-questions.md)。ここは規範ではなく履歴であり、
+追記時は live 台帳から項目本文を移す。見出しは元の分類を写す。
+
+## 記録
+
+## 未決事項
+
+### 型システム
+
+- [x] 実装の型がインターフェースより一般的な場合（実装が多相、`.gomi` が単相）を許すか — 許さない（厳格一致維持、案 B 採択・2026-11-23）。狭めたい場合は明示的な単相ラッパを書く（[decision](decisions/2026-11-23-gomi-monomorphic.md)）
+
+- [x] 可変性: `Ref a` と可変配列 `Array a` 以外に可変構造を許すか — 可変構造の入口は builtin 集合のまま、宣言型はフィールド推移律で導出（`containsMutable` は tyCons 展開済み）。残る隙間は実装がパッケージ境界の向こうに隠れた型（extern 裏付け・abstract export 不透明化の両方）で `.gomi` の `//gom:mutable` directive を採択（wave36 lane G、[decision](decisions/2026-11-23-user-mutable-structures.md)）。**2026-11-24 実装済み** — wave39 lane D（spec §10）。`Ref` のメンバー面は wave25 で実装済み（[decision](decisions/2026-11-19-ref-members.md)）
+
+### 言語機能
+
+- [x] ビット演算子の提供形: `|`/`&`/`^`/shift がなく、Go のフラグ合成（`os.O_APPEND|os.O_CREATE|os.O_WRONLY`）を `+` で代用するしかない。`<<`/`>>` は関数合成に使用済みで名称の余地が狭い（[problem](problems/2026-11-01-operator-coverage.md)、sandbox 探索 jot で再観測 — [sketch](sketch/2026-11-23-sandbox-missing-features.md)）。wave37 lane B で decision 化 — 三重字 `&&&`/`|||`/`^^^`/`<<<`/`>>>`（+`&&^`）を推薦（[decision](decisions/2026-11-23-bit-operators.md)、[prompts](sketch/2026-11-23-wave37-prompts.md)）。**2026-11-24 採択・実装済み** — wave38 lane B で `&&&`/`&&^`/`|||`/`^^^`/`<<<`/`>>>` として実装
+
+- [x] nil の綴り: wave37 lane C — decision [2026-11-23-nil-spelling](decisions/2026-11-23-nil-spelling.md)（`Go.nil` ユニバーサル builtin）。**2026-11-24 採択** — 実装は wave38 lane C
+
+- [x] 部分適用・`Unit` 残りの関数値が値位置に流れたときの lint: `fmt.Println` 等に残りパラメータを持つ関数値を渡すとエラーにならず `0x...` が印字される（同 sketch、probes/method の `string i` 事例）。wave39 lane C で調査 → [decision](decisions/2026-11-24-partial-application-lint.md) 採択: `ignore`・`_` 束縛・match `_` 腕の 3 面で `*types.Func` の捨てを警告（`//gom:allow` の warning 拡張が前提）。実装は wave40 lane A。**残問**: `any` 引数経由で Go へ渡る関数値は対象外（decision で明示的に open のまま。run 2 の recheck/partapp でも `fmt.Println f` が無警告で `0x...` 表示になることを再確認 — [recheck](sketch/ja/2026-11-24-sandbox-explorer2-recheck.md)）
+
+- [x] record literal の文脈推論を型名前置 literal 以降も広げるか: wave49 lane B では `ValidatedOrder { id = 1, ... }` の型名前置 literal を第一案として採択した。expected type / field type を使う一般推論は **wave50 lane E として採択**（2026-11-27、[prompts](sketch/2026-11-27-wave50-prompts.md)）。scope は型名前置 literal 優先、静的に分かる expected type のみ使用、後続使用からの逆推論なし、`List.fold` probe 必須。**2026-11-27 実装済み** — wave50 lane E（[decision](decisions/2026-11-27-record-contextual-inference.md)、[検証](sketch/2026-11-27-wave50-lane-e-record-context-verify.md)）。ad hoc accumulator shape 自体を作る匿名 record 型は対象外
+
+- [x] match の到達不能 arm / nested match の網羅性精度をどこまで上げるか: **wave50 lane D で decision**（2026-11-27、[decision](decisions/2026-11-27-match-nested-narrowing.md)）。same-scrutinee root constructor narrowing は採択し、実装は wave51 以降。contextual E0302 の移行、guard 条件解析、進化検知スタイル支援は別 decision（[検証](sketch/2026-11-27-wave50-lane-d-match-precision-verify.md)、[gap](implementation-gaps.md)）
+
+- [x] Go 式の大文字 export / lowercase unexported を Gom の値名に導入し、`.gomi` 所有モデルを簡略化できるか: **不採用で close**（2026-11-30、[decision](decisions/2026-11-30-case-based-visibility-not-adopted.md)、[wave64 lane E 調査](sketch/2026-11-30-wave64-lane-e-case-visibility-verify.md)）。`.gomi` の役割は visibility list だけでは残り、uppercase constructor/type convention と lowercase public surface の移行 cost が大きいため現行モデルを維持する
+
+- [x] `@`-attribute と `//gom:` directive の使い分け基準を決めるか: **決着**（2026-11-30、wave66 lane D、[decision](decisions/2026-11-30-metadata-attribute-directive-boundary.md)）。author-written declaration semantics / codegen contract は `@`、interface metadata・machine-written facts・diagnostic policy・file-scope metadata は `//gom:`。`//gom:embed` は生成する Go directive の mirror なので例外とする
+
+- [x] `.gomi` 未記載の型を exported Go 名で出す現行挙動の正: **`.gomi` を Go 側 type visibility の正にする方針で決着**（2026-11-30、wave69 lane C、[decision](decisions/2026-11-30-gomi-type-export-visibility.md)）。未記載型は generated Go でも package-private にし、透明/abstract sum の variant visibility も `.gomi` に従わせる。実装は後続 lane
+
+- [x] DMMF fit example は現在の言語機能でどこまで更新できるか: **wave52 lane D として採択・調査済み**（2026-11-27、[prompts](sketch/2026-11-27-wave52-prompts.md)、[検証](sketch/2026-11-27-wave52-lane-d-dmmf-fit-verify.md)）。`experiments/dmmf-fit` を nested match narrowing / constructor payload inference / labeled lambda seeding の probe 付きで更新し、generic pipe lambda 内の無名 record literal など残課題を分類した。調査 lane なので実作業 TODO には登録しない（[fit report](sketch/ja/2026-11-26-dmmf-order-taking-fit.md)）
+
+- [x] generic higher-order pipe の lambda 内 record literal へ expected type をどこまで伝えるか: **wave53 lane A として採択・実装済み**（2026-11-27、[prompts](sketch/2026-11-27-wave53-prompts.md)、[decision](decisions/2026-11-27-callback-result-record-propagation.md)、[検証](sketch/2026-11-27-wave53-lane-a-callback-record-verify.md)）。callback 本体の結果位置にある無名 record literal へ前向き propagation する。二次 E0401 の一般抑制は backward inference 事例と混ざるため入れず、wave53 closeout で別の open question として登録
+
+### 開発体験 / 診断
+
+- [x] 継続行らしき字下げ行の誤パースを専用診断に畳み込むか: **wave54 lane F として採択・調査済み**（2026-11-27、[prompts](sketch/2026-11-27-wave54-prompts.md)、[decision](decisions/2026-11-27-continuation-line-diagnostics.md)、[検証](sketch/2026-11-27-wave54-lane-f-continuation-diag-verify.md)）。専用診断への畳込みは見送り、先頭の E0402 が関数型かつ後続行が深い字下げのときだけ pipe/parens の note を付ける方針。実装済み（[検証](sketch/2026-11-28-wave55-lane-b-continuation-hint-verify.md)）
+
+- [x] `diag.Diagnostic` に汎用 `labels` / `details` を足すか: wave49 lane D では E0301 の `missing_patterns` を text 出力へ出す限定修正を先に行った。汎用 wire shape は **wave50 lane C で実装**（2026-11-27、[decision](decisions/2026-11-27-diagnostic-labels-details.md)）。代表利用は E0401 の let/return 注釈由来を示す副 span まで。if/match 腕や呼出し引数への伝播、typo 候補と error recovery は対象外（[problem](problems/2026-11-02-text-format-detail-block.md)）
+
+- [x] 診断に出る dependency `.gomi` の絶対パスを相対化するか: **wave58 lane C で module-relative 化は不採用**。`span.file` は compiler が実際に読んだ host path を internal span / JSON / text で共有し、fixture portability は harness 側で扱う。external module の owner/version/replace 解決を失わず、editor/script がその環境で開ける実 path を残す方を優先する（[decision](decisions/2026-11-28-dependency-gomi-diagnostic-path.md)、[調査](sketch/2026-11-28-wave58-lane-c-gomi-diagnostic-path-verify.md)）
+
+- [x] E0401 provenance を呼出し引数へ広げるか: **wave58 lane E で bounded 実装を採用**。statically resolved な Gom `fn` / constructor、明示かつ type parameter を含まない parameter annotation に限定し、flattened parameter index `pi` で provenance を引く。curried/labeled はこの index domain で扱い、Go callee・function value・`@method` call・generic parameter は v1 対象外（[decision](decisions/2026-11-28-e0401-call-argument-provenance.md)、[調査](sketch/2026-11-28-wave58-lane-e-call-argument-provenance-verify.md)）。実装は TODO DIAG-3 で **wave59 lane C として採択**（2026-11-28、[prompts](sketch/2026-11-28-wave59-prompts.md)）
+
+- [x] E0401 provenance を generic record field へ広げるか: **wave60 lane C で現時点の実装は不採用**。単一 label は field declaration / type argument / use site のどこに付けても偽または不完全で、複合 provenance が必要。ただし `types.Type` が type argument span を持たず、alias expansion と call boundary をまたぐ substitution provenance model が未設計なので non-label を維持する。将来実装するなら field declaration + type argument 出現位置の複合 provenance に限定する（[decision](decisions/2026-11-29-e0401-generic-record-field-provenance.md)、[調査](sketch/2026-11-29-wave60-lane-c-generic-record-provenance-verify.md)）
+
+- [x] 未 import Gom stdlib module candidate を出すか: **wave57 lane E で採用**。`list`/`option`/`result`/`cmp`/`str` に限定し、exact match は import 忘れ、OSA 距離 1 は typo candidate とする。short-name index は `gomimport` に残し、`build.Options` → `resolve.Config` へ注入する。alias は提案せず default short-name import を案内し、safe fix と Go package 探索は対象外（[decision](decisions/2026-11-28-e0201-unimported-stdlib-candidates.md)、[調査](sketch/2026-11-28-wave57-lane-e-stdlib-candidates-verify.md)）。実装は TODO 登録済みで **wave58 lane A として採択**（2026-11-28、[prompts](sketch/2026-11-28-wave58-prompts.md)）
+
+- [x] local type shadowing 下の builtin constructor candidate をどう絞るか: **wave59 lane E で owner metadata 採用**。constructor symbol が owner type symbol を持ち、bare candidate は owner type が参照位置で visible な場合だけ残す。qualified candidate は wave59 lane B の table 選択に委ねる（[decision](decisions/2026-11-28-bare-constructor-shadowing.md)、[調査](sketch/2026-11-28-wave59-lane-e-ctor-shadowing-verify.md)）
+
+- [x] module/type fallback constructor を E0201 typo 候補へ混ぜるか: **wave58 lane D で採用**。module member miss 後の same-named type fallback（`Option.Som`）と direct type-qualified constructor miss（`Shape.Circl`）に限定し、実際の resolution path が使う owning type constructor table から候補を取る。ownership/shadowing metadata は qualified form では不要。bare constructor typo と builtin constructor shadowing は別問題（[decision](decisions/2026-11-28-e0201-ctor-fallback-candidates.md)、[調査](sketch/2026-11-28-wave58-lane-d-ctor-fallback-candidates-verify.md)）。実装は TODO E0201-3 で **wave59 lane B として採択**（2026-11-28、[prompts](sketch/2026-11-28-wave59-prompts.md)）
+
+- [x] E0204/E0503/E0704 は実装を足すか文書・コード表を直すか: **wave52 lane E として採択**（2026-11-27、[prompts](sketch/2026-11-27-wave52-prompts.md)）。E0204/E0704 は実装側へ寄せ、E0503 は retired にする。wave52 lane E で実装済み（[decision](decisions/2026-11-27-diagnostic-direction-e0204-e0704-e0503.md)、[検証](sketch/2026-11-27-wave52-lane-e-diagnostics-verify.md)、[gap](implementation-gaps.md)）
+
+- [x] 診断 UX の次段をどの論点へ絞るか: **wave53 lane C として採択・調査済み**（2026-11-27、[prompts](sketch/2026-11-27-wave53-prompts.md)、[decision](decisions/2026-11-27-diagnostic-ux-next-step.md)、[検証](sketch/2026-11-27-wave53-lane-c-diagnostic-ux-verify.md)）。実装候補は E0401 expected type provenance の if/match 腕への伝播。実作業は closeout で TODO DIAG-2 へ登録
+
+- [x] record 未解決に伴う二次 E0401 をどこまで抑制するか: **wave54 lane C として採択・調査済み**（2026-11-27、[prompts](sketch/2026-11-27-wave54-prompts.md)、[decision](decisions/2026-11-27-record-ambiguity-secondary-mismatch.md)、[検証](sketch/2026-11-27-wave54-lane-c-secondary-e0401-verify.md)）。field-set resolution 失敗時の recovery type を quiet meta へ寄せ、backward inference が必要な形で出る `got Unit` の二次 mismatch を抑制する方針。実装済み（[検証](sketch/2026-11-28-wave55-lane-a-quiet-recovery-verify.md)）
+
+- [x] 診断 coverage meta-test は positive/negative assertion を区別するか: **wave52 lane C として採択**（2026-11-27、[prompts](sketch/2026-11-27-wave52-prompts.md)）。例外表が指名した test には承認済み positive assertion 形を要求する。wave52 lane C で実装済み（[decision](decisions/2026-11-27-diagnostic-coverage-positive-assertions.md)、[検証](sketch/2026-11-27-wave52-lane-c-positive-assertions-verify.md)）
+
+### examples / 教材
+
+- [x] module publish workflow を実例へ落とす境界を決めるか: **決着**（2026-11-30、wave66 lane F、[decision](decisions/2026-11-30-module-publish-workflow-boundary.md)）。実 publish は Go module proxy が解決する versioned dependency を正とし、toolchain release 前提・artifact freshness・local `replace` 除去・consumer update の runbook 方針を決めた。実際の初回 tag / release automation / docs 配置は後続作業
+
+- [x] idiomatic-gom 的な設計・意思決定 skill を作るか: **作成済み**（2026-11-30、wave66 lane B、[skill](../skills/idiomatic-gom/SKILL.md)、[検証](sketch/2026-11-30-wave66-lane-b-idiomatic-skill-verify.md)）。domain modeling、error/nil boundary、Go interop ownership、mutation/concurrency、performance measurement を扱う。実使用レビューでの改善は別途
+
+- [x] idiomatic-gom の実使用レビューと内容分離をどう進めるか: **決着**（2026-11-30、wave68 lane A、[decision](decisions/2026-11-30-why-idiomatic-separation.md)）。why/adoption fit は user-facing `docs/why.md` と README 導線、post-adoption design judgment は `skills/idiomatic-gom` に分離。DMMF-1 の 3 アーム実験（[PR #415](https://github.com/podhmo/gom/pull/415)）で idiomatic-gom の実効は確認済みなので、同じ実使用レビューはやり直さない
+
+- [x] examples に library/module boundary の実用例を追加するか: **examples に project-template 型で追加する方針を採択**（2026-11-30、[decision](decisions/2026-11-30-module-layout-example-placement.md)、[wave64 lane F 調査](sketch/2026-11-30-wave64-lane-f-library-example-verify.md)）。初版 scope は publishable Gom library、Gom/Go consumer、最小 `@extern` shim に限定し、third-party dependency と multi-package application は含めない。実装は wave65 lane B
+
+### Go 相互運用
+
+- [x] generic `(T, error)` の interface payload で落ちる `Option` 情報をどう復元するか: **復元せず拒否**（wave70 lane B、[decision](decisions/2026-12-01-go-func-generic-nilable-payload.md)）。`ProtectResult[T](func() (T,error))` に `Result (Option GoError) GoError` thunk を渡すと raw view では `T=GoError` に bind され、nil 成功値が `Ok None` ではなく nil を抱えた `Ok` に見える。instantiate 後の結果写像を再適用するか、raw 化で情報が落ちる推論を拒否するかを決める（wave69 lane A review で発見、[gap](implementation-gaps.md)。**wave70 lane B として採択**）
+
+- [x] declared Gom type target の type-test implementability oracle を作るか: **作る**（wave70 lane C、[decision](decisions/2026-12-01-type-test-gom-methodset-oracle.md)）。builtin / imported Go concrete target は E0307 を出せるが、declared Gom type は `@method` conformance を `Go.Slice Int` のような boundary spelling まで exact に評価できず unproven のまま。builtin `Result`/`Option`/user sum/record/pointer の method-set 表現を一か所に寄せる設計が要る（wave69 lane B review で発見、[gap](implementation-gaps.md)。**wave70 lane C として採択**）
+
+- [x] 未 import stdlib module candidate から import 追加 safe fix を出すか: **wave59 lane D で採用、wave62 lane A で実装済み**。comment-aware insertion、canonical sort、`gom fix` の duplicate/ordering ownership を条件に実装した（[decision](decisions/2026-11-28-import-addition-safe-fix.md)、[調査](sketch/2026-11-28-wave59-lane-d-import-safe-fix-verify.md)、[実装検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
+
+- [x] goroutine panic reporting policy を用意するか: **wave58 lane B で observer-only policy を採用**。gom が生成する `go {}` / `Task.spawn` の root で uncaught panic を structured report として同期観測し、必ず rethrow する。default は no-op、policy は process 初期化時に install、JSON Lines は encoder 例。`Task` capture 時に 1 回報告し `await` rethrow は marking で二重報告しない。Go library 内部の raw goroutine と fatal runtime error は対象外（[decision](decisions/2026-11-28-goroutine-panic-reporting-policy.md)、[調査](sketch/2026-11-28-wave58-lane-b-panic-reporting-verify.md)）。**wave59 lane A で実装済み**（2026-11-28、[実装検証](sketch/2026-11-28-wave59-lane-a-panic-reporting-verify.md)）
+
+- [x] panic capture の boundary adapter を用意するか: **決着**（2026-11-30、wave68 lane F、[decision](decisions/2026-11-30-panic-capture-boundary-adapter.md)、[調査](sketch/2026-11-30-wave68-lane-f-panic-adapter-verify.md)）。言語 `recover`、arbitrary `Result` を通す `Go.funcN` 拡張、stdlib/rt/toolchain 生成の汎用 adapter はいずれも採用しない。現行の正は external dependency 境界に置く project-local の薄い `@extern` adapter とし、`Unit` → `func(struct{})` backing を Go が受ける。shape-matched generic helper を阻む `Go.FuncN` parameter 内 type argument inference だけは compiler bug TODO として分離する
+
+- [x] Go ABI の方針: 生成される Go の API（型名・関数のシグネチャ・バリアントの struct 名）を、Gom のバージョンをまたいでどこまで安定させるか — 案 B 採択（決定的 emit の保証 + emit 名の衝突検出、名前の安定保証はしない — [decision](decisions/2026-11-23-go-abi-stability.md)）。衝突検出器は wave35 lane C で実装済み（emit 台帳 + W0601/W0602 + `gom dump -phase=emit` — [decision](decisions/2026-11-23-emit-name-collision-check.md)）
+
+- [x] Gom の型が Go の interface を実装できるようにするか（v1 ではできない）。できるなら、どう宣言するか — wave25 lane D で実現可能性を調査済み、wave29 lane D で post-defined-type 世界の設計を decision まで固め（`@method` 属性 + 規約命名、.gomi は fn リスト、`InterfaceMethods` oracle — [decision](decisions/2026-11-21-go-iface-impl.md)）、2026-11-22 に採択。実装は wave30 lane C（[prompts](sketch/2026-11-22-wave30-prompts.md)）
+
+- [x] `Go.Any` の検査面（型アサーション相当）— **wave38 lane F（調査→decision）として採択**: `Go.conv` では具象型へ取り出せない（E0507 — spec が明示的に拒否する設計）が、代替の面がないため `json.Unmarshal` で `any` に decode した値を触れない。panic 式 / `Option` 返り / `match` 拡張のどれで供給するか（[decision](decisions/2026-11-24-go-any-extraction.md) 採択 — comma-ok の `Option` 返り `Go.try_as` を唯一の面とする。**wave39 lane A で実装済み** — `Go.try_as x : Option T`（E0514））
+
+- [x] `Go.Slice` の要素に Gom 宣言型を置けるか: wave37 lane D — decision [2026-11-23-goslice-gom-elem](decisions/2026-11-23-goslice-gom-elem.md)（`~` 制約の要素一致を Gom 側 `types.Equal` で見る案）。**2026-11-24 採択** — 実装は wave38 lane D
+
+- [x] `Go.Slice` の gom 側コンストラクタ — **解消**: `let gs : Go.Slice T = xs`（`xs : List T`）の ascription で `List` → `Go.Slice` が通る。check の `conformExpr` → `sliceConv` が `ConvSliceToGo` を返し、lower が `.ToSlice()` コピーを emit する（run 2 の recheck は「面がない」として登録したが、レビュー指摘で発見・実測確認。`Go.conv` の明示キャストは gom 要素型で E0507、`Array` は `~[]E` を満たさず E0401 のまま）。コピーのため gom 側の `List` 本体は変わらないが、`slices.Sort`（順序のある要素）や `slices.SortFunc`（record — `Go.func2` 比較器）の結果は `Go.Slice` 側から読める — 用途は足りる（run 2 — [recheck](sketch/ja/2026-11-24-sandbox-explorer2-recheck.md)）
+
+- [x] `%w` error wrapping の第一級サポート: 生成 `fmt.Errorf` が引数を box するため vet が `%w` を弾き、`wrap`/`wrapf` は `@extern` shim 退避。`Result` がある分第一級にしたい（selfish 移植 — [sketch](sketch/ja/2026-11-24-selfish-port.md)、wave43 lane F）— **wave44 lane A で解消**: Go 呼び出しの `any` 引数位置で Go 型の引数は `any(x)` に box せず素通しする emit に変更（`fmt.Errorf("%w", e)` が vet を通る。declared `Go.Any` 位置は従来どおり box）— [decision](decisions/2026-11-24-goany-arg-passthrough.md)、[検証](sketch/2026-11-24-goany-arg-passthrough.md)
+
+- [x] `@method` の `Result` 返り許可（E0420 緩和）: `encoding.TextUnmarshaler` 系など error を返す Go interface を gom 型に実装できない。現状は同パッケージ `shim.go` に Go で書く回避（selfish 移植 — 同上 sketch、実装の制約: [implementation-gaps.md](implementation-gaps.md)）— **wave44 lane C で実装**: `Result T GoError` を許容し `(T, error)` に unwrap emit。非 `GoError` payload は引き続き E0420
+
+- [x] `Result (Option T, U)` の payload Option を呼出し側でも宣言できるか: メソッド直呼びの n-ary result は verbatim 固定で `Ptr.to_option` の後包みが要る（selfish 移植 stage 4 — 同上 sketch）— **決着（wave45 lane G）**: verbatim 維持。nil ガードは後包み（pointee コピー）、同一性が要るときは `Ptr.is_nil` — [decision](decisions/2026-11-25-nary-result-ptr-verbatim.md)
+
+- [x] スカラーリテラルの meta bind 遅延: 共有メタを持つ部分適用で供給リテラルが `?b` を先に builtin へ commit し want 側の宣言型に materialize できない（`pair "x"` の E0401 誤拒否、#215 escalate）。数値リテラルの pendingLit 式遅延をスカラーへ広げるか、部分適用の conform 順序を want-aware にするか — **解消（wave44 lane B）**: pendingLit 式の bind 遅延ではなく、静的に決まる fill の残余パラメータを want に pin する方式を採用 — [decision](decisions/2026-11-24-partial-app-pin-params.md)
+
+- [x] `@extern` backing の Go implementation を gom toolchain が検査するか: **wave63 lane D で Go compiler boundary 維持 + generated type witness 追加を採択**（2026-11-29、[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)、[調査](sketch/2026-11-29-wave63-lane-d-extern-validation-verify.md)）。`gom check` は handwritten Go を parse/typecheck しない。参照される backing の drift は現行どおり `go build` / `go test` が報告し、unused backing の穴は将来 generated `.go` の type witness で埋める。wave63 lane D は調査専用で witness 実装は TODO
+
+### 最適化
+
+- [x] 生成コード特殊化ポリシー（curried HOF 側）: 呼出側 uncurry（flat fn params）を採択 — 宣言 >=2 本矢印パラメータを flat `func(T1',...,Tk') R'` にし、`Fold` の要素ごと確保を解消（~12×）。wave20 lane 2、[decision](decisions/2026-11-18-flat-fn-params.md)、[検証](sketch/2026-11-18-flat-fn-params-verify.md)。コピーしない共有スライス型（View）の案は [problems](problems/2026-11-04-shared-slice-view-type.md)
+
+- [x] `concat` の O(k) スタック: `@extern fn` で `Concat` を impl.go の buffer loop へ — 総長 prealloc の 1 回コピー、O(1) スタック・O(n)・1 alloc（k=512 で 1.51ms → 21µs、~72×）。wave19 lane 3、[sketch](sketch/2026-11-18-concat-buffer-impl.md)
+
+- [x] 独立 dir 並列コンパイルの実測ベンチ: wave21 lane3 で Kahn 層 + GOMAXPROCS ワーカー化済み（[decision](decisions/2026-11-18-parallel-dir-compile.md)）だが wall-clock の効果は未計測。複数 dir・dep 連鎖 fixture での計測は wave22 候補（prompts 草案 案4） → wave22 lane1 で実測: serial 比約 2.8 倍（単一プロセス化が支配的）、層内並列でさらに -22〜-32%（[sketch](sketch/2026-11-18-wave22-parallel-bench.md)）
+
+- [x] generated match の payload extraction 由来の inline cost をさらに下げるか: **wave67 lane A で調査・修正済み**（[検証](sketch/2026-11-30-wave67-lane-a-payload-inline-verify.md)）。narrowed subject copy と single-use payload projection の 2 段 copy emission を削り、`scoref2p1` inline cost 54→34、`scoref2p2` 80→50。handwritten との残差は payload extraction ではなく invalid variant fallback 側。CI benchmark / regression threshold は引き続きなし
+
+### ツール
+
+- [x] `--strict` / 診断フィルタ → 採用・実装済み（[decisions/strict-mode](decisions/2026-11-22-strict-mode.md)）: リラックスは `//gom:allow CODE` ディレクティブで relaxable コードのみ（初期 E0301/E0302）、厳格方向は warnings→errors の exit code（`-strict` / `-strict=CODES`、wave32 PR #129）
+
+- [x] `gom init` が workspace で解決した依存の checksum をどう扱うか: **wave52 lane B として standalone checksum 必須を採択**（2026-11-27、[prompts](sketch/2026-11-27-wave52-prompts.md)）。init 先の module だけで解決できない依存を成功扱いにしない。wave52 lane B で実装済み（[decision](decisions/2026-11-27-init-standalone-checksum.md)、[検証](sketch/2026-11-27-wave52-lane-b-init-checksum-verify.md)、[gap](implementation-gaps.md)）
+
+- [x] `gom init` 失敗時に新規作成した project file をどこまで rollback するか: **wave53 lane B として採択・実装済み**（2026-11-27、[prompts](sketch/2026-11-27-wave53-prompts.md)、[decision](decisions/2026-11-27-init-failure-atomicity.md)、[検証](sketch/2026-11-27-wave53-lane-b-init-atomicity-verify.md)）。失敗時は init が作成・変更した `go.mod` / `go.sum` / `main.gom` をすべて rollback する。non-overwrite 契約とユーザー既存ファイルは変えず、directory 作成自体は rollback 対象外
+
+- [x] ~~`gom run`（`go run` 相当の実行経路）~~ → wave19 で採用・実装済み: compile → temp dir への `go build -o` → 子プロセス exec（引数 passthrough・exit code 保全・signal kill は 128+signal）。実行中の出力は対象プログラムが stdout/stderr を所有し、gom の JSON message stream は失敗時のみ（[decision](decisions/2026-11-18-gom-run.md)）
+
+- [x] compile fuzz oracle を package unit / `@extern` backing 対応へ拡張するか: **wave62 lane B で現行 single-file oracle 維持を採択**。package-unit input model と synthetic `@extern` backing は入れず、multi-file/dependency emit/extern backing は deterministic integration/spec/tutorial test の責務とする。fixed dependency backing 自体は `testdata/spec/foreignpkg` 型で利用可能。structured package-context fuzz は需要が具体化した時点で別 decision（[decision](decisions/2026-11-29-compile-fuzz-oracle-boundary.md)、[調査](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
+
+- [x] `gom info` が新規 implementation helper を public interface へ追加する default でよいか: **wave63 lane C で再生成時の新規 lowercase value private default を採択**（2026-11-29、[decision](decisions/2026-11-29-gom-info-new-helper-private-default.md)、[検証](sketch/2026-11-29-wave63-lane-c-gom-info-default-verify.md)）。`.gomi` のない初回 draft は従来どおり全メンバ公開の起点、同じ package directory の既存 `.gomi` を種にした再生成では public declaration にも `//gom:private` claim にもない新規 `fn` / 単一名 `let` を公開せず private claim として書く。型宣言と複数名 `let` は対象外
+
+- [x] `gom info` 再生成で uppercase/type/multi-name `let` の default も見直すか: **現行範囲維持で決着**（2026-11-30、wave66 lane E、[decision](decisions/2026-11-30-gom-info-default-scope-unchanged.md)）。uppercase value は実質的な事故経路を確認できず、型と複数名 `let` の安全な private default には interface generation semantics の拡張が要るため、lowercase `fn` / 単一名 `let` 限定のままにする
+
+- [x] unknown `//gom:` directive を診断するか: **決着**（2026-11-30、wave67 lane B、[decision](decisions/2026-11-30-unknown-gom-directive-diagnostics.md)）。main module の `.gom` / `.gomi` では warning、external module dependency の `.gomi` では forward compatibility のため無視。file-scope / declaration-attached では分けず、`gom info` の再生成では未知 directive を解釈せず保持する方針
+
+- [x] generated `.go` の配置と ephemeral build の境界をどうするか: **wave63 lane B で beside-source emit 維持を採択**（2026-11-29、[decision](decisions/2026-11-29-generated-go-placement-boundary.md)、[調査](sketch/2026-11-29-wave63-lane-b-generated-placement-verify.md)）。out-of-tree overlay/cache は v1 の既定にせず、commit/ignore は利用境界で分ける。main module 内 app/tutorial は generated output ignore を許し、external module から使う library は `.gomi` と generated `.go` を artifact として publish する。clean checkout lint は生成順序または scoped lint 注記で扱う
+
+- [x] 配布版の skill/docs を利用者へどう届けるか: **決着**（2026-11-30、wave67 lane G、[decision](decisions/2026-11-30-dist-guide-and-builtin-index.md)、[調査](sketch/2026-11-30-wave67-lane-g-dist-index-verify.md)）。dist guide の正は binary embedded resource + `gom guide` とし、`gom init` による SKILL.md 生成・module 同梱・upstream link は正にしない。実装は TODO の `gom guide` タスクで行う
+
+- [x] compiler-registered メンバ（`Go.Map`/`Go.Slice`/`Ptr`/`Go.conv` 等）の署名索引をどう提供するか: **決着**（2026-11-30、wave67 lane G、[decision](decisions/2026-11-30-dist-guide-and-builtin-index.md)、[調査](sketch/2026-11-30-wave67-lane-g-dist-index-verify.md)）。compiler-owned member table の署名索引は `gom info` の read-only inspection 拡張に置き、`gom explain` や static reference の exhaustive table には置かない。`Go.conv` の変換関係や `os.Args` の型写像は semantics/reference の責務
+
+## Future work（v1 では扱わないと決めたもの）
+
+- [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject
+
+- [x] ~~`fn ~x -> x` のラムダラベル構文~~ → 実装済み（2026-11-23、wave36 lane F）。`fn ~x -> e` / `fn (~x: T) -> e` — `fn` 宣言の `(~x: T)` と対称の形
+
+- [x] インクリメンタルビルドのキャッシュ — wave18 lane 2 で実装済み（[decision](decisions/2026-11-18-incremental-build-cache.md)）。依存 fingerprint の compile 時観測は wave48 lane B で修正済み
+
+- [x] Core 検証器で Go 呼び出しの関数引数の表現を検査する — wave34 lane D で実装済み: `CallGo.FlatArgs` に宣言型由来のスロット arity を載せ、`core.Validate` が emitted repr（`callbackArity`）と照合して E0901。宣言型（rigid）を読む点が要 — instantiated 型は型変数下の関数型で arity が広がる（`internal/core/validate.go`、`TestCallGoCtorRefCallbackArity`）
+
+- [x] W0502 `lintErrorsAsTarget` の `Ptr (Ptr E)` ケース: `**int` は `*int` が error 非実装かつ非 interface なので panic が証明可能（wave9 error-tail レビュー nit） → wave22 lane2 で実装済み: E が unnamed/interface 表現なら warn、named Go 型・record・abstract・メタは沈黙維持（[decision](decisions/2026-11-19-errors-as-nested-ptr-lint.md)）
+
+- [x] `CtorApp`/`CtorRef` の `TypeArgs` を廃止して `Typ` の `Con.Args` を唯一の正にするか: podhmo 判定 (b) 採用（廃止）→ wave24 lane A で実装済み — `Typ` の `Con.Args` が唯一の正（[decision](decisions/2026-11-19-ctor-typeargs-removed.md)、元 [decision](decisions/2026-11-18-ctor-typeargs-authoritative.md)、棚卸し [sketch](sketch/2026-11-19-ctor-targs-b-inventory.md)）
+
+- [x] `gom list` の列挙対象を外部 Gom パッケージまで広げる — wave41 lane C で `gom list -external` として実装: main module + `go list -m all` の build list 内 `.gomi` 所在を import パスで列挙（vendor 列挙は別項目のまま future work）
