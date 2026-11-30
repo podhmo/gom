@@ -123,7 +123,11 @@ wrap; Gom values still box as before.
   the method; `Ptr T` receivers land on the pointer only.
   Constraints (E0420): the receiver must be a record of the same
   package (no generics — Go methods take no type args), no
-  `@extern`. `Result _ GoError` returns are allowed and unwrap —
+  `@extern`. A one-field record whose Go emission is a defined type
+  with an interface underlying type is additionally unsafe today:
+  `gom check` accepts the method but `go build` rejects methods on
+  that receiver shape, so use a multi-field record wrapper there.
+  `Result _ GoError` returns are allowed and unwrap —
   `Result T GoError` emits `(T, error)`, `Result Unit GoError` /
   `Result (Option T) GoError` emit `error`/`(T, error)`, covering
   interfaces like `io.Writer` or `UnmarshalText([]byte) error`;
@@ -163,6 +167,15 @@ wrap; Gom values still box as before.
   param; a method-bearing one (`http.HandlerFunc`) stays a named
   type — `Go.fnN` rejects it, its methods work, and `Go.conv f :
   pkg.F` casts a `Go.FuncN` into it.
+  `Go.funcN` is deliberately narrower than "any thunk": only the
+  supported `Result _ GoError` shapes remap to Go `(T, error)` results.
+  A `Unit -> Result X DomainError` function is just a Gom function
+  returning a `Result` value, so it cannot adapt a generic Go helper
+  such as `Protect[T](func() T) (T, error)`; type variables inside a
+  `Go.FuncN` parameter are not inferred in that shape either. For a
+  panic-capture or callback adapter with domain errors, write a small
+  `@extern fn` whose backing is hand-written Go, convert the error at
+  that boundary, and keep the adapter thin.
 - Generic Go fns: callable when every constraint is `any`,
   `comparable`, a structural constraint (`S ~[]E`, `M ~map[K]V`),
   or a type-param-free union (`cmp.Ordered` and friends — including
@@ -370,6 +383,9 @@ just emits no code. The body is a hand-written Go function in the
 generated package with the emitted name. That name follows normal
 export rules: a `.gomi`-exported `fn map` is `func Map`, while an
 unexported/package-main `fn hash_string` is `func hashString`.
+A Gom `Unit` parameter is emitted as Go's empty struct parameter, so
+`@extern fn protect (thunk: Unit -> Result T GoError) -> Result T GoError`
+needs a backing shaped like `func protect(thunk func(struct{}) ...)`.
 Name/signature drift is reported by `go build`/`go test`, not
 Gom. Generated code includes an unused type witness for every
 non-embed extern declaration, so even an otherwise unused backing is

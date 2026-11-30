@@ -113,8 +113,10 @@ the `go.mod`/`main.gom` pair and never overwrites existing files.
 
 ## Read generated Go
 
-`gom build` output is ordinary, readable Go: `fn` → curried
-`func(A) func(B) C`, ADTs → sealed interface + variant structs,
+`gom build` output is ordinary, readable Go. Saturated calls to a
+top-level `fn` compile to flat direct Go calls; the curried function
+value or partial-application adapter is materialized where the `fn` is
+used as a value. ADTs → sealed interface + variant structs,
 `match` → `switch` on a tag/type, `try`/`|?>` → `if err != nil`
 early-returns, `//line` directives map back to `.gom`. Runtime
 helpers live in `rt/`; builtin-type representations in `stdlib/`.
@@ -202,7 +204,9 @@ duplicate-arm checks.
   Float) (h: Float) | Empty` — variant args take the same forms as
   `fn` params (positional, `(name: T)`, `(~name: T)`). Records:
   `type Point = { x: Int, y: Int }`. Constructors are curried
-  functions you can pass around.
+  functions you can pass around. When two record types have the same
+  shape, prefix the literal with its type to choose it:
+  `ValidatedOrder { id = id, total = total }`.
 - **`match` is exhaustive** — a missing case is E0301 with concrete
   counterexamples; an unreachable arm is E0302. Nested constructor
   matches on the same stable local scrutinee narrow the constructors
@@ -320,6 +324,19 @@ let r = (List.fold
   (fn acc x -> acc + x)
   0
   [1, 2, 3])
+```
+
+Declarations have two extra newline rules. A `fn` signature cannot
+break *between* parameter groups — write `fn f (a: Int) (b: Int) -> T`
+on one line; newlines inside one parenthesized group are whitespace.
+A multi-line record *type* needs a trailing comma before the closing
+`}` on its own line:
+
+```gom
+type Options = {
+  files: List String,
+  concurrency: Int,
+}
 ```
 
 ## The one-file program

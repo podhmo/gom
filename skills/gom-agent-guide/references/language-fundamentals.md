@@ -208,7 +208,10 @@ type alias Wrap a = List a       // forwards its parameters
 - A single-field record emits a Go defined type (`type UserId
   int64`), so its value is interchangeable with the field type at
   the Go boundary only through explicit conversion; generic
-  one-field records stay structs. Scalar literals assign to it
+  one-field records stay structs. Because the defined type has no
+  exported struct field, a `json` struct tag written on the Gom field
+  has no effect in the defined-type emission; use a multi-field DTO
+  record when JSON object shape matters. Scalar literals assign to it
   like Go's untyped constants — numeric (`let x : UserId = 0`,
   a literal argument where `UserId` is expected) as well as
   `String`/`Char`/`Bool` spellings — and its own values admit

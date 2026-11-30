@@ -50,7 +50,11 @@ This file explains which tool to reach for and where to put it.
 4. `@method` on a record. Use this when a Go API wants your value
    as an interface. The receiver must be a record of the same package,
    generic records are unsupported, and `@extern` cannot be combined
-   with it. Violations are E0420.
+   with it. Violations are E0420. Do not put `@method` on a one-field
+   record whose Go emission is a defined type with an interface
+   underlying type: `gom check` currently accepts it but Go rejects
+   methods on that receiver shape at `go build`. Use a multi-field
+   record wrapper there.
 
 ```gom
 package main
@@ -101,7 +105,12 @@ Spec 8.7 defines what Go sees:
   one, but the compiler does not diagnose such writes. State the
   read-only contract in the `///` doc comment.
 - An abstract type is `type T` alone in the `.gomi`. It is the best way
-  to keep Go callers from constructing invalid values.
+  to keep *Gom* callers from constructing invalid values. It is not
+  complete Go-side sealing: variant structs and unlisted types can still
+  be exported in generated Go. When Go callers must not bypass smart
+  constructors, expose operations or wrap the value in a small sealed
+  Go interface adapter instead of treating `.gomi` as a Go visibility
+  mechanism.
 - A nil sum value passed in from Go panics at `match` through
   `rt.InvalidVariant` with the type name. The contract violation is
   reported loudly instead of passing silently.
