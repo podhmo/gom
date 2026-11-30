@@ -1,6 +1,6 @@
 # Gom ↔ Go interoperability
 
-Condensed from `docs/spec.md` chapter 8. `import go "pkg"` reads the
+Condensed from the language spec, chapter 8. `import go "pkg"` reads the
 package's types automatically via the Go toolchain — no declarations,
 no bindings files.
 
@@ -349,9 +349,7 @@ the same admission: `errors.New` and `fmt.Errorf` are `-> GoError`,
 `errors.Join` and `errors.Unwrap` are `-> Option GoError`. An
 explicit extern wins — `extern go "errors" { fn New (msg: String)
 -> Result Unit GoError }` restores the default. (P3-5 +
-error-result-bindings — see
-docs/decisions/2026-11-03-extern-override-binding.md and
-docs/decisions/2026-11-05-error-result-bindings.md.)
+error-result-bindings — compiler decisions, Nov 2026.)
 
 Evaluator note: `gom test`/eval does not run the Go side, so an
 extern-bound member still needs a stub — and the stub returns the

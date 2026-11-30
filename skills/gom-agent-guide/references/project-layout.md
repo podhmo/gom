@@ -1,10 +1,7 @@
 # Project layout and commands
 
-Two contexts: **a user's Gom project** (one dir = one package over a
-Go module) and **this compiler repo** (where the language itself is
-implemented and dogfooded).
-
-## A Gom project
+A Gom project is **one directory = one package** over an ordinary Go
+module.
 
 ```text
 mypkg/
@@ -17,53 +14,13 @@ mypkg/
 
 - `gom build main.gom && go run .` — Gom emits `.go` next to the
   source; the module's `go.mod` must reach `github.com/podhmo/gom`
-  for the `rt`/`stdlib` imports in generated code (see how each
-  `tutorial/NN/` does it with a `replace` line).
+  for the `rt`/`stdlib` imports in generated code (a `replace` line
+  or a normal versioned dependency both work).
 - Dependencies on Go packages need nothing extra — `import go
   "path"` resolves through the module's normal `go list`.
-
-## This repo
-
-```text
-cmd/gom/            # the CLI: build / check / dump / test / fmt / fix /
-                    #   info / explain / schema (thin over internal/)
-internal/           # the compiler: syntax → resolve → check → pattern
-                    #   → lower → codegen; diag + types are shared
-rt/, stdlib/        # runtime + builtin-type support used by generated Go
-bench/              # local-only generated-vs-handwritten benchmark pairs
-docs/spec.md        # normative spec (Japanese)
-docs/design.md      # implementation principles
-docs/grammar.ebnf   # formal grammar
-docs/error-codes.md # generated diagnostic catalog
-docs/decisions/     # decision records; docs/sketch/ reports; docs/problems/ concerns
-docs/implementation-gaps.md  # spec↔impl divergence ledger
-tutorial/NN-*/      # executable tour — every chapter builds + runs
-examples/gist-cli/  # a complete CLI program (Go host bridge)
-examples/module-layout/ # publishable Gom library + Gom/Go consumers
-testdata/spec/      # rule → .gom + expected diagnostics JSON
-                    #   (package-unit rule → <name>/ dir: member .gom files
-                    #    compiled as one unit + bare expected.json)
-testdata/golden/    # .gom → expected generated .go
-testdata/dump/      # phase-IR dump goldens
-testdata/fmt/       # formatter goldens
-testdata/multifile/ # scratch module: multi-.gom package + `.gomi` import e2e
-testdata/gocall/    # scratch module: Go-calls-Gom API e2e (geom fixture)
-testdata/goiface/   # Go-side fixtures for import/boundary tests
-testdata/sumtype/   # canary module for the check-sumtype step
-testdata/voidhost/  # host-side fixture for build/void tests
-```
-
-## Module-facing example
-
-`examples/module-layout/` is the compact publishable-module shape: a
-Gom library module (`textkit`) with `.gomi` plus committed generated `.go`,
-a Gom consumer module, and a handwritten Go consumer module. The local
-consumers use `replace` entries only so the example stays repository-local;
-a real published module would use versioned module dependencies instead.
-Generated artifacts are refreshed from the repo root with the documented
-relative paths so `//line` references stay stable. If a module path ends in
-a hyphenated non-identifier such as `gom-textkit`, the Gom consumer needs
-an explicit alias (`import textkit "example.com/gom-textkit"`).
+- `gom init` creates the `go.mod`/`main.gom` pair in a fresh
+  directory; outside a module, `gom run` synthesizes a temporary
+  scratch module for that invocation only.
 
 ## Commands
 
@@ -72,7 +29,7 @@ an explicit alias (`import textkit "example.com/gom-textkit"`).
 | `gom check FILE|DIR ...` | parse → resolve → check → pattern; JSON-Lines diagnostics. `DIR` expands to its `*.gom`/`*.gomi`. |
 | `gom build [-o OUT] FILE|DIR ...` | + lower → codegen; writes `.go`. `-o` file (single input) or dir. `-go` runs `go build` per output dir, `-vet` runs `go vet` (both opt-in, foldable back to `.gom` spans; cache off under either). |
 | `gom dump -phase=NAME FILE` | `syntax`/`resolve`/`check`/`core` IR tree → stdout; diagnostics → stderr. The package's sibling `.gom` files compile along so member names resolve — only FILE's IR prints. |
-| `gom fmt [-w\|-d\|-l\|--check] FILE...` | canonical formatter; `-` = stdin→stdout. Streams go to stderr. |
+| `gom fmt [-w|-d|-l|--check] FILE...` | canonical formatter; `-` = stdin→stdout. Streams go to stderr. |
 | `gom test FILE|DIR ... [-- FLAGS]` | compiles in test mode, writes `.go` + `_test.go` beside each input, runs `go test -json` per package directory, reports one `test` message per test plus `summary.tests` counts. FLAGS after `--` pass verbatim to `go test` (`-race`, `-run`); `-q`/`--quiet` drops the raw half of panic stacks. Library packages need their `<pkg>.gomi` — the conformance gate runs here too. |
 | `gom fix FILE...` | applies the fixes diagnostics mark `safe`. |
 | `gom explain [CODE]` | error-code explanation(s). |
@@ -81,56 +38,6 @@ an explicit alias (`import textkit "example.com/gom-textkit"`).
 
 `gomi` was renamed `info` — `gom gomi` prints the pointer and exits
 2. Everything in the table above is implemented.
-
-Generated-code benchmark pairs are local-only: run
-`sh scripts/bench-generated.sh /tmp/gom-bench.txt` and inspect them with
-`python3 scripts/bench-ratio.py /tmp/gom-bench.txt`. They are not CI
-thresholds.
-
-## Running the tutorial
-
-```sh
-cd tutorial/01-hello && gom build main.gom && go run .
-tutorial/run.sh          # build + run + diff every chapter
-go test ./tutorial/      # same drive as a Go test
-```
-
-For reading rather than execution, `sh scripts/tutorial-html.sh` renders the
-same README/fixture sources into the disposable, gitignored
-`tutorial/_site/` static site. Serve it locally (for example `python3 -m
-http.server 8765 --directory tutorial/_site`) and open
-`http://127.0.0.1:8765/`; regenerate after tutorial source changes.
-
-`tutorial/10-errors/badmatch.gom` is intentionally broken — the only
-chapter that fails `gom check` (E0301 demo). Ordinary chapters are
-single-package scratch-module examples; `26-packages-tooling` is the
-multi-package capstone, so the harness compiles it with `gom run
-tutorial/26-packages-tooling` from the repo root and verifies that
-`gom info` regenerates its nested `fraction/fraction.gomi` byte-for-byte.
-Root-level handwritten `.go` shims (for example `27-extern-shim/shim.go`)
-are copied into the scratch module; generated files whose names correspond
-to same-directory `.gom` sources, plus `*_test.go`, are rebuilt instead.
-
-## Repo checks (compiler development)
-
-`make check` = gofmt + `go vet` + `go test -race` + sumtype +
-staticcheck + experiments. The contract for any change:
-
-```sh
-gofmt -l .        # must print nothing
-go vet ./...      # clean
-go test ./...     # green
-```
-
-Test suites: `go test ./internal/build` drives `testdata/spec` and
-`testdata/golden` (TestSpec/TestGolden in `harness_test.go`;
-`-update` rewrites expectations, e.g.
-`go test ./internal/build -run 'Spec|Golden' -update` —
-`internal/gomtest` is the harness library, not the driver); the
-skill's own examples are verified by `go test ./skills` — every
-`gom` fenced code block in these docs is compiled with `gom check`
-semantics (`fail[=CODE]` asserts a diagnostic, `skip` opts out,
-`gomi` checks an interface file).
 
 ## handwritten Go beside generated files
 

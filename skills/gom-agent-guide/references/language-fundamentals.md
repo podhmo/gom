@@ -1,6 +1,6 @@
 # Gom language fundamentals
 
-Condensed from `docs/spec.md` chapters 1–6 and 11 (normative, in
+Condensed from the language spec, chapters 1–6 and 11 (normative, in
 Japanese). Everything here describes today's implementation; the
 code blocks are verified by `gom check`.
 

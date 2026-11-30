@@ -1,0 +1,84 @@
+# gom-agent-guide 配布棚卸し実験（クリーン環境 3 アーム）
+
+- 目的: `gom-agent-guide` の記載のうち「`gom` バイナリだけが配布された環境で価値のある記述」と「repo 開発向け・配布では死ぬ記述」を実測で分離する
+- 関連: TODO GUIDE-DIST-1、[decision: guide-dist-split](../decisions/2026-11-30-guide-dist-split.md)、実験ログは issue #401 のコメントに逐次記録
+
+## セットアップ
+
+`/tmp/gom-guide-exp/`（repo 外）に `go build ./cmd/gom` のバイナリを
+配置。生成コードが import する `github.com/podhmo/gom` は repo から
+`rt/` + `stdlib/` + `go.mod` だけを抜き出したローカルモジュールへの
+`replace` で解決し、公開モジュールプロキシをシミュレートした。
+サブエージェントには repo・他スキルの参照を明示禁止。
+
+3 アームを**同一タスク**（wordfreq CLI: `os.Args`/`os.ReadFile`/
+`strings`/`Go.conv`/`List.*`/ソート/エラーハンドリング）で比較:
+
+| アーム | スキル | gom 起動回数 | 本番ファイルの診断 |
+| --- | --- | --- | --- |
+| 1 baseline | 無し | ~20 | 成功（probe `check` ~12 回で発見） |
+| 2 full | 現行そのまま | ~8 | **0 diagnostic 一発合格** |
+| 3 trimmed | repo 専用記述を削減した版 | ~19（`gom info`×7 が API 発見） | **0 diagnostic 一発合格** |
+
+全アーム成功。スキル無しでも `gom explain` の例付きカタログと
+E0201/E0401 のシグネチャエコーを probe として使い到達可能だったが、
+スキル有りでは構文エラー自体が発生しなかった。
+
+## 実測で価値が確認された記述（dist に残す）
+
+- SKILL.md の言語知識全体: Agent Workflow / Language Tour /
+  Common LLM Mistakes / Toolchain 表 / Fast Task Playbooks —
+  両アームで全文熟読され全構文エラーを未然防止
+- `references/language-fundamentals.md`, `references/go-interop.md` —
+  両アームで全文・大部分を実使用
+- 「`gom list` → `gom info <短名>` で inventory を引く」動線 —
+  スキル有りの両アームが API 発見の主経路にした
+
+## repo 専用で非荷重と確認された記述（分離対象）
+
+- SKILL.md「Add or edit a compiler spec-fixture (this repo)」playbook
+- `project-layout.md` の "This repo" ブロック・"Repo checks"・
+  "Running the tutorial"・bench・`examples/` 解説
+- 全ファイルに散らばる `docs/spec.md` / `docs/error-codes.md` /
+  `docs/grammar.ebnf` / `docs/decisions/` / `docs/sketch/` /
+  `docs/problems/` / `docs/implementation-gaps.md` / `tutorial/NN-*` /
+  `testdata/*` / `internal/*` へのポインタ — dist では全て死リンク
+  （エージェントから明示的に「dangling pointers」と指摘された）
+
+## dist で欠落している記述（新たな gap）
+
+1. **compiler-registered メンバの署名索引**（`Go.Map.*`/`Go.Slice.*`/
+   `Ptr.*`/`Go.conv` 許容変換・`to_list` のタプル順）— 両アームとも
+   probe で補った最大の gap。`gom info` は compiler-registered 面を
+   列挙できない。過去の sandbox run-2 gotchas アーカイブ
+   （`docs/sketch/ja/2026-11-24-sandbox-explorer2-gotchas.md`）でも
+   「組み込みモジュールの全メンバ表は spec にある」と記録されており、
+   spec が repo 専用になる dist では同じ消失点になる
+2. **`gom info <短名>` が help から発見不能** — `gom info -h` は
+   flag のみで positional arg の説明がなく、無スキルアームは
+   「メンバ一覧を出す術がない」と誤結論した
+3. package var の型写像（`os.Args` が `List String` か
+   `Go.Slice String` か）— 2 アームで解釈が分岐。sandbox run 1 の
+   ログも `Go.Slice.to_list os.Args` を使っており 3 観測で割れる
+4. `Go.conv` 変換可否表（`List Byte`→`String` 等）— probe で確認した
+5. docs 例が `gom fmt` 正規形でない差分（`os.ReadFile (path)` →
+   `os.ReadFile path` のような fmt 書き換えが docs 例とずれる）— 軽微
+
+## ツール側の発見（スキル分離とは別件）
+
+- `gom info` が埋め込み stdlib `.gomi` の**ビルド機絶対パス**を出力 —
+  dist では環境リークに相当
+- `gom run` の scratch-module bootstrap は `require github.com/podhmo/gom`
+  に HEAD の pseudo-version を書くため、未 publish ローカルビルド +
+  オフラインで `go mod download` が失敗。`gom init -dir` も同様に
+  オフラインで失敗（arm1 で確認）。モジュール内 or `replace` 済み
+  go.mod 上では正常動作
+
+## 結論
+
+分離基準は「**配布環境にそのファイル・コマンド・対象が存在するか**」で
+機械的に引ける。配置は「言語/ツール利用知識 → 配布 skill」「repo 開発
+作業知識 → repo 専用 skill + `docs/design.md` + `AGENTS.md`」とし、
+実装は [decision](../decisions/2026-11-30-guide-dist-split.md)。
+配布経路（`gom init` による SKILL.md 生成、バイナリ埋め込み等）は
+未決事項として open-questions に登録。
