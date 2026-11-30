@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"testing"
@@ -75,6 +76,32 @@ func TestScratchModulePinsAndRemovesFiles(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "go.work")); !os.IsNotExist(err) {
 		t.Fatalf("scratch go.work exists: %v", err)
+	}
+}
+
+func TestModuleProxyToolchainBuildIdentity(t *testing.T) {
+	t.Parallel()
+
+	proxyBuild := &debug.BuildInfo{
+		Main: debug.Module{Path: "github.com/podhmo/gom/cmd/gom", Version: "v0.1.0"},
+	}
+	if !isModuleProxyToolchainBuild(proxyBuild) {
+		t.Fatal("module-proxy release build was not recognized")
+	}
+	localBuild := &debug.BuildInfo{
+		Main: debug.Module{Path: "github.com/podhmo/gom/cmd/gom", Version: "v0.0.0-20261130065950-7cb46f534ebf"},
+		Settings: []debug.BuildSetting{
+			{Key: "vcs.revision", Value: "7cb46f534ebfb573d893ce27a8d13cd39b5caa60"},
+		},
+	}
+	if isModuleProxyToolchainBuild(localBuild) {
+		t.Fatal("VCS-stamped local pseudo-version was treated as a release")
+	}
+	develBuild := &debug.BuildInfo{
+		Main: debug.Module{Path: "github.com/podhmo/gom/cmd/gom", Version: "(devel)"},
+	}
+	if isModuleProxyToolchainBuild(develBuild) {
+		t.Fatal("devel build was treated as a release")
 	}
 }
 

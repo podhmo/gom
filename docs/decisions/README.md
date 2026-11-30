@@ -327,6 +327,7 @@
 | [gom-info-default-scope-unchanged](2026-11-30-gom-info-default-scope-unchanged.md) | `gom info` の新規 member private default は lowercase 単一名 value に限定したままにする | 採用 |
 | [guide-dist-split](2026-11-30-guide-dist-split.md) | gom-agent-guide の配布対象と repo 専用記述の分離 | 採用 |
 | [invalid-variant-lazy-error](2026-11-30-invalid-variant-lazy-error.md) | invalid variant panic は遅延 format の error 値にする | 採用 |
+| [local-toolchain-bootstrap](2026-11-30-local-toolchain-bootstrap.md) | local development binary の toolchain bootstrap は source checkout replace にする | 採用（prototype 検証済み） |
 | [metadata-attribute-directive-boundary](2026-11-30-metadata-attribute-directive-boundary.md) | `@`-attribute と `//gom:` directive の選択基準 | 採用 |
 | [module-layout-example-placement](2026-11-30-module-layout-example-placement.md) | module boundary example は examples に project-template 型で置く | 採用 |
 | [module-publish-workflow-boundary](2026-11-30-module-publish-workflow-boundary.md) | module publish workflow は Go module proxy 前提の versioned dependency にする | 採用 |
