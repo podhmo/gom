@@ -5,22 +5,23 @@ package ex
 import (
 	rt "github.com/podhmo/gom/rt"
 	list "github.com/podhmo/gom/stdlib/list"
+	result "github.com/podhmo/gom/stdlib/result"
 	goiface "github.com/podhmo/gom/testdata/goiface"
 )
 
-//line go_generics.gom:26
+//line go_generics.gom:33
 type UserId int64
 
-//line go_generics.gom:26
+//line go_generics.gom:33
 func gomShowInit_UserId() {
-//line go_generics.gom:26
+//line go_generics.gom:33
 	_ = rt.RegisterShowRecord(rt.TypeOf[UserId](), true, "value")
-//line go_generics.gom:26
+//line go_generics.gom:33
 	_ = rt.RegisterShowUnwrap(rt.TypeOf[UserId](), rt.TypeOf[int64]())
-//line go_generics.gom:26
+//line go_generics.gom:33
 }
 
-//line go_generics.gom:26
+//line go_generics.gom:33
 var _ = func() bool { gomShowInit_UserId(); return true }()
 
 //line go_generics.gom:9
@@ -46,74 +47,106 @@ func count(xs list.List[string], s string) int64 {
 //line go_generics.gom:11
 }
 
-//line go_generics.gom:12
-func lookupOr(m map[string]int64, k string) int64 {
-//line go_generics.gom:13
-	var tmp2 rt.Tuple2[int64, bool]
-//line go_generics.gom:13
-	a, b := goiface.Lookup[string, int64](m, k)
-//line go_generics.gom:13
-	tmp2 = rt.Tuple2[int64, bool]{V0: a, V1: b}
-//line go_generics.gom:13
-	v := tmp2.V0
-//line go_generics.gom:13
-	ok := tmp2.V1
-//line go_generics.gom:14
-	if ok {
-//line go_generics.gom:14
-		return v
-//line go_generics.gom:14
-	} else {
-//line go_generics.gom:14
-		return 0
-//line go_generics.gom:14
+//line go_generics.gom:16
+func cb(_ struct{}) result.Result[int64, error] {
+//line go_generics.gom:16
+	return result.Ok[int64, error](1)
+//line go_generics.gom:16
+}
+
+//line go_generics.gom:17
+func protect(_ struct{}) result.Result[int64, error] {
+//line go_generics.gom:17
+	tmp2 := func() (int64, error) {
+//line go_generics.gom:17
+		v1, err := cb(struct{}{}).Unwrap()
+//line go_generics.gom:17
+		if err != nil {
+//line go_generics.gom:17
+			var z int64
+//line go_generics.gom:17
+			return z, err
+//line go_generics.gom:17
+		}
+//line go_generics.gom:17
+		return v1, nil
+//line go_generics.gom:17
 	}
-//line go_generics.gom:12
+//line go_generics.gom:17
+	v2, err1 := goiface.ProtectResult[int64](tmp2)
+//line go_generics.gom:17
+	return result.FromGo(v2, err1)
+//line go_generics.gom:17
 }
 
+//line go_generics.gom:19
+func lookupOr(m map[string]int64, k string) int64 {
+//line go_generics.gom:20
+	var tmp3 rt.Tuple2[int64, bool]
+//line go_generics.gom:20
+	a, b := goiface.Lookup[string, int64](m, k)
+//line go_generics.gom:20
+	tmp3 = rt.Tuple2[int64, bool]{V0: a, V1: b}
+//line go_generics.gom:20
+	v := tmp3.V0
+//line go_generics.gom:20
+	ok := tmp3.V1
 //line go_generics.gom:21
+	if ok {
+//line go_generics.gom:21
+		return v
+//line go_generics.gom:21
+	} else {
+//line go_generics.gom:21
+		return 0
+//line go_generics.gom:21
+	}
+//line go_generics.gom:19
+}
+
+//line go_generics.gom:28
 func index(xs list.List[int64], n int64) int64 {
-//line go_generics.gom:21
-	tmp3 := xs.ToSlice()
-//line go_generics.gom:21
-	tmp4 := goiface.Index[[]int64, int64](tmp3, n)
-//line go_generics.gom:21
-	return int64(tmp4)
-//line go_generics.gom:21
+//line go_generics.gom:28
+	tmp4 := xs.ToSlice()
+//line go_generics.gom:28
+	tmp5 := goiface.Index[[]int64, int64](tmp4, n)
+//line go_generics.gom:28
+	return int64(tmp5)
+//line go_generics.gom:28
 }
 
-//line go_generics.gom:27
+//line go_generics.gom:34
 func clampId(u, lo, hi UserId) UserId {
-//line go_generics.gom:27
+//line go_generics.gom:34
 	return goiface.Clamp64[UserId](u, lo, hi)
-//line go_generics.gom:27
+//line go_generics.gom:34
 }
 
-//line go_generics.gom:32
+//line go_generics.gom:39
 func clampIdLit(u UserId) UserId {
-//line go_generics.gom:32
-	tmp5 := UserId(0)
-//line go_generics.gom:32
-	tmp6 := UserId(100)
-//line go_generics.gom:32
-	return goiface.Clamp64[UserId](u, tmp5, tmp6)
-//line go_generics.gom:32
+//line go_generics.gom:39
+	tmp6 := UserId(0)
+//line go_generics.gom:39
+	tmp7 := UserId(100)
+//line go_generics.gom:39
+	return goiface.Clamp64[UserId](u, tmp6, tmp7)
+//line go_generics.gom:39
 }
 
-//line go_generics.gom:33
+//line go_generics.gom:40
 func bumpId(u UserId) UserId {
-//line go_generics.gom:33
-	tmp7 := UserId(0)
-//line go_generics.gom:33
-	return u + tmp7
-//line go_generics.gom:33
+//line go_generics.gom:40
+	tmp8 := UserId(0)
+//line go_generics.gom:40
+	return u + tmp8
+//line go_generics.gom:40
 }
 
-//line go_generics.gom:34
+//line go_generics.gom:41
 func idBound(_ struct{}) UserId {
-//line go_generics.gom:35
+//line go_generics.gom:42
 	x := UserId(0)
-//line go_generics.gom:36
+//line go_generics.gom:43
 	return x
-//line go_generics.gom:34
+//line go_generics.gom:41
 }

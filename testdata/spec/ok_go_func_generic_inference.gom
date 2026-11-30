@@ -1,0 +1,16 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// spec section 8.8: a shape-matched `Go.funcN` conversion binds the
+// generic callee's type argument through the raw `Go.FuncN` view.
+
+fn cb () -> Result Int GoError = Ok 1
+
+fn protect () -> Result Int GoError =
+  goiface.ProtectResult (Go.func0 cb)
+
+fn cb2 () -> Result Int GoError = Ok 2
+
+fn protect_pair () -> Result Int GoError =
+  goiface.ProtectPair ((Go.func0 cb), (Go.func0 cb2))

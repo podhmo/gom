@@ -183,7 +183,7 @@ func (c *checker) checkGoFuncCall(e *syntax.Apply, fn Expr, callee *resolve.Symb
 	outTyp := c.goFuncNType(e, n, ps, ret)
 	if wCon != nil {
 		if pc, ok := types.Chase(outTyp).(*types.Con); ok &&
-			!gomRawCompatible(pc, wCon) {
+			!c.gomRawUnify(pc, wCon, e.Sp) {
 			c.diags.Add(diag.Error("E0401",
 				fmt.Sprintf("type mismatch: `Go.func%d` produces `%s`, expected `%s`", n,
 					types.Display(pc, metaNamer()), types.Display(wCon, metaNamer()))).At(e.Sp))
@@ -794,18 +794,46 @@ func (c *checker) goFuncRawResults(ret types.Type) ([]types.Type, string) {
 	return []types.Type{rt}, ""
 }
 
-// gomRawCompatible reports whether two FuncN cons — or the types
-// inside their arguments — name the same Go type through the
-// boundary's two readings: `Go.Int`/`Int`/`Int64` interchange (all
-// are `int` or `int64` spellings of the int/int64 pair the import
-// mapping reads into `Int`), `List T`/`Go.Slice T` interchange, and
-// otherwise equality recursing through type arguments. Both sides
-// sit in the raw view; strict `types.Equal` alone would reject a
-// callback written `x: Int` against a `func(int)` parameter.
-func gomRawCompatible(a, b types.Type) bool {
+// gomRawUnify reports whether the produced and expected types inside
+// a FuncN comparison name the same Go type through the boundary's two
+// readings: `Go.Int`/`Int`/`Int64` interchange (all are `int` or
+// `int64` spellings of the int/int64 pair the import mapping reads
+// into `Int`), `List T`/`Go.Slice T` interchange, and otherwise
+// equality recursing through type arguments. Both sides sit in the
+// raw view; strict `types.Equal` alone would reject a callback
+// written `x: Int` against a `func(int)` parameter.
+//
+// The comparison is a unification, not pure type equality: an unbound
+// meta on either side binds to the opposite raw type. A generic Go
+// callee's type parameter reaches the comparison only as such a meta
+// inside the expected FuncN (`func() (T, error)` reads
+// `Go.Func0 ?T GoError`), and the produced conversion is the evidence
+// that solves it.
+func (c *checker) gomRawUnify(a, b types.Type, sp diag.Span) bool {
 	a, b = types.Chase(a), types.Chase(b)
 	if types.Equal(a, b) {
 		return true
+	}
+	// Keep the expected side canonical on a meta-meta merge, as in
+	// ordinary unification; the concrete side wins outright.
+	if bm, ok := b.(*types.Meta); ok {
+		return c.bindWantMeta(bm, a, sp)
+	}
+	if am, ok := a.(*types.Meta); ok {
+		return c.bind(am, b, sp)
+	}
+	if ag, aok := a.(*types.Go); aok {
+		bg, bok := b.(*types.Go)
+		if !bok || ag.Ref != bg.Ref || len(ag.Args) != len(bg.Args) {
+			return false
+		}
+		okAll := true
+		for i := range ag.Args {
+			if !c.gomRawUnify(ag.Args[i], bg.Args[i], sp) {
+				okAll = false
+			}
+		}
+		return okAll
 	}
 	ac, aok := a.(*types.Con)
 	bc, bok := b.(*types.Con)
@@ -848,20 +876,21 @@ func gomRawCompatible(a, b types.Type) bool {
 	// `List T` against `Go.Slice T` — element-wise.
 	if ac.Qual == "" && ac.Name == "List" && len(ac.Args) == 1 &&
 		bc.Qual == "Go" && bc.Name == "Slice" && len(bc.Args) == 1 {
-		return gomRawCompatible(ac.Args[0], bc.Args[0])
+		return c.gomRawUnify(ac.Args[0], bc.Args[0], sp)
 	}
 	if bc.Qual == "" && bc.Name == "List" && len(bc.Args) == 1 &&
 		ac.Qual == "Go" && ac.Name == "Slice" && len(ac.Args) == 1 {
-		return gomRawCompatible(ac.Args[0], bc.Args[0])
+		return c.gomRawUnify(ac.Args[0], bc.Args[0], sp)
 	}
 	// Same constructor, argument-wise.
 	if ac.Qual == bc.Qual && ac.Name == bc.Name && len(ac.Args) == len(bc.Args) {
+		okAll := true
 		for i := range ac.Args {
-			if !gomRawCompatible(ac.Args[i], bc.Args[i]) {
-				return false
+			if !c.gomRawUnify(ac.Args[i], bc.Args[i], sp) {
+				okAll = false
 			}
 		}
-		return true
+		return okAll
 	}
 	return false
 }

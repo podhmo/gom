@@ -9,6 +9,13 @@ import go "github.com/podhmo/gom/testdata/goiface"
 fn ident (n: Int) -> Int = goiface.Identity n
 fn swap (s: String) (n: Int) -> Int = goiface.Second s n
 fn count (xs: List String) (s: String) -> Int = goiface.Count xs s
+
+// A generic type parameter occurring only inside a raw `Go.FuncN`
+// parameter binds from the conversion's produced raw view — the
+// emitted call instantiates `ProtectResult[int64]`.
+fn cb () -> Result Int GoError = Ok 1
+fn protect () -> Result Int GoError = goiface.ProtectResult (Go.func0 cb)
+
 fn lookup_or (m: Go.Map String Int) (k: String) -> Int = {
   let (v, ok) = goiface.Lookup m k
   if ok { v } else { 0 }

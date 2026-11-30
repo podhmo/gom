@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: `Go.func0` produces `Go.Func0 String GoError`, expected `Go.Func0 Int GoError`",
+      "span": {
+        "file": "E0401_go_func_generic_conflict.gom",
+        "start": {
+          "line": 13,
+          "col": 41,
+          "offset": 357
+        },
+        "end": {
+          "line": 13,
+          "col": 53,
+          "offset": 369
+        }
+      }
+    }
+  ]
+}

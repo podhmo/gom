@@ -18,6 +18,20 @@ func Check(f func(int64) error) error { return f(0) }
 // `func(int64) (string, error)` shape.
 func LookAll(f func(int64) (string, error)) (string, error) { return f(0) }
 
+// ProtectResult is the generic `(T, error)` thunk shape — its type
+// argument is inferable only through the callback's raw FuncN view.
+func ProtectResult[T any](fn func() (T, error)) (T, error) { return fn() }
+
+// ProtectPair is the same inference shape twice — the second callback
+// must agree with the type argument the first one pinned.
+func ProtectPair[T any](a func() (T, error), b func() (T, error)) (T, error) {
+	if _, err := a(); err != nil {
+		var zero T
+		return zero, err
+	}
+	return b()
+}
+
 // Give is a `(string, error)` value to feed Lookup's callback.
 func Give(n int64) (string, error) {
 	if n == 0 {
