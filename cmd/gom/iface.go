@@ -22,6 +22,7 @@ import (
 	"github.com/podhmo/gom/internal/goimport"
 	"github.com/podhmo/gom/internal/gomimport"
 	"github.com/podhmo/gom/internal/iface"
+	gomstd "github.com/podhmo/gom/internal/stdlib"
 	"github.com/podhmo/gom/internal/syntax"
 )
 
@@ -371,6 +372,11 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 	gom info <name>     print the interface (.gomi) of a stdlib package
 	                    given by its importable short name, e.g. "gom info str"
 	                    (short names: "gom list"; read-only, no -o needed)
+	gom info <Name>     print a synthetic compiler-registered member inspection,
+	                    e.g. "gom info Chan" or "gom info Go.Map"; not a valid
+	                    .gomi seed (read-only, no -o output file). Names: Chan,
+	                    Task, Panic, Ptr, Ref, Array, View, Scope, Go.Map,
+	                    Go.Slice, plus compiler additions to List/Option/Result
 
 Flags:`)
 		fs.PrintDefaults()
@@ -385,15 +391,46 @@ Flags:`)
 		return diag.ExitInternal
 	}
 	positional := fs.Args()
-	var inspections, ordinary []string
+	registeredNames := gomstd.CompilerRegisteredModuleNames()
+	var inspections, registered, ordinary []string
 	for _, arg := range positional {
-		if slices.Contains(gomimport.StdlibShortNames(), arg) {
-			if _, err := os.Stat(arg); os.IsNotExist(err) {
+		if _, err := os.Stat(arg); os.IsNotExist(err) {
+			if slices.Contains(gomimport.StdlibShortNames(), arg) {
 				inspections = append(inspections, arg)
+				continue
+			}
+			if slices.Contains(registeredNames, arg) {
+				registered = append(registered, arg)
 				continue
 			}
 		}
 		ordinary = append(ordinary, arg)
+	}
+	if len(registered) > 0 {
+		if len(registered) != 1 || len(ordinary) != 0 || len(inspections) != 0 {
+			fmt.Fprintf(stderr, "gom info: compiler-registered inspection takes exactly one module name and no file/dir arguments\n")
+			return diag.ExitInternal
+		}
+		if *out != "" && *out != "-" {
+			fmt.Fprintf(stderr, "gom info: compiler-registered inspection is synthetic and read-only; omit -o or use -o -\n")
+			return diag.ExitInternal
+		}
+		text, ok := gomstd.RenderCompilerRegisteredModule(registered[0])
+		if !ok {
+			fmt.Fprintf(stderr, "gom info: no compiler-registered module %q\n", registered[0])
+			return diag.ExitInternal
+		}
+		displayPath := "compiler-registered/" + registered[0]
+		rep := diag.Report{Files: []string{displayPath}}
+		if _, err := io.WriteString(stdout, text); err != nil {
+			rep.Diagnostics = append(rep.Diagnostics,
+				diag.Error("E0003", "output could not be written").Set("error", err.Error()))
+		}
+		if err := emitReport(stderr, *format, rep, map[string][]byte{displayPath: []byte(text)}, nil); err != nil {
+			fmt.Fprintf(stderr, "gom info: %v\n", err)
+			return diag.ExitInternal
+		}
+		return rep.ExitCode()
 	}
 	if len(inspections) > 0 {
 		if len(inspections) != 1 || len(ordinary) != 0 {
