@@ -42,7 +42,8 @@ Key rules:
 - Methods: `x.M(args)` on Go-typed values only (Gom types have no
   methods — E0502/E0401). Receiver comes from the Go value.
 - Go package vars/consts resolve too: `math.Pi`, `os.Args` —
-  untyped constants adopt the expected Gom type.
+  untyped constants adopt the expected Gom type. `os.Args` surfaces
+  as `List String` — element access is `List.get n os.Args`.
 
 ## Result mapping — the important one
 
@@ -52,6 +53,7 @@ Key rules:
 | `func f(...) (T, error)` | `... -> Result T GoError` |
 | `func f(...) (T, bool)` | `... -> (T, Bool)` |
 | `func f(...) error` | `... -> Result Unit GoError` — unless a declared view applies: `GoError` (never-nil claim, panic-checked at the boundary) or `Option GoError` (nil-able value). `errors.New`/`fmt.Errorf` are `GoError`, `errors.Join`/`errors.Unwrap` are `Option GoError` by standard binding |
+| `func f(...)` (no results) | `... -> Unit` — `os.Exit` is `Int -> Unit` |
 | `func f(...) (A, B)` (other multi-value) | `... -> (A, B)` |
 
 A `(T, error)` call in `-> Unit` position still *produces* a

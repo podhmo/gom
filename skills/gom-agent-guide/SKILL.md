@@ -251,10 +251,14 @@ duplicate-arm checks.
 - **Stdlib modules exist; query their exact surface.** `gom list`
   prints the importable short names, and `gom info <short-name>`
   prints the current `.gomi` — use those before choosing a member.
-  The important library-wide convention is data-last:
-  `xs |> List.map f` pipelines because the collection being worked
-  on is the final parameter. Functions that can miss generally
-  return `Option` rather than panicking.
+  Two namespace flavors: builtin-type surfaces (`List`, `Option`,
+  `Result`, `Go`, `Array`, `Ref`, `Chan`, `Task`, …) are capitalized
+  and prebound — `List.map` needs no import. The `.gomi` packages
+  bind lowercase short names through `import "str"` — `str.length`,
+  not `Str.length` (E0201). The important library-wide convention
+  is data-last: `xs |> List.map f` pipelines because the collection
+  being worked on is the final parameter. Functions that can miss
+  generally return `Option` rather than panicking.
   Some surfaces are compiler-registered rather than `.gomi` modules,
   so `gom info` cannot enumerate them: use
   [references/language-fundamentals.md](references/language-fundamentals.md)

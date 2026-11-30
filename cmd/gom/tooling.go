@@ -426,6 +426,16 @@ func emitFixStream(w io.Writer, format string, rep diag.Report, applied []diag.A
 func runExplain(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("explain", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of explain:
+
+	gom explain [CODE ...]    explain diagnostic codes, e.g. "gom explain E0401"
+	                        with no code, prints the index of every registered
+	                        code (text) or all explanations (json)
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	format := fs.String("format", "json", "diagnostic format: json or text")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)

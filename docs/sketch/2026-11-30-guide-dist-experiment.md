@@ -36,6 +36,25 @@ implementation-gaps.md に登録済み。`Go.Map.to_list` の返り値タプル�
 `Go.conv` の `List Byte`→`String` 可否・`os.Args` の型は arm2/3 と
 同じく probe 依存（open-questions のメンバ索引論点で追跡）。
 
+追記（arm5 — 無スキル + 新 help 版バイナリで再実行、arm1 の対照実験）:
+`main.gom` 最終 `gom check` 0 diagnostic で成功。~55 回の gom 起動
+（全 ~90 エラーコードを `gom explain` で通読する thorough な探索を
+含む）。arm1 と違い **`gom info <短名>` を発見して使用した** —
+新 `gom -h` の discovery pointer が効いた（「help が explain/list/info
+を discovery の仕組みとして明示していた」と報告）。探索経路は
+`gom -h` → `gom list` → `gom info` → `gom init`（template から
+`import go` を学習）→ `gom explain` 全コード通読。診断は依然として
+最良の教師（E0201 の "did you mean `cmp`?" / "add import"、E0401 の
+expected-vs-actual）。新たな観測: `.gomi` doc comment が `Cmp.sort` /
+`Cmp.float_ord` と capitalized で書いていたため実際の lowercase
+修飾子（`cmp.string_ord`）と食い違い、2 回失敗して E0201 hint で
+発見 — **実害のある doc bug としてこの PR で修正済み**（list.gom /
+list.gomi）。ラムダ仮引数のタプル destructure 不可（`fn (w, n) ->`
+は parse error の連鎖）、`++` 非文字列連結・`${}` 補間が正解、
+`gom fmt` の stdout 既定（`-w` 必要）、flag は positional より前、
+`os.Args`/`[]byte` は `List String`/`List Byte` のコピーとして境界を
+越えること（`Go.Slice` ではない）を再確認。
+
 ## 実測で価値が確認された記述（dist に残す）
 
 - SKILL.md の言語知識全体: Agent Workflow / Language Tour /
@@ -68,10 +87,16 @@ implementation-gaps.md に登録済み。`Go.Map.to_list` の返り値タプル�
    spec が repo 専用になる dist では同じ消失点になる
 2. **`gom info <短名>` が help から発見不能** — `gom info -h` は
    flag のみで positional arg の説明がなく、無スキルアームは
-   「メンバ一覧を出す術がない」と誤結論した
+   「メンバ一覧を出す術がない」と誤結論した。**この PR で対応**:
+   `gom -h` に言語 identity + discovery pointer、`gom info -h` /
+   `gom explain -h` に positional arg の説明を追加。効果は
+   arm5（無スキル + 新 help）の再実験で検証する
 3. package var の型写像（`os.Args` が `List String` か
    `Go.Slice String` か）— 2 アームで解釈が分岐。sandbox run 1 の
-   ログも `Go.Slice.to_list os.Args` を使っており 3 観測で割れる
+   ログも `Go.Slice.to_list os.Args` を使っており 3 観測で割れる。
+   **この PR で対応**: go-interop.md に `os.Args` → `List String`・
+   zero-result Go func → `Unit` の写像を明記。arm5 も `List String`
+   を確認
 4. `Go.conv` 変換可否表（`List Byte`→`String` 等）— probe で確認した
 5. docs 例が `gom fmt` 正規形でない差分（`os.ReadFile (path)` →
    `os.ReadFile path` のような fmt 書き換えが docs 例とずれる）— 軽微

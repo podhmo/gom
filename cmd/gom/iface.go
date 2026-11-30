@@ -363,6 +363,18 @@ func compileInput(in input, bc *buildCache, gomi *gomiSourceCache) *build.Result
 func runInfo(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("info", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of info:
+
+	gom info [paths]    draft or update <package>.gomi interface files
+	                    for the .gom packages under each path
+	gom info <name>     print the interface (.gomi) of a stdlib package
+	                    given by its importable short name, e.g. "gom info str"
+	                    (short names: "gom list"; read-only, no -o needed)
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	format := fs.String("format", "json", "diagnostic format: json or text")
 	out := fs.String("o", "", "output file (single package) or directory; \"-\" for stdout")
 	if err := fs.Parse(args); err != nil {
