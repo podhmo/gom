@@ -46,9 +46,12 @@ python3 -m http.server 8765 --directory tutorial/_site
 
 Then open `http://127.0.0.1:8765/`. The default output is
 `tutorial/_site/`; it is derived, gitignored, and safe to delete. Regenerate
-it after changing `tutorial/README.md` or any numbered fixture. The HTML is
-for local reading and review only; no hosting or static-site dependency is
-part of the tutorial toolchain.
+it after changing `tutorial/README.md` or any numbered fixture.
+
+The public copy is <https://podhmo.github.io/gom/>. The Tutorial Pages
+workflow regenerates it from these executable sources and deploys it when
+tutorial inputs change on `main`; generated HTML is not committed. Local
+generation remains useful for review before pushing.
 
 ## Steps
 
