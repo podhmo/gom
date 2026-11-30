@@ -1181,8 +1181,11 @@ func (l *Loader) extract(path string, tf *check.File) (*resolve.Package, error) 
 						mname = core.ExportName(sym.Name)
 					}
 					l.methods[key] = append(l.methods[key], check.GomMethod{
-						Name:    mname,
-						Sig:     types.Fn(requalify(d.Sig.Ret, own, path), ps...),
+						Name: mname,
+						// Keep the declared parameter/result split: types.Fn
+						// would flatten a function-typed result into extra
+						// method parameters.
+						Sig:     &types.Func{Params: ps, Ret: requalify(d.Sig.Ret, own, path)},
 						PtrRecv: ptrRecv,
 					})
 				}
