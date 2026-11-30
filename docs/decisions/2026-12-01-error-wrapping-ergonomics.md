@@ -20,6 +20,10 @@ wave71 lane Cでは stack-carrying error constructorを言語組み込みへ入�
 
 wrapping semanticsはGo error interfaceのもので、Gom側に抽象化を増やしても最終的には `fmt.Errorf` / `errors` / project frameのGo contractをそのまま露出する必要がある。`fmt.Errorf` と標準bindingは既に使え、`rt.StepError`は構造化データを持つ。project独自 frameは文言やmetadataがproject固有なので、thin extern recipeの方が正確で保守負担が小さい。
 
+## 将来の余地
+
+error reporting policyを projectへ installする仕組み（goroutineのreport policyに似た形）は、具体的な需要が出た時点で再検討する。現時点では policy mechanism自体を stdlib/runtimeへ入れない。
+
 ## 却下した案
 
 - stdlibに `Result.wrap` / `errors.wrap` 相当を追加する案: `%w` verb、multi-wrap、custom `Unwrap() []error`、stack frameを1つのAPIで表せず、Goの既存表現より弱い
