@@ -36,6 +36,18 @@ func runInitWithRequirement(args []string, stdout, stderr io.Writer, requirement
 func runInitWithWriter(args []string, stdout, stderr io.Writer, requirement func() (string, string, error), writeFile func(string, []byte) error) int {
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of init:
+
+	gom init [flags] [MODULE-PATH]    initialize go.mod and main.gom in -dir
+	                        without overwriting either file. With no module path,
+	                        derives example.com/<directory-name>. In an existing
+	                        Go module, preserves go.mod and appends the Gom
+	                        require/replace entries when needed.
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	dir := fs.String("dir", ".", "directory to initialize")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)

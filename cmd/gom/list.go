@@ -21,6 +21,18 @@ import (
 func runList(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("list", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of list:
+
+	gom list              print importable stdlib short names, one per line
+	gom list -external    print importable Gom packages visible from this module
+
+	Use a stdlib short name with "gom info <name>" to inspect its interface;
+	takes no positional arguments.
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	external := fs.Bool("external", false, "list importable Gom packages instead of the stdlib short names")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)

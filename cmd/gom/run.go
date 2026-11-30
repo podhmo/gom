@@ -51,6 +51,17 @@ func runGomRunWithHooks(args []string, stdout, stderr io.Writer, hooks *runChild
 	}
 	fs := flag.NewFlagSet("run", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of run:
+
+	gom run [flags] [FILE|DIR ...] [-- ARGS]
+	    build one package main and execute it; no arguments means the current
+	    directory. Inputs must belong to a single package directory, and
+	    arguments after -- pass to the program.
+
+Flags:`)
+		fs.PrintDefaults()
+	}
 	format := fs.String("format", "json", "diagnostic format: json or text")
 	if err := fs.Parse(gomArgs); err != nil {
 		return flagError(err)
