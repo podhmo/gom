@@ -2,8 +2,9 @@ package main
 
 // tutorialsite renders the executable tutorial into a small static
 // HTML site. It intentionally has no Markdown/static-site dependency:
-// the input contract is the tutorial README table plus comments and
-// source text in the numbered fixture directories.
+// the input contract is the tutorial README table, comments and source text
+// in the numbered fixture directories, plus the small Markdown subset used by
+// docs/why.md on the landing page.
 
 import (
 	"bytes"
@@ -301,7 +302,7 @@ func renderLanding(why string) string {
 </section>
 <section class="prose">
 `)
-	b.WriteString(renderMarkdown(why))
+	b.WriteString(renderRepoMarkdown(why))
 	b.WriteString(`
 </section>
 <section class="prose intro">
@@ -434,14 +435,27 @@ document.addEventListener("keydown", (event) => {
 }
 
 func renderMarkdown(src string) string {
+	return renderMarkdownBlocks(src, false)
+}
+
+// renderRepoMarkdown renders a Markdown file that lives in the repository
+// but is embedded outside the repository browser. Repository-relative links
+// must become absolute GitHub links or they escape the generated site.
+func renderRepoMarkdown(src string) string {
+	return renderMarkdownBlocks(src, true)
+}
+
+func renderMarkdownBlocks(src string, repoLinks bool) string {
 	lines := strings.Split(strings.TrimSpace(src), "\n")
 	var out strings.Builder
 	for i := 0; i < len(lines); {
-		if strings.TrimSpace(lines[i]) == "" {
+		line := lines[i]
+		trim := strings.TrimSpace(line)
+		if trim == "" {
 			i++
 			continue
 		}
-		if strings.HasPrefix(strings.TrimSpace(lines[i]), "```") {
+		if strings.HasPrefix(trim, "```") {
 			i++
 			var code []string
 			for i < len(lines) && !strings.HasPrefix(strings.TrimSpace(lines[i]), "```") {
@@ -456,75 +470,203 @@ func renderMarkdown(src string) string {
 			out.WriteString("</code></pre>\n")
 			continue
 		}
-		var part []string
-		for i < len(lines) && strings.TrimSpace(lines[i]) != "" && !strings.HasPrefix(strings.TrimSpace(lines[i]), "```") {
-			part = append(part, lines[i])
+		if level, text, ok := markdownHeading(line); ok {
+			// The generated shells already own the page H1. Markdown H1s are
+			// section titles when embedded in a shell page.
+			tag := "h2"
+			if level > 2 {
+				tag = "h3"
+			}
+			out.WriteString("<" + tag + ">")
+			out.WriteString(renderInlineLinks(text, repoLinks))
+			out.WriteString("</" + tag + ">\n")
 			i++
-		}
-		if len(part) == 0 {
 			continue
 		}
-		if isIndentedBlock(part) {
-			trimmed := make([]string, len(part))
-			for j, l := range part {
-				trimmed[j] = strings.TrimPrefix(l, "    ")
+		if isTableStart(lines, i) {
+			var rows [][]string
+			for i < len(lines) && isTableRow(lines[i]) {
+				rows = append(rows, splitTableRow(lines[i]))
+				i++
+			}
+			out.WriteString("<table><thead><tr>")
+			for _, cell := range rows[0] {
+				out.WriteString("<th>")
+				out.WriteString(renderInlineLinks(cell, repoLinks))
+				out.WriteString("</th>")
+			}
+			out.WriteString("</tr></thead><tbody>")
+			for _, row := range rows[2:] {
+				out.WriteString("<tr>")
+				for _, cell := range row {
+					out.WriteString("<td>")
+					out.WriteString(renderInlineLinks(cell, repoLinks))
+					out.WriteString("</td>")
+				}
+				out.WriteString("</tr>")
+			}
+			out.WriteString("</tbody></table>\n")
+			continue
+		}
+		if kind, _, ok := markdownListMarker(line); ok {
+			var items []string
+			var current strings.Builder
+			flush := func() {
+				if strings.TrimSpace(current.String()) != "" {
+					items = append(items, strings.TrimSpace(current.String()))
+				}
+				current.Reset()
+			}
+			for i < len(lines) {
+				itemKind, itemText, itemStart := markdownListMarker(lines[i])
+				if itemStart {
+					if itemKind != kind {
+						break
+					}
+					flush()
+					current.WriteString(itemText)
+					i++
+					continue
+				}
+				if strings.TrimSpace(lines[i]) == "" {
+					next := i
+					for next < len(lines) && strings.TrimSpace(lines[next]) == "" {
+						next++
+					}
+					if next >= len(lines) {
+						break
+					}
+					nextKind, _, nextItem := markdownListMarker(lines[next])
+					if !nextItem || nextKind != kind {
+						break
+					}
+					i = next
+					continue
+				}
+				if strings.HasPrefix(lines[i], "  ") {
+					if current.Len() > 0 {
+						current.WriteByte(' ')
+					}
+					current.WriteString(strings.TrimSpace(lines[i]))
+					i++
+					continue
+				}
+				break
+			}
+			flush()
+			if len(items) > 0 {
+				out.WriteString("<" + kind + ">")
+				for _, item := range items {
+					out.WriteString("<li>")
+					out.WriteString(renderInlineLinks(item, repoLinks))
+					out.WriteString("</li>")
+				}
+				out.WriteString("</" + kind + ">\n")
+				continue
+			}
+		}
+		if strings.HasPrefix(line, "    ") {
+			var code []string
+			for i < len(lines) && (strings.HasPrefix(lines[i], "    ") || strings.TrimSpace(lines[i]) == "") {
+				if strings.TrimSpace(lines[i]) != "" {
+					code = append(code, strings.TrimPrefix(lines[i], "    "))
+				}
+				i++
 			}
 			out.WriteString("<pre class=\"code\" tabindex=\"0\"><code>")
-			out.WriteString(html.EscapeString(strings.Join(trimmed, "\n")))
+			out.WriteString(html.EscapeString(strings.Join(code, "\n")))
 			out.WriteString("</code></pre>\n")
 			continue
 		}
-		bullets := true
-		for _, l := range part {
-			if !strings.HasPrefix(strings.TrimSpace(l), "- ") {
-				bullets = false
+
+		var part []string
+		for i < len(lines) {
+			if strings.TrimSpace(lines[i]) == "" || startsMarkdownBlock(lines, i) {
 				break
 			}
+			part = append(part, strings.TrimSpace(lines[i]))
+			i++
 		}
-		if bullets {
-			out.WriteString("<ul>")
-			for _, l := range part {
-				out.WriteString("<li>")
-				out.WriteString(renderInline(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(l), "- "))))
-				out.WriteString("</li>")
-			}
-			out.WriteString("</ul>\n")
-			continue
-		}
-		if strings.HasPrefix(part[0], "## ") {
-			out.WriteString("<h2>")
-			out.WriteString(renderInline(strings.TrimPrefix(part[0], "## ")))
-			out.WriteString("</h2>\n")
-			continue
-		}
-		if strings.HasPrefix(part[0], "### ") {
-			out.WriteString("<h3>")
-			out.WriteString(renderInline(strings.TrimPrefix(part[0], "### ")))
-			out.WriteString("</h3>\n")
+		if len(part) == 0 {
+			i++
 			continue
 		}
 		out.WriteString("<p>")
-		for j, l := range part {
-			if j > 0 {
-				out.WriteByte(' ')
-			}
-			out.WriteString(renderInline(strings.TrimSpace(l)))
-		}
+		out.WriteString(renderInlineLinks(strings.Join(part, " "), repoLinks))
 		out.WriteString("</p>\n")
 	}
 	return out.String()
 }
 
-func isIndentedBlock(lines []string) bool {
-	for _, l := range lines {
-		if strings.TrimSpace(l) == "" {
-			continue
+func markdownHeading(line string) (int, string, bool) {
+	trim := strings.TrimSpace(line)
+	for level := 3; level >= 1; level-- {
+		prefix := strings.Repeat("#", level) + " "
+		if strings.HasPrefix(trim, prefix) {
+			return level, strings.TrimPrefix(trim, prefix), true
 		}
-		if !strings.HasPrefix(l, "    ") {
+	}
+	return 0, "", false
+}
+
+func markdownListMarker(line string) (string, string, bool) {
+	trim := strings.TrimSpace(line)
+	if strings.HasPrefix(trim, "- ") || strings.HasPrefix(trim, "* ") {
+		return "ul", strings.TrimSpace(trim[2:]), true
+	}
+	if dot := strings.Index(trim, ". "); dot > 0 {
+		if _, err := strconv.Atoi(trim[:dot]); err == nil {
+			return "ol", strings.TrimSpace(trim[dot+2:]), true
+		}
+	}
+	return "", "", false
+}
+
+func isTableRow(line string) bool {
+	trim := strings.TrimSpace(line)
+	return strings.HasPrefix(trim, "|") && strings.HasSuffix(trim, "|")
+}
+
+func splitTableRow(line string) []string {
+	trim := strings.TrimSpace(line)
+	trim = strings.TrimPrefix(trim, "|")
+	trim = strings.TrimSuffix(trim, "|")
+	parts := strings.Split(trim, "|")
+	for i := range parts {
+		parts[i] = strings.TrimSpace(parts[i])
+	}
+	return parts
+}
+
+func isTableSeparator(line string) bool {
+	if !isTableRow(line) {
+		return false
+	}
+	for _, cell := range splitTableRow(line) {
+		if strings.Trim(cell, "-: ") != "" {
 			return false
 		}
 	}
-	return len(lines) > 0
+	return true
+}
+
+func isTableStart(lines []string, i int) bool {
+	return i+1 < len(lines) && isTableRow(lines[i]) && isTableSeparator(lines[i+1])
+}
+
+func startsMarkdownBlock(lines []string, i int) bool {
+	line := lines[i]
+	trim := strings.TrimSpace(line)
+	if strings.HasPrefix(trim, "```") || strings.HasPrefix(line, "    ") {
+		return true
+	}
+	if _, _, ok := markdownHeading(line); ok {
+		return true
+	}
+	if _, _, ok := markdownListMarker(line); ok {
+		return true
+	}
+	return isTableStart(lines, i)
 }
 
 var (
@@ -533,13 +675,27 @@ var (
 )
 
 func renderInline(s string) string {
+	return renderInlineLinks(s, false)
+}
+
+func renderInlineLinks(s string, repoLinks bool) string {
 	esc := html.EscapeString(s)
 	esc = linkRE.ReplaceAllStringFunc(esc, func(m string) string {
 		parts := linkRE.FindStringSubmatch(m)
 		if len(parts) != 3 {
 			return m
 		}
-		return `<a href="` + html.EscapeString(parts[2]) + `">` + parts[1] + `</a>`
+		target := parts[2]
+		if repoLinks {
+			rel := target
+			for strings.HasPrefix(rel, "../") {
+				rel = strings.TrimPrefix(rel, "../")
+			}
+			if rel != target {
+				target = "https://github.com/podhmo/gom/blob/main/" + rel
+			}
+		}
+		return `<a href="` + html.EscapeString(target) + `">` + parts[1] + `</a>`
 	})
 	esc = inlineCodeRE.ReplaceAllString(esc, `<code>$1</code>`)
 	return esc
@@ -614,7 +770,10 @@ main { min-width: 0; }
   max-width: 74ch;
 }
 .prose p { margin: 0.7em 0; }
-.prose ul { margin: 0.5em 0 0.5em 1.2em; padding: 0; }
+.prose ul, .prose ol { margin: 0.5em 0 0.5em 1.2em; padding: 0; }
+.prose table { width: 100%; margin: 0.9em 0; border-collapse: collapse; font-size: 0.95em; }
+.prose th, .prose td { padding: 0.45em 0.6em; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+.prose th { background: var(--panel2); }
 .intro {
   padding: 18px 20px;
   border: 1px solid var(--border);
