@@ -67,3 +67,10 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - positions の slice boundary helper は generic fn `slice_first_pos` / `slice_last_pos` に畳み込めた。annotated lambda を generic helper へ渡す形は型推論が通り、generated Go もかなり小さくなった。
 - direct field access へ書き換えるとき、`first_comment_pos v.list` を `first_comment_pos (Ptr.get x).list` と書くと application precedence で `(first_comment_pos (Ptr.get x)).list` 側へ読まれる。`first_comment_pos ((Ptr.get x).list)` の二重括弧が必要で、既知の selector precedence trap が机械化した rewrite で再現した。
 - `for child in children_list node` は `Go.Slice` へ戻さず `List Node` のまま書けた。tree API の内部では boundary conversion を減らせる。
+
+## 追記: parser-backed traversal oracle
+
+- `go/ast` から Gom core への reverse conversion も、sum wrapper を作る reflection adapter として書けた。ただし Go reflection には型名から generated ADT wrapper を引く手段がないため、`*ast.BinaryExpr` → `Expr_ExprBinary` のような明示 table が必要だった。`Option Expr` / `Option Stmt` も generic instantiation を runtime reflection で合成できず、`Some` / `None` の constructor だけ typed helper として明示した。
+- stdlib parser で parse した広めの fixture を reverse conversion し、`PreorderList` と `ast.Inspect` の sequence を `型@Pos` で比較すると一度に広い child-order coverage を取れた。type 名だけだと `BinaryExpr` の 2 つの `Ident` のような same-type sibling の入れ替えを検出できないが、position 付きなら検出できる。
+- parser fixture は明示 semicolon から `EmptyStmt` を生成した。valid parse では `BadExpr` / `BadStmt` / `BadDecl` は出せないが、これらは direct child を持たないので child-order oracle 上の盲点ではない。
+- `ast.Package` の `Files` walk は Go 側も map range なので 2 回の独立した traversal 間に deterministic な oracle ordering が存在しない。`NodePackage` の ordering を oracle test するには、Go 互換から外れて filename sort へ変えるか、1 file のみの退化 case に限る必要がある。

@@ -14,7 +14,7 @@ The current layer prioritizes an idiomatic Gom core:
 - nullable syntax positions use `Option` where the core representation can express them
 - position dispatch and traversal are exhaustive matches over those sums
 - filtering and package merging operate on typed alternatives rather than `Go.Any` type switches
-- Go compatibility is separated into `experiments/goast/adapter`; it currently converts syntax trees to `go/ast` with reflection at the boundary
+- Go compatibility is separated into `experiments/goast/adapter`; it converts syntax trees between the Gom core and `go/ast` with reflection at the boundary
 
 The exact drop-in `go/ast` interface shims from stage 1 are intentionally not
 part of this layer. They are recoverable from the base branch and will be
@@ -34,6 +34,7 @@ Currently verified:
 
 - Gom smoke tests for comments, positions, traversal control flow, scope, unparen, and generated-file detection (12/12 passing, zero warnings)
 - Go-oracle tests for expression positions, preorder traversal, and `Unparen`
+- parser-backed oracle tests covering preorder child order across the broad fixture's interior node shapes, including adapter round-trip conversion
 
 Known temporary regressions in this layer:
 
