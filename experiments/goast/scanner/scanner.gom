@@ -366,13 +366,12 @@ fn scan_comment (sc: Ref ScannerState) -> (String, Int) = {
     let s1 = Ref.get sc
     let next_pos = s1.offset + (if s1.ch == 10 { 1 } else { 0 })
     let raw = str.slice offs s1.offset s1.src
-    let lit = if num_cr > 0 && str.length raw >= 2 && byte_at raw (str.length raw - 1) == 13 {
-      strip_cr (str.slice 0 (str.length raw - 1) raw) false
-    } else {
-      if num_cr > 0 { strip_cr raw false } else { raw }
-    }
-    if byte_is lit 1 42 || offs == s1.line_offset {
-      if str.length lit >= 7 && str.slice 2 7 lit == "line " { update_line_info sc next_pos offs lit } else { () }
+    let chop_trailing_cr = num_cr > 0 && str.length raw >= 2 && byte_at raw (str.length raw - 1) == 13
+    let directive_lit = if chop_trailing_cr { str.slice 0 (str.length raw - 1) raw } else { raw }
+    let num_cr2 = if chop_trailing_cr { num_cr - 1 } else { num_cr }
+    let lit = if num_cr2 > 0 { strip_cr directive_lit false } else { directive_lit }
+    if byte_is directive_lit 1 42 || offs == s1.line_offset {
+      if str.length directive_lit >= 7 && str.slice 2 7 directive_lit == "line " { update_line_info sc next_pos offs directive_lit } else { () }
     } else {
       ()
     }
@@ -385,8 +384,8 @@ fn scan_comment (sc: Ref ScannerState) -> (String, Int) = {
     let raw = str.slice offs s1.offset s1.src
     let lit = if num_cr > 0 { strip_cr raw true } else { raw }
     let next_pos = if closed { s1.offset } else { -1 }
-    if closed && (offs == s1.line_offset || byte_is lit 1 42) {
-      if str.length lit >= 7 && str.slice 2 7 lit == "line " { update_line_info sc next_pos offs lit } else { () }
+    if closed && (offs == s1.line_offset || byte_is raw 1 42) {
+      if str.length raw >= 7 && str.slice 2 7 raw == "line " { update_line_info sc next_pos offs raw } else { () }
     } else {
       ()
     }
@@ -421,14 +420,16 @@ fn update_line_info (sc: Ref ScannerState) (next_pos: Int) (offs: Int) (input: S
       if ok1 {
         let line = n1
         let col = n0
+        let i_line = i1
+        let i_col = i0
         if col == 0 || col > max_line_col {
-          add_error sc (offs2 + i1) "invalid column number: ${str.slice i1 (str.length text1) text1}"
+          add_error sc (offs2 + i_col) "invalid column number: ${str.slice i_col (str.length text1) text1}"
         } else {
-          let text2 = str.slice 0 (i1 - 1) text1
+          let text2 = str.slice 0 (i_col - 1) text1
           if line == 0 || line > max_line_col {
-            add_error sc (offs2 + i1) "invalid line number: ${str.slice i1 (str.length text1) text1}"
+            add_error sc (offs2 + i_line) "invalid line number: ${str.slice i_line (str.length text2) text2}"
           } else {
-            let filename0 = str.slice 0 (i1 - 1) text2
+            let filename0 = str.slice 0 (i_line - 1) text2
             let s = Ref.get sc
             let filename1 = if filename0 == "" {
               ((s.file).Position((s.file).Pos(offs))).Filename
@@ -776,7 +777,7 @@ fn scan_after_first (sc: Ref ScannerState) (pos: token.Pos) (ch: Int32) (before:
     if ch != 65279 {
       let cur0 = Ref.get sc
       if ch == 8220 || ch == 8221 {
-        add_error sc ((cur0.file).Offset(pos)) (fmt.Sprintf ("curly quotation mark %q (use neutral %q)", rune_string ch, "\""))
+        add_error sc ((cur0.file).Offset(pos)) (fmt.Sprintf ("curly quotation mark %q (use neutral %q)", ch, (Go.conv 34 : Int32)))
       } else {
         add_error sc ((cur0.file).Offset(pos)) (fmt.Sprintf ("illegal character %#U", ch))
       }
