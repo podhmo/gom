@@ -144,6 +144,8 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 		"package p\nfunc f() { for i, v := range xs { y() } }\n",
 		"package p\nfunc f() { L: for x { break L } }\n",
 		"package p\nfunc f() { L: x(); goto L }\n",
+		"package p\nfunc f() { go g(); defer h() }\n",
+		"package p\nfunc f() { go func(x int) { h(x) }(1); defer func() { h() }() }\n",
 	}
 	for i, src := range cases {
 		t.Run(fmt.Sprintf("case%d", i), func(t *testing.T) {

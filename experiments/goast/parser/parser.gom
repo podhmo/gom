@@ -1296,6 +1296,27 @@ fn parse_for_stmt (p: Ref ParserState) -> ast.Stmt = {
   }
 }
 
+fn expr_call_opt (x: ast.Expr) -> Option (Ptr ast.CallExpr) = match x {
+  ast.ExprCall call -> Some call
+  _ -> None
+}
+
+fn parse_call_stmt (p: Ref ParserState) (keyword: token.Token) -> ast.Stmt = {
+  let pos = expect p keyword
+  let x = parse_expr p
+  expect_semi p
+  match expr_call_opt x {
+    Some call ->
+      if keyword == token.GO {
+        ast.StmtGo (Ptr.make (ast.GoStmt { go_ = pos, call = call }))
+      } else { ast.StmtDefer (Ptr.make (ast.DeferStmt { defer = pos, call = call })) }
+    None -> {
+      add_error p (ast.expr_end x) "expression must be function call"
+      ast.StmtBad (Ptr.make (ast.BadStmt { from = pos, to = pos }))
+    }
+  }
+}
+
 fn parse_return_stmt (p: Ref ParserState) -> ast.Stmt = {
   let pos = expect p token.RETURN
   let s = Ref.get p
@@ -1331,6 +1352,7 @@ fn parse_stmt (p: Ref ParserState) -> ast.Stmt = {
       let decl = parse_gen_type p
       ast.StmtDeclStmt (Ptr.make (ast.DeclStmt { decl = decl, gom_node = false }))
     }
+    t if t == token.GO || t == token.DEFER -> parse_call_stmt p t
     t if t == token.RETURN -> parse_return_stmt p
     t if t == token.BREAK || t == token.CONTINUE || t == token.GOTO || t == token.FALLTHROUGH ->
       parse_branch_stmt p
