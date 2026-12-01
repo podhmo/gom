@@ -50,6 +50,19 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 		"package p\ntype T int\n",
 		"package p\ntype T = int\n",
 		"package p\ntype (\n\tT int\n\tU = string\n)\n",
+		"package p\nvar x = f()\n",
+		"package p\nvar x = f(1, y+2)\n",
+		"package p\nvar x = f(1,)\n",
+		"package p\nvar x = f(xs...)\n",
+		"package p\nvar x = a[i]\n",
+		"package p\nvar x = pair[int, string]\n",
+		"package p\nvar x = a[1:2]\n",
+		"package p\nvar x = a[:2]\n",
+		"package p\nvar x = a[1:]\n",
+		"package p\nvar x = a[1:2:3]\n",
+		"package p\nvar x = v.(string)\n",
+		"package p\nvar x = *p\n",
+		"package p\nvar x = f()(1)[2].y\n",
 	}
 	for i, src := range cases {
 		t.Run(fmt.Sprintf("case%d", i), func(t *testing.T) {

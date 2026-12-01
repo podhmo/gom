@@ -176,3 +176,9 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `Ref` に `List` を入れて条件分岐の中で `Ref.set` すると、generated Go では list が copied slice として渡されるため W0501 が出た。今回は mutation を避け、分岐ごとに `(Option Expr, List Expr)` tuple を返す形へ書き換えたほうが警告も意味論も明確だった。Gom の `List` は immutable な persistent list ではなく Go slice 表現なので、「参照先を差し替えるだけ」のつもりでも copy 警告が出る点は注意が必要。
 - 初回 increment では package clause、import/const/var declaration、簡単な type/expression を書き、`ToGoNode` 経由で stdlib `go/parser` の `ast.File` と deep equality が取れた。adapter があれば parser oracle を二重に実装しなくてよい。
 - ただし Go parser の `tryIdentOrType` は「type らしいものを読んでみて、違えば引く」backtracking を含む。Gom 側で通常の direct parser として写すと、untyped const (`const x = 1`) の `=` を operand として読みに行く差分になった。exact 移植には lookahead/backtracking を状態として表す必要がある。
+
+## 追記: primary expression suffix 移植で見えたこと (2026-12-02)
+
+- selector/type assertion/index/slice/call の suffix loop は、Go 側の `for` + mutable `x` を tail-recursive helper へ置き換えて写せた。self-tail recursion が Go loop へ lowering されるため、generated Go でも深い suffix chain を素朴に処理できる。
+- `Option Expr` は slice index/type assertion の nullable child を adapter 経由で Go の nil field へ自然に写せた。oracle は complete `go/ast.File` deep equality のままで、call ellipsis・3-index slice・type instance (`IndexListExpr`) まで位置込みで一致した。
+- 一方で Go parser は「operand を読んだ後に suffix を破壊的に伸ばす」形なので、Gom では suffix ごとの helper と再帰呼び出しへ分解が必要になる。機能不足ではないが、忠実さよりも control flow の書き換えが先行し、後続の composite literal/function literal 分岐では Go との差分が大きくなりやすい。
