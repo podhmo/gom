@@ -118,6 +118,8 @@ import go "go/token"
 //gom:private @method(String) fn (x: Ptr Ident) ident_string () -> String
 //gom:private @method(Text) fn (x: Ptr CommentGroup) comment_group_text () -> String
 //gom:private fn any_is_nil (x: Go.Any) -> Bool
+//gom:private fn children_list (node: Go.Any) -> List Go.Any
+//gom:private fn collect_direct_child (acc: Ref (List Go.Any)) (node: Go.Any) -> Go.Any
 //gom:private fn comment_content (text: String) -> Option String
 //gom:private fn comment_group_text_body (g: CommentGroup) -> String
 //gom:private fn comment_has_generated_marker (text: String) -> Bool
@@ -125,13 +127,9 @@ import go "go/token"
 //gom:private fn compact_comment_lines (input: List String) (rev_acc: List String) -> List String
 //gom:private fn decl_end (x: Go.Any) -> token.Pos
 //gom:private fn decl_pos (x: Go.Any) -> token.Pos
-//gom:private fn decl_stmt_end (x: Ptr DeclStmt) () -> token.Pos
-//gom:private fn decl_stmt_pos (x: Ptr DeclStmt) () -> token.Pos
 //gom:private fn directive_chars_ok (chars: List Char) (i: Int) (colon: Int) -> Bool
 //gom:private fn expr_end (x: Go.Any) -> token.Pos
 //gom:private fn expr_pos (x: Go.Any) -> token.Pos
-//gom:private fn expr_stmt_end (x: Ptr ExprStmt) () -> token.Pos
-//gom:private fn expr_stmt_pos (x: Ptr ExprStmt) () -> token.Pos
 //gom:private fn first_comment_pos (xs: Go.Slice (Ptr Comment)) -> token.Pos
 //gom:private fn first_expr_pos (xs: Go.Slice Go.Any) -> token.Pos
 //gom:private fn first_field_pos (xs: Go.Slice (Ptr Field)) -> token.Pos
@@ -176,6 +174,8 @@ import go "go/token"
 //gom:private fn object_pos_impl (obj: Object) -> token.Pos
 //gom:private fn pos_plus_len (p: token.Pos) (s: String) -> token.Pos
 //gom:private fn preorder_list (root: Go.Any) -> List Go.Any
+//gom:private fn preorder_stack_any (root: Go.Any) (stack: Go.Slice Go.Any) (f: Go.Any -> Go.Slice Go.Any -> Bool) -> Unit
+//gom:private fn preorder_stack_rec (f: Go.Any -> Go.Slice Go.Any -> Bool) (node: Go.Any) (stack: Go.Slice Go.Any) -> Unit
 //gom:private fn slice_append (xs: Go.Slice a) (x: a) -> Go.Slice a
 //gom:private fn slice_concat (xs: Go.Slice a) (ys: Go.Slice a) -> Go.Slice a
 //gom:private fn slice_of_list (xs: List a) -> Go.Slice a
@@ -193,6 +193,22 @@ import go "go/token"
 //gom:private fn walk_label (x: Go.Any) -> String
 //gom:private fn walk_ptr (v: Go.Any -> Go.Any) (x: Ptr a) -> Unit
 //gom:private fn walk_slice (v: Go.Any -> Go.Any) (xs: Go.Slice a) -> Unit
+
+//gom:result-notaint decl_stmt_pos 1
+@method(Pos)
+fn (x: Ptr DeclStmt) decl_stmt_pos () -> token.Pos
+
+//gom:result-notaint decl_stmt_end 1
+@method(End)
+fn (x: Ptr DeclStmt) decl_stmt_end () -> token.Pos
+
+//gom:result-notaint expr_stmt_pos 1
+@method(Pos)
+fn (x: Ptr ExprStmt) expr_stmt_pos () -> token.Pos
+
+//gom:result-notaint expr_stmt_end 1
+@method(End)
+fn (x: Ptr ExprStmt) expr_stmt_end () -> token.Pos
 
 @method(Lookup)
 fn (s: Ptr AstScope) scope_lookup (name: String) -> Ptr Object

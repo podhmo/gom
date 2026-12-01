@@ -300,3 +300,29 @@ fn preorder_list (root: Go.Any) -> List Go.Any = {
   })
   List.rev (Ref.get acc)
 }
+
+fn collect_direct_child (acc: Ref (List Go.Any)) (node: Go.Any) -> Go.Any = {
+  if any_is_nil node { () } else { Ref.set acc [node, ..Ref.get acc] }
+  let z: Go.Any = Go.nil ()
+  z
+}
+
+fn children_list (node: Go.Any) -> List Go.Any = {
+  let acc = Ref.new []
+  walk_children (fn child -> collect_direct_child acc child) node
+  List.rev (Ref.get acc)
+}
+
+fn preorder_stack_rec (f: Go.Any -> Go.Slice Go.Any -> Bool) (node: Go.Any) (stack: Go.Slice Go.Any) -> Unit =
+  if f node stack {
+    let next_stack = slice_append stack node
+    for child in slice_of_list (children_list node) {
+      preorder_stack_rec f child next_stack
+    }
+    ()
+  } else {
+    ()
+  }
+
+fn preorder_stack_any (root: Go.Any) (stack: Go.Slice Go.Any) (f: Go.Any -> Go.Slice Go.Any -> Bool) -> Unit =
+  preorder_stack_rec f root stack

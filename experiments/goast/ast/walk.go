@@ -815,3 +815,87 @@ func preorderList(root any) list.List[any] {
 	return list.Rev[any](tmp37)
 //line ast/walk.gom:293
 }
+
+//line ast/walk.gom:304
+func collectDirectChild(acc *list.List[any], node any) any {
+//line ast/walk.gom:305
+	tmp40 := anyIsNil(node)
+//line ast/walk.gom:305
+	if tmp40 {
+//line ast/walk.gom:305
+		_ = struct{}{}
+//line ast/walk.gom:305
+	} else {
+//line ast/walk.gom:305
+		tmp38 := rt.RefGet[list.List[any]](acc)
+//line ast/walk.gom:305
+		tmp39 := append(list.List[any]{node}, tmp38...)
+//line ast/walk.gom:305
+		rt.RefSet[list.List[any]](acc, tmp39)
+//line ast/walk.gom:305
+		_ = struct{}{}
+//line ast/walk.gom:305
+	}
+//line ast/walk.gom:306
+	z := rt.Nil[any]()
+//line ast/walk.gom:307
+	return z
+//line ast/walk.gom:304
+}
+
+//line ast/walk.gom:310
+func childrenList(node any) list.List[any] {
+//line ast/walk.gom:311
+	tmp41 := list.List[any]{}
+//line ast/walk.gom:311
+	acc := rt.RefNew[list.List[any]](tmp41)
+//line ast/walk.gom:312
+	tmp42 := func(child any) any {
+//line ast/walk.gom:312
+		return collectDirectChild(acc, child)
+//line ast/walk.gom:312
+	}
+//line ast/walk.gom:312
+	walkChildren(tmp42, node)
+//line ast/walk.gom:313
+	tmp43 := rt.RefGet[list.List[any]](acc)
+//line ast/walk.gom:313
+	return list.Rev[any](tmp43)
+//line ast/walk.gom:310
+}
+
+//line ast/walk.gom:316
+func preorderStackRec(f func(any, []any) bool, node any, stack []any) struct{} {
+//line ast/walk.gom:317
+	tmp44 := f(node, stack)
+//line ast/walk.gom:317
+	if tmp44 {
+//line ast/walk.gom:318
+		nextStack := sliceAppend[any](stack, node)
+//line ast/walk.gom:319
+		tmp45 := childrenList(node)
+//line ast/walk.gom:319
+		tmp46 := sliceOfList[any](tmp45)
+//line ast/walk.gom:319
+		for _, child := range tmp46 {
+//line ast/walk.gom:320
+			preorderStackRec(f, child, nextStack)
+//line ast/walk.gom:319
+		}
+//line ast/walk.gom:322
+		return struct{}{}
+//line ast/walk.gom:317
+	} else {
+//line ast/walk.gom:324
+		return struct{}{}
+//line ast/walk.gom:317
+	}
+//line ast/walk.gom:316
+}
+
+//line ast/walk.gom:327
+func preorderStackAny(root any, stack []any, f func(any, []any) bool) struct{} {
+//line ast/walk.gom:328
+	return preorderStackRec(f, root, stack)
+//line ast/walk.gom:327
+}

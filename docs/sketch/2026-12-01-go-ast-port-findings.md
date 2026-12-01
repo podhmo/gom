@@ -38,3 +38,5 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `+` は文字列結合に使えない。`strings.Join` などへ逃がす必要がある。
 - `Go.Slice.fold` は callback 内で型推論が不安定になりやすく、`List` へ変換して再帰したほうが書きやすい場面があった。
 - さらに重要な点として、1-field record の underlying が `Go.Any` だと生成 Go 型が interface へ erase され、record field access も underlying 値そのものへ読み替えられる。`DeclStmt` / `ExprStmt` は struct node として残らないため、今回は `gom_node: Bool` marker field を足して struct 化を選んだ。Go 側 struct shape とはずれるが、node identity が失われるよりは移植しやすい。
+- 反対に、unexported marker method は `.gom` から emit できないが、生成された型は同じ Go package の local type なので、handwritten shim に `func (*Ident) exprNode() {}` などを書けば exact な `Expr` / `Stmt` / `Decl` / `Spec` interface を復元できる。これは Go-facing API 適合ではかなり有効だった。
+- `Walk` adapter で Go の `Visitor` object をそのまま返すと Gom 側の visitor function 型に合わず子孫へ降りない。返すたびに `func(any) any` closure へ包む必要があった。これはテストで検出した。

@@ -460,12 +460,14 @@ fn (x: Ptr BadStmt) bad_stmt_end () -> token.Pos = {
 }
 
 
-fn decl_stmt_pos (x: Ptr DeclStmt) () -> token.Pos = {
+@method(Pos)
+fn (x: Ptr DeclStmt) decl_stmt_pos () -> token.Pos = {
   let v = Ptr.get x
   decl_pos v.decl
 }
 
-fn decl_stmt_end (x: Ptr DeclStmt) () -> token.Pos = {
+@method(End)
+fn (x: Ptr DeclStmt) decl_stmt_end () -> token.Pos = {
   let v = Ptr.get x
   decl_end v.decl
 }
@@ -496,12 +498,14 @@ fn (x: Ptr LabeledStmt) labeled_stmt_end () -> token.Pos = {
 }
 
 
-fn expr_stmt_pos (x: Ptr ExprStmt) () -> token.Pos = {
+@method(Pos)
+fn (x: Ptr ExprStmt) expr_stmt_pos () -> token.Pos = {
   let v = Ptr.get x
   expr_pos v.x
 }
 
-fn expr_stmt_end (x: Ptr ExprStmt) () -> token.Pos = {
+@method(End)
+fn (x: Ptr ExprStmt) expr_stmt_end () -> token.Pos = {
   let v = Ptr.get x
   expr_end v.x
 }
