@@ -21,21 +21,21 @@ func posPlusLen(p token.Pos, s string) token.Pos {
 }
 
 //line ast/positions.gom:9
-func firstExprPos(xs []any) token.Pos {
+func FirstExprPos(xs []GExpr) token.Pos {
 //line ast/positions.gom:9
-	var tmp3 option.Option[any]
+	var tmp3 option.Option[GExpr]
 //line ast/positions.gom:9
-	v56, ok := rt.SliceGet[any](xs, 0)
+	v56, ok := rt.SliceGet[GExpr](xs, 0)
 //line ast/positions.gom:9
 	tmp3 = option.FromGo(v56, ok)
 //line ast/positions.gom:10
 	switch v57 := tmp3.(type) {
 //line ast/positions.gom:10
-	case option.Option_Some[any]:
+	case option.Option_Some[GExpr]:
 //line ast/positions.gom:10
-		return exprPos(v57.V0)
+		return ExprPos(v57.V0)
 //line ast/positions.gom:10
-	case option.Option_None[any]:
+	case option.Option_None[GExpr]:
 //line ast/positions.gom:11
 		return token.NoPos
 //line ast/positions.gom:11
@@ -48,25 +48,25 @@ func firstExprPos(xs []any) token.Pos {
 }
 
 //line ast/positions.gom:14
-func lastExprEnd(xs []any) token.Pos {
+func LastExprEnd(xs []GExpr) token.Pos {
 //line ast/positions.gom:14
-	tmp6 := rt.SliceLen[any](xs)
+	tmp6 := rt.SliceLen[GExpr](xs)
 //line ast/positions.gom:14
 	tmp7 := tmp6 - 1
 //line ast/positions.gom:14
-	var tmp8 option.Option[any]
+	var tmp8 option.Option[GExpr]
 //line ast/positions.gom:14
-	v58, ok1 := rt.SliceGet[any](xs, tmp7)
+	v58, ok1 := rt.SliceGet[GExpr](xs, tmp7)
 //line ast/positions.gom:14
 	tmp8 = option.FromGo(v58, ok1)
 //line ast/positions.gom:15
 	switch v59 := tmp8.(type) {
 //line ast/positions.gom:15
-	case option.Option_Some[any]:
+	case option.Option_Some[GExpr]:
 //line ast/positions.gom:15
-		return exprEnd(v59.V0)
+		return ExprEnd(v59.V0)
 //line ast/positions.gom:15
-	case option.Option_None[any]:
+	case option.Option_None[GExpr]:
 //line ast/positions.gom:16
 		return token.NoPos
 //line ast/positions.gom:16
@@ -79,21 +79,21 @@ func lastExprEnd(xs []any) token.Pos {
 }
 
 //line ast/positions.gom:19
-func firstStmtEnd(xs []any) token.Pos {
+func FirstStmtEnd(xs []GStmt) token.Pos {
 //line ast/positions.gom:19
-	var tmp11 option.Option[any]
+	var tmp11 option.Option[GStmt]
 //line ast/positions.gom:19
-	v60, ok2 := rt.SliceGet[any](xs, 0)
+	v60, ok2 := rt.SliceGet[GStmt](xs, 0)
 //line ast/positions.gom:19
 	tmp11 = option.FromGo(v60, ok2)
 //line ast/positions.gom:20
 	switch v61 := tmp11.(type) {
 //line ast/positions.gom:20
-	case option.Option_Some[any]:
+	case option.Option_Some[GStmt]:
 //line ast/positions.gom:20
-		return stmtEnd(v61.V0)
+		return StmtEnd(v61.V0)
 //line ast/positions.gom:20
-	case option.Option_None[any]:
+	case option.Option_None[GStmt]:
 //line ast/positions.gom:21
 		return token.NoPos
 //line ast/positions.gom:21
@@ -106,25 +106,25 @@ func firstStmtEnd(xs []any) token.Pos {
 }
 
 //line ast/positions.gom:24
-func lastStmtEnd(xs []any) token.Pos {
+func LastStmtEnd(xs []GStmt) token.Pos {
 //line ast/positions.gom:24
-	tmp14 := rt.SliceLen[any](xs)
+	tmp14 := rt.SliceLen[GStmt](xs)
 //line ast/positions.gom:24
 	tmp15 := tmp14 - 1
 //line ast/positions.gom:24
-	var tmp16 option.Option[any]
+	var tmp16 option.Option[GStmt]
 //line ast/positions.gom:24
-	v62, ok3 := rt.SliceGet[any](xs, tmp15)
+	v62, ok3 := rt.SliceGet[GStmt](xs, tmp15)
 //line ast/positions.gom:24
 	tmp16 = option.FromGo(v62, ok3)
 //line ast/positions.gom:25
 	switch v63 := tmp16.(type) {
 //line ast/positions.gom:25
-	case option.Option_Some[any]:
+	case option.Option_Some[GStmt]:
 //line ast/positions.gom:25
-		return stmtEnd(v63.V0)
+		return StmtEnd(v63.V0)
 //line ast/positions.gom:25
-	case option.Option_None[any]:
+	case option.Option_None[GStmt]:
 //line ast/positions.gom:26
 		return token.NoPos
 //line ast/positions.gom:26
@@ -137,21 +137,21 @@ func lastStmtEnd(xs []any) token.Pos {
 }
 
 //line ast/positions.gom:29
-func firstSpecEnd(xs []any) token.Pos {
+func FirstSpecEnd(xs []GSpec) token.Pos {
 //line ast/positions.gom:29
-	var tmp19 option.Option[any]
+	var tmp19 option.Option[GSpec]
 //line ast/positions.gom:29
-	v64, ok4 := rt.SliceGet[any](xs, 0)
+	v64, ok4 := rt.SliceGet[GSpec](xs, 0)
 //line ast/positions.gom:29
 	tmp19 = option.FromGo(v64, ok4)
 //line ast/positions.gom:30
 	switch v65 := tmp19.(type) {
 //line ast/positions.gom:30
-	case option.Option_Some[any]:
+	case option.Option_Some[GSpec]:
 //line ast/positions.gom:30
-		return specEnd(v65.V0)
+		return SpecEnd(v65.V0)
 //line ast/positions.gom:30
-	case option.Option_None[any]:
+	case option.Option_None[GSpec]:
 //line ast/positions.gom:31
 		return token.NoPos
 //line ast/positions.gom:31
@@ -164,25 +164,25 @@ func firstSpecEnd(xs []any) token.Pos {
 }
 
 //line ast/positions.gom:34
-func lastDeclEnd(xs []any) token.Pos {
+func LastDeclEnd(xs []GDecl) token.Pos {
 //line ast/positions.gom:34
-	tmp22 := rt.SliceLen[any](xs)
+	tmp22 := rt.SliceLen[GDecl](xs)
 //line ast/positions.gom:34
 	tmp23 := tmp22 - 1
 //line ast/positions.gom:34
-	var tmp24 option.Option[any]
+	var tmp24 option.Option[GDecl]
 //line ast/positions.gom:34
-	v66, ok5 := rt.SliceGet[any](xs, tmp23)
+	v66, ok5 := rt.SliceGet[GDecl](xs, tmp23)
 //line ast/positions.gom:34
 	tmp24 = option.FromGo(v66, ok5)
 //line ast/positions.gom:35
 	switch v67 := tmp24.(type) {
 //line ast/positions.gom:35
-	case option.Option_Some[any]:
+	case option.Option_Some[GDecl]:
 //line ast/positions.gom:35
-		return declEnd(v67.V0)
+		return DeclEnd(v67.V0)
 //line ast/positions.gom:35
-	case option.Option_None[any]:
+	case option.Option_None[GDecl]:
 //line ast/positions.gom:36
 		return token.NoPos
 //line ast/positions.gom:36
@@ -437,27 +437,17 @@ func fieldPos(x *Field, _ struct{}) token.Pos {
 //line ast/positions.gom:97
 	v := rt.PtrGet[Field](x)
 //line ast/positions.gom:98
-	tmp52 := rt.SliceLen[*Ident](v.Names)
+	tmp51 := rt.SliceLen[*Ident](v.Names)
 //line ast/positions.gom:98
-	tmp53 := tmp52 > 0
+	tmp52 := tmp51 > 0
 //line ast/positions.gom:98
-	if tmp53 {
+	if tmp52 {
 //line ast/positions.gom:98
 		return firstIdentPos(v.Names)
 //line ast/positions.gom:98
 	} else {
 //line ast/positions.gom:99
-		tmp51 := anyIsNil(v.Type)
-//line ast/positions.gom:99
-		if tmp51 {
-//line ast/positions.gom:99
-			return token.NoPos
-//line ast/positions.gom:99
-		} else {
-//line ast/positions.gom:99
-			return exprPos(v.Type)
-//line ast/positions.gom:99
-		}
+		return ExprPos(v.Type)
 //line ast/positions.gom:98
 	}
 //line ast/positions.gom:96
@@ -475,41 +465,17 @@ func fieldEnd(x *Field, _ struct{}) token.Pos {
 //line ast/positions.gom:105
 	v := rt.PtrGet[Field](x)
 //line ast/positions.gom:106
-	tmp58 := rt.PtrIsNil[BasicLit](v.Tag)
+	tmp53 := rt.PtrIsNil[BasicLit](v.Tag)
 //line ast/positions.gom:106
-	tmp59 := !tmp58
+	tmp54 := !tmp53
 //line ast/positions.gom:106
-	if tmp59 {
+	if tmp54 {
 //line ast/positions.gom:106
 		return basicLitEnd(v.Tag, struct{}{})
 //line ast/positions.gom:106
 	} else {
 //line ast/positions.gom:107
-		tmp56 := anyIsNil(v.Type)
-//line ast/positions.gom:107
-		tmp57 := !tmp56
-//line ast/positions.gom:107
-		if tmp57 {
-//line ast/positions.gom:107
-			return exprEnd(v.Type)
-//line ast/positions.gom:107
-		} else {
-//line ast/positions.gom:108
-			tmp54 := rt.SliceLen[*Ident](v.Names)
-//line ast/positions.gom:108
-			tmp55 := tmp54 > 0
-//line ast/positions.gom:108
-			if tmp55 {
-//line ast/positions.gom:108
-				return lastIdentEnd(v.Names)
-//line ast/positions.gom:108
-			} else {
-//line ast/positions.gom:108
-				return token.NoPos
-//line ast/positions.gom:108
-			}
-//line ast/positions.gom:107
-		}
+		return ExprEnd(v.Type)
 //line ast/positions.gom:106
 	}
 //line ast/positions.gom:104
@@ -522,3482 +488,3298 @@ func (x *Field) End() token.Pos {
 //line ast/positions.gom:104
 }
 
-//line ast/positions.gom:114
+//line ast/positions.gom:112
 func fieldListPos(x *FieldList, _ struct{}) token.Pos {
-//line ast/positions.gom:115
+//line ast/positions.gom:113
 	v := rt.PtrGet[FieldList](x)
-//line ast/positions.gom:116
-	tmp62 := v.Opening.IsValid()
-//line ast/positions.gom:116
-	if tmp62 {
-//line ast/positions.gom:116
+//line ast/positions.gom:114
+	tmp57 := v.Opening.IsValid()
+//line ast/positions.gom:114
+	if tmp57 {
+//line ast/positions.gom:114
 		return v.Opening
-//line ast/positions.gom:116
+//line ast/positions.gom:114
 	} else {
-//line ast/positions.gom:117
-		tmp60 := rt.SliceLen[*Field](v.List)
-//line ast/positions.gom:117
-		tmp61 := tmp60 > 0
-//line ast/positions.gom:117
-		if tmp61 {
-//line ast/positions.gom:117
+//line ast/positions.gom:115
+		tmp55 := rt.SliceLen[*Field](v.List)
+//line ast/positions.gom:115
+		tmp56 := tmp55 > 0
+//line ast/positions.gom:115
+		if tmp56 {
+//line ast/positions.gom:115
 			return firstFieldPos(v.List)
-//line ast/positions.gom:117
+//line ast/positions.gom:115
 		} else {
-//line ast/positions.gom:117
+//line ast/positions.gom:115
 			return token.NoPos
-//line ast/positions.gom:117
+//line ast/positions.gom:115
 		}
-//line ast/positions.gom:116
-	}
 //line ast/positions.gom:114
+	}
+//line ast/positions.gom:112
 }
 
-//line ast/positions.gom:114
+//line ast/positions.gom:112
 func (x *FieldList) Pos() token.Pos {
-//line ast/positions.gom:114
+//line ast/positions.gom:112
 	return fieldListPos(x, struct{}{})
-//line ast/positions.gom:114
+//line ast/positions.gom:112
 }
 
-//line ast/positions.gom:122
+//line ast/positions.gom:120
 func fieldListEnd(x *FieldList, _ struct{}) token.Pos {
-//line ast/positions.gom:123
+//line ast/positions.gom:121
 	v := rt.PtrGet[FieldList](x)
-//line ast/positions.gom:124
-	tmp65 := v.Closing.IsValid()
-//line ast/positions.gom:124
-	if tmp65 {
-//line ast/positions.gom:124
+//line ast/positions.gom:122
+	tmp60 := v.Closing.IsValid()
+//line ast/positions.gom:122
+	if tmp60 {
+//line ast/positions.gom:122
 		return v.Closing + token.Pos(1)
-//line ast/positions.gom:124
+//line ast/positions.gom:122
 	} else {
-//line ast/positions.gom:125
-		tmp63 := rt.SliceLen[*Field](v.List)
-//line ast/positions.gom:125
-		tmp64 := tmp63 > 0
-//line ast/positions.gom:125
-		if tmp64 {
-//line ast/positions.gom:125
+//line ast/positions.gom:123
+		tmp58 := rt.SliceLen[*Field](v.List)
+//line ast/positions.gom:123
+		tmp59 := tmp58 > 0
+//line ast/positions.gom:123
+		if tmp59 {
+//line ast/positions.gom:123
 			return lastFieldEnd(v.List)
-//line ast/positions.gom:125
+//line ast/positions.gom:123
 		} else {
-//line ast/positions.gom:125
+//line ast/positions.gom:123
 			return token.NoPos
-//line ast/positions.gom:125
+//line ast/positions.gom:123
 		}
-//line ast/positions.gom:124
-	}
 //line ast/positions.gom:122
+	}
+//line ast/positions.gom:120
 }
 
-//line ast/positions.gom:122
+//line ast/positions.gom:120
 func (x *FieldList) End() token.Pos {
-//line ast/positions.gom:122
+//line ast/positions.gom:120
 	return fieldListEnd(x, struct{}{})
-//line ast/positions.gom:122
+//line ast/positions.gom:120
 }
 
-//line ast/positions.gom:130
+//line ast/positions.gom:128
 func fieldListNumFields(x *FieldList, _ struct{}) int64 {
-//line ast/positions.gom:131
-	tmp70 := rt.PtrIsNil[FieldList](x)
-//line ast/positions.gom:131
-	if tmp70 {
-//line ast/positions.gom:131
+//line ast/positions.gom:129
+	tmp65 := rt.PtrIsNil[FieldList](x)
+//line ast/positions.gom:129
+	if tmp65 {
+//line ast/positions.gom:129
 		return 0
-//line ast/positions.gom:131
+//line ast/positions.gom:129
 	} else {
-//line ast/positions.gom:132
+//line ast/positions.gom:130
 		v := rt.PtrGet[FieldList](x)
-//line ast/positions.gom:133
-		tmp69 := func(acc int64, f *Field) int64 {
-//line ast/positions.gom:134
-			tmp66 := rt.PtrGet[Field](f)
-//line ast/positions.gom:134
-			n := rt.SliceLen[*Ident](tmp66.Names)
-//line ast/positions.gom:135
-			tmp67 := n == 0
-//line ast/positions.gom:135
-			var tmp68 int64
-//line ast/positions.gom:135
-			if tmp67 {
-//line ast/positions.gom:135
-				tmp68 = 1
-//line ast/positions.gom:135
-			} else {
-//line ast/positions.gom:135
-				tmp68 = n
-//line ast/positions.gom:135
-			}
-//line ast/positions.gom:135
-			return acc + tmp68
-//line ast/positions.gom:133
-		}
-//line ast/positions.gom:133
-		return rt.SliceFold[*Field, int64](v.List, tmp69, 0)
 //line ast/positions.gom:131
+		tmp64 := func(acc int64, f *Field) int64 {
+//line ast/positions.gom:132
+			tmp61 := rt.PtrGet[Field](f)
+//line ast/positions.gom:132
+			n := rt.SliceLen[*Ident](tmp61.Names)
+//line ast/positions.gom:133
+			tmp62 := n == 0
+//line ast/positions.gom:133
+			var tmp63 int64
+//line ast/positions.gom:133
+			if tmp62 {
+//line ast/positions.gom:133
+				tmp63 = 1
+//line ast/positions.gom:133
+			} else {
+//line ast/positions.gom:133
+				tmp63 = n
+//line ast/positions.gom:133
+			}
+//line ast/positions.gom:133
+			return acc + tmp63
+//line ast/positions.gom:131
+		}
+//line ast/positions.gom:131
+		return rt.SliceFold[*Field, int64](v.List, tmp64, 0)
+//line ast/positions.gom:129
 	}
-//line ast/positions.gom:130
+//line ast/positions.gom:128
 }
 
-//line ast/positions.gom:130
+//line ast/positions.gom:128
 func (x *FieldList) NumFields() int {
-//line ast/positions.gom:130
+//line ast/positions.gom:128
 	return int(fieldListNumFields(x, struct{}{}))
-//line ast/positions.gom:130
+//line ast/positions.gom:128
 }
 
-//line ast/positions.gom:140
+//line ast/positions.gom:138
 func badExprPos(x *BadExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:141
+//line ast/positions.gom:139
 	v := rt.PtrGet[BadExpr](x)
-//line ast/positions.gom:142
+//line ast/positions.gom:140
 	return v.From
-//line ast/positions.gom:140
+//line ast/positions.gom:138
 }
 
-//line ast/positions.gom:140
+//line ast/positions.gom:138
 func (x *BadExpr) Pos() token.Pos {
-//line ast/positions.gom:140
+//line ast/positions.gom:138
 	return badExprPos(x, struct{}{})
-//line ast/positions.gom:140
+//line ast/positions.gom:138
 }
 
-//line ast/positions.gom:146
+//line ast/positions.gom:144
 func badExprEnd(x *BadExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:147
+//line ast/positions.gom:145
 	v := rt.PtrGet[BadExpr](x)
-//line ast/positions.gom:148
+//line ast/positions.gom:146
 	return v.To
-//line ast/positions.gom:146
+//line ast/positions.gom:144
 }
 
-//line ast/positions.gom:146
+//line ast/positions.gom:144
 func (x *BadExpr) End() token.Pos {
-//line ast/positions.gom:146
+//line ast/positions.gom:144
 	return badExprEnd(x, struct{}{})
-//line ast/positions.gom:146
+//line ast/positions.gom:144
 }
 
-//line ast/positions.gom:153
+//line ast/positions.gom:151
 func identPos(x *Ident, _ struct{}) token.Pos {
-//line ast/positions.gom:154
+//line ast/positions.gom:152
 	v := rt.PtrGet[Ident](x)
-//line ast/positions.gom:155
+//line ast/positions.gom:153
 	return v.NamePos
-//line ast/positions.gom:153
+//line ast/positions.gom:151
 }
 
-//line ast/positions.gom:153
+//line ast/positions.gom:151
 func (x *Ident) Pos() token.Pos {
-//line ast/positions.gom:153
+//line ast/positions.gom:151
 	return identPos(x, struct{}{})
-//line ast/positions.gom:153
+//line ast/positions.gom:151
 }
 
-//line ast/positions.gom:159
+//line ast/positions.gom:157
 func identEnd(x *Ident, _ struct{}) token.Pos {
-//line ast/positions.gom:160
+//line ast/positions.gom:158
 	v := rt.PtrGet[Ident](x)
-//line ast/positions.gom:161
+//line ast/positions.gom:159
 	return posPlusLen(v.NamePos, v.Name)
-//line ast/positions.gom:159
+//line ast/positions.gom:157
 }
 
-//line ast/positions.gom:159
+//line ast/positions.gom:157
 func (x *Ident) End() token.Pos {
-//line ast/positions.gom:159
+//line ast/positions.gom:157
 	return identEnd(x, struct{}{})
-//line ast/positions.gom:159
+//line ast/positions.gom:157
 }
 
-//line ast/positions.gom:166
+//line ast/positions.gom:164
 func ellipsisPos(x *Ellipsis, _ struct{}) token.Pos {
-//line ast/positions.gom:167
+//line ast/positions.gom:165
 	v := rt.PtrGet[Ellipsis](x)
-//line ast/positions.gom:168
+//line ast/positions.gom:166
 	return v.Ellipsis
-//line ast/positions.gom:166
+//line ast/positions.gom:164
 }
 
-//line ast/positions.gom:166
+//line ast/positions.gom:164
 func (x *Ellipsis) Pos() token.Pos {
-//line ast/positions.gom:166
+//line ast/positions.gom:164
 	return ellipsisPos(x, struct{}{})
-//line ast/positions.gom:166
+//line ast/positions.gom:164
 }
 
-//line ast/positions.gom:172
+//line ast/positions.gom:170
 func ellipsisEnd(x *Ellipsis, _ struct{}) token.Pos {
-//line ast/positions.gom:173
+//line ast/positions.gom:171
 	v := rt.PtrGet[Ellipsis](x)
-//line ast/positions.gom:174
-	tmp71 := anyIsNil(v.Elt)
-//line ast/positions.gom:174
-	if tmp71 {
+//line ast/positions.gom:173
+	switch v80 := v.Elt.(type) {
+//line ast/positions.gom:173
+	case option.Option_Some[GExpr]:
+//line ast/positions.gom:173
+		return ExprEnd(v80.V0)
+//line ast/positions.gom:173
+	case option.Option_None[GExpr]:
 //line ast/positions.gom:174
 		return v.Ellipsis + token.Pos(3)
 //line ast/positions.gom:174
-	} else {
-//line ast/positions.gom:174
-		return exprEnd(v.Elt)
-//line ast/positions.gom:174
-	}
+	default:
 //line ast/positions.gom:172
+		panic(rt.InvalidVariant("Option", v.Elt))
+//line ast/positions.gom:173
+	}
+//line ast/positions.gom:170
 }
 
-//line ast/positions.gom:172
+//line ast/positions.gom:170
 func (x *Ellipsis) End() token.Pos {
-//line ast/positions.gom:172
+//line ast/positions.gom:170
 	return ellipsisEnd(x, struct{}{})
-//line ast/positions.gom:172
+//line ast/positions.gom:170
 }
 
-//line ast/positions.gom:179
-func basicLitPos(x *BasicLit, _ struct{}) token.Pos {
 //line ast/positions.gom:180
-	v := rt.PtrGet[BasicLit](x)
+func basicLitPos(x *BasicLit, _ struct{}) token.Pos {
 //line ast/positions.gom:181
-	return v.ValuePos
-//line ast/positions.gom:179
-}
-
-//line ast/positions.gom:179
-func (x *BasicLit) Pos() token.Pos {
-//line ast/positions.gom:179
-	return basicLitPos(x, struct{}{})
-//line ast/positions.gom:179
-}
-
-//line ast/positions.gom:185
-func basicLitEnd(x *BasicLit, _ struct{}) token.Pos {
-//line ast/positions.gom:186
 	v := rt.PtrGet[BasicLit](x)
+//line ast/positions.gom:182
+	return v.ValuePos
+//line ast/positions.gom:180
+}
+
+//line ast/positions.gom:180
+func (x *BasicLit) Pos() token.Pos {
+//line ast/positions.gom:180
+	return basicLitPos(x, struct{}{})
+//line ast/positions.gom:180
+}
+
+//line ast/positions.gom:186
+func basicLitEnd(x *BasicLit, _ struct{}) token.Pos {
 //line ast/positions.gom:187
-	tmp72 := v.ValueEnd.IsValid()
-//line ast/positions.gom:187
-	if tmp72 {
-//line ast/positions.gom:187
+	v := rt.PtrGet[BasicLit](x)
+//line ast/positions.gom:188
+	tmp68 := v.ValueEnd.IsValid()
+//line ast/positions.gom:188
+	if tmp68 {
+//line ast/positions.gom:188
 		return v.ValueEnd
-//line ast/positions.gom:187
+//line ast/positions.gom:188
 	} else {
-//line ast/positions.gom:187
+//line ast/positions.gom:188
 		return posPlusLen(v.ValuePos, v.Value)
-//line ast/positions.gom:187
+//line ast/positions.gom:188
 	}
-//line ast/positions.gom:185
+//line ast/positions.gom:186
 }
 
-//line ast/positions.gom:185
+//line ast/positions.gom:186
 func (x *BasicLit) End() token.Pos {
-//line ast/positions.gom:185
+//line ast/positions.gom:186
 	return basicLitEnd(x, struct{}{})
-//line ast/positions.gom:185
+//line ast/positions.gom:186
 }
 
-//line ast/positions.gom:192
-func funcLitPos(x *FuncLit, _ struct{}) token.Pos {
 //line ast/positions.gom:193
-	v := rt.PtrGet[FuncLit](x)
+func funcLitPos(x *FuncLit, _ struct{}) token.Pos {
 //line ast/positions.gom:194
-	return funcTypePos(v.Type, struct{}{})
-//line ast/positions.gom:192
-}
-
-//line ast/positions.gom:192
-func (x *FuncLit) Pos() token.Pos {
-//line ast/positions.gom:192
-	return funcLitPos(x, struct{}{})
-//line ast/positions.gom:192
-}
-
-//line ast/positions.gom:198
-func funcLitEnd(x *FuncLit, _ struct{}) token.Pos {
-//line ast/positions.gom:199
 	v := rt.PtrGet[FuncLit](x)
-//line ast/positions.gom:200
-	return blockStmtEnd(v.Body, struct{}{})
-//line ast/positions.gom:198
-}
-
-//line ast/positions.gom:198
-func (x *FuncLit) End() token.Pos {
-//line ast/positions.gom:198
-	return funcLitEnd(x, struct{}{})
-//line ast/positions.gom:198
-}
-
-//line ast/positions.gom:205
-func compositeLitPos(x *CompositeLit, _ struct{}) token.Pos {
-//line ast/positions.gom:206
-	v := rt.PtrGet[CompositeLit](x)
-//line ast/positions.gom:207
-	tmp73 := anyIsNil(v.Type)
-//line ast/positions.gom:207
-	if tmp73 {
-//line ast/positions.gom:207
-		return v.Lbrace
-//line ast/positions.gom:207
-	} else {
-//line ast/positions.gom:207
-		return exprPos(v.Type)
-//line ast/positions.gom:207
-	}
-//line ast/positions.gom:205
-}
-
-//line ast/positions.gom:205
-func (x *CompositeLit) Pos() token.Pos {
-//line ast/positions.gom:205
-	return compositeLitPos(x, struct{}{})
-//line ast/positions.gom:205
-}
-
-//line ast/positions.gom:211
-func compositeLitEnd(x *CompositeLit, _ struct{}) token.Pos {
-//line ast/positions.gom:212
-	v := rt.PtrGet[CompositeLit](x)
-//line ast/positions.gom:213
-	return v.Rbrace + token.Pos(1)
-//line ast/positions.gom:211
-}
-
-//line ast/positions.gom:211
-func (x *CompositeLit) End() token.Pos {
-//line ast/positions.gom:211
-	return compositeLitEnd(x, struct{}{})
-//line ast/positions.gom:211
-}
-
-//line ast/positions.gom:218
-func parenExprPos(x *ParenExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:219
-	v := rt.PtrGet[ParenExpr](x)
-//line ast/positions.gom:220
-	return v.Lparen
-//line ast/positions.gom:218
-}
-
-//line ast/positions.gom:218
-func (x *ParenExpr) Pos() token.Pos {
-//line ast/positions.gom:218
-	return parenExprPos(x, struct{}{})
-//line ast/positions.gom:218
-}
-
-//line ast/positions.gom:224
-func parenExprEnd(x *ParenExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:225
-	v := rt.PtrGet[ParenExpr](x)
-//line ast/positions.gom:226
-	return v.Rparen + token.Pos(1)
-//line ast/positions.gom:224
-}
-
-//line ast/positions.gom:224
-func (x *ParenExpr) End() token.Pos {
-//line ast/positions.gom:224
-	return parenExprEnd(x, struct{}{})
-//line ast/positions.gom:224
-}
-
-//line ast/positions.gom:231
-func selectorExprPos(x *SelectorExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:232
-	v := rt.PtrGet[SelectorExpr](x)
-//line ast/positions.gom:233
-	return exprPos(v.X)
-//line ast/positions.gom:231
-}
-
-//line ast/positions.gom:231
-func (x *SelectorExpr) Pos() token.Pos {
-//line ast/positions.gom:231
-	return selectorExprPos(x, struct{}{})
-//line ast/positions.gom:231
-}
-
-//line ast/positions.gom:237
-func selectorExprEnd(x *SelectorExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:238
-	v := rt.PtrGet[SelectorExpr](x)
-//line ast/positions.gom:239
-	return identEnd(v.Sel, struct{}{})
-//line ast/positions.gom:237
-}
-
-//line ast/positions.gom:237
-func (x *SelectorExpr) End() token.Pos {
-//line ast/positions.gom:237
-	return selectorExprEnd(x, struct{}{})
-//line ast/positions.gom:237
-}
-
-//line ast/positions.gom:244
-func indexExprPos(x *IndexExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:245
-	v := rt.PtrGet[IndexExpr](x)
-//line ast/positions.gom:246
-	return exprPos(v.X)
-//line ast/positions.gom:244
-}
-
-//line ast/positions.gom:244
-func (x *IndexExpr) Pos() token.Pos {
-//line ast/positions.gom:244
-	return indexExprPos(x, struct{}{})
-//line ast/positions.gom:244
-}
-
-//line ast/positions.gom:250
-func indexExprEnd(x *IndexExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:251
-	v := rt.PtrGet[IndexExpr](x)
-//line ast/positions.gom:252
-	return v.Rbrack + token.Pos(1)
-//line ast/positions.gom:250
-}
-
-//line ast/positions.gom:250
-func (x *IndexExpr) End() token.Pos {
-//line ast/positions.gom:250
-	return indexExprEnd(x, struct{}{})
-//line ast/positions.gom:250
-}
-
-//line ast/positions.gom:257
-func indexListExprPos(x *IndexListExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:258
-	v := rt.PtrGet[IndexListExpr](x)
-//line ast/positions.gom:259
-	return exprPos(v.X)
-//line ast/positions.gom:257
-}
-
-//line ast/positions.gom:257
-func (x *IndexListExpr) Pos() token.Pos {
-//line ast/positions.gom:257
-	return indexListExprPos(x, struct{}{})
-//line ast/positions.gom:257
-}
-
-//line ast/positions.gom:263
-func indexListExprEnd(x *IndexListExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:264
-	v := rt.PtrGet[IndexListExpr](x)
-//line ast/positions.gom:265
-	return v.Rbrack + token.Pos(1)
-//line ast/positions.gom:263
-}
-
-//line ast/positions.gom:263
-func (x *IndexListExpr) End() token.Pos {
-//line ast/positions.gom:263
-	return indexListExprEnd(x, struct{}{})
-//line ast/positions.gom:263
-}
-
-//line ast/positions.gom:270
-func sliceExprPos(x *SliceExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:271
-	v := rt.PtrGet[SliceExpr](x)
-//line ast/positions.gom:272
-	return exprPos(v.X)
-//line ast/positions.gom:270
-}
-
-//line ast/positions.gom:270
-func (x *SliceExpr) Pos() token.Pos {
-//line ast/positions.gom:270
-	return sliceExprPos(x, struct{}{})
-//line ast/positions.gom:270
-}
-
-//line ast/positions.gom:276
-func sliceExprEnd(x *SliceExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:277
-	v := rt.PtrGet[SliceExpr](x)
-//line ast/positions.gom:278
-	return v.Rbrack + token.Pos(1)
-//line ast/positions.gom:276
-}
-
-//line ast/positions.gom:276
-func (x *SliceExpr) End() token.Pos {
-//line ast/positions.gom:276
-	return sliceExprEnd(x, struct{}{})
-//line ast/positions.gom:276
-}
-
-//line ast/positions.gom:283
-func typeAssertExprPos(x *TypeAssertExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:284
-	v := rt.PtrGet[TypeAssertExpr](x)
-//line ast/positions.gom:285
-	return exprPos(v.X)
-//line ast/positions.gom:283
-}
-
-//line ast/positions.gom:283
-func (x *TypeAssertExpr) Pos() token.Pos {
-//line ast/positions.gom:283
-	return typeAssertExprPos(x, struct{}{})
-//line ast/positions.gom:283
-}
-
-//line ast/positions.gom:289
-func typeAssertExprEnd(x *TypeAssertExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:290
-	v := rt.PtrGet[TypeAssertExpr](x)
-//line ast/positions.gom:291
-	return v.Rparen + token.Pos(1)
-//line ast/positions.gom:289
-}
-
-//line ast/positions.gom:289
-func (x *TypeAssertExpr) End() token.Pos {
-//line ast/positions.gom:289
-	return typeAssertExprEnd(x, struct{}{})
-//line ast/positions.gom:289
-}
-
-//line ast/positions.gom:296
-func callExprPos(x *CallExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:297
-	v := rt.PtrGet[CallExpr](x)
-//line ast/positions.gom:298
-	return exprPos(v.Fun)
-//line ast/positions.gom:296
-}
-
-//line ast/positions.gom:296
-func (x *CallExpr) Pos() token.Pos {
-//line ast/positions.gom:296
-	return callExprPos(x, struct{}{})
-//line ast/positions.gom:296
-}
-
-//line ast/positions.gom:302
-func callExprEnd(x *CallExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:303
-	v := rt.PtrGet[CallExpr](x)
-//line ast/positions.gom:304
-	return v.Rparen + token.Pos(1)
-//line ast/positions.gom:302
-}
-
-//line ast/positions.gom:302
-func (x *CallExpr) End() token.Pos {
-//line ast/positions.gom:302
-	return callExprEnd(x, struct{}{})
-//line ast/positions.gom:302
-}
-
-//line ast/positions.gom:309
-func starExprPos(x *StarExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:310
-	v := rt.PtrGet[StarExpr](x)
-//line ast/positions.gom:311
-	return v.Star
-//line ast/positions.gom:309
-}
-
-//line ast/positions.gom:309
-func (x *StarExpr) Pos() token.Pos {
-//line ast/positions.gom:309
-	return starExprPos(x, struct{}{})
-//line ast/positions.gom:309
-}
-
-//line ast/positions.gom:315
-func starExprEnd(x *StarExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:316
-	v := rt.PtrGet[StarExpr](x)
-//line ast/positions.gom:317
-	return exprEnd(v.X)
-//line ast/positions.gom:315
-}
-
-//line ast/positions.gom:315
-func (x *StarExpr) End() token.Pos {
-//line ast/positions.gom:315
-	return starExprEnd(x, struct{}{})
-//line ast/positions.gom:315
-}
-
-//line ast/positions.gom:322
-func unaryExprPos(x *UnaryExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:323
-	v := rt.PtrGet[UnaryExpr](x)
-//line ast/positions.gom:324
-	return v.OpPos
-//line ast/positions.gom:322
-}
-
-//line ast/positions.gom:322
-func (x *UnaryExpr) Pos() token.Pos {
-//line ast/positions.gom:322
-	return unaryExprPos(x, struct{}{})
-//line ast/positions.gom:322
-}
-
-//line ast/positions.gom:328
-func unaryExprEnd(x *UnaryExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:329
-	v := rt.PtrGet[UnaryExpr](x)
-//line ast/positions.gom:330
-	return exprEnd(v.X)
-//line ast/positions.gom:328
-}
-
-//line ast/positions.gom:328
-func (x *UnaryExpr) End() token.Pos {
-//line ast/positions.gom:328
-	return unaryExprEnd(x, struct{}{})
-//line ast/positions.gom:328
-}
-
-//line ast/positions.gom:335
-func binaryExprPos(x *BinaryExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:336
-	v := rt.PtrGet[BinaryExpr](x)
-//line ast/positions.gom:337
-	return exprPos(v.X)
-//line ast/positions.gom:335
-}
-
-//line ast/positions.gom:335
-func (x *BinaryExpr) Pos() token.Pos {
-//line ast/positions.gom:335
-	return binaryExprPos(x, struct{}{})
-//line ast/positions.gom:335
-}
-
-//line ast/positions.gom:341
-func binaryExprEnd(x *BinaryExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:342
-	v := rt.PtrGet[BinaryExpr](x)
-//line ast/positions.gom:343
-	return exprEnd(v.Y)
-//line ast/positions.gom:341
-}
-
-//line ast/positions.gom:341
-func (x *BinaryExpr) End() token.Pos {
-//line ast/positions.gom:341
-	return binaryExprEnd(x, struct{}{})
-//line ast/positions.gom:341
-}
-
-//line ast/positions.gom:348
-func keyValueExprPos(x *KeyValueExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:349
-	v := rt.PtrGet[KeyValueExpr](x)
-//line ast/positions.gom:350
-	return exprPos(v.Key)
-//line ast/positions.gom:348
-}
-
-//line ast/positions.gom:348
-func (x *KeyValueExpr) Pos() token.Pos {
-//line ast/positions.gom:348
-	return keyValueExprPos(x, struct{}{})
-//line ast/positions.gom:348
-}
-
-//line ast/positions.gom:354
-func keyValueExprEnd(x *KeyValueExpr, _ struct{}) token.Pos {
-//line ast/positions.gom:355
-	v := rt.PtrGet[KeyValueExpr](x)
-//line ast/positions.gom:356
-	return exprEnd(v.Value)
-//line ast/positions.gom:354
-}
-
-//line ast/positions.gom:354
-func (x *KeyValueExpr) End() token.Pos {
-//line ast/positions.gom:354
-	return keyValueExprEnd(x, struct{}{})
-//line ast/positions.gom:354
-}
-
-//line ast/positions.gom:361
-func arrayTypePos(x *ArrayType, _ struct{}) token.Pos {
-//line ast/positions.gom:362
-	v := rt.PtrGet[ArrayType](x)
-//line ast/positions.gom:363
-	return v.Lbrack
-//line ast/positions.gom:361
-}
-
-//line ast/positions.gom:361
-func (x *ArrayType) Pos() token.Pos {
-//line ast/positions.gom:361
-	return arrayTypePos(x, struct{}{})
-//line ast/positions.gom:361
-}
-
-//line ast/positions.gom:367
-func arrayTypeEnd(x *ArrayType, _ struct{}) token.Pos {
-//line ast/positions.gom:368
-	v := rt.PtrGet[ArrayType](x)
-//line ast/positions.gom:369
-	return exprEnd(v.Elt)
-//line ast/positions.gom:367
-}
-
-//line ast/positions.gom:367
-func (x *ArrayType) End() token.Pos {
-//line ast/positions.gom:367
-	return arrayTypeEnd(x, struct{}{})
-//line ast/positions.gom:367
-}
-
-//line ast/positions.gom:374
-func structTypePos(x *StructType, _ struct{}) token.Pos {
-//line ast/positions.gom:375
-	v := rt.PtrGet[StructType](x)
-//line ast/positions.gom:376
-	return v.Struct
-//line ast/positions.gom:374
-}
-
-//line ast/positions.gom:374
-func (x *StructType) Pos() token.Pos {
-//line ast/positions.gom:374
-	return structTypePos(x, struct{}{})
-//line ast/positions.gom:374
-}
-
-//line ast/positions.gom:380
-func structTypeEnd(x *StructType, _ struct{}) token.Pos {
-//line ast/positions.gom:381
-	v := rt.PtrGet[StructType](x)
-//line ast/positions.gom:382
-	return fieldListEnd(v.Fields, struct{}{})
-//line ast/positions.gom:380
-}
-
-//line ast/positions.gom:380
-func (x *StructType) End() token.Pos {
-//line ast/positions.gom:380
-	return structTypeEnd(x, struct{}{})
-//line ast/positions.gom:380
-}
-
-//line ast/positions.gom:387
-func funcTypePos(x *FuncType, _ struct{}) token.Pos {
-//line ast/positions.gom:388
-	v := rt.PtrGet[FuncType](x)
-//line ast/positions.gom:389
-	tmp74 := v.Func.IsValid()
-//line ast/positions.gom:389
-	var tmp75 bool
-//line ast/positions.gom:389
-	if tmp74 {
-//line ast/positions.gom:389
-		tmp75 = true
-//line ast/positions.gom:389
-	} else {
-//line ast/positions.gom:389
-		tmp75 = rt.PtrIsNil[FieldList](v.Params)
-//line ast/positions.gom:389
-	}
-//line ast/positions.gom:389
-	if tmp75 {
-//line ast/positions.gom:389
-		return v.Func
-//line ast/positions.gom:389
-	} else {
-//line ast/positions.gom:389
-		return fieldListPos(v.Params, struct{}{})
-//line ast/positions.gom:389
-	}
-//line ast/positions.gom:387
-}
-
-//line ast/positions.gom:387
-func (x *FuncType) Pos() token.Pos {
-//line ast/positions.gom:387
-	return funcTypePos(x, struct{}{})
-//line ast/positions.gom:387
-}
-
-//line ast/positions.gom:393
-func funcTypeEnd(x *FuncType, _ struct{}) token.Pos {
-//line ast/positions.gom:394
-	v := rt.PtrGet[FuncType](x)
-//line ast/positions.gom:395
-	tmp76 := rt.PtrIsNil[FieldList](v.Results)
-//line ast/positions.gom:395
-	if tmp76 {
-//line ast/positions.gom:395
-		return fieldListEnd(v.Params, struct{}{})
-//line ast/positions.gom:395
-	} else {
-//line ast/positions.gom:395
-		return fieldListEnd(v.Results, struct{}{})
-//line ast/positions.gom:395
-	}
-//line ast/positions.gom:393
-}
-
-//line ast/positions.gom:393
-func (x *FuncType) End() token.Pos {
-//line ast/positions.gom:393
-	return funcTypeEnd(x, struct{}{})
-//line ast/positions.gom:393
-}
-
-//line ast/positions.gom:400
-func interfaceTypePos(x *InterfaceType, _ struct{}) token.Pos {
-//line ast/positions.gom:401
-	v := rt.PtrGet[InterfaceType](x)
-//line ast/positions.gom:402
-	return v.Interface
-//line ast/positions.gom:400
-}
-
-//line ast/positions.gom:400
-func (x *InterfaceType) Pos() token.Pos {
-//line ast/positions.gom:400
-	return interfaceTypePos(x, struct{}{})
-//line ast/positions.gom:400
-}
-
-//line ast/positions.gom:406
-func interfaceTypeEnd(x *InterfaceType, _ struct{}) token.Pos {
-//line ast/positions.gom:407
-	v := rt.PtrGet[InterfaceType](x)
-//line ast/positions.gom:408
-	return fieldListEnd(v.Methods, struct{}{})
-//line ast/positions.gom:406
-}
-
-//line ast/positions.gom:406
-func (x *InterfaceType) End() token.Pos {
-//line ast/positions.gom:406
-	return interfaceTypeEnd(x, struct{}{})
-//line ast/positions.gom:406
-}
-
-//line ast/positions.gom:413
-func mapTypePos(x *MapType, _ struct{}) token.Pos {
-//line ast/positions.gom:414
-	v := rt.PtrGet[MapType](x)
-//line ast/positions.gom:415
-	return v.Map
-//line ast/positions.gom:413
-}
-
-//line ast/positions.gom:413
-func (x *MapType) Pos() token.Pos {
-//line ast/positions.gom:413
-	return mapTypePos(x, struct{}{})
-//line ast/positions.gom:413
-}
-
-//line ast/positions.gom:419
-func mapTypeEnd(x *MapType, _ struct{}) token.Pos {
-//line ast/positions.gom:420
-	v := rt.PtrGet[MapType](x)
-//line ast/positions.gom:421
-	return exprEnd(v.Value)
-//line ast/positions.gom:419
-}
-
-//line ast/positions.gom:419
-func (x *MapType) End() token.Pos {
-//line ast/positions.gom:419
-	return mapTypeEnd(x, struct{}{})
-//line ast/positions.gom:419
-}
-
-//line ast/positions.gom:426
-func chanTypePos(x *ChanType, _ struct{}) token.Pos {
-//line ast/positions.gom:427
-	v := rt.PtrGet[ChanType](x)
-//line ast/positions.gom:428
-	return v.Begin
-//line ast/positions.gom:426
-}
-
-//line ast/positions.gom:426
-func (x *ChanType) Pos() token.Pos {
-//line ast/positions.gom:426
-	return chanTypePos(x, struct{}{})
-//line ast/positions.gom:426
-}
-
-//line ast/positions.gom:432
-func chanTypeEnd(x *ChanType, _ struct{}) token.Pos {
-//line ast/positions.gom:433
-	v := rt.PtrGet[ChanType](x)
-//line ast/positions.gom:434
-	return exprEnd(v.Value)
-//line ast/positions.gom:432
-}
-
-//line ast/positions.gom:432
-func (x *ChanType) End() token.Pos {
-//line ast/positions.gom:432
-	return chanTypeEnd(x, struct{}{})
-//line ast/positions.gom:432
-}
-
-//line ast/positions.gom:438
-func newIdent(name string) *Ident {
-//line ast/positions.gom:439
-	tmp77 := rt.Nil[*Object]()
-//line ast/positions.gom:439
-	tmp78 := Ident{NamePos: token.NoPos, Name: name, Obj: tmp77}
-//line ast/positions.gom:439
-	return rt.PtrMake[Ident](tmp78)
-//line ast/positions.gom:438
-}
-
-//line ast/positions.gom:441
-func isExported(name string) bool {
-//line ast/positions.gom:441
-	return token.IsExported(name)
-//line ast/positions.gom:441
-}
-
-//line ast/positions.gom:444
-func identIsExported(x *Ident, _ struct{}) bool {
-//line ast/positions.gom:444
-	tmp79 := rt.PtrGet[Ident](x)
-//line ast/positions.gom:444
-	return token.IsExported(tmp79.Name)
-//line ast/positions.gom:444
-}
-
-//line ast/positions.gom:444
-func (x *Ident) IsExported() bool {
-//line ast/positions.gom:444
-	return identIsExported(x, struct{}{})
-//line ast/positions.gom:444
-}
-
-//line ast/positions.gom:447
-func identString(x *Ident, _ struct{}) string {
-//line ast/positions.gom:448
-	tmp81 := rt.PtrIsNil[Ident](x)
-//line ast/positions.gom:448
-	if tmp81 {
-//line ast/positions.gom:448
-		return "<nil>"
-//line ast/positions.gom:448
-	} else {
-//line ast/positions.gom:448
-		tmp80 := rt.PtrGet[Ident](x)
-//line ast/positions.gom:448
-		return tmp80.Name
-//line ast/positions.gom:448
-	}
-//line ast/positions.gom:447
-}
-
-//line ast/positions.gom:447
-func (x *Ident) String() string {
-//line ast/positions.gom:447
-	return identString(x, struct{}{})
-//line ast/positions.gom:447
-}
-
-//line ast/positions.gom:451
-func badStmtPos(x *BadStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:452
-	v := rt.PtrGet[BadStmt](x)
-//line ast/positions.gom:453
-	return v.From
-//line ast/positions.gom:451
-}
-
-//line ast/positions.gom:451
-func (x *BadStmt) Pos() token.Pos {
-//line ast/positions.gom:451
-	return badStmtPos(x, struct{}{})
-//line ast/positions.gom:451
-}
-
-//line ast/positions.gom:457
-func badStmtEnd(x *BadStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:458
-	v := rt.PtrGet[BadStmt](x)
-//line ast/positions.gom:459
-	return v.To
-//line ast/positions.gom:457
-}
-
-//line ast/positions.gom:457
-func (x *BadStmt) End() token.Pos {
-//line ast/positions.gom:457
-	return badStmtEnd(x, struct{}{})
-//line ast/positions.gom:457
-}
-
-//line ast/positions.gom:464
-func DeclStmtPos(x *DeclStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:465
-	v := rt.PtrGet[DeclStmt](x)
-//line ast/positions.gom:466
-	return declPos(v.Decl)
-//line ast/positions.gom:464
-}
-
-//line ast/positions.gom:464
-func (x *DeclStmt) Pos() token.Pos {
-//line ast/positions.gom:464
-	return DeclStmtPos(x, struct{}{})
-//line ast/positions.gom:464
-}
-
-//line ast/positions.gom:470
-func DeclStmtEnd(x *DeclStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:471
-	v := rt.PtrGet[DeclStmt](x)
-//line ast/positions.gom:472
-	return declEnd(v.Decl)
-//line ast/positions.gom:470
-}
-
-//line ast/positions.gom:470
-func (x *DeclStmt) End() token.Pos {
-//line ast/positions.gom:470
-	return DeclStmtEnd(x, struct{}{})
-//line ast/positions.gom:470
-}
-
-//line ast/positions.gom:476
-func emptyStmtPos(x *EmptyStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:477
-	v := rt.PtrGet[EmptyStmt](x)
-//line ast/positions.gom:478
-	return v.Semicolon
-//line ast/positions.gom:476
-}
-
-//line ast/positions.gom:476
-func (x *EmptyStmt) Pos() token.Pos {
-//line ast/positions.gom:476
-	return emptyStmtPos(x, struct{}{})
-//line ast/positions.gom:476
-}
-
-//line ast/positions.gom:482
-func emptyStmtEnd(x *EmptyStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:483
-	v := rt.PtrGet[EmptyStmt](x)
-//line ast/positions.gom:484
-	if v.Implicit {
-//line ast/positions.gom:484
-		return v.Semicolon
-//line ast/positions.gom:484
-	} else {
-//line ast/positions.gom:484
-		return v.Semicolon + token.Pos(1)
-//line ast/positions.gom:484
-	}
-//line ast/positions.gom:482
-}
-
-//line ast/positions.gom:482
-func (x *EmptyStmt) End() token.Pos {
-//line ast/positions.gom:482
-	return emptyStmtEnd(x, struct{}{})
-//line ast/positions.gom:482
-}
-
-//line ast/positions.gom:489
-func labeledStmtPos(x *LabeledStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:490
-	v := rt.PtrGet[LabeledStmt](x)
-//line ast/positions.gom:491
-	return identPos(v.Label, struct{}{})
-//line ast/positions.gom:489
-}
-
-//line ast/positions.gom:489
-func (x *LabeledStmt) Pos() token.Pos {
-//line ast/positions.gom:489
-	return labeledStmtPos(x, struct{}{})
-//line ast/positions.gom:489
-}
-
-//line ast/positions.gom:495
-func labeledStmtEnd(x *LabeledStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:496
-	v := rt.PtrGet[LabeledStmt](x)
-//line ast/positions.gom:497
-	return stmtEnd(v.Stmt)
-//line ast/positions.gom:495
-}
-
-//line ast/positions.gom:495
-func (x *LabeledStmt) End() token.Pos {
-//line ast/positions.gom:495
-	return labeledStmtEnd(x, struct{}{})
-//line ast/positions.gom:495
-}
-
-//line ast/positions.gom:502
-func ExprStmtPos(x *ExprStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:503
-	v := rt.PtrGet[ExprStmt](x)
-//line ast/positions.gom:504
-	return exprPos(v.X)
-//line ast/positions.gom:502
-}
-
-//line ast/positions.gom:502
-func (x *ExprStmt) Pos() token.Pos {
-//line ast/positions.gom:502
-	return ExprStmtPos(x, struct{}{})
-//line ast/positions.gom:502
-}
-
-//line ast/positions.gom:508
-func ExprStmtEnd(x *ExprStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:509
-	v := rt.PtrGet[ExprStmt](x)
-//line ast/positions.gom:510
-	return exprEnd(v.X)
-//line ast/positions.gom:508
-}
-
-//line ast/positions.gom:508
-func (x *ExprStmt) End() token.Pos {
-//line ast/positions.gom:508
-	return ExprStmtEnd(x, struct{}{})
-//line ast/positions.gom:508
-}
-
-//line ast/positions.gom:514
-func sendStmtPos(x *SendStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:515
-	v := rt.PtrGet[SendStmt](x)
-//line ast/positions.gom:516
-	return exprPos(v.Chan)
-//line ast/positions.gom:514
-}
-
-//line ast/positions.gom:514
-func (x *SendStmt) Pos() token.Pos {
-//line ast/positions.gom:514
-	return sendStmtPos(x, struct{}{})
-//line ast/positions.gom:514
-}
-
-//line ast/positions.gom:520
-func sendStmtEnd(x *SendStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:521
-	v := rt.PtrGet[SendStmt](x)
-//line ast/positions.gom:522
-	return exprEnd(v.Value)
-//line ast/positions.gom:520
-}
-
-//line ast/positions.gom:520
-func (x *SendStmt) End() token.Pos {
-//line ast/positions.gom:520
-	return sendStmtEnd(x, struct{}{})
-//line ast/positions.gom:520
-}
-
-//line ast/positions.gom:527
-func incDecStmtPos(x *IncDecStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:528
-	v := rt.PtrGet[IncDecStmt](x)
-//line ast/positions.gom:529
-	return exprPos(v.X)
-//line ast/positions.gom:527
-}
-
-//line ast/positions.gom:527
-func (x *IncDecStmt) Pos() token.Pos {
-//line ast/positions.gom:527
-	return incDecStmtPos(x, struct{}{})
-//line ast/positions.gom:527
-}
-
-//line ast/positions.gom:533
-func incDecStmtEnd(x *IncDecStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:534
-	v := rt.PtrGet[IncDecStmt](x)
-//line ast/positions.gom:535
-	return v.TokPos + token.Pos(2)
-//line ast/positions.gom:533
-}
-
-//line ast/positions.gom:533
-func (x *IncDecStmt) End() token.Pos {
-//line ast/positions.gom:533
-	return incDecStmtEnd(x, struct{}{})
-//line ast/positions.gom:533
-}
-
-//line ast/positions.gom:540
-func assignStmtPos(x *AssignStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:541
-	v := rt.PtrGet[AssignStmt](x)
-//line ast/positions.gom:542
-	return firstExprPos(v.Lhs)
-//line ast/positions.gom:540
-}
-
-//line ast/positions.gom:540
-func (x *AssignStmt) Pos() token.Pos {
-//line ast/positions.gom:540
-	return assignStmtPos(x, struct{}{})
-//line ast/positions.gom:540
-}
-
-//line ast/positions.gom:546
-func assignStmtEnd(x *AssignStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:547
-	v := rt.PtrGet[AssignStmt](x)
-//line ast/positions.gom:548
-	return lastExprEnd(v.Rhs)
-//line ast/positions.gom:546
-}
-
-//line ast/positions.gom:546
-func (x *AssignStmt) End() token.Pos {
-//line ast/positions.gom:546
-	return assignStmtEnd(x, struct{}{})
-//line ast/positions.gom:546
-}
-
-//line ast/positions.gom:553
-func goStmtPos(x *GoStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:554
-	v := rt.PtrGet[GoStmt](x)
-//line ast/positions.gom:555
-	return v.Go
-//line ast/positions.gom:553
-}
-
-//line ast/positions.gom:553
-func (x *GoStmt) Pos() token.Pos {
-//line ast/positions.gom:553
-	return goStmtPos(x, struct{}{})
-//line ast/positions.gom:553
-}
-
-//line ast/positions.gom:559
-func goStmtEnd(x *GoStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:560
-	v := rt.PtrGet[GoStmt](x)
-//line ast/positions.gom:561
-	return callExprEnd(v.Call, struct{}{})
-//line ast/positions.gom:559
-}
-
-//line ast/positions.gom:559
-func (x *GoStmt) End() token.Pos {
-//line ast/positions.gom:559
-	return goStmtEnd(x, struct{}{})
-//line ast/positions.gom:559
-}
-
-//line ast/positions.gom:566
-func deferStmtPos(x *DeferStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:567
-	v := rt.PtrGet[DeferStmt](x)
-//line ast/positions.gom:568
-	return v.Defer
-//line ast/positions.gom:566
-}
-
-//line ast/positions.gom:566
-func (x *DeferStmt) Pos() token.Pos {
-//line ast/positions.gom:566
-	return deferStmtPos(x, struct{}{})
-//line ast/positions.gom:566
-}
-
-//line ast/positions.gom:572
-func deferStmtEnd(x *DeferStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:573
-	v := rt.PtrGet[DeferStmt](x)
-//line ast/positions.gom:574
-	return callExprEnd(v.Call, struct{}{})
-//line ast/positions.gom:572
-}
-
-//line ast/positions.gom:572
-func (x *DeferStmt) End() token.Pos {
-//line ast/positions.gom:572
-	return deferStmtEnd(x, struct{}{})
-//line ast/positions.gom:572
-}
-
-//line ast/positions.gom:579
-func returnStmtPos(x *ReturnStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:580
-	v := rt.PtrGet[ReturnStmt](x)
-//line ast/positions.gom:581
-	return v.Return
-//line ast/positions.gom:579
-}
-
-//line ast/positions.gom:579
-func (x *ReturnStmt) Pos() token.Pos {
-//line ast/positions.gom:579
-	return returnStmtPos(x, struct{}{})
-//line ast/positions.gom:579
-}
-
-//line ast/positions.gom:585
-func returnStmtEnd(x *ReturnStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:586
-	v := rt.PtrGet[ReturnStmt](x)
-//line ast/positions.gom:587
-	tmp82 := rt.SliceLen[any](v.Results)
-//line ast/positions.gom:587
-	tmp83 := tmp82 > 0
-//line ast/positions.gom:587
-	if tmp83 {
-//line ast/positions.gom:587
-		return lastExprEnd(v.Results)
-//line ast/positions.gom:587
-	} else {
-//line ast/positions.gom:587
-		return v.Return + token.Pos(6)
-//line ast/positions.gom:587
-	}
-//line ast/positions.gom:585
-}
-
-//line ast/positions.gom:585
-func (x *ReturnStmt) End() token.Pos {
-//line ast/positions.gom:585
-	return returnStmtEnd(x, struct{}{})
-//line ast/positions.gom:585
-}
-
-//line ast/positions.gom:592
-func blockStmtPos(x *BlockStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:593
-	v := rt.PtrGet[BlockStmt](x)
-//line ast/positions.gom:594
-	return v.Lbrace
-//line ast/positions.gom:592
-}
-
-//line ast/positions.gom:592
-func (x *BlockStmt) Pos() token.Pos {
-//line ast/positions.gom:592
-	return blockStmtPos(x, struct{}{})
-//line ast/positions.gom:592
-}
-
-//line ast/positions.gom:598
-func blockStmtEnd(x *BlockStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:599
-	v := rt.PtrGet[BlockStmt](x)
-//line ast/positions.gom:600
-	tmp86 := v.Rbrace.IsValid()
-//line ast/positions.gom:600
-	if tmp86 {
-//line ast/positions.gom:600
-		return v.Rbrace + token.Pos(1)
-//line ast/positions.gom:600
-	} else {
-//line ast/positions.gom:600
-		tmp84 := rt.SliceLen[any](v.List)
-//line ast/positions.gom:600
-		tmp85 := tmp84 > 0
-//line ast/positions.gom:600
-		if tmp85 {
-//line ast/positions.gom:600
-			return lastStmtEnd(v.List)
-//line ast/positions.gom:600
-		} else {
-//line ast/positions.gom:600
-			return v.Lbrace + token.Pos(1)
-//line ast/positions.gom:600
-		}
-//line ast/positions.gom:600
-	}
-//line ast/positions.gom:598
-}
-
-//line ast/positions.gom:598
-func (x *BlockStmt) End() token.Pos {
-//line ast/positions.gom:598
-	return blockStmtEnd(x, struct{}{})
-//line ast/positions.gom:598
-}
-
-//line ast/positions.gom:605
-func ifStmtPos(x *IfStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:606
-	v := rt.PtrGet[IfStmt](x)
-//line ast/positions.gom:607
-	return v.If
-//line ast/positions.gom:605
-}
-
-//line ast/positions.gom:605
-func (x *IfStmt) Pos() token.Pos {
-//line ast/positions.gom:605
-	return ifStmtPos(x, struct{}{})
-//line ast/positions.gom:605
-}
-
-//line ast/positions.gom:611
-func ifStmtEnd(x *IfStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:612
-	v := rt.PtrGet[IfStmt](x)
-//line ast/positions.gom:613
-	tmp87 := anyIsNil(v.Else)
-//line ast/positions.gom:613
-	if tmp87 {
-//line ast/positions.gom:613
-		return blockStmtEnd(v.Body, struct{}{})
-//line ast/positions.gom:613
-	} else {
-//line ast/positions.gom:613
-		return stmtEnd(v.Else)
-//line ast/positions.gom:613
-	}
-//line ast/positions.gom:611
-}
-
-//line ast/positions.gom:611
-func (x *IfStmt) End() token.Pos {
-//line ast/positions.gom:611
-	return ifStmtEnd(x, struct{}{})
-//line ast/positions.gom:611
-}
-
-//line ast/positions.gom:618
-func caseClausePos(x *CaseClause, _ struct{}) token.Pos {
-//line ast/positions.gom:619
-	v := rt.PtrGet[CaseClause](x)
-//line ast/positions.gom:620
-	return v.Case
-//line ast/positions.gom:618
-}
-
-//line ast/positions.gom:618
-func (x *CaseClause) Pos() token.Pos {
-//line ast/positions.gom:618
-	return caseClausePos(x, struct{}{})
-//line ast/positions.gom:618
-}
-
-//line ast/positions.gom:624
-func caseClauseEnd(x *CaseClause, _ struct{}) token.Pos {
-//line ast/positions.gom:625
-	v := rt.PtrGet[CaseClause](x)
-//line ast/positions.gom:626
-	tmp88 := rt.SliceLen[any](v.Body)
-//line ast/positions.gom:626
-	tmp89 := tmp88 > 0
-//line ast/positions.gom:626
-	if tmp89 {
-//line ast/positions.gom:626
-		return lastStmtEnd(v.Body)
-//line ast/positions.gom:626
-	} else {
-//line ast/positions.gom:626
-		return v.Colon + token.Pos(1)
-//line ast/positions.gom:626
-	}
-//line ast/positions.gom:624
-}
-
-//line ast/positions.gom:624
-func (x *CaseClause) End() token.Pos {
-//line ast/positions.gom:624
-	return caseClauseEnd(x, struct{}{})
-//line ast/positions.gom:624
-}
-
-//line ast/positions.gom:631
-func switchStmtPos(x *SwitchStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:632
-	v := rt.PtrGet[SwitchStmt](x)
-//line ast/positions.gom:633
-	return v.Switch
-//line ast/positions.gom:631
-}
-
-//line ast/positions.gom:631
-func (x *SwitchStmt) Pos() token.Pos {
-//line ast/positions.gom:631
-	return switchStmtPos(x, struct{}{})
-//line ast/positions.gom:631
-}
-
-//line ast/positions.gom:637
-func switchStmtEnd(x *SwitchStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:638
-	v := rt.PtrGet[SwitchStmt](x)
-//line ast/positions.gom:639
-	return blockStmtEnd(v.Body, struct{}{})
-//line ast/positions.gom:637
-}
-
-//line ast/positions.gom:637
-func (x *SwitchStmt) End() token.Pos {
-//line ast/positions.gom:637
-	return switchStmtEnd(x, struct{}{})
-//line ast/positions.gom:637
-}
-
-//line ast/positions.gom:644
-func typeSwitchStmtPos(x *TypeSwitchStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:645
-	v := rt.PtrGet[TypeSwitchStmt](x)
-//line ast/positions.gom:646
-	return v.Switch
-//line ast/positions.gom:644
-}
-
-//line ast/positions.gom:644
-func (x *TypeSwitchStmt) Pos() token.Pos {
-//line ast/positions.gom:644
-	return typeSwitchStmtPos(x, struct{}{})
-//line ast/positions.gom:644
-}
-
-//line ast/positions.gom:650
-func typeSwitchStmtEnd(x *TypeSwitchStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:651
-	v := rt.PtrGet[TypeSwitchStmt](x)
-//line ast/positions.gom:652
-	return blockStmtEnd(v.Body, struct{}{})
-//line ast/positions.gom:650
-}
-
-//line ast/positions.gom:650
-func (x *TypeSwitchStmt) End() token.Pos {
-//line ast/positions.gom:650
-	return typeSwitchStmtEnd(x, struct{}{})
-//line ast/positions.gom:650
-}
-
-//line ast/positions.gom:657
-func commClausePos(x *CommClause, _ struct{}) token.Pos {
-//line ast/positions.gom:658
-	v := rt.PtrGet[CommClause](x)
-//line ast/positions.gom:659
-	return v.Case
-//line ast/positions.gom:657
-}
-
-//line ast/positions.gom:657
-func (x *CommClause) Pos() token.Pos {
-//line ast/positions.gom:657
-	return commClausePos(x, struct{}{})
-//line ast/positions.gom:657
-}
-
-//line ast/positions.gom:663
-func commClauseEnd(x *CommClause, _ struct{}) token.Pos {
-//line ast/positions.gom:664
-	v := rt.PtrGet[CommClause](x)
-//line ast/positions.gom:665
-	tmp90 := rt.SliceLen[any](v.Body)
-//line ast/positions.gom:665
-	tmp91 := tmp90 > 0
-//line ast/positions.gom:665
-	if tmp91 {
-//line ast/positions.gom:665
-		return lastStmtEnd(v.Body)
-//line ast/positions.gom:665
-	} else {
-//line ast/positions.gom:665
-		return v.Colon + token.Pos(1)
-//line ast/positions.gom:665
-	}
-//line ast/positions.gom:663
-}
-
-//line ast/positions.gom:663
-func (x *CommClause) End() token.Pos {
-//line ast/positions.gom:663
-	return commClauseEnd(x, struct{}{})
-//line ast/positions.gom:663
-}
-
-//line ast/positions.gom:670
-func selectStmtPos(x *SelectStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:671
-	v := rt.PtrGet[SelectStmt](x)
-//line ast/positions.gom:672
-	return v.Select
-//line ast/positions.gom:670
-}
-
-//line ast/positions.gom:670
-func (x *SelectStmt) Pos() token.Pos {
-//line ast/positions.gom:670
-	return selectStmtPos(x, struct{}{})
-//line ast/positions.gom:670
-}
-
-//line ast/positions.gom:676
-func selectStmtEnd(x *SelectStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:677
-	v := rt.PtrGet[SelectStmt](x)
-//line ast/positions.gom:678
-	return blockStmtEnd(v.Body, struct{}{})
-//line ast/positions.gom:676
-}
-
-//line ast/positions.gom:676
-func (x *SelectStmt) End() token.Pos {
-//line ast/positions.gom:676
-	return selectStmtEnd(x, struct{}{})
-//line ast/positions.gom:676
-}
-
-//line ast/positions.gom:683
-func forStmtPos(x *ForStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:684
-	v := rt.PtrGet[ForStmt](x)
-//line ast/positions.gom:685
-	return v.For
-//line ast/positions.gom:683
-}
-
-//line ast/positions.gom:683
-func (x *ForStmt) Pos() token.Pos {
-//line ast/positions.gom:683
-	return forStmtPos(x, struct{}{})
-//line ast/positions.gom:683
-}
-
-//line ast/positions.gom:689
-func forStmtEnd(x *ForStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:690
-	v := rt.PtrGet[ForStmt](x)
-//line ast/positions.gom:691
-	return blockStmtEnd(v.Body, struct{}{})
-//line ast/positions.gom:689
-}
-
-//line ast/positions.gom:689
-func (x *ForStmt) End() token.Pos {
-//line ast/positions.gom:689
-	return forStmtEnd(x, struct{}{})
-//line ast/positions.gom:689
-}
-
-//line ast/positions.gom:696
-func rangeStmtPos(x *RangeStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:697
-	v := rt.PtrGet[RangeStmt](x)
-//line ast/positions.gom:698
-	return v.For
-//line ast/positions.gom:696
-}
-
-//line ast/positions.gom:696
-func (x *RangeStmt) Pos() token.Pos {
-//line ast/positions.gom:696
-	return rangeStmtPos(x, struct{}{})
-//line ast/positions.gom:696
-}
-
-//line ast/positions.gom:702
-func rangeStmtEnd(x *RangeStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:703
-	v := rt.PtrGet[RangeStmt](x)
-//line ast/positions.gom:704
-	return blockStmtEnd(v.Body, struct{}{})
-//line ast/positions.gom:702
-}
-
-//line ast/positions.gom:702
-func (x *RangeStmt) End() token.Pos {
-//line ast/positions.gom:702
-	return rangeStmtEnd(x, struct{}{})
-//line ast/positions.gom:702
-}
-
-//line ast/positions.gom:709
-func branchStmtPos(x *BranchStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:710
-	v := rt.PtrGet[BranchStmt](x)
-//line ast/positions.gom:711
-	return v.TokPos
-//line ast/positions.gom:709
-}
-
-//line ast/positions.gom:709
-func (x *BranchStmt) Pos() token.Pos {
-//line ast/positions.gom:709
-	return branchStmtPos(x, struct{}{})
-//line ast/positions.gom:709
-}
-
-//line ast/positions.gom:715
-func branchStmtEnd(x *BranchStmt, _ struct{}) token.Pos {
-//line ast/positions.gom:716
-	v := rt.PtrGet[BranchStmt](x)
-//line ast/positions.gom:717
-	tmp92 := rt.PtrIsNil[Ident](v.Label)
-//line ast/positions.gom:717
-	if tmp92 {
-//line ast/positions.gom:718
-		tmp93 := v.Tok.String()
-//line ast/positions.gom:718
-		tmp94 := str.Length(tmp93)
-//line ast/positions.gom:718
-		tmp95 := token.Pos(tmp94)
-//line ast/positions.gom:718
-		return v.TokPos + tmp95
-//line ast/positions.gom:717
-	} else {
-//line ast/positions.gom:720
-		return identEnd(v.Label, struct{}{})
-//line ast/positions.gom:717
-	}
-//line ast/positions.gom:715
-}
-
-//line ast/positions.gom:715
-func (x *BranchStmt) End() token.Pos {
-//line ast/positions.gom:715
-	return branchStmtEnd(x, struct{}{})
-//line ast/positions.gom:715
-}
-
-//line ast/positions.gom:725
-func importSpecPos(x *ImportSpec, _ struct{}) token.Pos {
-//line ast/positions.gom:726
-	v := rt.PtrGet[ImportSpec](x)
-//line ast/positions.gom:727
-	tmp96 := rt.PtrIsNil[Ident](v.Name)
-//line ast/positions.gom:727
-	if tmp96 {
-//line ast/positions.gom:727
-		return basicLitPos(v.Path, struct{}{})
-//line ast/positions.gom:727
-	} else {
-//line ast/positions.gom:727
-		return identPos(v.Name, struct{}{})
-//line ast/positions.gom:727
-	}
-//line ast/positions.gom:725
-}
-
-//line ast/positions.gom:725
-func (x *ImportSpec) Pos() token.Pos {
-//line ast/positions.gom:725
-	return importSpecPos(x, struct{}{})
-//line ast/positions.gom:725
-}
-
-//line ast/positions.gom:731
-func importSpecEnd(x *ImportSpec, _ struct{}) token.Pos {
-//line ast/positions.gom:732
-	v := rt.PtrGet[ImportSpec](x)
-//line ast/positions.gom:733
-	tmp97 := !rt.Equal(v.EndPos, token.Pos(0))
-//line ast/positions.gom:733
-	if tmp97 {
-//line ast/positions.gom:733
-		return v.EndPos
-//line ast/positions.gom:733
-	} else {
-//line ast/positions.gom:733
-		return basicLitEnd(v.Path, struct{}{})
-//line ast/positions.gom:733
-	}
-//line ast/positions.gom:731
-}
-
-//line ast/positions.gom:731
-func (x *ImportSpec) End() token.Pos {
-//line ast/positions.gom:731
-	return importSpecEnd(x, struct{}{})
-//line ast/positions.gom:731
-}
-
-//line ast/positions.gom:738
-func valueSpecPos(x *ValueSpec, _ struct{}) token.Pos {
-//line ast/positions.gom:739
-	v := rt.PtrGet[ValueSpec](x)
-//line ast/positions.gom:740
-	return firstIdentPos(v.Names)
-//line ast/positions.gom:738
-}
-
-//line ast/positions.gom:738
-func (x *ValueSpec) Pos() token.Pos {
-//line ast/positions.gom:738
-	return valueSpecPos(x, struct{}{})
-//line ast/positions.gom:738
-}
-
-//line ast/positions.gom:744
-func valueSpecEnd(x *ValueSpec, _ struct{}) token.Pos {
-//line ast/positions.gom:745
-	v := rt.PtrGet[ValueSpec](x)
-//line ast/positions.gom:746
-	tmp99 := rt.SliceLen[any](v.Values)
-//line ast/positions.gom:746
-	tmp100 := tmp99 > 0
-//line ast/positions.gom:746
-	if tmp100 {
-//line ast/positions.gom:746
-		return lastExprEnd(v.Values)
-//line ast/positions.gom:746
-	} else {
-//line ast/positions.gom:746
-		tmp98 := anyIsNil(v.Type)
-//line ast/positions.gom:746
-		if tmp98 {
-//line ast/positions.gom:746
-			return lastIdentEnd(v.Names)
-//line ast/positions.gom:746
-		} else {
-//line ast/positions.gom:746
-			return exprEnd(v.Type)
-//line ast/positions.gom:746
-		}
-//line ast/positions.gom:746
-	}
-//line ast/positions.gom:744
-}
-
-//line ast/positions.gom:744
-func (x *ValueSpec) End() token.Pos {
-//line ast/positions.gom:744
-	return valueSpecEnd(x, struct{}{})
-//line ast/positions.gom:744
-}
-
-//line ast/positions.gom:751
-func typeSpecPos(x *TypeSpec, _ struct{}) token.Pos {
-//line ast/positions.gom:752
-	v := rt.PtrGet[TypeSpec](x)
-//line ast/positions.gom:753
-	return identPos(v.Name, struct{}{})
-//line ast/positions.gom:751
-}
-
-//line ast/positions.gom:751
-func (x *TypeSpec) Pos() token.Pos {
-//line ast/positions.gom:751
-	return typeSpecPos(x, struct{}{})
-//line ast/positions.gom:751
-}
-
-//line ast/positions.gom:757
-func typeSpecEnd(x *TypeSpec, _ struct{}) token.Pos {
-//line ast/positions.gom:758
-	v := rt.PtrGet[TypeSpec](x)
-//line ast/positions.gom:759
-	return exprEnd(v.Type)
-//line ast/positions.gom:757
-}
-
-//line ast/positions.gom:757
-func (x *TypeSpec) End() token.Pos {
-//line ast/positions.gom:757
-	return typeSpecEnd(x, struct{}{})
-//line ast/positions.gom:757
-}
-
-//line ast/positions.gom:764
-func badDeclPos(x *BadDecl, _ struct{}) token.Pos {
-//line ast/positions.gom:765
-	v := rt.PtrGet[BadDecl](x)
-//line ast/positions.gom:766
-	return v.From
-//line ast/positions.gom:764
-}
-
-//line ast/positions.gom:764
-func (x *BadDecl) Pos() token.Pos {
-//line ast/positions.gom:764
-	return badDeclPos(x, struct{}{})
-//line ast/positions.gom:764
-}
-
-//line ast/positions.gom:770
-func badDeclEnd(x *BadDecl, _ struct{}) token.Pos {
-//line ast/positions.gom:771
-	v := rt.PtrGet[BadDecl](x)
-//line ast/positions.gom:772
-	return v.To
-//line ast/positions.gom:770
-}
-
-//line ast/positions.gom:770
-func (x *BadDecl) End() token.Pos {
-//line ast/positions.gom:770
-	return badDeclEnd(x, struct{}{})
-//line ast/positions.gom:770
-}
-
-//line ast/positions.gom:777
-func genDeclPos(x *GenDecl, _ struct{}) token.Pos {
-//line ast/positions.gom:778
-	v := rt.PtrGet[GenDecl](x)
-//line ast/positions.gom:779
-	return v.TokPos
-//line ast/positions.gom:777
-}
-
-//line ast/positions.gom:777
-func (x *GenDecl) Pos() token.Pos {
-//line ast/positions.gom:777
-	return genDeclPos(x, struct{}{})
-//line ast/positions.gom:777
-}
-
-//line ast/positions.gom:783
-func genDeclEnd(x *GenDecl, _ struct{}) token.Pos {
-//line ast/positions.gom:784
-	v := rt.PtrGet[GenDecl](x)
-//line ast/positions.gom:785
-	tmp101 := v.Rparen.IsValid()
-//line ast/positions.gom:785
-	if tmp101 {
-//line ast/positions.gom:785
-		return v.Rparen + token.Pos(1)
-//line ast/positions.gom:785
-	} else {
-//line ast/positions.gom:785
-		return firstSpecEnd(v.Specs)
-//line ast/positions.gom:785
-	}
-//line ast/positions.gom:783
-}
-
-//line ast/positions.gom:783
-func (x *GenDecl) End() token.Pos {
-//line ast/positions.gom:783
-	return genDeclEnd(x, struct{}{})
-//line ast/positions.gom:783
-}
-
-//line ast/positions.gom:790
-func funcDeclPos(x *FuncDecl, _ struct{}) token.Pos {
-//line ast/positions.gom:791
-	v := rt.PtrGet[FuncDecl](x)
-//line ast/positions.gom:792
+//line ast/positions.gom:195
 	return funcTypePos(v.Type, struct{}{})
-//line ast/positions.gom:790
+//line ast/positions.gom:193
 }
 
-//line ast/positions.gom:790
-func (x *FuncDecl) Pos() token.Pos {
-//line ast/positions.gom:790
-	return funcDeclPos(x, struct{}{})
-//line ast/positions.gom:790
+//line ast/positions.gom:193
+func (x *FuncLit) Pos() token.Pos {
+//line ast/positions.gom:193
+	return funcLitPos(x, struct{}{})
+//line ast/positions.gom:193
 }
 
-//line ast/positions.gom:796
-func funcDeclEnd(x *FuncDecl, _ struct{}) token.Pos {
-//line ast/positions.gom:797
-	v := rt.PtrGet[FuncDecl](x)
-//line ast/positions.gom:798
-	tmp102 := rt.PtrIsNil[BlockStmt](v.Body)
-//line ast/positions.gom:798
-	if tmp102 {
-//line ast/positions.gom:798
-		return funcTypeEnd(v.Type, struct{}{})
-//line ast/positions.gom:798
+//line ast/positions.gom:199
+func funcLitEnd(x *FuncLit, _ struct{}) token.Pos {
+//line ast/positions.gom:200
+	v := rt.PtrGet[FuncLit](x)
+//line ast/positions.gom:201
+	return blockStmtEnd(v.Body, struct{}{})
+//line ast/positions.gom:199
+}
+
+//line ast/positions.gom:199
+func (x *FuncLit) End() token.Pos {
+//line ast/positions.gom:199
+	return funcLitEnd(x, struct{}{})
+//line ast/positions.gom:199
+}
+
+//line ast/positions.gom:206
+func compositeLitPos(x *CompositeLit, _ struct{}) token.Pos {
+//line ast/positions.gom:207
+	v := rt.PtrGet[CompositeLit](x)
+//line ast/positions.gom:209
+	switch v81 := v.Type.(type) {
+//line ast/positions.gom:209
+	case option.Option_Some[GExpr]:
+//line ast/positions.gom:209
+		return ExprPos(v81.V0)
+//line ast/positions.gom:209
+	case option.Option_None[GExpr]:
+//line ast/positions.gom:210
+		return v.Lbrace
+//line ast/positions.gom:210
+	default:
+//line ast/positions.gom:208
+		panic(rt.InvalidVariant("Option", v.Type))
+//line ast/positions.gom:209
+	}
+//line ast/positions.gom:206
+}
+
+//line ast/positions.gom:206
+func (x *CompositeLit) Pos() token.Pos {
+//line ast/positions.gom:206
+	return compositeLitPos(x, struct{}{})
+//line ast/positions.gom:206
+}
+
+//line ast/positions.gom:215
+func compositeLitEnd(x *CompositeLit, _ struct{}) token.Pos {
+//line ast/positions.gom:216
+	v := rt.PtrGet[CompositeLit](x)
+//line ast/positions.gom:217
+	return v.Rbrace + token.Pos(1)
+//line ast/positions.gom:215
+}
+
+//line ast/positions.gom:215
+func (x *CompositeLit) End() token.Pos {
+//line ast/positions.gom:215
+	return compositeLitEnd(x, struct{}{})
+//line ast/positions.gom:215
+}
+
+//line ast/positions.gom:222
+func parenExprPos(x *ParenExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:223
+	v := rt.PtrGet[ParenExpr](x)
+//line ast/positions.gom:224
+	return v.Lparen
+//line ast/positions.gom:222
+}
+
+//line ast/positions.gom:222
+func (x *ParenExpr) Pos() token.Pos {
+//line ast/positions.gom:222
+	return parenExprPos(x, struct{}{})
+//line ast/positions.gom:222
+}
+
+//line ast/positions.gom:228
+func parenExprEnd(x *ParenExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:229
+	v := rt.PtrGet[ParenExpr](x)
+//line ast/positions.gom:230
+	return v.Rparen + token.Pos(1)
+//line ast/positions.gom:228
+}
+
+//line ast/positions.gom:228
+func (x *ParenExpr) End() token.Pos {
+//line ast/positions.gom:228
+	return parenExprEnd(x, struct{}{})
+//line ast/positions.gom:228
+}
+
+//line ast/positions.gom:235
+func selectorExprPos(x *SelectorExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:236
+	v := rt.PtrGet[SelectorExpr](x)
+//line ast/positions.gom:237
+	return ExprPos(v.X)
+//line ast/positions.gom:235
+}
+
+//line ast/positions.gom:235
+func (x *SelectorExpr) Pos() token.Pos {
+//line ast/positions.gom:235
+	return selectorExprPos(x, struct{}{})
+//line ast/positions.gom:235
+}
+
+//line ast/positions.gom:241
+func selectorExprEnd(x *SelectorExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:242
+	v := rt.PtrGet[SelectorExpr](x)
+//line ast/positions.gom:243
+	return identEnd(v.Sel, struct{}{})
+//line ast/positions.gom:241
+}
+
+//line ast/positions.gom:241
+func (x *SelectorExpr) End() token.Pos {
+//line ast/positions.gom:241
+	return selectorExprEnd(x, struct{}{})
+//line ast/positions.gom:241
+}
+
+//line ast/positions.gom:248
+func indexExprPos(x *IndexExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:249
+	v := rt.PtrGet[IndexExpr](x)
+//line ast/positions.gom:250
+	return ExprPos(v.X)
+//line ast/positions.gom:248
+}
+
+//line ast/positions.gom:248
+func (x *IndexExpr) Pos() token.Pos {
+//line ast/positions.gom:248
+	return indexExprPos(x, struct{}{})
+//line ast/positions.gom:248
+}
+
+//line ast/positions.gom:254
+func indexExprEnd(x *IndexExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:255
+	v := rt.PtrGet[IndexExpr](x)
+//line ast/positions.gom:256
+	return v.Rbrack + token.Pos(1)
+//line ast/positions.gom:254
+}
+
+//line ast/positions.gom:254
+func (x *IndexExpr) End() token.Pos {
+//line ast/positions.gom:254
+	return indexExprEnd(x, struct{}{})
+//line ast/positions.gom:254
+}
+
+//line ast/positions.gom:261
+func indexListExprPos(x *IndexListExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:262
+	v := rt.PtrGet[IndexListExpr](x)
+//line ast/positions.gom:263
+	return ExprPos(v.X)
+//line ast/positions.gom:261
+}
+
+//line ast/positions.gom:261
+func (x *IndexListExpr) Pos() token.Pos {
+//line ast/positions.gom:261
+	return indexListExprPos(x, struct{}{})
+//line ast/positions.gom:261
+}
+
+//line ast/positions.gom:267
+func indexListExprEnd(x *IndexListExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:268
+	v := rt.PtrGet[IndexListExpr](x)
+//line ast/positions.gom:269
+	return v.Rbrack + token.Pos(1)
+//line ast/positions.gom:267
+}
+
+//line ast/positions.gom:267
+func (x *IndexListExpr) End() token.Pos {
+//line ast/positions.gom:267
+	return indexListExprEnd(x, struct{}{})
+//line ast/positions.gom:267
+}
+
+//line ast/positions.gom:274
+func sliceExprPos(x *SliceExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:275
+	v := rt.PtrGet[SliceExpr](x)
+//line ast/positions.gom:276
+	return ExprPos(v.X)
+//line ast/positions.gom:274
+}
+
+//line ast/positions.gom:274
+func (x *SliceExpr) Pos() token.Pos {
+//line ast/positions.gom:274
+	return sliceExprPos(x, struct{}{})
+//line ast/positions.gom:274
+}
+
+//line ast/positions.gom:280
+func sliceExprEnd(x *SliceExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:281
+	v := rt.PtrGet[SliceExpr](x)
+//line ast/positions.gom:282
+	return v.Rbrack + token.Pos(1)
+//line ast/positions.gom:280
+}
+
+//line ast/positions.gom:280
+func (x *SliceExpr) End() token.Pos {
+//line ast/positions.gom:280
+	return sliceExprEnd(x, struct{}{})
+//line ast/positions.gom:280
+}
+
+//line ast/positions.gom:287
+func typeAssertExprPos(x *TypeAssertExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:288
+	v := rt.PtrGet[TypeAssertExpr](x)
+//line ast/positions.gom:289
+	return ExprPos(v.X)
+//line ast/positions.gom:287
+}
+
+//line ast/positions.gom:287
+func (x *TypeAssertExpr) Pos() token.Pos {
+//line ast/positions.gom:287
+	return typeAssertExprPos(x, struct{}{})
+//line ast/positions.gom:287
+}
+
+//line ast/positions.gom:293
+func typeAssertExprEnd(x *TypeAssertExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:294
+	v := rt.PtrGet[TypeAssertExpr](x)
+//line ast/positions.gom:295
+	return v.Rparen + token.Pos(1)
+//line ast/positions.gom:293
+}
+
+//line ast/positions.gom:293
+func (x *TypeAssertExpr) End() token.Pos {
+//line ast/positions.gom:293
+	return typeAssertExprEnd(x, struct{}{})
+//line ast/positions.gom:293
+}
+
+//line ast/positions.gom:300
+func callExprPos(x *CallExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:301
+	v := rt.PtrGet[CallExpr](x)
+//line ast/positions.gom:302
+	return ExprPos(v.Fun)
+//line ast/positions.gom:300
+}
+
+//line ast/positions.gom:300
+func (x *CallExpr) Pos() token.Pos {
+//line ast/positions.gom:300
+	return callExprPos(x, struct{}{})
+//line ast/positions.gom:300
+}
+
+//line ast/positions.gom:306
+func callExprEnd(x *CallExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:307
+	v := rt.PtrGet[CallExpr](x)
+//line ast/positions.gom:308
+	return v.Rparen + token.Pos(1)
+//line ast/positions.gom:306
+}
+
+//line ast/positions.gom:306
+func (x *CallExpr) End() token.Pos {
+//line ast/positions.gom:306
+	return callExprEnd(x, struct{}{})
+//line ast/positions.gom:306
+}
+
+//line ast/positions.gom:313
+func starExprPos(x *StarExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:314
+	v := rt.PtrGet[StarExpr](x)
+//line ast/positions.gom:315
+	return v.Star
+//line ast/positions.gom:313
+}
+
+//line ast/positions.gom:313
+func (x *StarExpr) Pos() token.Pos {
+//line ast/positions.gom:313
+	return starExprPos(x, struct{}{})
+//line ast/positions.gom:313
+}
+
+//line ast/positions.gom:319
+func starExprEnd(x *StarExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:320
+	v := rt.PtrGet[StarExpr](x)
+//line ast/positions.gom:321
+	return ExprEnd(v.X)
+//line ast/positions.gom:319
+}
+
+//line ast/positions.gom:319
+func (x *StarExpr) End() token.Pos {
+//line ast/positions.gom:319
+	return starExprEnd(x, struct{}{})
+//line ast/positions.gom:319
+}
+
+//line ast/positions.gom:326
+func unaryExprPos(x *UnaryExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:327
+	v := rt.PtrGet[UnaryExpr](x)
+//line ast/positions.gom:328
+	return v.OpPos
+//line ast/positions.gom:326
+}
+
+//line ast/positions.gom:326
+func (x *UnaryExpr) Pos() token.Pos {
+//line ast/positions.gom:326
+	return unaryExprPos(x, struct{}{})
+//line ast/positions.gom:326
+}
+
+//line ast/positions.gom:332
+func unaryExprEnd(x *UnaryExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:333
+	v := rt.PtrGet[UnaryExpr](x)
+//line ast/positions.gom:334
+	return ExprEnd(v.X)
+//line ast/positions.gom:332
+}
+
+//line ast/positions.gom:332
+func (x *UnaryExpr) End() token.Pos {
+//line ast/positions.gom:332
+	return unaryExprEnd(x, struct{}{})
+//line ast/positions.gom:332
+}
+
+//line ast/positions.gom:339
+func binaryExprPos(x *BinaryExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:340
+	v := rt.PtrGet[BinaryExpr](x)
+//line ast/positions.gom:341
+	return ExprPos(v.X)
+//line ast/positions.gom:339
+}
+
+//line ast/positions.gom:339
+func (x *BinaryExpr) Pos() token.Pos {
+//line ast/positions.gom:339
+	return binaryExprPos(x, struct{}{})
+//line ast/positions.gom:339
+}
+
+//line ast/positions.gom:345
+func binaryExprEnd(x *BinaryExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:346
+	v := rt.PtrGet[BinaryExpr](x)
+//line ast/positions.gom:347
+	return ExprEnd(v.Y)
+//line ast/positions.gom:345
+}
+
+//line ast/positions.gom:345
+func (x *BinaryExpr) End() token.Pos {
+//line ast/positions.gom:345
+	return binaryExprEnd(x, struct{}{})
+//line ast/positions.gom:345
+}
+
+//line ast/positions.gom:352
+func keyValueExprPos(x *KeyValueExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:353
+	v := rt.PtrGet[KeyValueExpr](x)
+//line ast/positions.gom:354
+	return ExprPos(v.Key)
+//line ast/positions.gom:352
+}
+
+//line ast/positions.gom:352
+func (x *KeyValueExpr) Pos() token.Pos {
+//line ast/positions.gom:352
+	return keyValueExprPos(x, struct{}{})
+//line ast/positions.gom:352
+}
+
+//line ast/positions.gom:358
+func keyValueExprEnd(x *KeyValueExpr, _ struct{}) token.Pos {
+//line ast/positions.gom:359
+	v := rt.PtrGet[KeyValueExpr](x)
+//line ast/positions.gom:360
+	return ExprEnd(v.Value)
+//line ast/positions.gom:358
+}
+
+//line ast/positions.gom:358
+func (x *KeyValueExpr) End() token.Pos {
+//line ast/positions.gom:358
+	return keyValueExprEnd(x, struct{}{})
+//line ast/positions.gom:358
+}
+
+//line ast/positions.gom:365
+func arrayTypePos(x *ArrayType, _ struct{}) token.Pos {
+//line ast/positions.gom:366
+	v := rt.PtrGet[ArrayType](x)
+//line ast/positions.gom:367
+	return v.Lbrack
+//line ast/positions.gom:365
+}
+
+//line ast/positions.gom:365
+func (x *ArrayType) Pos() token.Pos {
+//line ast/positions.gom:365
+	return arrayTypePos(x, struct{}{})
+//line ast/positions.gom:365
+}
+
+//line ast/positions.gom:371
+func arrayTypeEnd(x *ArrayType, _ struct{}) token.Pos {
+//line ast/positions.gom:372
+	v := rt.PtrGet[ArrayType](x)
+//line ast/positions.gom:373
+	return ExprEnd(v.Elt)
+//line ast/positions.gom:371
+}
+
+//line ast/positions.gom:371
+func (x *ArrayType) End() token.Pos {
+//line ast/positions.gom:371
+	return arrayTypeEnd(x, struct{}{})
+//line ast/positions.gom:371
+}
+
+//line ast/positions.gom:378
+func structTypePos(x *StructType, _ struct{}) token.Pos {
+//line ast/positions.gom:379
+	v := rt.PtrGet[StructType](x)
+//line ast/positions.gom:380
+	return v.Struct
+//line ast/positions.gom:378
+}
+
+//line ast/positions.gom:378
+func (x *StructType) Pos() token.Pos {
+//line ast/positions.gom:378
+	return structTypePos(x, struct{}{})
+//line ast/positions.gom:378
+}
+
+//line ast/positions.gom:384
+func structTypeEnd(x *StructType, _ struct{}) token.Pos {
+//line ast/positions.gom:385
+	v := rt.PtrGet[StructType](x)
+//line ast/positions.gom:386
+	return fieldListEnd(v.Fields, struct{}{})
+//line ast/positions.gom:384
+}
+
+//line ast/positions.gom:384
+func (x *StructType) End() token.Pos {
+//line ast/positions.gom:384
+	return structTypeEnd(x, struct{}{})
+//line ast/positions.gom:384
+}
+
+//line ast/positions.gom:391
+func funcTypePos(x *FuncType, _ struct{}) token.Pos {
+//line ast/positions.gom:392
+	v := rt.PtrGet[FuncType](x)
+//line ast/positions.gom:393
+	tmp71 := v.Func.IsValid()
+//line ast/positions.gom:393
+	var tmp72 bool
+//line ast/positions.gom:393
+	if tmp71 {
+//line ast/positions.gom:393
+		tmp72 = true
+//line ast/positions.gom:393
 	} else {
-//line ast/positions.gom:798
+//line ast/positions.gom:393
+		tmp72 = rt.PtrIsNil[FieldList](v.Params)
+//line ast/positions.gom:393
+	}
+//line ast/positions.gom:393
+	if tmp72 {
+//line ast/positions.gom:393
+		return v.Func
+//line ast/positions.gom:393
+	} else {
+//line ast/positions.gom:393
+		return fieldListPos(v.Params, struct{}{})
+//line ast/positions.gom:393
+	}
+//line ast/positions.gom:391
+}
+
+//line ast/positions.gom:391
+func (x *FuncType) Pos() token.Pos {
+//line ast/positions.gom:391
+	return funcTypePos(x, struct{}{})
+//line ast/positions.gom:391
+}
+
+//line ast/positions.gom:397
+func funcTypeEnd(x *FuncType, _ struct{}) token.Pos {
+//line ast/positions.gom:398
+	v := rt.PtrGet[FuncType](x)
+//line ast/positions.gom:399
+	tmp73 := rt.PtrIsNil[FieldList](v.Results)
+//line ast/positions.gom:399
+	if tmp73 {
+//line ast/positions.gom:399
+		return fieldListEnd(v.Params, struct{}{})
+//line ast/positions.gom:399
+	} else {
+//line ast/positions.gom:399
+		return fieldListEnd(v.Results, struct{}{})
+//line ast/positions.gom:399
+	}
+//line ast/positions.gom:397
+}
+
+//line ast/positions.gom:397
+func (x *FuncType) End() token.Pos {
+//line ast/positions.gom:397
+	return funcTypeEnd(x, struct{}{})
+//line ast/positions.gom:397
+}
+
+//line ast/positions.gom:404
+func interfaceTypePos(x *InterfaceType, _ struct{}) token.Pos {
+//line ast/positions.gom:405
+	v := rt.PtrGet[InterfaceType](x)
+//line ast/positions.gom:406
+	return v.Interface
+//line ast/positions.gom:404
+}
+
+//line ast/positions.gom:404
+func (x *InterfaceType) Pos() token.Pos {
+//line ast/positions.gom:404
+	return interfaceTypePos(x, struct{}{})
+//line ast/positions.gom:404
+}
+
+//line ast/positions.gom:410
+func interfaceTypeEnd(x *InterfaceType, _ struct{}) token.Pos {
+//line ast/positions.gom:411
+	v := rt.PtrGet[InterfaceType](x)
+//line ast/positions.gom:412
+	return fieldListEnd(v.Methods, struct{}{})
+//line ast/positions.gom:410
+}
+
+//line ast/positions.gom:410
+func (x *InterfaceType) End() token.Pos {
+//line ast/positions.gom:410
+	return interfaceTypeEnd(x, struct{}{})
+//line ast/positions.gom:410
+}
+
+//line ast/positions.gom:417
+func mapTypePos(x *MapType, _ struct{}) token.Pos {
+//line ast/positions.gom:418
+	v := rt.PtrGet[MapType](x)
+//line ast/positions.gom:419
+	return v.Map
+//line ast/positions.gom:417
+}
+
+//line ast/positions.gom:417
+func (x *MapType) Pos() token.Pos {
+//line ast/positions.gom:417
+	return mapTypePos(x, struct{}{})
+//line ast/positions.gom:417
+}
+
+//line ast/positions.gom:423
+func mapTypeEnd(x *MapType, _ struct{}) token.Pos {
+//line ast/positions.gom:424
+	v := rt.PtrGet[MapType](x)
+//line ast/positions.gom:425
+	return ExprEnd(v.Value)
+//line ast/positions.gom:423
+}
+
+//line ast/positions.gom:423
+func (x *MapType) End() token.Pos {
+//line ast/positions.gom:423
+	return mapTypeEnd(x, struct{}{})
+//line ast/positions.gom:423
+}
+
+//line ast/positions.gom:430
+func chanTypePos(x *ChanType, _ struct{}) token.Pos {
+//line ast/positions.gom:431
+	v := rt.PtrGet[ChanType](x)
+//line ast/positions.gom:432
+	return v.Begin
+//line ast/positions.gom:430
+}
+
+//line ast/positions.gom:430
+func (x *ChanType) Pos() token.Pos {
+//line ast/positions.gom:430
+	return chanTypePos(x, struct{}{})
+//line ast/positions.gom:430
+}
+
+//line ast/positions.gom:436
+func chanTypeEnd(x *ChanType, _ struct{}) token.Pos {
+//line ast/positions.gom:437
+	v := rt.PtrGet[ChanType](x)
+//line ast/positions.gom:438
+	return ExprEnd(v.Value)
+//line ast/positions.gom:436
+}
+
+//line ast/positions.gom:436
+func (x *ChanType) End() token.Pos {
+//line ast/positions.gom:436
+	return chanTypeEnd(x, struct{}{})
+//line ast/positions.gom:436
+}
+
+//line ast/positions.gom:442
+func newIdent(name string) *Ident {
+//line ast/positions.gom:443
+	tmp74 := rt.Nil[*Object]()
+//line ast/positions.gom:443
+	tmp75 := Ident{NamePos: token.NoPos, Name: name, Obj: tmp74}
+//line ast/positions.gom:443
+	return rt.PtrMake[Ident](tmp75)
+//line ast/positions.gom:442
+}
+
+//line ast/positions.gom:445
+func isExported(name string) bool {
+//line ast/positions.gom:445
+	return token.IsExported(name)
+//line ast/positions.gom:445
+}
+
+//line ast/positions.gom:448
+func identIsExported(x *Ident, _ struct{}) bool {
+//line ast/positions.gom:448
+	tmp76 := rt.PtrGet[Ident](x)
+//line ast/positions.gom:448
+	return token.IsExported(tmp76.Name)
+//line ast/positions.gom:448
+}
+
+//line ast/positions.gom:448
+func (x *Ident) IsExported() bool {
+//line ast/positions.gom:448
+	return identIsExported(x, struct{}{})
+//line ast/positions.gom:448
+}
+
+//line ast/positions.gom:451
+func identString(x *Ident, _ struct{}) string {
+//line ast/positions.gom:452
+	tmp78 := rt.PtrIsNil[Ident](x)
+//line ast/positions.gom:452
+	if tmp78 {
+//line ast/positions.gom:452
+		return "<nil>"
+//line ast/positions.gom:452
+	} else {
+//line ast/positions.gom:452
+		tmp77 := rt.PtrGet[Ident](x)
+//line ast/positions.gom:452
+		return tmp77.Name
+//line ast/positions.gom:452
+	}
+//line ast/positions.gom:451
+}
+
+//line ast/positions.gom:451
+func (x *Ident) String() string {
+//line ast/positions.gom:451
+	return identString(x, struct{}{})
+//line ast/positions.gom:451
+}
+
+//line ast/positions.gom:455
+func badStmtPos(x *BadStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:456
+	v := rt.PtrGet[BadStmt](x)
+//line ast/positions.gom:457
+	return v.From
+//line ast/positions.gom:455
+}
+
+//line ast/positions.gom:455
+func (x *BadStmt) Pos() token.Pos {
+//line ast/positions.gom:455
+	return badStmtPos(x, struct{}{})
+//line ast/positions.gom:455
+}
+
+//line ast/positions.gom:461
+func badStmtEnd(x *BadStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:462
+	v := rt.PtrGet[BadStmt](x)
+//line ast/positions.gom:463
+	return v.To
+//line ast/positions.gom:461
+}
+
+//line ast/positions.gom:461
+func (x *BadStmt) End() token.Pos {
+//line ast/positions.gom:461
+	return badStmtEnd(x, struct{}{})
+//line ast/positions.gom:461
+}
+
+//line ast/positions.gom:468
+func DeclStmtPos(x *DeclStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:469
+	v := rt.PtrGet[DeclStmt](x)
+//line ast/positions.gom:470
+	return DeclPos(v.Decl)
+//line ast/positions.gom:468
+}
+
+//line ast/positions.gom:468
+func (x *DeclStmt) Pos() token.Pos {
+//line ast/positions.gom:468
+	return DeclStmtPos(x, struct{}{})
+//line ast/positions.gom:468
+}
+
+//line ast/positions.gom:474
+func DeclStmtEnd(x *DeclStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:475
+	v := rt.PtrGet[DeclStmt](x)
+//line ast/positions.gom:476
+	return DeclEnd(v.Decl)
+//line ast/positions.gom:474
+}
+
+//line ast/positions.gom:474
+func (x *DeclStmt) End() token.Pos {
+//line ast/positions.gom:474
+	return DeclStmtEnd(x, struct{}{})
+//line ast/positions.gom:474
+}
+
+//line ast/positions.gom:480
+func emptyStmtPos(x *EmptyStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:481
+	v := rt.PtrGet[EmptyStmt](x)
+//line ast/positions.gom:482
+	return v.Semicolon
+//line ast/positions.gom:480
+}
+
+//line ast/positions.gom:480
+func (x *EmptyStmt) Pos() token.Pos {
+//line ast/positions.gom:480
+	return emptyStmtPos(x, struct{}{})
+//line ast/positions.gom:480
+}
+
+//line ast/positions.gom:486
+func emptyStmtEnd(x *EmptyStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:487
+	v := rt.PtrGet[EmptyStmt](x)
+//line ast/positions.gom:488
+	if v.Implicit {
+//line ast/positions.gom:488
+		return v.Semicolon
+//line ast/positions.gom:488
+	} else {
+//line ast/positions.gom:488
+		return v.Semicolon + token.Pos(1)
+//line ast/positions.gom:488
+	}
+//line ast/positions.gom:486
+}
+
+//line ast/positions.gom:486
+func (x *EmptyStmt) End() token.Pos {
+//line ast/positions.gom:486
+	return emptyStmtEnd(x, struct{}{})
+//line ast/positions.gom:486
+}
+
+//line ast/positions.gom:493
+func labeledStmtPos(x *LabeledStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:494
+	v := rt.PtrGet[LabeledStmt](x)
+//line ast/positions.gom:495
+	return identPos(v.Label, struct{}{})
+//line ast/positions.gom:493
+}
+
+//line ast/positions.gom:493
+func (x *LabeledStmt) Pos() token.Pos {
+//line ast/positions.gom:493
+	return labeledStmtPos(x, struct{}{})
+//line ast/positions.gom:493
+}
+
+//line ast/positions.gom:499
+func labeledStmtEnd(x *LabeledStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:500
+	v := rt.PtrGet[LabeledStmt](x)
+//line ast/positions.gom:501
+	return StmtEnd(v.Stmt)
+//line ast/positions.gom:499
+}
+
+//line ast/positions.gom:499
+func (x *LabeledStmt) End() token.Pos {
+//line ast/positions.gom:499
+	return labeledStmtEnd(x, struct{}{})
+//line ast/positions.gom:499
+}
+
+//line ast/positions.gom:506
+func ExprStmtPos(x *ExprStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:507
+	v := rt.PtrGet[ExprStmt](x)
+//line ast/positions.gom:508
+	return ExprPos(v.X)
+//line ast/positions.gom:506
+}
+
+//line ast/positions.gom:506
+func (x *ExprStmt) Pos() token.Pos {
+//line ast/positions.gom:506
+	return ExprStmtPos(x, struct{}{})
+//line ast/positions.gom:506
+}
+
+//line ast/positions.gom:512
+func ExprStmtEnd(x *ExprStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:513
+	v := rt.PtrGet[ExprStmt](x)
+//line ast/positions.gom:514
+	return ExprEnd(v.X)
+//line ast/positions.gom:512
+}
+
+//line ast/positions.gom:512
+func (x *ExprStmt) End() token.Pos {
+//line ast/positions.gom:512
+	return ExprStmtEnd(x, struct{}{})
+//line ast/positions.gom:512
+}
+
+//line ast/positions.gom:518
+func sendStmtPos(x *SendStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:519
+	v := rt.PtrGet[SendStmt](x)
+//line ast/positions.gom:520
+	return ExprPos(v.Chan)
+//line ast/positions.gom:518
+}
+
+//line ast/positions.gom:518
+func (x *SendStmt) Pos() token.Pos {
+//line ast/positions.gom:518
+	return sendStmtPos(x, struct{}{})
+//line ast/positions.gom:518
+}
+
+//line ast/positions.gom:524
+func sendStmtEnd(x *SendStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:525
+	v := rt.PtrGet[SendStmt](x)
+//line ast/positions.gom:526
+	return ExprEnd(v.Value)
+//line ast/positions.gom:524
+}
+
+//line ast/positions.gom:524
+func (x *SendStmt) End() token.Pos {
+//line ast/positions.gom:524
+	return sendStmtEnd(x, struct{}{})
+//line ast/positions.gom:524
+}
+
+//line ast/positions.gom:531
+func incDecStmtPos(x *IncDecStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:532
+	v := rt.PtrGet[IncDecStmt](x)
+//line ast/positions.gom:533
+	return ExprPos(v.X)
+//line ast/positions.gom:531
+}
+
+//line ast/positions.gom:531
+func (x *IncDecStmt) Pos() token.Pos {
+//line ast/positions.gom:531
+	return incDecStmtPos(x, struct{}{})
+//line ast/positions.gom:531
+}
+
+//line ast/positions.gom:537
+func incDecStmtEnd(x *IncDecStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:538
+	v := rt.PtrGet[IncDecStmt](x)
+//line ast/positions.gom:539
+	return v.TokPos + token.Pos(2)
+//line ast/positions.gom:537
+}
+
+//line ast/positions.gom:537
+func (x *IncDecStmt) End() token.Pos {
+//line ast/positions.gom:537
+	return incDecStmtEnd(x, struct{}{})
+//line ast/positions.gom:537
+}
+
+//line ast/positions.gom:544
+func assignStmtPos(x *AssignStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:545
+	v := rt.PtrGet[AssignStmt](x)
+//line ast/positions.gom:546
+	return FirstExprPos(v.Lhs)
+//line ast/positions.gom:544
+}
+
+//line ast/positions.gom:544
+func (x *AssignStmt) Pos() token.Pos {
+//line ast/positions.gom:544
+	return assignStmtPos(x, struct{}{})
+//line ast/positions.gom:544
+}
+
+//line ast/positions.gom:550
+func assignStmtEnd(x *AssignStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:551
+	v := rt.PtrGet[AssignStmt](x)
+//line ast/positions.gom:552
+	return LastExprEnd(v.Rhs)
+//line ast/positions.gom:550
+}
+
+//line ast/positions.gom:550
+func (x *AssignStmt) End() token.Pos {
+//line ast/positions.gom:550
+	return assignStmtEnd(x, struct{}{})
+//line ast/positions.gom:550
+}
+
+//line ast/positions.gom:557
+func goStmtPos(x *GoStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:558
+	v := rt.PtrGet[GoStmt](x)
+//line ast/positions.gom:559
+	return v.Go
+//line ast/positions.gom:557
+}
+
+//line ast/positions.gom:557
+func (x *GoStmt) Pos() token.Pos {
+//line ast/positions.gom:557
+	return goStmtPos(x, struct{}{})
+//line ast/positions.gom:557
+}
+
+//line ast/positions.gom:563
+func goStmtEnd(x *GoStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:564
+	v := rt.PtrGet[GoStmt](x)
+//line ast/positions.gom:565
+	return callExprEnd(v.Call, struct{}{})
+//line ast/positions.gom:563
+}
+
+//line ast/positions.gom:563
+func (x *GoStmt) End() token.Pos {
+//line ast/positions.gom:563
+	return goStmtEnd(x, struct{}{})
+//line ast/positions.gom:563
+}
+
+//line ast/positions.gom:570
+func deferStmtPos(x *DeferStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:571
+	v := rt.PtrGet[DeferStmt](x)
+//line ast/positions.gom:572
+	return v.Defer
+//line ast/positions.gom:570
+}
+
+//line ast/positions.gom:570
+func (x *DeferStmt) Pos() token.Pos {
+//line ast/positions.gom:570
+	return deferStmtPos(x, struct{}{})
+//line ast/positions.gom:570
+}
+
+//line ast/positions.gom:576
+func deferStmtEnd(x *DeferStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:577
+	v := rt.PtrGet[DeferStmt](x)
+//line ast/positions.gom:578
+	return callExprEnd(v.Call, struct{}{})
+//line ast/positions.gom:576
+}
+
+//line ast/positions.gom:576
+func (x *DeferStmt) End() token.Pos {
+//line ast/positions.gom:576
+	return deferStmtEnd(x, struct{}{})
+//line ast/positions.gom:576
+}
+
+//line ast/positions.gom:583
+func returnStmtPos(x *ReturnStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:584
+	v := rt.PtrGet[ReturnStmt](x)
+//line ast/positions.gom:585
+	return v.Return
+//line ast/positions.gom:583
+}
+
+//line ast/positions.gom:583
+func (x *ReturnStmt) Pos() token.Pos {
+//line ast/positions.gom:583
+	return returnStmtPos(x, struct{}{})
+//line ast/positions.gom:583
+}
+
+//line ast/positions.gom:589
+func returnStmtEnd(x *ReturnStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:590
+	v := rt.PtrGet[ReturnStmt](x)
+//line ast/positions.gom:591
+	tmp79 := rt.SliceLen[GExpr](v.Results)
+//line ast/positions.gom:591
+	tmp80 := tmp79 > 0
+//line ast/positions.gom:591
+	if tmp80 {
+//line ast/positions.gom:591
+		return LastExprEnd(v.Results)
+//line ast/positions.gom:591
+	} else {
+//line ast/positions.gom:591
+		return v.Return + token.Pos(6)
+//line ast/positions.gom:591
+	}
+//line ast/positions.gom:589
+}
+
+//line ast/positions.gom:589
+func (x *ReturnStmt) End() token.Pos {
+//line ast/positions.gom:589
+	return returnStmtEnd(x, struct{}{})
+//line ast/positions.gom:589
+}
+
+//line ast/positions.gom:596
+func blockStmtPos(x *BlockStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:597
+	v := rt.PtrGet[BlockStmt](x)
+//line ast/positions.gom:598
+	return v.Lbrace
+//line ast/positions.gom:596
+}
+
+//line ast/positions.gom:596
+func (x *BlockStmt) Pos() token.Pos {
+//line ast/positions.gom:596
+	return blockStmtPos(x, struct{}{})
+//line ast/positions.gom:596
+}
+
+//line ast/positions.gom:602
+func blockStmtEnd(x *BlockStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:603
+	v := rt.PtrGet[BlockStmt](x)
+//line ast/positions.gom:604
+	tmp83 := v.Rbrace.IsValid()
+//line ast/positions.gom:604
+	if tmp83 {
+//line ast/positions.gom:604
+		return v.Rbrace + token.Pos(1)
+//line ast/positions.gom:604
+	} else {
+//line ast/positions.gom:604
+		tmp81 := rt.SliceLen[GStmt](v.List)
+//line ast/positions.gom:604
+		tmp82 := tmp81 > 0
+//line ast/positions.gom:604
+		if tmp82 {
+//line ast/positions.gom:604
+			return LastStmtEnd(v.List)
+//line ast/positions.gom:604
+		} else {
+//line ast/positions.gom:604
+			return v.Lbrace + token.Pos(1)
+//line ast/positions.gom:604
+		}
+//line ast/positions.gom:604
+	}
+//line ast/positions.gom:602
+}
+
+//line ast/positions.gom:602
+func (x *BlockStmt) End() token.Pos {
+//line ast/positions.gom:602
+	return blockStmtEnd(x, struct{}{})
+//line ast/positions.gom:602
+}
+
+//line ast/positions.gom:609
+func ifStmtPos(x *IfStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:610
+	v := rt.PtrGet[IfStmt](x)
+//line ast/positions.gom:611
+	return v.If
+//line ast/positions.gom:609
+}
+
+//line ast/positions.gom:609
+func (x *IfStmt) Pos() token.Pos {
+//line ast/positions.gom:609
+	return ifStmtPos(x, struct{}{})
+//line ast/positions.gom:609
+}
+
+//line ast/positions.gom:615
+func ifStmtEnd(x *IfStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:616
+	v := rt.PtrGet[IfStmt](x)
+//line ast/positions.gom:618
+	switch v82 := v.Else.(type) {
+//line ast/positions.gom:618
+	case option.Option_Some[GStmt]:
+//line ast/positions.gom:618
+		return StmtEnd(v82.V0)
+//line ast/positions.gom:618
+	case option.Option_None[GStmt]:
+//line ast/positions.gom:619
 		return blockStmtEnd(v.Body, struct{}{})
-//line ast/positions.gom:798
+//line ast/positions.gom:619
+	default:
+//line ast/positions.gom:617
+		panic(rt.InvalidVariant("Option", v.Else))
+//line ast/positions.gom:618
 	}
-//line ast/positions.gom:796
+//line ast/positions.gom:615
 }
 
-//line ast/positions.gom:796
-func (x *FuncDecl) End() token.Pos {
-//line ast/positions.gom:796
-	return funcDeclEnd(x, struct{}{})
-//line ast/positions.gom:796
+//line ast/positions.gom:615
+func (x *IfStmt) End() token.Pos {
+//line ast/positions.gom:615
+	return ifStmtEnd(x, struct{}{})
+//line ast/positions.gom:615
 }
 
-//line ast/positions.gom:803
-func filePos(x *File, _ struct{}) token.Pos {
-//line ast/positions.gom:804
-	v := rt.PtrGet[File](x)
-//line ast/positions.gom:805
-	return v.Package
-//line ast/positions.gom:803
+//line ast/positions.gom:625
+func caseClausePos(x *CaseClause, _ struct{}) token.Pos {
+//line ast/positions.gom:626
+	v := rt.PtrGet[CaseClause](x)
+//line ast/positions.gom:627
+	return v.Case
+//line ast/positions.gom:625
 }
 
-//line ast/positions.gom:803
-func (x *File) Pos() token.Pos {
-//line ast/positions.gom:803
-	return filePos(x, struct{}{})
-//line ast/positions.gom:803
+//line ast/positions.gom:625
+func (x *CaseClause) Pos() token.Pos {
+//line ast/positions.gom:625
+	return caseClausePos(x, struct{}{})
+//line ast/positions.gom:625
 }
 
-//line ast/positions.gom:809
-func fileEnd(x *File, _ struct{}) token.Pos {
-//line ast/positions.gom:810
-	v := rt.PtrGet[File](x)
-//line ast/positions.gom:811
-	tmp103 := rt.SliceLen[any](v.Decls)
-//line ast/positions.gom:811
-	tmp104 := tmp103 > 0
-//line ast/positions.gom:811
-	if tmp104 {
-//line ast/positions.gom:811
-		return lastDeclEnd(v.Decls)
-//line ast/positions.gom:811
+//line ast/positions.gom:631
+func caseClauseEnd(x *CaseClause, _ struct{}) token.Pos {
+//line ast/positions.gom:632
+	v := rt.PtrGet[CaseClause](x)
+//line ast/positions.gom:633
+	tmp86 := rt.SliceLen[GStmt](v.Body)
+//line ast/positions.gom:633
+	tmp87 := tmp86 > 0
+//line ast/positions.gom:633
+	if tmp87 {
+//line ast/positions.gom:633
+		return LastStmtEnd(v.Body)
+//line ast/positions.gom:633
 	} else {
-//line ast/positions.gom:811
-		return identEnd(v.Name, struct{}{})
-//line ast/positions.gom:811
+//line ast/positions.gom:633
+		return v.Colon + token.Pos(1)
+//line ast/positions.gom:633
 	}
-//line ast/positions.gom:809
+//line ast/positions.gom:631
 }
 
-//line ast/positions.gom:809
-func (x *File) End() token.Pos {
-//line ast/positions.gom:809
-	return fileEnd(x, struct{}{})
-//line ast/positions.gom:809
+//line ast/positions.gom:631
+func (x *CaseClause) End() token.Pos {
+//line ast/positions.gom:631
+	return caseClauseEnd(x, struct{}{})
+//line ast/positions.gom:631
 }
 
+//line ast/positions.gom:638
+func switchStmtPos(x *SwitchStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:639
+	v := rt.PtrGet[SwitchStmt](x)
+//line ast/positions.gom:640
+	return v.Switch
+//line ast/positions.gom:638
+}
+
+//line ast/positions.gom:638
+func (x *SwitchStmt) Pos() token.Pos {
+//line ast/positions.gom:638
+	return switchStmtPos(x, struct{}{})
+//line ast/positions.gom:638
+}
+
+//line ast/positions.gom:644
+func switchStmtEnd(x *SwitchStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:645
+	v := rt.PtrGet[SwitchStmt](x)
+//line ast/positions.gom:646
+	return blockStmtEnd(v.Body, struct{}{})
+//line ast/positions.gom:644
+}
+
+//line ast/positions.gom:644
+func (x *SwitchStmt) End() token.Pos {
+//line ast/positions.gom:644
+	return switchStmtEnd(x, struct{}{})
+//line ast/positions.gom:644
+}
+
+//line ast/positions.gom:651
+func typeSwitchStmtPos(x *TypeSwitchStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:652
+	v := rt.PtrGet[TypeSwitchStmt](x)
+//line ast/positions.gom:653
+	return v.Switch
+//line ast/positions.gom:651
+}
+
+//line ast/positions.gom:651
+func (x *TypeSwitchStmt) Pos() token.Pos {
+//line ast/positions.gom:651
+	return typeSwitchStmtPos(x, struct{}{})
+//line ast/positions.gom:651
+}
+
+//line ast/positions.gom:657
+func typeSwitchStmtEnd(x *TypeSwitchStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:658
+	v := rt.PtrGet[TypeSwitchStmt](x)
+//line ast/positions.gom:659
+	return blockStmtEnd(v.Body, struct{}{})
+//line ast/positions.gom:657
+}
+
+//line ast/positions.gom:657
+func (x *TypeSwitchStmt) End() token.Pos {
+//line ast/positions.gom:657
+	return typeSwitchStmtEnd(x, struct{}{})
+//line ast/positions.gom:657
+}
+
+//line ast/positions.gom:664
+func commClausePos(x *CommClause, _ struct{}) token.Pos {
+//line ast/positions.gom:665
+	v := rt.PtrGet[CommClause](x)
+//line ast/positions.gom:666
+	return v.Case
+//line ast/positions.gom:664
+}
+
+//line ast/positions.gom:664
+func (x *CommClause) Pos() token.Pos {
+//line ast/positions.gom:664
+	return commClausePos(x, struct{}{})
+//line ast/positions.gom:664
+}
+
+//line ast/positions.gom:670
+func commClauseEnd(x *CommClause, _ struct{}) token.Pos {
+//line ast/positions.gom:671
+	v := rt.PtrGet[CommClause](x)
+//line ast/positions.gom:672
+	tmp88 := rt.SliceLen[GStmt](v.Body)
+//line ast/positions.gom:672
+	tmp89 := tmp88 > 0
+//line ast/positions.gom:672
+	if tmp89 {
+//line ast/positions.gom:672
+		return LastStmtEnd(v.Body)
+//line ast/positions.gom:672
+	} else {
+//line ast/positions.gom:672
+		return v.Colon + token.Pos(1)
+//line ast/positions.gom:672
+	}
+//line ast/positions.gom:670
+}
+
+//line ast/positions.gom:670
+func (x *CommClause) End() token.Pos {
+//line ast/positions.gom:670
+	return commClauseEnd(x, struct{}{})
+//line ast/positions.gom:670
+}
+
+//line ast/positions.gom:677
+func selectStmtPos(x *SelectStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:678
+	v := rt.PtrGet[SelectStmt](x)
+//line ast/positions.gom:679
+	return v.Select
+//line ast/positions.gom:677
+}
+
+//line ast/positions.gom:677
+func (x *SelectStmt) Pos() token.Pos {
+//line ast/positions.gom:677
+	return selectStmtPos(x, struct{}{})
+//line ast/positions.gom:677
+}
+
+//line ast/positions.gom:683
+func selectStmtEnd(x *SelectStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:684
+	v := rt.PtrGet[SelectStmt](x)
+//line ast/positions.gom:685
+	return blockStmtEnd(v.Body, struct{}{})
+//line ast/positions.gom:683
+}
+
+//line ast/positions.gom:683
+func (x *SelectStmt) End() token.Pos {
+//line ast/positions.gom:683
+	return selectStmtEnd(x, struct{}{})
+//line ast/positions.gom:683
+}
+
+//line ast/positions.gom:690
+func forStmtPos(x *ForStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:691
+	v := rt.PtrGet[ForStmt](x)
+//line ast/positions.gom:692
+	return v.For
+//line ast/positions.gom:690
+}
+
+//line ast/positions.gom:690
+func (x *ForStmt) Pos() token.Pos {
+//line ast/positions.gom:690
+	return forStmtPos(x, struct{}{})
+//line ast/positions.gom:690
+}
+
+//line ast/positions.gom:696
+func forStmtEnd(x *ForStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:697
+	v := rt.PtrGet[ForStmt](x)
+//line ast/positions.gom:698
+	return blockStmtEnd(v.Body, struct{}{})
+//line ast/positions.gom:696
+}
+
+//line ast/positions.gom:696
+func (x *ForStmt) End() token.Pos {
+//line ast/positions.gom:696
+	return forStmtEnd(x, struct{}{})
+//line ast/positions.gom:696
+}
+
+//line ast/positions.gom:703
+func rangeStmtPos(x *RangeStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:704
+	v := rt.PtrGet[RangeStmt](x)
+//line ast/positions.gom:705
+	return v.For
+//line ast/positions.gom:703
+}
+
+//line ast/positions.gom:703
+func (x *RangeStmt) Pos() token.Pos {
+//line ast/positions.gom:703
+	return rangeStmtPos(x, struct{}{})
+//line ast/positions.gom:703
+}
+
+//line ast/positions.gom:709
+func rangeStmtEnd(x *RangeStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:710
+	v := rt.PtrGet[RangeStmt](x)
+//line ast/positions.gom:711
+	return blockStmtEnd(v.Body, struct{}{})
+//line ast/positions.gom:709
+}
+
+//line ast/positions.gom:709
+func (x *RangeStmt) End() token.Pos {
+//line ast/positions.gom:709
+	return rangeStmtEnd(x, struct{}{})
+//line ast/positions.gom:709
+}
+
+//line ast/positions.gom:716
+func branchStmtPos(x *BranchStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:717
+	v := rt.PtrGet[BranchStmt](x)
+//line ast/positions.gom:718
+	return v.TokPos
+//line ast/positions.gom:716
+}
+
+//line ast/positions.gom:716
+func (x *BranchStmt) Pos() token.Pos {
+//line ast/positions.gom:716
+	return branchStmtPos(x, struct{}{})
+//line ast/positions.gom:716
+}
+
+//line ast/positions.gom:722
+func branchStmtEnd(x *BranchStmt, _ struct{}) token.Pos {
+//line ast/positions.gom:723
+	v := rt.PtrGet[BranchStmt](x)
+//line ast/positions.gom:724
+	tmp90 := rt.PtrIsNil[Ident](v.Label)
+//line ast/positions.gom:724
+	if tmp90 {
+//line ast/positions.gom:725
+		tmp91 := v.Tok.String()
+//line ast/positions.gom:725
+		tmp92 := str.Length(tmp91)
+//line ast/positions.gom:725
+		tmp93 := token.Pos(tmp92)
+//line ast/positions.gom:725
+		return v.TokPos + tmp93
+//line ast/positions.gom:724
+	} else {
+//line ast/positions.gom:727
+		return identEnd(v.Label, struct{}{})
+//line ast/positions.gom:724
+	}
+//line ast/positions.gom:722
+}
+
+//line ast/positions.gom:722
+func (x *BranchStmt) End() token.Pos {
+//line ast/positions.gom:722
+	return branchStmtEnd(x, struct{}{})
+//line ast/positions.gom:722
+}
+
+//line ast/positions.gom:732
+func importSpecPos(x *ImportSpec, _ struct{}) token.Pos {
+//line ast/positions.gom:733
+	v := rt.PtrGet[ImportSpec](x)
+//line ast/positions.gom:734
+	tmp94 := rt.PtrIsNil[Ident](v.Name)
+//line ast/positions.gom:734
+	if tmp94 {
+//line ast/positions.gom:734
+		return basicLitPos(v.Path, struct{}{})
+//line ast/positions.gom:734
+	} else {
+//line ast/positions.gom:734
+		return identPos(v.Name, struct{}{})
+//line ast/positions.gom:734
+	}
+//line ast/positions.gom:732
+}
+
+//line ast/positions.gom:732
+func (x *ImportSpec) Pos() token.Pos {
+//line ast/positions.gom:732
+	return importSpecPos(x, struct{}{})
+//line ast/positions.gom:732
+}
+
+//line ast/positions.gom:738
+func importSpecEnd(x *ImportSpec, _ struct{}) token.Pos {
+//line ast/positions.gom:739
+	v := rt.PtrGet[ImportSpec](x)
+//line ast/positions.gom:740
+	tmp95 := !rt.Equal(v.EndPos, token.Pos(0))
+//line ast/positions.gom:740
+	if tmp95 {
+//line ast/positions.gom:740
+		return v.EndPos
+//line ast/positions.gom:740
+	} else {
+//line ast/positions.gom:740
+		return basicLitEnd(v.Path, struct{}{})
+//line ast/positions.gom:740
+	}
+//line ast/positions.gom:738
+}
+
+//line ast/positions.gom:738
+func (x *ImportSpec) End() token.Pos {
+//line ast/positions.gom:738
+	return importSpecEnd(x, struct{}{})
+//line ast/positions.gom:738
+}
+
+//line ast/positions.gom:745
+func valueSpecPos(x *ValueSpec, _ struct{}) token.Pos {
+//line ast/positions.gom:746
+	v := rt.PtrGet[ValueSpec](x)
+//line ast/positions.gom:747
+	return firstIdentPos(v.Names)
+//line ast/positions.gom:745
+}
+
+//line ast/positions.gom:745
+func (x *ValueSpec) Pos() token.Pos {
+//line ast/positions.gom:745
+	return valueSpecPos(x, struct{}{})
+//line ast/positions.gom:745
+}
+
+//line ast/positions.gom:751
+func valueSpecEnd(x *ValueSpec, _ struct{}) token.Pos {
+//line ast/positions.gom:752
+	v := rt.PtrGet[ValueSpec](x)
+//line ast/positions.gom:753
+	tmp98 := rt.SliceLen[GExpr](v.Values)
+//line ast/positions.gom:753
+	tmp99 := tmp98 > 0
+//line ast/positions.gom:753
+	if tmp99 {
+//line ast/positions.gom:753
+		return LastExprEnd(v.Values)
+//line ast/positions.gom:753
+	} else {
+//line ast/positions.gom:755
+		switch v83 := v.Type.(type) {
+//line ast/positions.gom:755
+		case option.Option_Some[GExpr]:
+//line ast/positions.gom:755
+			return ExprEnd(v83.V0)
+//line ast/positions.gom:755
+		case option.Option_None[GExpr]:
+//line ast/positions.gom:756
+			return lastIdentEnd(v.Names)
+//line ast/positions.gom:756
+		default:
+//line ast/positions.gom:754
+			panic(rt.InvalidVariant("Option", v.Type))
+//line ast/positions.gom:755
+		}
+//line ast/positions.gom:753
+	}
+//line ast/positions.gom:751
+}
+
+//line ast/positions.gom:751
+func (x *ValueSpec) End() token.Pos {
+//line ast/positions.gom:751
+	return valueSpecEnd(x, struct{}{})
+//line ast/positions.gom:751
+}
+
+//line ast/positions.gom:763
+func typeSpecPos(x *TypeSpec, _ struct{}) token.Pos {
+//line ast/positions.gom:764
+	v := rt.PtrGet[TypeSpec](x)
+//line ast/positions.gom:765
+	return identPos(v.Name, struct{}{})
+//line ast/positions.gom:763
+}
+
+//line ast/positions.gom:763
+func (x *TypeSpec) Pos() token.Pos {
+//line ast/positions.gom:763
+	return typeSpecPos(x, struct{}{})
+//line ast/positions.gom:763
+}
+
+//line ast/positions.gom:769
+func typeSpecEnd(x *TypeSpec, _ struct{}) token.Pos {
+//line ast/positions.gom:770
+	v := rt.PtrGet[TypeSpec](x)
+//line ast/positions.gom:771
+	return ExprEnd(v.Type)
+//line ast/positions.gom:769
+}
+
+//line ast/positions.gom:769
+func (x *TypeSpec) End() token.Pos {
+//line ast/positions.gom:769
+	return typeSpecEnd(x, struct{}{})
+//line ast/positions.gom:769
+}
+
+//line ast/positions.gom:776
+func badDeclPos(x *BadDecl, _ struct{}) token.Pos {
+//line ast/positions.gom:777
+	v := rt.PtrGet[BadDecl](x)
+//line ast/positions.gom:778
+	return v.From
+//line ast/positions.gom:776
+}
+
+//line ast/positions.gom:776
+func (x *BadDecl) Pos() token.Pos {
+//line ast/positions.gom:776
+	return badDeclPos(x, struct{}{})
+//line ast/positions.gom:776
+}
+
+//line ast/positions.gom:782
+func badDeclEnd(x *BadDecl, _ struct{}) token.Pos {
+//line ast/positions.gom:783
+	v := rt.PtrGet[BadDecl](x)
+//line ast/positions.gom:784
+	return v.To
+//line ast/positions.gom:782
+}
+
+//line ast/positions.gom:782
+func (x *BadDecl) End() token.Pos {
+//line ast/positions.gom:782
+	return badDeclEnd(x, struct{}{})
+//line ast/positions.gom:782
+}
+
+//line ast/positions.gom:789
+func genDeclPos(x *GenDecl, _ struct{}) token.Pos {
+//line ast/positions.gom:790
+	v := rt.PtrGet[GenDecl](x)
+//line ast/positions.gom:791
+	return v.TokPos
+//line ast/positions.gom:789
+}
+
+//line ast/positions.gom:789
+func (x *GenDecl) Pos() token.Pos {
+//line ast/positions.gom:789
+	return genDeclPos(x, struct{}{})
+//line ast/positions.gom:789
+}
+
+//line ast/positions.gom:795
+func genDeclEnd(x *GenDecl, _ struct{}) token.Pos {
+//line ast/positions.gom:796
+	v := rt.PtrGet[GenDecl](x)
+//line ast/positions.gom:797
+	tmp100 := v.Rparen.IsValid()
+//line ast/positions.gom:797
+	if tmp100 {
+//line ast/positions.gom:797
+		return v.Rparen + token.Pos(1)
+//line ast/positions.gom:797
+	} else {
+//line ast/positions.gom:797
+		return FirstSpecEnd(v.Specs)
+//line ast/positions.gom:797
+	}
+//line ast/positions.gom:795
+}
+
+//line ast/positions.gom:795
+func (x *GenDecl) End() token.Pos {
+//line ast/positions.gom:795
+	return genDeclEnd(x, struct{}{})
+//line ast/positions.gom:795
+}
+
+//line ast/positions.gom:802
+func funcDeclPos(x *FuncDecl, _ struct{}) token.Pos {
+//line ast/positions.gom:803
+	v := rt.PtrGet[FuncDecl](x)
+//line ast/positions.gom:804
+	return funcTypePos(v.Type, struct{}{})
+//line ast/positions.gom:802
+}
+
+//line ast/positions.gom:802
+func (x *FuncDecl) Pos() token.Pos {
+//line ast/positions.gom:802
+	return funcDeclPos(x, struct{}{})
+//line ast/positions.gom:802
+}
+
+//line ast/positions.gom:808
+func funcDeclEnd(x *FuncDecl, _ struct{}) token.Pos {
+//line ast/positions.gom:809
+	v := rt.PtrGet[FuncDecl](x)
+//line ast/positions.gom:810
+	tmp101 := rt.PtrIsNil[BlockStmt](v.Body)
+//line ast/positions.gom:810
+	if tmp101 {
+//line ast/positions.gom:810
+		return funcTypeEnd(v.Type, struct{}{})
+//line ast/positions.gom:810
+	} else {
+//line ast/positions.gom:810
+		return blockStmtEnd(v.Body, struct{}{})
+//line ast/positions.gom:810
+	}
+//line ast/positions.gom:808
+}
+
+//line ast/positions.gom:808
+func (x *FuncDecl) End() token.Pos {
+//line ast/positions.gom:808
+	return funcDeclEnd(x, struct{}{})
+//line ast/positions.gom:808
+}
+
+//line ast/positions.gom:815
+func filePos(x *File, _ struct{}) token.Pos {
 //line ast/positions.gom:816
-func packagePos(x *Package, _ struct{}) token.Pos {
+	v := rt.PtrGet[File](x)
 //line ast/positions.gom:817
-	rt.PtrGet[Package](x)
-//line ast/positions.gom:818
-	return token.NoPos
-//line ast/positions.gom:816
+	return v.Package
+//line ast/positions.gom:815
 }
 
-//line ast/positions.gom:816
-func (x *Package) Pos() token.Pos {
-//line ast/positions.gom:816
-	return packagePos(x, struct{}{})
-//line ast/positions.gom:816
+//line ast/positions.gom:815
+func (x *File) Pos() token.Pos {
+//line ast/positions.gom:815
+	return filePos(x, struct{}{})
+//line ast/positions.gom:815
 }
 
+//line ast/positions.gom:821
+func fileEnd(x *File, _ struct{}) token.Pos {
 //line ast/positions.gom:822
-func packageEnd(x *Package, _ struct{}) token.Pos {
+	v := rt.PtrGet[File](x)
 //line ast/positions.gom:823
+	tmp102 := rt.SliceLen[GDecl](v.Decls)
+//line ast/positions.gom:823
+	tmp103 := tmp102 > 0
+//line ast/positions.gom:823
+	if tmp103 {
+//line ast/positions.gom:823
+		return LastDeclEnd(v.Decls)
+//line ast/positions.gom:823
+	} else {
+//line ast/positions.gom:823
+		return identEnd(v.Name, struct{}{})
+//line ast/positions.gom:823
+	}
+//line ast/positions.gom:821
+}
+
+//line ast/positions.gom:821
+func (x *File) End() token.Pos {
+//line ast/positions.gom:821
+	return fileEnd(x, struct{}{})
+//line ast/positions.gom:821
+}
+
+//line ast/positions.gom:828
+func packagePos(x *Package, _ struct{}) token.Pos {
+//line ast/positions.gom:829
 	rt.PtrGet[Package](x)
-//line ast/positions.gom:824
+//line ast/positions.gom:830
 	return token.NoPos
-//line ast/positions.gom:822
+//line ast/positions.gom:828
 }
 
-//line ast/positions.gom:822
+//line ast/positions.gom:828
+func (x *Package) Pos() token.Pos {
+//line ast/positions.gom:828
+	return packagePos(x, struct{}{})
+//line ast/positions.gom:828
+}
+
+//line ast/positions.gom:834
+func packageEnd(x *Package, _ struct{}) token.Pos {
+//line ast/positions.gom:835
+	rt.PtrGet[Package](x)
+//line ast/positions.gom:836
+	return token.NoPos
+//line ast/positions.gom:834
+}
+
+//line ast/positions.gom:834
 func (x *Package) End() token.Pos {
-//line ast/positions.gom:822
+//line ast/positions.gom:834
 	return packageEnd(x, struct{}{})
-//line ast/positions.gom:822
-}
-
-//line ast/positions.gom:828
-func exprPos(x any) token.Pos {
-//line ast/positions.gom:828
-	switch v80 := x.(type) {
-//line ast/positions.gom:829
-	case *BadExpr:
-//line ast/positions.gom:829
-		v := v80
-//line ast/positions.gom:829
-		return badExprPos(v, struct{}{})
-//line ast/positions.gom:830
-	case *Ident:
-//line ast/positions.gom:830
-		v1 := v80
-//line ast/positions.gom:830
-		return identPos(v1, struct{}{})
-//line ast/positions.gom:831
-	case *Ellipsis:
-//line ast/positions.gom:831
-		v2 := v80
-//line ast/positions.gom:831
-		return ellipsisPos(v2, struct{}{})
-//line ast/positions.gom:832
-	case *BasicLit:
-//line ast/positions.gom:832
-		v3 := v80
-//line ast/positions.gom:832
-		return basicLitPos(v3, struct{}{})
-//line ast/positions.gom:833
-	case *FuncLit:
-//line ast/positions.gom:833
-		v4 := v80
-//line ast/positions.gom:833
-		return funcLitPos(v4, struct{}{})
 //line ast/positions.gom:834
-	case *CompositeLit:
-//line ast/positions.gom:834
-		v5 := v80
-//line ast/positions.gom:834
-		return compositeLitPos(v5, struct{}{})
-//line ast/positions.gom:835
-	case *ParenExpr:
-//line ast/positions.gom:835
-		v6 := v80
-//line ast/positions.gom:835
-		return parenExprPos(v6, struct{}{})
-//line ast/positions.gom:836
-	case *SelectorExpr:
-//line ast/positions.gom:836
-		v7 := v80
-//line ast/positions.gom:836
-		return selectorExprPos(v7, struct{}{})
-//line ast/positions.gom:837
-	case *IndexExpr:
-//line ast/positions.gom:837
-		v8 := v80
-//line ast/positions.gom:837
-		return indexExprPos(v8, struct{}{})
-//line ast/positions.gom:838
-	case *IndexListExpr:
-//line ast/positions.gom:838
-		v9 := v80
-//line ast/positions.gom:838
-		return indexListExprPos(v9, struct{}{})
-//line ast/positions.gom:839
-	case *SliceExpr:
-//line ast/positions.gom:839
-		v10 := v80
-//line ast/positions.gom:839
-		return sliceExprPos(v10, struct{}{})
+}
+
 //line ast/positions.gom:840
-	case *TypeAssertExpr:
-//line ast/positions.gom:840
-		v11 := v80
-//line ast/positions.gom:840
-		return typeAssertExprPos(v11, struct{}{})
+func ExprPos(x GExpr) token.Pos {
 //line ast/positions.gom:841
-	case *CallExpr:
-//line ast/positions.gom:841
-		v12 := v80
-//line ast/positions.gom:841
-		return callExprPos(v12, struct{}{})
-//line ast/positions.gom:842
-	case *StarExpr:
-//line ast/positions.gom:842
-		v13 := v80
-//line ast/positions.gom:842
-		return starExprPos(v13, struct{}{})
-//line ast/positions.gom:843
-	case *UnaryExpr:
-//line ast/positions.gom:843
-		v14 := v80
-//line ast/positions.gom:843
-		return unaryExprPos(v14, struct{}{})
-//line ast/positions.gom:844
-	case *BinaryExpr:
-//line ast/positions.gom:844
-		v15 := v80
-//line ast/positions.gom:844
-		return binaryExprPos(v15, struct{}{})
-//line ast/positions.gom:845
-	case *KeyValueExpr:
-//line ast/positions.gom:845
-		v16 := v80
-//line ast/positions.gom:845
-		return keyValueExprPos(v16, struct{}{})
-//line ast/positions.gom:846
-	case *ArrayType:
-//line ast/positions.gom:846
-		v17 := v80
-//line ast/positions.gom:846
-		return arrayTypePos(v17, struct{}{})
-//line ast/positions.gom:847
-	case *StructType:
-//line ast/positions.gom:847
-		v18 := v80
-//line ast/positions.gom:847
-		return structTypePos(v18, struct{}{})
-//line ast/positions.gom:848
-	case *FuncType:
-//line ast/positions.gom:848
-		v19 := v80
-//line ast/positions.gom:848
-		return funcTypePos(v19, struct{}{})
-//line ast/positions.gom:849
-	case *InterfaceType:
-//line ast/positions.gom:849
-		v20 := v80
-//line ast/positions.gom:849
-		return interfaceTypePos(v20, struct{}{})
-//line ast/positions.gom:850
-	case *MapType:
-//line ast/positions.gom:850
-		v21 := v80
-//line ast/positions.gom:850
-		return mapTypePos(v21, struct{}{})
-//line ast/positions.gom:851
-	case *ChanType:
-//line ast/positions.gom:851
-		v22 := v80
-//line ast/positions.gom:851
-		return chanTypePos(v22, struct{}{})
-//line ast/positions.gom:851
-	default:
-//line ast/positions.gom:852
-		return token.NoPos
-//line ast/positions.gom:828
-	}
-//line ast/positions.gom:828
-}
-
-//line ast/positions.gom:855
-func exprEnd(x any) token.Pos {
-//line ast/positions.gom:855
-	switch v81 := x.(type) {
-//line ast/positions.gom:856
-	case *BadExpr:
-//line ast/positions.gom:856
-		v := v81
-//line ast/positions.gom:856
-		return badExprEnd(v, struct{}{})
-//line ast/positions.gom:857
-	case *Ident:
-//line ast/positions.gom:857
-		v1 := v81
-//line ast/positions.gom:857
-		return identEnd(v1, struct{}{})
-//line ast/positions.gom:858
-	case *Ellipsis:
-//line ast/positions.gom:858
-		v2 := v81
-//line ast/positions.gom:858
-		return ellipsisEnd(v2, struct{}{})
-//line ast/positions.gom:859
-	case *BasicLit:
-//line ast/positions.gom:859
-		v3 := v81
-//line ast/positions.gom:859
-		return basicLitEnd(v3, struct{}{})
-//line ast/positions.gom:860
-	case *FuncLit:
-//line ast/positions.gom:860
-		v4 := v81
-//line ast/positions.gom:860
-		return funcLitEnd(v4, struct{}{})
-//line ast/positions.gom:861
-	case *CompositeLit:
-//line ast/positions.gom:861
-		v5 := v81
-//line ast/positions.gom:861
-		return compositeLitEnd(v5, struct{}{})
-//line ast/positions.gom:862
-	case *ParenExpr:
-//line ast/positions.gom:862
-		v6 := v81
-//line ast/positions.gom:862
-		return parenExprEnd(v6, struct{}{})
-//line ast/positions.gom:863
-	case *SelectorExpr:
-//line ast/positions.gom:863
-		v7 := v81
-//line ast/positions.gom:863
-		return selectorExprEnd(v7, struct{}{})
-//line ast/positions.gom:864
-	case *IndexExpr:
-//line ast/positions.gom:864
-		v8 := v81
-//line ast/positions.gom:864
-		return indexExprEnd(v8, struct{}{})
-//line ast/positions.gom:865
-	case *IndexListExpr:
-//line ast/positions.gom:865
-		v9 := v81
-//line ast/positions.gom:865
-		return indexListExprEnd(v9, struct{}{})
-//line ast/positions.gom:866
-	case *SliceExpr:
-//line ast/positions.gom:866
-		v10 := v81
-//line ast/positions.gom:866
-		return sliceExprEnd(v10, struct{}{})
-//line ast/positions.gom:867
-	case *TypeAssertExpr:
-//line ast/positions.gom:867
-		v11 := v81
-//line ast/positions.gom:867
-		return typeAssertExprEnd(v11, struct{}{})
-//line ast/positions.gom:868
-	case *CallExpr:
-//line ast/positions.gom:868
-		v12 := v81
-//line ast/positions.gom:868
-		return callExprEnd(v12, struct{}{})
-//line ast/positions.gom:869
-	case *StarExpr:
-//line ast/positions.gom:869
-		v13 := v81
-//line ast/positions.gom:869
-		return starExprEnd(v13, struct{}{})
-//line ast/positions.gom:870
-	case *UnaryExpr:
-//line ast/positions.gom:870
-		v14 := v81
-//line ast/positions.gom:870
-		return unaryExprEnd(v14, struct{}{})
-//line ast/positions.gom:871
-	case *BinaryExpr:
-//line ast/positions.gom:871
-		v15 := v81
-//line ast/positions.gom:871
-		return binaryExprEnd(v15, struct{}{})
-//line ast/positions.gom:872
-	case *KeyValueExpr:
-//line ast/positions.gom:872
-		v16 := v81
-//line ast/positions.gom:872
-		return keyValueExprEnd(v16, struct{}{})
-//line ast/positions.gom:873
-	case *ArrayType:
-//line ast/positions.gom:873
-		v17 := v81
-//line ast/positions.gom:873
-		return arrayTypeEnd(v17, struct{}{})
-//line ast/positions.gom:874
-	case *StructType:
-//line ast/positions.gom:874
-		v18 := v81
-//line ast/positions.gom:874
-		return structTypeEnd(v18, struct{}{})
-//line ast/positions.gom:875
-	case *FuncType:
-//line ast/positions.gom:875
-		v19 := v81
-//line ast/positions.gom:875
-		return funcTypeEnd(v19, struct{}{})
-//line ast/positions.gom:876
-	case *InterfaceType:
-//line ast/positions.gom:876
-		v20 := v81
-//line ast/positions.gom:876
-		return interfaceTypeEnd(v20, struct{}{})
-//line ast/positions.gom:877
-	case *MapType:
-//line ast/positions.gom:877
-		v21 := v81
-//line ast/positions.gom:877
-		return mapTypeEnd(v21, struct{}{})
-//line ast/positions.gom:878
-	case *ChanType:
-//line ast/positions.gom:878
-		v22 := v81
-//line ast/positions.gom:878
-		return chanTypeEnd(v22, struct{}{})
-//line ast/positions.gom:878
-	default:
-//line ast/positions.gom:879
-		return token.NoPos
-//line ast/positions.gom:855
-	}
-//line ast/positions.gom:855
-}
-
-//line ast/positions.gom:882
-func stmtPos(x any) token.Pos {
-//line ast/positions.gom:882
-	switch v82 := x.(type) {
-//line ast/positions.gom:883
-	case *BadStmt:
-//line ast/positions.gom:883
-		v := v82
-//line ast/positions.gom:883
-		return badStmtPos(v, struct{}{})
-//line ast/positions.gom:884
-	case *DeclStmt:
-//line ast/positions.gom:884
-		v1 := v82
-//line ast/positions.gom:884
-		return DeclStmtPos(v1, struct{}{})
-//line ast/positions.gom:885
-	case *EmptyStmt:
-//line ast/positions.gom:885
-		v2 := v82
-//line ast/positions.gom:885
-		return emptyStmtPos(v2, struct{}{})
-//line ast/positions.gom:886
-	case *LabeledStmt:
-//line ast/positions.gom:886
-		v3 := v82
-//line ast/positions.gom:886
-		return labeledStmtPos(v3, struct{}{})
-//line ast/positions.gom:887
-	case *ExprStmt:
-//line ast/positions.gom:887
-		v4 := v82
-//line ast/positions.gom:887
-		return ExprStmtPos(v4, struct{}{})
-//line ast/positions.gom:888
-	case *SendStmt:
-//line ast/positions.gom:888
-		v5 := v82
-//line ast/positions.gom:888
-		return sendStmtPos(v5, struct{}{})
-//line ast/positions.gom:889
-	case *IncDecStmt:
-//line ast/positions.gom:889
-		v6 := v82
-//line ast/positions.gom:889
-		return incDecStmtPos(v6, struct{}{})
-//line ast/positions.gom:890
-	case *AssignStmt:
-//line ast/positions.gom:890
-		v7 := v82
-//line ast/positions.gom:890
-		return assignStmtPos(v7, struct{}{})
-//line ast/positions.gom:891
-	case *GoStmt:
-//line ast/positions.gom:891
-		v8 := v82
-//line ast/positions.gom:891
-		return goStmtPos(v8, struct{}{})
-//line ast/positions.gom:892
-	case *DeferStmt:
-//line ast/positions.gom:892
-		v9 := v82
-//line ast/positions.gom:892
-		return deferStmtPos(v9, struct{}{})
-//line ast/positions.gom:893
-	case *ReturnStmt:
-//line ast/positions.gom:893
-		v10 := v82
-//line ast/positions.gom:893
-		return returnStmtPos(v10, struct{}{})
-//line ast/positions.gom:894
-	case *BranchStmt:
-//line ast/positions.gom:894
-		v11 := v82
-//line ast/positions.gom:894
-		return branchStmtPos(v11, struct{}{})
-//line ast/positions.gom:895
-	case *BlockStmt:
-//line ast/positions.gom:895
-		v12 := v82
-//line ast/positions.gom:895
-		return blockStmtPos(v12, struct{}{})
-//line ast/positions.gom:896
-	case *IfStmt:
-//line ast/positions.gom:896
-		v13 := v82
-//line ast/positions.gom:896
-		return ifStmtPos(v13, struct{}{})
-//line ast/positions.gom:897
-	case *CaseClause:
-//line ast/positions.gom:897
-		v14 := v82
-//line ast/positions.gom:897
-		return caseClausePos(v14, struct{}{})
-//line ast/positions.gom:898
-	case *SwitchStmt:
-//line ast/positions.gom:898
-		v15 := v82
-//line ast/positions.gom:898
-		return switchStmtPos(v15, struct{}{})
-//line ast/positions.gom:899
-	case *TypeSwitchStmt:
-//line ast/positions.gom:899
-		v16 := v82
-//line ast/positions.gom:899
-		return typeSwitchStmtPos(v16, struct{}{})
-//line ast/positions.gom:900
-	case *CommClause:
-//line ast/positions.gom:900
-		v17 := v82
-//line ast/positions.gom:900
-		return commClausePos(v17, struct{}{})
-//line ast/positions.gom:901
-	case *SelectStmt:
-//line ast/positions.gom:901
-		v18 := v82
-//line ast/positions.gom:901
-		return selectStmtPos(v18, struct{}{})
-//line ast/positions.gom:902
-	case *ForStmt:
-//line ast/positions.gom:902
-		v19 := v82
-//line ast/positions.gom:902
-		return forStmtPos(v19, struct{}{})
-//line ast/positions.gom:903
-	case *RangeStmt:
-//line ast/positions.gom:903
-		v20 := v82
-//line ast/positions.gom:903
-		return rangeStmtPos(v20, struct{}{})
-//line ast/positions.gom:903
-	default:
-//line ast/positions.gom:904
-		return token.NoPos
-//line ast/positions.gom:882
-	}
-//line ast/positions.gom:882
-}
-
-//line ast/positions.gom:907
-func stmtEnd(x any) token.Pos {
-//line ast/positions.gom:907
-	switch v83 := x.(type) {
-//line ast/positions.gom:908
-	case *BadStmt:
-//line ast/positions.gom:908
-		v := v83
-//line ast/positions.gom:908
-		return badStmtEnd(v, struct{}{})
-//line ast/positions.gom:909
-	case *DeclStmt:
-//line ast/positions.gom:909
-		v1 := v83
-//line ast/positions.gom:909
-		return DeclStmtEnd(v1, struct{}{})
-//line ast/positions.gom:910
-	case *EmptyStmt:
-//line ast/positions.gom:910
-		v2 := v83
-//line ast/positions.gom:910
-		return emptyStmtEnd(v2, struct{}{})
-//line ast/positions.gom:911
-	case *LabeledStmt:
-//line ast/positions.gom:911
-		v3 := v83
-//line ast/positions.gom:911
-		return labeledStmtEnd(v3, struct{}{})
-//line ast/positions.gom:912
-	case *ExprStmt:
-//line ast/positions.gom:912
-		v4 := v83
-//line ast/positions.gom:912
-		return ExprStmtEnd(v4, struct{}{})
-//line ast/positions.gom:913
-	case *SendStmt:
-//line ast/positions.gom:913
-		v5 := v83
-//line ast/positions.gom:913
-		return sendStmtEnd(v5, struct{}{})
-//line ast/positions.gom:914
-	case *IncDecStmt:
-//line ast/positions.gom:914
-		v6 := v83
-//line ast/positions.gom:914
-		return incDecStmtEnd(v6, struct{}{})
-//line ast/positions.gom:915
-	case *AssignStmt:
-//line ast/positions.gom:915
-		v7 := v83
-//line ast/positions.gom:915
-		return assignStmtEnd(v7, struct{}{})
-//line ast/positions.gom:916
-	case *GoStmt:
-//line ast/positions.gom:916
-		v8 := v83
-//line ast/positions.gom:916
-		return goStmtEnd(v8, struct{}{})
-//line ast/positions.gom:917
-	case *DeferStmt:
-//line ast/positions.gom:917
-		v9 := v83
-//line ast/positions.gom:917
-		return deferStmtEnd(v9, struct{}{})
-//line ast/positions.gom:918
-	case *ReturnStmt:
-//line ast/positions.gom:918
-		v10 := v83
-//line ast/positions.gom:918
-		return returnStmtEnd(v10, struct{}{})
-//line ast/positions.gom:919
-	case *BranchStmt:
-//line ast/positions.gom:919
-		v11 := v83
-//line ast/positions.gom:919
-		return branchStmtEnd(v11, struct{}{})
-//line ast/positions.gom:920
-	case *BlockStmt:
-//line ast/positions.gom:920
-		v12 := v83
-//line ast/positions.gom:920
-		return blockStmtEnd(v12, struct{}{})
-//line ast/positions.gom:921
-	case *IfStmt:
-//line ast/positions.gom:921
-		v13 := v83
-//line ast/positions.gom:921
-		return ifStmtEnd(v13, struct{}{})
-//line ast/positions.gom:922
-	case *CaseClause:
-//line ast/positions.gom:922
-		v14 := v83
-//line ast/positions.gom:922
-		return caseClauseEnd(v14, struct{}{})
-//line ast/positions.gom:923
-	case *SwitchStmt:
-//line ast/positions.gom:923
-		v15 := v83
-//line ast/positions.gom:923
-		return switchStmtEnd(v15, struct{}{})
-//line ast/positions.gom:924
-	case *TypeSwitchStmt:
-//line ast/positions.gom:924
-		v16 := v83
-//line ast/positions.gom:924
-		return typeSwitchStmtEnd(v16, struct{}{})
-//line ast/positions.gom:925
-	case *CommClause:
-//line ast/positions.gom:925
-		v17 := v83
-//line ast/positions.gom:925
-		return commClauseEnd(v17, struct{}{})
-//line ast/positions.gom:926
-	case *SelectStmt:
-//line ast/positions.gom:926
-		v18 := v83
-//line ast/positions.gom:926
-		return selectStmtEnd(v18, struct{}{})
-//line ast/positions.gom:927
-	case *ForStmt:
-//line ast/positions.gom:927
-		v19 := v83
-//line ast/positions.gom:927
-		return forStmtEnd(v19, struct{}{})
-//line ast/positions.gom:928
-	case *RangeStmt:
-//line ast/positions.gom:928
-		v20 := v83
-//line ast/positions.gom:928
-		return rangeStmtEnd(v20, struct{}{})
-//line ast/positions.gom:928
-	default:
-//line ast/positions.gom:929
-		return token.NoPos
-//line ast/positions.gom:907
-	}
-//line ast/positions.gom:907
-}
-
-//line ast/positions.gom:932
-func specPos(x any) token.Pos {
-//line ast/positions.gom:932
 	switch v84 := x.(type) {
-//line ast/positions.gom:933
-	case *ImportSpec:
-//line ast/positions.gom:933
-		v := v84
-//line ast/positions.gom:933
-		return importSpecPos(v, struct{}{})
-//line ast/positions.gom:934
-	case *ValueSpec:
-//line ast/positions.gom:934
-		v1 := v84
-//line ast/positions.gom:934
-		return valueSpecPos(v1, struct{}{})
-//line ast/positions.gom:935
-	case *TypeSpec:
-//line ast/positions.gom:935
-		v2 := v84
-//line ast/positions.gom:935
-		return typeSpecPos(v2, struct{}{})
-//line ast/positions.gom:935
+//line ast/positions.gom:841
+	case GExpr_ExprBad:
+//line ast/positions.gom:841
+		return badExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprIdent:
+//line ast/positions.gom:842
+		return identPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprEllipsis:
+//line ast/positions.gom:843
+		return ellipsisPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprBasicLit:
+//line ast/positions.gom:844
+		return basicLitPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprFuncLit:
+//line ast/positions.gom:845
+		return funcLitPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprCompositeLit:
+//line ast/positions.gom:846
+		return compositeLitPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprParen:
+//line ast/positions.gom:847
+		return parenExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprSelector:
+//line ast/positions.gom:848
+		return selectorExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprIndex:
+//line ast/positions.gom:849
+		return indexExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprIndexList:
+//line ast/positions.gom:850
+		return indexListExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprSlice:
+//line ast/positions.gom:851
+		return sliceExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprTypeAssert:
+//line ast/positions.gom:852
+		return typeAssertExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprCall:
+//line ast/positions.gom:853
+		return callExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprStar:
+//line ast/positions.gom:854
+		return starExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprUnary:
+//line ast/positions.gom:855
+		return unaryExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprBinary:
+//line ast/positions.gom:856
+		return binaryExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprKeyValue:
+//line ast/positions.gom:857
+		return keyValueExprPos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprArrayType:
+//line ast/positions.gom:858
+		return arrayTypePos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprStructType:
+//line ast/positions.gom:859
+		return structTypePos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprFuncType:
+//line ast/positions.gom:860
+		return funcTypePos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprInterfaceType:
+//line ast/positions.gom:861
+		return interfaceTypePos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprMapType:
+//line ast/positions.gom:862
+		return mapTypePos(v84.V0, struct{}{})
+//line ast/positions.gom:841
+	case GExpr_ExprChanType:
+//line ast/positions.gom:863
+		return chanTypePos(v84.V0, struct{}{})
+//line ast/positions.gom:863
 	default:
-//line ast/positions.gom:936
-		return token.NoPos
-//line ast/positions.gom:932
+//line ast/positions.gom:840
+		panic(rt.InvalidVariant("GExpr", x))
+//line ast/positions.gom:841
 	}
-//line ast/positions.gom:932
+//line ast/positions.gom:840
 }
 
-//line ast/positions.gom:939
-func specEnd(x any) token.Pos {
-//line ast/positions.gom:939
+//line ast/positions.gom:866
+func ExprEnd(x GExpr) token.Pos {
+//line ast/positions.gom:867
 	switch v85 := x.(type) {
-//line ast/positions.gom:940
-	case *ImportSpec:
-//line ast/positions.gom:940
-		v := v85
-//line ast/positions.gom:940
-		return importSpecEnd(v, struct{}{})
-//line ast/positions.gom:941
-	case *ValueSpec:
-//line ast/positions.gom:941
-		v1 := v85
-//line ast/positions.gom:941
-		return valueSpecEnd(v1, struct{}{})
-//line ast/positions.gom:942
-	case *TypeSpec:
-//line ast/positions.gom:942
-		v2 := v85
-//line ast/positions.gom:942
-		return typeSpecEnd(v2, struct{}{})
-//line ast/positions.gom:942
+//line ast/positions.gom:867
+	case GExpr_ExprBad:
+//line ast/positions.gom:867
+		return badExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprIdent:
+//line ast/positions.gom:868
+		return identEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprEllipsis:
+//line ast/positions.gom:869
+		return ellipsisEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprBasicLit:
+//line ast/positions.gom:870
+		return basicLitEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprFuncLit:
+//line ast/positions.gom:871
+		return funcLitEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprCompositeLit:
+//line ast/positions.gom:872
+		return compositeLitEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprParen:
+//line ast/positions.gom:873
+		return parenExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprSelector:
+//line ast/positions.gom:874
+		return selectorExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprIndex:
+//line ast/positions.gom:875
+		return indexExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprIndexList:
+//line ast/positions.gom:876
+		return indexListExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprSlice:
+//line ast/positions.gom:877
+		return sliceExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprTypeAssert:
+//line ast/positions.gom:878
+		return typeAssertExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprCall:
+//line ast/positions.gom:879
+		return callExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprStar:
+//line ast/positions.gom:880
+		return starExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprUnary:
+//line ast/positions.gom:881
+		return unaryExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprBinary:
+//line ast/positions.gom:882
+		return binaryExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprKeyValue:
+//line ast/positions.gom:883
+		return keyValueExprEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprArrayType:
+//line ast/positions.gom:884
+		return arrayTypeEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprStructType:
+//line ast/positions.gom:885
+		return structTypeEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprFuncType:
+//line ast/positions.gom:886
+		return funcTypeEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprInterfaceType:
+//line ast/positions.gom:887
+		return interfaceTypeEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprMapType:
+//line ast/positions.gom:888
+		return mapTypeEnd(v85.V0, struct{}{})
+//line ast/positions.gom:867
+	case GExpr_ExprChanType:
+//line ast/positions.gom:889
+		return chanTypeEnd(v85.V0, struct{}{})
+//line ast/positions.gom:889
 	default:
-//line ast/positions.gom:943
-		return token.NoPos
-//line ast/positions.gom:939
+//line ast/positions.gom:866
+		panic(rt.InvalidVariant("GExpr", x))
+//line ast/positions.gom:867
 	}
-//line ast/positions.gom:939
+//line ast/positions.gom:866
 }
 
-//line ast/positions.gom:946
-func declPos(x any) token.Pos {
-//line ast/positions.gom:946
+//line ast/positions.gom:892
+func StmtPos(x GStmt) token.Pos {
+//line ast/positions.gom:893
 	switch v86 := x.(type) {
-//line ast/positions.gom:947
-	case *BadDecl:
-//line ast/positions.gom:947
-		v := v86
-//line ast/positions.gom:947
-		return badDeclPos(v, struct{}{})
-//line ast/positions.gom:948
-	case *GenDecl:
-//line ast/positions.gom:948
-		v1 := v86
-//line ast/positions.gom:948
-		return genDeclPos(v1, struct{}{})
-//line ast/positions.gom:949
-	case *FuncDecl:
-//line ast/positions.gom:949
-		v2 := v86
-//line ast/positions.gom:949
-		return funcDeclPos(v2, struct{}{})
-//line ast/positions.gom:949
+//line ast/positions.gom:893
+	case GStmt_StmtBad:
+//line ast/positions.gom:893
+		return badStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtDeclStmt:
+//line ast/positions.gom:894
+		return DeclStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtEmpty:
+//line ast/positions.gom:895
+		return emptyStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtLabeled:
+//line ast/positions.gom:896
+		return labeledStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtExprStmt:
+//line ast/positions.gom:897
+		return ExprStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtSend:
+//line ast/positions.gom:898
+		return sendStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtIncDec:
+//line ast/positions.gom:899
+		return incDecStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtAssign:
+//line ast/positions.gom:900
+		return assignStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtGo:
+//line ast/positions.gom:901
+		return goStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtDefer:
+//line ast/positions.gom:902
+		return deferStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtReturn:
+//line ast/positions.gom:903
+		return returnStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtBranch:
+//line ast/positions.gom:904
+		return branchStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtBlock:
+//line ast/positions.gom:905
+		return blockStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtIf:
+//line ast/positions.gom:906
+		return ifStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtCaseClause:
+//line ast/positions.gom:907
+		return caseClausePos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtSwitch:
+//line ast/positions.gom:908
+		return switchStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtTypeSwitch:
+//line ast/positions.gom:909
+		return typeSwitchStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtCommClause:
+//line ast/positions.gom:910
+		return commClausePos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtSelect:
+//line ast/positions.gom:911
+		return selectStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtFor:
+//line ast/positions.gom:912
+		return forStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:893
+	case GStmt_StmtRange:
+//line ast/positions.gom:913
+		return rangeStmtPos(v86.V0, struct{}{})
+//line ast/positions.gom:913
 	default:
-//line ast/positions.gom:950
-		return token.NoPos
-//line ast/positions.gom:946
+//line ast/positions.gom:892
+		panic(rt.InvalidVariant("GStmt", x))
+//line ast/positions.gom:893
 	}
-//line ast/positions.gom:946
+//line ast/positions.gom:892
 }
 
-//line ast/positions.gom:953
-func declEnd(x any) token.Pos {
-//line ast/positions.gom:953
+//line ast/positions.gom:916
+func StmtEnd(x GStmt) token.Pos {
+//line ast/positions.gom:917
 	switch v87 := x.(type) {
-//line ast/positions.gom:954
-	case *BadDecl:
-//line ast/positions.gom:954
-		v := v87
-//line ast/positions.gom:954
-		return badDeclEnd(v, struct{}{})
-//line ast/positions.gom:955
-	case *GenDecl:
-//line ast/positions.gom:955
-		v1 := v87
-//line ast/positions.gom:955
-		return genDeclEnd(v1, struct{}{})
-//line ast/positions.gom:956
-	case *FuncDecl:
-//line ast/positions.gom:956
-		v2 := v87
-//line ast/positions.gom:956
-		return funcDeclEnd(v2, struct{}{})
-//line ast/positions.gom:956
+//line ast/positions.gom:917
+	case GStmt_StmtBad:
+//line ast/positions.gom:917
+		return badStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtDeclStmt:
+//line ast/positions.gom:918
+		return DeclStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtEmpty:
+//line ast/positions.gom:919
+		return emptyStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtLabeled:
+//line ast/positions.gom:920
+		return labeledStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtExprStmt:
+//line ast/positions.gom:921
+		return ExprStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtSend:
+//line ast/positions.gom:922
+		return sendStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtIncDec:
+//line ast/positions.gom:923
+		return incDecStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtAssign:
+//line ast/positions.gom:924
+		return assignStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtGo:
+//line ast/positions.gom:925
+		return goStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtDefer:
+//line ast/positions.gom:926
+		return deferStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtReturn:
+//line ast/positions.gom:927
+		return returnStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtBranch:
+//line ast/positions.gom:928
+		return branchStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtBlock:
+//line ast/positions.gom:929
+		return blockStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtIf:
+//line ast/positions.gom:930
+		return ifStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtCaseClause:
+//line ast/positions.gom:931
+		return caseClauseEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtSwitch:
+//line ast/positions.gom:932
+		return switchStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtTypeSwitch:
+//line ast/positions.gom:933
+		return typeSwitchStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtCommClause:
+//line ast/positions.gom:934
+		return commClauseEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtSelect:
+//line ast/positions.gom:935
+		return selectStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtFor:
+//line ast/positions.gom:936
+		return forStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:917
+	case GStmt_StmtRange:
+//line ast/positions.gom:937
+		return rangeStmtEnd(v87.V0, struct{}{})
+//line ast/positions.gom:937
 	default:
-//line ast/positions.gom:957
-		return token.NoPos
-//line ast/positions.gom:953
+//line ast/positions.gom:916
+		panic(rt.InvalidVariant("GStmt", x))
+//line ast/positions.gom:917
 	}
-//line ast/positions.gom:953
+//line ast/positions.gom:916
 }
 
-//line ast/positions.gom:960
-func nodePos(x any) token.Pos {
-//line ast/positions.gom:960
+//line ast/positions.gom:940
+func SpecPos(x GSpec) token.Pos {
+//line ast/positions.gom:941
 	switch v88 := x.(type) {
-//line ast/positions.gom:961
-	case *Comment:
-//line ast/positions.gom:961
-		v := v88
-//line ast/positions.gom:961
-		return commentPos(v, struct{}{})
-//line ast/positions.gom:962
-	case *CommentGroup:
-//line ast/positions.gom:962
-		v1 := v88
-//line ast/positions.gom:962
-		return commentGroupPos(v1, struct{}{})
-//line ast/positions.gom:963
-	case *Field:
-//line ast/positions.gom:963
-		v2 := v88
-//line ast/positions.gom:963
-		return fieldPos(v2, struct{}{})
-//line ast/positions.gom:964
-	case *FieldList:
-//line ast/positions.gom:964
-		v3 := v88
-//line ast/positions.gom:964
-		return fieldListPos(v3, struct{}{})
-//line ast/positions.gom:965
-	case *File:
-//line ast/positions.gom:965
-		v4 := v88
-//line ast/positions.gom:965
-		return filePos(v4, struct{}{})
-//line ast/positions.gom:966
-	case *Package:
-//line ast/positions.gom:966
-		v5 := v88
-//line ast/positions.gom:966
-		return packagePos(v5, struct{}{})
-//line ast/positions.gom:967
-	case *BadExpr:
-//line ast/positions.gom:967
-		v6 := v88
-//line ast/positions.gom:967
-		return badExprPos(v6, struct{}{})
-//line ast/positions.gom:968
-	case *Ident:
-//line ast/positions.gom:968
-		v7 := v88
-//line ast/positions.gom:968
-		return identPos(v7, struct{}{})
-//line ast/positions.gom:969
-	case *Ellipsis:
-//line ast/positions.gom:969
-		v8 := v88
-//line ast/positions.gom:969
-		return ellipsisPos(v8, struct{}{})
-//line ast/positions.gom:970
-	case *BasicLit:
-//line ast/positions.gom:970
-		v9 := v88
-//line ast/positions.gom:970
-		return basicLitPos(v9, struct{}{})
-//line ast/positions.gom:971
-	case *FuncLit:
-//line ast/positions.gom:971
-		v10 := v88
-//line ast/positions.gom:971
-		return funcLitPos(v10, struct{}{})
-//line ast/positions.gom:972
-	case *CompositeLit:
-//line ast/positions.gom:972
-		v11 := v88
-//line ast/positions.gom:972
-		return compositeLitPos(v11, struct{}{})
-//line ast/positions.gom:973
-	case *ParenExpr:
-//line ast/positions.gom:973
-		v12 := v88
-//line ast/positions.gom:973
-		return parenExprPos(v12, struct{}{})
-//line ast/positions.gom:974
-	case *SelectorExpr:
-//line ast/positions.gom:974
-		v13 := v88
-//line ast/positions.gom:974
-		return selectorExprPos(v13, struct{}{})
-//line ast/positions.gom:975
-	case *IndexExpr:
-//line ast/positions.gom:975
-		v14 := v88
-//line ast/positions.gom:975
-		return indexExprPos(v14, struct{}{})
-//line ast/positions.gom:976
-	case *IndexListExpr:
-//line ast/positions.gom:976
-		v15 := v88
-//line ast/positions.gom:976
-		return indexListExprPos(v15, struct{}{})
-//line ast/positions.gom:977
-	case *SliceExpr:
-//line ast/positions.gom:977
-		v16 := v88
-//line ast/positions.gom:977
-		return sliceExprPos(v16, struct{}{})
-//line ast/positions.gom:978
-	case *TypeAssertExpr:
-//line ast/positions.gom:978
-		v17 := v88
-//line ast/positions.gom:978
-		return typeAssertExprPos(v17, struct{}{})
-//line ast/positions.gom:979
-	case *CallExpr:
-//line ast/positions.gom:979
-		v18 := v88
-//line ast/positions.gom:979
-		return callExprPos(v18, struct{}{})
-//line ast/positions.gom:980
-	case *StarExpr:
-//line ast/positions.gom:980
-		v19 := v88
-//line ast/positions.gom:980
-		return starExprPos(v19, struct{}{})
-//line ast/positions.gom:981
-	case *UnaryExpr:
-//line ast/positions.gom:981
-		v20 := v88
-//line ast/positions.gom:981
-		return unaryExprPos(v20, struct{}{})
-//line ast/positions.gom:982
-	case *BinaryExpr:
-//line ast/positions.gom:982
-		v21 := v88
-//line ast/positions.gom:982
-		return binaryExprPos(v21, struct{}{})
-//line ast/positions.gom:983
-	case *KeyValueExpr:
-//line ast/positions.gom:983
-		v22 := v88
-//line ast/positions.gom:983
-		return keyValueExprPos(v22, struct{}{})
-//line ast/positions.gom:984
-	case *ArrayType:
-//line ast/positions.gom:984
-		v23 := v88
-//line ast/positions.gom:984
-		return arrayTypePos(v23, struct{}{})
-//line ast/positions.gom:985
-	case *StructType:
-//line ast/positions.gom:985
-		v24 := v88
-//line ast/positions.gom:985
-		return structTypePos(v24, struct{}{})
-//line ast/positions.gom:986
-	case *FuncType:
-//line ast/positions.gom:986
-		v25 := v88
-//line ast/positions.gom:986
-		return funcTypePos(v25, struct{}{})
-//line ast/positions.gom:987
-	case *InterfaceType:
-//line ast/positions.gom:987
-		v26 := v88
-//line ast/positions.gom:987
-		return interfaceTypePos(v26, struct{}{})
-//line ast/positions.gom:988
-	case *MapType:
-//line ast/positions.gom:988
-		v27 := v88
-//line ast/positions.gom:988
-		return mapTypePos(v27, struct{}{})
-//line ast/positions.gom:989
-	case *ChanType:
-//line ast/positions.gom:989
-		v28 := v88
-//line ast/positions.gom:989
-		return chanTypePos(v28, struct{}{})
-//line ast/positions.gom:990
-	case *BadStmt:
-//line ast/positions.gom:990
-		v29 := v88
-//line ast/positions.gom:990
-		return badStmtPos(v29, struct{}{})
-//line ast/positions.gom:991
-	case *DeclStmt:
-//line ast/positions.gom:991
-		v30 := v88
-//line ast/positions.gom:991
-		return DeclStmtPos(v30, struct{}{})
-//line ast/positions.gom:992
-	case *EmptyStmt:
-//line ast/positions.gom:992
-		v31 := v88
-//line ast/positions.gom:992
-		return emptyStmtPos(v31, struct{}{})
-//line ast/positions.gom:993
-	case *LabeledStmt:
-//line ast/positions.gom:993
-		v32 := v88
-//line ast/positions.gom:993
-		return labeledStmtPos(v32, struct{}{})
-//line ast/positions.gom:994
-	case *ExprStmt:
-//line ast/positions.gom:994
-		v33 := v88
-//line ast/positions.gom:994
-		return ExprStmtPos(v33, struct{}{})
-//line ast/positions.gom:995
-	case *SendStmt:
-//line ast/positions.gom:995
-		v34 := v88
-//line ast/positions.gom:995
-		return sendStmtPos(v34, struct{}{})
-//line ast/positions.gom:996
-	case *IncDecStmt:
-//line ast/positions.gom:996
-		v35 := v88
-//line ast/positions.gom:996
-		return incDecStmtPos(v35, struct{}{})
-//line ast/positions.gom:997
-	case *AssignStmt:
-//line ast/positions.gom:997
-		v36 := v88
-//line ast/positions.gom:997
-		return assignStmtPos(v36, struct{}{})
-//line ast/positions.gom:998
-	case *GoStmt:
-//line ast/positions.gom:998
-		v37 := v88
-//line ast/positions.gom:998
-		return goStmtPos(v37, struct{}{})
-//line ast/positions.gom:999
-	case *DeferStmt:
-//line ast/positions.gom:999
-		v38 := v88
-//line ast/positions.gom:999
-		return deferStmtPos(v38, struct{}{})
-//line ast/positions.gom:1000
-	case *ReturnStmt:
-//line ast/positions.gom:1000
-		v39 := v88
-//line ast/positions.gom:1000
-		return returnStmtPos(v39, struct{}{})
-//line ast/positions.gom:1001
-	case *BranchStmt:
-//line ast/positions.gom:1001
-		v40 := v88
-//line ast/positions.gom:1001
-		return branchStmtPos(v40, struct{}{})
-//line ast/positions.gom:1002
-	case *BlockStmt:
-//line ast/positions.gom:1002
-		v41 := v88
-//line ast/positions.gom:1002
-		return blockStmtPos(v41, struct{}{})
-//line ast/positions.gom:1003
-	case *IfStmt:
-//line ast/positions.gom:1003
-		v42 := v88
-//line ast/positions.gom:1003
-		return ifStmtPos(v42, struct{}{})
-//line ast/positions.gom:1004
-	case *CaseClause:
-//line ast/positions.gom:1004
-		v43 := v88
-//line ast/positions.gom:1004
-		return caseClausePos(v43, struct{}{})
-//line ast/positions.gom:1005
-	case *SwitchStmt:
-//line ast/positions.gom:1005
-		v44 := v88
-//line ast/positions.gom:1005
-		return switchStmtPos(v44, struct{}{})
-//line ast/positions.gom:1006
-	case *TypeSwitchStmt:
-//line ast/positions.gom:1006
-		v45 := v88
-//line ast/positions.gom:1006
-		return typeSwitchStmtPos(v45, struct{}{})
-//line ast/positions.gom:1007
-	case *CommClause:
-//line ast/positions.gom:1007
-		v46 := v88
-//line ast/positions.gom:1007
-		return commClausePos(v46, struct{}{})
-//line ast/positions.gom:1008
-	case *SelectStmt:
-//line ast/positions.gom:1008
-		v47 := v88
-//line ast/positions.gom:1008
-		return selectStmtPos(v47, struct{}{})
-//line ast/positions.gom:1009
-	case *ForStmt:
-//line ast/positions.gom:1009
-		v48 := v88
-//line ast/positions.gom:1009
-		return forStmtPos(v48, struct{}{})
-//line ast/positions.gom:1010
-	case *RangeStmt:
-//line ast/positions.gom:1010
-		v49 := v88
-//line ast/positions.gom:1010
-		return rangeStmtPos(v49, struct{}{})
-//line ast/positions.gom:1011
-	case *ImportSpec:
-//line ast/positions.gom:1011
-		v50 := v88
-//line ast/positions.gom:1011
-		return importSpecPos(v50, struct{}{})
-//line ast/positions.gom:1012
-	case *ValueSpec:
-//line ast/positions.gom:1012
-		v51 := v88
-//line ast/positions.gom:1012
-		return valueSpecPos(v51, struct{}{})
-//line ast/positions.gom:1013
-	case *TypeSpec:
-//line ast/positions.gom:1013
-		v52 := v88
-//line ast/positions.gom:1013
-		return typeSpecPos(v52, struct{}{})
-//line ast/positions.gom:1014
-	case *BadDecl:
-//line ast/positions.gom:1014
-		v53 := v88
-//line ast/positions.gom:1014
-		return badDeclPos(v53, struct{}{})
-//line ast/positions.gom:1015
-	case *GenDecl:
-//line ast/positions.gom:1015
-		v54 := v88
-//line ast/positions.gom:1015
-		return genDeclPos(v54, struct{}{})
-//line ast/positions.gom:1016
-	case *FuncDecl:
-//line ast/positions.gom:1016
-		v55 := v88
-//line ast/positions.gom:1016
-		return funcDeclPos(v55, struct{}{})
-//line ast/positions.gom:1016
+//line ast/positions.gom:941
+	case GSpec_SpecImport:
+//line ast/positions.gom:941
+		return importSpecPos(v88.V0, struct{}{})
+//line ast/positions.gom:941
+	case GSpec_SpecValue:
+//line ast/positions.gom:942
+		return valueSpecPos(v88.V0, struct{}{})
+//line ast/positions.gom:941
+	case GSpec_SpecType:
+//line ast/positions.gom:943
+		return typeSpecPos(v88.V0, struct{}{})
+//line ast/positions.gom:943
 	default:
-//line ast/positions.gom:1017
-		return token.NoPos
-//line ast/positions.gom:960
+//line ast/positions.gom:940
+		panic(rt.InvalidVariant("GSpec", x))
+//line ast/positions.gom:941
 	}
-//line ast/positions.gom:960
+//line ast/positions.gom:940
 }
 
-//line ast/positions.gom:1020
-func nodeEnd(x any) token.Pos {
-//line ast/positions.gom:1020
+//line ast/positions.gom:946
+func SpecEnd(x GSpec) token.Pos {
+//line ast/positions.gom:947
 	switch v89 := x.(type) {
-//line ast/positions.gom:1021
-	case *Comment:
-//line ast/positions.gom:1021
-		v := v89
-//line ast/positions.gom:1021
-		return commentEnd(v, struct{}{})
-//line ast/positions.gom:1022
-	case *CommentGroup:
-//line ast/positions.gom:1022
-		v1 := v89
-//line ast/positions.gom:1022
-		return commentGroupEnd(v1, struct{}{})
-//line ast/positions.gom:1023
-	case *Field:
-//line ast/positions.gom:1023
-		v2 := v89
-//line ast/positions.gom:1023
-		return fieldEnd(v2, struct{}{})
-//line ast/positions.gom:1024
-	case *FieldList:
-//line ast/positions.gom:1024
-		v3 := v89
-//line ast/positions.gom:1024
-		return fieldListEnd(v3, struct{}{})
-//line ast/positions.gom:1025
-	case *File:
-//line ast/positions.gom:1025
-		v4 := v89
-//line ast/positions.gom:1025
-		return fileEnd(v4, struct{}{})
-//line ast/positions.gom:1026
-	case *Package:
-//line ast/positions.gom:1026
-		v5 := v89
-//line ast/positions.gom:1026
-		return packageEnd(v5, struct{}{})
-//line ast/positions.gom:1027
-	case *BadExpr:
-//line ast/positions.gom:1027
-		v6 := v89
-//line ast/positions.gom:1027
-		return badExprEnd(v6, struct{}{})
-//line ast/positions.gom:1028
-	case *Ident:
-//line ast/positions.gom:1028
-		v7 := v89
-//line ast/positions.gom:1028
-		return identEnd(v7, struct{}{})
-//line ast/positions.gom:1029
-	case *Ellipsis:
-//line ast/positions.gom:1029
-		v8 := v89
-//line ast/positions.gom:1029
-		return ellipsisEnd(v8, struct{}{})
-//line ast/positions.gom:1030
-	case *BasicLit:
-//line ast/positions.gom:1030
-		v9 := v89
-//line ast/positions.gom:1030
-		return basicLitEnd(v9, struct{}{})
-//line ast/positions.gom:1031
-	case *FuncLit:
-//line ast/positions.gom:1031
-		v10 := v89
-//line ast/positions.gom:1031
-		return funcLitEnd(v10, struct{}{})
-//line ast/positions.gom:1032
-	case *CompositeLit:
-//line ast/positions.gom:1032
-		v11 := v89
-//line ast/positions.gom:1032
-		return compositeLitEnd(v11, struct{}{})
-//line ast/positions.gom:1033
-	case *ParenExpr:
-//line ast/positions.gom:1033
-		v12 := v89
-//line ast/positions.gom:1033
-		return parenExprEnd(v12, struct{}{})
-//line ast/positions.gom:1034
-	case *SelectorExpr:
-//line ast/positions.gom:1034
-		v13 := v89
-//line ast/positions.gom:1034
-		return selectorExprEnd(v13, struct{}{})
-//line ast/positions.gom:1035
-	case *IndexExpr:
-//line ast/positions.gom:1035
-		v14 := v89
-//line ast/positions.gom:1035
-		return indexExprEnd(v14, struct{}{})
-//line ast/positions.gom:1036
-	case *IndexListExpr:
-//line ast/positions.gom:1036
-		v15 := v89
-//line ast/positions.gom:1036
-		return indexListExprEnd(v15, struct{}{})
-//line ast/positions.gom:1037
-	case *SliceExpr:
-//line ast/positions.gom:1037
-		v16 := v89
-//line ast/positions.gom:1037
-		return sliceExprEnd(v16, struct{}{})
-//line ast/positions.gom:1038
-	case *TypeAssertExpr:
-//line ast/positions.gom:1038
-		v17 := v89
-//line ast/positions.gom:1038
-		return typeAssertExprEnd(v17, struct{}{})
-//line ast/positions.gom:1039
-	case *CallExpr:
-//line ast/positions.gom:1039
-		v18 := v89
-//line ast/positions.gom:1039
-		return callExprEnd(v18, struct{}{})
-//line ast/positions.gom:1040
-	case *StarExpr:
-//line ast/positions.gom:1040
-		v19 := v89
-//line ast/positions.gom:1040
-		return starExprEnd(v19, struct{}{})
-//line ast/positions.gom:1041
-	case *UnaryExpr:
-//line ast/positions.gom:1041
-		v20 := v89
-//line ast/positions.gom:1041
-		return unaryExprEnd(v20, struct{}{})
-//line ast/positions.gom:1042
-	case *BinaryExpr:
-//line ast/positions.gom:1042
-		v21 := v89
-//line ast/positions.gom:1042
-		return binaryExprEnd(v21, struct{}{})
-//line ast/positions.gom:1043
-	case *KeyValueExpr:
-//line ast/positions.gom:1043
-		v22 := v89
-//line ast/positions.gom:1043
-		return keyValueExprEnd(v22, struct{}{})
-//line ast/positions.gom:1044
-	case *ArrayType:
-//line ast/positions.gom:1044
-		v23 := v89
-//line ast/positions.gom:1044
-		return arrayTypeEnd(v23, struct{}{})
-//line ast/positions.gom:1045
-	case *StructType:
-//line ast/positions.gom:1045
-		v24 := v89
-//line ast/positions.gom:1045
-		return structTypeEnd(v24, struct{}{})
-//line ast/positions.gom:1046
-	case *FuncType:
-//line ast/positions.gom:1046
-		v25 := v89
-//line ast/positions.gom:1046
-		return funcTypeEnd(v25, struct{}{})
-//line ast/positions.gom:1047
-	case *InterfaceType:
-//line ast/positions.gom:1047
-		v26 := v89
-//line ast/positions.gom:1047
-		return interfaceTypeEnd(v26, struct{}{})
-//line ast/positions.gom:1048
-	case *MapType:
-//line ast/positions.gom:1048
-		v27 := v89
-//line ast/positions.gom:1048
-		return mapTypeEnd(v27, struct{}{})
-//line ast/positions.gom:1049
-	case *ChanType:
-//line ast/positions.gom:1049
-		v28 := v89
-//line ast/positions.gom:1049
-		return chanTypeEnd(v28, struct{}{})
-//line ast/positions.gom:1050
-	case *BadStmt:
-//line ast/positions.gom:1050
-		v29 := v89
-//line ast/positions.gom:1050
-		return badStmtEnd(v29, struct{}{})
-//line ast/positions.gom:1051
-	case *DeclStmt:
-//line ast/positions.gom:1051
-		v30 := v89
-//line ast/positions.gom:1051
-		return DeclStmtEnd(v30, struct{}{})
-//line ast/positions.gom:1052
-	case *EmptyStmt:
-//line ast/positions.gom:1052
-		v31 := v89
-//line ast/positions.gom:1052
-		return emptyStmtEnd(v31, struct{}{})
-//line ast/positions.gom:1053
-	case *LabeledStmt:
-//line ast/positions.gom:1053
-		v32 := v89
-//line ast/positions.gom:1053
-		return labeledStmtEnd(v32, struct{}{})
-//line ast/positions.gom:1054
-	case *ExprStmt:
-//line ast/positions.gom:1054
-		v33 := v89
-//line ast/positions.gom:1054
-		return ExprStmtEnd(v33, struct{}{})
-//line ast/positions.gom:1055
-	case *SendStmt:
-//line ast/positions.gom:1055
-		v34 := v89
-//line ast/positions.gom:1055
-		return sendStmtEnd(v34, struct{}{})
-//line ast/positions.gom:1056
-	case *IncDecStmt:
-//line ast/positions.gom:1056
-		v35 := v89
-//line ast/positions.gom:1056
-		return incDecStmtEnd(v35, struct{}{})
-//line ast/positions.gom:1057
-	case *AssignStmt:
-//line ast/positions.gom:1057
-		v36 := v89
-//line ast/positions.gom:1057
-		return assignStmtEnd(v36, struct{}{})
-//line ast/positions.gom:1058
-	case *GoStmt:
-//line ast/positions.gom:1058
-		v37 := v89
-//line ast/positions.gom:1058
-		return goStmtEnd(v37, struct{}{})
-//line ast/positions.gom:1059
-	case *DeferStmt:
-//line ast/positions.gom:1059
-		v38 := v89
-//line ast/positions.gom:1059
-		return deferStmtEnd(v38, struct{}{})
-//line ast/positions.gom:1060
-	case *ReturnStmt:
-//line ast/positions.gom:1060
-		v39 := v89
-//line ast/positions.gom:1060
-		return returnStmtEnd(v39, struct{}{})
-//line ast/positions.gom:1061
-	case *BranchStmt:
-//line ast/positions.gom:1061
-		v40 := v89
-//line ast/positions.gom:1061
-		return branchStmtEnd(v40, struct{}{})
-//line ast/positions.gom:1062
-	case *BlockStmt:
-//line ast/positions.gom:1062
-		v41 := v89
-//line ast/positions.gom:1062
-		return blockStmtEnd(v41, struct{}{})
-//line ast/positions.gom:1063
-	case *IfStmt:
-//line ast/positions.gom:1063
-		v42 := v89
-//line ast/positions.gom:1063
-		return ifStmtEnd(v42, struct{}{})
-//line ast/positions.gom:1064
-	case *CaseClause:
-//line ast/positions.gom:1064
-		v43 := v89
-//line ast/positions.gom:1064
-		return caseClauseEnd(v43, struct{}{})
-//line ast/positions.gom:1065
-	case *SwitchStmt:
-//line ast/positions.gom:1065
-		v44 := v89
-//line ast/positions.gom:1065
-		return switchStmtEnd(v44, struct{}{})
-//line ast/positions.gom:1066
-	case *TypeSwitchStmt:
-//line ast/positions.gom:1066
-		v45 := v89
-//line ast/positions.gom:1066
-		return typeSwitchStmtEnd(v45, struct{}{})
-//line ast/positions.gom:1067
-	case *CommClause:
-//line ast/positions.gom:1067
-		v46 := v89
-//line ast/positions.gom:1067
-		return commClauseEnd(v46, struct{}{})
-//line ast/positions.gom:1068
-	case *SelectStmt:
-//line ast/positions.gom:1068
-		v47 := v89
-//line ast/positions.gom:1068
-		return selectStmtEnd(v47, struct{}{})
-//line ast/positions.gom:1069
-	case *ForStmt:
-//line ast/positions.gom:1069
-		v48 := v89
-//line ast/positions.gom:1069
-		return forStmtEnd(v48, struct{}{})
-//line ast/positions.gom:1070
-	case *RangeStmt:
-//line ast/positions.gom:1070
-		v49 := v89
-//line ast/positions.gom:1070
-		return rangeStmtEnd(v49, struct{}{})
-//line ast/positions.gom:1071
-	case *ImportSpec:
-//line ast/positions.gom:1071
-		v50 := v89
-//line ast/positions.gom:1071
-		return importSpecEnd(v50, struct{}{})
-//line ast/positions.gom:1072
-	case *ValueSpec:
-//line ast/positions.gom:1072
-		v51 := v89
-//line ast/positions.gom:1072
-		return valueSpecEnd(v51, struct{}{})
-//line ast/positions.gom:1073
-	case *TypeSpec:
-//line ast/positions.gom:1073
-		v52 := v89
-//line ast/positions.gom:1073
-		return typeSpecEnd(v52, struct{}{})
-//line ast/positions.gom:1074
-	case *BadDecl:
-//line ast/positions.gom:1074
-		v53 := v89
-//line ast/positions.gom:1074
-		return badDeclEnd(v53, struct{}{})
-//line ast/positions.gom:1075
-	case *GenDecl:
-//line ast/positions.gom:1075
-		v54 := v89
-//line ast/positions.gom:1075
-		return genDeclEnd(v54, struct{}{})
-//line ast/positions.gom:1076
-	case *FuncDecl:
-//line ast/positions.gom:1076
-		v55 := v89
-//line ast/positions.gom:1076
-		return funcDeclEnd(v55, struct{}{})
-//line ast/positions.gom:1076
+//line ast/positions.gom:947
+	case GSpec_SpecImport:
+//line ast/positions.gom:947
+		return importSpecEnd(v89.V0, struct{}{})
+//line ast/positions.gom:947
+	case GSpec_SpecValue:
+//line ast/positions.gom:948
+		return valueSpecEnd(v89.V0, struct{}{})
+//line ast/positions.gom:947
+	case GSpec_SpecType:
+//line ast/positions.gom:949
+		return typeSpecEnd(v89.V0, struct{}{})
+//line ast/positions.gom:949
 	default:
-//line ast/positions.gom:1077
-		return token.NoPos
-//line ast/positions.gom:1020
+//line ast/positions.gom:946
+		panic(rt.InvalidVariant("GSpec", x))
+//line ast/positions.gom:947
 	}
+//line ast/positions.gom:946
+}
+
+//line ast/positions.gom:952
+func DeclPos(x GDecl) token.Pos {
+//line ast/positions.gom:953
+	switch v90 := x.(type) {
+//line ast/positions.gom:953
+	case GDecl_DeclBad:
+//line ast/positions.gom:953
+		return badDeclPos(v90.V0, struct{}{})
+//line ast/positions.gom:953
+	case GDecl_DeclGen:
+//line ast/positions.gom:954
+		return genDeclPos(v90.V0, struct{}{})
+//line ast/positions.gom:953
+	case GDecl_DeclFunc:
+//line ast/positions.gom:955
+		return funcDeclPos(v90.V0, struct{}{})
+//line ast/positions.gom:955
+	default:
+//line ast/positions.gom:952
+		panic(rt.InvalidVariant("GDecl", x))
+//line ast/positions.gom:953
+	}
+//line ast/positions.gom:952
+}
+
+//line ast/positions.gom:958
+func DeclEnd(x GDecl) token.Pos {
+//line ast/positions.gom:959
+	switch v91 := x.(type) {
+//line ast/positions.gom:959
+	case GDecl_DeclBad:
+//line ast/positions.gom:959
+		return badDeclEnd(v91.V0, struct{}{})
+//line ast/positions.gom:959
+	case GDecl_DeclGen:
+//line ast/positions.gom:960
+		return genDeclEnd(v91.V0, struct{}{})
+//line ast/positions.gom:959
+	case GDecl_DeclFunc:
+//line ast/positions.gom:961
+		return funcDeclEnd(v91.V0, struct{}{})
+//line ast/positions.gom:961
+	default:
+//line ast/positions.gom:958
+		panic(rt.InvalidVariant("GDecl", x))
+//line ast/positions.gom:959
+	}
+//line ast/positions.gom:958
+}
+
+//line ast/positions.gom:964
+func nodePos(x any) token.Pos {
+//line ast/positions.gom:964
+	switch v92 := x.(type) {
+//line ast/positions.gom:965
+	case *Comment:
+//line ast/positions.gom:965
+		v := v92
+//line ast/positions.gom:965
+		return commentPos(v, struct{}{})
+//line ast/positions.gom:966
+	case *CommentGroup:
+//line ast/positions.gom:966
+		v1 := v92
+//line ast/positions.gom:966
+		return commentGroupPos(v1, struct{}{})
+//line ast/positions.gom:967
+	case *Field:
+//line ast/positions.gom:967
+		v2 := v92
+//line ast/positions.gom:967
+		return fieldPos(v2, struct{}{})
+//line ast/positions.gom:968
+	case *FieldList:
+//line ast/positions.gom:968
+		v3 := v92
+//line ast/positions.gom:968
+		return fieldListPos(v3, struct{}{})
+//line ast/positions.gom:969
+	case *File:
+//line ast/positions.gom:969
+		v4 := v92
+//line ast/positions.gom:969
+		return filePos(v4, struct{}{})
+//line ast/positions.gom:970
+	case *Package:
+//line ast/positions.gom:970
+		v5 := v92
+//line ast/positions.gom:970
+		return packagePos(v5, struct{}{})
+//line ast/positions.gom:971
+	case *BadExpr:
+//line ast/positions.gom:971
+		v6 := v92
+//line ast/positions.gom:971
+		return badExprPos(v6, struct{}{})
+//line ast/positions.gom:972
+	case *Ident:
+//line ast/positions.gom:972
+		v7 := v92
+//line ast/positions.gom:972
+		return identPos(v7, struct{}{})
+//line ast/positions.gom:973
+	case *Ellipsis:
+//line ast/positions.gom:973
+		v8 := v92
+//line ast/positions.gom:973
+		return ellipsisPos(v8, struct{}{})
+//line ast/positions.gom:974
+	case *BasicLit:
+//line ast/positions.gom:974
+		v9 := v92
+//line ast/positions.gom:974
+		return basicLitPos(v9, struct{}{})
+//line ast/positions.gom:975
+	case *FuncLit:
+//line ast/positions.gom:975
+		v10 := v92
+//line ast/positions.gom:975
+		return funcLitPos(v10, struct{}{})
+//line ast/positions.gom:976
+	case *CompositeLit:
+//line ast/positions.gom:976
+		v11 := v92
+//line ast/positions.gom:976
+		return compositeLitPos(v11, struct{}{})
+//line ast/positions.gom:977
+	case *ParenExpr:
+//line ast/positions.gom:977
+		v12 := v92
+//line ast/positions.gom:977
+		return parenExprPos(v12, struct{}{})
+//line ast/positions.gom:978
+	case *SelectorExpr:
+//line ast/positions.gom:978
+		v13 := v92
+//line ast/positions.gom:978
+		return selectorExprPos(v13, struct{}{})
+//line ast/positions.gom:979
+	case *IndexExpr:
+//line ast/positions.gom:979
+		v14 := v92
+//line ast/positions.gom:979
+		return indexExprPos(v14, struct{}{})
+//line ast/positions.gom:980
+	case *IndexListExpr:
+//line ast/positions.gom:980
+		v15 := v92
+//line ast/positions.gom:980
+		return indexListExprPos(v15, struct{}{})
+//line ast/positions.gom:981
+	case *SliceExpr:
+//line ast/positions.gom:981
+		v16 := v92
+//line ast/positions.gom:981
+		return sliceExprPos(v16, struct{}{})
+//line ast/positions.gom:982
+	case *TypeAssertExpr:
+//line ast/positions.gom:982
+		v17 := v92
+//line ast/positions.gom:982
+		return typeAssertExprPos(v17, struct{}{})
+//line ast/positions.gom:983
+	case *CallExpr:
+//line ast/positions.gom:983
+		v18 := v92
+//line ast/positions.gom:983
+		return callExprPos(v18, struct{}{})
+//line ast/positions.gom:984
+	case *StarExpr:
+//line ast/positions.gom:984
+		v19 := v92
+//line ast/positions.gom:984
+		return starExprPos(v19, struct{}{})
+//line ast/positions.gom:985
+	case *UnaryExpr:
+//line ast/positions.gom:985
+		v20 := v92
+//line ast/positions.gom:985
+		return unaryExprPos(v20, struct{}{})
+//line ast/positions.gom:986
+	case *BinaryExpr:
+//line ast/positions.gom:986
+		v21 := v92
+//line ast/positions.gom:986
+		return binaryExprPos(v21, struct{}{})
+//line ast/positions.gom:987
+	case *KeyValueExpr:
+//line ast/positions.gom:987
+		v22 := v92
+//line ast/positions.gom:987
+		return keyValueExprPos(v22, struct{}{})
+//line ast/positions.gom:988
+	case *ArrayType:
+//line ast/positions.gom:988
+		v23 := v92
+//line ast/positions.gom:988
+		return arrayTypePos(v23, struct{}{})
+//line ast/positions.gom:989
+	case *StructType:
+//line ast/positions.gom:989
+		v24 := v92
+//line ast/positions.gom:989
+		return structTypePos(v24, struct{}{})
+//line ast/positions.gom:990
+	case *FuncType:
+//line ast/positions.gom:990
+		v25 := v92
+//line ast/positions.gom:990
+		return funcTypePos(v25, struct{}{})
+//line ast/positions.gom:991
+	case *InterfaceType:
+//line ast/positions.gom:991
+		v26 := v92
+//line ast/positions.gom:991
+		return interfaceTypePos(v26, struct{}{})
+//line ast/positions.gom:992
+	case *MapType:
+//line ast/positions.gom:992
+		v27 := v92
+//line ast/positions.gom:992
+		return mapTypePos(v27, struct{}{})
+//line ast/positions.gom:993
+	case *ChanType:
+//line ast/positions.gom:993
+		v28 := v92
+//line ast/positions.gom:993
+		return chanTypePos(v28, struct{}{})
+//line ast/positions.gom:994
+	case *BadStmt:
+//line ast/positions.gom:994
+		v29 := v92
+//line ast/positions.gom:994
+		return badStmtPos(v29, struct{}{})
+//line ast/positions.gom:995
+	case *DeclStmt:
+//line ast/positions.gom:995
+		v30 := v92
+//line ast/positions.gom:995
+		return DeclStmtPos(v30, struct{}{})
+//line ast/positions.gom:996
+	case *EmptyStmt:
+//line ast/positions.gom:996
+		v31 := v92
+//line ast/positions.gom:996
+		return emptyStmtPos(v31, struct{}{})
+//line ast/positions.gom:997
+	case *LabeledStmt:
+//line ast/positions.gom:997
+		v32 := v92
+//line ast/positions.gom:997
+		return labeledStmtPos(v32, struct{}{})
+//line ast/positions.gom:998
+	case *ExprStmt:
+//line ast/positions.gom:998
+		v33 := v92
+//line ast/positions.gom:998
+		return ExprStmtPos(v33, struct{}{})
+//line ast/positions.gom:999
+	case *SendStmt:
+//line ast/positions.gom:999
+		v34 := v92
+//line ast/positions.gom:999
+		return sendStmtPos(v34, struct{}{})
+//line ast/positions.gom:1000
+	case *IncDecStmt:
+//line ast/positions.gom:1000
+		v35 := v92
+//line ast/positions.gom:1000
+		return incDecStmtPos(v35, struct{}{})
+//line ast/positions.gom:1001
+	case *AssignStmt:
+//line ast/positions.gom:1001
+		v36 := v92
+//line ast/positions.gom:1001
+		return assignStmtPos(v36, struct{}{})
+//line ast/positions.gom:1002
+	case *GoStmt:
+//line ast/positions.gom:1002
+		v37 := v92
+//line ast/positions.gom:1002
+		return goStmtPos(v37, struct{}{})
+//line ast/positions.gom:1003
+	case *DeferStmt:
+//line ast/positions.gom:1003
+		v38 := v92
+//line ast/positions.gom:1003
+		return deferStmtPos(v38, struct{}{})
+//line ast/positions.gom:1004
+	case *ReturnStmt:
+//line ast/positions.gom:1004
+		v39 := v92
+//line ast/positions.gom:1004
+		return returnStmtPos(v39, struct{}{})
+//line ast/positions.gom:1005
+	case *BranchStmt:
+//line ast/positions.gom:1005
+		v40 := v92
+//line ast/positions.gom:1005
+		return branchStmtPos(v40, struct{}{})
+//line ast/positions.gom:1006
+	case *BlockStmt:
+//line ast/positions.gom:1006
+		v41 := v92
+//line ast/positions.gom:1006
+		return blockStmtPos(v41, struct{}{})
+//line ast/positions.gom:1007
+	case *IfStmt:
+//line ast/positions.gom:1007
+		v42 := v92
+//line ast/positions.gom:1007
+		return ifStmtPos(v42, struct{}{})
+//line ast/positions.gom:1008
+	case *CaseClause:
+//line ast/positions.gom:1008
+		v43 := v92
+//line ast/positions.gom:1008
+		return caseClausePos(v43, struct{}{})
+//line ast/positions.gom:1009
+	case *SwitchStmt:
+//line ast/positions.gom:1009
+		v44 := v92
+//line ast/positions.gom:1009
+		return switchStmtPos(v44, struct{}{})
+//line ast/positions.gom:1010
+	case *TypeSwitchStmt:
+//line ast/positions.gom:1010
+		v45 := v92
+//line ast/positions.gom:1010
+		return typeSwitchStmtPos(v45, struct{}{})
+//line ast/positions.gom:1011
+	case *CommClause:
+//line ast/positions.gom:1011
+		v46 := v92
+//line ast/positions.gom:1011
+		return commClausePos(v46, struct{}{})
+//line ast/positions.gom:1012
+	case *SelectStmt:
+//line ast/positions.gom:1012
+		v47 := v92
+//line ast/positions.gom:1012
+		return selectStmtPos(v47, struct{}{})
+//line ast/positions.gom:1013
+	case *ForStmt:
+//line ast/positions.gom:1013
+		v48 := v92
+//line ast/positions.gom:1013
+		return forStmtPos(v48, struct{}{})
+//line ast/positions.gom:1014
+	case *RangeStmt:
+//line ast/positions.gom:1014
+		v49 := v92
+//line ast/positions.gom:1014
+		return rangeStmtPos(v49, struct{}{})
+//line ast/positions.gom:1015
+	case *ImportSpec:
+//line ast/positions.gom:1015
+		v50 := v92
+//line ast/positions.gom:1015
+		return importSpecPos(v50, struct{}{})
+//line ast/positions.gom:1016
+	case *ValueSpec:
+//line ast/positions.gom:1016
+		v51 := v92
+//line ast/positions.gom:1016
+		return valueSpecPos(v51, struct{}{})
+//line ast/positions.gom:1017
+	case *TypeSpec:
+//line ast/positions.gom:1017
+		v52 := v92
+//line ast/positions.gom:1017
+		return typeSpecPos(v52, struct{}{})
+//line ast/positions.gom:1018
+	case *BadDecl:
+//line ast/positions.gom:1018
+		v53 := v92
+//line ast/positions.gom:1018
+		return badDeclPos(v53, struct{}{})
+//line ast/positions.gom:1019
+	case *GenDecl:
+//line ast/positions.gom:1019
+		v54 := v92
+//line ast/positions.gom:1019
+		return genDeclPos(v54, struct{}{})
 //line ast/positions.gom:1020
+	case *FuncDecl:
+//line ast/positions.gom:1020
+		v55 := v92
+//line ast/positions.gom:1020
+		return funcDeclPos(v55, struct{}{})
+//line ast/positions.gom:1020
+	default:
+//line ast/positions.gom:1021
+		return token.NoPos
+//line ast/positions.gom:964
+	}
+//line ast/positions.gom:964
+}
+
+//line ast/positions.gom:1024
+func nodeEnd(x any) token.Pos {
+//line ast/positions.gom:1024
+	switch v93 := x.(type) {
+//line ast/positions.gom:1025
+	case *Comment:
+//line ast/positions.gom:1025
+		v := v93
+//line ast/positions.gom:1025
+		return commentEnd(v, struct{}{})
+//line ast/positions.gom:1026
+	case *CommentGroup:
+//line ast/positions.gom:1026
+		v1 := v93
+//line ast/positions.gom:1026
+		return commentGroupEnd(v1, struct{}{})
+//line ast/positions.gom:1027
+	case *Field:
+//line ast/positions.gom:1027
+		v2 := v93
+//line ast/positions.gom:1027
+		return fieldEnd(v2, struct{}{})
+//line ast/positions.gom:1028
+	case *FieldList:
+//line ast/positions.gom:1028
+		v3 := v93
+//line ast/positions.gom:1028
+		return fieldListEnd(v3, struct{}{})
+//line ast/positions.gom:1029
+	case *File:
+//line ast/positions.gom:1029
+		v4 := v93
+//line ast/positions.gom:1029
+		return fileEnd(v4, struct{}{})
+//line ast/positions.gom:1030
+	case *Package:
+//line ast/positions.gom:1030
+		v5 := v93
+//line ast/positions.gom:1030
+		return packageEnd(v5, struct{}{})
+//line ast/positions.gom:1031
+	case *BadExpr:
+//line ast/positions.gom:1031
+		v6 := v93
+//line ast/positions.gom:1031
+		return badExprEnd(v6, struct{}{})
+//line ast/positions.gom:1032
+	case *Ident:
+//line ast/positions.gom:1032
+		v7 := v93
+//line ast/positions.gom:1032
+		return identEnd(v7, struct{}{})
+//line ast/positions.gom:1033
+	case *Ellipsis:
+//line ast/positions.gom:1033
+		v8 := v93
+//line ast/positions.gom:1033
+		return ellipsisEnd(v8, struct{}{})
+//line ast/positions.gom:1034
+	case *BasicLit:
+//line ast/positions.gom:1034
+		v9 := v93
+//line ast/positions.gom:1034
+		return basicLitEnd(v9, struct{}{})
+//line ast/positions.gom:1035
+	case *FuncLit:
+//line ast/positions.gom:1035
+		v10 := v93
+//line ast/positions.gom:1035
+		return funcLitEnd(v10, struct{}{})
+//line ast/positions.gom:1036
+	case *CompositeLit:
+//line ast/positions.gom:1036
+		v11 := v93
+//line ast/positions.gom:1036
+		return compositeLitEnd(v11, struct{}{})
+//line ast/positions.gom:1037
+	case *ParenExpr:
+//line ast/positions.gom:1037
+		v12 := v93
+//line ast/positions.gom:1037
+		return parenExprEnd(v12, struct{}{})
+//line ast/positions.gom:1038
+	case *SelectorExpr:
+//line ast/positions.gom:1038
+		v13 := v93
+//line ast/positions.gom:1038
+		return selectorExprEnd(v13, struct{}{})
+//line ast/positions.gom:1039
+	case *IndexExpr:
+//line ast/positions.gom:1039
+		v14 := v93
+//line ast/positions.gom:1039
+		return indexExprEnd(v14, struct{}{})
+//line ast/positions.gom:1040
+	case *IndexListExpr:
+//line ast/positions.gom:1040
+		v15 := v93
+//line ast/positions.gom:1040
+		return indexListExprEnd(v15, struct{}{})
+//line ast/positions.gom:1041
+	case *SliceExpr:
+//line ast/positions.gom:1041
+		v16 := v93
+//line ast/positions.gom:1041
+		return sliceExprEnd(v16, struct{}{})
+//line ast/positions.gom:1042
+	case *TypeAssertExpr:
+//line ast/positions.gom:1042
+		v17 := v93
+//line ast/positions.gom:1042
+		return typeAssertExprEnd(v17, struct{}{})
+//line ast/positions.gom:1043
+	case *CallExpr:
+//line ast/positions.gom:1043
+		v18 := v93
+//line ast/positions.gom:1043
+		return callExprEnd(v18, struct{}{})
+//line ast/positions.gom:1044
+	case *StarExpr:
+//line ast/positions.gom:1044
+		v19 := v93
+//line ast/positions.gom:1044
+		return starExprEnd(v19, struct{}{})
+//line ast/positions.gom:1045
+	case *UnaryExpr:
+//line ast/positions.gom:1045
+		v20 := v93
+//line ast/positions.gom:1045
+		return unaryExprEnd(v20, struct{}{})
+//line ast/positions.gom:1046
+	case *BinaryExpr:
+//line ast/positions.gom:1046
+		v21 := v93
+//line ast/positions.gom:1046
+		return binaryExprEnd(v21, struct{}{})
+//line ast/positions.gom:1047
+	case *KeyValueExpr:
+//line ast/positions.gom:1047
+		v22 := v93
+//line ast/positions.gom:1047
+		return keyValueExprEnd(v22, struct{}{})
+//line ast/positions.gom:1048
+	case *ArrayType:
+//line ast/positions.gom:1048
+		v23 := v93
+//line ast/positions.gom:1048
+		return arrayTypeEnd(v23, struct{}{})
+//line ast/positions.gom:1049
+	case *StructType:
+//line ast/positions.gom:1049
+		v24 := v93
+//line ast/positions.gom:1049
+		return structTypeEnd(v24, struct{}{})
+//line ast/positions.gom:1050
+	case *FuncType:
+//line ast/positions.gom:1050
+		v25 := v93
+//line ast/positions.gom:1050
+		return funcTypeEnd(v25, struct{}{})
+//line ast/positions.gom:1051
+	case *InterfaceType:
+//line ast/positions.gom:1051
+		v26 := v93
+//line ast/positions.gom:1051
+		return interfaceTypeEnd(v26, struct{}{})
+//line ast/positions.gom:1052
+	case *MapType:
+//line ast/positions.gom:1052
+		v27 := v93
+//line ast/positions.gom:1052
+		return mapTypeEnd(v27, struct{}{})
+//line ast/positions.gom:1053
+	case *ChanType:
+//line ast/positions.gom:1053
+		v28 := v93
+//line ast/positions.gom:1053
+		return chanTypeEnd(v28, struct{}{})
+//line ast/positions.gom:1054
+	case *BadStmt:
+//line ast/positions.gom:1054
+		v29 := v93
+//line ast/positions.gom:1054
+		return badStmtEnd(v29, struct{}{})
+//line ast/positions.gom:1055
+	case *DeclStmt:
+//line ast/positions.gom:1055
+		v30 := v93
+//line ast/positions.gom:1055
+		return DeclStmtEnd(v30, struct{}{})
+//line ast/positions.gom:1056
+	case *EmptyStmt:
+//line ast/positions.gom:1056
+		v31 := v93
+//line ast/positions.gom:1056
+		return emptyStmtEnd(v31, struct{}{})
+//line ast/positions.gom:1057
+	case *LabeledStmt:
+//line ast/positions.gom:1057
+		v32 := v93
+//line ast/positions.gom:1057
+		return labeledStmtEnd(v32, struct{}{})
+//line ast/positions.gom:1058
+	case *ExprStmt:
+//line ast/positions.gom:1058
+		v33 := v93
+//line ast/positions.gom:1058
+		return ExprStmtEnd(v33, struct{}{})
+//line ast/positions.gom:1059
+	case *SendStmt:
+//line ast/positions.gom:1059
+		v34 := v93
+//line ast/positions.gom:1059
+		return sendStmtEnd(v34, struct{}{})
+//line ast/positions.gom:1060
+	case *IncDecStmt:
+//line ast/positions.gom:1060
+		v35 := v93
+//line ast/positions.gom:1060
+		return incDecStmtEnd(v35, struct{}{})
+//line ast/positions.gom:1061
+	case *AssignStmt:
+//line ast/positions.gom:1061
+		v36 := v93
+//line ast/positions.gom:1061
+		return assignStmtEnd(v36, struct{}{})
+//line ast/positions.gom:1062
+	case *GoStmt:
+//line ast/positions.gom:1062
+		v37 := v93
+//line ast/positions.gom:1062
+		return goStmtEnd(v37, struct{}{})
+//line ast/positions.gom:1063
+	case *DeferStmt:
+//line ast/positions.gom:1063
+		v38 := v93
+//line ast/positions.gom:1063
+		return deferStmtEnd(v38, struct{}{})
+//line ast/positions.gom:1064
+	case *ReturnStmt:
+//line ast/positions.gom:1064
+		v39 := v93
+//line ast/positions.gom:1064
+		return returnStmtEnd(v39, struct{}{})
+//line ast/positions.gom:1065
+	case *BranchStmt:
+//line ast/positions.gom:1065
+		v40 := v93
+//line ast/positions.gom:1065
+		return branchStmtEnd(v40, struct{}{})
+//line ast/positions.gom:1066
+	case *BlockStmt:
+//line ast/positions.gom:1066
+		v41 := v93
+//line ast/positions.gom:1066
+		return blockStmtEnd(v41, struct{}{})
+//line ast/positions.gom:1067
+	case *IfStmt:
+//line ast/positions.gom:1067
+		v42 := v93
+//line ast/positions.gom:1067
+		return ifStmtEnd(v42, struct{}{})
+//line ast/positions.gom:1068
+	case *CaseClause:
+//line ast/positions.gom:1068
+		v43 := v93
+//line ast/positions.gom:1068
+		return caseClauseEnd(v43, struct{}{})
+//line ast/positions.gom:1069
+	case *SwitchStmt:
+//line ast/positions.gom:1069
+		v44 := v93
+//line ast/positions.gom:1069
+		return switchStmtEnd(v44, struct{}{})
+//line ast/positions.gom:1070
+	case *TypeSwitchStmt:
+//line ast/positions.gom:1070
+		v45 := v93
+//line ast/positions.gom:1070
+		return typeSwitchStmtEnd(v45, struct{}{})
+//line ast/positions.gom:1071
+	case *CommClause:
+//line ast/positions.gom:1071
+		v46 := v93
+//line ast/positions.gom:1071
+		return commClauseEnd(v46, struct{}{})
+//line ast/positions.gom:1072
+	case *SelectStmt:
+//line ast/positions.gom:1072
+		v47 := v93
+//line ast/positions.gom:1072
+		return selectStmtEnd(v47, struct{}{})
+//line ast/positions.gom:1073
+	case *ForStmt:
+//line ast/positions.gom:1073
+		v48 := v93
+//line ast/positions.gom:1073
+		return forStmtEnd(v48, struct{}{})
+//line ast/positions.gom:1074
+	case *RangeStmt:
+//line ast/positions.gom:1074
+		v49 := v93
+//line ast/positions.gom:1074
+		return rangeStmtEnd(v49, struct{}{})
+//line ast/positions.gom:1075
+	case *ImportSpec:
+//line ast/positions.gom:1075
+		v50 := v93
+//line ast/positions.gom:1075
+		return importSpecEnd(v50, struct{}{})
+//line ast/positions.gom:1076
+	case *ValueSpec:
+//line ast/positions.gom:1076
+		v51 := v93
+//line ast/positions.gom:1076
+		return valueSpecEnd(v51, struct{}{})
+//line ast/positions.gom:1077
+	case *TypeSpec:
+//line ast/positions.gom:1077
+		v52 := v93
+//line ast/positions.gom:1077
+		return typeSpecEnd(v52, struct{}{})
+//line ast/positions.gom:1078
+	case *BadDecl:
+//line ast/positions.gom:1078
+		v53 := v93
+//line ast/positions.gom:1078
+		return badDeclEnd(v53, struct{}{})
+//line ast/positions.gom:1079
+	case *GenDecl:
+//line ast/positions.gom:1079
+		v54 := v93
+//line ast/positions.gom:1079
+		return genDeclEnd(v54, struct{}{})
+//line ast/positions.gom:1080
+	case *FuncDecl:
+//line ast/positions.gom:1080
+		v55 := v93
+//line ast/positions.gom:1080
+		return funcDeclEnd(v55, struct{}{})
+//line ast/positions.gom:1080
+	default:
+//line ast/positions.gom:1081
+		return token.NoPos
+//line ast/positions.gom:1024
+	}
+//line ast/positions.gom:1024
 }

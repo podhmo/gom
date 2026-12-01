@@ -122,8 +122,6 @@ import go "go/token"
 //gom:private fn any_is_nil (x: Go.Any) -> Bool
 //gom:private fn byte_at_is_alnum (s: String) (i: Int) -> Bool
 //gom:private fn byte_is_alnum (b: Byte) -> Bool
-//gom:private fn children_list (node: Go.Any) -> List Go.Any
-//gom:private fn collect_direct_child (acc: Ref (List Go.Any)) (node: Go.Any) -> Go.Any
 //gom:private fn collect_merge_comments (names: List String) (files: Go.Map String (Ptr File)) (mode: Int) (acc: List (Ptr CommentGroup)) -> List (Ptr CommentGroup)
 //gom:private fn collect_merge_decls (names: List String) (files: Go.Map String (Ptr File)) (mode: Int) (state: MergeDeclState) -> MergeDeclState
 //gom:private fn collect_merge_docs (names: List String) (files: Go.Map String (Ptr File)) (acc: List (Ptr Comment)) (pos: token.Pos) -> ( List (Ptr Comment), token.Pos, )
@@ -135,18 +133,10 @@ import go "go/token"
 //gom:private fn comment_has_generated_marker (text: String) -> Bool
 //gom:private fn comment_lines (comment: Ptr Comment) -> List String
 //gom:private fn compact_comment_lines (input: List String) (rev_acc: List String) -> List String
-//gom:private fn decl_end (x: Go.Any) -> token.Pos
-//gom:private fn decl_pos (x: Go.Any) -> token.Pos
 //gom:private fn directive_chars_ok (chars: List Char) (i: Int) (colon: Int) -> Bool
 //gom:private fn directive_prefix_chars_ok (s: String) (i: Int) (colon: Int) -> Bool
 //gom:private fn export_filter (name: String) -> Bool
-//gom:private fn expr_end (x: Go.Any) -> token.Pos
-//gom:private fn expr_pos (x: Go.Any) -> token.Pos
-//gom:private fn field_name (x: Go.Any) -> Ptr Ident
 //gom:private fn filter_composite_lit (lit: Ptr CompositeLit) (filter: String -> Bool) (export: Bool) -> Unit
-//gom:private fn filter_decl (decl: Go.Any) (f: String -> Bool) (export: Bool) -> Bool
-//gom:private fn filter_decl_general (decl: Go.Any) (f: String -> Bool) -> Bool
-//gom:private fn filter_expr_list (xs: Go.Slice Go.Any) (filter: String -> Bool) (export: Bool) -> Go.Slice Go.Any
 //gom:private fn filter_field_list (fields: Ptr FieldList) (filter: String -> Bool) (export: Bool) -> Bool
 //gom:private fn filter_file (src: Ptr File) (f: String -> Bool) (export: Bool) -> Bool
 //gom:private fn filter_file_exported (src: Ptr File) -> Bool
@@ -157,49 +147,36 @@ import go "go/token"
 //gom:private fn filter_package_general (pkg: Ptr Package) (f: String -> Bool) -> Bool
 //gom:private fn filter_param_list (fields: Ptr FieldList) (filter: String -> Bool) (export: Bool) -> Bool
 //gom:private fn filter_slice (xs: Go.Slice a) (keep: a -> Bool) -> Go.Slice a
-//gom:private fn filter_spec (spec: Go.Any) (f: String -> Bool) (export: Bool) -> Bool
-//gom:private fn filter_spec_list (xs: Go.Slice Go.Any) (f: String -> Bool) (export: Bool) -> Go.Slice Go.Any
-//gom:private fn filter_type (typ: Go.Any) (f: String -> Bool) (export: Bool) -> Bool
+//gom:private fn filter_type_option (typ: Option GExpr) (f: String -> Bool) (export: Bool) -> Bool
+//gom:private fn finish_visit (v: Option GNode -> Go.Any) -> Unit
 //gom:private fn first_comment_pos (xs: Go.Slice (Ptr Comment)) -> token.Pos
-//gom:private fn first_expr_pos (xs: Go.Slice Go.Any) -> token.Pos
 //gom:private fn first_field_pos (xs: Go.Slice (Ptr Field)) -> token.Pos
 //gom:private fn first_ident_pos (xs: Go.Slice (Ptr Ident)) -> token.Pos
-//gom:private fn first_spec_end (xs: Go.Slice Go.Any) -> token.Pos
-//gom:private fn first_stmt_end (xs: Go.Slice Go.Any) -> token.Pos
 //gom:private fn generated_line_has_marker (line: String) -> Bool
 //gom:private fn ident_named (name: String) (xs: Go.Slice (Ptr Ident)) -> Option (Ptr Ident)
 //gom:private fn ident_named_list (name: String) (xs: List (Ptr Ident)) -> Option (Ptr Ident)
 //gom:private fn index_space (s: String) -> Int
-//gom:private fn inspect (node: Go.Any) (f: Go.Any -> Bool) -> Unit
-//gom:private fn inspect_visit (f: Go.Any -> Bool) (node: Go.Any) -> Go.Any
 //gom:private fn invalid_quote_error (tool: String) (name: String) (rest: String) -> String
 //gom:private fn is_alnum_char (c: Char) -> Bool
 //gom:private fn is_directive (c: String) -> Bool
 //gom:private fn is_exported (name: String) -> Bool
 //gom:private fn is_generated (file: Ptr File) -> Bool
 //gom:private fn is_generated_file (file: File) -> Bool
-//gom:private fn keep_nonnil_any (x: Go.Any) -> Bool
+//gom:private fn keep_some_decl (x: Option GDecl) -> Bool
 //gom:private fn last_comment_end (xs: Go.Slice (Ptr Comment)) -> token.Pos
-//gom:private fn last_decl_end (xs: Go.Slice Go.Any) -> token.Pos
-//gom:private fn last_expr_end (xs: Go.Slice Go.Any) -> token.Pos
 //gom:private fn last_field_end (xs: Go.Slice (Ptr Field)) -> token.Pos
 //gom:private fn last_ident_end (xs: Go.Slice (Ptr Ident)) -> token.Pos
-//gom:private fn last_stmt_end (xs: Go.Slice Go.Any) -> token.Pos
 //gom:private fn lhs_ident_named (name: String) (xs: Go.Slice Go.Any) -> Option (Ptr Ident)
 //gom:private fn lhs_ident_named_list (name: String) (xs: List Go.Any) -> Option (Ptr Ident)
 //gom:private fn list_replace_at (index: Int) (value: a) (xs: List a) -> List a
-//gom:private fn make_inspector (f: Go.Any -> Bool) -> Go.Any -> Go.Any
 //gom:private fn map_string_entries (m: Go.Map String a) -> List (String, a)
 //gom:private fn merge_name_of (f: Ptr FuncDecl) -> String
 //gom:private fn merge_package_files_impl (pkg: Ptr Package) (mode: Int) -> Ptr File
 //gom:private fn merge_position_bounds (names: List String) (files: Go.Map String (Ptr File)) (first: Bool) (min_pos: token.Pos) (max_pos: token.Pos) -> ( token.Pos, token.Pos, )
-//gom:private fn merge_process_decl (state: MergeDeclState) (decl: Go.Any) (mode: Int) -> MergeDeclState
-//gom:private fn merge_push_decl (state: MergeDeclState) (decl: Go.Any) -> MergeDeclState
 //gom:private fn merge_separator_comment () -> Ptr Comment
 //gom:private fn new_ident (name: String) -> Ptr Ident
 //gom:private fn new_obj (kind: ObjKind) (name: String) -> Ptr Object
 //gom:private fn new_scope (outer: Ptr AstScope) -> Ptr AstScope
-//gom:private fn next_visitor (v: Go.Any -> Go.Any) (node: Go.Any) -> Option (Go.Any -> Go.Any)
 //gom:private fn node_end (x: Go.Any) -> token.Pos
 //gom:private fn node_pos (x: Go.Any) -> token.Pos
 //gom:private fn obj_kind_bad () -> ObjKind
@@ -218,46 +195,102 @@ import go "go/token"
 //gom:private fn parse_directive_impl (pos: token.Pos) (c: String) -> Option Directive
 //gom:private fn pos_plus_bytes (p: token.Pos) (n: Int) -> token.Pos
 //gom:private fn pos_plus_len (p: token.Pos) (s: String) -> token.Pos
-//gom:private fn preorder_list (root: Go.Any) -> List Go.Any
-//gom:private fn preorder_stack_any (root: Go.Any) (stack: Go.Slice Go.Any) (f: Go.Any -> Go.Slice Go.Any -> Bool) -> Unit
-//gom:private fn preorder_stack_rec (f: Go.Any -> Go.Slice Go.Any -> Bool) (node: Go.Any) (stack: Go.Slice Go.Any) -> Unit
 //gom:private fn quoted_prefix (s: String) -> (String, Bool)
-//gom:private fn set_composite_elts (x: Ptr CompositeLit) (xs: Go.Slice Go.Any) -> Unit
 //gom:private fn set_composite_incomplete (x: Ptr CompositeLit) (v: Bool) -> Unit
 //gom:private fn set_field_list_list (x: Ptr FieldList) (xs: Go.Slice (Ptr Field)) -> Unit
 //gom:private fn set_field_names (x: Ptr Field) (xs: Go.Slice (Ptr Ident)) -> Unit
-//gom:private fn set_file_decls (x: Ptr File) (xs: Go.Slice Go.Any) -> Unit
-//gom:private fn set_gen_decl_specs (x: Ptr GenDecl) (xs: Go.Slice Go.Any) -> Unit
 //gom:private fn set_interface_incomplete (x: Ptr InterfaceType) (v: Bool) -> Unit
 //gom:private fn set_struct_incomplete (x: Ptr StructType) (v: Bool) -> Unit
 //gom:private fn set_value_spec_names (x: Ptr ValueSpec) (xs: Go.Slice (Ptr Ident)) -> Unit
-//gom:private fn set_value_spec_values (x: Ptr ValueSpec) (xs: Go.Slice Go.Any) -> Unit
 //gom:private fn slice_append (xs: Go.Slice a) (x: a) -> Go.Slice a
 //gom:private fn slice_concat (xs: Go.Slice a) (ys: Go.Slice a) -> Go.Slice a
 //gom:private fn slice_of_list (xs: List a) -> Go.Slice a
 //gom:private fn sorted_filenames (files: Go.Map String (Ptr File)) -> List String
-//gom:private fn spec_end (x: Go.Any) -> token.Pos
-//gom:private fn spec_pos (x: Go.Any) -> token.Pos
 //gom:private fn starts_unicode_space (s: String) -> Bool
-//gom:private fn stmt_end (x: Go.Any) -> token.Pos
-//gom:private fn stmt_pos (x: Go.Any) -> token.Pos
 //gom:private fn strip_trailing_whitespace (s: String) -> String
 //gom:private fn test_pos (n: Int) -> token.Pos
 //gom:private fn trim_left_space (s: String) -> String
 //gom:private fn trim_right_space (s: String) -> String
-//gom:private fn unparen (e: Go.Any) -> Go.Any
 //gom:private fn unquote (s: String) -> String
-//gom:private fn walk (v: Go.Any -> Go.Any) (node: Go.Any) -> Unit
-//gom:private fn walk_any (v: Go.Any -> Go.Any) (x: Go.Any) -> Unit
-//gom:private fn walk_children (v: Go.Any -> Go.Any) (node: Go.Any) -> Unit
-//gom:private fn walk_comment_group_opt (v: Go.Any -> Go.Any) (x: Ptr CommentGroup) -> Unit
-//gom:private fn walk_label (x: Go.Any) -> String
-//gom:private fn walk_ptr (v: Go.Any -> Go.Any) (x: Ptr a) -> Unit
-//gom:private fn walk_slice (v: Go.Any -> Go.Any) (xs: Go.Slice a) -> Unit
+//gom:private fn unwrap_some_decls (xs: List (Option GDecl)) (acc: List GDecl) -> List GDecl
+//gom:private fn walk_basic_lit_ptr (v: Option GNode -> Go.Any) (x: Ptr BasicLit) -> Unit
+//gom:private fn walk_block_ptr (v: Option GNode -> Go.Any) (x: Ptr BlockStmt) -> Unit
+//gom:private fn walk_call_ptr (v: Option GNode -> Go.Any) (x: Ptr CallExpr) -> Unit
+//gom:private fn walk_comment_group_ptr (v: Option GNode -> Go.Any) (x: Ptr CommentGroup) -> Unit
+//gom:private fn walk_decl (v: Option GNode -> Go.Any) (x: GDecl) -> Unit
+//gom:private fn walk_decl_children (v: Option GNode -> Go.Any) (node: GDecl) -> Unit
+//gom:private fn walk_decl_slice (v: Option GNode -> Go.Any) (xs: Go.Slice GDecl) -> Unit
+//gom:private fn walk_expr (v: Option GNode -> Go.Any) (x: GExpr) -> Unit
+//gom:private fn walk_expr_children (v: Option GNode -> Go.Any) (node: GExpr) -> Unit
+//gom:private fn walk_expr_option (v: Option GNode -> Go.Any) (x: Option GExpr) -> Unit
+//gom:private fn walk_expr_slice (v: Option GNode -> Go.Any) (xs: Go.Slice GExpr) -> Unit
+//gom:private fn walk_field_list_ptr (v: Option GNode -> Go.Any) (x: Ptr FieldList) -> Unit
+//gom:private fn walk_field_ptr (v: Option GNode -> Go.Any) (x: Ptr Field) -> Unit
+//gom:private fn walk_field_slice (v: Option GNode -> Go.Any) (xs: Go.Slice (Ptr Field)) -> Unit
+//gom:private fn walk_func_type_ptr (v: Option GNode -> Go.Any) (x: Ptr FuncType) -> Unit
+//gom:private fn walk_ident_ptr (v: Option GNode -> Go.Any) (x: Ptr Ident) -> Unit
+//gom:private fn walk_ident_slice (v: Option GNode -> Go.Any) (xs: Go.Slice (Ptr Ident)) -> Unit
+//gom:private fn walk_spec (v: Option GNode -> Go.Any) (x: GSpec) -> Unit
+//gom:private fn walk_spec_children (v: Option GNode -> Go.Any) (node: GSpec) -> Unit
+//gom:private fn walk_spec_slice (v: Option GNode -> Go.Any) (xs: Go.Slice GSpec) -> Unit
+//gom:private fn walk_stmt (v: Option GNode -> Go.Any) (x: GStmt) -> Unit
+//gom:private fn walk_stmt_children (v: Option GNode -> Go.Any) (node: GStmt) -> Unit
+//gom:private fn walk_stmt_option (v: Option GNode -> Go.Any) (x: Option GStmt) -> Unit
+//gom:private fn walk_stmt_slice (v: Option GNode -> Go.Any) (xs: Go.Slice GStmt) -> Unit
+
+fn walk_label (x: GNode) -> String
+
+fn set_composite_elts (x: Ptr CompositeLit) (xs: Go.Slice GExpr) -> Unit
+
+fn set_value_spec_values (x: Ptr ValueSpec) (xs: Go.Slice GExpr) -> Unit
+
+fn set_gen_decl_specs (x: Ptr GenDecl) (xs: Go.Slice GSpec) -> Unit
+
+fn set_file_decls (x: Ptr File) (xs: Go.Slice GDecl) -> Unit
 
 type alias FilterFn = String -> Bool
 
-type MergeDeclState = { decls: List Go.Any, funcs: Go.Map String Int, index: Int, filtered: Int }
+fn field_name (x: GExpr) -> Ptr Ident
+
+//gom:result-notaint filter_expr_list 2
+fn filter_expr_list (xs: Go.Slice GExpr) (filter: String -> Bool) (export: Bool) -> Go.Slice GExpr
+
+fn filter_type (typ: GExpr) (f: String -> Bool) (export: Bool) -> Bool
+
+fn filter_spec (spec: GSpec) (f: String -> Bool) (export: Bool) -> Bool
+
+fn filter_spec_list (xs: Go.Slice GSpec) (f: String -> Bool) (export: Bool) -> Go.Slice GSpec
+
+//gom:result-notaint filter_decl 2
+fn filter_decl (decl: GDecl) (f: String -> Bool) (export: Bool) -> Bool
+
+fn filter_decl_general (decl: GDecl) (f: String -> Bool) -> Bool
+
+fn unparen (e: GExpr) -> GExpr
+
+type MergeDeclState = {
+  decls: List (Option GDecl),
+  funcs: Go.Map String Int,
+  index: Int,
+  filtered: Int,
+}
+
+fn merge_push_decl (state: MergeDeclState) (decl: Option GDecl) -> MergeDeclState
+
+//gom:result-notaint merge_process_decl 2
+fn merge_process_decl (state: MergeDeclState) (decl: GDecl) (mode: Int) -> MergeDeclState
+
+fn first_expr_pos (xs: Go.Slice GExpr) -> token.Pos
+
+fn last_expr_end (xs: Go.Slice GExpr) -> token.Pos
+
+fn first_stmt_end (xs: Go.Slice GStmt) -> token.Pos
+
+fn last_stmt_end (xs: Go.Slice GStmt) -> token.Pos
+
+fn first_spec_end (xs: Go.Slice GSpec) -> token.Pos
+
+fn last_decl_end (xs: Go.Slice GDecl) -> token.Pos
 
 //gom:result-notaint decl_stmt_pos 1
 @method(Pos)
@@ -275,6 +308,22 @@ fn (x: Ptr ExprStmt) expr_stmt_pos () -> token.Pos
 @method(End)
 fn (x: Ptr ExprStmt) expr_stmt_end () -> token.Pos
 
+fn expr_pos (x: GExpr) -> token.Pos
+
+fn expr_end (x: GExpr) -> token.Pos
+
+fn stmt_pos (x: GStmt) -> token.Pos
+
+fn stmt_end (x: GStmt) -> token.Pos
+
+fn spec_pos (x: GSpec) -> token.Pos
+
+fn spec_end (x: GSpec) -> token.Pos
+
+fn decl_pos (x: GDecl) -> token.Pos
+
+fn decl_end (x: GDecl) -> token.Pos
+
 @method(Lookup)
 fn (s: Ptr AstScope) scope_lookup (name: String) -> Ptr Object
 
@@ -285,6 +334,71 @@ type ChanDir = { value: Int }
 
 type ObjKind = { value: Int }
 
+type GExpr =
+  | ExprBad (Ptr BadExpr)
+  | ExprIdent (Ptr Ident)
+  | ExprEllipsis (Ptr Ellipsis)
+  | ExprBasicLit (Ptr BasicLit)
+  | ExprFuncLit (Ptr FuncLit)
+  | ExprCompositeLit (Ptr CompositeLit)
+  | ExprParen (Ptr ParenExpr)
+  | ExprSelector (Ptr SelectorExpr)
+  | ExprIndex (Ptr IndexExpr)
+  | ExprIndexList (Ptr IndexListExpr)
+  | ExprSlice (Ptr SliceExpr)
+  | ExprTypeAssert (Ptr TypeAssertExpr)
+  | ExprCall (Ptr CallExpr)
+  | ExprStar (Ptr StarExpr)
+  | ExprUnary (Ptr UnaryExpr)
+  | ExprBinary (Ptr BinaryExpr)
+  | ExprKeyValue (Ptr KeyValueExpr)
+  | ExprArrayType (Ptr ArrayType)
+  | ExprStructType (Ptr StructType)
+  | ExprFuncType (Ptr FuncType)
+  | ExprInterfaceType (Ptr InterfaceType)
+  | ExprMapType (Ptr MapType)
+  | ExprChanType (Ptr ChanType)
+type GStmt =
+  | StmtBad (Ptr BadStmt)
+  | StmtDeclStmt (Ptr DeclStmt)
+  | StmtEmpty (Ptr EmptyStmt)
+  | StmtLabeled (Ptr LabeledStmt)
+  | StmtExprStmt (Ptr ExprStmt)
+  | StmtSend (Ptr SendStmt)
+  | StmtIncDec (Ptr IncDecStmt)
+  | StmtAssign (Ptr AssignStmt)
+  | StmtGo (Ptr GoStmt)
+  | StmtDefer (Ptr DeferStmt)
+  | StmtReturn (Ptr ReturnStmt)
+  | StmtBranch (Ptr BranchStmt)
+  | StmtBlock (Ptr BlockStmt)
+  | StmtIf (Ptr IfStmt)
+  | StmtCaseClause (Ptr CaseClause)
+  | StmtSwitch (Ptr SwitchStmt)
+  | StmtTypeSwitch (Ptr TypeSwitchStmt)
+  | StmtCommClause (Ptr CommClause)
+  | StmtSelect (Ptr SelectStmt)
+  | StmtFor (Ptr ForStmt)
+  | StmtRange (Ptr RangeStmt)
+type GSpec =
+  | SpecImport (Ptr ImportSpec)
+  | SpecValue (Ptr ValueSpec)
+  | SpecType (Ptr TypeSpec)
+type GDecl =
+  | DeclBad (Ptr BadDecl)
+  | DeclGen (Ptr GenDecl)
+  | DeclFunc (Ptr FuncDecl)
+type GNode =
+  | NodeComment (Ptr Comment)
+  | NodeCommentGroup (Ptr CommentGroup)
+  | NodeField (Ptr Field)
+  | NodeFieldList (Ptr FieldList)
+  | NodeExpr GExpr
+  | NodeStmt GStmt
+  | NodeSpec GSpec
+  | NodeDecl GDecl
+  | NodeFile (Ptr File)
+  | NodePackage (Ptr Package)
 type Comment = { slash: token.Pos, text: String }
 
 type CommentGroup = { list: Go.Slice (Ptr Comment), gom_node: Bool }
@@ -292,7 +406,7 @@ type CommentGroup = { list: Go.Slice (Ptr Comment), gom_node: Bool }
 type Field = {
   doc: Ptr CommentGroup,
   names: Go.Slice (Ptr Ident),
-  type_: Go.Any,
+  type_: GExpr,
   tag: Ptr BasicLit,
   comment: Ptr CommentGroup,
 }
@@ -303,57 +417,57 @@ type BadExpr = { from: token.Pos, to: token.Pos }
 
 type Ident = { name_pos: token.Pos, name: String, obj: Ptr Object }
 
-type Ellipsis = { ellipsis: token.Pos, elt: Go.Any }
+type Ellipsis = { ellipsis: token.Pos, elt: Option GExpr }
 
 type BasicLit = { value_pos: token.Pos, value_end: token.Pos, kind: token.Token, value: String }
 
 type FuncLit = { type_: Ptr FuncType, body: Ptr BlockStmt }
 
 type CompositeLit = {
-  type_: Go.Any,
+  type_: Option GExpr,
   lbrace: token.Pos,
-  elts: Go.Slice Go.Any,
+  elts: Go.Slice GExpr,
   rbrace: token.Pos,
   incomplete: Bool,
 }
 
-type ParenExpr = { lparen: token.Pos, x: Go.Any, rparen: token.Pos }
+type ParenExpr = { lparen: token.Pos, x: GExpr, rparen: token.Pos }
 
-type SelectorExpr = { x: Go.Any, sel: Ptr Ident }
+type SelectorExpr = { x: GExpr, sel: Ptr Ident }
 
-type IndexExpr = { x: Go.Any, lbrack: token.Pos, index: Go.Any, rbrack: token.Pos }
+type IndexExpr = { x: GExpr, lbrack: token.Pos, index: GExpr, rbrack: token.Pos }
 
-type IndexListExpr = { x: Go.Any, lbrack: token.Pos, indices: Go.Slice Go.Any, rbrack: token.Pos }
+type IndexListExpr = { x: GExpr, lbrack: token.Pos, indices: Go.Slice GExpr, rbrack: token.Pos }
 
 type SliceExpr = {
-  x: Go.Any,
+  x: GExpr,
   lbrack: token.Pos,
-  low: Go.Any,
-  high: Go.Any,
-  max: Go.Any,
+  low: Option GExpr,
+  high: Option GExpr,
+  max: Option GExpr,
   slice3: Bool,
   rbrack: token.Pos,
 }
 
-type TypeAssertExpr = { x: Go.Any, lparen: token.Pos, type_: Go.Any, rparen: token.Pos }
+type TypeAssertExpr = { x: GExpr, lparen: token.Pos, type_: Option GExpr, rparen: token.Pos }
 
 type CallExpr = {
-  fun: Go.Any,
+  fun: GExpr,
   lparen: token.Pos,
-  args: Go.Slice Go.Any,
+  args: Go.Slice GExpr,
   ellipsis: token.Pos,
   rparen: token.Pos,
 }
 
-type StarExpr = { star: token.Pos, x: Go.Any }
+type StarExpr = { star: token.Pos, x: GExpr }
 
-type UnaryExpr = { op_pos: token.Pos, op: token.Token, x: Go.Any }
+type UnaryExpr = { op_pos: token.Pos, op: token.Token, x: GExpr }
 
-type BinaryExpr = { x: Go.Any, op_pos: token.Pos, op: token.Token, y: Go.Any }
+type BinaryExpr = { x: GExpr, op_pos: token.Pos, op: token.Token, y: GExpr }
 
-type KeyValueExpr = { key: Go.Any, colon: token.Pos, value: Go.Any }
+type KeyValueExpr = { key: GExpr, colon: token.Pos, value: GExpr }
 
-type ArrayType = { lbrack: token.Pos, len: Go.Any, elt: Go.Any }
+type ArrayType = { lbrack: token.Pos, len: Option GExpr, elt: GExpr }
 
 type StructType = { struct: token.Pos, fields: Ptr FieldList, incomplete: Bool }
 
@@ -366,68 +480,70 @@ type FuncType = {
 
 type InterfaceType = { interface: token.Pos, methods: Ptr FieldList, incomplete: Bool }
 
-type MapType = { map: token.Pos, key: Go.Any, value: Go.Any }
+type MapType = { map: token.Pos, key: GExpr, value: GExpr }
 
-type ChanType = { begin: token.Pos, arrow: token.Pos, dir: ChanDir, value: Go.Any }
+type ChanType = { begin: token.Pos, arrow: token.Pos, dir: ChanDir, value: GExpr }
 
 type BadStmt = { from: token.Pos, to: token.Pos }
 
-type DeclStmt = { decl: Go.Any, gom_node: Bool }
+type DeclStmt = { decl: GDecl, gom_node: Bool }
 
 type EmptyStmt = { semicolon: token.Pos, implicit: Bool }
 
-type LabeledStmt = { label: Ptr Ident, colon: token.Pos, stmt: Go.Any }
+type LabeledStmt = { label: Ptr Ident, colon: token.Pos, stmt: GStmt }
 
-type ExprStmt = { x: Go.Any, gom_node: Bool }
+type ExprStmt = { x: GExpr, gom_node: Bool }
 
-type SendStmt = { chan: Go.Any, arrow: token.Pos, value: Go.Any }
+type SendStmt = { chan: GExpr, arrow: token.Pos, value: GExpr }
 
-type IncDecStmt = { x: Go.Any, tok_pos: token.Pos, tok: token.Token }
+type IncDecStmt = { x: GExpr, tok_pos: token.Pos, tok: token.Token }
 
-type AssignStmt = {
-  lhs: Go.Slice Go.Any,
-  tok_pos: token.Pos,
-  tok: token.Token,
-  rhs: Go.Slice Go.Any,
-}
+type AssignStmt = { lhs: Go.Slice GExpr, tok_pos: token.Pos, tok: token.Token, rhs: Go.Slice GExpr }
 
 type GoStmt = { go_: token.Pos, call: Ptr CallExpr }
 
 type DeferStmt = { defer: token.Pos, call: Ptr CallExpr }
 
-type ReturnStmt = { return: token.Pos, results: Go.Slice Go.Any }
+type ReturnStmt = { return: token.Pos, results: Go.Slice GExpr }
 
 type BranchStmt = { tok_pos: token.Pos, tok: token.Token, label: Ptr Ident }
 
-type BlockStmt = { lbrace: token.Pos, list: Go.Slice Go.Any, rbrace: token.Pos }
+type BlockStmt = { lbrace: token.Pos, list: Go.Slice GStmt, rbrace: token.Pos }
 
-type IfStmt = { if_: token.Pos, init: Go.Any, cond: Go.Any, body: Ptr BlockStmt, else_: Go.Any }
-
-type CaseClause = {
-  case: token.Pos,
-  list: Go.Slice Go.Any,
-  colon: token.Pos,
-  body: Go.Slice Go.Any,
+type IfStmt = {
+  if_: token.Pos,
+  init: Option GStmt,
+  cond: GExpr,
+  body: Ptr BlockStmt,
+  else_: Option GStmt,
 }
 
-type SwitchStmt = { switch: token.Pos, init: Go.Any, tag: Go.Any, body: Ptr BlockStmt }
+type CaseClause = { case: token.Pos, list: Go.Slice GExpr, colon: token.Pos, body: Go.Slice GStmt }
 
-type TypeSwitchStmt = { switch: token.Pos, init: Go.Any, assign: Go.Any, body: Ptr BlockStmt }
+type SwitchStmt = { switch: token.Pos, init: Option GStmt, tag: Option GExpr, body: Ptr BlockStmt }
 
-type CommClause = { case: token.Pos, comm: Go.Any, colon: token.Pos, body: Go.Slice Go.Any }
+type TypeSwitchStmt = { switch: token.Pos, init: Option GStmt, assign: GStmt, body: Ptr BlockStmt }
+
+type CommClause = { case: token.Pos, comm: Option GStmt, colon: token.Pos, body: Go.Slice GStmt }
 
 type SelectStmt = { select_: token.Pos, body: Ptr BlockStmt }
 
-type ForStmt = { for_: token.Pos, init: Go.Any, cond: Go.Any, post: Go.Any, body: Ptr BlockStmt }
+type ForStmt = {
+  for_: token.Pos,
+  init: Option GStmt,
+  cond: Option GExpr,
+  post: Option GStmt,
+  body: Ptr BlockStmt,
+}
 
 type RangeStmt = {
   for_: token.Pos,
-  key: Go.Any,
-  value: Go.Any,
+  key: Option GExpr,
+  value: Option GExpr,
   tok_pos: token.Pos,
   tok: token.Token,
   range: token.Pos,
-  x: Go.Any,
+  x: GExpr,
   body: Ptr BlockStmt,
 }
 
@@ -442,8 +558,8 @@ type ImportSpec = {
 type ValueSpec = {
   doc: Ptr CommentGroup,
   names: Go.Slice (Ptr Ident),
-  type_: Go.Any,
-  values: Go.Slice Go.Any,
+  type_: Option GExpr,
+  values: Go.Slice GExpr,
   comment: Ptr CommentGroup,
 }
 
@@ -452,7 +568,7 @@ type TypeSpec = {
   name: Ptr Ident,
   type_params: Ptr FieldList,
   assign: token.Pos,
-  type_: Go.Any,
+  type_: GExpr,
   comment: Ptr CommentGroup,
 }
 
@@ -463,7 +579,7 @@ type GenDecl = {
   tok_pos: token.Pos,
   tok: token.Token,
   lparen: token.Pos,
-  specs: Go.Slice Go.Any,
+  specs: Go.Slice GSpec,
   rparen: token.Pos,
 }
 
@@ -479,7 +595,7 @@ type File = {
   doc: Ptr CommentGroup,
   package_: token.Pos,
   name: Ptr Ident,
-  decls: Go.Slice Go.Any,
+  decls: Go.Slice GDecl,
   file_start: token.Pos,
   file_end: token.Pos,
   scope: Ptr AstScope,
@@ -504,4 +620,39 @@ type Directive = { tool: String, name: String, args: String, slash: token.Pos, a
 
 type DirectiveArg = { arg: String, pos: token.Pos }
 
-type alias VisitorFn = Go.Any -> Go.Any
+type alias VisitorFn = Option GNode -> Go.Any
+
+//gom:noescape next_visitor 0
+fn next_visitor (v: Option GNode -> Go.Any) (node: GNode) -> Option (Option GNode -> Go.Any)
+
+//gom:result-notaint walk_children 0 1
+fn walk_children (v: Option GNode -> Go.Any) (node: GNode) -> Unit
+
+//gom:result-notaint walk 0 1
+//gom:noescape walk 0
+fn walk (v: Option GNode -> Go.Any) (node: GNode) -> Unit
+
+//gom:result-notaint inspect_visit 1
+fn inspect_visit (f: Option GNode -> Bool) (node: Option GNode) -> Go.Any
+
+fn make_inspector (f: Option GNode -> Bool) -> Option GNode -> Go.Any
+
+//gom:result-notaint inspect 0 1
+fn inspect (node: GNode) (f: Option GNode -> Bool) -> Unit
+
+//gom:result-notaint preorder_list 0
+fn preorder_list (root: GNode) -> List GNode
+
+//gom:result-notaint collect_direct_child 0 1
+fn collect_direct_child (acc: Ref (List GNode)) (node: Option GNode) -> Go.Any
+
+//gom:result-notaint children_list 0
+fn children_list (node: GNode) -> List GNode
+
+//gom:result-notaint preorder_stack_rec 0 1 2
+//gom:noescape preorder_stack_rec 0
+fn preorder_stack_rec (f: GNode -> Go.Slice GNode -> Bool) (node: GNode) (stack: Go.Slice GNode) -> Unit
+
+//gom:result-notaint preorder_stack_any 0 1 2
+//gom:noescape preorder_stack_any 2
+fn preorder_stack_any (root: GNode) (stack: Go.Slice GNode) (f: GNode -> Go.Slice GNode -> Bool) -> Unit

@@ -153,26 +153,112 @@ func isGenerated(file *File) bool {
 }
 
 //line ast/helpers.gom:34
-func unparen(e any) any {
+func Unparen(e GExpr) GExpr {
 //line ast/helpers.gom:34
 	for {
-//line ast/helpers.gom:34
+//line ast/helpers.gom:35
 		switch v := e.(type) {
 //line ast/helpers.gom:35
-		case *ParenExpr:
+		case GExpr_ExprBad:
+//line ast/helpers.gom:36
+			return e
 //line ast/helpers.gom:35
-			p := v
+		case GExpr_ExprIdent:
+//line ast/helpers.gom:36
+			return e
 //line ast/helpers.gom:35
-			tmp15 := rt.PtrGet[ParenExpr](p)
+		case GExpr_ExprEllipsis:
+//line ast/helpers.gom:36
+			return e
 //line ast/helpers.gom:35
-			e = tmp15.X
+		case GExpr_ExprBasicLit:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprFuncLit:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprCompositeLit:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprParen:
+//line ast/helpers.gom:35
+			tmp17 := rt.PtrGet[ParenExpr](v.V0)
+//line ast/helpers.gom:35
+			e = tmp17.X
 //line ast/helpers.gom:35
 			continue
 //line ast/helpers.gom:35
-		default:
+		case GExpr_ExprSelector:
 //line ast/helpers.gom:36
 			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprIndex:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprIndexList:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprSlice:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprTypeAssert:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprCall:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprStar:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprUnary:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprBinary:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprKeyValue:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprArrayType:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprStructType:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprFuncType:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprInterfaceType:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprMapType:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:35
+		case GExpr_ExprChanType:
+//line ast/helpers.gom:36
+			return e
+//line ast/helpers.gom:36
+		default:
 //line ast/helpers.gom:34
+			panic(rt.InvalidVariant("GExpr", e))
+//line ast/helpers.gom:35
 		}
 //line ast/helpers.gom:34
 	}

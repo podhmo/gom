@@ -16,26 +16,154 @@ func testPos(n int64) token.Pos {
 }
 
 //line ast/basic_test.gom:25
-func walkLabel(x any) string {
-//line ast/basic_test.gom:25
+func WalkLabel(x GNode) string {
+//line ast/basic_test.gom:26
 	switch v := x.(type) {
 //line ast/basic_test.gom:26
-	case *BinaryExpr:
-//line ast/basic_test.gom:26
-		return "binary"
-//line ast/basic_test.gom:27
-	case *Ident:
-//line ast/basic_test.gom:27
-		n1 := v
-//line ast/basic_test.gom:27
-		tmp29 := rt.PtrGet[Ident](n1)
-//line ast/basic_test.gom:27
-		return tmp29.Name
-//line ast/basic_test.gom:27
-	default:
+	case GNode_NodeComment:
 //line ast/basic_test.gom:28
 		return "?"
+//line ast/basic_test.gom:26
+	case GNode_NodeCommentGroup:
+//line ast/basic_test.gom:28
+		return "?"
+//line ast/basic_test.gom:26
+	case GNode_NodeField:
+//line ast/basic_test.gom:28
+		return "?"
+//line ast/basic_test.gom:26
+	case GNode_NodeFieldList:
+//line ast/basic_test.gom:28
+		return "?"
+//line ast/basic_test.gom:26
+	case GNode_NodeExpr:
+//line ast/basic_test.gom:26
+		switch v1 := v.V0.(type) {
+//line ast/basic_test.gom:26
+		case GExpr_ExprBad:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprIdent:
+//line ast/basic_test.gom:27
+			tmp32 := rt.PtrGet[Ident](v1.V0)
+//line ast/basic_test.gom:27
+			return tmp32.Name
+//line ast/basic_test.gom:26
+		case GExpr_ExprEllipsis:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprBasicLit:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprFuncLit:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprCompositeLit:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprParen:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprSelector:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprIndex:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprIndexList:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprSlice:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprTypeAssert:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprCall:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprStar:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprUnary:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprBinary:
+//line ast/basic_test.gom:26
+			return "binary"
+//line ast/basic_test.gom:26
+		case GExpr_ExprKeyValue:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprArrayType:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprStructType:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprFuncType:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprInterfaceType:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprMapType:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:26
+		case GExpr_ExprChanType:
+//line ast/basic_test.gom:28
+			return "?"
+//line ast/basic_test.gom:28
+		default:
+//line ast/basic_test.gom:26
+			panic(rt.InvalidVariant("GExpr", v.V0))
+//line ast/basic_test.gom:26
+		}
+//line ast/basic_test.gom:26
+	case GNode_NodeStmt:
+//line ast/basic_test.gom:28
+		return "?"
+//line ast/basic_test.gom:26
+	case GNode_NodeSpec:
+//line ast/basic_test.gom:28
+		return "?"
+//line ast/basic_test.gom:26
+	case GNode_NodeDecl:
+//line ast/basic_test.gom:28
+		return "?"
+//line ast/basic_test.gom:26
+	case GNode_NodeFile:
+//line ast/basic_test.gom:28
+		return "?"
+//line ast/basic_test.gom:26
+	case GNode_NodePackage:
+//line ast/basic_test.gom:28
+		return "?"
+//line ast/basic_test.gom:28
+	default:
 //line ast/basic_test.gom:25
+		panic(rt.InvalidVariant("GNode", x))
+//line ast/basic_test.gom:26
 	}
 //line ast/basic_test.gom:25
 }

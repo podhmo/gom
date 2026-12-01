@@ -1,279 +1,343 @@
 package ast
 
-// VisitorFn is the first-pass dynamic spelling of go/ast.Visitor: the
-// function receives a node (or nil) and returns the visitor to use for the
-// children, or nil to stop. Exact Go interfaces are outside Gom's current
-// type system, so the faithful port keeps this boundary dynamic.
-type alias VisitorFn = Go.Any -> Go.Any
+// VisitorFn receives Some node for Enter events and None for the Go-compatible
+// post-order nil event. The return type stays Go.Any because Gom currently
+// rejects the recursive function type needed for a fully typed visitor.
+type alias VisitorFn = Option GNode -> Go.Any
 
-fn next_visitor (v: VisitorFn) (node: Go.Any) -> Option VisitorFn = {
-  let w = v node
+fn next_visitor (v: VisitorFn) (node: GNode) -> Option VisitorFn = {
+  let w = v (Some node)
   if any_is_nil w { None } else { Go.try_as w : Option VisitorFn }
 }
 
-fn walk_any (v: VisitorFn) (x: Go.Any) -> Unit =
-  if any_is_nil x { () } else { walk v x }
+fn finish_visit (v: VisitorFn) -> Unit = {
+  ignore (v None)
+  ()
+}
 
-fn walk_ptr (v: VisitorFn) (x: Ptr a) -> Unit =
-  if Ptr.is_nil x { () } else { walk v x }
+fn walk_expr (v: VisitorFn) (x: GExpr) -> Unit = walk v (NodeExpr x)
+fn walk_stmt (v: VisitorFn) (x: GStmt) -> Unit = walk v (NodeStmt x)
+fn walk_spec (v: VisitorFn) (x: GSpec) -> Unit = walk v (NodeSpec x)
+fn walk_decl (v: VisitorFn) (x: GDecl) -> Unit = walk v (NodeDecl x)
 
-fn walk_slice (v: VisitorFn) (xs: Go.Slice a) -> Unit =
-  for x in xs { walk v x }
+fn walk_expr_option (v: VisitorFn) (x: Option GExpr) -> Unit = match x {
+  Some e -> walk_expr v e
+  None -> ()
+}
 
-fn walk_comment_group_opt (v: VisitorFn) (x: Ptr CommentGroup) -> Unit = walk_ptr v x
+fn walk_stmt_option (v: VisitorFn) (x: Option GStmt) -> Unit = match x {
+  Some s -> walk_stmt v s
+  None -> ()
+}
 
-fn walk_children (v: VisitorFn) (node: Go.Any) -> Unit = match node {
-  n : Ptr Comment -> ()
-  n : Ptr CommentGroup -> walk_slice v ((Ptr.get n).list)
-  n : Ptr Field -> {
+fn walk_expr_slice (v: VisitorFn) (xs: Go.Slice GExpr) -> Unit =
+  for x in xs { walk_expr v x }
+
+fn walk_stmt_slice (v: VisitorFn) (xs: Go.Slice GStmt) -> Unit =
+  for x in xs { walk_stmt v x }
+
+fn walk_spec_slice (v: VisitorFn) (xs: Go.Slice GSpec) -> Unit =
+  for x in xs { walk_spec v x }
+
+fn walk_decl_slice (v: VisitorFn) (xs: Go.Slice GDecl) -> Unit =
+  for x in xs { walk_decl v x }
+
+fn walk_comment_group_ptr (v: VisitorFn) (x: Ptr CommentGroup) -> Unit =
+  if Ptr.is_nil x { () } else { walk v (NodeCommentGroup x) }
+
+fn walk_field_ptr (v: VisitorFn) (x: Ptr Field) -> Unit =
+  if Ptr.is_nil x { () } else { walk v (NodeField x) }
+
+fn walk_field_list_ptr (v: VisitorFn) (x: Ptr FieldList) -> Unit =
+  if Ptr.is_nil x { () } else { walk v (NodeFieldList x) }
+
+fn walk_ident_ptr (v: VisitorFn) (x: Ptr Ident) -> Unit =
+  if Ptr.is_nil x { () } else { walk_expr v (ExprIdent x) }
+
+fn walk_basic_lit_ptr (v: VisitorFn) (x: Ptr BasicLit) -> Unit =
+  if Ptr.is_nil x { () } else { walk_expr v (ExprBasicLit x) }
+
+fn walk_call_ptr (v: VisitorFn) (x: Ptr CallExpr) -> Unit =
+  if Ptr.is_nil x { () } else { walk_expr v (ExprCall x) }
+
+fn walk_block_ptr (v: VisitorFn) (x: Ptr BlockStmt) -> Unit =
+  if Ptr.is_nil x { () } else { walk_stmt v (StmtBlock x) }
+
+fn walk_func_type_ptr (v: VisitorFn) (x: Ptr FuncType) -> Unit =
+  if Ptr.is_nil x { () } else { walk_expr v (ExprFuncType x) }
+
+fn walk_field_slice (v: VisitorFn) (xs: Go.Slice (Ptr Field)) -> Unit =
+  for x in xs { walk_field_ptr v x }
+
+fn walk_ident_slice (v: VisitorFn) (xs: Go.Slice (Ptr Ident)) -> Unit =
+  for x in xs { walk_ident_ptr v x }
+
+fn walk_expr_children (v: VisitorFn) (node: GExpr) -> Unit = match node {
+  ExprBad _ -> ()
+  ExprIdent _ -> ()
+  ExprEllipsis n -> walk_expr_option v ((Ptr.get n).elt)
+  ExprBasicLit _ -> ()
+  ExprFuncLit n -> {
     let x = Ptr.get n
-    walk_ptr v x.doc
-    walk_slice v x.names
-    walk_any v x.type_
-    walk_ptr v x.tag
-    walk_ptr v x.comment
+    walk_func_type_ptr v x.type_
+    walk_block_ptr v x.body
     ()
   }
-  n : Ptr FieldList -> walk_slice v ((Ptr.get n).list)
-  n : Ptr BadExpr -> ()
-  n : Ptr Ident -> ()
-  n : Ptr Ellipsis -> walk_any v ((Ptr.get n).elt)
-  n : Ptr BasicLit -> ()
-  n : Ptr FuncLit -> {
+  ExprCompositeLit n -> {
     let x = Ptr.get n
-    walk_ptr v x.type_
-    walk_ptr v x.body
+    walk_expr_option v x.type_
+    walk_expr_slice v x.elts
     ()
   }
-  n : Ptr CompositeLit -> {
+  ExprParen n -> walk_expr v ((Ptr.get n).x)
+  ExprSelector n -> {
     let x = Ptr.get n
-    walk_any v x.type_
-    walk_slice v x.elts
+    walk_expr v x.x
+    walk_ident_ptr v x.sel
     ()
   }
-  n : Ptr ParenExpr -> walk_any v ((Ptr.get n).x)
-  n : Ptr SelectorExpr -> {
+  ExprIndex n -> {
     let x = Ptr.get n
-    walk_any v x.x
-    walk_ptr v x.sel
+    walk_expr v x.x
+    walk_expr v x.index
     ()
   }
-  n : Ptr IndexExpr -> {
+  ExprIndexList n -> {
     let x = Ptr.get n
-    walk_any v x.x
-    walk_any v x.index
+    walk_expr v x.x
+    walk_expr_slice v x.indices
     ()
   }
-  n : Ptr IndexListExpr -> {
+  ExprSlice n -> {
     let x = Ptr.get n
-    walk_any v x.x
-    walk_slice v x.indices
+    walk_expr v x.x
+    walk_expr_option v x.low
+    walk_expr_option v x.high
+    walk_expr_option v x.max
     ()
   }
-  n : Ptr SliceExpr -> {
+  ExprTypeAssert n -> {
     let x = Ptr.get n
-    walk_any v x.x
-    walk_any v x.low
-    walk_any v x.high
-    walk_any v x.max
+    walk_expr v x.x
+    walk_expr_option v x.type_
     ()
   }
-  n : Ptr TypeAssertExpr -> {
+  ExprCall n -> {
     let x = Ptr.get n
-    walk_any v x.x
-    walk_any v x.type_
+    walk_expr v x.fun
+    walk_expr_slice v x.args
     ()
   }
-  n : Ptr CallExpr -> {
+  ExprStar n -> walk_expr v ((Ptr.get n).x)
+  ExprUnary n -> walk_expr v ((Ptr.get n).x)
+  ExprBinary n -> {
     let x = Ptr.get n
-    walk_any v x.fun
-    walk_slice v x.args
+    walk_expr v x.x
+    walk_expr v x.y
     ()
   }
-  n : Ptr StarExpr -> walk_any v ((Ptr.get n).x)
-  n : Ptr UnaryExpr -> walk_any v ((Ptr.get n).x)
-  n : Ptr BinaryExpr -> {
+  ExprKeyValue n -> {
     let x = Ptr.get n
-    walk_any v x.x
-    walk_any v x.y
+    walk_expr v x.key
+    walk_expr v x.value
     ()
   }
-  n : Ptr KeyValueExpr -> {
+  ExprArrayType n -> {
     let x = Ptr.get n
-    walk_any v x.key
-    walk_any v x.value
+    walk_expr_option v x.len
+    walk_expr v x.elt
     ()
   }
-  n : Ptr ArrayType -> {
+  ExprStructType n -> walk_field_list_ptr v ((Ptr.get n).fields)
+  ExprFuncType n -> {
     let x = Ptr.get n
-    walk_any v x.len
-    walk_any v x.elt
+    walk_field_list_ptr v x.type_params
+    walk_field_list_ptr v x.params
+    walk_field_list_ptr v x.results
     ()
   }
-  n : Ptr StructType -> walk_ptr v ((Ptr.get n).fields)
-  n : Ptr FuncType -> {
+  ExprInterfaceType n -> walk_field_list_ptr v ((Ptr.get n).methods)
+  ExprMapType n -> {
     let x = Ptr.get n
-    walk_ptr v x.type_params
-    walk_ptr v x.params
-    walk_ptr v x.results
+    walk_expr v x.key
+    walk_expr v x.value
     ()
   }
-  n : Ptr InterfaceType -> walk_ptr v ((Ptr.get n).methods)
-  n : Ptr MapType -> {
+  ExprChanType n -> walk_expr v ((Ptr.get n).value)
+}
+
+fn walk_stmt_children (v: VisitorFn) (node: GStmt) -> Unit = match node {
+  StmtBad _ -> ()
+  StmtDeclStmt n -> walk_decl v ((Ptr.get n).decl)
+  StmtEmpty _ -> ()
+  StmtLabeled n -> {
     let x = Ptr.get n
-    walk_any v x.key
-    walk_any v x.value
+    walk_ident_ptr v x.label
+    walk_stmt v x.stmt
     ()
   }
-  n : Ptr ChanType -> walk_any v ((Ptr.get n).value)
-  n : Ptr BadStmt -> ()
-  n : Ptr DeclStmt -> walk_any v ((Ptr.get n).decl)
-  n : Ptr EmptyStmt -> ()
-  n : Ptr LabeledStmt -> {
+  StmtExprStmt n -> walk_expr v ((Ptr.get n).x)
+  StmtSend n -> {
     let x = Ptr.get n
-    walk_ptr v x.label
-    walk_any v x.stmt
+    walk_expr v x.chan
+    walk_expr v x.value
     ()
   }
-  n : Ptr ExprStmt -> walk_any v ((Ptr.get n).x)
-  n : Ptr SendStmt -> {
+  StmtIncDec n -> walk_expr v ((Ptr.get n).x)
+  StmtAssign n -> {
     let x = Ptr.get n
-    walk_any v x.chan
-    walk_any v x.value
+    walk_expr_slice v x.lhs
+    walk_expr_slice v x.rhs
     ()
   }
-  n : Ptr IncDecStmt -> walk_any v ((Ptr.get n).x)
-  n : Ptr AssignStmt -> {
+  StmtGo n -> walk_call_ptr v ((Ptr.get n).call)
+  StmtDefer n -> walk_call_ptr v ((Ptr.get n).call)
+  StmtReturn n -> walk_expr_slice v ((Ptr.get n).results)
+  StmtBranch n -> walk_ident_ptr v ((Ptr.get n).label)
+  StmtBlock n -> walk_stmt_slice v ((Ptr.get n).list)
+  StmtIf n -> {
     let x = Ptr.get n
-    walk_slice v x.lhs
-    walk_slice v x.rhs
+    walk_stmt_option v x.init
+    walk_expr v x.cond
+    walk_block_ptr v x.body
+    walk_stmt_option v x.else_
     ()
   }
-  n : Ptr GoStmt -> walk_ptr v ((Ptr.get n).call)
-  n : Ptr DeferStmt -> walk_ptr v ((Ptr.get n).call)
-  n : Ptr ReturnStmt -> walk_slice v ((Ptr.get n).results)
-  n : Ptr BranchStmt -> walk_ptr v ((Ptr.get n).label)
-  n : Ptr BlockStmt -> walk_slice v ((Ptr.get n).list)
-  n : Ptr IfStmt -> {
+  StmtCaseClause n -> {
     let x = Ptr.get n
-    walk_any v x.init
-    walk_any v x.cond
-    walk_ptr v x.body
-    walk_any v x.else_
+    walk_expr_slice v x.list
+    walk_stmt_slice v x.body
     ()
   }
-  n : Ptr CaseClause -> {
+  StmtSwitch n -> {
     let x = Ptr.get n
-    walk_slice v x.list
-    walk_slice v x.body
+    walk_stmt_option v x.init
+    walk_expr_option v x.tag
+    walk_block_ptr v x.body
     ()
   }
-  n : Ptr SwitchStmt -> {
+  StmtTypeSwitch n -> {
     let x = Ptr.get n
-    walk_any v x.init
-    walk_any v x.tag
-    walk_ptr v x.body
+    walk_stmt_option v x.init
+    walk_stmt v x.assign
+    walk_block_ptr v x.body
     ()
   }
-  n : Ptr TypeSwitchStmt -> {
+  StmtCommClause n -> {
     let x = Ptr.get n
-    walk_any v x.init
-    walk_any v x.assign
-    walk_ptr v x.body
+    walk_stmt_option v x.comm
+    walk_stmt_slice v x.body
     ()
   }
-  n : Ptr CommClause -> {
+  StmtSelect n -> walk_block_ptr v ((Ptr.get n).body)
+  StmtFor n -> {
     let x = Ptr.get n
-    walk_any v x.comm
-    walk_slice v x.body
+    walk_stmt_option v x.init
+    walk_expr_option v x.cond
+    walk_stmt_option v x.post
+    walk_block_ptr v x.body
     ()
   }
-  n : Ptr SelectStmt -> walk_ptr v ((Ptr.get n).body)
-  n : Ptr ForStmt -> {
+  StmtRange n -> {
     let x = Ptr.get n
-    walk_any v x.init
-    walk_any v x.cond
-    walk_any v x.post
-    walk_ptr v x.body
+    walk_expr_option v x.key
+    walk_expr_option v x.value
+    walk_expr v x.x
+    walk_block_ptr v x.body
     ()
   }
-  n : Ptr RangeStmt -> {
+}
+
+fn walk_spec_children (v: VisitorFn) (node: GSpec) -> Unit = match node {
+  SpecImport n -> {
     let x = Ptr.get n
-    walk_any v x.key
-    walk_any v x.value
-    walk_any v x.x
-    walk_ptr v x.body
+    walk_comment_group_ptr v x.doc
+    walk_ident_ptr v x.name
+    walk_basic_lit_ptr v x.path
+    walk_comment_group_ptr v x.comment
     ()
   }
-  n : Ptr ImportSpec -> {
+  SpecValue n -> {
     let x = Ptr.get n
-    walk_ptr v x.doc
-    walk_ptr v x.name
-    walk_ptr v x.path
-    walk_ptr v x.comment
+    walk_comment_group_ptr v x.doc
+    walk_ident_slice v x.names
+    walk_expr_option v x.type_
+    walk_expr_slice v x.values
+    walk_comment_group_ptr v x.comment
     ()
   }
-  n : Ptr ValueSpec -> {
+  SpecType n -> {
     let x = Ptr.get n
-    walk_ptr v x.doc
-    walk_slice v x.names
-    walk_any v x.type_
-    walk_slice v x.values
-    walk_ptr v x.comment
+    walk_comment_group_ptr v x.doc
+    walk_ident_ptr v x.name
+    walk_field_list_ptr v x.type_params
+    walk_expr v x.type_
+    walk_comment_group_ptr v x.comment
     ()
   }
-  n : Ptr TypeSpec -> {
+}
+
+fn walk_decl_children (v: VisitorFn) (node: GDecl) -> Unit = match node {
+  DeclBad _ -> ()
+  DeclGen n -> {
     let x = Ptr.get n
-    walk_ptr v x.doc
-    walk_ptr v x.name
-    walk_ptr v x.type_params
-    walk_any v x.type_
-    walk_ptr v x.comment
+    walk_comment_group_ptr v x.doc
+    walk_spec_slice v x.specs
     ()
   }
-  n : Ptr BadDecl -> ()
-  n : Ptr GenDecl -> {
+  DeclFunc n -> {
     let x = Ptr.get n
-    walk_ptr v x.doc
-    walk_slice v x.specs
+    walk_comment_group_ptr v x.doc
+    walk_field_list_ptr v x.recv
+    walk_ident_ptr v x.name
+    walk_func_type_ptr v x.type_
+    walk_block_ptr v x.body
     ()
   }
-  n : Ptr FuncDecl -> {
+}
+
+fn walk_children (v: VisitorFn) (node: GNode) -> Unit = match node {
+  NodeComment _ -> ()
+  NodeCommentGroup n -> for x in (Ptr.get n).list { walk v (NodeComment x) }
+  NodeField n -> {
     let x = Ptr.get n
-    walk_ptr v x.doc
-    walk_ptr v x.recv
-    walk_ptr v x.name
-    walk_ptr v x.type_
-    walk_ptr v x.body
+    walk_comment_group_ptr v x.doc
+    walk_ident_slice v x.names
+    walk_expr v x.type_
+    walk_basic_lit_ptr v x.tag
+    walk_comment_group_ptr v x.comment
     ()
   }
-  n : Ptr File -> {
+  NodeFieldList n -> walk_field_slice v ((Ptr.get n).list)
+  NodeExpr n -> walk_expr_children v n
+  NodeStmt n -> walk_stmt_children v n
+  NodeSpec n -> walk_spec_children v n
+  NodeDecl n -> walk_decl_children v n
+  NodeFile n -> {
     let x = Ptr.get n
-    walk_ptr v x.doc
-    walk_ptr v x.name
-    walk_slice v x.decls
+    walk_comment_group_ptr v x.doc
+    walk_ident_ptr v x.name
+    walk_decl_slice v x.decls
     ()
   }
-  n : Ptr Package -> {
+  NodePackage n -> {
     for entry in map_string_entries ((Ptr.get n).files) {
       let (_name, file) = entry
-      walk v file
+      walk v (NodeFile file)
     }
     ()
   }
-  _ -> todo ()
 }
 
-fn walk (v: VisitorFn) (node: Go.Any) -> Unit = match next_visitor v node {
+fn walk (v: VisitorFn) (node: GNode) -> Unit = match next_visitor v node {
   None -> ()
   Some w -> {
     walk_children w node
-    ignore (w (Go.nil ()))
-    ()
+    finish_visit w
   }
 }
 
-fn inspect_visit (f: Go.Any -> Bool) (node: Go.Any) -> Go.Any =
+fn inspect_visit (f: Option GNode -> Bool) (node: Option GNode) -> Go.Any =
   if f node {
     let r: Go.Any = make_inspector f
     r
@@ -282,38 +346,40 @@ fn inspect_visit (f: Go.Any -> Bool) (node: Go.Any) -> Go.Any =
     z
   }
 
-fn make_inspector (f: Go.Any -> Bool) -> VisitorFn =
+fn make_inspector (f: Option GNode -> Bool) -> VisitorFn =
   fn node -> inspect_visit f node
 
-fn inspect (node: Go.Any) (f: Go.Any -> Bool) -> Unit =
+fn inspect (node: GNode) (f: Option GNode -> Bool) -> Unit =
   walk (make_inspector f) node
 
-// preorder_list is the portable first-pass form of Preorder. Go's exact
-// iter.Seq surface cannot be constructed directly from Gom yet.
-fn preorder_list (root: Go.Any) -> List Go.Any = {
+fn preorder_list (root: GNode) -> List GNode = {
   let acc = Ref.new []
-  inspect root (fn n -> {
-    if any_is_nil n { true } else {
-      Ref.set acc [n, ..Ref.get acc]
+  inspect root (fn n -> match n {
+    Some node -> {
+      Ref.set acc [node, ..Ref.get acc]
       true
     }
+    None -> true
   })
   List.rev (Ref.get acc)
 }
 
-fn collect_direct_child (acc: Ref (List Go.Any)) (node: Go.Any) -> Go.Any = {
-  if any_is_nil node { () } else { Ref.set acc [node, ..Ref.get acc] }
+fn collect_direct_child (acc: Ref (List GNode)) (node: Option GNode) -> Go.Any = {
+  match node {
+    Some n -> Ref.set acc [n, ..Ref.get acc]
+    None -> ()
+  }
   let z: Go.Any = Go.nil ()
   z
 }
 
-fn children_list (node: Go.Any) -> List Go.Any = {
+fn children_list (node: GNode) -> List GNode = {
   let acc = Ref.new []
   walk_children (fn child -> collect_direct_child acc child) node
   List.rev (Ref.get acc)
 }
 
-fn preorder_stack_rec (f: Go.Any -> Go.Slice Go.Any -> Bool) (node: Go.Any) (stack: Go.Slice Go.Any) -> Unit =
+fn preorder_stack_rec (f: GNode -> Go.Slice GNode -> Bool) (node: GNode) (stack: Go.Slice GNode) -> Unit =
   if f node stack {
     let next_stack = slice_append stack node
     for child in slice_of_list (children_list node) {
@@ -324,5 +390,5 @@ fn preorder_stack_rec (f: Go.Any -> Go.Slice Go.Any -> Bool) (node: Go.Any) (sta
     ()
   }
 
-fn preorder_stack_any (root: Go.Any) (stack: Go.Slice Go.Any) (f: Go.Any -> Go.Slice Go.Any -> Bool) -> Unit =
+fn preorder_stack_any (root: GNode) (stack: Go.Slice GNode) (f: GNode -> Go.Slice GNode -> Bool) -> Unit =
   preorder_stack_rec f root stack

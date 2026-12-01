@@ -634,9 +634,11 @@ func objectPosImpl(obj Object) token.Pos {
 //line ast/scope.gom:131
 		v6 := rt.PtrGet[AssignStmt](d6)
 //line ast/scope.gom:132
-		tmp73 := lhsIdentNamed(obj.Name, v6.Lhs)
+		tmp73 := rt.BoxSlice(v6.Lhs)
+//line ast/scope.gom:132
+		tmp74 := lhsIdentNamed(obj.Name, tmp73)
 //line ast/scope.gom:133
-		switch v15 := tmp73.(type) {
+		switch v15 := tmp74.(type) {
 //line ast/scope.gom:133
 		case option.Option_Some[*Ident]:
 //line ast/scope.gom:133
@@ -648,7 +650,7 @@ func objectPosImpl(obj Object) token.Pos {
 //line ast/scope.gom:134
 		default:
 //line ast/scope.gom:132
-			panic(rt.InvalidVariant("Option", tmp73))
+			panic(rt.InvalidVariant("Option", tmp74))
 //line ast/scope.gom:133
 		}
 //line ast/scope.gom:137
@@ -667,17 +669,17 @@ func objectPosImpl(obj Object) token.Pos {
 //line ast/scope.gom:142
 func objectPos(obj *Object, _ struct{}) token.Pos {
 //line ast/scope.gom:143
-	tmp77 := rt.PtrIsNil[Object](obj)
+	tmp78 := rt.PtrIsNil[Object](obj)
 //line ast/scope.gom:143
-	if tmp77 {
+	if tmp78 {
 //line ast/scope.gom:143
 		return token.NoPos
 //line ast/scope.gom:143
 	} else {
 //line ast/scope.gom:143
-		tmp76 := rt.PtrGet[Object](obj)
+		tmp77 := rt.PtrGet[Object](obj)
 //line ast/scope.gom:143
-		return objectPosImpl(tmp76)
+		return objectPosImpl(tmp77)
 //line ast/scope.gom:143
 	}
 //line ast/scope.gom:142

@@ -52,3 +52,6 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - interface field (`Expr`, `Stmt`, `Decl`, `Spec`) は Gom 側で named Go interface を宣言できず `any` になる。public interface と marker method は shim で復元できたが、struct field の静的型までは exact にできない。これは第一段の最大の型表現差分。
 - `@method` は public method に加えて `ScopeInsert` のような uppercase top-level helper function も生成する。Go package surface が stdlib より汚れるので、compile-time implementation detail として整理したい。
 - `gom info` が生成する `.gomi` で、ADT payload の `(Ptr T)`  parentheses が落ちて `Ptr T` になるケースを確認した。そのままでは interface file 自体が `Ptr takes 1 type argument(s), got 0` で compile できない。 hand-written で `(Ptr T)` に直す必要がある。
+- 相互参照する category sum（`GExpr` / `GStmt` / `GDecl` / `GSpec`）と、それらを内包する `GNode` sum は compile できた。ADT payload として別の ADT を持つ表現は使える。
+- Go `ast.Visitor` のような「visitor が visitor を返す」再帰的関数型は cyclic type alias として reject される。typed traversal では node 入力を `Option GNode` まで precise にできたが、visitor return だけは `Go.Any` に残す必要があった。
+- public ADT を interface file に入れると、`gom info` がそれを使う内部 helper まで public API として再生成しやすい。 idiomatic core の公開面と実装詳細の公開面を分けるには `.gomi` visibility の手入れが必要。

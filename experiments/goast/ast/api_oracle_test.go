@@ -1,3 +1,5 @@
+//go:build goastcompat
+
 package ast
 
 import (
