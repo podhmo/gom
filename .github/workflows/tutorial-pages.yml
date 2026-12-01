@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "tutorial/**"
+      - "docs/why.md"
       - "scripts/tutorial-html.sh"
       - "internal/tool/tutorialsite/**"
       - ".github/workflows/tutorial-pages.yml"

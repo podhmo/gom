@@ -55,3 +55,4 @@
 - セルフホスト（コンパイラを Gom で書き直す）
 
 エフェクトシステム、高度な所有権型、独自 GC は急いで導入しない。型クラスは不採用（明示的辞書渡し — [decision](decisions/2026-11-19-ad-hoc-poly-dict-passing.md)）。
+- [ ] 公開docs siteを versioned documentation にするか: **v0.1.0前の要判断**。現行 `https://podhmo.github.io/gom/` は main由来の latest/unversioned入口として整理したが、v0.1.0固定版にするか、latestのままにするか、landing/whyはlatestでinstall/specだけ版付きにするかは未決（podhmo、2026-12-01、[検証](sketch/2026-12-01-wave73-public-docs-site-verify.md)）
