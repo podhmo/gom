@@ -355,17 +355,10 @@ fn make_inspector (f: Option Node -> Bool) -> VisitorFn =
 fn inspect (node: Node) (f: Option Node -> Bool) -> Unit =
   walk (make_inspector f) node
 
-fn preorder_list (root: Node) -> List Node = {
-  let acc = Ref.new []
-  inspect root (fn n -> match n {
-    Some node -> {
-      Ref.set acc [node, ..Ref.get acc]
-      true
-    }
-    None -> true
-  })
-  List.rev (Ref.get acc)
-}
+fn preorder_tree (node: Node) -> List Node =
+  [node, ..List.concat (List.map preorder_tree (children_list node))]
+
+fn preorder_list (root: Node) -> List Node = preorder_tree root
 
 fn collect_direct_child (acc: Ref (List Node)) (node: Option Node) -> Go.Any = {
   match node {
