@@ -56,7 +56,7 @@ Known temporary regressions in this layer:
 | Stage 2: idiomatic core | Done | Stacked PR #460; core sums, `Option` boundaries, positions/filter/merge/walk, and the first conversion adapter are in place |
 | Stage 3: tree-shaped modernization | Done | Stacked PR #462; traversal is tree-shaped and deterministic for packages, filtering is pure, and merge uses typed options |
 | Stage 4: final oracle audit | Done for the supported AST surface | Real-file corpus now checks preorder order, `Pos`/`End`, and exported syntax fields after round-trip; filtering, merging, comments, printing, and import sorting also have Go oracle coverage |
-| Parser rewrite | Scanner core oracle passed; parser grammar not started | Conditional on the AST boundary stabilizing; parser work continues above stacked PR #462 |
+| Parser rewrite | Scanner core oracle passed; initial declaration grammar oracle passed | Conditional on the AST boundary stabilizing; parser work continues above stacked PR #462 and scanner PR #463 |
 
 ## Parser dependency inventory
 
@@ -94,6 +94,16 @@ disabled scanning, and 25 non-test files up to 100KiB from GOROOT's `go/ast`,
 than this value-oriented core. Parser output should reuse the existing adapter
 oracle: `go/parser` output converted with `FromGoNode` and compared by preorder
 order, `Pos`/`End`, and exported syntax fields.
+
+The first `experiments/goast/parser` increment now covers the package clause,
+single and parenthesized import declarations, const/var declarations, simple
+identifier types, identifier/basic-literal/parenthesized/unary/binary/selector
+expressions, and semicolon consumption. Its oracle test converts the Gom AST
+through `ToGoNode` and compares the complete `go/ast.File` with stdlib
+`go/parser` under `SkipObjectResolution` for 15 valid-input cases. Comment
+association, type declarations, function declarations, statements, full type
+grammar, calls/indexing/composite literals, error recovery, nesting limits,
+`ParseExpr`, and exact `parser.Mode` behavior remain unimplemented.
 
 ## TODO before calling the experiment complete
 

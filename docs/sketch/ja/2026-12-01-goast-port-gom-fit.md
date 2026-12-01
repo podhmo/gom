@@ -168,3 +168,11 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `//line file:line:col` の error position/message は「最終 colon 区切りの index」を 2 段階で使い回す Go 固有の実装で、素直な structured parser にするとずれる。`invalid column number` の oracle で検出して Go と同じ index 規則へ合わせた。
 - scanner port は value-oriented API (`ScanToken` / `ScanError` / `ScanOptions`) を返す core で、exact な mutable `scanner.Scanner` / `scanner.ErrorList` drop-in API ではない。parser が必要とする scan/end/error 蓄積はあるが、Go-facing compatibility は adapter layer に残す必要がある。
 - `dontInsertSemis` は Go scanner では unexported flag なので、外部 oracle から直接比較できない。`ScanOptions` には写したが、検証は主に parser 経由か internal test に寄せる必要がある。
+
+## 追記: parser 初回 increment で見えたこと (2026-12-02)
+
+- module 内の別 Gom package は full import path (`github.com/podhmo/gom/experiments/goast/ast` など) で参照でき、public ADT constructor (`ast.ExprBinary` など) と type-prefixed record literal (`ast.Ident { ... }`) を cross-package に使えた。scanner/ast を別 package に分けたまま parser を書ける。
+- scanner core が value-oriented API でも、parser の one-token lookahead は `Ref ParserState` に scanner state・現在 token・literal・error 蓄積を入れて自然に書けた。`token.Token.Precedence` のような Go method もそのまま呼べた。
+- `Ref` に `List` を入れて条件分岐の中で `Ref.set` すると、generated Go では list が copied slice として渡されるため W0501 が出た。今回は mutation を避け、分岐ごとに `(Option Expr, List Expr)` tuple を返す形へ書き換えたほうが警告も意味論も明確だった。Gom の `List` は immutable な persistent list ではなく Go slice 表現なので、「参照先を差し替えるだけ」のつもりでも copy 警告が出る点は注意が必要。
+- 初回 increment では package clause、import/const/var declaration、簡単な type/expression を書き、`ToGoNode` 経由で stdlib `go/parser` の `ast.File` と deep equality が取れた。adapter があれば parser oracle を二重に実装しなくてよい。
+- ただし Go parser の `tryIdentOrType` は「type らしいものを読んでみて、違えば引く」backtracking を含む。Gom 側で通常の direct parser として写すと、untyped const (`const x = 1`) の `=` を operand として読みに行く差分になった。exact 移植には lookahead/backtracking を状態として表す必要がある。
