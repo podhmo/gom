@@ -4,9 +4,9 @@ import "github.com/podhmo/gom/experiments/goast/ast"
 import "github.com/podhmo/gom/experiments/goast/scanner"
 import go "go/token"
 
-// The first parser increment intentionally covers the package clause and
-// import declarations. Comments, object resolution, and non-import declarations
-// are later increments.
+// This parser increment intentionally covers valid-input declaration and type
+// grammar subsets. Comments, object resolution, function bodies, and error
+// recovery are later increments.
 type ParseError = { pos: token.Position, message: String }
 
 type ParseResult = { file: Ptr ast.File, errors: List ParseError }
