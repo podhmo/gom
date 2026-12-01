@@ -56,5 +56,3 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
-
-- [ ] **`TestBuildRejectsDanglingSymlinkOutputCollision` が macOS で失敗する**: main のクリーンな状態でも `gom build` が collision rejection せず exit 0 になる（cmd/gom/cli_test.go:795、dangling symlink の扱いが環境依存か要調査）
