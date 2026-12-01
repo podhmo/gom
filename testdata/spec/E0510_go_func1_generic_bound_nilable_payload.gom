@@ -1,0 +1,9 @@
+package ex
+
+import go "errors"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn cb1 (n: Int) -> Result (Option GoError) GoError = Ok None
+
+fn bound_result1 () -> Result GoError GoError =
+  goiface.ProtectAfter1 ((errors.New "x"), (Go.func1 cb1))

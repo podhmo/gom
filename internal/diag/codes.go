@@ -1037,10 +1037,12 @@ arity, or a parameter/result carrying a Gom-only type (Option,
 user ADTs, tuples) — a type the section-8.5 boundary table cannot
 bridge — is rejected. The produced "Go.FuncN" is compared to the
 expected one on raw views; a mismatch there is E0401. Generic Go callee
-inference through that comparison is also rejected when it would bind
-a trailing-error payload type parameter to a method-bearing interface,
-because the instantiated unwrapped "Result" payload cannot recover the
-"Option" wrap a concrete interface-payload boundary would carry.`,
+inference through that comparison is also rejected when a callback result's
+"Option" payload of a method-bearing interface flows into a type parameter
+that the callee result exposes as a direct payload, whether that type
+argument is still being inferred or was bound earlier. The instantiated
+unwrapped payload cannot recover the "Option" wrap a concrete
+interface-payload boundary would carry.`,
 		Example: `let h = Go.func2 (fn w r -> ())
 // E0510 if a param/result is a Gom-only type or the arity ≠ 2`,
 	},

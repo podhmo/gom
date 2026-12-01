@@ -1,0 +1,31 @@
+package ex
+
+import go "errors"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// An intentional bare payload declares the never-nil contract itself; it
+// has no `Option` provenance to lose.
+fn cb_plain () -> Result GoError GoError = Ok (errors.New "x")
+
+fn intentional_bare () -> Result GoError GoError =
+  goiface.ProtectAfter ((errors.New "x"), (Go.func0 cb_plain))
+
+fn intentional_bare_inferred () -> Result GoError GoError =
+  goiface.ProtectResult (Go.func0 cb_plain)
+
+fn cb_opt () -> Result (Option GoError) GoError = Ok None
+
+// The generic callee consumes T inside Go but never exposes it in a
+// result, so no Gom-facing result can lose the payload's `Option` wrap.
+fn consume_only () -> Result Unit GoError =
+  goiface.ConsumeAfter ((errors.New "x"), (Go.func0 cb_opt))
+
+fn consume_only_inferred () -> Result Unit GoError =
+  goiface.Consume (Go.func0 cb_opt)
+
+// A concrete FuncN boundary preserves the same `(error, error)` shape in
+// both directions, so the honest `Option` mapping round-trips.
+fn concrete_roundtrip () -> Go.Func0 GoError GoError = {
+  let g = Go.fn0 (goiface.ErrPair ())
+  Go.func0 g
+}

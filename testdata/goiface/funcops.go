@@ -222,3 +222,33 @@ func NewHandler() Handler { return func(n int64) int64 { return n + 1 } }
 
 // ProtectAfter binds its type argument before the callback parameter.
 func ProtectAfter[T any](x T, fn func() (T, error)) (T, error) { return fn() }
+
+// ProtectAfter1 is ProtectAfter for a one-parameter callback.
+func ProtectAfter1[T any](x T, fn func(int64) (T, error)) (T, error) { return fn(0) }
+
+// ProtectTripleAfter binds both payload type arguments before the callback
+// parameter in the N-ary trailing-error shape.
+func ProtectTripleAfter[T any, U any](x T, y U, fn func() (T, U, error)) (T, U, error) {
+	return fn()
+}
+
+// ProtectValueAfter is ProtectAfter with the type parameter exposed as a
+// direct result rather than in a trailing-error result pair.
+func ProtectValueAfter[T any](x T, fn func() (T, error)) T {
+	v, _ := fn()
+	return v
+}
+
+// ConsumeAfter binds its type argument before the callback parameter but
+// does not expose that parameter in any result.
+func ConsumeAfter[T any](x T, fn func() (T, error)) error {
+	_, err := fn()
+	return err
+}
+
+// Consume infers its type argument through the callback but only consumes it
+// inside Go; no result exposes it.
+func Consume[T any](fn func() (T, error)) error {
+	_, err := fn()
+	return err
+}
