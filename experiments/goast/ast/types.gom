@@ -10,6 +10,69 @@ type ChanDir = { value: Int }
 // ObjKind mirrors go/ast.ObjKind. Constants live in shim.go for the same reason.
 type ObjKind = { value: Int }
 
+// GExpr is the idiomatic representation of expression alternatives.
+// It replaces Go interface dispatch inside the Gom core.
+type GExpr =
+  | ExprBad (Ptr BadExpr)
+  | ExprIdent (Ptr Ident)
+  | ExprEllipsis (Ptr Ellipsis)
+  | ExprBasicLit (Ptr BasicLit)
+  | ExprFuncLit (Ptr FuncLit)
+  | ExprCompositeLit (Ptr CompositeLit)
+  | ExprParen (Ptr ParenExpr)
+  | ExprSelector (Ptr SelectorExpr)
+  | ExprIndex (Ptr IndexExpr)
+  | ExprIndexList (Ptr IndexListExpr)
+  | ExprSlice (Ptr SliceExpr)
+  | ExprTypeAssert (Ptr TypeAssertExpr)
+  | ExprCall (Ptr CallExpr)
+  | ExprStar (Ptr StarExpr)
+  | ExprUnary (Ptr UnaryExpr)
+  | ExprBinary (Ptr BinaryExpr)
+  | ExprKeyValue (Ptr KeyValueExpr)
+  | ExprArrayType (Ptr ArrayType)
+  | ExprStructType (Ptr StructType)
+  | ExprFuncType (Ptr FuncType)
+  | ExprInterfaceType (Ptr InterfaceType)
+  | ExprMapType (Ptr MapType)
+  | ExprChanType (Ptr ChanType)
+
+// GStmt is the idiomatic representation of statement alternatives.
+type GStmt =
+  | StmtBad (Ptr BadStmt)
+  | StmtDeclStmt (Ptr DeclStmt)
+  | StmtEmpty (Ptr EmptyStmt)
+  | StmtLabeled (Ptr LabeledStmt)
+  | StmtExprStmt (Ptr ExprStmt)
+  | StmtSend (Ptr SendStmt)
+  | StmtIncDec (Ptr IncDecStmt)
+  | StmtAssign (Ptr AssignStmt)
+  | StmtGo (Ptr GoStmt)
+  | StmtDefer (Ptr DeferStmt)
+  | StmtReturn (Ptr ReturnStmt)
+  | StmtBranch (Ptr BranchStmt)
+  | StmtBlock (Ptr BlockStmt)
+  | StmtIf (Ptr IfStmt)
+  | StmtCaseClause (Ptr CaseClause)
+  | StmtSwitch (Ptr SwitchStmt)
+  | StmtTypeSwitch (Ptr TypeSwitchStmt)
+  | StmtCommClause (Ptr CommClause)
+  | StmtSelect (Ptr SelectStmt)
+  | StmtFor (Ptr ForStmt)
+  | StmtRange (Ptr RangeStmt)
+
+// GSpec is the idiomatic representation of spec alternatives.
+type GSpec =
+  | SpecImport (Ptr ImportSpec)
+  | SpecValue (Ptr ValueSpec)
+  | SpecType (Ptr TypeSpec)
+
+// GDecl is the idiomatic representation of declaration alternatives.
+type GDecl =
+  | DeclBad (Ptr BadDecl)
+  | DeclGen (Ptr GenDecl)
+  | DeclFunc (Ptr FuncDecl)
+
 type Comment = {
   slash: token.Pos,
   text: String,
