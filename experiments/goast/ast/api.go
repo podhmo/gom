@@ -180,3 +180,15 @@ func Unparen(e Expr) Expr {
 func NewScope(outer *Scope) *Scope { return newScope(outer) }
 
 func NewObj(kind ObjKind, name string) *Object { return newObj(kind, name) }
+
+type Filter func(string) bool
+
+func FilterDecl(decl Decl, f Filter) bool { return filterDeclGeneral(decl, f) }
+
+func FilterFile(src *File, f Filter) bool { return filterFileGeneral(src, f) }
+
+func FilterPackage(pkg *Package, f Filter) bool { return filterPackageGeneral(pkg, f) }
+
+func FileExports(src *File) bool { return filterFileExported(src) }
+
+func PackageExports(pkg *Package) bool { return filterPackageExported(pkg) }

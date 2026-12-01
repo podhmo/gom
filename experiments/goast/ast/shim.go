@@ -39,3 +39,25 @@ func mapStringEntries[T any](m map[string]T) list.List[rt.Tuple2[string, T]] {
 	}
 	return out
 }
+
+func filterSlice[T any](xs []T, keep func(T) bool) []T {
+	j := 0
+	for _, x := range xs {
+		if keep(x) {
+			xs[j] = x
+			j++
+		}
+	}
+	return xs[:j]
+}
+
+func setFieldNames(x *Field, xs []*Ident) struct{} { x.Names = xs; return struct{}{} }
+func setFieldListList(x *FieldList, xs []*Field) struct{} { x.List = xs; return struct{}{} }
+func setCompositeElts(x *CompositeLit, xs []any) struct{} { x.Elts = xs; return struct{}{} }
+func setCompositeIncomplete(x *CompositeLit, v bool) struct{} { x.Incomplete = v; return struct{}{} }
+func setStructIncomplete(x *StructType, v bool) struct{} { x.Incomplete = v; return struct{}{} }
+func setInterfaceIncomplete(x *InterfaceType, v bool) struct{} { x.Incomplete = v; return struct{}{} }
+func setValueSpecNames(x *ValueSpec, xs []*Ident) struct{} { x.Names = xs; return struct{}{} }
+func setValueSpecValues(x *ValueSpec, xs []any) struct{} { x.Values = xs; return struct{}{} }
+func setGenDeclSpecs(x *GenDecl, xs []any) struct{} { x.Specs = xs; return struct{}{} }
+func setFileDecls(x *File, xs []any) struct{} { x.Decls = xs; return struct{}{} }

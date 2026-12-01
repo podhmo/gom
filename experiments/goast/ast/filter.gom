@@ -1,0 +1,179 @@
+package ast
+
+type alias FilterFn = String -> Bool
+
+fn export_filter (name: String) -> Bool = is_exported name
+
+fn filter_ident_list (xs: Go.Slice (Ptr Ident)) (f: FilterFn) -> Go.Slice (Ptr Ident) =
+  filter_slice xs (fn x -> f ((Ptr.get x).name))
+
+fn field_name (x: Go.Any) -> Ptr Ident = match x {
+  t : Ptr Ident -> t
+  t : Ptr SelectorExpr ->
+    (match (Ptr.get t).x {
+      base : Ptr Ident -> (Ptr.get t).sel
+      _ -> Go.nil ()
+    })
+  t : Ptr StarExpr -> field_name ((Ptr.get t).x)
+  _ -> Go.nil ()
+}
+
+fn filter_field_list (fields: Ptr FieldList) (filter: FilterFn) (export: Bool) -> Bool =
+  if Ptr.is_nil fields { false } else {
+    let removed = Ref.new false
+    let fv = Ptr.get fields
+    let original_len = Go.Slice.length fv.list
+    let kept = filter_slice fv.list (fn field -> {
+      let x = Ptr.get field
+      let keep_field =
+        if Go.Slice.length x.names == 0 {
+          let name = field_name x.type_
+          not (Ptr.is_nil name) && filter ((Ptr.get name).name)
+        } else {
+          let n = Go.Slice.length x.names
+          let names = filter_ident_list x.names filter
+          set_field_names field names
+          if Go.Slice.length names < n { Ref.set removed true } else { () }
+          Go.Slice.length names > 0
+        }
+      if keep_field && export { ignore (filter_type x.type_ filter export) } else { () }
+      keep_field
+    })
+    set_field_list_list fields kept
+    if Go.Slice.length kept < original_len { Ref.set removed true } else { () }
+    Ref.get removed
+  }
+
+fn filter_composite_lit (lit: Ptr CompositeLit) (filter: FilterFn) (export: Bool) -> Unit = {
+  let x = Ptr.get lit
+  let n = Go.Slice.length x.elts
+  let elts = filter_expr_list x.elts filter export
+  set_composite_elts lit elts
+  if Go.Slice.length elts < n { set_composite_incomplete lit true } else { () }
+}
+
+fn filter_expr_list (xs: Go.Slice Go.Any) (filter: FilterFn) (export: Bool) -> Go.Slice Go.Any =
+  filter_slice xs (fn (exp: Go.Any) -> {
+    let keep = match exp {
+      x : Ptr CompositeLit -> {
+        filter_composite_lit x filter export
+        true
+      }
+      x : Ptr KeyValueExpr -> {
+        let xv = Ptr.get x
+        let key_ok = match xv.key {
+          ident : Ptr Ident -> filter ((Ptr.get ident).name)
+          _ -> true
+        }
+        if key_ok {
+          match xv.value {
+            lit : Ptr CompositeLit -> filter_composite_lit lit filter export
+            _ -> ()
+          }
+        } else { () }
+        key_ok
+      }
+      _ -> true
+    }
+    keep
+  })
+
+fn filter_param_list (fields: Ptr FieldList) (filter: FilterFn) (export: Bool) -> Bool =
+  if Ptr.is_nil fields { false } else {
+    Go.Slice.fold ((Ptr.get fields).list) (fn acc field ->
+      acc || filter_type ((Ptr.get field).type_) filter export
+    ) false
+  }
+
+fn filter_type (typ: Go.Any) (f: FilterFn) (export: Bool) -> Bool = match typ {
+  t : Ptr Ident -> f ((Ptr.get t).name)
+  t : Ptr ParenExpr -> filter_type ((Ptr.get t).x) f export
+  t : Ptr ArrayType -> filter_type ((Ptr.get t).elt) f export
+  t : Ptr StructType -> {
+    let tv = Ptr.get t
+    if filter_field_list tv.fields f export { set_struct_incomplete t true } else { () }
+    not (Ptr.is_nil tv.fields) && Go.Slice.length ((Ptr.get tv.fields).list) > 0
+  }
+  t : Ptr FuncType -> {
+    let tv = Ptr.get t
+    let b1 = filter_param_list tv.params f export
+    let b2 = filter_param_list tv.results f export
+    b1 || b2
+  }
+  t : Ptr InterfaceType -> {
+    let tv = Ptr.get t
+    if filter_field_list tv.methods f export { set_interface_incomplete t true } else { () }
+    not (Ptr.is_nil tv.methods) && Go.Slice.length ((Ptr.get tv.methods).list) > 0
+  }
+  t : Ptr MapType -> {
+    let tv = Ptr.get t
+    (filter_type tv.key f export) || (filter_type tv.value f export)
+  }
+  t : Ptr ChanType -> filter_type ((Ptr.get t).value) f export
+  _ -> false
+}
+
+fn filter_spec (spec: Go.Any) (f: FilterFn) (export: Bool) -> Bool = match spec {
+  s : Ptr ValueSpec -> {
+    let sv = Ptr.get s
+    let names = filter_ident_list sv.names f
+    let values = filter_expr_list sv.values f export
+    set_value_spec_names s names
+    set_value_spec_values s values
+    if Go.Slice.length names > 0 {
+      if export { ignore (filter_type sv.type_ f export) } else { () }
+      true
+    } else { false }
+  }
+  s : Ptr TypeSpec -> {
+    let sv = Ptr.get s
+    if f ((Ptr.get sv.name).name) {
+      if export { ignore (filter_type sv.type_ f export) } else { () }
+      true
+    } else {
+      if not export { filter_type sv.type_ f export } else { false }
+    }
+  }
+  _ -> false
+}
+
+fn filter_spec_list (xs: Go.Slice Go.Any) (f: FilterFn) (export: Bool) -> Go.Slice Go.Any =
+  filter_slice xs (fn spec -> filter_spec spec f export)
+
+fn filter_decl (decl: Go.Any) (f: FilterFn) (export: Bool) -> Bool = match decl {
+  d : Ptr GenDecl -> {
+    let dv = Ptr.get d
+    let specs = filter_spec_list dv.specs f export
+    set_gen_decl_specs d specs
+    Go.Slice.length specs > 0
+  }
+  d : Ptr FuncDecl -> {
+    let dv = Ptr.get d
+    let name = Ptr.get dv.name
+    f name.name
+  }
+  _ -> false
+}
+
+fn filter_file (src: Ptr File) (f: FilterFn) (export: Bool) -> Bool = {
+  let sv = Ptr.get src
+  let decls = filter_slice sv.decls (fn decl -> filter_decl decl f export)
+  set_file_decls src decls
+  Go.Slice.length decls > 0
+}
+
+fn filter_file_exported (src: Ptr File) -> Bool = filter_file src export_filter true
+fn filter_file_general (src: Ptr File) (f: FilterFn) -> Bool = filter_file src f false
+
+fn filter_decl_general (decl: Go.Any) (f: FilterFn) -> Bool = filter_decl decl f false
+
+fn filter_package (pkg: Ptr Package) (f: FilterFn) (export: Bool) -> Bool = {
+  let entries = map_string_entries ((Ptr.get pkg).files)
+  List.fold (fn acc entry -> {
+    let (_name, file) = entry
+    if filter_file file f export { true } else { acc }
+  }) false entries
+}
+
+fn filter_package_exported (pkg: Ptr Package) -> Bool = filter_package pkg export_filter true
+fn filter_package_general (pkg: Ptr Package) (f: FilterFn) -> Bool = filter_package pkg f false

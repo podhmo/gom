@@ -74,3 +74,39 @@ func TestUnparenExportedWrapper(t *testing.T) {
 		t.Fatalf("Unparen = %#v, want x", got)
 	}
 }
+
+func TestFileExportsFiltersDeclsAndFields(t *testing.T) {
+	exportedValue := &Ident{Name: "Exported"}
+	hiddenValue := &Ident{Name: "hidden"}
+	valueSpec := &ValueSpec{Names: []*Ident{exportedValue, hiddenValue}}
+	valueDecl := &GenDecl{Tok: token.CONST, Specs: []any{valueSpec}}
+
+	exportedField := &Field{Names: []*Ident{{Name: "Exported"}}, Type: &Ident{Name: "int"}}
+	hiddenField := &Field{Names: []*Ident{{Name: "hidden"}}, Type: &Ident{Name: "int"}}
+	structType := &StructType{Fields: &FieldList{List: []*Field{exportedField, hiddenField}}}
+	typeSpec := &TypeSpec{Name: &Ident{Name: "T"}, Type: structType}
+	typeDecl := &GenDecl{Tok: token.TYPE, Specs: []any{typeSpec}}
+
+	exportedFunc := &FuncDecl{Name: &Ident{Name: "ExportedFunc"}}
+	hiddenFunc := &FuncDecl{Name: &Ident{Name: "hiddenFunc"}}
+	file := &File{Decls: []any{valueDecl, typeDecl, exportedFunc, hiddenFunc}}
+
+	if !FileExports(file) {
+		t.Fatal("FileExports returned false")
+	}
+	if len(file.Decls) != 3 {
+		t.Fatalf("len(Decls) = %d, want 3", len(file.Decls))
+	}
+	if len(valueSpec.Names) != 1 || valueSpec.Names[0] != exportedValue {
+		t.Fatalf("value names = %#v", valueSpec.Names)
+	}
+	if len(structType.Fields.List) != 1 || structType.Fields.List[0] != exportedField {
+		t.Fatalf("struct fields = %#v", structType.Fields.List)
+	}
+	if !structType.Incomplete {
+		t.Fatal("StructType.Incomplete = false, want true")
+	}
+	if len(exportedField.Names) != 1 || exportedField.Names[0].Name != "Exported" {
+		t.Fatalf("exported field names = %#v", exportedField.Names)
+	}
+}

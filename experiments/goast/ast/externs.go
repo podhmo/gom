@@ -37,3 +37,40 @@ func gomExternWitnessMapStringEntries[A any]() {
 	var _ func(map[string]A) list.List[rt.Tuple2[string, A]] = mapStringEntries
 //line ast/externs.gom:20
 }
+
+//line ast/externs.gom:23
+func gomExternWitnessFilterSlice[A any]() {
+//line ast/externs.gom:23
+	var _ func([]A, func(A) bool) []A = filterSlice
+//line ast/externs.gom:23
+}
+
+//line ast/externs.gom:26
+var _ func(*Field, []*Ident) struct{} = setFieldNames
+
+//line ast/externs.gom:29
+var _ func(*FieldList, []*Field) struct{} = setFieldListList
+
+//line ast/externs.gom:32
+var _ func(*CompositeLit, []any) struct{} = setCompositeElts
+
+//line ast/externs.gom:35
+var _ func(*CompositeLit, bool) struct{} = setCompositeIncomplete
+
+//line ast/externs.gom:38
+var _ func(*StructType, bool) struct{} = setStructIncomplete
+
+//line ast/externs.gom:41
+var _ func(*InterfaceType, bool) struct{} = setInterfaceIncomplete
+
+//line ast/externs.gom:44
+var _ func(*ValueSpec, []*Ident) struct{} = setValueSpecNames
+
+//line ast/externs.gom:47
+var _ func(*ValueSpec, []any) struct{} = setValueSpecValues
+
+//line ast/externs.gom:50
+var _ func(*GenDecl, []any) struct{} = setGenDeclSpecs
+
+//line ast/externs.gom:53
+var _ func(*File, []any) struct{} = setFileDecls

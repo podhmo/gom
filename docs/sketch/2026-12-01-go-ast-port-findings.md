@@ -40,3 +40,5 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - さらに重要な点として、1-field record の underlying が `Go.Any` だと生成 Go 型が interface へ erase され、record field access も underlying 値そのものへ読み替えられる。`DeclStmt` / `ExprStmt` は struct node として残らないため、今回は `gom_node: Bool` marker field を足して struct 化を選んだ。Go 側 struct shape とはずれるが、node identity が失われるよりは移植しやすい。
 - 反対に、unexported marker method は `.gom` から emit できないが、生成された型は同じ Go package の local type なので、handwritten shim に `func (*Ident) exprNode() {}` などを書けば exact な `Expr` / `Stmt` / `Decl` / `Spec` interface を復元できる。これは Go-facing API 適合ではかなり有効だった。
 - `Walk` adapter で Go の `Visitor` object をそのまま返すと Gom 側の visitor function 型に合わず子孫へ降りない。返すたびに `func(any) any` closure へ包む必要があった。これはテストで検出した。
+- in-place filtering は Gom record field が immutable なので直接写せない。今回は field setter だけを小さな extern shim にし、keep/drop 判定や型再帰などの意味論は `.gom` 側に残した。`filter_slice` は Go slice compaction の primitive として通用した。
+- `fn (x: Go.Any) -> ...` と lambda parameter に型注釈を付けると、generic `filter_slice` 経由でも type-test match が通る。注釈なしだと `a` のまま残り E0306 になる。

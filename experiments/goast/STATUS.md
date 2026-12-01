@@ -10,10 +10,10 @@ Implemented in Gom and covered by smoke tests (plus Go-facing wrapper tests):
 - `NewIdent`, `IsExported`, `Unparen`, `IsGenerated`
 - exact `Node`/`Expr`/`Stmt`/`Decl`/`Spec`/`Visitor` interfaces through handwritten marker-method shims
 - uppercase Go-facing wrappers for implemented core operations, including `Walk`, `Inspect`, `Preorder`, `PreorderStack`
+- filtering/export APIs (`FilterDecl`, `FilterFile`, `FilterPackage`, `FileExports`, `PackageExports`)
 
 Not yet ported:
 
-- filtering/export APIs (`Filter*`, `FileExports`, `PackageExports`)
 - `CommentMap`
 - directive parsing API (`ParseDirective`, `ParseArgs`)
 - printing (`Print`, `Fprint`, `NotNilFilter`)
