@@ -41,3 +41,37 @@ Known temporary regressions in this layer:
 - `Print`/`Fprint`, `CommentMap`, `SortImports`, `NewPackage`, and exact interface adapters are absent; syntax-tree conversion is present, but these behaviors still need adapter-level reconstruction
 - broad object `Data`/`Type` remain `Go.Any` because `go/ast` defines them as open-ended extension points
 - visitor return remains `Go.Any` because Gom currently rejects the cyclic function type required for a fully typed visitor
+
+## Progress toward the full experiment
+
+| Area | State | Notes |
+| --- | --- | --- |
+| Stage 1: faithful `go/ast` port | Done | Stacked PR #459 |
+| Stage 2: idiomatic core | Mostly done | Stacked PR #460; core sums, `Option` boundaries, positions/filter/merge/walk, and the first conversion adapter are in place |
+| Stage 3: tree-shaped modernization | In progress | Stacked PR #462; traversal is tree-shaped and parser-backed preorder oracle coverage exists |
+| Stage 4: final oracle audit | Not complete | Broad fixture coverage exists, but a larger parser corpus and the missing adapter APIs still need audit |
+| Parser rewrite | Not started | Conditional on the AST boundary stabilizing |
+
+## TODO before calling the experiment complete
+
+Highest priority:
+
+1. Extend the parser-backed oracle from one broad fixture to a corpus of real Go files, comparing both preorder order and adapter round-trip behavior.
+2. Resolve the shim inventory recorded in `docs/sketch/2026-12-01-go-ast-port-findings.md`: remove clearly dead helpers such as `slice_concat`, move stage-1-only constants such as `MergeMode` out of the core or delete them, and decide whether in-place filter setters remain in core or move behind the adapter boundary.
+3. Finish readability cleanup in `positions.gom` where variant-local boundary expressions are still repetitive.
+4. Reconstruct or explicitly reject the missing adapter-level APIs: `Print`/`Fprint`, `CommentMap`, `SortImports`, `NewPackage`, and any exact interface adapters still needed for compatibility.
+5. Run the final Go-oracle audit and fix regressions before considering the AST rewrite complete.
+
+Parser rewrite milestones, if the AST experiment proceeds that far:
+
+1. Inventory which parts of `go/scanner`, `go/parser`, and `go/token` are required rather than assuming a full port.
+2. Port scanner/token primitives needed by the parser, with Go oracle tests for positions and literals.
+3. Port parser grammar coverage incrementally: declarations, expressions, statements, comments, then error recovery.
+4. Compare parser output against `go/parser` through the reverse adapter using preorder position sequences and selected structural fields.
+5. Keep mutation-heavy or FileSet-heavy behavior in adapters unless the core representation can express it idiomatically.
+
+Open design decisions to make before the end:
+
+- whether `NodePackage` keeps Go-compatible unordered map traversal or adopts deterministic filename ordering as an intentional modernization
+- whether filtering keeps Go-compatible in-place mutation or becomes a pure rebuild API in the idiomatic core
+- whether object-resolution fields remain permanently outside the syntax-tree adapter or get a separate explicitly deprecated adapter
