@@ -21,7 +21,7 @@ compiler binaryを先に `go build -o /tmp/gom-wave73 ./cmd/gom` で作り、`GO
 - `examples/rgrep` でもstdlib依存のcold compileがあり2.52sかかるが、warmでは0.02sに落ちる
 - 現行の compile前 `Loader.Prefetch` は複数 `import go` missを1回の `go list -export -deps`にまとめる。独立packageへ追加並列化しても、`net/http`の依存鎖やbuild cache内compileそのものは消えない
 - export dataはpackage単位で、使うmemberだけを部分的にcompileする経路はない
-- source-based loaderはcompileを避けられる可能性がある一方、module resolution/build constraints/cgo/type identityをGo toolchainと一致させる必要があり、v0.1.0前の変更としては大きい
+- source-based loaderは一見compileを避ける選択肢に見えるが、`go/packages` 自体が既定では package metadata/dependency resolutionに `go list` を使う。独自実装も同じ解決を自前化するか `go list` へ落ちるため、cold compileを避ける独立経路にはならない
 
 ## 決定と同期
 

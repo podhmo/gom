@@ -39,7 +39,7 @@ export dataは package単位で、使う member だけを部分compileする仕�
 
 ### 別 loading 経路（source-based loader）
 
-`golang.org/x/tools/go/packages` や独自 source importerで compile を避ける方法はある。ただし module resolution、build constraints、generated file、cgo、export data と同じ型 identity を toolchain と一致させる必要がある。v0.1.0前の固定費として大きく、正確性リスクが高い。cold 数秒を隠すために型の正を toolchain から外す理由にはならない。
+一見compileを避ける選択肢に見えるが、`golang.org/x/tools/go/packages` は独立した loading 経路ではない。既定 driver は package metadata の列挙と依存解決に `go list` を使い、export dataが必要な modeでは結局 `go list -export` 相当へ落ちる。sourceを parse/typecheckする modeでも module resolution・build constraints・generated file・cgoの正は `go list` 側に残る。独自 source importerも同じ解決を自前で再実装するか、やはり `go list` へ落ちる。したがって cold compile を避ける別経路にはならず、自前実装分だけ正確性リスクが増える。
 
 ### install/init時 prewarm
 
