@@ -36,10 +36,11 @@ Currently verified:
 - Go-oracle tests for expression positions, preorder traversal, and `Unparen`
 - parser-backed oracle tests covering preorder child order across the broad fixture's interior node shapes, including adapter round-trip conversion
 - real-Go-file corpus oracle tests using small non-test files from GOROOT's `go/ast`, `go/parser`, `go/scanner`, and `go/token` packages, comparing both preorder order and adapter round-trip conversion
+- adapter-level `Fprint`, `NewCommentMap`, and duplicate-removing `SortImports` behavior against Go oracle results
 
 Known temporary regressions in this layer:
 
-- `Print`/`Fprint`, `CommentMap`, `SortImports`, `NewPackage`, and exact interface adapters are absent; syntax-tree conversion is present, but these behaviors still need adapter-level reconstruction
+- `NewPackage` and exact drop-in interface adapters are intentionally rejected in this layer; `Print`/`Fprint`, `CommentMap`, and `SortImports` exist as conversion-oriented adapter APIs. Adapter `SortImports` copies the sorted syntax tree back into the input file and does not preserve interior node identity
 - broad object `Data`/`Type` remain `Go.Any` because `go/ast` defines them as open-ended extension points
 - visitor return remains `Go.Any` because Gom currently rejects the cyclic function type required for a fully typed visitor
 
@@ -50,7 +51,7 @@ Known temporary regressions in this layer:
 | Stage 1: faithful `go/ast` port | Done | Stacked PR #459 |
 | Stage 2: idiomatic core | Mostly done | Stacked PR #460; core sums, `Option` boundaries, positions/filter/merge/walk, and the first conversion adapter are in place |
 | Stage 3: tree-shaped modernization | In progress | Stacked PR #462; traversal is tree-shaped and parser-backed preorder oracle coverage exists |
-| Stage 4: final oracle audit | Not complete | Broad fixture and real-file parser corpus coverage exist, but the missing adapter APIs still need audit |
+| Stage 4: final oracle audit | Not complete | Broad fixture, real-file parser corpus, and adapter API oracle coverage exist; a final end-to-end audit is still pending |
 | Parser rewrite | Not started | Conditional on the AST boundary stabilizing |
 
 ## TODO before calling the experiment complete
@@ -58,8 +59,7 @@ Known temporary regressions in this layer:
 Highest priority:
 
 1. Resolve the remaining shim inventory recorded in `docs/sketch/2026-12-01-go-ast-port-findings.md`: decide whether in-place filter setters remain in core or move behind the adapter boundary. Dead helpers and unused stage-1 constants have already been removed.
-2. Reconstruct or explicitly reject the missing adapter-level APIs: `Print`/`Fprint`, `CommentMap`, `SortImports`, `NewPackage`, and any exact interface adapters still needed for compatibility.
-3. Run the final Go-oracle audit and fix regressions before considering the AST rewrite complete.
+2. Run the final Go-oracle audit and fix regressions before considering the AST rewrite complete.
 
 Parser rewrite milestones, if the AST experiment proceeds that far:
 

@@ -77,6 +77,13 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `ast.Package` の `Files` walk は Go 側も map range なので 2 回の独立した traversal 間に deterministic な oracle ordering が存在しない。`NodePackage` の ordering を oracle test するには、Go 互換から外れて filename sort へ変えるか、1 file のみの退化 case に限る必要がある。
 - oracle を手書き fixture から GOROOT の `go/ast` / `go/parser` / `go/scanner` / `go/token` の小さめな実ファイル corpus へ広げても、preorder sequence と adapter round-trip は壊れなかった。32KiB 以下の非 test file を各 package 5 件まで使う動的 corpus にしたので、Go version 差で fixture 自体は固定しない一方、stdlib parser が実際に出力する node shape を継続的に取り込める。
 
+## 追記: conversion adapter API の再構築判断
+
+- `Print` / `Fprint` / `CommentMap` は core 側へ再実装せず、conversion adapter から stdlib `go/ast` へ委譲する形で十分だった。これらは入力木を mutation しないので、round-trip copy による identity 差が表に出ない。
+- `SortImports` も conversion adapter へ置けたが、stdlib で sort した木を core へ round-trip して input `File` struct へ丸ごと copy し直すため、interior node identity は保存されない。Go exact API の inplace 性ではなく「syntax tree の値として import が整列される」ことを優先した adapter semantics になった。object resolution field は従来どおり boundary の外。
+- `NewPackage` は deprecated な object resolution API で、今回意図的に syntax-tree adapter の外に置いた `Obj` / `Scope` / `Unresolved` を中心に据える。この layer では再構築せず、必要なら Go 側で stdlib `go/ast` か `go/types` を使う判断にした。
+- exact interface adapter（`ast.Expr` などの unexported marker method を満たす drop-in 型群）も再構築しない。adapter の責務を type erasure による置き換えではなく syntax tree conversion に限定したほうが、idiomatic core の closed sum type と矛盾しない。
+
 ## 追記: 現存 shim inventory
 
 ここでの shim は `ast/shim.go` に置いた extern implementation と exported Go constant を指す。`adapter/convert.go` / `adapter/reverse.go` も handwritten boundary code だが、core を Go 表現へ寄せないための意図的な adapter であり、この inventory では削除候補とは別に扱う。
