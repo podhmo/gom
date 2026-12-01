@@ -196,3 +196,9 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `a, b int` の grouped field と `a int, b int` の separate field を区別する必要がある。`same_type` は `x == y` で書けるが、これは `Ptr` equality が同一性比較という仕様に依存している。AST node が同じ構造でも別 pointer なら separate field になり、型配布で共有された node だけが grouped field になる。今回はこの性質が移植に都合よく効いたが、構造等価と同一性の境界はかなり微妙な仕様依存。
 - token 分岐は深く入れ子にした `if` より guard 付き `match` (`t if t == token.STRUCT -> ...`) のほうが読みやすく、brace 数の事故も減った。Go の switch 相当の dispatch はこの形へ寄せたい。
 - struct field の `x [3]int` と embedded type instance `pair[int, string]` は bracket の中身を読むまで分岐できない。Go parser は途中状態を mutable に解釈し直すが、Gom では `(Option name, type)` を返す helper にして後から named/embedded を決める形にした。backtracking を明示 state にしない範囲ではこの分解で十分だった。
+
+## 追記: composite literal 移植で見えたこと (2026-12-02)
+
+- type grammar を先に分けていたため、operand 側へ「type から始まる token なら `parse_type`」を足すだけで array/struct/map/named/qualified/instantiated type の composite literal を繋げられた。`Option Expr` の `type_` は bare nested literal (`{1, 2}`) の nil Type とも自然に対応した。
+- element list と call argument list はどちらも trailing comma を許す scan loop で、 immutable list accumulator + reverse の形で写せた。`KeyValueExpr` も `parse_value` を両側に使うだけで deep equality が取れた。
+- ただし Go parser は `exprLev` を使って `{` が composite literal と block statement のどちらかを判定している。statement/block 未実装の間は常に composite literal 側へ寄せられるが、function body を入れる時点で expression nesting level を `ParserState` または explicit parameter として設計する必要がある。これは言語機能不足ではなく parser state 設計の先送り。

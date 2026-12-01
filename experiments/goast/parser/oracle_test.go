@@ -97,6 +97,22 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 		"package p\ntype I2 interface{ pkg.Reader; Close() error }\n",
 		"package p\ntype I3 interface{ ~int | ~string }\n",
 		"package p\ntype I4 interface{ pair[int, string] }\n",
+		"package p\nvar x = []int{}\n",
+		"package p\nvar x = []int{1, 2}\n",
+		"package p\nvar x = []int{\n\t1,\n\t2,\n}\n",
+		"package p\nvar x = [3]string{\"a\", \"b\"}\n",
+		"package p\nvar x = struct{ A int }{A: 1}\n",
+		"package p\nvar x = map[string]int{\"a\": 1, \"b\": 2}\n",
+		"package p\nvar x = T{A: 1}\n",
+		"package p\nvar x = pkg.T{A: 1}\n",
+		"package p\nvar x = pair[int, string]{A: 1}\n",
+		"package p\nvar x = [][]int{{1}, {2, 3}}\n",
+		"package p\nvar x = []T{{A: 1}, {A: 2}}\n",
+		"package p\nvar x = []int{0: 10, 2: 30}\n",
+		"package p\nvar x = T{}.Field\n",
+		"package p\nvar x = []int{1, 2}[0]\n",
+		"package p\nvar x = f([]int{1, 2})\n",
+		"package p\nvar x = &T{}\n",
 	}
 	for i, src := range cases {
 		t.Run(fmt.Sprintf("case%d", i), func(t *testing.T) {

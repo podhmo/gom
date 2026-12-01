@@ -103,12 +103,13 @@ and embedded fields, function types with named/unnamed/grouped/variadic
 parameters and results, interface types with methods and basic embedded type
 terms, identifier/basic-literal/parenthesized/unary/binary expressions,
 selector/type assertion/index/slice/index-list/call suffixes, variadic call
-ellipses, pointer dereference expressions, and semicolon consumption. Its
-oracle test converts the Gom AST through `ToGoNode` and compares the complete
-`go/ast.File` with stdlib `go/parser` under `SkipObjectResolution` for 65
-valid-input cases. Comment association, function declarations, statements,
-type parameter declarations, composite literals, error recovery, nesting
-limits, `ParseExpr`, and exact `parser.Mode` behavior remain unimplemented.
+ellipses, pointer dereference expressions, composite literals including nested
+and key-value elements, and semicolon consumption. Its oracle test converts
+the Gom AST through `ToGoNode` and compares the complete `go/ast.File` with
+stdlib `go/parser` under `SkipObjectResolution` for 81 valid-input cases.
+Comment association, function declarations, statements, type parameter
+declarations, function literals, error recovery, nesting limits, `ParseExpr`,
+and exact `parser.Mode` behavior remain unimplemented.
 
 ## TODO before calling the experiment complete
 

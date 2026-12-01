@@ -173,6 +173,45 @@ fn parse_primary_expr (p: Ref ParserState) -> ast.Expr = {
   parse_primary_tail p x0
 }
 
+fn parse_literal_value (p: Ref ParserState) (typ: Option ast.Expr) -> ast.Expr = {
+  let lbrace = expect p token.LBRACE
+  let s0 = Ref.get p
+  let elts = if s0.tok == token.RBRACE { [] } else { parse_element_list_loop p [] }
+  let rbrace = expect p token.RBRACE
+  ast.ExprCompositeLit (Ptr.make (ast.CompositeLit {
+    type_ = typ,
+    lbrace = lbrace,
+    elts = slice_of_list elts,
+    rbrace = rbrace,
+    incomplete = false,
+  }))
+}
+
+fn parse_value (p: Ref ParserState) -> ast.Expr = {
+  let s = Ref.get p
+  if s.tok == token.LBRACE { parse_literal_value p None } else { parse_expr p }
+}
+
+fn parse_element (p: Ref ParserState) -> ast.Expr = {
+  let x = parse_value p
+  let s = Ref.get p
+  if s.tok == token.COLON {
+    let colon = s.pos
+    next0 p
+    ast.ExprKeyValue (Ptr.make (ast.KeyValueExpr { key = x, colon = colon, value = parse_value p }))
+  } else { x }
+}
+
+fn parse_element_list_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr = {
+  let s0 = Ref.get p
+  if s0.tok == token.RBRACE || s0.tok == token.EOF { List.rev acc } else {
+    let x = parse_element p
+    let acc2 = [x, ..acc]
+    let s1 = Ref.get p
+    if s1.tok == token.COMMA { next0 p; parse_element_list_loop p acc2 } else { List.rev acc2 }
+  }
+}
+
 fn parse_primary_tail (p: Ref ParserState) (x0: ast.Expr) -> ast.Expr = {
   let s = Ref.get p
   if s.tok == token.PERIOD {
@@ -190,7 +229,11 @@ fn parse_primary_tail (p: Ref ParserState) (x0: ast.Expr) -> ast.Expr = {
     }
   } else {
     if s.tok == token.LBRACK { parse_primary_tail p (parse_index_or_slice p x0) } else {
-      if s.tok == token.LPAREN { parse_primary_tail p (parse_call_or_conversion p x0) } else { x0 }
+      if s.tok == token.LPAREN { parse_primary_tail p (parse_call_or_conversion p x0) } else {
+        if s.tok == token.LBRACE { parse_primary_tail p (parse_literal_value p (Some x0)) } else {
+          x0
+        }
+      }
     }
   }
 }
@@ -304,6 +347,15 @@ fn parse_call_or_conversion (p: Ref ParserState) (fun: ast.Expr) -> ast.Expr = {
   }))
 }
 
+fn is_operand_type_start (tok: token.Token) -> Bool =
+  tok == token.LBRACK
+  || tok == token.STRUCT
+  || tok == token.FUNC
+  || tok == token.INTERFACE
+  || tok == token.MAP
+  || tok == token.CHAN
+  || tok == token.ARROW
+
 fn parse_operand (p: Ref ParserState) -> ast.Expr = {
   let s = Ref.get p
   if s.tok == token.IDENT { ast.ExprIdent (parse_ident p) } else {
@@ -331,9 +383,11 @@ fn parse_operand (p: Ref ParserState) -> ast.Expr = {
         let rparen = expect p token.RPAREN
         ast.ExprParen (Ptr.make (ast.ParenExpr { lparen = lparen, x = x, rparen = rparen }))
       } else {
-        add_error p s.pos "expected operand"
-        next0 p
-        ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s.pos }))
+        if is_operand_type_start s.tok { parse_type p } else {
+          add_error p s.pos "expected operand"
+          next0 p
+          ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s.pos }))
+        }
       }
     }
   }
