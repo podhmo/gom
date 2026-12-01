@@ -57,3 +57,9 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - public ADT を interface file に入れると、`gom info` がそれを使う内部 helper まで public API として再生成しやすい。 idiomatic core の公開面と実装詳細の公開面を分けるには `.gomi` visibility の手入れが必要。
 - idiomatic core から `go/ast` への変換 adapter は、sum wrapper と `Option` を unwrap する reflection conversion で薄く作れた。reflection は core に入れず boundary adapter に置く構成が有効だった。
 - traversal を direct-child tree（`children_list`）中心へ inversion すると、`preorder` は inspect/mutation を経由せず pure recursion で書けた。木構造を先に切り出すリファクタは Gom でも有効だった。
+
+## 追記: direct-child tree の pure constructor 化
+
+- `children_list` を node ごとの pure constructor に書き換える段階では、`Go.Slice.to_list` + `List.map` + `List.concat` で slice / `Option` / nullable pointer の direct child を順序付きで組み立てられた。`Ref.set` への copied-list 依存が消え、`gom test ast` の warnings は 0 になった。
+- 反面、nullable child 1 件を入れるたびに singleton list と `List.concat` を並べる形になり、Go の `if x != nil { Walk(...) }` よりかなり冗長だった。`Option` や nullable pointer をそのまま list-of-children に畳む stdlib helper があると、木 constructor はもっと読みやすく書けそう。
+- mutation-era の `walk_*` helper は `.gomi` 上まで public API として残っていた。implementation を消すと E0603 になるため hand-pruning が必要で、生成された公開面を後から絞るコストが高いことを再確認した。

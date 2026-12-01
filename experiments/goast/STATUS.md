@@ -22,14 +22,15 @@ replaced by conversion-oriented adapters rather than in-place type erasure.
 
 ## Stage 3: tree-shaped modernization
 
-Traversal is being reorganized around `children_list` as the single direct-child
-tree description. `walk` consumes that tree generically, and `preorder` is
-derived with pure recursion instead of mutation-driven inspection. This is the
-broad structural refactor required before smaller modernizations.
+Traversal is organized around `children_list` as the single direct-child tree
+description. `children_list` is now a pure per-node constructor rather than a
+mutation-driven reuse of traversal; `walk` consumes that tree generically, and
+`preorder` is derived with pure recursion. This is the broad structural
+refactor required before smaller modernizations.
 
 Currently verified:
 
-- Gom smoke tests for comments, positions, traversal, scope, unparen, and generated-file detection
+- Gom smoke tests for comments, positions, traversal, scope, unparen, and generated-file detection (9/9 passing, zero warnings)
 - Go-oracle tests for expression positions, preorder traversal, and `Unparen`
 
 Known temporary regressions in this layer:
