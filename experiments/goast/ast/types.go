@@ -39,779 +39,779 @@ func gomShowInit_ObjKind() {
 var _ = func() bool { gomShowInit_ObjKind(); return true }()
 
 //line ast/types.gom:15
-type GExpr interface{ isGExpr() }
+type Expr interface{ isExpr() }
 
 //line ast/types.gom:16
-type GExpr_ExprBad struct {
+type Expr_ExprBad struct {
 //line ast/types.gom:16
 	V0 *BadExpr
 //line ast/types.gom:16
 }
 
 //line ast/types.gom:16
-func (GExpr_ExprBad) isGExpr() {}
+func (Expr_ExprBad) isExpr() {}
 
 //line ast/types.gom:17
-type GExpr_ExprIdent struct {
+type Expr_ExprIdent struct {
 //line ast/types.gom:17
 	V0 *Ident
 //line ast/types.gom:17
 }
 
 //line ast/types.gom:17
-func (GExpr_ExprIdent) isGExpr() {}
+func (Expr_ExprIdent) isExpr() {}
 
 //line ast/types.gom:18
-type GExpr_ExprEllipsis struct {
+type Expr_ExprEllipsis struct {
 //line ast/types.gom:18
 	V0 *Ellipsis
 //line ast/types.gom:18
 }
 
 //line ast/types.gom:18
-func (GExpr_ExprEllipsis) isGExpr() {}
+func (Expr_ExprEllipsis) isExpr() {}
 
 //line ast/types.gom:19
-type GExpr_ExprBasicLit struct {
+type Expr_ExprBasicLit struct {
 //line ast/types.gom:19
 	V0 *BasicLit
 //line ast/types.gom:19
 }
 
 //line ast/types.gom:19
-func (GExpr_ExprBasicLit) isGExpr() {}
+func (Expr_ExprBasicLit) isExpr() {}
 
 //line ast/types.gom:20
-type GExpr_ExprFuncLit struct {
+type Expr_ExprFuncLit struct {
 //line ast/types.gom:20
 	V0 *FuncLit
 //line ast/types.gom:20
 }
 
 //line ast/types.gom:20
-func (GExpr_ExprFuncLit) isGExpr() {}
+func (Expr_ExprFuncLit) isExpr() {}
 
 //line ast/types.gom:21
-type GExpr_ExprCompositeLit struct {
+type Expr_ExprCompositeLit struct {
 //line ast/types.gom:21
 	V0 *CompositeLit
 //line ast/types.gom:21
 }
 
 //line ast/types.gom:21
-func (GExpr_ExprCompositeLit) isGExpr() {}
+func (Expr_ExprCompositeLit) isExpr() {}
 
 //line ast/types.gom:22
-type GExpr_ExprParen struct {
+type Expr_ExprParen struct {
 //line ast/types.gom:22
 	V0 *ParenExpr
 //line ast/types.gom:22
 }
 
 //line ast/types.gom:22
-func (GExpr_ExprParen) isGExpr() {}
+func (Expr_ExprParen) isExpr() {}
 
 //line ast/types.gom:23
-type GExpr_ExprSelector struct {
+type Expr_ExprSelector struct {
 //line ast/types.gom:23
 	V0 *SelectorExpr
 //line ast/types.gom:23
 }
 
 //line ast/types.gom:23
-func (GExpr_ExprSelector) isGExpr() {}
+func (Expr_ExprSelector) isExpr() {}
 
 //line ast/types.gom:24
-type GExpr_ExprIndex struct {
+type Expr_ExprIndex struct {
 //line ast/types.gom:24
 	V0 *IndexExpr
 //line ast/types.gom:24
 }
 
 //line ast/types.gom:24
-func (GExpr_ExprIndex) isGExpr() {}
+func (Expr_ExprIndex) isExpr() {}
 
 //line ast/types.gom:25
-type GExpr_ExprIndexList struct {
+type Expr_ExprIndexList struct {
 //line ast/types.gom:25
 	V0 *IndexListExpr
 //line ast/types.gom:25
 }
 
 //line ast/types.gom:25
-func (GExpr_ExprIndexList) isGExpr() {}
+func (Expr_ExprIndexList) isExpr() {}
 
 //line ast/types.gom:26
-type GExpr_ExprSlice struct {
+type Expr_ExprSlice struct {
 //line ast/types.gom:26
 	V0 *SliceExpr
 //line ast/types.gom:26
 }
 
 //line ast/types.gom:26
-func (GExpr_ExprSlice) isGExpr() {}
+func (Expr_ExprSlice) isExpr() {}
 
 //line ast/types.gom:27
-type GExpr_ExprTypeAssert struct {
+type Expr_ExprTypeAssert struct {
 //line ast/types.gom:27
 	V0 *TypeAssertExpr
 //line ast/types.gom:27
 }
 
 //line ast/types.gom:27
-func (GExpr_ExprTypeAssert) isGExpr() {}
+func (Expr_ExprTypeAssert) isExpr() {}
 
 //line ast/types.gom:28
-type GExpr_ExprCall struct {
+type Expr_ExprCall struct {
 //line ast/types.gom:28
 	V0 *CallExpr
 //line ast/types.gom:28
 }
 
 //line ast/types.gom:28
-func (GExpr_ExprCall) isGExpr() {}
+func (Expr_ExprCall) isExpr() {}
 
 //line ast/types.gom:29
-type GExpr_ExprStar struct {
+type Expr_ExprStar struct {
 //line ast/types.gom:29
 	V0 *StarExpr
 //line ast/types.gom:29
 }
 
 //line ast/types.gom:29
-func (GExpr_ExprStar) isGExpr() {}
+func (Expr_ExprStar) isExpr() {}
 
 //line ast/types.gom:30
-type GExpr_ExprUnary struct {
+type Expr_ExprUnary struct {
 //line ast/types.gom:30
 	V0 *UnaryExpr
 //line ast/types.gom:30
 }
 
 //line ast/types.gom:30
-func (GExpr_ExprUnary) isGExpr() {}
+func (Expr_ExprUnary) isExpr() {}
 
 //line ast/types.gom:31
-type GExpr_ExprBinary struct {
+type Expr_ExprBinary struct {
 //line ast/types.gom:31
 	V0 *BinaryExpr
 //line ast/types.gom:31
 }
 
 //line ast/types.gom:31
-func (GExpr_ExprBinary) isGExpr() {}
+func (Expr_ExprBinary) isExpr() {}
 
 //line ast/types.gom:32
-type GExpr_ExprKeyValue struct {
+type Expr_ExprKeyValue struct {
 //line ast/types.gom:32
 	V0 *KeyValueExpr
 //line ast/types.gom:32
 }
 
 //line ast/types.gom:32
-func (GExpr_ExprKeyValue) isGExpr() {}
+func (Expr_ExprKeyValue) isExpr() {}
 
 //line ast/types.gom:33
-type GExpr_ExprArrayType struct {
+type Expr_ExprArrayType struct {
 //line ast/types.gom:33
 	V0 *ArrayType
 //line ast/types.gom:33
 }
 
 //line ast/types.gom:33
-func (GExpr_ExprArrayType) isGExpr() {}
+func (Expr_ExprArrayType) isExpr() {}
 
 //line ast/types.gom:34
-type GExpr_ExprStructType struct {
+type Expr_ExprStructType struct {
 //line ast/types.gom:34
 	V0 *StructType
 //line ast/types.gom:34
 }
 
 //line ast/types.gom:34
-func (GExpr_ExprStructType) isGExpr() {}
+func (Expr_ExprStructType) isExpr() {}
 
 //line ast/types.gom:35
-type GExpr_ExprFuncType struct {
+type Expr_ExprFuncType struct {
 //line ast/types.gom:35
 	V0 *FuncType
 //line ast/types.gom:35
 }
 
 //line ast/types.gom:35
-func (GExpr_ExprFuncType) isGExpr() {}
+func (Expr_ExprFuncType) isExpr() {}
 
 //line ast/types.gom:36
-type GExpr_ExprInterfaceType struct {
+type Expr_ExprInterfaceType struct {
 //line ast/types.gom:36
 	V0 *InterfaceType
 //line ast/types.gom:36
 }
 
 //line ast/types.gom:36
-func (GExpr_ExprInterfaceType) isGExpr() {}
+func (Expr_ExprInterfaceType) isExpr() {}
 
 //line ast/types.gom:37
-type GExpr_ExprMapType struct {
+type Expr_ExprMapType struct {
 //line ast/types.gom:37
 	V0 *MapType
 //line ast/types.gom:37
 }
 
 //line ast/types.gom:37
-func (GExpr_ExprMapType) isGExpr() {}
+func (Expr_ExprMapType) isExpr() {}
 
 //line ast/types.gom:38
-type GExpr_ExprChanType struct {
+type Expr_ExprChanType struct {
 //line ast/types.gom:38
 	V0 *ChanType
 //line ast/types.gom:38
 }
 
 //line ast/types.gom:38
-func (GExpr_ExprChanType) isGExpr() {}
+func (Expr_ExprChanType) isExpr() {}
 
 //line ast/types.gom:38
-func gomShowInit_GExpr() {
+func gomShowInit_Expr() {
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprBad](), "ExprBad", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprBad](), "ExprBad", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprIdent](), "ExprIdent", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprIdent](), "ExprIdent", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprEllipsis](), "ExprEllipsis", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprEllipsis](), "ExprEllipsis", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprBasicLit](), "ExprBasicLit", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprBasicLit](), "ExprBasicLit", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprFuncLit](), "ExprFuncLit", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprFuncLit](), "ExprFuncLit", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprCompositeLit](), "ExprCompositeLit", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprCompositeLit](), "ExprCompositeLit", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprParen](), "ExprParen", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprParen](), "ExprParen", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprSelector](), "ExprSelector", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprSelector](), "ExprSelector", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprIndex](), "ExprIndex", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprIndex](), "ExprIndex", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprIndexList](), "ExprIndexList", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprIndexList](), "ExprIndexList", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprSlice](), "ExprSlice", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprSlice](), "ExprSlice", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprTypeAssert](), "ExprTypeAssert", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprTypeAssert](), "ExprTypeAssert", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprCall](), "ExprCall", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprCall](), "ExprCall", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprStar](), "ExprStar", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprStar](), "ExprStar", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprUnary](), "ExprUnary", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprUnary](), "ExprUnary", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprBinary](), "ExprBinary", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprBinary](), "ExprBinary", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprKeyValue](), "ExprKeyValue", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprKeyValue](), "ExprKeyValue", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprArrayType](), "ExprArrayType", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprArrayType](), "ExprArrayType", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprStructType](), "ExprStructType", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprStructType](), "ExprStructType", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprFuncType](), "ExprFuncType", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprFuncType](), "ExprFuncType", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprInterfaceType](), "ExprInterfaceType", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprInterfaceType](), "ExprInterfaceType", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprMapType](), "ExprMapType", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprMapType](), "ExprMapType", "")
 //line ast/types.gom:38
-	_ = rt.RegisterShowVariant(rt.TypeOf[GExpr_ExprChanType](), "ExprChanType", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprChanType](), "ExprChanType", "")
 //line ast/types.gom:38
 }
 
 //line ast/types.gom:38
-var _ = func() bool { gomShowInit_GExpr(); return true }()
+var _ = func() bool { gomShowInit_Expr(); return true }()
 
 //line ast/types.gom:41
-type GStmt interface{ isGStmt() }
+type Stmt interface{ isStmt() }
 
 //line ast/types.gom:42
-type GStmt_StmtBad struct {
+type Stmt_StmtBad struct {
 //line ast/types.gom:42
 	V0 *BadStmt
 //line ast/types.gom:42
 }
 
 //line ast/types.gom:42
-func (GStmt_StmtBad) isGStmt() {}
+func (Stmt_StmtBad) isStmt() {}
 
 //line ast/types.gom:43
-type GStmt_StmtDeclStmt struct {
+type Stmt_StmtDeclStmt struct {
 //line ast/types.gom:43
 	V0 *DeclStmt
 //line ast/types.gom:43
 }
 
 //line ast/types.gom:43
-func (GStmt_StmtDeclStmt) isGStmt() {}
+func (Stmt_StmtDeclStmt) isStmt() {}
 
 //line ast/types.gom:44
-type GStmt_StmtEmpty struct {
+type Stmt_StmtEmpty struct {
 //line ast/types.gom:44
 	V0 *EmptyStmt
 //line ast/types.gom:44
 }
 
 //line ast/types.gom:44
-func (GStmt_StmtEmpty) isGStmt() {}
+func (Stmt_StmtEmpty) isStmt() {}
 
 //line ast/types.gom:45
-type GStmt_StmtLabeled struct {
+type Stmt_StmtLabeled struct {
 //line ast/types.gom:45
 	V0 *LabeledStmt
 //line ast/types.gom:45
 }
 
 //line ast/types.gom:45
-func (GStmt_StmtLabeled) isGStmt() {}
+func (Stmt_StmtLabeled) isStmt() {}
 
 //line ast/types.gom:46
-type GStmt_StmtExprStmt struct {
+type Stmt_StmtExprStmt struct {
 //line ast/types.gom:46
 	V0 *ExprStmt
 //line ast/types.gom:46
 }
 
 //line ast/types.gom:46
-func (GStmt_StmtExprStmt) isGStmt() {}
+func (Stmt_StmtExprStmt) isStmt() {}
 
 //line ast/types.gom:47
-type GStmt_StmtSend struct {
+type Stmt_StmtSend struct {
 //line ast/types.gom:47
 	V0 *SendStmt
 //line ast/types.gom:47
 }
 
 //line ast/types.gom:47
-func (GStmt_StmtSend) isGStmt() {}
+func (Stmt_StmtSend) isStmt() {}
 
 //line ast/types.gom:48
-type GStmt_StmtIncDec struct {
+type Stmt_StmtIncDec struct {
 //line ast/types.gom:48
 	V0 *IncDecStmt
 //line ast/types.gom:48
 }
 
 //line ast/types.gom:48
-func (GStmt_StmtIncDec) isGStmt() {}
+func (Stmt_StmtIncDec) isStmt() {}
 
 //line ast/types.gom:49
-type GStmt_StmtAssign struct {
+type Stmt_StmtAssign struct {
 //line ast/types.gom:49
 	V0 *AssignStmt
 //line ast/types.gom:49
 }
 
 //line ast/types.gom:49
-func (GStmt_StmtAssign) isGStmt() {}
+func (Stmt_StmtAssign) isStmt() {}
 
 //line ast/types.gom:50
-type GStmt_StmtGo struct {
+type Stmt_StmtGo struct {
 //line ast/types.gom:50
 	V0 *GoStmt
 //line ast/types.gom:50
 }
 
 //line ast/types.gom:50
-func (GStmt_StmtGo) isGStmt() {}
+func (Stmt_StmtGo) isStmt() {}
 
 //line ast/types.gom:51
-type GStmt_StmtDefer struct {
+type Stmt_StmtDefer struct {
 //line ast/types.gom:51
 	V0 *DeferStmt
 //line ast/types.gom:51
 }
 
 //line ast/types.gom:51
-func (GStmt_StmtDefer) isGStmt() {}
+func (Stmt_StmtDefer) isStmt() {}
 
 //line ast/types.gom:52
-type GStmt_StmtReturn struct {
+type Stmt_StmtReturn struct {
 //line ast/types.gom:52
 	V0 *ReturnStmt
 //line ast/types.gom:52
 }
 
 //line ast/types.gom:52
-func (GStmt_StmtReturn) isGStmt() {}
+func (Stmt_StmtReturn) isStmt() {}
 
 //line ast/types.gom:53
-type GStmt_StmtBranch struct {
+type Stmt_StmtBranch struct {
 //line ast/types.gom:53
 	V0 *BranchStmt
 //line ast/types.gom:53
 }
 
 //line ast/types.gom:53
-func (GStmt_StmtBranch) isGStmt() {}
+func (Stmt_StmtBranch) isStmt() {}
 
 //line ast/types.gom:54
-type GStmt_StmtBlock struct {
+type Stmt_StmtBlock struct {
 //line ast/types.gom:54
 	V0 *BlockStmt
 //line ast/types.gom:54
 }
 
 //line ast/types.gom:54
-func (GStmt_StmtBlock) isGStmt() {}
+func (Stmt_StmtBlock) isStmt() {}
 
 //line ast/types.gom:55
-type GStmt_StmtIf struct {
+type Stmt_StmtIf struct {
 //line ast/types.gom:55
 	V0 *IfStmt
 //line ast/types.gom:55
 }
 
 //line ast/types.gom:55
-func (GStmt_StmtIf) isGStmt() {}
+func (Stmt_StmtIf) isStmt() {}
 
 //line ast/types.gom:56
-type GStmt_StmtCaseClause struct {
+type Stmt_StmtCaseClause struct {
 //line ast/types.gom:56
 	V0 *CaseClause
 //line ast/types.gom:56
 }
 
 //line ast/types.gom:56
-func (GStmt_StmtCaseClause) isGStmt() {}
+func (Stmt_StmtCaseClause) isStmt() {}
 
 //line ast/types.gom:57
-type GStmt_StmtSwitch struct {
+type Stmt_StmtSwitch struct {
 //line ast/types.gom:57
 	V0 *SwitchStmt
 //line ast/types.gom:57
 }
 
 //line ast/types.gom:57
-func (GStmt_StmtSwitch) isGStmt() {}
+func (Stmt_StmtSwitch) isStmt() {}
 
 //line ast/types.gom:58
-type GStmt_StmtTypeSwitch struct {
+type Stmt_StmtTypeSwitch struct {
 //line ast/types.gom:58
 	V0 *TypeSwitchStmt
 //line ast/types.gom:58
 }
 
 //line ast/types.gom:58
-func (GStmt_StmtTypeSwitch) isGStmt() {}
+func (Stmt_StmtTypeSwitch) isStmt() {}
 
 //line ast/types.gom:59
-type GStmt_StmtCommClause struct {
+type Stmt_StmtCommClause struct {
 //line ast/types.gom:59
 	V0 *CommClause
 //line ast/types.gom:59
 }
 
 //line ast/types.gom:59
-func (GStmt_StmtCommClause) isGStmt() {}
+func (Stmt_StmtCommClause) isStmt() {}
 
 //line ast/types.gom:60
-type GStmt_StmtSelect struct {
+type Stmt_StmtSelect struct {
 //line ast/types.gom:60
 	V0 *SelectStmt
 //line ast/types.gom:60
 }
 
 //line ast/types.gom:60
-func (GStmt_StmtSelect) isGStmt() {}
+func (Stmt_StmtSelect) isStmt() {}
 
 //line ast/types.gom:61
-type GStmt_StmtFor struct {
+type Stmt_StmtFor struct {
 //line ast/types.gom:61
 	V0 *ForStmt
 //line ast/types.gom:61
 }
 
 //line ast/types.gom:61
-func (GStmt_StmtFor) isGStmt() {}
+func (Stmt_StmtFor) isStmt() {}
 
 //line ast/types.gom:62
-type GStmt_StmtRange struct {
+type Stmt_StmtRange struct {
 //line ast/types.gom:62
 	V0 *RangeStmt
 //line ast/types.gom:62
 }
 
 //line ast/types.gom:62
-func (GStmt_StmtRange) isGStmt() {}
+func (Stmt_StmtRange) isStmt() {}
 
 //line ast/types.gom:62
-func gomShowInit_GStmt() {
+func gomShowInit_Stmt() {
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtBad](), "StmtBad", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtBad](), "StmtBad", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtDeclStmt](), "StmtDeclStmt", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtDeclStmt](), "StmtDeclStmt", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtEmpty](), "StmtEmpty", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtEmpty](), "StmtEmpty", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtLabeled](), "StmtLabeled", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtLabeled](), "StmtLabeled", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtExprStmt](), "StmtExprStmt", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtExprStmt](), "StmtExprStmt", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtSend](), "StmtSend", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtSend](), "StmtSend", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtIncDec](), "StmtIncDec", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtIncDec](), "StmtIncDec", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtAssign](), "StmtAssign", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtAssign](), "StmtAssign", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtGo](), "StmtGo", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtGo](), "StmtGo", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtDefer](), "StmtDefer", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtDefer](), "StmtDefer", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtReturn](), "StmtReturn", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtReturn](), "StmtReturn", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtBranch](), "StmtBranch", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtBranch](), "StmtBranch", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtBlock](), "StmtBlock", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtBlock](), "StmtBlock", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtIf](), "StmtIf", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtIf](), "StmtIf", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtCaseClause](), "StmtCaseClause", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtCaseClause](), "StmtCaseClause", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtSwitch](), "StmtSwitch", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtSwitch](), "StmtSwitch", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtTypeSwitch](), "StmtTypeSwitch", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtTypeSwitch](), "StmtTypeSwitch", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtCommClause](), "StmtCommClause", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtCommClause](), "StmtCommClause", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtSelect](), "StmtSelect", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtSelect](), "StmtSelect", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtFor](), "StmtFor", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtFor](), "StmtFor", "")
 //line ast/types.gom:62
-	_ = rt.RegisterShowVariant(rt.TypeOf[GStmt_StmtRange](), "StmtRange", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtRange](), "StmtRange", "")
 //line ast/types.gom:62
 }
 
 //line ast/types.gom:62
-var _ = func() bool { gomShowInit_GStmt(); return true }()
+var _ = func() bool { gomShowInit_Stmt(); return true }()
 
 //line ast/types.gom:65
-type GSpec interface{ isGSpec() }
+type Spec interface{ isSpec() }
 
 //line ast/types.gom:66
-type GSpec_SpecImport struct {
+type Spec_SpecImport struct {
 //line ast/types.gom:66
 	V0 *ImportSpec
 //line ast/types.gom:66
 }
 
 //line ast/types.gom:66
-func (GSpec_SpecImport) isGSpec() {}
+func (Spec_SpecImport) isSpec() {}
 
 //line ast/types.gom:67
-type GSpec_SpecValue struct {
+type Spec_SpecValue struct {
 //line ast/types.gom:67
 	V0 *ValueSpec
 //line ast/types.gom:67
 }
 
 //line ast/types.gom:67
-func (GSpec_SpecValue) isGSpec() {}
+func (Spec_SpecValue) isSpec() {}
 
 //line ast/types.gom:68
-type GSpec_SpecType struct {
+type Spec_SpecType struct {
 //line ast/types.gom:68
 	V0 *TypeSpec
 //line ast/types.gom:68
 }
 
 //line ast/types.gom:68
-func (GSpec_SpecType) isGSpec() {}
+func (Spec_SpecType) isSpec() {}
 
 //line ast/types.gom:68
-func gomShowInit_GSpec() {
+func gomShowInit_Spec() {
 //line ast/types.gom:68
-	_ = rt.RegisterShowVariant(rt.TypeOf[GSpec_SpecImport](), "SpecImport", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Spec_SpecImport](), "SpecImport", "")
 //line ast/types.gom:68
-	_ = rt.RegisterShowVariant(rt.TypeOf[GSpec_SpecValue](), "SpecValue", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Spec_SpecValue](), "SpecValue", "")
 //line ast/types.gom:68
-	_ = rt.RegisterShowVariant(rt.TypeOf[GSpec_SpecType](), "SpecType", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Spec_SpecType](), "SpecType", "")
 //line ast/types.gom:68
 }
 
 //line ast/types.gom:68
-var _ = func() bool { gomShowInit_GSpec(); return true }()
+var _ = func() bool { gomShowInit_Spec(); return true }()
 
 //line ast/types.gom:71
-type GDecl interface{ isGDecl() }
+type Decl interface{ isDecl() }
 
 //line ast/types.gom:72
-type GDecl_DeclBad struct {
+type Decl_DeclBad struct {
 //line ast/types.gom:72
 	V0 *BadDecl
 //line ast/types.gom:72
 }
 
 //line ast/types.gom:72
-func (GDecl_DeclBad) isGDecl() {}
+func (Decl_DeclBad) isDecl() {}
 
 //line ast/types.gom:73
-type GDecl_DeclGen struct {
+type Decl_DeclGen struct {
 //line ast/types.gom:73
 	V0 *GenDecl
 //line ast/types.gom:73
 }
 
 //line ast/types.gom:73
-func (GDecl_DeclGen) isGDecl() {}
+func (Decl_DeclGen) isDecl() {}
 
 //line ast/types.gom:74
-type GDecl_DeclFunc struct {
+type Decl_DeclFunc struct {
 //line ast/types.gom:74
 	V0 *FuncDecl
 //line ast/types.gom:74
 }
 
 //line ast/types.gom:74
-func (GDecl_DeclFunc) isGDecl() {}
+func (Decl_DeclFunc) isDecl() {}
 
 //line ast/types.gom:74
-func gomShowInit_GDecl() {
+func gomShowInit_Decl() {
 //line ast/types.gom:74
-	_ = rt.RegisterShowVariant(rt.TypeOf[GDecl_DeclBad](), "DeclBad", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Decl_DeclBad](), "DeclBad", "")
 //line ast/types.gom:74
-	_ = rt.RegisterShowVariant(rt.TypeOf[GDecl_DeclGen](), "DeclGen", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Decl_DeclGen](), "DeclGen", "")
 //line ast/types.gom:74
-	_ = rt.RegisterShowVariant(rt.TypeOf[GDecl_DeclFunc](), "DeclFunc", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Decl_DeclFunc](), "DeclFunc", "")
 //line ast/types.gom:74
 }
 
 //line ast/types.gom:74
-var _ = func() bool { gomShowInit_GDecl(); return true }()
+var _ = func() bool { gomShowInit_Decl(); return true }()
 
 //line ast/types.gom:79
-type GNode interface{ isGNode() }
+type Node interface{ isNode() }
 
 //line ast/types.gom:80
-type GNode_NodeComment struct {
+type Node_NodeComment struct {
 //line ast/types.gom:80
 	V0 *Comment
 //line ast/types.gom:80
 }
 
 //line ast/types.gom:80
-func (GNode_NodeComment) isGNode() {}
+func (Node_NodeComment) isNode() {}
 
 //line ast/types.gom:81
-type GNode_NodeCommentGroup struct {
+type Node_NodeCommentGroup struct {
 //line ast/types.gom:81
 	V0 *CommentGroup
 //line ast/types.gom:81
 }
 
 //line ast/types.gom:81
-func (GNode_NodeCommentGroup) isGNode() {}
+func (Node_NodeCommentGroup) isNode() {}
 
 //line ast/types.gom:82
-type GNode_NodeField struct {
+type Node_NodeField struct {
 //line ast/types.gom:82
 	V0 *Field
 //line ast/types.gom:82
 }
 
 //line ast/types.gom:82
-func (GNode_NodeField) isGNode() {}
+func (Node_NodeField) isNode() {}
 
 //line ast/types.gom:83
-type GNode_NodeFieldList struct {
+type Node_NodeFieldList struct {
 //line ast/types.gom:83
 	V0 *FieldList
 //line ast/types.gom:83
 }
 
 //line ast/types.gom:83
-func (GNode_NodeFieldList) isGNode() {}
+func (Node_NodeFieldList) isNode() {}
 
 //line ast/types.gom:84
-type GNode_NodeExpr struct {
+type Node_NodeExpr struct {
 //line ast/types.gom:84
-	V0 GExpr
+	V0 Expr
 //line ast/types.gom:84
 }
 
 //line ast/types.gom:84
-func (GNode_NodeExpr) isGNode() {}
+func (Node_NodeExpr) isNode() {}
 
 //line ast/types.gom:85
-type GNode_NodeStmt struct {
+type Node_NodeStmt struct {
 //line ast/types.gom:85
-	V0 GStmt
+	V0 Stmt
 //line ast/types.gom:85
 }
 
 //line ast/types.gom:85
-func (GNode_NodeStmt) isGNode() {}
+func (Node_NodeStmt) isNode() {}
 
 //line ast/types.gom:86
-type GNode_NodeSpec struct {
+type Node_NodeSpec struct {
 //line ast/types.gom:86
-	V0 GSpec
+	V0 Spec
 //line ast/types.gom:86
 }
 
 //line ast/types.gom:86
-func (GNode_NodeSpec) isGNode() {}
+func (Node_NodeSpec) isNode() {}
 
 //line ast/types.gom:87
-type GNode_NodeDecl struct {
+type Node_NodeDecl struct {
 //line ast/types.gom:87
-	V0 GDecl
+	V0 Decl
 //line ast/types.gom:87
 }
 
 //line ast/types.gom:87
-func (GNode_NodeDecl) isGNode() {}
+func (Node_NodeDecl) isNode() {}
 
 //line ast/types.gom:88
-type GNode_NodeFile struct {
+type Node_NodeFile struct {
 //line ast/types.gom:88
 	V0 *File
 //line ast/types.gom:88
 }
 
 //line ast/types.gom:88
-func (GNode_NodeFile) isGNode() {}
+func (Node_NodeFile) isNode() {}
 
 //line ast/types.gom:89
-type GNode_NodePackage struct {
+type Node_NodePackage struct {
 //line ast/types.gom:89
 	V0 *Package
 //line ast/types.gom:89
 }
 
 //line ast/types.gom:89
-func (GNode_NodePackage) isGNode() {}
+func (Node_NodePackage) isNode() {}
 
 //line ast/types.gom:89
-func gomShowInit_GNode() {
+func gomShowInit_Node() {
 //line ast/types.gom:89
-	_ = rt.RegisterShowVariant(rt.TypeOf[GNode_NodeComment](), "NodeComment", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Node_NodeComment](), "NodeComment", "")
 //line ast/types.gom:89
-	_ = rt.RegisterShowVariant(rt.TypeOf[GNode_NodeCommentGroup](), "NodeCommentGroup", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Node_NodeCommentGroup](), "NodeCommentGroup", "")
 //line ast/types.gom:89
-	_ = rt.RegisterShowVariant(rt.TypeOf[GNode_NodeField](), "NodeField", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Node_NodeField](), "NodeField", "")
 //line ast/types.gom:89
-	_ = rt.RegisterShowVariant(rt.TypeOf[GNode_NodeFieldList](), "NodeFieldList", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Node_NodeFieldList](), "NodeFieldList", "")
 //line ast/types.gom:89
-	_ = rt.RegisterShowVariant(rt.TypeOf[GNode_NodeExpr](), "NodeExpr", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Node_NodeExpr](), "NodeExpr", "")
 //line ast/types.gom:89
-	_ = rt.RegisterShowVariant(rt.TypeOf[GNode_NodeStmt](), "NodeStmt", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Node_NodeStmt](), "NodeStmt", "")
 //line ast/types.gom:89
-	_ = rt.RegisterShowVariant(rt.TypeOf[GNode_NodeSpec](), "NodeSpec", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Node_NodeSpec](), "NodeSpec", "")
 //line ast/types.gom:89
-	_ = rt.RegisterShowVariant(rt.TypeOf[GNode_NodeDecl](), "NodeDecl", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Node_NodeDecl](), "NodeDecl", "")
 //line ast/types.gom:89
-	_ = rt.RegisterShowVariant(rt.TypeOf[GNode_NodeFile](), "NodeFile", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Node_NodeFile](), "NodeFile", "")
 //line ast/types.gom:89
-	_ = rt.RegisterShowVariant(rt.TypeOf[GNode_NodePackage](), "NodePackage", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[Node_NodePackage](), "NodePackage", "")
 //line ast/types.gom:89
 }
 
 //line ast/types.gom:89
-var _ = func() bool { gomShowInit_GNode(); return true }()
+var _ = func() bool { gomShowInit_Node(); return true }()
 
 //line ast/types.gom:91
 type Comment struct {
@@ -858,7 +858,7 @@ type Field struct {
 //line ast/types.gom:105
 	Names []*Ident
 //line ast/types.gom:106
-	Type GExpr
+	Type Expr
 //line ast/types.gom:107
 	Tag *BasicLit
 //line ast/types.gom:108
@@ -942,7 +942,7 @@ type Ellipsis struct {
 //line ast/types.gom:129
 	Ellipsis token.Pos
 //line ast/types.gom:130
-	Elt option.Option[GExpr]
+	Elt option.Option[Expr]
 //line ast/types.gom:128
 }
 
@@ -1001,11 +1001,11 @@ var _ = func() bool { gomShowInit_FuncLit(); return true }()
 //line ast/types.gom:145
 type CompositeLit struct {
 //line ast/types.gom:146
-	Type option.Option[GExpr]
+	Type option.Option[Expr]
 //line ast/types.gom:147
 	Lbrace token.Pos
 //line ast/types.gom:148
-	Elts []GExpr
+	Elts []Expr
 //line ast/types.gom:149
 	Rbrace token.Pos
 //line ast/types.gom:150
@@ -1028,7 +1028,7 @@ type ParenExpr struct {
 //line ast/types.gom:154
 	Lparen token.Pos
 //line ast/types.gom:155
-	X GExpr
+	X Expr
 //line ast/types.gom:156
 	Rparen token.Pos
 //line ast/types.gom:153
@@ -1047,7 +1047,7 @@ var _ = func() bool { gomShowInit_ParenExpr(); return true }()
 //line ast/types.gom:159
 type SelectorExpr struct {
 //line ast/types.gom:160
-	X GExpr
+	X Expr
 //line ast/types.gom:161
 	Sel *Ident
 //line ast/types.gom:159
@@ -1066,11 +1066,11 @@ var _ = func() bool { gomShowInit_SelectorExpr(); return true }()
 //line ast/types.gom:164
 type IndexExpr struct {
 //line ast/types.gom:165
-	X GExpr
+	X Expr
 //line ast/types.gom:166
 	Lbrack token.Pos
 //line ast/types.gom:167
-	Index GExpr
+	Index Expr
 //line ast/types.gom:168
 	Rbrack token.Pos
 //line ast/types.gom:164
@@ -1089,11 +1089,11 @@ var _ = func() bool { gomShowInit_IndexExpr(); return true }()
 //line ast/types.gom:171
 type IndexListExpr struct {
 //line ast/types.gom:172
-	X GExpr
+	X Expr
 //line ast/types.gom:173
 	Lbrack token.Pos
 //line ast/types.gom:174
-	Indices []GExpr
+	Indices []Expr
 //line ast/types.gom:175
 	Rbrack token.Pos
 //line ast/types.gom:171
@@ -1112,15 +1112,15 @@ var _ = func() bool { gomShowInit_IndexListExpr(); return true }()
 //line ast/types.gom:178
 type SliceExpr struct {
 //line ast/types.gom:179
-	X GExpr
+	X Expr
 //line ast/types.gom:180
 	Lbrack token.Pos
 //line ast/types.gom:181
-	Low option.Option[GExpr]
+	Low option.Option[Expr]
 //line ast/types.gom:182
-	High option.Option[GExpr]
+	High option.Option[Expr]
 //line ast/types.gom:183
-	Max option.Option[GExpr]
+	Max option.Option[Expr]
 //line ast/types.gom:184
 	Slice3 bool
 //line ast/types.gom:185
@@ -1141,11 +1141,11 @@ var _ = func() bool { gomShowInit_SliceExpr(); return true }()
 //line ast/types.gom:188
 type TypeAssertExpr struct {
 //line ast/types.gom:189
-	X GExpr
+	X Expr
 //line ast/types.gom:190
 	Lparen token.Pos
 //line ast/types.gom:191
-	Type option.Option[GExpr]
+	Type option.Option[Expr]
 //line ast/types.gom:192
 	Rparen token.Pos
 //line ast/types.gom:188
@@ -1164,11 +1164,11 @@ var _ = func() bool { gomShowInit_TypeAssertExpr(); return true }()
 //line ast/types.gom:195
 type CallExpr struct {
 //line ast/types.gom:196
-	Fun GExpr
+	Fun Expr
 //line ast/types.gom:197
 	Lparen token.Pos
 //line ast/types.gom:198
-	Args []GExpr
+	Args []Expr
 //line ast/types.gom:199
 	Ellipsis token.Pos
 //line ast/types.gom:200
@@ -1191,7 +1191,7 @@ type StarExpr struct {
 //line ast/types.gom:204
 	Star token.Pos
 //line ast/types.gom:205
-	X GExpr
+	X Expr
 //line ast/types.gom:203
 }
 
@@ -1212,7 +1212,7 @@ type UnaryExpr struct {
 //line ast/types.gom:210
 	Op token.Token
 //line ast/types.gom:211
-	X GExpr
+	X Expr
 //line ast/types.gom:208
 }
 
@@ -1229,13 +1229,13 @@ var _ = func() bool { gomShowInit_UnaryExpr(); return true }()
 //line ast/types.gom:214
 type BinaryExpr struct {
 //line ast/types.gom:215
-	X GExpr
+	X Expr
 //line ast/types.gom:216
 	OpPos token.Pos
 //line ast/types.gom:217
 	Op token.Token
 //line ast/types.gom:218
-	Y GExpr
+	Y Expr
 //line ast/types.gom:214
 }
 
@@ -1252,11 +1252,11 @@ var _ = func() bool { gomShowInit_BinaryExpr(); return true }()
 //line ast/types.gom:221
 type KeyValueExpr struct {
 //line ast/types.gom:222
-	Key GExpr
+	Key Expr
 //line ast/types.gom:223
 	Colon token.Pos
 //line ast/types.gom:224
-	Value GExpr
+	Value Expr
 //line ast/types.gom:221
 }
 
@@ -1275,9 +1275,9 @@ type ArrayType struct {
 //line ast/types.gom:228
 	Lbrack token.Pos
 //line ast/types.gom:229
-	Len option.Option[GExpr]
+	Len option.Option[Expr]
 //line ast/types.gom:230
-	Elt GExpr
+	Elt Expr
 //line ast/types.gom:227
 }
 
@@ -1361,9 +1361,9 @@ type MapType struct {
 //line ast/types.gom:253
 	Map token.Pos
 //line ast/types.gom:254
-	Key GExpr
+	Key Expr
 //line ast/types.gom:255
-	Value GExpr
+	Value Expr
 //line ast/types.gom:252
 }
 
@@ -1386,7 +1386,7 @@ type ChanType struct {
 //line ast/types.gom:261
 	Dir ChanDir
 //line ast/types.gom:262
-	Value GExpr
+	Value Expr
 //line ast/types.gom:258
 }
 
@@ -1422,7 +1422,7 @@ var _ = func() bool { gomShowInit_BadStmt(); return true }()
 //line ast/types.gom:270
 type DeclStmt struct {
 //line ast/types.gom:271
-	Decl GDecl
+	Decl Decl
 //line ast/types.gom:274
 	GomNode bool
 //line ast/types.gom:270
@@ -1464,7 +1464,7 @@ type LabeledStmt struct {
 //line ast/types.gom:284
 	Colon token.Pos
 //line ast/types.gom:285
-	Stmt GStmt
+	Stmt Stmt
 //line ast/types.gom:282
 }
 
@@ -1481,7 +1481,7 @@ var _ = func() bool { gomShowInit_LabeledStmt(); return true }()
 //line ast/types.gom:288
 type ExprStmt struct {
 //line ast/types.gom:289
-	X GExpr
+	X Expr
 //line ast/types.gom:291
 	GomNode bool
 //line ast/types.gom:288
@@ -1500,11 +1500,11 @@ var _ = func() bool { gomShowInit_ExprStmt(); return true }()
 //line ast/types.gom:294
 type SendStmt struct {
 //line ast/types.gom:295
-	Chan GExpr
+	Chan Expr
 //line ast/types.gom:296
 	Arrow token.Pos
 //line ast/types.gom:297
-	Value GExpr
+	Value Expr
 //line ast/types.gom:294
 }
 
@@ -1521,7 +1521,7 @@ var _ = func() bool { gomShowInit_SendStmt(); return true }()
 //line ast/types.gom:300
 type IncDecStmt struct {
 //line ast/types.gom:301
-	X GExpr
+	X Expr
 //line ast/types.gom:302
 	TokPos token.Pos
 //line ast/types.gom:303
@@ -1542,13 +1542,13 @@ var _ = func() bool { gomShowInit_IncDecStmt(); return true }()
 //line ast/types.gom:306
 type AssignStmt struct {
 //line ast/types.gom:307
-	Lhs []GExpr
+	Lhs []Expr
 //line ast/types.gom:308
 	TokPos token.Pos
 //line ast/types.gom:309
 	Tok token.Token
 //line ast/types.gom:310
-	Rhs []GExpr
+	Rhs []Expr
 //line ast/types.gom:306
 }
 
@@ -1605,7 +1605,7 @@ type ReturnStmt struct {
 //line ast/types.gom:324
 	Return token.Pos
 //line ast/types.gom:325
-	Results []GExpr
+	Results []Expr
 //line ast/types.gom:323
 }
 
@@ -1645,7 +1645,7 @@ type BlockStmt struct {
 //line ast/types.gom:335
 	Lbrace token.Pos
 //line ast/types.gom:336
-	List []GStmt
+	List []Stmt
 //line ast/types.gom:337
 	Rbrace token.Pos
 //line ast/types.gom:334
@@ -1666,13 +1666,13 @@ type IfStmt struct {
 //line ast/types.gom:341
 	If token.Pos
 //line ast/types.gom:342
-	Init option.Option[GStmt]
+	Init option.Option[Stmt]
 //line ast/types.gom:343
-	Cond GExpr
+	Cond Expr
 //line ast/types.gom:344
 	Body *BlockStmt
 //line ast/types.gom:345
-	Else option.Option[GStmt]
+	Else option.Option[Stmt]
 //line ast/types.gom:340
 }
 
@@ -1691,11 +1691,11 @@ type CaseClause struct {
 //line ast/types.gom:349
 	Case token.Pos
 //line ast/types.gom:350
-	List []GExpr
+	List []Expr
 //line ast/types.gom:351
 	Colon token.Pos
 //line ast/types.gom:352
-	Body []GStmt
+	Body []Stmt
 //line ast/types.gom:348
 }
 
@@ -1714,9 +1714,9 @@ type SwitchStmt struct {
 //line ast/types.gom:356
 	Switch token.Pos
 //line ast/types.gom:357
-	Init option.Option[GStmt]
+	Init option.Option[Stmt]
 //line ast/types.gom:358
-	Tag option.Option[GExpr]
+	Tag option.Option[Expr]
 //line ast/types.gom:359
 	Body *BlockStmt
 //line ast/types.gom:355
@@ -1737,9 +1737,9 @@ type TypeSwitchStmt struct {
 //line ast/types.gom:363
 	Switch token.Pos
 //line ast/types.gom:364
-	Init option.Option[GStmt]
+	Init option.Option[Stmt]
 //line ast/types.gom:365
-	Assign GStmt
+	Assign Stmt
 //line ast/types.gom:366
 	Body *BlockStmt
 //line ast/types.gom:362
@@ -1760,11 +1760,11 @@ type CommClause struct {
 //line ast/types.gom:370
 	Case token.Pos
 //line ast/types.gom:371
-	Comm option.Option[GStmt]
+	Comm option.Option[Stmt]
 //line ast/types.gom:372
 	Colon token.Pos
 //line ast/types.gom:373
-	Body []GStmt
+	Body []Stmt
 //line ast/types.gom:369
 }
 
@@ -1802,11 +1802,11 @@ type ForStmt struct {
 //line ast/types.gom:382
 	For token.Pos
 //line ast/types.gom:383
-	Init option.Option[GStmt]
+	Init option.Option[Stmt]
 //line ast/types.gom:384
-	Cond option.Option[GExpr]
+	Cond option.Option[Expr]
 //line ast/types.gom:385
-	Post option.Option[GStmt]
+	Post option.Option[Stmt]
 //line ast/types.gom:386
 	Body *BlockStmt
 //line ast/types.gom:381
@@ -1827,9 +1827,9 @@ type RangeStmt struct {
 //line ast/types.gom:390
 	For token.Pos
 //line ast/types.gom:391
-	Key option.Option[GExpr]
+	Key option.Option[Expr]
 //line ast/types.gom:392
-	Value option.Option[GExpr]
+	Value option.Option[Expr]
 //line ast/types.gom:393
 	TokPos token.Pos
 //line ast/types.gom:394
@@ -1837,7 +1837,7 @@ type RangeStmt struct {
 //line ast/types.gom:395
 	Range token.Pos
 //line ast/types.gom:396
-	X GExpr
+	X Expr
 //line ast/types.gom:397
 	Body *BlockStmt
 //line ast/types.gom:389
@@ -1885,9 +1885,9 @@ type ValueSpec struct {
 //line ast/types.gom:410
 	Names []*Ident
 //line ast/types.gom:411
-	Type option.Option[GExpr]
+	Type option.Option[Expr]
 //line ast/types.gom:412
-	Values []GExpr
+	Values []Expr
 //line ast/types.gom:413
 	Comment *CommentGroup
 //line ast/types.gom:408
@@ -1914,7 +1914,7 @@ type TypeSpec struct {
 //line ast/types.gom:420
 	Assign token.Pos
 //line ast/types.gom:421
-	Type GExpr
+	Type Expr
 //line ast/types.gom:422
 	Comment *CommentGroup
 //line ast/types.gom:416
@@ -1960,7 +1960,7 @@ type GenDecl struct {
 //line ast/types.gom:434
 	Lparen token.Pos
 //line ast/types.gom:435
-	Specs []GSpec
+	Specs []Spec
 //line ast/types.gom:436
 	Rparen token.Pos
 //line ast/types.gom:430
@@ -2010,7 +2010,7 @@ type File struct {
 //line ast/types.gom:450
 	Name *Ident
 //line ast/types.gom:451
-	Decls []GDecl
+	Decls []Decl
 //line ast/types.gom:452
 	FileStart token.Pos
 //line ast/types.gom:453
@@ -2081,111 +2081,111 @@ func gomShowInit_AstScope() {
 var _ = func() bool { gomShowInit_AstScope(); return true }()
 
 //line ast/types.gom:476
-type GObjectDecl interface{ isGObjectDecl() }
+type ObjectDecl interface{ isObjectDecl() }
 
 //line ast/types.gom:477
-type GObjectDecl_ObjectDeclField struct {
+type ObjectDecl_ObjectDeclField struct {
 //line ast/types.gom:477
 	V0 *Field
 //line ast/types.gom:477
 }
 
 //line ast/types.gom:477
-func (GObjectDecl_ObjectDeclField) isGObjectDecl() {}
+func (ObjectDecl_ObjectDeclField) isObjectDecl() {}
 
 //line ast/types.gom:478
-type GObjectDecl_ObjectDeclImport struct {
+type ObjectDecl_ObjectDeclImport struct {
 //line ast/types.gom:478
 	V0 *ImportSpec
 //line ast/types.gom:478
 }
 
 //line ast/types.gom:478
-func (GObjectDecl_ObjectDeclImport) isGObjectDecl() {}
+func (ObjectDecl_ObjectDeclImport) isObjectDecl() {}
 
 //line ast/types.gom:479
-type GObjectDecl_ObjectDeclValue struct {
+type ObjectDecl_ObjectDeclValue struct {
 //line ast/types.gom:479
 	V0 *ValueSpec
 //line ast/types.gom:479
 }
 
 //line ast/types.gom:479
-func (GObjectDecl_ObjectDeclValue) isGObjectDecl() {}
+func (ObjectDecl_ObjectDeclValue) isObjectDecl() {}
 
 //line ast/types.gom:480
-type GObjectDecl_ObjectDeclType struct {
+type ObjectDecl_ObjectDeclType struct {
 //line ast/types.gom:480
 	V0 *TypeSpec
 //line ast/types.gom:480
 }
 
 //line ast/types.gom:480
-func (GObjectDecl_ObjectDeclType) isGObjectDecl() {}
+func (ObjectDecl_ObjectDeclType) isObjectDecl() {}
 
 //line ast/types.gom:481
-type GObjectDecl_ObjectDeclFunc struct {
+type ObjectDecl_ObjectDeclFunc struct {
 //line ast/types.gom:481
 	V0 *FuncDecl
 //line ast/types.gom:481
 }
 
 //line ast/types.gom:481
-func (GObjectDecl_ObjectDeclFunc) isGObjectDecl() {}
+func (ObjectDecl_ObjectDeclFunc) isObjectDecl() {}
 
 //line ast/types.gom:482
-type GObjectDecl_ObjectDeclLabeled struct {
+type ObjectDecl_ObjectDeclLabeled struct {
 //line ast/types.gom:482
 	V0 *LabeledStmt
 //line ast/types.gom:482
 }
 
 //line ast/types.gom:482
-func (GObjectDecl_ObjectDeclLabeled) isGObjectDecl() {}
+func (ObjectDecl_ObjectDeclLabeled) isObjectDecl() {}
 
 //line ast/types.gom:483
-type GObjectDecl_ObjectDeclAssign struct {
+type ObjectDecl_ObjectDeclAssign struct {
 //line ast/types.gom:483
 	V0 *AssignStmt
 //line ast/types.gom:483
 }
 
 //line ast/types.gom:483
-func (GObjectDecl_ObjectDeclAssign) isGObjectDecl() {}
+func (ObjectDecl_ObjectDeclAssign) isObjectDecl() {}
 
 //line ast/types.gom:484
-type GObjectDecl_ObjectDeclScope struct {
+type ObjectDecl_ObjectDeclScope struct {
 //line ast/types.gom:484
 	V0 *AstScope
 //line ast/types.gom:484
 }
 
 //line ast/types.gom:484
-func (GObjectDecl_ObjectDeclScope) isGObjectDecl() {}
+func (ObjectDecl_ObjectDeclScope) isObjectDecl() {}
 
 //line ast/types.gom:484
-func gomShowInit_GObjectDecl() {
+func gomShowInit_ObjectDecl() {
 //line ast/types.gom:484
-	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclField](), "ObjectDeclField", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[ObjectDecl_ObjectDeclField](), "ObjectDeclField", "")
 //line ast/types.gom:484
-	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclImport](), "ObjectDeclImport", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[ObjectDecl_ObjectDeclImport](), "ObjectDeclImport", "")
 //line ast/types.gom:484
-	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclValue](), "ObjectDeclValue", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[ObjectDecl_ObjectDeclValue](), "ObjectDeclValue", "")
 //line ast/types.gom:484
-	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclType](), "ObjectDeclType", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[ObjectDecl_ObjectDeclType](), "ObjectDeclType", "")
 //line ast/types.gom:484
-	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclFunc](), "ObjectDeclFunc", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[ObjectDecl_ObjectDeclFunc](), "ObjectDeclFunc", "")
 //line ast/types.gom:484
-	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclLabeled](), "ObjectDeclLabeled", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[ObjectDecl_ObjectDeclLabeled](), "ObjectDeclLabeled", "")
 //line ast/types.gom:484
-	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclAssign](), "ObjectDeclAssign", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[ObjectDecl_ObjectDeclAssign](), "ObjectDeclAssign", "")
 //line ast/types.gom:484
-	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclScope](), "ObjectDeclScope", "")
+	_ = rt.RegisterShowVariant(rt.TypeOf[ObjectDecl_ObjectDeclScope](), "ObjectDeclScope", "")
 //line ast/types.gom:484
 }
 
 //line ast/types.gom:484
-var _ = func() bool { gomShowInit_GObjectDecl(); return true }()
+var _ = func() bool { gomShowInit_ObjectDecl(); return true }()
 
 //line ast/types.gom:486
 type Object struct {
@@ -2194,7 +2194,7 @@ type Object struct {
 //line ast/types.gom:488
 	Name string
 //line ast/types.gom:489
-	Decl option.Option[GObjectDecl]
+	Decl option.Option[ObjectDecl]
 //line ast/types.gom:490
 	Data any
 //line ast/types.gom:491

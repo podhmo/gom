@@ -22,7 +22,7 @@ test "ident and binary expr positions" {
   assert_eq (binary_expr_end bin ()) (test_pos 17)
 }
 
-fn walk_label (x: GNode) -> String = match x {
+fn walk_label (x: Node) -> String = match x {
   NodeExpr (ExprBinary _) -> "binary"
   NodeExpr (ExprIdent n) -> (Ptr.get n).name
   _ -> "?"

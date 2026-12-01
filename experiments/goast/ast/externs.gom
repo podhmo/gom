@@ -29,7 +29,7 @@ fn set_field_names (x: Ptr Field) (xs: Go.Slice (Ptr Ident)) -> Unit
 fn set_field_list_list (x: Ptr FieldList) (xs: Go.Slice (Ptr Field)) -> Unit
 
 @extern
-fn set_composite_elts (x: Ptr CompositeLit) (xs: Go.Slice GExpr) -> Unit
+fn set_composite_elts (x: Ptr CompositeLit) (xs: Go.Slice Expr) -> Unit
 
 @extern
 fn set_composite_incomplete (x: Ptr CompositeLit) (v: Bool) -> Unit
@@ -44,13 +44,13 @@ fn set_interface_incomplete (x: Ptr InterfaceType) (v: Bool) -> Unit
 fn set_value_spec_names (x: Ptr ValueSpec) (xs: Go.Slice (Ptr Ident)) -> Unit
 
 @extern
-fn set_value_spec_values (x: Ptr ValueSpec) (xs: Go.Slice GExpr) -> Unit
+fn set_value_spec_values (x: Ptr ValueSpec) (xs: Go.Slice Expr) -> Unit
 
 @extern
-fn set_gen_decl_specs (x: Ptr GenDecl) (xs: Go.Slice GSpec) -> Unit
+fn set_gen_decl_specs (x: Ptr GenDecl) (xs: Go.Slice Spec) -> Unit
 
 @extern
-fn set_file_decls (x: Ptr File) (xs: Go.Slice GDecl) -> Unit
+fn set_file_decls (x: Ptr File) (xs: Go.Slice Decl) -> Unit
 
 @extern
 fn trim_left_space (s: String) -> String

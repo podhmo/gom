@@ -79,11 +79,11 @@ func TestIdentAndBinaryExprPositions(t *testing.T) {
 //line ast/basic_test.gom:19
 	y := rt.PtrMake[Ident](tmp20)
 //line ast/basic_test.gom:20
-	tmp21 := GExpr(GExpr_ExprIdent{V0: x})
+	tmp21 := Expr(Expr_ExprIdent{V0: x})
 //line ast/basic_test.gom:20
 	tmp22 := testPos(14)
 //line ast/basic_test.gom:20
-	tmp23 := GExpr(GExpr_ExprIdent{V0: y})
+	tmp23 := Expr(Expr_ExprIdent{V0: y})
 //line ast/basic_test.gom:20
 	tmp24 := BinaryExpr{X: tmp21, OpPos: tmp22, Op: token.ADD, Y: tmp23}
 //line ast/basic_test.gom:20
@@ -122,23 +122,23 @@ func TestPreorderVisitsParentBeforeChildren(t *testing.T) {
 //line ast/basic_test.gom:33
 	y := rt.PtrMake[Ident](tmp39)
 //line ast/basic_test.gom:34
-	tmp40 := GExpr(GExpr_ExprIdent{V0: x})
+	tmp40 := Expr(Expr_ExprIdent{V0: x})
 //line ast/basic_test.gom:34
 	tmp41 := testPos(3)
 //line ast/basic_test.gom:34
-	tmp42 := GExpr(GExpr_ExprIdent{V0: y})
+	tmp42 := Expr(Expr_ExprIdent{V0: y})
 //line ast/basic_test.gom:34
 	tmp43 := BinaryExpr{X: tmp40, OpPos: tmp41, Op: token.ADD, Y: tmp42}
 //line ast/basic_test.gom:34
 	bin := rt.PtrMake[BinaryExpr](tmp43)
 //line ast/basic_test.gom:35
-	tmp44 := GExpr(GExpr_ExprBinary{V0: bin})
+	tmp44 := Expr(Expr_ExprBinary{V0: bin})
 //line ast/basic_test.gom:35
-	tmp45 := GNode(GNode_NodeExpr{V0: tmp44})
+	tmp45 := Node(Node_NodeExpr{V0: tmp44})
 //line ast/basic_test.gom:35
 	tmp46 := PreorderList(tmp45)
 //line ast/basic_test.gom:35
-	labels := list.Map[GNode, string](WalkLabel, tmp46)
+	labels := list.Map[Node, string](WalkLabel, tmp46)
 //line ast/basic_test.gom:36
 	tmp47 := list.List[string]{"binary", "x", "y"}
 //line ast/basic_test.gom:36
@@ -167,9 +167,9 @@ func TestScopeInsertLookupAndObjectPosition(t *testing.T) {
 //line ast/basic_test.gom:44
 	tmp54 := sliceOfList[*Ident](tmp53)
 //line ast/basic_test.gom:45
-	tmp55 := option.Option[GExpr](option.Option_None[GExpr]{})
+	tmp55 := option.Option[Expr](option.Option_None[Expr]{})
 //line ast/basic_test.gom:46
-	tmp56 := rt.Nil[[]GExpr]()
+	tmp56 := rt.Nil[[]Expr]()
 //line ast/basic_test.gom:47
 	tmp57 := rt.Nil[*CommentGroup]()
 //line ast/basic_test.gom:42
@@ -212,7 +212,7 @@ func TestUnparenRemovesNestedParens(t *testing.T) {
 //line ast/basic_test.gom:59
 	tmp66 := testPos(7)
 //line ast/basic_test.gom:59
-	tmp67 := GExpr(GExpr_ExprIdent{V0: x})
+	tmp67 := Expr(Expr_ExprIdent{V0: x})
 //line ast/basic_test.gom:59
 	tmp68 := testPos(9)
 //line ast/basic_test.gom:59
@@ -222,7 +222,7 @@ func TestUnparenRemovesNestedParens(t *testing.T) {
 //line ast/basic_test.gom:60
 	tmp70 := testPos(6)
 //line ast/basic_test.gom:60
-	tmp71 := GExpr(GExpr_ExprParen{V0: p1})
+	tmp71 := Expr(Expr_ExprParen{V0: p1})
 //line ast/basic_test.gom:60
 	tmp72 := testPos(10)
 //line ast/basic_test.gom:60
@@ -230,7 +230,7 @@ func TestUnparenRemovesNestedParens(t *testing.T) {
 //line ast/basic_test.gom:60
 	p2 := rt.PtrMake[ParenExpr](tmp73)
 //line ast/basic_test.gom:61
-	tmp74 := GExpr(GExpr_ExprParen{V0: p2})
+	tmp74 := Expr(Expr_ExprParen{V0: p2})
 //line ast/basic_test.gom:61
 	got := Unparen(tmp74)
 //line ast/basic_test.gom:62
@@ -271,7 +271,7 @@ func TestGeneratedDetectorOnlyAcceptsExactMarker(t *testing.T) {
 //line ast/basic_test.gom:71
 	tmp86 := testPos(20)
 //line ast/basic_test.gom:73
-	tmp87 := rt.Nil[[]GDecl]()
+	tmp87 := rt.Nil[[]Decl]()
 //line ast/basic_test.gom:74
 	tmp88 := testPos(20)
 //line ast/basic_test.gom:75
@@ -313,7 +313,7 @@ func TestGeneratedDetectorOnlyAcceptsExactMarker(t *testing.T) {
 //line ast/basic_test.gom:87
 	tmp103 := testPos(20)
 //line ast/basic_test.gom:89
-	tmp104 := rt.Nil[[]GDecl]()
+	tmp104 := rt.Nil[[]Decl]()
 //line ast/basic_test.gom:90
 	tmp105 := testPos(20)
 //line ast/basic_test.gom:91

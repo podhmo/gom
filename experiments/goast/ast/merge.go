@@ -12,7 +12,7 @@ import (
 //line ast/merge.gom:81
 type MergeDeclState struct {
 //line ast/merge.gom:82
-	Decls list.List[option.Option[GDecl]]
+	Decls list.List[option.Option[Decl]]
 //line ast/merge.gom:83
 	Funcs map[string]int64
 //line ast/merge.gom:84
@@ -342,119 +342,119 @@ func mergeNameOf(f *FuncDecl) string {
 //line ast/merge.gom:59
 			recvType0 := tmp39.Type
 //line ast/merge.gom:60
-			var recvType GExpr
+			var recvType Expr
 //line ast/merge.gom:61
 			switch v4 := recvType0.(type) {
 //line ast/merge.gom:61
-			case GExpr_ExprBad:
+			case Expr_ExprBad:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprIdent:
+			case Expr_ExprIdent:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprEllipsis:
+			case Expr_ExprEllipsis:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprBasicLit:
+			case Expr_ExprBasicLit:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprFuncLit:
+			case Expr_ExprFuncLit:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprCompositeLit:
+			case Expr_ExprCompositeLit:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprParen:
+			case Expr_ExprParen:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprSelector:
+			case Expr_ExprSelector:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprIndex:
+			case Expr_ExprIndex:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprIndexList:
+			case Expr_ExprIndexList:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprSlice:
+			case Expr_ExprSlice:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprTypeAssert:
+			case Expr_ExprTypeAssert:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprCall:
+			case Expr_ExprCall:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprStar:
+			case Expr_ExprStar:
 //line ast/merge.gom:61
 				tmp42 := rt.PtrGet[StarExpr](v4.V0)
 //line ast/merge.gom:61
 				recvType = tmp42.X
 //line ast/merge.gom:61
-			case GExpr_ExprUnary:
+			case Expr_ExprUnary:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprBinary:
+			case Expr_ExprBinary:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprKeyValue:
+			case Expr_ExprKeyValue:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprArrayType:
+			case Expr_ExprArrayType:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprStructType:
+			case Expr_ExprStructType:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprFuncType:
+			case Expr_ExprFuncType:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprInterfaceType:
+			case Expr_ExprInterfaceType:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprMapType:
+			case Expr_ExprMapType:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:61
-			case GExpr_ExprChanType:
+			case Expr_ExprChanType:
 //line ast/merge.gom:62
 				recvType = recvType0
 //line ast/merge.gom:62
 			default:
 //line ast/merge.gom:60
-				panic(rt.InvalidVariant("GExpr", recvType0))
+				panic(rt.InvalidVariant("Expr", recvType0))
 //line ast/merge.gom:61
 			}
 //line ast/merge.gom:65
 			switch v5 := recvType.(type) {
 //line ast/merge.gom:65
-			case GExpr_ExprBad:
+			case Expr_ExprBad:
 //line ast/merge.gom:66
 				tmp43 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp43.Name
 //line ast/merge.gom:65
-			case GExpr_ExprIdent:
+			case Expr_ExprIdent:
 //line ast/merge.gom:65
 				tmp46 := rt.PtrGet[Ident](v5.V0)
 //line ast/merge.gom:65
@@ -466,127 +466,127 @@ func mergeNameOf(f *FuncDecl) string {
 //line ast/merge.gom:65
 				return tmp47 + "." + tmp49
 //line ast/merge.gom:65
-			case GExpr_ExprEllipsis:
+			case Expr_ExprEllipsis:
 //line ast/merge.gom:66
 				tmp50 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp50.Name
 //line ast/merge.gom:65
-			case GExpr_ExprBasicLit:
+			case Expr_ExprBasicLit:
 //line ast/merge.gom:66
 				tmp51 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp51.Name
 //line ast/merge.gom:65
-			case GExpr_ExprFuncLit:
+			case Expr_ExprFuncLit:
 //line ast/merge.gom:66
 				tmp52 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp52.Name
 //line ast/merge.gom:65
-			case GExpr_ExprCompositeLit:
+			case Expr_ExprCompositeLit:
 //line ast/merge.gom:66
 				tmp53 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp53.Name
 //line ast/merge.gom:65
-			case GExpr_ExprParen:
+			case Expr_ExprParen:
 //line ast/merge.gom:66
 				tmp54 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp54.Name
 //line ast/merge.gom:65
-			case GExpr_ExprSelector:
+			case Expr_ExprSelector:
 //line ast/merge.gom:66
 				tmp55 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp55.Name
 //line ast/merge.gom:65
-			case GExpr_ExprIndex:
+			case Expr_ExprIndex:
 //line ast/merge.gom:66
 				tmp56 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp56.Name
 //line ast/merge.gom:65
-			case GExpr_ExprIndexList:
+			case Expr_ExprIndexList:
 //line ast/merge.gom:66
 				tmp57 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp57.Name
 //line ast/merge.gom:65
-			case GExpr_ExprSlice:
+			case Expr_ExprSlice:
 //line ast/merge.gom:66
 				tmp58 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp58.Name
 //line ast/merge.gom:65
-			case GExpr_ExprTypeAssert:
+			case Expr_ExprTypeAssert:
 //line ast/merge.gom:66
 				tmp59 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp59.Name
 //line ast/merge.gom:65
-			case GExpr_ExprCall:
+			case Expr_ExprCall:
 //line ast/merge.gom:66
 				tmp60 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp60.Name
 //line ast/merge.gom:65
-			case GExpr_ExprStar:
+			case Expr_ExprStar:
 //line ast/merge.gom:66
 				tmp61 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp61.Name
 //line ast/merge.gom:65
-			case GExpr_ExprUnary:
+			case Expr_ExprUnary:
 //line ast/merge.gom:66
 				tmp62 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp62.Name
 //line ast/merge.gom:65
-			case GExpr_ExprBinary:
+			case Expr_ExprBinary:
 //line ast/merge.gom:66
 				tmp63 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp63.Name
 //line ast/merge.gom:65
-			case GExpr_ExprKeyValue:
+			case Expr_ExprKeyValue:
 //line ast/merge.gom:66
 				tmp64 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp64.Name
 //line ast/merge.gom:65
-			case GExpr_ExprArrayType:
+			case Expr_ExprArrayType:
 //line ast/merge.gom:66
 				tmp65 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp65.Name
 //line ast/merge.gom:65
-			case GExpr_ExprStructType:
+			case Expr_ExprStructType:
 //line ast/merge.gom:66
 				tmp66 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp66.Name
 //line ast/merge.gom:65
-			case GExpr_ExprFuncType:
+			case Expr_ExprFuncType:
 //line ast/merge.gom:66
 				tmp67 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp67.Name
 //line ast/merge.gom:65
-			case GExpr_ExprInterfaceType:
+			case Expr_ExprInterfaceType:
 //line ast/merge.gom:66
 				tmp68 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp68.Name
 //line ast/merge.gom:65
-			case GExpr_ExprMapType:
+			case Expr_ExprMapType:
 //line ast/merge.gom:66
 				tmp69 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
 				return tmp69.Name
 //line ast/merge.gom:65
-			case GExpr_ExprChanType:
+			case Expr_ExprChanType:
 //line ast/merge.gom:66
 				tmp70 := rt.PtrGet[Ident](fv.Name)
 //line ast/merge.gom:66
@@ -594,7 +594,7 @@ func mergeNameOf(f *FuncDecl) string {
 //line ast/merge.gom:66
 			default:
 //line ast/merge.gom:64
-				panic(rt.InvalidVariant("GExpr", recvType))
+				panic(rt.InvalidVariant("Expr", recvType))
 //line ast/merge.gom:65
 			}
 //line ast/merge.gom:58
@@ -674,11 +674,11 @@ func listReplaceAt[A any](index int64, value A, xs list.List[A]) list.List[A] {
 }
 
 //line ast/merge.gom:88
-func MergePushDecl(state MergeDeclState, decl option.Option[GDecl]) MergeDeclState {
+func MergePushDecl(state MergeDeclState, decl option.Option[Decl]) MergeDeclState {
 //line ast/merge.gom:89
-	tmp79 := list.List[option.Option[GDecl]]{decl}
+	tmp79 := list.List[option.Option[Decl]]{decl}
 //line ast/merge.gom:89
-	tmp80 := list.Append[option.Option[GDecl]](state.Decls, tmp79)
+	tmp80 := list.Append[option.Option[Decl]](state.Decls, tmp79)
 //line ast/merge.gom:89
 	tmp81 := state.Index + 1
 //line ast/merge.gom:89
@@ -687,7 +687,7 @@ func MergePushDecl(state MergeDeclState, decl option.Option[GDecl]) MergeDeclSta
 }
 
 //line ast/merge.gom:91
-func MergeProcessDecl(state MergeDeclState, decl GDecl, mode int64) MergeDeclState {
+func MergeProcessDecl(state MergeDeclState, decl Decl, mode int64) MergeDeclState {
 //line ast/merge.gom:92
 	tmp117 := mode & 1
 //line ast/merge.gom:92
@@ -695,7 +695,7 @@ func MergeProcessDecl(state MergeDeclState, decl GDecl, mode int64) MergeDeclSta
 //line ast/merge.gom:92
 	if tmp118 {
 //line ast/merge.gom:93
-		tmp119 := option.Option[GDecl](option.Option_Some[GDecl]{V0: decl})
+		tmp119 := option.Option[Decl](option.Option_Some[Decl]{V0: decl})
 //line ast/merge.gom:93
 		return MergePushDecl(state, tmp119)
 //line ast/merge.gom:92
@@ -703,19 +703,19 @@ func MergeProcessDecl(state MergeDeclState, decl GDecl, mode int64) MergeDeclSta
 //line ast/merge.gom:96
 		switch v6 := decl.(type) {
 //line ast/merge.gom:96
-		case GDecl_DeclBad:
+		case Decl_DeclBad:
 //line ast/merge.gom:120
-			tmp82 := option.Option[GDecl](option.Option_Some[GDecl]{V0: decl})
+			tmp82 := option.Option[Decl](option.Option_Some[Decl]{V0: decl})
 //line ast/merge.gom:120
 			return MergePushDecl(state, tmp82)
 //line ast/merge.gom:96
-		case GDecl_DeclGen:
+		case Decl_DeclGen:
 //line ast/merge.gom:120
-			tmp83 := option.Option[GDecl](option.Option_Some[GDecl]{V0: decl})
+			tmp83 := option.Option[Decl](option.Option_Some[Decl]{V0: decl})
 //line ast/merge.gom:120
 			return MergePushDecl(state, tmp83)
 //line ast/merge.gom:96
-		case GDecl_DeclFunc:
+		case Decl_DeclFunc:
 //line ast/merge.gom:97
 			name := mergeNameOf(v6.V0)
 //line ast/merge.gom:98
@@ -731,41 +731,41 @@ func MergeProcessDecl(state MergeDeclState, decl GDecl, mode int64) MergeDeclSta
 //line ast/merge.gom:99
 				tmp88 := v8.V0
 //line ast/merge.gom:100
-				tmp89 := list.Get[option.Option[GDecl]](tmp88, state.Decls)
+				tmp89 := list.Get[option.Option[Decl]](tmp88, state.Decls)
 //line ast/merge.gom:101
 				switch v9 := tmp89.(type) {
 //line ast/merge.gom:101
-				case option.Option_Some[option.Option[GDecl]]:
+				case option.Option_Some[option.Option[Decl]]:
 //line ast/merge.gom:101
 					tmp91 := v9.V0
 //line ast/merge.gom:103
 					switch v10 := tmp91.(type) {
 //line ast/merge.gom:103
-					case option.Option_Some[GDecl]:
+					case option.Option_Some[Decl]:
 //line ast/merge.gom:103
 						switch v11 := v10.V0.(type) {
 //line ast/merge.gom:103
-						case GDecl_DeclBad:
+						case Decl_DeclBad:
 //line ast/merge.gom:110
 							tmp93 := state.Filtered + 1
 //line ast/merge.gom:110
 							tmp94 := MergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp93}
 //line ast/merge.gom:110
-							tmp95 := option.Option[GDecl](option.Option_None[GDecl]{})
+							tmp95 := option.Option[Decl](option.Option_None[Decl]{})
 //line ast/merge.gom:110
 							return MergePushDecl(tmp94, tmp95)
 //line ast/merge.gom:103
-						case GDecl_DeclGen:
+						case Decl_DeclGen:
 //line ast/merge.gom:110
 							tmp96 := state.Filtered + 1
 //line ast/merge.gom:110
 							tmp97 := MergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp96}
 //line ast/merge.gom:110
-							tmp98 := option.Option[GDecl](option.Option_None[GDecl]{})
+							tmp98 := option.Option[Decl](option.Option_None[Decl]{})
 //line ast/merge.gom:110
 							return MergePushDecl(tmp97, tmp98)
 //line ast/merge.gom:103
-						case GDecl_DeclFunc:
+						case Decl_DeclFunc:
 //line ast/merge.gom:104
 							tmp104 := rt.PtrGet[FuncDecl](v11.V0)
 //line ast/merge.gom:104
@@ -773,15 +773,15 @@ func MergeProcessDecl(state MergeDeclState, decl GDecl, mode int64) MergeDeclSta
 //line ast/merge.gom:104
 							if tmp105 {
 //line ast/merge.gom:105
-								tmp106 := option.Option[GDecl](option.Option_None[GDecl]{})
+								tmp106 := option.Option[Decl](option.Option_None[Decl]{})
 //line ast/merge.gom:105
-								decls2 := listReplaceAt[option.Option[GDecl]](tmp88, tmp106, state.Decls)
+								decls2 := listReplaceAt[option.Option[Decl]](tmp88, tmp106, state.Decls)
 //line ast/merge.gom:106
 								tmp107 := state.Filtered + 1
 //line ast/merge.gom:106
 								tmp108 := MergeDeclState{Decls: decls2, Funcs: state.Funcs, Index: state.Index, Filtered: tmp107}
 //line ast/merge.gom:106
-								tmp109 := option.Option[GDecl](option.Option_Some[GDecl]{V0: decl})
+								tmp109 := option.Option[Decl](option.Option_Some[Decl]{V0: decl})
 //line ast/merge.gom:106
 								return MergePushDecl(tmp108, tmp109)
 //line ast/merge.gom:104
@@ -791,7 +791,7 @@ func MergeProcessDecl(state MergeDeclState, decl GDecl, mode int64) MergeDeclSta
 //line ast/merge.gom:108
 								tmp102 := MergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp101}
 //line ast/merge.gom:108
-								tmp103 := option.Option[GDecl](option.Option_None[GDecl]{})
+								tmp103 := option.Option[Decl](option.Option_None[Decl]{})
 //line ast/merge.gom:108
 								return MergePushDecl(tmp102, tmp103)
 //line ast/merge.gom:104
@@ -799,17 +799,17 @@ func MergeProcessDecl(state MergeDeclState, decl GDecl, mode int64) MergeDeclSta
 //line ast/merge.gom:104
 						default:
 //line ast/merge.gom:103
-							panic(rt.InvalidVariant("GDecl", v10.V0))
+							panic(rt.InvalidVariant("Decl", v10.V0))
 //line ast/merge.gom:103
 						}
 //line ast/merge.gom:103
-					case option.Option_None[GDecl]:
+					case option.Option_None[Decl]:
 //line ast/merge.gom:110
 						tmp110 := state.Filtered + 1
 //line ast/merge.gom:110
 						tmp111 := MergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp110}
 //line ast/merge.gom:110
-						tmp112 := option.Option[GDecl](option.Option_None[GDecl]{})
+						tmp112 := option.Option[Decl](option.Option_None[Decl]{})
 //line ast/merge.gom:110
 						return MergePushDecl(tmp111, tmp112)
 //line ast/merge.gom:110
@@ -819,13 +819,13 @@ func MergeProcessDecl(state MergeDeclState, decl GDecl, mode int64) MergeDeclSta
 //line ast/merge.gom:103
 					}
 //line ast/merge.gom:101
-				case option.Option_None[option.Option[GDecl]]:
+				case option.Option_None[option.Option[Decl]]:
 //line ast/merge.gom:112
 					tmp113 := state.Filtered + 1
 //line ast/merge.gom:112
 					tmp114 := MergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp113}
 //line ast/merge.gom:112
-					tmp115 := option.Option[GDecl](option.Option_None[GDecl]{})
+					tmp115 := option.Option[Decl](option.Option_None[Decl]{})
 //line ast/merge.gom:112
 					return MergePushDecl(tmp114, tmp115)
 //line ast/merge.gom:112
@@ -839,7 +839,7 @@ func MergeProcessDecl(state MergeDeclState, decl GDecl, mode int64) MergeDeclSta
 //line ast/merge.gom:115
 				rt.MapSet[string, int64](state.Funcs, name, state.Index)
 //line ast/merge.gom:116
-				tmp116 := option.Option[GDecl](option.Option_Some[GDecl]{V0: decl})
+				tmp116 := option.Option[Decl](option.Option_Some[Decl]{V0: decl})
 //line ast/merge.gom:116
 				return MergePushDecl(state, tmp116)
 //line ast/merge.gom:116
@@ -851,7 +851,7 @@ func MergeProcessDecl(state MergeDeclState, decl GDecl, mode int64) MergeDeclSta
 //line ast/merge.gom:99
 		default:
 //line ast/merge.gom:95
-			panic(rt.InvalidVariant("GDecl", decl))
+			panic(rt.InvalidVariant("Decl", decl))
 //line ast/merge.gom:96
 		}
 //line ast/merge.gom:92
@@ -872,13 +872,13 @@ func collectMergeFileDecls(state MergeDeclState, file *File, mode int64) MergeDe
 //line ast/merge.gom:126
 		tmp120 := rt.PtrGet[File](file)
 //line ast/merge.gom:126
-		tmp121 := func(acc MergeDeclState, decl GDecl) MergeDeclState {
+		tmp121 := func(acc MergeDeclState, decl Decl) MergeDeclState {
 //line ast/merge.gom:126
 			return MergeProcessDecl(acc, decl, mode)
 //line ast/merge.gom:126
 		}
 //line ast/merge.gom:126
-		return rt.SliceFold[GDecl, MergeDeclState](tmp120.Decls, tmp121, state)
+		return rt.SliceFold[Decl, MergeDeclState](tmp120.Decls, tmp121, state)
 //line ast/merge.gom:125
 	}
 //line ast/merge.gom:124
@@ -924,15 +924,15 @@ func collectMergeDecls(names list.List[string], files map[string]*File, mode int
 }
 
 //line ast/merge.gom:134
-func keepSomeDecl(x option.Option[GDecl]) bool {
+func KeepSomeDecl(x option.Option[Decl]) bool {
 //line ast/merge.gom:135
 	switch x.(type) {
 //line ast/merge.gom:135
-	case option.Option_Some[GDecl]:
+	case option.Option_Some[Decl]:
 //line ast/merge.gom:135
 		return true
 //line ast/merge.gom:135
-	case option.Option_None[GDecl]:
+	case option.Option_None[Decl]:
 //line ast/merge.gom:136
 		return false
 //line ast/merge.gom:136
@@ -945,7 +945,7 @@ func keepSomeDecl(x option.Option[GDecl]) bool {
 }
 
 //line ast/merge.gom:139
-func unwrapSomeDecls(xs list.List[option.Option[GDecl]], acc list.List[GDecl]) list.List[GDecl] {
+func UnwrapSomeDecls(xs list.List[option.Option[Decl]], acc list.List[Decl]) list.List[Decl] {
 //line ast/merge.gom:139
 	for {
 //line ast/merge.gom:140
@@ -967,17 +967,17 @@ func unwrapSomeDecls(xs list.List[option.Option[GDecl]], acc list.List[GDecl]) l
 //line ast/merge.gom:142
 			switch v12 := tmp132.(type) {
 //line ast/merge.gom:142
-			case option.Option_Some[GDecl]:
+			case option.Option_Some[Decl]:
 //line ast/merge.gom:142
-				tmp136 := list.List[GDecl]{v12.V0}
+				tmp136 := list.List[Decl]{v12.V0}
 //line ast/merge.gom:142
-				tmp137 := list.Append[GDecl](acc, tmp136)
+				tmp137 := list.Append[Decl](acc, tmp136)
 //line ast/merge.gom:142
 				xs, acc = tmp133, tmp137
 //line ast/merge.gom:142
 				continue
 //line ast/merge.gom:142
-			case option.Option_None[GDecl]:
+			case option.Option_None[Decl]:
 //line ast/merge.gom:143
 				xs = tmp133
 //line ast/merge.gom:143
@@ -1235,17 +1235,17 @@ func mergePackageFilesImpl(pkg *Package, mode int64) *File {
 //line ast/merge.gom:195
 	funcs := rt.MapMake[string, int64]()
 //line ast/merge.gom:196
-	tmp172 := list.List[option.Option[GDecl]]{}
+	tmp172 := list.List[option.Option[Decl]]{}
 //line ast/merge.gom:196
 	initial := MergeDeclState{Decls: tmp172, Funcs: funcs, Index: 0, Filtered: 0}
 //line ast/merge.gom:197
 	declState := collectMergeDecls(names, pv.Files, mode, initial)
 //line ast/merge.gom:198
-	tmp173 := list.Filter[option.Option[GDecl]](keepSomeDecl, declState.Decls)
+	tmp173 := list.Filter[option.Option[Decl]](KeepSomeDecl, declState.Decls)
 //line ast/merge.gom:198
-	tmp174 := list.List[GDecl]{}
+	tmp174 := list.List[Decl]{}
 //line ast/merge.gom:198
-	decls := unwrapSomeDecls(tmp173, tmp174)
+	decls := UnwrapSomeDecls(tmp173, tmp174)
 //line ast/merge.gom:199
 	seen := rt.MapMake[string, bool]()
 //line ast/merge.gom:200
@@ -1277,7 +1277,7 @@ func mergePackageFilesImpl(pkg *Package, mode int64) *File {
 //line ast/merge.gom:210
 	tmp180 := newIdent(pv.Name)
 //line ast/merge.gom:211
-	tmp181 := sliceOfList[GDecl](decls)
+	tmp181 := sliceOfList[Decl](decls)
 //line ast/merge.gom:215
 	tmp182 := sliceOfList[*ImportSpec](imports)
 //line ast/merge.gom:216

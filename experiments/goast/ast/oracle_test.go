@@ -10,10 +10,10 @@ func oracleBinary() (*BinaryExpr, *stdast.BinaryExpr) {
 	x := &Ident{NamePos: token.Pos(10), Name: "abc"}
 	y := &Ident{NamePos: token.Pos(16), Name: "d"}
 	gomBin := &BinaryExpr{
-		X:     GExpr_ExprIdent{V0: x},
+		X:     Expr_ExprIdent{V0: x},
 		OpPos: token.Pos(14),
 		Op:    token.ADD,
-		Y:     GExpr_ExprIdent{V0: y},
+		Y:     Expr_ExprIdent{V0: y},
 	}
 	stdx := &stdast.Ident{NamePos: token.Pos(10), Name: "abc"}
 	stdy := &stdast.Ident{NamePos: token.Pos(16), Name: "d"}
@@ -23,20 +23,20 @@ func oracleBinary() (*BinaryExpr, *stdast.BinaryExpr) {
 
 func TestExprPositionsMatchGoOracle(t *testing.T) {
 	gomBin, stdBin := oracleBinary()
-	if got, want := ExprPos(GExpr_ExprBinary{V0: gomBin}), stdBin.Pos(); got != want {
+	if got, want := ExprPos(Expr_ExprBinary{V0: gomBin}), stdBin.Pos(); got != want {
 		t.Fatalf("Pos: got %v want %v", got, want)
 	}
-	if got, want := ExprEnd(GExpr_ExprBinary{V0: gomBin}), stdBin.End(); got != want {
+	if got, want := ExprEnd(Expr_ExprBinary{V0: gomBin}), stdBin.End(); got != want {
 		t.Fatalf("End: got %v want %v", got, want)
 	}
 }
 
-func gomNodeLabel(n GNode) string {
-	if node, ok := n.(GNode_NodeExpr); ok {
+func gomNodeLabel(n Node) string {
+	if node, ok := n.(Node_NodeExpr); ok {
 		switch e := node.V0.(type) {
-		case GExpr_ExprBinary:
+		case Expr_ExprBinary:
 			return "binary"
-		case GExpr_ExprIdent:
+		case Expr_ExprIdent:
 			return e.V0.Name
 		}
 	}
@@ -45,7 +45,7 @@ func gomNodeLabel(n GNode) string {
 
 func TestPreorderMatchesGoOracle(t *testing.T) {
 	gomBin, stdBin := oracleBinary()
-	gomNodes := PreorderList(GNode_NodeExpr{V0: GExpr_ExprBinary{V0: gomBin}})
+	gomNodes := PreorderList(Node_NodeExpr{V0: Expr_ExprBinary{V0: gomBin}})
 	got := make([]string, 0, len(gomNodes))
 	for _, n := range gomNodes {
 		got = append(got, gomNodeLabel(n))
@@ -72,10 +72,10 @@ func TestPreorderMatchesGoOracle(t *testing.T) {
 
 func TestUnparenMatchesGoOracle(t *testing.T) {
 	x := &Ident{NamePos: token.Pos(8), Name: "x"}
-	p1 := &ParenExpr{Lparen: token.Pos(7), X: GExpr_ExprIdent{V0: x}, Rparen: token.Pos(9)}
-	p2 := &ParenExpr{Lparen: token.Pos(6), X: GExpr_ExprParen{V0: p1}, Rparen: token.Pos(10)}
-	got := Unparen(GExpr_ExprParen{V0: p2})
-	gotIdent, ok := got.(GExpr_ExprIdent)
+	p1 := &ParenExpr{Lparen: token.Pos(7), X: Expr_ExprIdent{V0: x}, Rparen: token.Pos(9)}
+	p2 := &ParenExpr{Lparen: token.Pos(6), X: Expr_ExprParen{V0: p1}, Rparen: token.Pos(10)}
+	got := Unparen(Expr_ExprParen{V0: p2})
+	gotIdent, ok := got.(Expr_ExprIdent)
 	if !ok || gotIdent.V0 != x {
 		t.Fatalf("Unparen did not reach innermost identifier: %#v", got)
 	}

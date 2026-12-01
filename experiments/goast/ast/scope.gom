@@ -79,7 +79,7 @@ fn ident_named_list (name: String) (xs: List (Ptr Ident)) -> Option (Ptr Ident) 
 fn ident_named (name: String) (xs: Go.Slice (Ptr Ident)) -> Option (Ptr Ident) =
   ident_named_list name (Go.Slice.to_list xs)
 
-fn lhs_ident_named_list (name: String) (xs: List GExpr) -> Option (Ptr Ident) = match xs {
+fn lhs_ident_named_list (name: String) (xs: List Expr) -> Option (Ptr Ident) = match xs {
   [] -> None
   [x, ..rest] ->
     match x {
@@ -89,10 +89,10 @@ fn lhs_ident_named_list (name: String) (xs: List GExpr) -> Option (Ptr Ident) = 
     }
 }
 
-fn lhs_ident_named (name: String) (xs: Go.Slice GExpr) -> Option (Ptr Ident) =
+fn lhs_ident_named (name: String) (xs: Go.Slice Expr) -> Option (Ptr Ident) =
   lhs_ident_named_list name (Go.Slice.to_list xs)
 
-fn object_decl_pos (obj: Object) (decl: GObjectDecl) -> token.Pos = match decl {
+fn object_decl_pos (obj: Object) (decl: ObjectDecl) -> token.Pos = match decl {
   ObjectDeclField d -> {
     let v = Ptr.get d
     match ident_named obj.name v.names {

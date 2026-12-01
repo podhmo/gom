@@ -6,32 +6,32 @@ import "str"
 fn pos_plus_len (p: token.Pos) (s: String) -> token.Pos =
   p + (Go.conv (str.length s) : token.Pos)
 
-fn first_expr_pos (xs: Go.Slice GExpr) -> token.Pos = match Go.Slice.get xs 0 {
+fn first_expr_pos (xs: Go.Slice Expr) -> token.Pos = match Go.Slice.get xs 0 {
   Some x -> expr_pos x
   None -> token.NoPos
 }
 
-fn last_expr_end (xs: Go.Slice GExpr) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
+fn last_expr_end (xs: Go.Slice Expr) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
   Some x -> expr_end x
   None -> token.NoPos
 }
 
-fn first_stmt_end (xs: Go.Slice GStmt) -> token.Pos = match Go.Slice.get xs 0 {
+fn first_stmt_end (xs: Go.Slice Stmt) -> token.Pos = match Go.Slice.get xs 0 {
   Some x -> stmt_end x
   None -> token.NoPos
 }
 
-fn last_stmt_end (xs: Go.Slice GStmt) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
+fn last_stmt_end (xs: Go.Slice Stmt) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
   Some x -> stmt_end x
   None -> token.NoPos
 }
 
-fn first_spec_end (xs: Go.Slice GSpec) -> token.Pos = match Go.Slice.get xs 0 {
+fn first_spec_end (xs: Go.Slice Spec) -> token.Pos = match Go.Slice.get xs 0 {
   Some x -> spec_end x
   None -> token.NoPos
 }
 
-fn last_decl_end (xs: Go.Slice GDecl) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
+fn last_decl_end (xs: Go.Slice Decl) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
   Some x -> decl_end x
   None -> token.NoPos
 }
@@ -837,7 +837,7 @@ fn (x: Ptr Package) package_end () -> token.Pos = {
 }
 
 
-fn expr_pos (x: GExpr) -> token.Pos = match x {
+fn expr_pos (x: Expr) -> token.Pos = match x {
   ExprBad v -> bad_expr_pos v ()
   ExprIdent v -> ident_pos v ()
   ExprEllipsis v -> ellipsis_pos v ()
@@ -863,7 +863,7 @@ fn expr_pos (x: GExpr) -> token.Pos = match x {
   ExprChanType v -> chan_type_pos v ()
 }
 
-fn expr_end (x: GExpr) -> token.Pos = match x {
+fn expr_end (x: Expr) -> token.Pos = match x {
   ExprBad v -> bad_expr_end v ()
   ExprIdent v -> ident_end v ()
   ExprEllipsis v -> ellipsis_end v ()
@@ -889,7 +889,7 @@ fn expr_end (x: GExpr) -> token.Pos = match x {
   ExprChanType v -> chan_type_end v ()
 }
 
-fn stmt_pos (x: GStmt) -> token.Pos = match x {
+fn stmt_pos (x: Stmt) -> token.Pos = match x {
   StmtBad v -> bad_stmt_pos v ()
   StmtDeclStmt v -> decl_stmt_pos v ()
   StmtEmpty v -> empty_stmt_pos v ()
@@ -913,7 +913,7 @@ fn stmt_pos (x: GStmt) -> token.Pos = match x {
   StmtRange v -> range_stmt_pos v ()
 }
 
-fn stmt_end (x: GStmt) -> token.Pos = match x {
+fn stmt_end (x: Stmt) -> token.Pos = match x {
   StmtBad v -> bad_stmt_end v ()
   StmtDeclStmt v -> decl_stmt_end v ()
   StmtEmpty v -> empty_stmt_end v ()
@@ -937,31 +937,31 @@ fn stmt_end (x: GStmt) -> token.Pos = match x {
   StmtRange v -> range_stmt_end v ()
 }
 
-fn spec_pos (x: GSpec) -> token.Pos = match x {
+fn spec_pos (x: Spec) -> token.Pos = match x {
   SpecImport v -> import_spec_pos v ()
   SpecValue v -> value_spec_pos v ()
   SpecType v -> type_spec_pos v ()
 }
 
-fn spec_end (x: GSpec) -> token.Pos = match x {
+fn spec_end (x: Spec) -> token.Pos = match x {
   SpecImport v -> import_spec_end v ()
   SpecValue v -> value_spec_end v ()
   SpecType v -> type_spec_end v ()
 }
 
-fn decl_pos (x: GDecl) -> token.Pos = match x {
+fn decl_pos (x: Decl) -> token.Pos = match x {
   DeclBad v -> bad_decl_pos v ()
   DeclGen v -> gen_decl_pos v ()
   DeclFunc v -> func_decl_pos v ()
 }
 
-fn decl_end (x: GDecl) -> token.Pos = match x {
+fn decl_end (x: Decl) -> token.Pos = match x {
   DeclBad v -> bad_decl_end v ()
   DeclGen v -> gen_decl_end v ()
   DeclFunc v -> func_decl_end v ()
 }
 
-fn node_pos (x: GNode) -> token.Pos = match x {
+fn node_pos (x: Node) -> token.Pos = match x {
   NodeComment n -> comment_pos n ()
   NodeCommentGroup n -> comment_group_pos n ()
   NodeField n -> field_pos n ()
@@ -974,7 +974,7 @@ fn node_pos (x: GNode) -> token.Pos = match x {
   NodePackage n -> package_pos n ()
 }
 
-fn node_end (x: GNode) -> token.Pos = match x {
+fn node_end (x: Node) -> token.Pos = match x {
   NodeComment n -> comment_end n ()
   NodeCommentGroup n -> comment_group_end n ()
   NodeField n -> field_end n ()

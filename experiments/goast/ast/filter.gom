@@ -7,7 +7,7 @@ fn export_filter (name: String) -> Bool = is_exported name
 fn filter_ident_list (xs: Go.Slice (Ptr Ident)) (f: FilterFn) -> Go.Slice (Ptr Ident) =
   filter_slice xs (fn x -> f ((Ptr.get x).name))
 
-fn field_name (x: GExpr) -> Ptr Ident = match x {
+fn field_name (x: Expr) -> Ptr Ident = match x {
   ExprIdent t -> t
   ExprSelector t ->
     (match (Ptr.get t).x {
@@ -52,8 +52,8 @@ fn filter_composite_lit (lit: Ptr CompositeLit) (filter: FilterFn) (export: Bool
   if Go.Slice.length elts < n { set_composite_incomplete lit true } else { () }
 }
 
-fn filter_expr_list (xs: Go.Slice GExpr) (filter: FilterFn) (export: Bool) -> Go.Slice GExpr =
-  filter_slice xs (fn (exp: GExpr) -> {
+fn filter_expr_list (xs: Go.Slice Expr) (filter: FilterFn) (export: Bool) -> Go.Slice Expr =
+  filter_slice xs (fn (exp: Expr) -> {
     let keep = match exp {
       ExprCompositeLit x -> {
         filter_composite_lit x filter export
@@ -85,7 +85,7 @@ fn filter_param_list (fields: Ptr FieldList) (filter: FilterFn) (export: Bool) -
     ) false
   }
 
-fn filter_type (typ: GExpr) (f: FilterFn) (export: Bool) -> Bool = match typ {
+fn filter_type (typ: Expr) (f: FilterFn) (export: Bool) -> Bool = match typ {
   ExprIdent t -> f ((Ptr.get t).name)
   ExprParen t -> filter_type ((Ptr.get t).x) f export
   ExprArrayType t -> filter_type ((Ptr.get t).elt) f export
@@ -113,12 +113,12 @@ fn filter_type (typ: GExpr) (f: FilterFn) (export: Bool) -> Bool = match typ {
   _ -> false
 }
 
-fn filter_type_option (typ: Option GExpr) (f: FilterFn) (export: Bool) -> Bool = match typ {
+fn filter_type_option (typ: Option Expr) (f: FilterFn) (export: Bool) -> Bool = match typ {
   Some t -> filter_type t f export
   None -> false
 }
 
-fn filter_spec (spec: GSpec) (f: FilterFn) (export: Bool) -> Bool = match spec {
+fn filter_spec (spec: Spec) (f: FilterFn) (export: Bool) -> Bool = match spec {
   SpecValue s -> {
     let sv = Ptr.get s
     let names = filter_ident_list sv.names f
@@ -142,10 +142,10 @@ fn filter_spec (spec: GSpec) (f: FilterFn) (export: Bool) -> Bool = match spec {
   _ -> false
 }
 
-fn filter_spec_list (xs: Go.Slice GSpec) (f: FilterFn) (export: Bool) -> Go.Slice GSpec =
+fn filter_spec_list (xs: Go.Slice Spec) (f: FilterFn) (export: Bool) -> Go.Slice Spec =
   filter_slice xs (fn spec -> filter_spec spec f export)
 
-fn filter_decl (decl: GDecl) (f: FilterFn) (export: Bool) -> Bool = match decl {
+fn filter_decl (decl: Decl) (f: FilterFn) (export: Bool) -> Bool = match decl {
   DeclGen d -> {
     let dv = Ptr.get d
     let specs = filter_spec_list dv.specs f export
@@ -170,7 +170,7 @@ fn filter_file (src: Ptr File) (f: FilterFn) (export: Bool) -> Bool = {
 fn filter_file_exported (src: Ptr File) -> Bool = filter_file src export_filter true
 fn filter_file_general (src: Ptr File) (f: FilterFn) -> Bool = filter_file src f false
 
-fn filter_decl_general (decl: GDecl) (f: FilterFn) -> Bool = filter_decl decl f false
+fn filter_decl_general (decl: Decl) (f: FilterFn) -> Bool = filter_decl decl f false
 
 fn filter_package (pkg: Ptr Package) (f: FilterFn) (export: Bool) -> Bool = {
   let entries = map_string_entries ((Ptr.get pkg).files)

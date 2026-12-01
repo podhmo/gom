@@ -3,9 +3,9 @@ package ast
 // VisitorFn receives Some node for Enter events and None for the Go-compatible
 // post-order nil event. The return type stays Go.Any because Gom currently
 // rejects the recursive function type needed for a fully typed visitor.
-type alias VisitorFn = Option GNode -> Go.Any
+type alias VisitorFn = Option Node -> Go.Any
 
-fn next_visitor (v: VisitorFn) (node: GNode) -> Option VisitorFn = {
+fn next_visitor (v: VisitorFn) (node: Node) -> Option VisitorFn = {
   let w = v (Some node)
   if any_is_nil w { None } else { Go.try_as w : Option VisitorFn }
 }
@@ -15,31 +15,31 @@ fn finish_visit (v: VisitorFn) -> Unit = {
   ()
 }
 
-fn walk_expr (v: VisitorFn) (x: GExpr) -> Unit = walk v (NodeExpr x)
-fn walk_stmt (v: VisitorFn) (x: GStmt) -> Unit = walk v (NodeStmt x)
-fn walk_spec (v: VisitorFn) (x: GSpec) -> Unit = walk v (NodeSpec x)
-fn walk_decl (v: VisitorFn) (x: GDecl) -> Unit = walk v (NodeDecl x)
+fn walk_expr (v: VisitorFn) (x: Expr) -> Unit = walk v (NodeExpr x)
+fn walk_stmt (v: VisitorFn) (x: Stmt) -> Unit = walk v (NodeStmt x)
+fn walk_spec (v: VisitorFn) (x: Spec) -> Unit = walk v (NodeSpec x)
+fn walk_decl (v: VisitorFn) (x: Decl) -> Unit = walk v (NodeDecl x)
 
-fn walk_expr_option (v: VisitorFn) (x: Option GExpr) -> Unit = match x {
+fn walk_expr_option (v: VisitorFn) (x: Option Expr) -> Unit = match x {
   Some e -> walk_expr v e
   None -> ()
 }
 
-fn walk_stmt_option (v: VisitorFn) (x: Option GStmt) -> Unit = match x {
+fn walk_stmt_option (v: VisitorFn) (x: Option Stmt) -> Unit = match x {
   Some s -> walk_stmt v s
   None -> ()
 }
 
-fn walk_expr_slice (v: VisitorFn) (xs: Go.Slice GExpr) -> Unit =
+fn walk_expr_slice (v: VisitorFn) (xs: Go.Slice Expr) -> Unit =
   for x in xs { walk_expr v x }
 
-fn walk_stmt_slice (v: VisitorFn) (xs: Go.Slice GStmt) -> Unit =
+fn walk_stmt_slice (v: VisitorFn) (xs: Go.Slice Stmt) -> Unit =
   for x in xs { walk_stmt v x }
 
-fn walk_spec_slice (v: VisitorFn) (xs: Go.Slice GSpec) -> Unit =
+fn walk_spec_slice (v: VisitorFn) (xs: Go.Slice Spec) -> Unit =
   for x in xs { walk_spec v x }
 
-fn walk_decl_slice (v: VisitorFn) (xs: Go.Slice GDecl) -> Unit =
+fn walk_decl_slice (v: VisitorFn) (xs: Go.Slice Decl) -> Unit =
   for x in xs { walk_decl v x }
 
 fn walk_comment_group_ptr (v: VisitorFn) (x: Ptr CommentGroup) -> Unit =
@@ -72,7 +72,7 @@ fn walk_field_slice (v: VisitorFn) (xs: Go.Slice (Ptr Field)) -> Unit =
 fn walk_ident_slice (v: VisitorFn) (xs: Go.Slice (Ptr Ident)) -> Unit =
   for x in xs { walk_ident_ptr v x }
 
-fn walk_expr_children (v: VisitorFn) (node: GExpr) -> Unit = match node {
+fn walk_expr_children (v: VisitorFn) (node: Expr) -> Unit = match node {
   ExprBad _ -> ()
   ExprIdent _ -> ()
   ExprEllipsis n -> walk_expr_option v ((Ptr.get n).elt)
@@ -166,7 +166,7 @@ fn walk_expr_children (v: VisitorFn) (node: GExpr) -> Unit = match node {
   ExprChanType n -> walk_expr v ((Ptr.get n).value)
 }
 
-fn walk_stmt_children (v: VisitorFn) (node: GStmt) -> Unit = match node {
+fn walk_stmt_children (v: VisitorFn) (node: Stmt) -> Unit = match node {
   StmtBad _ -> ()
   StmtDeclStmt n -> walk_decl v ((Ptr.get n).decl)
   StmtEmpty _ -> ()
@@ -248,7 +248,7 @@ fn walk_stmt_children (v: VisitorFn) (node: GStmt) -> Unit = match node {
   }
 }
 
-fn walk_spec_children (v: VisitorFn) (node: GSpec) -> Unit = match node {
+fn walk_spec_children (v: VisitorFn) (node: Spec) -> Unit = match node {
   SpecImport n -> {
     let x = Ptr.get n
     walk_comment_group_ptr v x.doc
@@ -277,7 +277,7 @@ fn walk_spec_children (v: VisitorFn) (node: GSpec) -> Unit = match node {
   }
 }
 
-fn walk_decl_children (v: VisitorFn) (node: GDecl) -> Unit = match node {
+fn walk_decl_children (v: VisitorFn) (node: Decl) -> Unit = match node {
   DeclBad _ -> ()
   DeclGen n -> {
     let x = Ptr.get n
@@ -296,7 +296,7 @@ fn walk_decl_children (v: VisitorFn) (node: GDecl) -> Unit = match node {
   }
 }
 
-fn walk_children (v: VisitorFn) (node: GNode) -> Unit = match node {
+fn walk_children (v: VisitorFn) (node: Node) -> Unit = match node {
   NodeComment _ -> ()
   NodeCommentGroup n -> for x in (Ptr.get n).list { walk v (NodeComment x) }
   NodeField n -> {
@@ -329,7 +329,7 @@ fn walk_children (v: VisitorFn) (node: GNode) -> Unit = match node {
   }
 }
 
-fn walk (v: VisitorFn) (node: GNode) -> Unit = match next_visitor v node {
+fn walk (v: VisitorFn) (node: Node) -> Unit = match next_visitor v node {
   None -> ()
   Some w -> {
     walk_children w node
@@ -337,7 +337,7 @@ fn walk (v: VisitorFn) (node: GNode) -> Unit = match next_visitor v node {
   }
 }
 
-fn inspect_visit (f: Option GNode -> Bool) (node: Option GNode) -> Go.Any =
+fn inspect_visit (f: Option Node -> Bool) (node: Option Node) -> Go.Any =
   if f node {
     let r: Go.Any = make_inspector f
     r
@@ -346,13 +346,13 @@ fn inspect_visit (f: Option GNode -> Bool) (node: Option GNode) -> Go.Any =
     z
   }
 
-fn make_inspector (f: Option GNode -> Bool) -> VisitorFn =
+fn make_inspector (f: Option Node -> Bool) -> VisitorFn =
   fn node -> inspect_visit f node
 
-fn inspect (node: GNode) (f: Option GNode -> Bool) -> Unit =
+fn inspect (node: Node) (f: Option Node -> Bool) -> Unit =
   walk (make_inspector f) node
 
-fn preorder_list (root: GNode) -> List GNode = {
+fn preorder_list (root: Node) -> List Node = {
   let acc = Ref.new []
   inspect root (fn n -> match n {
     Some node -> {
@@ -364,7 +364,7 @@ fn preorder_list (root: GNode) -> List GNode = {
   List.rev (Ref.get acc)
 }
 
-fn collect_direct_child (acc: Ref (List GNode)) (node: Option GNode) -> Go.Any = {
+fn collect_direct_child (acc: Ref (List Node)) (node: Option Node) -> Go.Any = {
   match node {
     Some n -> Ref.set acc [n, ..Ref.get acc]
     None -> ()
@@ -373,13 +373,13 @@ fn collect_direct_child (acc: Ref (List GNode)) (node: Option GNode) -> Go.Any =
   z
 }
 
-fn children_list (node: GNode) -> List GNode = {
+fn children_list (node: Node) -> List Node = {
   let acc = Ref.new []
   walk_children (fn child -> collect_direct_child acc child) node
   List.rev (Ref.get acc)
 }
 
-fn preorder_stack_rec (f: GNode -> Go.Slice GNode -> Bool) (node: GNode) (stack: Go.Slice GNode) -> Unit =
+fn preorder_stack_rec (f: Node -> Go.Slice Node -> Bool) (node: Node) (stack: Go.Slice Node) -> Unit =
   if f node stack {
     let next_stack = slice_append stack node
     for child in slice_of_list (children_list node) {
@@ -390,5 +390,5 @@ fn preorder_stack_rec (f: GNode -> Go.Slice GNode -> Bool) (node: GNode) (stack:
     ()
   }
 
-fn preorder_stack_any (root: GNode) (stack: Go.Slice GNode) (f: GNode -> Go.Slice GNode -> Bool) -> Unit =
+fn preorder_stack_any (root: Node) (stack: Go.Slice Node) (f: Node -> Go.Slice Node -> Bool) -> Unit =
   preorder_stack_rec f root stack

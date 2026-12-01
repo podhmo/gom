@@ -79,16 +79,16 @@ fn list_replace_at (index: Int) (value: a) (xs: List a) -> List a = match xs {
 }
 
 type MergeDeclState = {
-  decls: List (Option GDecl),
+  decls: List (Option Decl),
   funcs: Go.Map String Int,
   index: Int,
   filtered: Int,
 }
 
-fn merge_push_decl (state: MergeDeclState) (decl: Option GDecl) -> MergeDeclState =
+fn merge_push_decl (state: MergeDeclState) (decl: Option Decl) -> MergeDeclState =
   { decls = List.append state.decls [decl], funcs = state.funcs, index = state.index + 1, filtered = state.filtered }
 
-fn merge_process_decl (state: MergeDeclState) (decl: GDecl) (mode: Int) -> MergeDeclState =
+fn merge_process_decl (state: MergeDeclState) (decl: Decl) (mode: Int) -> MergeDeclState =
   if (mode &&& 1) == 0 {
     merge_push_decl state (Some decl)
   } else {
@@ -131,12 +131,12 @@ fn collect_merge_decls (names: List String) (files: Go.Map String (Ptr File)) (m
   [name, ..rest] -> collect_merge_decls rest files mode (collect_merge_file_decls state (package_file files name) mode)
 }
 
-fn keep_some_decl (x: Option GDecl) -> Bool = match x {
+fn keep_some_decl (x: Option Decl) -> Bool = match x {
   Some _ -> true
   None -> false
 }
 
-fn unwrap_some_decls (xs: List (Option GDecl)) (acc: List GDecl) -> List GDecl = match xs {
+fn unwrap_some_decls (xs: List (Option Decl)) (acc: List Decl) -> List Decl = match xs {
   [] -> acc
   [x, ..rest] -> match x {
     Some decl -> unwrap_some_decls rest (List.append acc [decl])

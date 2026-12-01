@@ -34,41 +34,41 @@ func filterIdentList(xs []*Ident, f func(string) bool) []*Ident {
 }
 
 //line ast/filter.gom:10
-func FieldName(x GExpr) *Ident {
+func FieldName(x Expr) *Ident {
 //line ast/filter.gom:10
 	for {
 //line ast/filter.gom:11
 		switch v := x.(type) {
 //line ast/filter.gom:11
-		case GExpr_ExprBad:
+		case Expr_ExprBad:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprIdent:
+		case Expr_ExprIdent:
 //line ast/filter.gom:11
 			return v.V0
 //line ast/filter.gom:11
-		case GExpr_ExprEllipsis:
+		case Expr_ExprEllipsis:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprBasicLit:
+		case Expr_ExprBasicLit:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprFuncLit:
+		case Expr_ExprFuncLit:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprCompositeLit:
+		case Expr_ExprCompositeLit:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprParen:
+		case Expr_ExprParen:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprSelector:
+		case Expr_ExprSelector:
 //line ast/filter.gom:12
 			tmp6 := v.V0
 //line ast/filter.gom:13
@@ -76,127 +76,127 @@ func FieldName(x GExpr) *Ident {
 //line ast/filter.gom:14
 			switch tmp7.X.(type) {
 //line ast/filter.gom:14
-			case GExpr_ExprBad:
+			case Expr_ExprBad:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprIdent:
+			case Expr_ExprIdent:
 //line ast/filter.gom:14
 				tmp9 := rt.PtrGet[SelectorExpr](tmp6)
 //line ast/filter.gom:14
 				return tmp9.Sel
 //line ast/filter.gom:14
-			case GExpr_ExprEllipsis:
+			case Expr_ExprEllipsis:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprBasicLit:
+			case Expr_ExprBasicLit:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprFuncLit:
+			case Expr_ExprFuncLit:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprCompositeLit:
+			case Expr_ExprCompositeLit:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprParen:
+			case Expr_ExprParen:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprSelector:
+			case Expr_ExprSelector:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprIndex:
+			case Expr_ExprIndex:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprIndexList:
+			case Expr_ExprIndexList:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprSlice:
+			case Expr_ExprSlice:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprTypeAssert:
+			case Expr_ExprTypeAssert:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprCall:
+			case Expr_ExprCall:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprStar:
+			case Expr_ExprStar:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprUnary:
+			case Expr_ExprUnary:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprBinary:
+			case Expr_ExprBinary:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprKeyValue:
+			case Expr_ExprKeyValue:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprArrayType:
+			case Expr_ExprArrayType:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprStructType:
+			case Expr_ExprStructType:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprFuncType:
+			case Expr_ExprFuncType:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprInterfaceType:
+			case Expr_ExprInterfaceType:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprMapType:
+			case Expr_ExprMapType:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:14
-			case GExpr_ExprChanType:
+			case Expr_ExprChanType:
 //line ast/filter.gom:15
 				return rt.Nil[*Ident]()
 //line ast/filter.gom:15
 			default:
 //line ast/filter.gom:13
-				panic(rt.InvalidVariant("GExpr", tmp7.X))
+				panic(rt.InvalidVariant("Expr", tmp7.X))
 //line ast/filter.gom:14
 			}
 //line ast/filter.gom:11
-		case GExpr_ExprIndex:
+		case Expr_ExprIndex:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprIndexList:
+		case Expr_ExprIndexList:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprSlice:
+		case Expr_ExprSlice:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprTypeAssert:
+		case Expr_ExprTypeAssert:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprCall:
+		case Expr_ExprCall:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprStar:
+		case Expr_ExprStar:
 //line ast/filter.gom:17
 			tmp12 := rt.PtrGet[StarExpr](v.V0)
 //line ast/filter.gom:17
@@ -204,45 +204,45 @@ func FieldName(x GExpr) *Ident {
 //line ast/filter.gom:17
 			continue
 //line ast/filter.gom:11
-		case GExpr_ExprUnary:
+		case Expr_ExprUnary:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprBinary:
+		case Expr_ExprBinary:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprKeyValue:
+		case Expr_ExprKeyValue:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprArrayType:
+		case Expr_ExprArrayType:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprStructType:
+		case Expr_ExprStructType:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprFuncType:
+		case Expr_ExprFuncType:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprInterfaceType:
+		case Expr_ExprInterfaceType:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprMapType:
+		case Expr_ExprMapType:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:11
-		case GExpr_ExprChanType:
+		case Expr_ExprChanType:
 //line ast/filter.gom:18
 			return rt.Nil[*Ident]()
 //line ast/filter.gom:18
 		default:
 //line ast/filter.gom:10
-			panic(rt.InvalidVariant("GExpr", x))
+			panic(rt.InvalidVariant("Expr", x))
 //line ast/filter.gom:11
 		}
 //line ast/filter.gom:10
@@ -376,13 +376,13 @@ func filterCompositeLit(lit *CompositeLit, filter func(string) bool, export bool
 //line ast/filter.gom:48
 	x := rt.PtrGet[CompositeLit](lit)
 //line ast/filter.gom:49
-	n := rt.SliceLen[GExpr](x.Elts)
+	n := rt.SliceLen[Expr](x.Elts)
 //line ast/filter.gom:50
 	elts := FilterExprList(x.Elts, filter, export)
 //line ast/filter.gom:51
 	SetCompositeElts(lit, elts)
 //line ast/filter.gom:52
-	tmp26 := rt.SliceLen[GExpr](elts)
+	tmp26 := rt.SliceLen[Expr](elts)
 //line ast/filter.gom:52
 	tmp27 := tmp26 < n
 //line ast/filter.gom:52
@@ -399,81 +399,81 @@ func filterCompositeLit(lit *CompositeLit, filter func(string) bool, export bool
 }
 
 //line ast/filter.gom:55
-func FilterExprList(xs []GExpr, filter func(string) bool, export bool) []GExpr {
+func FilterExprList(xs []Expr, filter func(string) bool, export bool) []Expr {
 //line ast/filter.gom:56
-	tmp37 := func(exp GExpr) bool {
+	tmp37 := func(exp Expr) bool {
 //line ast/filter.gom:57
 		var keep bool
 //line ast/filter.gom:58
 		switch v1 := exp.(type) {
 //line ast/filter.gom:58
-		case GExpr_ExprBad:
+		case Expr_ExprBad:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprIdent:
+		case Expr_ExprIdent:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprEllipsis:
+		case Expr_ExprEllipsis:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprBasicLit:
+		case Expr_ExprBasicLit:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprFuncLit:
+		case Expr_ExprFuncLit:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprCompositeLit:
+		case Expr_ExprCompositeLit:
 //line ast/filter.gom:59
 			filterCompositeLit(v1.V0, filter, export)
 //line ast/filter.gom:60
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprParen:
+		case Expr_ExprParen:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprSelector:
+		case Expr_ExprSelector:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprIndex:
+		case Expr_ExprIndex:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprIndexList:
+		case Expr_ExprIndexList:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprSlice:
+		case Expr_ExprSlice:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprTypeAssert:
+		case Expr_ExprTypeAssert:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprCall:
+		case Expr_ExprCall:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprStar:
+		case Expr_ExprStar:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprUnary:
+		case Expr_ExprUnary:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprBinary:
+		case Expr_ExprBinary:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprKeyValue:
+		case Expr_ExprKeyValue:
 //line ast/filter.gom:63
 			xv := rt.PtrGet[KeyValueExpr](v1.V0)
 //line ast/filter.gom:64
@@ -481,103 +481,103 @@ func FilterExprList(xs []GExpr, filter func(string) bool, export bool) []GExpr {
 //line ast/filter.gom:65
 			switch v2 := xv.Key.(type) {
 //line ast/filter.gom:65
-			case GExpr_ExprBad:
+			case Expr_ExprBad:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprIdent:
+			case Expr_ExprIdent:
 //line ast/filter.gom:65
 				tmp34 := rt.PtrGet[Ident](v2.V0)
 //line ast/filter.gom:65
 				keyOk = filter(tmp34.Name)
 //line ast/filter.gom:65
-			case GExpr_ExprEllipsis:
+			case Expr_ExprEllipsis:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprBasicLit:
+			case Expr_ExprBasicLit:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprFuncLit:
+			case Expr_ExprFuncLit:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprCompositeLit:
+			case Expr_ExprCompositeLit:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprParen:
+			case Expr_ExprParen:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprSelector:
+			case Expr_ExprSelector:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprIndex:
+			case Expr_ExprIndex:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprIndexList:
+			case Expr_ExprIndexList:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprSlice:
+			case Expr_ExprSlice:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprTypeAssert:
+			case Expr_ExprTypeAssert:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprCall:
+			case Expr_ExprCall:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprStar:
+			case Expr_ExprStar:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprUnary:
+			case Expr_ExprUnary:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprBinary:
+			case Expr_ExprBinary:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprKeyValue:
+			case Expr_ExprKeyValue:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprArrayType:
+			case Expr_ExprArrayType:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprStructType:
+			case Expr_ExprStructType:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprFuncType:
+			case Expr_ExprFuncType:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprInterfaceType:
+			case Expr_ExprInterfaceType:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprMapType:
+			case Expr_ExprMapType:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:65
-			case GExpr_ExprChanType:
+			case Expr_ExprChanType:
 //line ast/filter.gom:66
 				keyOk = true
 //line ast/filter.gom:66
 			default:
 //line ast/filter.gom:64
-				panic(rt.InvalidVariant("GExpr", xv.Key))
+				panic(rt.InvalidVariant("Expr", xv.Key))
 //line ast/filter.gom:65
 			}
 //line ast/filter.gom:68
@@ -585,101 +585,101 @@ func FilterExprList(xs []GExpr, filter func(string) bool, export bool) []GExpr {
 //line ast/filter.gom:70
 				switch v3 := xv.Value.(type) {
 //line ast/filter.gom:70
-				case GExpr_ExprBad:
+				case Expr_ExprBad:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprIdent:
+				case Expr_ExprIdent:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprEllipsis:
+				case Expr_ExprEllipsis:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprBasicLit:
+				case Expr_ExprBasicLit:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprFuncLit:
+				case Expr_ExprFuncLit:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprCompositeLit:
+				case Expr_ExprCompositeLit:
 //line ast/filter.gom:70
 					filterCompositeLit(v3.V0, filter, export)
 //line ast/filter.gom:70
-				case GExpr_ExprParen:
+				case Expr_ExprParen:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprSelector:
+				case Expr_ExprSelector:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprIndex:
+				case Expr_ExprIndex:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprIndexList:
+				case Expr_ExprIndexList:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprSlice:
+				case Expr_ExprSlice:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprTypeAssert:
+				case Expr_ExprTypeAssert:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprCall:
+				case Expr_ExprCall:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprStar:
+				case Expr_ExprStar:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprUnary:
+				case Expr_ExprUnary:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprBinary:
+				case Expr_ExprBinary:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprKeyValue:
+				case Expr_ExprKeyValue:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprArrayType:
+				case Expr_ExprArrayType:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprStructType:
+				case Expr_ExprStructType:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprFuncType:
+				case Expr_ExprFuncType:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprInterfaceType:
+				case Expr_ExprInterfaceType:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprMapType:
+				case Expr_ExprMapType:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:70
-				case GExpr_ExprChanType:
+				case Expr_ExprChanType:
 //line ast/filter.gom:71
 					_ = struct{}{}
 //line ast/filter.gom:71
 				default:
 //line ast/filter.gom:69
-					panic(rt.InvalidVariant("GExpr", xv.Value))
+					panic(rt.InvalidVariant("Expr", xv.Value))
 //line ast/filter.gom:70
 				}
 //line ast/filter.gom:68
@@ -691,33 +691,33 @@ func FilterExprList(xs []GExpr, filter func(string) bool, export bool) []GExpr {
 //line ast/filter.gom:74
 			keep = keyOk
 //line ast/filter.gom:58
-		case GExpr_ExprArrayType:
+		case Expr_ExprArrayType:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprStructType:
+		case Expr_ExprStructType:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprFuncType:
+		case Expr_ExprFuncType:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprInterfaceType:
+		case Expr_ExprInterfaceType:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprMapType:
+		case Expr_ExprMapType:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:58
-		case GExpr_ExprChanType:
+		case Expr_ExprChanType:
 //line ast/filter.gom:76
 			keep = true
 //line ast/filter.gom:76
 		default:
 //line ast/filter.gom:57
-			panic(rt.InvalidVariant("GExpr", exp))
+			panic(rt.InvalidVariant("Expr", exp))
 //line ast/filter.gom:58
 		}
 //line ast/filter.gom:78
@@ -725,7 +725,7 @@ func FilterExprList(xs []GExpr, filter func(string) bool, export bool) []GExpr {
 //line ast/filter.gom:56
 	}
 //line ast/filter.gom:56
-	return filterSlice[GExpr](xs, tmp37)
+	return filterSlice[Expr](xs, tmp37)
 //line ast/filter.gom:55
 }
 
@@ -765,39 +765,39 @@ func filterParamList(fields *FieldList, filter func(string) bool, export bool) b
 }
 
 //line ast/filter.gom:88
-func FilterType(typ GExpr, f func(string) bool, export bool) bool {
+func FilterType(typ Expr, f func(string) bool, export bool) bool {
 //line ast/filter.gom:88
 	for {
 //line ast/filter.gom:89
 		switch v4 := typ.(type) {
 //line ast/filter.gom:89
-		case GExpr_ExprBad:
+		case Expr_ExprBad:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprIdent:
+		case Expr_ExprIdent:
 //line ast/filter.gom:89
 			tmp44 := rt.PtrGet[Ident](v4.V0)
 //line ast/filter.gom:89
 			return f(tmp44.Name)
 //line ast/filter.gom:89
-		case GExpr_ExprEllipsis:
+		case Expr_ExprEllipsis:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprBasicLit:
+		case Expr_ExprBasicLit:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprFuncLit:
+		case Expr_ExprFuncLit:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprCompositeLit:
+		case Expr_ExprCompositeLit:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprParen:
+		case Expr_ExprParen:
 //line ast/filter.gom:90
 			tmp47 := rt.PtrGet[ParenExpr](v4.V0)
 //line ast/filter.gom:90
@@ -805,47 +805,47 @@ func FilterType(typ GExpr, f func(string) bool, export bool) bool {
 //line ast/filter.gom:90
 			continue
 //line ast/filter.gom:89
-		case GExpr_ExprSelector:
+		case Expr_ExprSelector:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprIndex:
+		case Expr_ExprIndex:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprIndexList:
+		case Expr_ExprIndexList:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprSlice:
+		case Expr_ExprSlice:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprTypeAssert:
+		case Expr_ExprTypeAssert:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprCall:
+		case Expr_ExprCall:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprStar:
+		case Expr_ExprStar:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprUnary:
+		case Expr_ExprUnary:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprBinary:
+		case Expr_ExprBinary:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprKeyValue:
+		case Expr_ExprKeyValue:
 //line ast/filter.gom:113
 			return false
 //line ast/filter.gom:89
-		case GExpr_ExprArrayType:
+		case Expr_ExprArrayType:
 //line ast/filter.gom:91
 			tmp50 := rt.PtrGet[ArrayType](v4.V0)
 //line ast/filter.gom:91
@@ -853,7 +853,7 @@ func FilterType(typ GExpr, f func(string) bool, export bool) bool {
 //line ast/filter.gom:91
 			continue
 //line ast/filter.gom:89
-		case GExpr_ExprStructType:
+		case Expr_ExprStructType:
 //line ast/filter.gom:92
 			tmp52 := v4.V0
 //line ast/filter.gom:93
@@ -889,7 +889,7 @@ func FilterType(typ GExpr, f func(string) bool, export bool) bool {
 //line ast/filter.gom:95
 			}
 //line ast/filter.gom:89
-		case GExpr_ExprFuncType:
+		case Expr_ExprFuncType:
 //line ast/filter.gom:98
 			tv1 := rt.PtrGet[FuncType](v4.V0)
 //line ast/filter.gom:99
@@ -899,7 +899,7 @@ func FilterType(typ GExpr, f func(string) bool, export bool) bool {
 //line ast/filter.gom:101
 			return b1 || b2
 //line ast/filter.gom:89
-		case GExpr_ExprInterfaceType:
+		case Expr_ExprInterfaceType:
 //line ast/filter.gom:103
 			tmp61 := v4.V0
 //line ast/filter.gom:104
@@ -935,7 +935,7 @@ func FilterType(typ GExpr, f func(string) bool, export bool) bool {
 //line ast/filter.gom:106
 			}
 //line ast/filter.gom:89
-		case GExpr_ExprMapType:
+		case Expr_ExprMapType:
 //line ast/filter.gom:109
 			tv3 := rt.PtrGet[MapType](v4.V0)
 //line ast/filter.gom:110
@@ -951,7 +951,7 @@ func FilterType(typ GExpr, f func(string) bool, export bool) bool {
 //line ast/filter.gom:110
 			}
 //line ast/filter.gom:89
-		case GExpr_ExprChanType:
+		case Expr_ExprChanType:
 //line ast/filter.gom:112
 			tmp72 := rt.PtrGet[ChanType](v4.V0)
 //line ast/filter.gom:112
@@ -961,7 +961,7 @@ func FilterType(typ GExpr, f func(string) bool, export bool) bool {
 //line ast/filter.gom:112
 		default:
 //line ast/filter.gom:88
-			panic(rt.InvalidVariant("GExpr", typ))
+			panic(rt.InvalidVariant("Expr", typ))
 //line ast/filter.gom:89
 		}
 //line ast/filter.gom:88
@@ -970,15 +970,15 @@ func FilterType(typ GExpr, f func(string) bool, export bool) bool {
 }
 
 //line ast/filter.gom:116
-func filterTypeOption(typ option.Option[GExpr], f func(string) bool, export bool) bool {
+func FilterTypeOption(typ option.Option[Expr], f func(string) bool, export bool) bool {
 //line ast/filter.gom:117
 	switch v5 := typ.(type) {
 //line ast/filter.gom:117
-	case option.Option_Some[GExpr]:
+	case option.Option_Some[Expr]:
 //line ast/filter.gom:117
 		return FilterType(v5.V0, f, export)
 //line ast/filter.gom:117
-	case option.Option_None[GExpr]:
+	case option.Option_None[Expr]:
 //line ast/filter.gom:118
 		return false
 //line ast/filter.gom:118
@@ -991,15 +991,15 @@ func filterTypeOption(typ option.Option[GExpr], f func(string) bool, export bool
 }
 
 //line ast/filter.gom:121
-func FilterSpec(spec GSpec, f func(string) bool, export bool) bool {
+func FilterSpec(spec Spec, f func(string) bool, export bool) bool {
 //line ast/filter.gom:122
 	switch v6 := spec.(type) {
 //line ast/filter.gom:122
-	case GSpec_SpecImport:
+	case Spec_SpecImport:
 //line ast/filter.gom:142
 		return false
 //line ast/filter.gom:122
-	case GSpec_SpecValue:
+	case Spec_SpecValue:
 //line ast/filter.gom:122
 		tmp76 := v6.V0
 //line ast/filter.gom:123
@@ -1021,7 +1021,7 @@ func FilterSpec(spec GSpec, f func(string) bool, export bool) bool {
 //line ast/filter.gom:129
 			if export {
 //line ast/filter.gom:129
-				filterTypeOption(sv.Type, f, export)
+				FilterTypeOption(sv.Type, f, export)
 //line ast/filter.gom:129
 				_ = struct{}{}
 //line ast/filter.gom:129
@@ -1039,7 +1039,7 @@ func FilterSpec(spec GSpec, f func(string) bool, export bool) bool {
 //line ast/filter.gom:128
 		}
 //line ast/filter.gom:122
-	case GSpec_SpecType:
+	case Spec_SpecType:
 //line ast/filter.gom:134
 		sv1 := rt.PtrGet[TypeSpec](v6.V0)
 //line ast/filter.gom:135
@@ -1081,35 +1081,35 @@ func FilterSpec(spec GSpec, f func(string) bool, export bool) bool {
 //line ast/filter.gom:135
 	default:
 //line ast/filter.gom:121
-		panic(rt.InvalidVariant("GSpec", spec))
+		panic(rt.InvalidVariant("Spec", spec))
 //line ast/filter.gom:122
 	}
 //line ast/filter.gom:121
 }
 
 //line ast/filter.gom:145
-func FilterSpecList(xs []GSpec, f func(string) bool, export bool) []GSpec {
+func FilterSpecList(xs []Spec, f func(string) bool, export bool) []Spec {
 //line ast/filter.gom:146
-	tmp84 := func(spec GSpec) bool {
+	tmp84 := func(spec Spec) bool {
 //line ast/filter.gom:146
 		return FilterSpec(spec, f, export)
 //line ast/filter.gom:146
 	}
 //line ast/filter.gom:146
-	return filterSlice[GSpec](xs, tmp84)
+	return filterSlice[Spec](xs, tmp84)
 //line ast/filter.gom:145
 }
 
 //line ast/filter.gom:148
-func FilterDecl(decl GDecl, f func(string) bool, export bool) bool {
+func FilterDecl(decl Decl, f func(string) bool, export bool) bool {
 //line ast/filter.gom:149
 	switch v7 := decl.(type) {
 //line ast/filter.gom:149
-	case GDecl_DeclBad:
+	case Decl_DeclBad:
 //line ast/filter.gom:160
 		return false
 //line ast/filter.gom:149
-	case GDecl_DeclGen:
+	case Decl_DeclGen:
 //line ast/filter.gom:149
 		tmp86 := v7.V0
 //line ast/filter.gom:150
@@ -1119,11 +1119,11 @@ func FilterDecl(decl GDecl, f func(string) bool, export bool) bool {
 //line ast/filter.gom:152
 		SetGenDeclSpecs(tmp86, specs)
 //line ast/filter.gom:153
-		tmp87 := rt.SliceLen[GSpec](specs)
+		tmp87 := rt.SliceLen[Spec](specs)
 //line ast/filter.gom:153
 		return tmp87 > 0
 //line ast/filter.gom:149
-	case GDecl_DeclFunc:
+	case Decl_DeclFunc:
 //line ast/filter.gom:156
 		dv1 := rt.PtrGet[FuncDecl](v7.V0)
 //line ast/filter.gom:157
@@ -1133,7 +1133,7 @@ func FilterDecl(decl GDecl, f func(string) bool, export bool) bool {
 //line ast/filter.gom:158
 	default:
 //line ast/filter.gom:148
-		panic(rt.InvalidVariant("GDecl", decl))
+		panic(rt.InvalidVariant("Decl", decl))
 //line ast/filter.gom:149
 	}
 //line ast/filter.gom:148
@@ -1144,17 +1144,17 @@ func filterFile(src *File, f func(string) bool, export bool) bool {
 //line ast/filter.gom:164
 	sv := rt.PtrGet[File](src)
 //line ast/filter.gom:165
-	tmp90 := func(decl GDecl) bool {
+	tmp90 := func(decl Decl) bool {
 //line ast/filter.gom:165
 		return FilterDecl(decl, f, export)
 //line ast/filter.gom:165
 	}
 //line ast/filter.gom:165
-	decls := filterSlice[GDecl](sv.Decls, tmp90)
+	decls := filterSlice[Decl](sv.Decls, tmp90)
 //line ast/filter.gom:166
 	SetFileDecls(src, decls)
 //line ast/filter.gom:167
-	tmp91 := rt.SliceLen[GDecl](decls)
+	tmp91 := rt.SliceLen[Decl](decls)
 //line ast/filter.gom:167
 	return tmp91 > 0
 //line ast/filter.gom:163
@@ -1175,7 +1175,7 @@ func filterFileGeneral(src *File, f func(string) bool) bool {
 }
 
 //line ast/filter.gom:173
-func FilterDeclGeneral(decl GDecl, f func(string) bool) bool {
+func FilterDeclGeneral(decl Decl, f func(string) bool) bool {
 //line ast/filter.gom:173
 	return FilterDecl(decl, f, false)
 //line ast/filter.gom:173
