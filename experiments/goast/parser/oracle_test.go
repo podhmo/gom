@@ -47,6 +47,9 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 		"package p\nvar x, y = 1, 2\n",
 		"package p\nvar (\n\tx int = 1\n\ty = (x + 2) * 3\n)\n",
 		"package p\nimport \"fmt\"\nconst x = fmt.Stringer\nvar y = !true\n",
+		"package p\ntype T int\n",
+		"package p\ntype T = int\n",
+		"package p\ntype (\n\tT int\n\tU = string\n)\n",
 	}
 	for i, src := range cases {
 		t.Run(fmt.Sprintf("case%d", i), func(t *testing.T) {

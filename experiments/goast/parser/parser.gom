@@ -377,6 +377,69 @@ fn parse_gen_value (p: Ref ParserState) (keyword: token.Token) -> ast.Decl = {
   }
 }
 
+
+fn parse_type_spec (p: Ref ParserState) -> ast.Spec = {
+  let name = parse_ident p
+  let s0 = Ref.get p
+  let assign =
+    if s0.tok == token.ASSIGN {
+      let pos = s0.pos
+      next0 p
+      pos
+    } else {
+      token.NoPos
+    }
+  let typ = parse_type p
+  expect_semi p
+  ast.SpecType (Ptr.make (ast.TypeSpec {
+    doc = Go.nil (),
+    name = name,
+    type_params = Go.nil (),
+    assign = assign,
+    type_ = typ,
+    comment = Go.nil (),
+  }))
+}
+
+fn parse_type_spec_list_loop (p: Ref ParserState) (acc: List ast.Spec) -> List ast.Spec = {
+  let s = Ref.get p
+  if s.tok == token.RPAREN || s.tok == token.EOF {
+    List.rev acc
+  } else {
+    parse_type_spec_list_loop p [parse_type_spec p, ..acc]
+  }
+}
+
+fn parse_gen_type (p: Ref ParserState) -> ast.Decl = {
+  let pos = expect p token.TYPE
+  let s0 = Ref.get p
+  if s0.tok == token.LPAREN {
+    let lparen = s0.pos
+    next0 p
+    let specs = parse_type_spec_list_loop p []
+    let rparen = expect p token.RPAREN
+    expect_semi p
+    ast.DeclGen (Ptr.make (ast.GenDecl {
+      doc = Go.nil (),
+      tok_pos = pos,
+      tok = token.TYPE,
+      lparen = lparen,
+      specs = slice_of_list specs,
+      rparen = rparen,
+    }))
+  } else {
+    let spec = parse_type_spec p
+    ast.DeclGen (Ptr.make (ast.GenDecl {
+      doc = Go.nil (),
+      tok_pos = pos,
+      tok = token.TYPE,
+      lparen = token.NoPos,
+      specs = slice_of_list [spec],
+      rparen = token.NoPos,
+    }))
+  }
+}
+
 fn parse_decls_loop (p: Ref ParserState) (acc: List ast.Decl) -> List ast.Decl = {
   let s = Ref.get p
   if s.tok == token.IMPORT {
@@ -385,7 +448,11 @@ fn parse_decls_loop (p: Ref ParserState) (acc: List ast.Decl) -> List ast.Decl =
     if s.tok == token.CONST || s.tok == token.VAR {
       parse_decls_loop p [parse_gen_value p s.tok, ..acc]
     } else {
-      List.rev acc
+      if s.tok == token.TYPE {
+        parse_decls_loop p [parse_gen_type p, ..acc]
+      } else {
+        List.rev acc
+      }
     }
   }
 }
