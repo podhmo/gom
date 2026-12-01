@@ -298,7 +298,7 @@ fn children_list (node: Node) -> List Node = match node {
 
 fn walk (v: VisitorFn) (node: Node) -> Unit = match next_visitor v node {
   None -> ()
-  Some w -> { for child in slice_of_list (children_list node) { walk w child }; finish_visit w }
+  Some w -> { for child in children_list node { walk w child }; finish_visit w }
 }
 
 fn inspect_visit (f: Option Node -> Bool) (node: Option Node) -> Go.Any = if f node {
@@ -321,7 +321,7 @@ fn preorder_stack_rec (f: Node -> Go.Slice Node -> Bool) (node: Node) (stack: Go
   node
   stack) {
   let next_stack = slice_append stack node
-  for child in slice_of_list (children_list node) { preorder_stack_rec f child next_stack }
+  for child in children_list node { preorder_stack_rec f child next_stack }
   ()
 } else { () }
 

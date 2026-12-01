@@ -1093,9 +1093,7 @@ func Walk(v func(option.Option[Node]) any, node Node) struct{} {
 //line ast/walk.gom:301
 		tmp318 := ChildrenList(node)
 //line ast/walk.gom:301
-		tmp319 := sliceOfList[Node](tmp318)
-//line ast/walk.gom:301
-		for _, child := range tmp319 {
+		for _, child := range tmp318 {
 //line ast/walk.gom:301
 			Walk(tmp317, child)
 //line ast/walk.gom:301
@@ -1118,13 +1116,13 @@ func Walk(v func(option.Option[Node]) any, node Node) struct{} {
 //line ast/walk.gom:304
 func inspectVisit(f func(option.Option[Node]) bool, node option.Option[Node]) any {
 //line ast/walk.gom:304
-	tmp320 := f(node)
+	tmp319 := f(node)
 //line ast/walk.gom:304
-	if tmp320 {
+	if tmp319 {
 //line ast/walk.gom:305
-		tmp321 := makeInspector(f)
+		tmp320 := makeInspector(f)
 //line ast/walk.gom:305
-		r := any(tmp321)
+		r := any(tmp320)
 //line ast/walk.gom:306
 		return r
 //line ast/walk.gom:304
@@ -1152,22 +1150,22 @@ func makeInspector(f func(option.Option[Node]) bool) func(option.Option[Node]) a
 //line ast/walk.gom:311
 func Inspect(node Node, f func(option.Option[Node]) bool) struct{} {
 //line ast/walk.gom:311
-	tmp322 := makeInspector(f)
+	tmp321 := makeInspector(f)
 //line ast/walk.gom:311
-	return Walk(tmp322, node)
+	return Walk(tmp321, node)
 //line ast/walk.gom:311
 }
 
 //line ast/walk.gom:313
 func preorderTree(node Node) list.List[Node] {
 //line ast/walk.gom:315
-	tmp323 := ChildrenList(node)
+	tmp322 := ChildrenList(node)
 //line ast/walk.gom:315
-	tmp324 := list.Map[Node, list.List[Node]](preorderTree, tmp323)
+	tmp323 := list.Map[Node, list.List[Node]](preorderTree, tmp322)
 //line ast/walk.gom:315
-	tmp325 := list.Concat[Node](tmp324)
+	tmp324 := list.Concat[Node](tmp323)
 //line ast/walk.gom:313
-	return append(list.List[Node]{node}, tmp325...)
+	return append(list.List[Node]{node}, tmp324...)
 //line ast/walk.gom:313
 }
 
@@ -1181,17 +1179,15 @@ func PreorderList(root Node) list.List[Node] {
 //line ast/walk.gom:320
 func preorderStackRec(f func(Node, []Node) bool, node Node, stack []Node) struct{} {
 //line ast/walk.gom:320
-	tmp326 := f(node, stack)
+	tmp325 := f(node, stack)
 //line ast/walk.gom:320
-	if tmp326 {
+	if tmp325 {
 //line ast/walk.gom:323
 		nextStack := sliceAppend[Node](stack, node)
 //line ast/walk.gom:324
-		tmp327 := ChildrenList(node)
+		tmp326 := ChildrenList(node)
 //line ast/walk.gom:324
-		tmp328 := sliceOfList[Node](tmp327)
-//line ast/walk.gom:324
-		for _, child := range tmp328 {
+		for _, child := range tmp326 {
 //line ast/walk.gom:324
 			preorderStackRec(f, child, nextStack)
 //line ast/walk.gom:324
