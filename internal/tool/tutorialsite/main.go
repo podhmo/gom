@@ -82,7 +82,11 @@ func generate(tutorial, out string) error {
 	if err := os.MkdirAll(tutorialOut, 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(out, "index.html"), []byte(renderLanding()), 0o644); err != nil {
+	why, err := os.ReadFile(filepath.Join(filepath.Dir(tutorial), "docs", "why.md"))
+	if err != nil {
+		return fmt.Errorf("read why document: %w", err)
+	}
+	if err := os.WriteFile(filepath.Join(out, "index.html"), []byte(renderLanding(string(why))), 0o644); err != nil {
 		return err
 	}
 	if err := os.WriteFile(filepath.Join(tutorialOut, "style.css"), []byte(styleCSS), 0o644); err != nil {
@@ -278,8 +282,9 @@ func extractBlocks(src string) []block {
 	return out
 }
 
-func renderLanding() string {
-	return `<!doctype html>
+func renderLanding(why string) string {
+	var b strings.Builder
+	b.WriteString(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -288,16 +293,26 @@ func renderLanding() string {
 <link rel="stylesheet" href="tutorial/style.css">
 </head>
 <body>
-<header class="hero"><p class="kicker">documentation</p><h1>Gom documentation</h1><p class="position">public HTML entrypoint</p></header>
+<header class="hero"><p class="kicker">documentation</p><h1>Gom documentation</h1><p class="position">latest main · public entrypoint</p></header>
 <main>
 <section class="prose intro">
-<p>Gom is a statically typed, expression-oriented functional language that transpiles to Go.</p>
-<p><a href="tutorial/">Read the executable tutorial</a>.</p>
+<p>Gom is a statically typed, expression-oriented functional language that transpiles to Go. It is for decision-heavy components inside Go systems: sum types make closed states explicit, exhaustive <code>match</code> finds the decision sites affected by a change, and <code>Option</code>/<code>Result</code> keep absence and expected failure visible.</p>
+<p><strong><a href="tutorial/">Read the executable tutorial</a></strong> · <a href="https://github.com/podhmo/gom">Repository</a> · <a href="https://github.com/podhmo/gom/blob/main/docs/spec.md">Language spec</a></p>
+</section>
+<section class="prose">
+`)
+	b.WriteString(renderMarkdown(why))
+	b.WriteString(`
+</section>
+<section class="prose intro">
+<h2>Documentation shape</h2>
+<p>This site is generated from <code>main</code> and is currently the latest/unversioned documentation entrypoint. The executable tutorial is rendered here; the normative spec, design notes, decisions, and repository guides remain linked in the repository until a versioned documentation policy is decided.</p>
 </section>
 </main>
 </body>
 </html>
-`
+`)
+	return b.String()
 }
 
 func renderIndex(steps []stepInfo, intro string) string {
