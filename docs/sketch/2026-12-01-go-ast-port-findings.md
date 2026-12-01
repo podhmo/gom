@@ -1,0 +1,39 @@
+# go/ast 移植メモ (2026-12-01)
+
+go/ast を Gom へ移植する試行の記録。規範ではなく、移植中に見つかった Gom の
+不足・不具合と、逆にうまくいった点を残す。
+
+## うまくいったこと
+
+- `import go "go/token"` で `token.Pos` / `token.Token` / `token.SEMICOLON` などの named type と定数をそのまま参照できた。
+- Gom record を `Ptr.make` 経由で構築し、`@method` で `token.Pos` を返す Go メソッドを生やす基本形はコンパイルできた。
+- `Go.Any` に対する `match x { v : Ptr Ident -> ... }` の type-test pattern は Go の type switch に近い見た目で書けた。
+- 1 フィールド record でも Gom 内部では record literal / field access が使えた。
+
+## 不足・詰まったこと
+
+- Go interface を Gom 側で宣言する手段がない。`go/ast` の `Node` / `Expr` / `Stmt` / `Decl` / `Spec` を exact に再現できないため、第一段は interface 型フィールドを `Go.Any` に逃がす。
+- `@method(Name)` は exported Go 名しか受け付けない。Go の interface 識別用の unexported marker method (`exprNode` など) を Gom から生やせない。
+- 1 フィールド record は Go defined type に emit される。`CommentGroup` / `ExprStmt` / `DeclStmt` のような 1 フィールド struct を exact struct として再現できず、underlying が interface/pointer になるものには Go メソッドも生やせない。
+- record は immutable で、`Ptr T` 経由の field write は named Go struct に限られる。AST node の段階的構築は parser 移植時に苦しくなりそう。
+- `Go.conv` は `List (Ptr <Gom type>)` → `Go.Slice (Ptr <Gom type>)` を要素が Gom 宣言型という理由で拒否する。Go slice を忠実に使うには小さな generic shim が必要そう。
+- uppercase の top-level `let` は constructor namespace 扱いで書けない。Go の `SEND` / `RECV` / `Bad` などの exported const を Gom 宣言として再現できない。
+- `Scope` は Gom builtin の scoped cleanup handle と衝突し、record field に使えない。`go/ast.Scope` は `AstScope` に改名する必要がある。
+- record field 名には `type` / `go` / `if` / `else` / `select` / `for` / `package` などの keyword をそのまま使えない。trailing `_` (`type_` など) にすると generated Go 名は元の exported 名に戻るので、この回避はうまく効く。
+
+## 追記: scope/helper 移植中の観測
+
+うまくいったこと:
+
+- `strings.CutPrefix` / `strings.CutSuffix` の tuple 返りは `let (rest, ok) = ...` で自然に受けられた。
+- 生成コメント判定は Go 側オラクルと同じ文字列（先頭スペースを残す block comment 行を含む）を返した。
+- `map[string]T` 用の小さな extern shim（entries）を足すだけで、Go.Map イテレーション不足を局所的に埋められた。
+
+不足・詰まり:
+
+- トップレベル関数名は小写必須なので、Go 互換の `Walk` / `Inspect` / `NewScope` のような大文字関数を `.gom` から直接 emit できない。Go-facing API は shim wrapper が必要。
+- `@method` は receiver を `fn (recv: Type) name ...` に置く必要がある。Go 風の通常関数シグネチャからの機械的変換では引っかかった。
+- record literal は複数型が同じ field subset を持つと曖昧になり、`TypeName { ... }` の type-prefixed literal が必要。`File` や `ParenExpr` で頻繁に出る。
+- `(Ptr.get x).field` を引数やネストした selector に使う場合、追加の括弧なしでは意図外に parse/infer されるケースが多い。
+- `+` は文字列結合に使えない。`strings.Join` などへ逃がす必要がある。
+- `Go.Slice.fold` は callback 内で型推論が不安定になりやすく、`List` へ変換して再帰したほうが書きやすい場面があった。

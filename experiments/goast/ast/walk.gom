@@ -1,0 +1,302 @@
+package ast
+
+// VisitorFn is the first-pass dynamic spelling of go/ast.Visitor: the
+// function receives a node (or nil) and returns the visitor to use for the
+// children, or nil to stop. Exact Go interfaces are outside Gom's current
+// type system, so the faithful port keeps this boundary dynamic.
+type alias VisitorFn = Go.Any -> Go.Any
+
+fn next_visitor (v: VisitorFn) (node: Go.Any) -> Option VisitorFn = {
+  let w = v node
+  if any_is_nil w { None } else { Go.try_as w : Option VisitorFn }
+}
+
+fn walk_any (v: VisitorFn) (x: Go.Any) -> Unit =
+  if any_is_nil x { () } else { walk v x }
+
+fn walk_ptr (v: VisitorFn) (x: Ptr a) -> Unit =
+  if Ptr.is_nil x { () } else { walk v x }
+
+fn walk_slice (v: VisitorFn) (xs: Go.Slice a) -> Unit =
+  for x in xs { walk v x }
+
+fn walk_comment_group_opt (v: VisitorFn) (x: Ptr CommentGroup) -> Unit = walk_ptr v x
+
+fn walk_children (v: VisitorFn) (node: Go.Any) -> Unit = match node {
+  n : Ptr Comment -> ()
+  n : Ptr CommentGroup -> walk_slice v ((Ptr.get n).list)
+  n : Ptr Field -> {
+    let x = Ptr.get n
+    walk_ptr v x.doc
+    walk_slice v x.names
+    walk_any v x.type_
+    walk_ptr v x.tag
+    walk_ptr v x.comment
+    ()
+  }
+  n : Ptr FieldList -> walk_slice v ((Ptr.get n).list)
+  n : Ptr BadExpr -> ()
+  n : Ptr Ident -> ()
+  n : Ptr Ellipsis -> walk_any v ((Ptr.get n).elt)
+  n : Ptr BasicLit -> ()
+  n : Ptr FuncLit -> {
+    let x = Ptr.get n
+    walk_ptr v x.type_
+    walk_ptr v x.body
+    ()
+  }
+  n : Ptr CompositeLit -> {
+    let x = Ptr.get n
+    walk_any v x.type_
+    walk_slice v x.elts
+    ()
+  }
+  n : Ptr ParenExpr -> walk_any v ((Ptr.get n).x)
+  n : Ptr SelectorExpr -> {
+    let x = Ptr.get n
+    walk_any v x.x
+    walk_ptr v x.sel
+    ()
+  }
+  n : Ptr IndexExpr -> {
+    let x = Ptr.get n
+    walk_any v x.x
+    walk_any v x.index
+    ()
+  }
+  n : Ptr IndexListExpr -> {
+    let x = Ptr.get n
+    walk_any v x.x
+    walk_slice v x.indices
+    ()
+  }
+  n : Ptr SliceExpr -> {
+    let x = Ptr.get n
+    walk_any v x.x
+    walk_any v x.low
+    walk_any v x.high
+    walk_any v x.max
+    ()
+  }
+  n : Ptr TypeAssertExpr -> {
+    let x = Ptr.get n
+    walk_any v x.x
+    walk_any v x.type_
+    ()
+  }
+  n : Ptr CallExpr -> {
+    let x = Ptr.get n
+    walk_any v x.fun
+    walk_slice v x.args
+    ()
+  }
+  n : Ptr StarExpr -> walk_any v ((Ptr.get n).x)
+  n : Ptr UnaryExpr -> walk_any v ((Ptr.get n).x)
+  n : Ptr BinaryExpr -> {
+    let x = Ptr.get n
+    walk_any v x.x
+    walk_any v x.y
+    ()
+  }
+  n : Ptr KeyValueExpr -> {
+    let x = Ptr.get n
+    walk_any v x.key
+    walk_any v x.value
+    ()
+  }
+  n : Ptr ArrayType -> {
+    let x = Ptr.get n
+    walk_any v x.len
+    walk_any v x.elt
+    ()
+  }
+  n : Ptr StructType -> walk_ptr v ((Ptr.get n).fields)
+  n : Ptr FuncType -> {
+    let x = Ptr.get n
+    walk_ptr v x.type_params
+    walk_ptr v x.params
+    walk_ptr v x.results
+    ()
+  }
+  n : Ptr InterfaceType -> walk_ptr v ((Ptr.get n).methods)
+  n : Ptr MapType -> {
+    let x = Ptr.get n
+    walk_any v x.key
+    walk_any v x.value
+    ()
+  }
+  n : Ptr ChanType -> walk_any v ((Ptr.get n).value)
+  n : Ptr BadStmt -> ()
+  n : Ptr DeclStmt -> walk_any v ((Ptr.get n).decl)
+  n : Ptr EmptyStmt -> ()
+  n : Ptr LabeledStmt -> {
+    let x = Ptr.get n
+    walk_ptr v x.label
+    walk_any v x.stmt
+    ()
+  }
+  n : Ptr ExprStmt -> walk_any v ((Ptr.get n).x)
+  n : Ptr SendStmt -> {
+    let x = Ptr.get n
+    walk_any v x.chan
+    walk_any v x.value
+    ()
+  }
+  n : Ptr IncDecStmt -> walk_any v ((Ptr.get n).x)
+  n : Ptr AssignStmt -> {
+    let x = Ptr.get n
+    walk_slice v x.lhs
+    walk_slice v x.rhs
+    ()
+  }
+  n : Ptr GoStmt -> walk_ptr v ((Ptr.get n).call)
+  n : Ptr DeferStmt -> walk_ptr v ((Ptr.get n).call)
+  n : Ptr ReturnStmt -> walk_slice v ((Ptr.get n).results)
+  n : Ptr BranchStmt -> walk_ptr v ((Ptr.get n).label)
+  n : Ptr BlockStmt -> walk_slice v ((Ptr.get n).list)
+  n : Ptr IfStmt -> {
+    let x = Ptr.get n
+    walk_any v x.init
+    walk_any v x.cond
+    walk_ptr v x.body
+    walk_any v x.else_
+    ()
+  }
+  n : Ptr CaseClause -> {
+    let x = Ptr.get n
+    walk_slice v x.list
+    walk_slice v x.body
+    ()
+  }
+  n : Ptr SwitchStmt -> {
+    let x = Ptr.get n
+    walk_any v x.init
+    walk_any v x.tag
+    walk_ptr v x.body
+    ()
+  }
+  n : Ptr TypeSwitchStmt -> {
+    let x = Ptr.get n
+    walk_any v x.init
+    walk_any v x.assign
+    walk_ptr v x.body
+    ()
+  }
+  n : Ptr CommClause -> {
+    let x = Ptr.get n
+    walk_any v x.comm
+    walk_slice v x.body
+    ()
+  }
+  n : Ptr SelectStmt -> walk_ptr v ((Ptr.get n).body)
+  n : Ptr ForStmt -> {
+    let x = Ptr.get n
+    walk_any v x.init
+    walk_any v x.cond
+    walk_any v x.post
+    walk_ptr v x.body
+    ()
+  }
+  n : Ptr RangeStmt -> {
+    let x = Ptr.get n
+    walk_any v x.key
+    walk_any v x.value
+    walk_any v x.x
+    walk_ptr v x.body
+    ()
+  }
+  n : Ptr ImportSpec -> {
+    let x = Ptr.get n
+    walk_ptr v x.doc
+    walk_ptr v x.name
+    walk_ptr v x.path
+    walk_ptr v x.comment
+    ()
+  }
+  n : Ptr ValueSpec -> {
+    let x = Ptr.get n
+    walk_ptr v x.doc
+    walk_slice v x.names
+    walk_any v x.type_
+    walk_slice v x.values
+    walk_ptr v x.comment
+    ()
+  }
+  n : Ptr TypeSpec -> {
+    let x = Ptr.get n
+    walk_ptr v x.doc
+    walk_ptr v x.name
+    walk_ptr v x.type_params
+    walk_any v x.type_
+    walk_ptr v x.comment
+    ()
+  }
+  n : Ptr BadDecl -> ()
+  n : Ptr GenDecl -> {
+    let x = Ptr.get n
+    walk_ptr v x.doc
+    walk_slice v x.specs
+    ()
+  }
+  n : Ptr FuncDecl -> {
+    let x = Ptr.get n
+    walk_ptr v x.doc
+    walk_ptr v x.recv
+    walk_ptr v x.name
+    walk_ptr v x.type_
+    walk_ptr v x.body
+    ()
+  }
+  n : Ptr File -> {
+    let x = Ptr.get n
+    walk_ptr v x.doc
+    walk_ptr v x.name
+    walk_slice v x.decls
+    ()
+  }
+  n : Ptr Package -> {
+    for entry in map_string_entries ((Ptr.get n).files) {
+      let (_name, file) = entry
+      walk v file
+    }
+    ()
+  }
+  _ -> todo ()
+}
+
+fn walk (v: VisitorFn) (node: Go.Any) -> Unit = match next_visitor v node {
+  None -> ()
+  Some w -> {
+    walk_children w node
+    ignore (w (Go.nil ()))
+    ()
+  }
+}
+
+fn inspect_visit (f: Go.Any -> Bool) (node: Go.Any) -> Go.Any =
+  if f node {
+    let r: Go.Any = make_inspector f
+    r
+  } else {
+    let z: Go.Any = Go.nil ()
+    z
+  }
+
+fn make_inspector (f: Go.Any -> Bool) -> VisitorFn =
+  fn node -> inspect_visit f node
+
+fn inspect (node: Go.Any) (f: Go.Any -> Bool) -> Unit =
+  walk (make_inspector f) node
+
+// preorder_list is the portable first-pass form of Preorder. Go's exact
+// iter.Seq surface cannot be constructed directly from Gom yet.
+fn preorder_list (root: Go.Any) -> List Go.Any = {
+  let acc = Ref.new []
+  inspect root (fn n -> {
+    if any_is_nil n { true } else {
+      Ref.set acc [n, ..Ref.get acc]
+      true
+    }
+  })
+  List.rev (Ref.get acc)
+}

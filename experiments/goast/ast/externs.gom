@@ -1,0 +1,20 @@
+package ast
+
+// Small Go-boundary helpers for operations Gom does not currently expose.
+// They intentionally carry no AST logic; the port's behavior lives in .gom.
+
+@extern
+fn any_is_nil (x: Go.Any) -> Bool
+
+@extern
+fn slice_of_list (xs: List a) -> Go.Slice a
+
+@extern
+fn slice_append (xs: Go.Slice a) (x: a) -> Go.Slice a
+
+@extern
+fn slice_concat (xs: Go.Slice a) (ys: Go.Slice a) -> Go.Slice a
+
+
+@extern
+fn map_string_entries (m: Go.Map String a) -> List (String, a)
