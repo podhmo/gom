@@ -8,7 +8,7 @@ import (
 )
 
 //line ast/filter.gom:3
-type filterFn = func(string) bool
+type FilterFn = func(string) bool
 
 //line ast/filter.gom:5
 func exportFilter(name string) bool {

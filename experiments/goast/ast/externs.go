@@ -74,3 +74,21 @@ var _ func(*GenDecl, []any) struct{} = setGenDeclSpecs
 
 //line ast/externs.gom:53
 var _ func(*File, []any) struct{} = setFileDecls
+
+//line ast/externs.gom:56
+var _ func(string) string = trimLeftSpace
+
+//line ast/externs.gom:59
+var _ func(string) string = trimRightSpace
+
+//line ast/externs.gom:62
+var _ func(string) int64 = indexSpace
+
+//line ast/externs.gom:65
+var _ func(string) rt.Tuple2[string, bool] = quotedPrefix
+
+//line ast/externs.gom:68
+var _ func(string) string = unquote
+
+//line ast/externs.gom:71
+var _ func(string) bool = startsUnicodeSpace

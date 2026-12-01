@@ -103,7 +103,7 @@ func walkChildren(v func(any) any, node any) struct{} {
 //line ast/walk.gom:27
 		tmp5 := rt.PtrGet[CommentGroup](n1)
 //line ast/walk.gom:27
-		return walkSlice[*Comment](v, []*Comment(tmp5))
+		return walkSlice[*Comment](v, tmp5.List)
 //line ast/walk.gom:28
 	case *Field:
 //line ast/walk.gom:28

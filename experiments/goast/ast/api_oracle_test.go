@@ -110,3 +110,57 @@ func TestFileExportsFiltersDeclsAndFields(t *testing.T) {
 		t.Fatalf("exported field names = %#v", exportedField.Names)
 	}
 }
+
+func TestParseDirectiveMatchesGoOracle(t *testing.T) {
+	input := "//go:generate stringer -type Op -trimprefix Op"
+	got, ok := ParseDirective(100, input)
+	if !ok {
+		t.Fatal("ParseDirective returned false")
+	}
+	if got.Tool != "go" || got.Name != "generate" || got.Args != "stringer -type Op -trimprefix Op" {
+		t.Fatalf("directive = %#v", got)
+	}
+	if got.Slash != 100 || got.ArgsPos != 114 {
+		t.Fatalf("positions = slash %d args %d", got.Slash, got.ArgsPos)
+	}
+	args, err := got.ParseArgs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(args) != 5 {
+		t.Fatalf("len(args) = %d, want 5: %#v", len(args), args)
+	}
+	wantArgs := []string{"stringer", "-type", "Op", "-trimprefix", "Op"}
+	for i, want := range wantArgs {
+		if args[i].Arg != want {
+			t.Fatalf("args[%d] = %q, want %q", i, args[i].Arg, want)
+		}
+	}
+
+	if _, ok := ParseDirective(0, "//go:"); ok {
+		t.Fatal("ParseDirective accepted missing name")
+	}
+	if _, ok := ParseDirective(0, "/*go:generate x*/"); ok {
+		t.Fatal("ParseDirective accepted block comment")
+	}
+}
+
+func TestDirectiveParseArgsQuoted(t *testing.T) {
+	d, ok := ParseDirective(0, "//go:generate cmd \"a b\" `c d` tail")
+	if !ok {
+		t.Fatal("ParseDirective returned false")
+	}
+	args, err := d.ParseArgs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"cmd", "a b", "c d", "tail"}
+	if len(args) != len(want) {
+		t.Fatalf("args = %#v", args)
+	}
+	for i := range want {
+		if args[i].Arg != want[i] {
+			t.Fatalf("args[%d] = %q, want %q", i, args[i].Arg, want[i])
+		}
+	}
+}

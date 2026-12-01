@@ -17,6 +17,9 @@ type Comment = {
 
 type CommentGroup = {
   list: Go.Slice (Ptr Comment),
+  // Gom erases one-field records to their underlying type. Keep the
+  // group as a struct so its shape and methods match go/ast closely.
+  gom_node: Bool,
 }
 
 type Field = {
@@ -395,4 +398,17 @@ type Object = {
   decl: Go.Any,
   data: Go.Any,
   type_: Go.Any,
+}
+
+type Directive = {
+  tool: String,
+  name: String,
+  args: String,
+  slash: token.Pos,
+  args_pos: token.Pos,
+}
+
+type DirectiveArg = {
+  arg: String,
+  pos: token.Pos,
 }

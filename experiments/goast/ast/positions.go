@@ -405,7 +405,7 @@ func commentGroupPos(x *CommentGroup, _ struct{}) token.Pos {
 //line ast/positions.gom:84
 	v := rt.PtrGet[CommentGroup](x)
 //line ast/positions.gom:85
-	return firstCommentPos([]*Comment(v))
+	return firstCommentPos(v.List)
 //line ast/positions.gom:83
 }
 
@@ -421,7 +421,7 @@ func commentGroupEnd(x *CommentGroup, _ struct{}) token.Pos {
 //line ast/positions.gom:90
 	v := rt.PtrGet[CommentGroup](x)
 //line ast/positions.gom:91
-	return lastCommentEnd([]*Comment(v))
+	return lastCommentEnd(v.List)
 //line ast/positions.gom:89
 }
 

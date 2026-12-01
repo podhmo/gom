@@ -412,7 +412,7 @@ func compactCommentLines(input, revAcc list.List[string]) list.List[string] {
 //line ast/comments.gom:83
 func commentGroupTextBody(g CommentGroup) string {
 //line ast/comments.gom:85
-	tmp51 := rt.SliceToList[*Comment]([]*Comment(g))
+	tmp51 := rt.SliceToList[*Comment](g.List)
 //line ast/comments.gom:85
 	tmp52 := list.FromSlice(tmp51)
 //line ast/comments.gom:86

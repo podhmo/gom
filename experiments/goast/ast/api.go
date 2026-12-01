@@ -1,8 +1,11 @@
 package ast
 
 import (
+	"errors"
 	"go/token"
 	"iter"
+
+	"github.com/podhmo/gom/stdlib/option"
 )
 
 // Scope is the go/ast-compatible name for the Gom implementation type.
@@ -192,3 +195,18 @@ func FilterPackage(pkg *Package, f Filter) bool { return filterPackageGeneral(pk
 func FileExports(src *File) bool { return filterFileExported(src) }
 
 func PackageExports(pkg *Package) bool { return filterPackageExported(pkg) }
+
+func ParseDirective(pos token.Pos, c string) (Directive, bool) {
+	if some, ok := parseDirectiveImpl(pos, c).(option.Option_Some[Directive]); ok {
+		return some.V0, true
+	}
+	return Directive{}, false
+}
+
+func (d *Directive) ParseArgs() ([]DirectiveArg, error) {
+	r := parseDirectiveArgs(d)
+	if r.IsOk() {
+		return []DirectiveArg(r.Value), nil
+	}
+	return nil, errors.New(r.Error)
+}

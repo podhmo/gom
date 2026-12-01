@@ -37,7 +37,7 @@ func TestCommentGroupTextStripsMarkersAndDirectives(t *testing.T) {
 //line ast/basic_test.gom:11
 	tmp8 := sliceOfList[*Comment](tmp7)
 //line ast/basic_test.gom:11
-	tmp9 := CommentGroup(tmp8)
+	tmp9 := CommentGroup{List: tmp8, GomNode: false}
 //line ast/basic_test.gom:11
 	g := rt.PtrMake[CommentGroup](tmp9)
 //line ast/basic_test.gom:12
@@ -248,7 +248,7 @@ func TestGeneratedDetectorOnlyAcceptsExactMarker(t *testing.T) {
 //line ast/basic_test.gom:67
 	tmp73 := sliceOfList[*Comment](tmp72)
 //line ast/basic_test.gom:67
-	tmp74 := CommentGroup(tmp73)
+	tmp74 := CommentGroup{List: tmp73, GomNode: false}
 //line ast/basic_test.gom:67
 	g := rt.PtrMake[CommentGroup](tmp74)
 //line ast/basic_test.gom:68
@@ -298,7 +298,7 @@ func TestGeneratedDetectorOnlyAcceptsExactMarker(t *testing.T) {
 //line ast/basic_test.gom:84
 	tmp93 := sliceOfList[*Comment](tmp92)
 //line ast/basic_test.gom:84
-	tmp94 := CommentGroup(tmp93)
+	tmp94 := CommentGroup{List: tmp93, GomNode: false}
 //line ast/basic_test.gom:84
 	badg := rt.PtrMake[CommentGroup](tmp94)
 //line ast/basic_test.gom:86

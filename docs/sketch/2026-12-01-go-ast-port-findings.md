@@ -42,3 +42,4 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `Walk` adapter で Go の `Visitor` object をそのまま返すと Gom 側の visitor function 型に合わず子孫へ降りない。返すたびに `func(any) any` closure へ包む必要があった。これはテストで検出した。
 - in-place filtering は Gom record field が immutable なので直接写せない。今回は field setter だけを小さな extern shim にし、keep/drop 判定や型再帰などの意味論は `.gom` 側に残した。`filter_slice` は Go slice compaction の primitive として通用した。
 - `fn (x: Go.Any) -> ...` と lambda parameter に型注釈を付けると、generic `filter_slice` 経由でも type-test match が通る。注釈なしだと `a` のまま残り E0306 になる。
+- `CommentGroup` も 1-field record だと named slice に erase されて struct ではなくなる。`DeclStmt` と同じく `gom_node` marker を足した。primitive underlying (`Int`) の 1-field record は named integer としてかえって都合よく生成されるため、erase の是非は underlying type によって違う。

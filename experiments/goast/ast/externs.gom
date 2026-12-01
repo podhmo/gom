@@ -51,3 +51,21 @@ fn set_gen_decl_specs (x: Ptr GenDecl) (xs: Go.Slice Go.Any) -> Unit
 
 @extern
 fn set_file_decls (x: Ptr File) (xs: Go.Slice Go.Any) -> Unit
+
+@extern
+fn trim_left_space (s: String) -> String
+
+@extern
+fn trim_right_space (s: String) -> String
+
+@extern
+fn index_space (s: String) -> Int
+
+@extern
+fn quoted_prefix (s: String) -> (String, Bool)
+
+@extern
+fn unquote (s: String) -> String
+
+@extern
+fn starts_unicode_space (s: String) -> Bool

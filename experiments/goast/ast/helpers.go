@@ -123,7 +123,7 @@ func isGeneratedFile(file File) bool {
 //line ast/helpers.gom:23
 			}
 //line ast/helpers.gom:23
-			return rt.SliceFold[*Comment, bool]([]*Comment(tmp5), tmp11, false)
+			return rt.SliceFold[*Comment, bool](tmp5.List, tmp11, false)
 //line ast/helpers.gom:22
 		}
 //line ast/helpers.gom:21

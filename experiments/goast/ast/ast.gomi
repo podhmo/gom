@@ -2,6 +2,7 @@ package ast
 
 import go "go/token"
 
+//gom:private @method(End) fn (d: Ptr Directive) directive_end () -> token.Pos
 //gom:private @method(End) fn (x: Ptr ArrayType) array_type_end () -> token.Pos
 //gom:private @method(End) fn (x: Ptr AssignStmt) assign_stmt_end () -> token.Pos
 //gom:private @method(End) fn (x: Ptr BadDecl) bad_decl_end () -> token.Pos
@@ -58,6 +59,7 @@ import go "go/token"
 //gom:private @method(End) fn (x: Ptr ValueSpec) value_spec_end () -> token.Pos
 //gom:private @method(IsExported) fn (x: Ptr Ident) ident_is_exported () -> Bool
 //gom:private @method(NumFields) fn (x: Ptr FieldList) field_list_num_fields () -> Int
+//gom:private @method(Pos) fn (d: Ptr Directive) directive_pos () -> token.Pos
 //gom:private @method(Pos) fn (obj: Ptr Object) object_pos () -> token.Pos
 //gom:private @method(Pos) fn (x: Ptr ArrayType) array_type_pos () -> token.Pos
 //gom:private @method(Pos) fn (x: Ptr AssignStmt) assign_stmt_pos () -> token.Pos
@@ -118,6 +120,8 @@ import go "go/token"
 //gom:private @method(String) fn (x: Ptr Ident) ident_string () -> String
 //gom:private @method(Text) fn (x: Ptr CommentGroup) comment_group_text () -> String
 //gom:private fn any_is_nil (x: Go.Any) -> Bool
+//gom:private fn byte_at_is_alnum (s: String) (i: Int) -> Bool
+//gom:private fn byte_is_alnum (b: Byte) -> Bool
 //gom:private fn children_list (node: Go.Any) -> List Go.Any
 //gom:private fn collect_direct_child (acc: Ref (List Go.Any)) (node: Go.Any) -> Go.Any
 //gom:private fn comment_content (text: String) -> Option String
@@ -128,8 +132,28 @@ import go "go/token"
 //gom:private fn decl_end (x: Go.Any) -> token.Pos
 //gom:private fn decl_pos (x: Go.Any) -> token.Pos
 //gom:private fn directive_chars_ok (chars: List Char) (i: Int) (colon: Int) -> Bool
+//gom:private fn directive_prefix_chars_ok (s: String) (i: Int) (colon: Int) -> Bool
+//gom:private fn export_filter (name: String) -> Bool
 //gom:private fn expr_end (x: Go.Any) -> token.Pos
 //gom:private fn expr_pos (x: Go.Any) -> token.Pos
+//gom:private fn field_name (x: Go.Any) -> Ptr Ident
+//gom:private fn filter_composite_lit (lit: Ptr CompositeLit) (filter: String -> Bool) (export: Bool) -> Unit
+//gom:private fn filter_decl (decl: Go.Any) (f: String -> Bool) (export: Bool) -> Bool
+//gom:private fn filter_decl_general (decl: Go.Any) (f: String -> Bool) -> Bool
+//gom:private fn filter_expr_list (xs: Go.Slice Go.Any) (filter: String -> Bool) (export: Bool) -> Go.Slice Go.Any
+//gom:private fn filter_field_list (fields: Ptr FieldList) (filter: String -> Bool) (export: Bool) -> Bool
+//gom:private fn filter_file (src: Ptr File) (f: String -> Bool) (export: Bool) -> Bool
+//gom:private fn filter_file_exported (src: Ptr File) -> Bool
+//gom:private fn filter_file_general (src: Ptr File) (f: String -> Bool) -> Bool
+//gom:private fn filter_ident_list (xs: Go.Slice (Ptr Ident)) (f: String -> Bool) -> Go.Slice (Ptr Ident)
+//gom:private fn filter_package (pkg: Ptr Package) (f: String -> Bool) (export: Bool) -> Bool
+//gom:private fn filter_package_exported (pkg: Ptr Package) -> Bool
+//gom:private fn filter_package_general (pkg: Ptr Package) (f: String -> Bool) -> Bool
+//gom:private fn filter_param_list (fields: Ptr FieldList) (filter: String -> Bool) (export: Bool) -> Bool
+//gom:private fn filter_slice (xs: Go.Slice a) (keep: a -> Bool) -> Go.Slice a
+//gom:private fn filter_spec (spec: Go.Any) (f: String -> Bool) (export: Bool) -> Bool
+//gom:private fn filter_spec_list (xs: Go.Slice Go.Any) (f: String -> Bool) (export: Bool) -> Go.Slice Go.Any
+//gom:private fn filter_type (typ: Go.Any) (f: String -> Bool) (export: Bool) -> Bool
 //gom:private fn first_comment_pos (xs: Go.Slice (Ptr Comment)) -> token.Pos
 //gom:private fn first_expr_pos (xs: Go.Slice Go.Any) -> token.Pos
 //gom:private fn first_field_pos (xs: Go.Slice (Ptr Field)) -> token.Pos
@@ -139,8 +163,10 @@ import go "go/token"
 //gom:private fn generated_line_has_marker (line: String) -> Bool
 //gom:private fn ident_named (name: String) (xs: Go.Slice (Ptr Ident)) -> Option (Ptr Ident)
 //gom:private fn ident_named_list (name: String) (xs: List (Ptr Ident)) -> Option (Ptr Ident)
+//gom:private fn index_space (s: String) -> Int
 //gom:private fn inspect (node: Go.Any) (f: Go.Any -> Bool) -> Unit
 //gom:private fn inspect_visit (f: Go.Any -> Bool) (node: Go.Any) -> Go.Any
+//gom:private fn invalid_quote_error (tool: String) (name: String) (rest: String) -> String
 //gom:private fn is_alnum_char (c: Char) -> Bool
 //gom:private fn is_directive (c: String) -> Bool
 //gom:private fn is_exported (name: String) -> Bool
@@ -172,20 +198,39 @@ import go "go/token"
 //gom:private fn object_kind_string (kind: ObjKind) -> String
 //gom:private fn object_lines (s: Ptr AstScope) -> List String
 //gom:private fn object_pos_impl (obj: Object) -> token.Pos
+//gom:private fn parse_args_rec (tool: String) (name: String) (input: String) (pos: token.Pos) (acc: List DirectiveArg) -> Result (List DirectiveArg) String
+//gom:private fn parse_directive_args (d: Ptr Directive) -> Result (List DirectiveArg) String
+//gom:private fn parse_directive_impl (pos: token.Pos) (c: String) -> Option Directive
+//gom:private fn pos_plus_bytes (p: token.Pos) (n: Int) -> token.Pos
 //gom:private fn pos_plus_len (p: token.Pos) (s: String) -> token.Pos
 //gom:private fn preorder_list (root: Go.Any) -> List Go.Any
 //gom:private fn preorder_stack_any (root: Go.Any) (stack: Go.Slice Go.Any) (f: Go.Any -> Go.Slice Go.Any -> Bool) -> Unit
 //gom:private fn preorder_stack_rec (f: Go.Any -> Go.Slice Go.Any -> Bool) (node: Go.Any) (stack: Go.Slice Go.Any) -> Unit
+//gom:private fn quoted_prefix (s: String) -> (String, Bool)
+//gom:private fn set_composite_elts (x: Ptr CompositeLit) (xs: Go.Slice Go.Any) -> Unit
+//gom:private fn set_composite_incomplete (x: Ptr CompositeLit) (v: Bool) -> Unit
+//gom:private fn set_field_list_list (x: Ptr FieldList) (xs: Go.Slice (Ptr Field)) -> Unit
+//gom:private fn set_field_names (x: Ptr Field) (xs: Go.Slice (Ptr Ident)) -> Unit
+//gom:private fn set_file_decls (x: Ptr File) (xs: Go.Slice Go.Any) -> Unit
+//gom:private fn set_gen_decl_specs (x: Ptr GenDecl) (xs: Go.Slice Go.Any) -> Unit
+//gom:private fn set_interface_incomplete (x: Ptr InterfaceType) (v: Bool) -> Unit
+//gom:private fn set_struct_incomplete (x: Ptr StructType) (v: Bool) -> Unit
+//gom:private fn set_value_spec_names (x: Ptr ValueSpec) (xs: Go.Slice (Ptr Ident)) -> Unit
+//gom:private fn set_value_spec_values (x: Ptr ValueSpec) (xs: Go.Slice Go.Any) -> Unit
 //gom:private fn slice_append (xs: Go.Slice a) (x: a) -> Go.Slice a
 //gom:private fn slice_concat (xs: Go.Slice a) (ys: Go.Slice a) -> Go.Slice a
 //gom:private fn slice_of_list (xs: List a) -> Go.Slice a
 //gom:private fn spec_end (x: Go.Any) -> token.Pos
 //gom:private fn spec_pos (x: Go.Any) -> token.Pos
+//gom:private fn starts_unicode_space (s: String) -> Bool
 //gom:private fn stmt_end (x: Go.Any) -> token.Pos
 //gom:private fn stmt_pos (x: Go.Any) -> token.Pos
 //gom:private fn strip_trailing_whitespace (s: String) -> String
 //gom:private fn test_pos (n: Int) -> token.Pos
+//gom:private fn trim_left_space (s: String) -> String
+//gom:private fn trim_right_space (s: String) -> String
 //gom:private fn unparen (e: Go.Any) -> Go.Any
+//gom:private fn unquote (s: String) -> String
 //gom:private fn walk (v: Go.Any -> Go.Any) (node: Go.Any) -> Unit
 //gom:private fn walk_any (v: Go.Any -> Go.Any) (x: Go.Any) -> Unit
 //gom:private fn walk_children (v: Go.Any -> Go.Any) (node: Go.Any) -> Unit
@@ -193,6 +238,8 @@ import go "go/token"
 //gom:private fn walk_label (x: Go.Any) -> String
 //gom:private fn walk_ptr (v: Go.Any -> Go.Any) (x: Ptr a) -> Unit
 //gom:private fn walk_slice (v: Go.Any -> Go.Any) (xs: Go.Slice a) -> Unit
+
+type alias FilterFn = String -> Bool
 
 //gom:result-notaint decl_stmt_pos 1
 @method(Pos)
@@ -222,7 +269,7 @@ type ObjKind = { value: Int }
 
 type Comment = { slash: token.Pos, text: String }
 
-type CommentGroup = { list: Go.Slice (Ptr Comment) }
+type CommentGroup = { list: Go.Slice (Ptr Comment), gom_node: Bool }
 
 type Field = {
   doc: Ptr CommentGroup,
@@ -434,5 +481,9 @@ type Package = {
 type AstScope = { outer: Ptr AstScope, objects: Go.Map String (Ptr Object) }
 
 type Object = { kind: ObjKind, name: String, decl: Go.Any, data: Go.Any, type_: Go.Any }
+
+type Directive = { tool: String, name: String, args: String, slash: token.Pos, args_pos: token.Pos }
+
+type DirectiveArg = { arg: String, pos: token.Pos }
 
 type alias VisitorFn = Go.Any -> Go.Any
