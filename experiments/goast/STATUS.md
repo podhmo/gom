@@ -14,7 +14,7 @@ The current layer prioritizes an idiomatic Gom core:
 - nullable syntax positions use `Option` where the core representation can express them
 - position dispatch and traversal are exhaustive matches over those sums
 - filtering and package merging operate on typed alternatives rather than `Go.Any` type switches
-- Go compatibility is being separated into an adapter layer instead of being maintained in the core package
+- Go compatibility is separated into `experiments/goast/adapter`; it currently converts syntax trees to `go/ast` with reflection at the boundary
 
 The exact drop-in `go/ast` interface shims from stage 1 are intentionally not
 part of this layer. They are recoverable from the base branch and will be
@@ -27,6 +27,6 @@ Currently verified:
 
 Known temporary regressions in this layer:
 
-- `Print`/`Fprint`, `CommentMap`, `SortImports`, `NewPackage`, and exact interface adapters are absent until the conversion adapter is rebuilt
+- `Print`/`Fprint`, `CommentMap`, `SortImports`, `NewPackage`, and exact interface adapters are absent; syntax-tree conversion is present, but these behaviors still need adapter-level reconstruction
 - broad object `Data`/`Type` remain `Go.Any` because `go/ast` defines them as open-ended extension points
 - visitor return remains `Go.Any` because Gom currently rejects the cyclic function type required for a fully typed visitor

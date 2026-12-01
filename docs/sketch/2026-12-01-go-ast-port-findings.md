@@ -55,3 +55,4 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - 相互参照する category sum（`GExpr` / `GStmt` / `GDecl` / `GSpec`）と、それらを内包する `GNode` sum は compile できた。ADT payload として別の ADT を持つ表現は使える。
 - Go `ast.Visitor` のような「visitor が visitor を返す」再帰的関数型は cyclic type alias として reject される。typed traversal では node 入力を `Option GNode` まで precise にできたが、visitor return だけは `Go.Any` に残す必要があった。
 - public ADT を interface file に入れると、`gom info` がそれを使う内部 helper まで public API として再生成しやすい。 idiomatic core の公開面と実装詳細の公開面を分けるには `.gomi` visibility の手入れが必要。
+- idiomatic core から `go/ast` への変換 adapter は、sum wrapper と `Option` を unwrap する reflection conversion で薄く作れた。reflection は core に入れず boundary adapter に置く構成が有効だった。
