@@ -210,3 +210,7 @@ func (d *Directive) ParseArgs() ([]DirectiveArg, error) {
 	}
 	return nil, errors.New(r.Error)
 }
+
+func MergePackageFiles(pkg *Package, mode MergeMode) *File {
+	return mergePackageFilesImpl(pkg, int64(mode))
+}

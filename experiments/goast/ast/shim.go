@@ -80,3 +80,11 @@ func startsUnicodeSpace(s string) bool {
 	r, _ := utf8.DecodeRuneInString(s)
 	return unicode.IsSpace(r)
 }
+
+type MergeMode uint
+
+const (
+	FilterFuncDuplicates MergeMode = 1 << iota
+	FilterUnassociatedComments
+	FilterImportDuplicates
+)

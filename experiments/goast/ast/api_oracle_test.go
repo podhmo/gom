@@ -164,3 +164,49 @@ func TestDirectiveParseArgsQuoted(t *testing.T) {
 		}
 	}
 }
+
+func TestMergePackageFiles(t *testing.T) {
+	docA := &CommentGroup{List: []*Comment{{Text: "// Package p documentation."}}}
+	commentA := &CommentGroup{List: []*Comment{{Text: "// a"}}}
+	commentB := &CommentGroup{List: []*Comment{{Text: "// b"}}}
+	importA := &ImportSpec{Path: &BasicLit{Value: "\"x\""}}
+	importB := &ImportSpec{Path: &BasicLit{Value: "\"x\""}}
+	funcA := &FuncDecl{Doc: &CommentGroup{List: []*Comment{{Text: "// F doc"}}}, Name: &Ident{Name: "F"}}
+	funcB := &FuncDecl{Name: &Ident{Name: "F"}}
+	fileA := &File{
+		Doc: docA, Package: 2, Name: &Ident{Name: "p"},
+		Decls: []any{funcA}, FileStart: 1, FileEnd: 30,
+		Imports: []*ImportSpec{importA}, Comments: []*CommentGroup{commentA},
+	}
+	fileB := &File{
+		Package: 20, Name: &Ident{Name: "p"},
+		Decls: []any{funcB}, FileStart: 19, FileEnd: 50,
+		Imports: []*ImportSpec{importB}, Comments: []*CommentGroup{commentB},
+	}
+	pkg := &Package{Name: "p", Files: map[string]*File{"b.go": fileB, "a.go": fileA}}
+
+	merged := MergePackageFiles(pkg, FilterFuncDuplicates|FilterImportDuplicates)
+	if merged.Package != 2 {
+		t.Fatalf("Package pos = %d, want 2", merged.Package)
+	}
+	if merged.Doc == nil || len(merged.Doc.List) != 1 {
+		t.Fatalf("merged doc = %#v", merged.Doc)
+	}
+	if len(merged.Decls) != 1 || merged.Decls[0] != any(funcA) {
+		t.Fatalf("merged decls = %#v", merged.Decls)
+	}
+	if len(merged.Imports) != 1 || merged.Imports[0] != importA {
+		t.Fatalf("merged imports = %#v", merged.Imports)
+	}
+	if len(merged.Comments) != 2 || merged.Comments[0] != commentA || merged.Comments[1] != commentB {
+		t.Fatalf("merged comments = %#v", merged.Comments)
+	}
+	if merged.FileStart != 1 || merged.FileEnd != 50 {
+		t.Fatalf("bounds = %d..%d", merged.FileStart, merged.FileEnd)
+	}
+
+	noComments := MergePackageFiles(pkg, FilterUnassociatedComments)
+	if len(noComments.Comments) != 0 {
+		t.Fatalf("filtered comments = %#v", noComments.Comments)
+	}
+}

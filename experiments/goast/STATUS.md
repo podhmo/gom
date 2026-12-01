@@ -11,13 +11,14 @@ Implemented in Gom and covered by smoke tests (plus Go-facing wrapper tests):
 - exact `Node`/`Expr`/`Stmt`/`Decl`/`Spec`/`Visitor` interfaces through handwritten marker-method shims
 - uppercase Go-facing wrappers for implemented core operations, including `Walk`, `Inspect`, `Preorder`, `PreorderStack`
 - filtering/export APIs (`FilterDecl`, `FilterFile`, `FilterPackage`, `FileExports`, `PackageExports`)
+- `MergePackageFiles`
 
 Not yet ported:
 
 - `CommentMap`
 - directive parsing API (`ParseDirective`, `ParseArgs`)
 - printing (`Print`, `Fprint`, `NotNilFilter`)
-- import resolution / package merging (`NewPackage`, `MergePackageFiles`)
+- import resolution (`NewPackage`)
 - `SortImports`
 
 Known adaptation notes are in `../../../docs/sketch/2026-12-01-go-ast-port-findings.md`.

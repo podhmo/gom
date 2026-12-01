@@ -124,6 +124,12 @@ import go "go/token"
 //gom:private fn byte_is_alnum (b: Byte) -> Bool
 //gom:private fn children_list (node: Go.Any) -> List Go.Any
 //gom:private fn collect_direct_child (acc: Ref (List Go.Any)) (node: Go.Any) -> Go.Any
+//gom:private fn collect_merge_comments (names: List String) (files: Go.Map String (Ptr File)) (mode: Int) (acc: List (Ptr CommentGroup)) -> List (Ptr CommentGroup)
+//gom:private fn collect_merge_decls (names: List String) (files: Go.Map String (Ptr File)) (mode: Int) (state: MergeDeclState) -> MergeDeclState
+//gom:private fn collect_merge_docs (names: List String) (files: Go.Map String (Ptr File)) (acc: List (Ptr Comment)) (pos: token.Pos) -> ( List (Ptr Comment), token.Pos, )
+//gom:private fn collect_merge_file_decls (state: MergeDeclState) (file: Ptr File) (mode: Int) -> MergeDeclState
+//gom:private fn collect_merge_import_list (imports: List (Ptr ImportSpec)) (mode: Int) (seen: Go.Map String Bool) (acc: List (Ptr ImportSpec)) -> List (Ptr ImportSpec)
+//gom:private fn collect_merge_imports (names: List String) (files: Go.Map String (Ptr File)) (mode: Int) (seen: Go.Map String Bool) (acc: List (Ptr ImportSpec)) -> List (Ptr ImportSpec)
 //gom:private fn comment_content (text: String) -> Option String
 //gom:private fn comment_group_text_body (g: CommentGroup) -> String
 //gom:private fn comment_has_generated_marker (text: String) -> Bool
@@ -172,6 +178,7 @@ import go "go/token"
 //gom:private fn is_exported (name: String) -> Bool
 //gom:private fn is_generated (file: Ptr File) -> Bool
 //gom:private fn is_generated_file (file: File) -> Bool
+//gom:private fn keep_nonnil_any (x: Go.Any) -> Bool
 //gom:private fn last_comment_end (xs: Go.Slice (Ptr Comment)) -> token.Pos
 //gom:private fn last_decl_end (xs: Go.Slice Go.Any) -> token.Pos
 //gom:private fn last_expr_end (xs: Go.Slice Go.Any) -> token.Pos
@@ -180,8 +187,15 @@ import go "go/token"
 //gom:private fn last_stmt_end (xs: Go.Slice Go.Any) -> token.Pos
 //gom:private fn lhs_ident_named (name: String) (xs: Go.Slice Go.Any) -> Option (Ptr Ident)
 //gom:private fn lhs_ident_named_list (name: String) (xs: List Go.Any) -> Option (Ptr Ident)
+//gom:private fn list_replace_at (index: Int) (value: a) (xs: List a) -> List a
 //gom:private fn make_inspector (f: Go.Any -> Bool) -> Go.Any -> Go.Any
 //gom:private fn map_string_entries (m: Go.Map String a) -> List (String, a)
+//gom:private fn merge_name_of (f: Ptr FuncDecl) -> String
+//gom:private fn merge_package_files_impl (pkg: Ptr Package) (mode: Int) -> Ptr File
+//gom:private fn merge_position_bounds (names: List String) (files: Go.Map String (Ptr File)) (first: Bool) (min_pos: token.Pos) (max_pos: token.Pos) -> ( token.Pos, token.Pos, )
+//gom:private fn merge_process_decl (state: MergeDeclState) (decl: Go.Any) (mode: Int) -> MergeDeclState
+//gom:private fn merge_push_decl (state: MergeDeclState) (decl: Go.Any) -> MergeDeclState
+//gom:private fn merge_separator_comment () -> Ptr Comment
 //gom:private fn new_ident (name: String) -> Ptr Ident
 //gom:private fn new_obj (kind: ObjKind) (name: String) -> Ptr Object
 //gom:private fn new_scope (outer: Ptr AstScope) -> Ptr AstScope
@@ -198,6 +212,7 @@ import go "go/token"
 //gom:private fn object_kind_string (kind: ObjKind) -> String
 //gom:private fn object_lines (s: Ptr AstScope) -> List String
 //gom:private fn object_pos_impl (obj: Object) -> token.Pos
+//gom:private fn package_file (files: Go.Map String (Ptr File)) (name: String) -> Ptr File
 //gom:private fn parse_args_rec (tool: String) (name: String) (input: String) (pos: token.Pos) (acc: List DirectiveArg) -> Result (List DirectiveArg) String
 //gom:private fn parse_directive_args (d: Ptr Directive) -> Result (List DirectiveArg) String
 //gom:private fn parse_directive_impl (pos: token.Pos) (c: String) -> Option Directive
@@ -220,6 +235,7 @@ import go "go/token"
 //gom:private fn slice_append (xs: Go.Slice a) (x: a) -> Go.Slice a
 //gom:private fn slice_concat (xs: Go.Slice a) (ys: Go.Slice a) -> Go.Slice a
 //gom:private fn slice_of_list (xs: List a) -> Go.Slice a
+//gom:private fn sorted_filenames (files: Go.Map String (Ptr File)) -> List String
 //gom:private fn spec_end (x: Go.Any) -> token.Pos
 //gom:private fn spec_pos (x: Go.Any) -> token.Pos
 //gom:private fn starts_unicode_space (s: String) -> Bool
@@ -240,6 +256,8 @@ import go "go/token"
 //gom:private fn walk_slice (v: Go.Any -> Go.Any) (xs: Go.Slice a) -> Unit
 
 type alias FilterFn = String -> Bool
+
+type MergeDeclState = { decls: List Go.Any, funcs: Go.Map String Int, index: Int, filtered: Int }
 
 //gom:result-notaint decl_stmt_pos 1
 @method(Pos)
