@@ -72,17 +72,13 @@ fn (x: Ptr Field) field_end () -> token.Pos = {
 @method(Pos)
 fn (x: Ptr FieldList) field_list_pos () -> token.Pos = {
   let v = Ptr.get x
-  if v.opening.IsValid () { v.opening } else {
-    if Go.Slice.length v.list > 0 { first_field_pos v.list } else { token.NoPos }
-  }
+  if v.opening.IsValid () { v.opening } else { first_field_pos v.list }
 }
 
 @method(End)
 fn (x: Ptr FieldList) field_list_end () -> token.Pos = {
   let v = Ptr.get x
-  if v.closing.IsValid () { v.closing + 1 } else {
-    if Go.Slice.length v.list > 0 { last_field_end v.list } else { token.NoPos }
-  }
+  if v.closing.IsValid () { v.closing + 1 } else { last_field_end v.list }
 }
 
 @method(NumFields)
@@ -415,9 +411,7 @@ fn (x: Ptr BranchStmt) branch_stmt_pos () -> token.Pos = (Ptr.get x).tok_pos
 @method(End)
 fn (x: Ptr BranchStmt) branch_stmt_end () -> token.Pos = {
   let v = Ptr.get x
-  if Ptr.is_nil v.label { v.tok_pos + (Go.conv (str.length (v.tok.String ())) : token.Pos) } else {
-    ident_end v.label ()
-  }
+  if Ptr.is_nil v.label { pos_plus_len v.tok_pos (v.tok.String ()) } else { ident_end v.label () }
 }
 
 @method(Pos)
@@ -486,10 +480,10 @@ fn (x: Ptr File) file_end () -> token.Pos = {
 }
 
 @method(Pos)
-fn (x: Ptr Package) package_pos () -> token.Pos = { let v = Ptr.get x; token.NoPos }
+fn (x: Ptr Package) package_pos () -> token.Pos = token.NoPos
 
 @method(End)
-fn (x: Ptr Package) package_end () -> token.Pos = { let v = Ptr.get x; token.NoPos }
+fn (x: Ptr Package) package_end () -> token.Pos = token.NoPos
 
 fn expr_pos (x: Expr) -> token.Pos = match x {
   ExprBad v -> bad_expr_pos v ()
