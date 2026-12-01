@@ -410,7 +410,7 @@ func identNamed(name string, xs []*Ident) option.Option[*Ident] {
 }
 
 //line ast/scope.gom:82
-func LhsIdentNamedList(name string, xs list.List[Expr]) option.Option[*Ident] {
+func lhsIdentNamedList(name string, xs list.List[Expr]) option.Option[*Ident] {
 //line ast/scope.gom:82
 	for {
 //line ast/scope.gom:83
@@ -601,18 +601,18 @@ func LhsIdentNamedList(name string, xs list.List[Expr]) option.Option[*Ident] {
 }
 
 //line ast/scope.gom:92
-func LhsIdentNamed(name string, xs []Expr) option.Option[*Ident] {
+func lhsIdentNamed(name string, xs []Expr) option.Option[*Ident] {
 //line ast/scope.gom:93
 	tmp57 := rt.SliceToList[Expr](xs)
 //line ast/scope.gom:93
 	tmp58 := list.FromSlice(tmp57)
 //line ast/scope.gom:93
-	return LhsIdentNamedList(name, tmp58)
+	return lhsIdentNamedList(name, tmp58)
 //line ast/scope.gom:92
 }
 
 //line ast/scope.gom:95
-func ObjectDeclPos(obj Object, decl ObjectDecl) token.Pos {
+func objectDeclPos(obj Object, decl ObjectDecl) token.Pos {
 //line ast/scope.gom:96
 	switch v12 := decl.(type) {
 //line ast/scope.gom:96
@@ -750,7 +750,7 @@ func ObjectDeclPos(obj Object, decl ObjectDecl) token.Pos {
 //line ast/scope.gom:131
 		v6 := rt.PtrGet[AssignStmt](v12.V0)
 //line ast/scope.gom:132
-		tmp89 := LhsIdentNamed(obj.Name, v6.Lhs)
+		tmp89 := lhsIdentNamed(obj.Name, v6.Lhs)
 //line ast/scope.gom:133
 		switch v15 := tmp89.(type) {
 //line ast/scope.gom:133
@@ -787,7 +787,7 @@ func objectPosImpl(obj Object) token.Pos {
 //line ast/scope.gom:141
 	case option.Option_Some[ObjectDecl]:
 //line ast/scope.gom:141
-		return ObjectDeclPos(obj, v16.V0)
+		return objectDeclPos(obj, v16.V0)
 //line ast/scope.gom:141
 	case option.Option_None[ObjectDecl]:
 //line ast/scope.gom:142

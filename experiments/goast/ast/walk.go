@@ -12,7 +12,7 @@ import (
 type VisitorFn = func(option.Option[Node]) any
 
 //line ast/walk.gom:9
-func NextVisitor(v func(option.Option[Node]) any, node Node) option.Option[func(option.Option[Node]) any] {
+func nextVisitor(v func(option.Option[Node]) any, node Node) option.Option[func(option.Option[Node]) any] {
 //line ast/walk.gom:10
 	tmp1 := option.Option[Node](option.Option_Some[Node]{V0: node})
 //line ast/walk.gom:10
@@ -35,7 +35,7 @@ func NextVisitor(v func(option.Option[Node]) any, node Node) option.Option[func(
 }
 
 //line ast/walk.gom:14
-func FinishVisit(v func(option.Option[Node]) any) struct{} {
+func finishVisit(v func(option.Option[Node]) any) struct{} {
 //line ast/walk.gom:14
 	tmp3 := option.Option[Node](option.Option_None[Node]{})
 //line ast/walk.gom:14
@@ -1083,7 +1083,7 @@ func ChildrenList(node Node) list.List[Node] {
 //line ast/walk.gom:299
 func Walk(v func(option.Option[Node]) any, node Node) struct{} {
 //line ast/walk.gom:299
-	tmp315 := NextVisitor(v, node)
+	tmp315 := nextVisitor(v, node)
 //line ast/walk.gom:300
 	switch v9 := tmp315.(type) {
 //line ast/walk.gom:300
@@ -1101,7 +1101,7 @@ func Walk(v func(option.Option[Node]) any, node Node) struct{} {
 //line ast/walk.gom:301
 		}
 //line ast/walk.gom:301
-		return FinishVisit(tmp317)
+		return finishVisit(tmp317)
 //line ast/walk.gom:300
 	case option.Option_None[func(option.Option[Node]) any]:
 //line ast/walk.gom:300
@@ -1116,13 +1116,13 @@ func Walk(v func(option.Option[Node]) any, node Node) struct{} {
 }
 
 //line ast/walk.gom:304
-func InspectVisit(f func(option.Option[Node]) bool, node option.Option[Node]) any {
+func inspectVisit(f func(option.Option[Node]) bool, node option.Option[Node]) any {
 //line ast/walk.gom:304
 	tmp320 := f(node)
 //line ast/walk.gom:304
 	if tmp320 {
 //line ast/walk.gom:305
-		tmp321 := MakeInspector(f)
+		tmp321 := makeInspector(f)
 //line ast/walk.gom:305
 		r := any(tmp321)
 //line ast/walk.gom:306
@@ -1139,11 +1139,11 @@ func InspectVisit(f func(option.Option[Node]) bool, node option.Option[Node]) an
 }
 
 //line ast/walk.gom:309
-func MakeInspector(f func(option.Option[Node]) bool) func(option.Option[Node]) any {
+func makeInspector(f func(option.Option[Node]) bool) func(option.Option[Node]) any {
 //line ast/walk.gom:309
 	return func(node option.Option[Node]) any {
 //line ast/walk.gom:309
-		return InspectVisit(f, node)
+		return inspectVisit(f, node)
 //line ast/walk.gom:309
 	}
 //line ast/walk.gom:309
@@ -1152,7 +1152,7 @@ func MakeInspector(f func(option.Option[Node]) bool) func(option.Option[Node]) a
 //line ast/walk.gom:311
 func Inspect(node Node, f func(option.Option[Node]) bool) struct{} {
 //line ast/walk.gom:311
-	tmp322 := MakeInspector(f)
+	tmp322 := makeInspector(f)
 //line ast/walk.gom:311
 	return Walk(tmp322, node)
 //line ast/walk.gom:311
@@ -1179,7 +1179,7 @@ func PreorderList(root Node) list.List[Node] {
 }
 
 //line ast/walk.gom:320
-func PreorderStackRec(f func(Node, []Node) bool, node Node, stack []Node) struct{} {
+func preorderStackRec(f func(Node, []Node) bool, node Node, stack []Node) struct{} {
 //line ast/walk.gom:320
 	tmp326 := f(node, stack)
 //line ast/walk.gom:320
@@ -1193,7 +1193,7 @@ func PreorderStackRec(f func(Node, []Node) bool, node Node, stack []Node) struct
 //line ast/walk.gom:324
 		for _, child := range tmp328 {
 //line ast/walk.gom:324
-			PreorderStackRec(f, child, nextStack)
+			preorderStackRec(f, child, nextStack)
 //line ast/walk.gom:324
 		}
 //line ast/walk.gom:325
@@ -1210,6 +1210,6 @@ func PreorderStackRec(f func(Node, []Node) bool, node Node, stack []Node) struct
 //line ast/walk.gom:328
 func PreorderStack(root Node, stack []Node, f func(Node, []Node) bool) struct{} {
 //line ast/walk.gom:329
-	return PreorderStackRec(f, root, stack)
+	return preorderStackRec(f, root, stack)
 //line ast/walk.gom:328
 }

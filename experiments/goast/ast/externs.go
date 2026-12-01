@@ -52,7 +52,7 @@ var _ func(*Field, []*Ident) struct{} = setFieldNames
 var _ func(*FieldList, []*Field) struct{} = setFieldListList
 
 //line ast/externs.gom:32
-var _ func(*CompositeLit, []Expr) struct{} = SetCompositeElts
+var _ func(*CompositeLit, []Expr) struct{} = setCompositeElts
 
 //line ast/externs.gom:35
 var _ func(*CompositeLit, bool) struct{} = setCompositeIncomplete
@@ -67,13 +67,13 @@ var _ func(*InterfaceType, bool) struct{} = setInterfaceIncomplete
 var _ func(*ValueSpec, []*Ident) struct{} = setValueSpecNames
 
 //line ast/externs.gom:47
-var _ func(*ValueSpec, []Expr) struct{} = SetValueSpecValues
+var _ func(*ValueSpec, []Expr) struct{} = setValueSpecValues
 
 //line ast/externs.gom:50
-var _ func(*GenDecl, []Spec) struct{} = SetGenDeclSpecs
+var _ func(*GenDecl, []Spec) struct{} = setGenDeclSpecs
 
 //line ast/externs.gom:53
-var _ func(*File, []Decl) struct{} = SetFileDecls
+var _ func(*File, []Decl) struct{} = setFileDecls
 
 //line ast/externs.gom:56
 var _ func(string) string = trimLeftSpace

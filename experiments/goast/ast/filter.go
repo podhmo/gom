@@ -34,7 +34,7 @@ func filterIdentList(xs []*Ident, f func(string) bool) []*Ident {
 }
 
 //line ast/filter.gom:10
-func FieldName(x Expr) *Ident {
+func fieldName(x Expr) *Ident {
 //line ast/filter.gom:10
 	for {
 //line ast/filter.gom:11
@@ -279,7 +279,7 @@ func filterFieldList(fields *FieldList, filter func(string) bool, export bool) b
 //line ast/filter.gom:29
 			if tmp17 {
 //line ast/filter.gom:30
-				name := FieldName(x.Type)
+				name := fieldName(x.Type)
 //line ast/filter.gom:31
 				tmp18 := rt.PtrIsNil[Ident](name)
 //line ast/filter.gom:31
@@ -331,7 +331,7 @@ func filterFieldList(fields *FieldList, filter func(string) bool, export bool) b
 //line ast/filter.gom:39
 			if tmp21 {
 //line ast/filter.gom:39
-				FilterType(x.Type, filter, export)
+				filterType(x.Type, filter, export)
 //line ast/filter.gom:39
 				_ = struct{}{}
 //line ast/filter.gom:39
@@ -378,9 +378,9 @@ func filterCompositeLit(lit *CompositeLit, filter func(string) bool, export bool
 //line ast/filter.gom:49
 	n := rt.SliceLen[Expr](x.Elts)
 //line ast/filter.gom:50
-	elts := FilterExprList(x.Elts, filter, export)
+	elts := filterExprList(x.Elts, filter, export)
 //line ast/filter.gom:51
-	SetCompositeElts(lit, elts)
+	setCompositeElts(lit, elts)
 //line ast/filter.gom:52
 	tmp26 := rt.SliceLen[Expr](elts)
 //line ast/filter.gom:52
@@ -399,7 +399,7 @@ func filterCompositeLit(lit *CompositeLit, filter func(string) bool, export bool
 }
 
 //line ast/filter.gom:55
-func FilterExprList(xs []Expr, filter func(string) bool, export bool) []Expr {
+func filterExprList(xs []Expr, filter func(string) bool, export bool) []Expr {
 //line ast/filter.gom:56
 	tmp37 := func(exp Expr) bool {
 //line ast/filter.gom:57
@@ -752,7 +752,7 @@ func filterParamList(fields *FieldList, filter func(string) bool, export bool) b
 //line ast/filter.gom:84
 				tmp39 := rt.PtrGet[Field](field)
 //line ast/filter.gom:84
-				return FilterType(tmp39.Type, filter, export)
+				return filterType(tmp39.Type, filter, export)
 //line ast/filter.gom:84
 			}
 //line ast/filter.gom:83
@@ -765,7 +765,7 @@ func filterParamList(fields *FieldList, filter func(string) bool, export bool) b
 }
 
 //line ast/filter.gom:88
-func FilterType(typ Expr, f func(string) bool, export bool) bool {
+func filterType(typ Expr, f func(string) bool, export bool) bool {
 //line ast/filter.gom:88
 	for {
 //line ast/filter.gom:89
@@ -939,7 +939,7 @@ func FilterType(typ Expr, f func(string) bool, export bool) bool {
 //line ast/filter.gom:109
 			tv3 := rt.PtrGet[MapType](v4.V0)
 //line ast/filter.gom:110
-			tmp69 := FilterType(tv3.Key, f, export)
+			tmp69 := filterType(tv3.Key, f, export)
 //line ast/filter.gom:110
 			if tmp69 {
 //line ast/filter.gom:110
@@ -947,7 +947,7 @@ func FilterType(typ Expr, f func(string) bool, export bool) bool {
 //line ast/filter.gom:110
 			} else {
 //line ast/filter.gom:110
-				return FilterType(tv3.Value, f, export)
+				return filterType(tv3.Value, f, export)
 //line ast/filter.gom:110
 			}
 //line ast/filter.gom:89
@@ -970,13 +970,13 @@ func FilterType(typ Expr, f func(string) bool, export bool) bool {
 }
 
 //line ast/filter.gom:116
-func FilterTypeOption(typ option.Option[Expr], f func(string) bool, export bool) bool {
+func filterTypeOption(typ option.Option[Expr], f func(string) bool, export bool) bool {
 //line ast/filter.gom:117
 	switch v5 := typ.(type) {
 //line ast/filter.gom:117
 	case option.Option_Some[Expr]:
 //line ast/filter.gom:117
-		return FilterType(v5.V0, f, export)
+		return filterType(v5.V0, f, export)
 //line ast/filter.gom:117
 	case option.Option_None[Expr]:
 //line ast/filter.gom:118
@@ -991,7 +991,7 @@ func FilterTypeOption(typ option.Option[Expr], f func(string) bool, export bool)
 }
 
 //line ast/filter.gom:121
-func FilterSpec(spec Spec, f func(string) bool, export bool) bool {
+func filterSpec(spec Spec, f func(string) bool, export bool) bool {
 //line ast/filter.gom:122
 	switch v6 := spec.(type) {
 //line ast/filter.gom:122
@@ -1007,11 +1007,11 @@ func FilterSpec(spec Spec, f func(string) bool, export bool) bool {
 //line ast/filter.gom:124
 		names := filterIdentList(sv.Names, f)
 //line ast/filter.gom:125
-		values := FilterExprList(sv.Values, f, export)
+		values := filterExprList(sv.Values, f, export)
 //line ast/filter.gom:126
 		setValueSpecNames(tmp76, names)
 //line ast/filter.gom:127
-		SetValueSpecValues(tmp76, values)
+		setValueSpecValues(tmp76, values)
 //line ast/filter.gom:128
 		tmp77 := rt.SliceLen[*Ident](names)
 //line ast/filter.gom:128
@@ -1021,7 +1021,7 @@ func FilterSpec(spec Spec, f func(string) bool, export bool) bool {
 //line ast/filter.gom:129
 			if export {
 //line ast/filter.gom:129
-				FilterTypeOption(sv.Type, f, export)
+				filterTypeOption(sv.Type, f, export)
 //line ast/filter.gom:129
 				_ = struct{}{}
 //line ast/filter.gom:129
@@ -1051,7 +1051,7 @@ func FilterSpec(spec Spec, f func(string) bool, export bool) bool {
 //line ast/filter.gom:136
 			if export {
 //line ast/filter.gom:136
-				FilterType(sv1.Type, f, export)
+				filterType(sv1.Type, f, export)
 //line ast/filter.gom:136
 				_ = struct{}{}
 //line ast/filter.gom:136
@@ -1069,7 +1069,7 @@ func FilterSpec(spec Spec, f func(string) bool, export bool) bool {
 //line ast/filter.gom:139
 			if tmp81 {
 //line ast/filter.gom:139
-				return FilterType(sv1.Type, f, export)
+				return filterType(sv1.Type, f, export)
 //line ast/filter.gom:139
 			} else {
 //line ast/filter.gom:139
@@ -1088,11 +1088,11 @@ func FilterSpec(spec Spec, f func(string) bool, export bool) bool {
 }
 
 //line ast/filter.gom:145
-func FilterSpecList(xs []Spec, f func(string) bool, export bool) []Spec {
+func filterSpecList(xs []Spec, f func(string) bool, export bool) []Spec {
 //line ast/filter.gom:146
 	tmp84 := func(spec Spec) bool {
 //line ast/filter.gom:146
-		return FilterSpec(spec, f, export)
+		return filterSpec(spec, f, export)
 //line ast/filter.gom:146
 	}
 //line ast/filter.gom:146
@@ -1115,9 +1115,9 @@ func FilterDecl(decl Decl, f func(string) bool, export bool) bool {
 //line ast/filter.gom:150
 		dv := rt.PtrGet[GenDecl](tmp86)
 //line ast/filter.gom:151
-		specs := FilterSpecList(dv.Specs, f, export)
+		specs := filterSpecList(dv.Specs, f, export)
 //line ast/filter.gom:152
-		SetGenDeclSpecs(tmp86, specs)
+		setGenDeclSpecs(tmp86, specs)
 //line ast/filter.gom:153
 		tmp87 := rt.SliceLen[Spec](specs)
 //line ast/filter.gom:153
@@ -1152,7 +1152,7 @@ func filterFile(src *File, f func(string) bool, export bool) bool {
 //line ast/filter.gom:165
 	decls := filterSlice[Decl](sv.Decls, tmp90)
 //line ast/filter.gom:166
-	SetFileDecls(src, decls)
+	setFileDecls(src, decls)
 //line ast/filter.gom:167
 	tmp91 := rt.SliceLen[Decl](decls)
 //line ast/filter.gom:167

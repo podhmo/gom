@@ -138,7 +138,7 @@ func TestPreorderVisitsParentBeforeChildren(t *testing.T) {
 //line ast/basic_test.gom:35
 	tmp46 := PreorderList(tmp45)
 //line ast/basic_test.gom:35
-	labels := list.Map[Node, string](WalkLabel, tmp46)
+	labels := list.Map[Node, string](walkLabel, tmp46)
 //line ast/basic_test.gom:36
 	tmp47 := list.List[string]{"binary", "x", "y"}
 //line ast/basic_test.gom:36

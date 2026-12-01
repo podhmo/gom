@@ -21,7 +21,7 @@ func posPlusLen(p token.Pos, s string) token.Pos {
 }
 
 //line ast/positions.gom:9
-func FirstExprPos(xs []Expr) token.Pos {
+func firstExprPos(xs []Expr) token.Pos {
 //line ast/positions.gom:9
 	var tmp3 option.Option[Expr]
 //line ast/positions.gom:9
@@ -48,7 +48,7 @@ func FirstExprPos(xs []Expr) token.Pos {
 }
 
 //line ast/positions.gom:14
-func LastExprEnd(xs []Expr) token.Pos {
+func lastExprEnd(xs []Expr) token.Pos {
 //line ast/positions.gom:14
 	tmp6 := rt.SliceLen[Expr](xs)
 //line ast/positions.gom:14
@@ -79,7 +79,7 @@ func LastExprEnd(xs []Expr) token.Pos {
 }
 
 //line ast/positions.gom:19
-func FirstStmtEnd(xs []Stmt) token.Pos {
+func firstStmtEnd(xs []Stmt) token.Pos {
 //line ast/positions.gom:19
 	var tmp11 option.Option[Stmt]
 //line ast/positions.gom:19
@@ -106,7 +106,7 @@ func FirstStmtEnd(xs []Stmt) token.Pos {
 }
 
 //line ast/positions.gom:24
-func LastStmtEnd(xs []Stmt) token.Pos {
+func lastStmtEnd(xs []Stmt) token.Pos {
 //line ast/positions.gom:24
 	tmp14 := rt.SliceLen[Stmt](xs)
 //line ast/positions.gom:24
@@ -137,7 +137,7 @@ func LastStmtEnd(xs []Stmt) token.Pos {
 }
 
 //line ast/positions.gom:29
-func FirstSpecEnd(xs []Spec) token.Pos {
+func firstSpecEnd(xs []Spec) token.Pos {
 //line ast/positions.gom:29
 	var tmp19 option.Option[Spec]
 //line ast/positions.gom:29
@@ -164,7 +164,7 @@ func FirstSpecEnd(xs []Spec) token.Pos {
 }
 
 //line ast/positions.gom:34
-func LastDeclEnd(xs []Decl) token.Pos {
+func lastDeclEnd(xs []Decl) token.Pos {
 //line ast/positions.gom:34
 	tmp22 := rt.SliceLen[Decl](xs)
 //line ast/positions.gom:34
@@ -1513,7 +1513,7 @@ func (x *BadStmt) End() token.Pos {
 }
 
 //line ast/positions.gom:468
-func DeclStmtPos(x *DeclStmt, _ struct{}) token.Pos {
+func declStmtPos(x *DeclStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:469
 	v := rt.PtrGet[DeclStmt](x)
 //line ast/positions.gom:470
@@ -1524,12 +1524,12 @@ func DeclStmtPos(x *DeclStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:468
 func (x *DeclStmt) Pos() token.Pos {
 //line ast/positions.gom:468
-	return DeclStmtPos(x, struct{}{})
+	return declStmtPos(x, struct{}{})
 //line ast/positions.gom:468
 }
 
 //line ast/positions.gom:474
-func DeclStmtEnd(x *DeclStmt, _ struct{}) token.Pos {
+func declStmtEnd(x *DeclStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:475
 	v := rt.PtrGet[DeclStmt](x)
 //line ast/positions.gom:476
@@ -1540,7 +1540,7 @@ func DeclStmtEnd(x *DeclStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:474
 func (x *DeclStmt) End() token.Pos {
 //line ast/positions.gom:474
-	return DeclStmtEnd(x, struct{}{})
+	return declStmtEnd(x, struct{}{})
 //line ast/positions.gom:474
 }
 
@@ -1617,7 +1617,7 @@ func (x *LabeledStmt) End() token.Pos {
 }
 
 //line ast/positions.gom:506
-func ExprStmtPos(x *ExprStmt, _ struct{}) token.Pos {
+func exprStmtPos(x *ExprStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:507
 	v := rt.PtrGet[ExprStmt](x)
 //line ast/positions.gom:508
@@ -1628,12 +1628,12 @@ func ExprStmtPos(x *ExprStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:506
 func (x *ExprStmt) Pos() token.Pos {
 //line ast/positions.gom:506
-	return ExprStmtPos(x, struct{}{})
+	return exprStmtPos(x, struct{}{})
 //line ast/positions.gom:506
 }
 
 //line ast/positions.gom:512
-func ExprStmtEnd(x *ExprStmt, _ struct{}) token.Pos {
+func exprStmtEnd(x *ExprStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:513
 	v := rt.PtrGet[ExprStmt](x)
 //line ast/positions.gom:514
@@ -1644,7 +1644,7 @@ func ExprStmtEnd(x *ExprStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:512
 func (x *ExprStmt) End() token.Pos {
 //line ast/positions.gom:512
-	return ExprStmtEnd(x, struct{}{})
+	return exprStmtEnd(x, struct{}{})
 //line ast/positions.gom:512
 }
 
@@ -1717,7 +1717,7 @@ func assignStmtPos(x *AssignStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:545
 	v := rt.PtrGet[AssignStmt](x)
 //line ast/positions.gom:546
-	return FirstExprPos(v.Lhs)
+	return firstExprPos(v.Lhs)
 //line ast/positions.gom:544
 }
 
@@ -1733,7 +1733,7 @@ func assignStmtEnd(x *AssignStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:551
 	v := rt.PtrGet[AssignStmt](x)
 //line ast/positions.gom:552
-	return LastExprEnd(v.Rhs)
+	return lastExprEnd(v.Rhs)
 //line ast/positions.gom:550
 }
 
@@ -1835,7 +1835,7 @@ func returnStmtEnd(x *ReturnStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:591
 	if tmp80 {
 //line ast/positions.gom:591
-		return LastExprEnd(v.Results)
+		return lastExprEnd(v.Results)
 //line ast/positions.gom:591
 	} else {
 //line ast/positions.gom:591
@@ -1887,7 +1887,7 @@ func blockStmtEnd(x *BlockStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:604
 		if tmp82 {
 //line ast/positions.gom:604
-			return LastStmtEnd(v.List)
+			return lastStmtEnd(v.List)
 //line ast/positions.gom:604
 		} else {
 //line ast/positions.gom:604
@@ -1979,7 +1979,7 @@ func caseClauseEnd(x *CaseClause, _ struct{}) token.Pos {
 //line ast/positions.gom:633
 	if tmp87 {
 //line ast/positions.gom:633
-		return LastStmtEnd(v.Body)
+		return lastStmtEnd(v.Body)
 //line ast/positions.gom:633
 	} else {
 //line ast/positions.gom:633
@@ -2087,7 +2087,7 @@ func commClauseEnd(x *CommClause, _ struct{}) token.Pos {
 //line ast/positions.gom:672
 	if tmp89 {
 //line ast/positions.gom:672
-		return LastStmtEnd(v.Body)
+		return lastStmtEnd(v.Body)
 //line ast/positions.gom:672
 	} else {
 //line ast/positions.gom:672
@@ -2327,7 +2327,7 @@ func valueSpecEnd(x *ValueSpec, _ struct{}) token.Pos {
 //line ast/positions.gom:753
 	if tmp99 {
 //line ast/positions.gom:753
-		return LastExprEnd(v.Values)
+		return lastExprEnd(v.Values)
 //line ast/positions.gom:753
 	} else {
 //line ast/positions.gom:755
@@ -2451,7 +2451,7 @@ func genDeclEnd(x *GenDecl, _ struct{}) token.Pos {
 //line ast/positions.gom:797
 	} else {
 //line ast/positions.gom:797
-		return FirstSpecEnd(v.Specs)
+		return firstSpecEnd(v.Specs)
 //line ast/positions.gom:797
 	}
 //line ast/positions.gom:795
@@ -2533,7 +2533,7 @@ func fileEnd(x *File, _ struct{}) token.Pos {
 //line ast/positions.gom:823
 	if tmp103 {
 //line ast/positions.gom:823
-		return LastDeclEnd(v.Decls)
+		return lastDeclEnd(v.Decls)
 //line ast/positions.gom:823
 	} else {
 //line ast/positions.gom:823
@@ -2803,7 +2803,7 @@ func StmtPos(x Stmt) token.Pos {
 //line ast/positions.gom:893
 	case Stmt_StmtDeclStmt:
 //line ast/positions.gom:894
-		return DeclStmtPos(v31.V0, struct{}{})
+		return declStmtPos(v31.V0, struct{}{})
 //line ast/positions.gom:893
 	case Stmt_StmtEmpty:
 //line ast/positions.gom:895
@@ -2815,7 +2815,7 @@ func StmtPos(x Stmt) token.Pos {
 //line ast/positions.gom:893
 	case Stmt_StmtExprStmt:
 //line ast/positions.gom:897
-		return ExprStmtPos(v31.V0, struct{}{})
+		return exprStmtPos(v31.V0, struct{}{})
 //line ast/positions.gom:893
 	case Stmt_StmtSend:
 //line ast/positions.gom:898
@@ -2900,7 +2900,7 @@ func StmtEnd(x Stmt) token.Pos {
 //line ast/positions.gom:917
 	case Stmt_StmtDeclStmt:
 //line ast/positions.gom:918
-		return DeclStmtEnd(v32.V0, struct{}{})
+		return declStmtEnd(v32.V0, struct{}{})
 //line ast/positions.gom:917
 	case Stmt_StmtEmpty:
 //line ast/positions.gom:919
@@ -2912,7 +2912,7 @@ func StmtEnd(x Stmt) token.Pos {
 //line ast/positions.gom:917
 	case Stmt_StmtExprStmt:
 //line ast/positions.gom:921
-		return ExprStmtEnd(v32.V0, struct{}{})
+		return exprStmtEnd(v32.V0, struct{}{})
 //line ast/positions.gom:917
 	case Stmt_StmtSend:
 //line ast/positions.gom:922

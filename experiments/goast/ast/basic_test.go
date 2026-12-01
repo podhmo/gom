@@ -16,7 +16,7 @@ func testPos(n int64) token.Pos {
 }
 
 //line ast/basic_test.gom:25
-func WalkLabel(x Node) string {
+func walkLabel(x Node) string {
 //line ast/basic_test.gom:26
 	switch v := x.(type) {
 //line ast/basic_test.gom:26

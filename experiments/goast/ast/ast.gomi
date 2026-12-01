@@ -206,30 +206,7 @@ import go "go/token"
 //gom:private fn trim_right_space (s: String) -> String
 //gom:private fn unquote (s: String) -> String
 
-fn walk_label (x: Node) -> String
-
-fn set_composite_elts (x: Ptr CompositeLit) (xs: Go.Slice Expr) -> Unit
-
-fn set_value_spec_values (x: Ptr ValueSpec) (xs: Go.Slice Expr) -> Unit
-
-fn set_gen_decl_specs (x: Ptr GenDecl) (xs: Go.Slice Spec) -> Unit
-
-fn set_file_decls (x: Ptr File) (xs: Go.Slice Decl) -> Unit
-
 type alias FilterFn = String -> Bool
-
-fn field_name (x: Expr) -> Ptr Ident
-
-//gom:result-notaint filter_expr_list 2
-fn filter_expr_list (xs: Go.Slice Expr) (filter: String -> Bool) (export: Bool) -> Go.Slice Expr
-
-fn filter_type (typ: Expr) (f: String -> Bool) (export: Bool) -> Bool
-
-fn filter_type_option (typ: Option Expr) (f: String -> Bool) (export: Bool) -> Bool
-
-fn filter_spec (spec: Spec) (f: String -> Bool) (export: Bool) -> Bool
-
-fn filter_spec_list (xs: Go.Slice Spec) (f: String -> Bool) (export: Bool) -> Go.Slice Spec
 
 //gom:result-notaint filter_decl 2
 fn filter_decl (decl: Decl) (f: String -> Bool) (export: Bool) -> Bool
@@ -237,51 +214,6 @@ fn filter_decl (decl: Decl) (f: String -> Bool) (export: Bool) -> Bool
 fn filter_decl_general (decl: Decl) (f: String -> Bool) -> Bool
 
 fn unparen (e: Expr) -> Expr
-
-type MergeDeclState = {
-  decls: List (Option Decl),
-  funcs: Go.Map String Int,
-  index: Int,
-  filtered: Int,
-}
-
-fn merge_push_decl (state: MergeDeclState) (decl: Option Decl) -> MergeDeclState
-
-//gom:result-notaint merge_process_decl 2
-fn merge_process_decl (state: MergeDeclState) (decl: Decl) (mode: Int) -> MergeDeclState
-
-//gom:result-notaint keep_some_decl 0
-fn keep_some_decl (x: Option Decl) -> Bool
-
-fn unwrap_some_decls (xs: List (Option Decl)) (acc: List Decl) -> List Decl
-
-fn first_expr_pos (xs: Go.Slice Expr) -> token.Pos
-
-fn last_expr_end (xs: Go.Slice Expr) -> token.Pos
-
-fn first_stmt_end (xs: Go.Slice Stmt) -> token.Pos
-
-fn last_stmt_end (xs: Go.Slice Stmt) -> token.Pos
-
-fn first_spec_end (xs: Go.Slice Spec) -> token.Pos
-
-fn last_decl_end (xs: Go.Slice Decl) -> token.Pos
-
-//gom:result-notaint decl_stmt_pos 1
-@method(Pos)
-fn (x: Ptr DeclStmt) decl_stmt_pos () -> token.Pos
-
-//gom:result-notaint decl_stmt_end 1
-@method(End)
-fn (x: Ptr DeclStmt) decl_stmt_end () -> token.Pos
-
-//gom:result-notaint expr_stmt_pos 1
-@method(Pos)
-fn (x: Ptr ExprStmt) expr_stmt_pos () -> token.Pos
-
-//gom:result-notaint expr_stmt_end 1
-@method(End)
-fn (x: Ptr ExprStmt) expr_stmt_end () -> token.Pos
 
 fn expr_pos (x: Expr) -> token.Pos
 
@@ -308,12 +240,6 @@ fn (s: Ptr AstScope) scope_lookup (name: String) -> Ptr Object
 
 @method(Insert)
 fn (s: Ptr AstScope) scope_insert (obj: Ptr Object) -> Ptr Object
-
-fn lhs_ident_named_list (name: String) (xs: List Expr) -> Option (Ptr Ident)
-
-fn lhs_ident_named (name: String) (xs: Go.Slice Expr) -> Option (Ptr Ident)
-
-fn object_decl_pos (obj: Object) (decl: ObjectDecl) -> token.Pos
 
 type ChanDir = { value: Int }
 
@@ -616,13 +542,6 @@ type DirectiveArg = { arg: String, pos: token.Pos }
 
 type alias VisitorFn = Option Node -> Go.Any
 
-//gom:noescape next_visitor 0
-fn next_visitor (v: Option Node -> Go.Any) (node: Node) -> Option (Option Node -> Go.Any)
-
-//gom:result-notaint finish_visit 0
-//gom:noescape finish_visit 0
-fn finish_visit (v: Option Node -> Go.Any) -> Unit
-
 //gom:result-notaint walk_expr 0 1
 fn walk_expr (v: Option Node -> Go.Any) (x: Expr) -> Unit
 
@@ -639,11 +558,6 @@ fn walk_decl (v: Option Node -> Go.Any) (x: Decl) -> Unit
 //gom:noescape walk 0
 fn walk (v: Option Node -> Go.Any) (node: Node) -> Unit
 
-//gom:result-notaint inspect_visit 1
-fn inspect_visit (f: Option Node -> Bool) (node: Option Node) -> Go.Any
-
-fn make_inspector (f: Option Node -> Bool) -> Option Node -> Go.Any
-
 //gom:result-notaint inspect 0 1
 fn inspect (node: Node) (f: Option Node -> Bool) -> Unit
 
@@ -652,10 +566,6 @@ fn preorder_list (root: Node) -> List Node
 
 //gom:result-notaint children_list 0
 fn children_list (node: Node) -> List Node
-
-//gom:result-notaint preorder_stack_rec 0 1 2
-//gom:noescape preorder_stack_rec 0
-fn preorder_stack_rec (f: Node -> Go.Slice Node -> Bool) (node: Node) (stack: Go.Slice Node) -> Unit
 
 //gom:result-notaint preorder_stack 0 1 2
 //gom:noescape preorder_stack 2

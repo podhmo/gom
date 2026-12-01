@@ -10,7 +10,7 @@ import (
 )
 
 //line ast/merge.gom:81
-type MergeDeclState struct {
+type mergeDeclState struct {
 //line ast/merge.gom:82
 	Decls list.List[option.Option[Decl]]
 //line ast/merge.gom:83
@@ -23,14 +23,14 @@ type MergeDeclState struct {
 }
 
 //line ast/merge.gom:81
-func gomShowInit_MergeDeclState() {
+func gomShowInit_mergeDeclState() {
 //line ast/merge.gom:81
-	_ = rt.RegisterShowRecord(rt.TypeOf[MergeDeclState](), false, "decls", "funcs", "index", "filtered")
+	_ = rt.RegisterShowRecord(rt.TypeOf[mergeDeclState](), false, "decls", "funcs", "index", "filtered")
 //line ast/merge.gom:81
 }
 
 //line ast/merge.gom:81
-var _ = func() bool { gomShowInit_MergeDeclState(); return true }()
+var _ = func() bool { gomShowInit_mergeDeclState(); return true }()
 
 //line ast/merge.gom:5
 func sortedFilenames(files map[string]*File) list.List[string] {
@@ -674,7 +674,7 @@ func listReplaceAt[A any](index int64, value A, xs list.List[A]) list.List[A] {
 }
 
 //line ast/merge.gom:88
-func MergePushDecl(state MergeDeclState, decl option.Option[Decl]) MergeDeclState {
+func mergePushDecl(state mergeDeclState, decl option.Option[Decl]) mergeDeclState {
 //line ast/merge.gom:89
 	tmp79 := list.List[option.Option[Decl]]{decl}
 //line ast/merge.gom:89
@@ -682,12 +682,12 @@ func MergePushDecl(state MergeDeclState, decl option.Option[Decl]) MergeDeclStat
 //line ast/merge.gom:89
 	tmp81 := state.Index + 1
 //line ast/merge.gom:89
-	return MergeDeclState{Decls: tmp80, Funcs: state.Funcs, Index: tmp81, Filtered: state.Filtered}
+	return mergeDeclState{Decls: tmp80, Funcs: state.Funcs, Index: tmp81, Filtered: state.Filtered}
 //line ast/merge.gom:88
 }
 
 //line ast/merge.gom:91
-func MergeProcessDecl(state MergeDeclState, decl Decl, mode int64) MergeDeclState {
+func mergeProcessDecl(state mergeDeclState, decl Decl, mode int64) mergeDeclState {
 //line ast/merge.gom:92
 	tmp117 := mode & 1
 //line ast/merge.gom:92
@@ -697,7 +697,7 @@ func MergeProcessDecl(state MergeDeclState, decl Decl, mode int64) MergeDeclStat
 //line ast/merge.gom:93
 		tmp119 := option.Option[Decl](option.Option_Some[Decl]{V0: decl})
 //line ast/merge.gom:93
-		return MergePushDecl(state, tmp119)
+		return mergePushDecl(state, tmp119)
 //line ast/merge.gom:92
 	} else {
 //line ast/merge.gom:96
@@ -707,13 +707,13 @@ func MergeProcessDecl(state MergeDeclState, decl Decl, mode int64) MergeDeclStat
 //line ast/merge.gom:120
 			tmp82 := option.Option[Decl](option.Option_Some[Decl]{V0: decl})
 //line ast/merge.gom:120
-			return MergePushDecl(state, tmp82)
+			return mergePushDecl(state, tmp82)
 //line ast/merge.gom:96
 		case Decl_DeclGen:
 //line ast/merge.gom:120
 			tmp83 := option.Option[Decl](option.Option_Some[Decl]{V0: decl})
 //line ast/merge.gom:120
-			return MergePushDecl(state, tmp83)
+			return mergePushDecl(state, tmp83)
 //line ast/merge.gom:96
 		case Decl_DeclFunc:
 //line ast/merge.gom:97
@@ -749,21 +749,21 @@ func MergeProcessDecl(state MergeDeclState, decl Decl, mode int64) MergeDeclStat
 //line ast/merge.gom:110
 							tmp93 := state.Filtered + 1
 //line ast/merge.gom:110
-							tmp94 := MergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp93}
+							tmp94 := mergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp93}
 //line ast/merge.gom:110
 							tmp95 := option.Option[Decl](option.Option_None[Decl]{})
 //line ast/merge.gom:110
-							return MergePushDecl(tmp94, tmp95)
+							return mergePushDecl(tmp94, tmp95)
 //line ast/merge.gom:103
 						case Decl_DeclGen:
 //line ast/merge.gom:110
 							tmp96 := state.Filtered + 1
 //line ast/merge.gom:110
-							tmp97 := MergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp96}
+							tmp97 := mergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp96}
 //line ast/merge.gom:110
 							tmp98 := option.Option[Decl](option.Option_None[Decl]{})
 //line ast/merge.gom:110
-							return MergePushDecl(tmp97, tmp98)
+							return mergePushDecl(tmp97, tmp98)
 //line ast/merge.gom:103
 						case Decl_DeclFunc:
 //line ast/merge.gom:104
@@ -779,21 +779,21 @@ func MergeProcessDecl(state MergeDeclState, decl Decl, mode int64) MergeDeclStat
 //line ast/merge.gom:106
 								tmp107 := state.Filtered + 1
 //line ast/merge.gom:106
-								tmp108 := MergeDeclState{Decls: decls2, Funcs: state.Funcs, Index: state.Index, Filtered: tmp107}
+								tmp108 := mergeDeclState{Decls: decls2, Funcs: state.Funcs, Index: state.Index, Filtered: tmp107}
 //line ast/merge.gom:106
 								tmp109 := option.Option[Decl](option.Option_Some[Decl]{V0: decl})
 //line ast/merge.gom:106
-								return MergePushDecl(tmp108, tmp109)
+								return mergePushDecl(tmp108, tmp109)
 //line ast/merge.gom:104
 							} else {
 //line ast/merge.gom:108
 								tmp101 := state.Filtered + 1
 //line ast/merge.gom:108
-								tmp102 := MergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp101}
+								tmp102 := mergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp101}
 //line ast/merge.gom:108
 								tmp103 := option.Option[Decl](option.Option_None[Decl]{})
 //line ast/merge.gom:108
-								return MergePushDecl(tmp102, tmp103)
+								return mergePushDecl(tmp102, tmp103)
 //line ast/merge.gom:104
 							}
 //line ast/merge.gom:104
@@ -807,11 +807,11 @@ func MergeProcessDecl(state MergeDeclState, decl Decl, mode int64) MergeDeclStat
 //line ast/merge.gom:110
 						tmp110 := state.Filtered + 1
 //line ast/merge.gom:110
-						tmp111 := MergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp110}
+						tmp111 := mergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp110}
 //line ast/merge.gom:110
 						tmp112 := option.Option[Decl](option.Option_None[Decl]{})
 //line ast/merge.gom:110
-						return MergePushDecl(tmp111, tmp112)
+						return mergePushDecl(tmp111, tmp112)
 //line ast/merge.gom:110
 					default:
 //line ast/merge.gom:102
@@ -823,11 +823,11 @@ func MergeProcessDecl(state MergeDeclState, decl Decl, mode int64) MergeDeclStat
 //line ast/merge.gom:112
 					tmp113 := state.Filtered + 1
 //line ast/merge.gom:112
-					tmp114 := MergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp113}
+					tmp114 := mergeDeclState{Decls: state.Decls, Funcs: state.Funcs, Index: state.Index, Filtered: tmp113}
 //line ast/merge.gom:112
 					tmp115 := option.Option[Decl](option.Option_None[Decl]{})
 //line ast/merge.gom:112
-					return MergePushDecl(tmp114, tmp115)
+					return mergePushDecl(tmp114, tmp115)
 //line ast/merge.gom:112
 				default:
 //line ast/merge.gom:100
@@ -841,7 +841,7 @@ func MergeProcessDecl(state MergeDeclState, decl Decl, mode int64) MergeDeclStat
 //line ast/merge.gom:116
 				tmp116 := option.Option[Decl](option.Option_Some[Decl]{V0: decl})
 //line ast/merge.gom:116
-				return MergePushDecl(state, tmp116)
+				return mergePushDecl(state, tmp116)
 //line ast/merge.gom:116
 			default:
 //line ast/merge.gom:98
@@ -860,7 +860,7 @@ func MergeProcessDecl(state MergeDeclState, decl Decl, mode int64) MergeDeclStat
 }
 
 //line ast/merge.gom:124
-func collectMergeFileDecls(state MergeDeclState, file *File, mode int64) MergeDeclState {
+func collectMergeFileDecls(state mergeDeclState, file *File, mode int64) mergeDeclState {
 //line ast/merge.gom:125
 	tmp122 := rt.PtrIsNil[File](file)
 //line ast/merge.gom:125
@@ -872,20 +872,20 @@ func collectMergeFileDecls(state MergeDeclState, file *File, mode int64) MergeDe
 //line ast/merge.gom:126
 		tmp120 := rt.PtrGet[File](file)
 //line ast/merge.gom:126
-		tmp121 := func(acc MergeDeclState, decl Decl) MergeDeclState {
+		tmp121 := func(acc mergeDeclState, decl Decl) mergeDeclState {
 //line ast/merge.gom:126
-			return MergeProcessDecl(acc, decl, mode)
+			return mergeProcessDecl(acc, decl, mode)
 //line ast/merge.gom:126
 		}
 //line ast/merge.gom:126
-		return rt.SliceFold[Decl, MergeDeclState](tmp120.Decls, tmp121, state)
+		return rt.SliceFold[Decl, mergeDeclState](tmp120.Decls, tmp121, state)
 //line ast/merge.gom:125
 	}
 //line ast/merge.gom:124
 }
 
 //line ast/merge.gom:129
-func collectMergeDecls(names list.List[string], files map[string]*File, mode int64, state MergeDeclState) MergeDeclState {
+func collectMergeDecls(names list.List[string], files map[string]*File, mode int64, state mergeDeclState) mergeDeclState {
 //line ast/merge.gom:129
 	for {
 //line ast/merge.gom:130
@@ -924,7 +924,7 @@ func collectMergeDecls(names list.List[string], files map[string]*File, mode int
 }
 
 //line ast/merge.gom:134
-func KeepSomeDecl(x option.Option[Decl]) bool {
+func keepSomeDecl(x option.Option[Decl]) bool {
 //line ast/merge.gom:135
 	switch x.(type) {
 //line ast/merge.gom:135
@@ -945,7 +945,7 @@ func KeepSomeDecl(x option.Option[Decl]) bool {
 }
 
 //line ast/merge.gom:139
-func UnwrapSomeDecls(xs list.List[option.Option[Decl]], acc list.List[Decl]) list.List[Decl] {
+func unwrapSomeDecls(xs list.List[option.Option[Decl]], acc list.List[Decl]) list.List[Decl] {
 //line ast/merge.gom:139
 	for {
 //line ast/merge.gom:140
@@ -1237,15 +1237,15 @@ func mergePackageFilesImpl(pkg *Package, mode int64) *File {
 //line ast/merge.gom:196
 	tmp172 := list.List[option.Option[Decl]]{}
 //line ast/merge.gom:196
-	initial := MergeDeclState{Decls: tmp172, Funcs: funcs, Index: 0, Filtered: 0}
+	initial := mergeDeclState{Decls: tmp172, Funcs: funcs, Index: 0, Filtered: 0}
 //line ast/merge.gom:197
 	declState := collectMergeDecls(names, pv.Files, mode, initial)
 //line ast/merge.gom:198
-	tmp173 := list.Filter[option.Option[Decl]](KeepSomeDecl, declState.Decls)
+	tmp173 := list.Filter[option.Option[Decl]](keepSomeDecl, declState.Decls)
 //line ast/merge.gom:198
 	tmp174 := list.List[Decl]{}
 //line ast/merge.gom:198
-	decls := UnwrapSomeDecls(tmp173, tmp174)
+	decls := unwrapSomeDecls(tmp173, tmp174)
 //line ast/merge.gom:199
 	seen := rt.MapMake[string, bool]()
 //line ast/merge.gom:200
