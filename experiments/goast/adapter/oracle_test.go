@@ -36,14 +36,6 @@ func concreteNodeName(v reflect.Value) string {
 	return "<invalid>"
 }
 
-func gomPreorderLabels(root gomast.Node) []string {
-	labels := []string{}
-	for _, node := range gomast.PreorderList(root) {
-		labels = append(labels, concreteNodeName(reflect.ValueOf(node)))
-	}
-	return labels
-}
-
 func stdPreorderLabels(root stdast.Node) []string {
 	labels := []string{}
 	stdast.Inspect(root, func(node stdast.Node) bool {
