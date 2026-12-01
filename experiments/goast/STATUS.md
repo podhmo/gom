@@ -106,13 +106,19 @@ selector/type assertion/index/slice/index-list/call suffixes, variadic call
 ellipses, pointer dereference expressions, composite literals including nested
 and key-value elements, function declarations and methods, function literals,
 blocks, return/branch statements, local const/var/type declarations, expression
-and assignment statements, send/inc-dec statements, empty statements, and
-semicolon consumption. Its oracle test converts the Gom AST through `ToGoNode`
-and compares the complete `go/ast.File` with stdlib `go/parser` under
-`SkipObjectResolution` for 93 valid-input cases. Comment association, control
-flow statements (`if`/`for`/`switch`/`select`/`go`/`defer`), labeled statements,
-type parameter declarations, error recovery, nesting limits, `ParseExpr`, and
-exact `parser.Mode` behavior remain unimplemented.
+and assignment statements, send/inc-dec statements, empty statements, labeled
+statements, `if` statements, classic and condition-only `for` statements, range
+statements, expression/type switches, select statements, receive expressions,
+`go`/`defer` statements, and semicolon consumption. Control-flow headers use an
+`expr_lev`-style parser state so composite literal braces are not confused with
+statement blocks, while expression nesting increments that level inside
+parentheses, call arguments, composite literal elements, and function literal
+bodies. Its oracle test converts the Gom AST through `ToGoNode` and compares
+the complete `go/ast.File` with stdlib `go/parser` under
+`SkipObjectResolution` for 121 valid-input cases. Comment association, type
+parameter declarations, error recovery, nesting limits, `ParseExpr`, exact
+`parser.Mode` behavior, and exact receive/channel-type reassociation remain
+unimplemented.
 
 ## TODO before calling the experiment complete
 
