@@ -182,3 +182,10 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - selector/type assertion/index/slice/call の suffix loop は、Go 側の `for` + mutable `x` を tail-recursive helper へ置き換えて写せた。self-tail recursion が Go loop へ lowering されるため、generated Go でも深い suffix chain を素朴に処理できる。
 - `Option Expr` は slice index/type assertion の nullable child を adapter 経由で Go の nil field へ自然に写せた。oracle は complete `go/ast.File` deep equality のままで、call ellipsis・3-index slice・type instance (`IndexListExpr`) まで位置込みで一致した。
 - 一方で Go parser は「operand を読んだ後に suffix を破壊的に伸ばす」形なので、Gom では suffix ごとの helper と再帰呼び出しへ分解が必要になる。機能不足ではないが、忠実さよりも control flow の書き換えが先行し、後続の composite literal/function literal 分岐では Go との差分が大きくなりやすい。
+
+## 追記: structural type grammar 移植で見えたこと (2026-12-02)
+
+- type grammar を expression grammar から分けると、`const x = 1` で問題になった backtracking 差分の一部は自然に解消した。`parse_type` が `=` を読みに行かず、array/pointer/map/channel/parenthesized type を閉じた再帰で扱える。
+- `IndexExpr` / `IndexListExpr` の pack 規則は list pattern (`[arg]`) で写せ、type instantiation を type grammar と expression suffix の両方から再利用できた。
+- 1-field record `ChanDir` は generated Go では named integer へ erase されるため、cross-package から record literal で構築せず `Go.conv value : ast.ChanDir` を使う必要があった。adapter 側では underlying integer conversion が効くが、Gom 側の構築記法としては record 宣言の見た目とずれる。
+- channel direction の `SEND | RECV` のような exported bit constant は `.gom` では作れない既知の制約がある。parser 内部では数値 literal を `ChanDir` へ変換して済むが、Go 互換 API 側へ露出するときは adapter constant が必要なまま。

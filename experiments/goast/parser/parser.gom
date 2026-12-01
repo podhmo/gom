@@ -357,7 +357,143 @@ fn parse_ident_list_loop (p: Ref ParserState) (acc: List (Ptr ast.Ident)) -> Lis
 
 fn parse_ident_list (p: Ref ParserState) -> List (Ptr ast.Ident) = parse_ident_list_loop p []
 
-fn parse_type (p: Ref ParserState) -> ast.Expr = parse_expr p
+fn parse_type_args_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr = {
+  let s0 = Ref.get p
+  if s0.tok == token.RBRACK || s0.tok == token.EOF { List.rev acc } else {
+    let arg = parse_type p
+    let acc2 = [arg, ..acc]
+    let s1 = Ref.get p
+    if s1.tok == token.COMMA { next0 p; parse_type_args_loop p acc2 } else { List.rev acc2 }
+  }
+}
+
+fn pack_index_expr (x: ast.Expr) (lbrack: token.Pos) (args: List ast.Expr) (rbrack: token.Pos) -> ast.Expr =
+  match args {
+    [arg] ->
+      ast.ExprIndex (Ptr.make (ast.IndexExpr { x = x, lbrack = lbrack, index = arg, rbrack = rbrack }))
+    _ ->
+      ast.ExprIndexList (Ptr.make (ast.IndexListExpr {
+        x = x,
+        lbrack = lbrack,
+        indices = slice_of_list args,
+        rbrack = rbrack,
+      }))
+  }
+
+fn parse_type_instance (p: Ref ParserState) (typ: ast.Expr) -> ast.Expr = {
+  let lbrack = expect p token.LBRACK
+  let args = parse_type_args_loop p []
+  let rbrack = expect p token.RBRACK
+  pack_index_expr typ lbrack args rbrack
+}
+
+fn parse_type_name (p: Ref ParserState) -> ast.Expr = {
+  let ident = parse_ident p
+  let s = Ref.get p
+  let typ =
+    if s.tok == token.PERIOD {
+      next0 p
+      let sel = parse_ident p
+      ast.ExprSelector (Ptr.make (ast.SelectorExpr { x = ast.ExprIdent ident, sel = sel }))
+    } else { ast.ExprIdent ident }
+  let s1 = Ref.get p
+  if s1.tok == token.LBRACK { parse_type_instance p typ } else { typ }
+}
+
+fn parse_array_type (p: Ref ParserState) -> ast.Expr = {
+  let lbrack = expect p token.LBRACK
+  let s0 = Ref.get p
+  let len =
+    if s0.tok == token.ELLIPSIS {
+      let pos = s0.pos
+      next0 p
+      Some (ast.ExprEllipsis (Ptr.make (ast.Ellipsis { ellipsis = pos, elt = None })))
+    } else {
+      if s0.tok != token.RBRACK { Some (parse_expr p) } else { None }
+    }
+  let _rbrack = expect p token.RBRACK
+  let elt = parse_type p
+  ast.ExprArrayType (Ptr.make (ast.ArrayType { lbrack = lbrack, len = len, elt = elt }))
+}
+
+fn parse_pointer_type (p: Ref ParserState) -> ast.Expr = {
+  let star = expect p token.MUL
+  ast.ExprStar (Ptr.make (ast.StarExpr { star = star, x = parse_type p }))
+}
+
+fn parse_map_type (p: Ref ParserState) -> ast.Expr = {
+  let pos = expect p token.MAP
+  let _lbrack = expect p token.LBRACK
+  let key = parse_type p
+  let _rbrack = expect p token.RBRACK
+  let value = parse_type p
+  ast.ExprMapType (Ptr.make (ast.MapType { map = pos, key = key, value = value }))
+}
+
+fn chan_dir (value: Int) -> ast.ChanDir = Go.conv value : ast.ChanDir
+
+fn parse_chan_type (p: Ref ParserState) -> ast.Expr = {
+  let s0 = Ref.get p
+  let pos = s0.pos
+  if s0.tok == token.CHAN {
+    next0 p
+    let s1 = Ref.get p
+    if s1.tok == token.ARROW {
+      let arrow = s1.pos
+      next0 p
+      let value = parse_type p
+      ast.ExprChanType (Ptr.make (ast.ChanType {
+        begin = pos,
+        arrow = arrow,
+        dir = chan_dir 1,
+        value = value,
+      }))
+    } else {
+      let value = parse_type p
+      ast.ExprChanType (Ptr.make (ast.ChanType {
+        begin = pos,
+        arrow = token.NoPos,
+        dir = chan_dir 3,
+        value = value,
+      }))
+    }
+  } else {
+    let arrow = expect p token.ARROW
+    let _chan = expect p token.CHAN
+    let value = parse_type p
+    ast.ExprChanType (Ptr.make (ast.ChanType {
+      begin = pos,
+      arrow = arrow,
+      dir = chan_dir 2,
+      value = value,
+    }))
+  }
+}
+
+fn parse_type (p: Ref ParserState) -> ast.Expr = {
+  let s = Ref.get p
+  if s.tok == token.IDENT { parse_type_name p } else {
+    if s.tok == token.LBRACK { parse_array_type p } else {
+      if s.tok == token.MUL { parse_pointer_type p } else {
+        if s.tok == token.MAP { parse_map_type p } else {
+          if s.tok == token.CHAN || s.tok == token.ARROW { parse_chan_type p } else {
+            if s.tok == token.LPAREN {
+              let lparen = s.pos
+              next0 p
+              let typ = parse_type p
+              let rparen = expect p token.RPAREN
+              ast.ExprParen (Ptr.make (ast.ParenExpr { lparen = lparen, x = typ, rparen = rparen }))
+            } else {
+              add_error p s.pos "expected type"
+              next0 p
+              ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s.pos }))
+            }
+          }
+        }
+      }
+    }
+  }
+}
 
 fn parse_value_tail (p: Ref ParserState) (keyword: token.Token) -> (Option ast.Expr, List ast.Expr) = {
   let s0 = Ref.get p

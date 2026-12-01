@@ -97,15 +97,17 @@ order, `Pos`/`End`, and exported syntax fields.
 
 The first `experiments/goast/parser` increment now covers the package clause,
 single and parenthesized import declarations, const/var declarations, simple
-non-generic type declarations and aliases, simple identifier types,
+non-generic type declarations and aliases, qualified and instantiated type
+names, array/pointer/map/channel/parenthesized types,
 identifier/basic-literal/parenthesized/unary/binary expressions, selector/type
 assertion/index/slice/index-list/call suffixes, variadic call ellipses, pointer
 dereference expressions, and semicolon consumption. Its oracle test converts
 the Gom AST through `ToGoNode` and compares the complete `go/ast.File` with
-stdlib `go/parser` under `SkipObjectResolution` for 31 valid-input cases.
-Comment association, function declarations, statements, full type grammar,
-type parameter declarations, composite literals, error recovery, nesting
-limits, `ParseExpr`, and exact `parser.Mode` behavior remain unimplemented.
+stdlib `go/parser` under `SkipObjectResolution` for 43 valid-input cases.
+Comment association, function declarations, statements, struct/func/interface
+type grammar, type parameter declarations, composite literals, error recovery,
+nesting limits, `ParseExpr`, and exact `parser.Mode` behavior remain
+unimplemented.
 
 ## TODO before calling the experiment complete
 
