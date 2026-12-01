@@ -35,6 +35,7 @@ Currently verified:
 - Gom smoke tests for comments, positions, traversal control flow, scope, unparen, and generated-file detection (12/12 passing, zero warnings)
 - Go-oracle tests for expression positions, preorder traversal, and `Unparen`
 - parser-backed oracle tests covering preorder child order across the broad fixture's interior node shapes, including adapter round-trip conversion
+- real-Go-file corpus oracle tests using small non-test files from GOROOT's `go/ast`, `go/parser`, `go/scanner`, and `go/token` packages, comparing both preorder order and adapter round-trip conversion
 
 Known temporary regressions in this layer:
 
@@ -49,18 +50,17 @@ Known temporary regressions in this layer:
 | Stage 1: faithful `go/ast` port | Done | Stacked PR #459 |
 | Stage 2: idiomatic core | Mostly done | Stacked PR #460; core sums, `Option` boundaries, positions/filter/merge/walk, and the first conversion adapter are in place |
 | Stage 3: tree-shaped modernization | In progress | Stacked PR #462; traversal is tree-shaped and parser-backed preorder oracle coverage exists |
-| Stage 4: final oracle audit | Not complete | Broad fixture coverage exists, but a larger parser corpus and the missing adapter APIs still need audit |
+| Stage 4: final oracle audit | Not complete | Broad fixture and real-file parser corpus coverage exist, but the missing adapter APIs still need audit |
 | Parser rewrite | Not started | Conditional on the AST boundary stabilizing |
 
 ## TODO before calling the experiment complete
 
 Highest priority:
 
-1. Extend the parser-backed oracle from one broad fixture to a corpus of real Go files, comparing both preorder order and adapter round-trip behavior.
-2. Resolve the shim inventory recorded in `docs/sketch/2026-12-01-go-ast-port-findings.md`: remove clearly dead helpers such as `slice_concat`, move stage-1-only constants such as `MergeMode` out of the core or delete them, and decide whether in-place filter setters remain in core or move behind the adapter boundary.
-3. Finish readability cleanup in `positions.gom` where variant-local boundary expressions are still repetitive.
-4. Reconstruct or explicitly reject the missing adapter-level APIs: `Print`/`Fprint`, `CommentMap`, `SortImports`, `NewPackage`, and any exact interface adapters still needed for compatibility.
-5. Run the final Go-oracle audit and fix regressions before considering the AST rewrite complete.
+1. Resolve the shim inventory recorded in `docs/sketch/2026-12-01-go-ast-port-findings.md`: remove clearly dead helpers such as `slice_concat`, move stage-1-only constants such as `MergeMode` out of the core or delete them, and decide whether in-place filter setters remain in core or move behind the adapter boundary.
+2. Finish readability cleanup in `positions.gom` where variant-local boundary expressions are still repetitive.
+3. Reconstruct or explicitly reject the missing adapter-level APIs: `Print`/`Fprint`, `CommentMap`, `SortImports`, `NewPackage`, and any exact interface adapters still needed for compatibility.
+4. Run the final Go-oracle audit and fix regressions before considering the AST rewrite complete.
 
 Parser rewrite milestones, if the AST experiment proceeds that far:
 

@@ -5,8 +5,12 @@ import (
 	stdast "go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
+	"path/filepath"
 	"reflect"
+	"runtime"
 	"sort"
+	"strings"
 	"testing"
 
 	gomast "github.com/podhmo/gom/experiments/goast/ast"
@@ -232,5 +236,75 @@ func TestOracleFixtureCoversOrderedNodeShapes(t *testing.T) {
 	}
 	if len(missing) != 0 {
 		t.Fatalf("fixture does not produce required node types: %v\nseen: %v", missing, uniqueSorted(stdPreorderLabels(stdFile)))
+	}
+}
+
+func realGoCorpusFiles(t *testing.T) []string {
+	t.Helper()
+	goroot := runtime.GOROOT()
+	if goroot == "" {
+		t.Skip("GOROOT is unavailable")
+	}
+	packages := []string{"go/ast", "go/parser", "go/scanner", "go/token"}
+	files := []string{}
+	for _, pkg := range packages {
+		dir := filepath.Join(goroot, "src", filepath.FromSlash(pkg))
+		count := 0
+		err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if entry.IsDir() {
+				if entry.Name() == "testdata" {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if count >= 5 || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
+				return nil
+			}
+			info, err := entry.Info()
+			if err != nil {
+				return err
+			}
+			if info.Size() > 32768 {
+				return nil
+			}
+			files = append(files, path)
+			count++
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(files) == 0 {
+		t.Skip("no small Go source files found in GOROOT corpus packages")
+	}
+	return files
+}
+
+func TestRealGoCorpusPreorderAndRoundTripMatchOracle(t *testing.T) {
+	for _, filename := range realGoCorpusFiles(t) {
+		filename := filename
+		t.Run(filepath.ToSlash(strings.TrimPrefix(filename, runtime.GOROOT()+string(filepath.Separator))), func(t *testing.T) {
+			fset := token.NewFileSet()
+			stdFile, err := parser.ParseFile(fset, filename, nil, parser.ParseComments)
+			if err != nil {
+				t.Fatal(err)
+			}
+			root, err := FromGoNode(stdFile)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := stdPreorderKeys(stdFile)
+			assertPreorderKeysEqual(t, gomPreorderKeys(root), want)
+
+			roundTripped, err := ToGoNode(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			assertPreorderKeysEqual(t, stdPreorderKeys(roundTripped), want)
+		})
 	}
 }
