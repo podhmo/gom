@@ -13,4 +13,11 @@ type ParseResult = {
   errors: List ParseError,
 }
 
+type ParseExprResult = {
+  expr: ast.Expr,
+  errors: List ParseError,
+}
+
 fn parse_file (file: Ptr token.File) (src: String) -> ParseResult
+
+fn parse_expr (file: Ptr token.File) (src: String) -> ParseExprResult

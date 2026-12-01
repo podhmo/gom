@@ -170,3 +170,45 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 		})
 	}
 }
+
+func parseGomExpr(src string) (stdast.Expr, error) {
+	fset := token.NewFileSet()
+	file := fset.AddFile("input.go", -1, len(src))
+	result := ParseExpr(file, src)
+	if len(result.Errors) != 0 {
+		return nil, fmt.Errorf("gom parser errors: %#v", result.Errors)
+	}
+	node, err := adapter.ToGoNode(gomast.Node_NodeExpr{V0: result.Expr})
+	if err != nil {
+		return nil, err
+	}
+	return node.(stdast.Expr), nil
+}
+
+func TestParserOracleParseExpr(t *testing.T) {
+	cases := []string{
+		"x",
+		"1 + 2*3",
+		"f(1, xs...)",
+		"[]int{1, 2}",
+		"func(x int) int { return x }",
+		"<-ch",
+		"pair[int, string]{A: 1}",
+		"a[1:2:3]",
+	}
+	for i, src := range cases {
+		t.Run(fmt.Sprintf("expr%d", i), func(t *testing.T) {
+			got, err := parseGomExpr(src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, err := stdparser.ParseExpr(src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("expr mismatch:\ngot  %#v\nwant %#v", got, want)
+			}
+		})
+	}
+}
