@@ -3,12 +3,12 @@ package adapter
 import (
 	"fmt"
 	stdast "go/ast"
+	"go/build"
 	"go/parser"
 	"go/token"
 	"io/fs"
 	"path/filepath"
 	"reflect"
-	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -241,7 +241,7 @@ func TestOracleFixtureCoversOrderedNodeShapes(t *testing.T) {
 
 func realGoCorpusFiles(t *testing.T) []string {
 	t.Helper()
-	goroot := runtime.GOROOT()
+	goroot := build.Default.GOROOT
 	if goroot == "" {
 		t.Skip("GOROOT is unavailable")
 	}
@@ -287,7 +287,7 @@ func realGoCorpusFiles(t *testing.T) []string {
 func TestRealGoCorpusPreorderAndRoundTripMatchOracle(t *testing.T) {
 	for _, filename := range realGoCorpusFiles(t) {
 		filename := filename
-		t.Run(filepath.ToSlash(strings.TrimPrefix(filename, runtime.GOROOT()+string(filepath.Separator))), func(t *testing.T) {
+		t.Run(filepath.ToSlash(strings.TrimPrefix(filename, build.Default.GOROOT+string(filepath.Separator))), func(t *testing.T) {
 			fset := token.NewFileSet()
 			stdFile, err := parser.ParseFile(fset, filename, nil, parser.ParseComments)
 			if err != nil {
