@@ -109,16 +109,18 @@ blocks, return/branch statements, local const/var/type declarations, expression
 and assignment statements, send/inc-dec statements, empty statements, labeled
 statements, `if` statements, classic and condition-only `for` statements, range
 statements, expression/type switches, select statements, receive expressions,
-`go`/`defer` statements, and semicolon consumption. Control-flow headers use an
-`expr_lev`-style parser state so composite literal braces are not confused with
-statement blocks, while expression nesting increments that level inside
-parentheses, call arguments, composite literal elements, and function literal
-bodies. Its oracle test converts the Gom AST through `ToGoNode` and compares
-the complete `go/ast.File` with stdlib `go/parser` under
-`SkipObjectResolution` for 121 valid-input cases. Comment association, type
-parameter declarations, error recovery, nesting limits, `ParseExpr`, exact
-`parser.Mode` behavior, and exact receive/channel-type reassociation remain
-unimplemented.
+`go`/`defer` statements, type parameter declarations on type and function
+declarations, type-set constraints with approximation/union terms, public
+`ParseExpr`-equivalent parsing, and semicolon consumption. Control-flow headers
+use an `expr_lev`-style parser state so composite literal braces are not
+confused with statement blocks, while expression nesting increments that level
+inside parentheses, call arguments, composite literal elements, and function
+literal bodies. Its oracle test converts the Gom AST through `ToGoNode` and
+compares the complete `go/ast.File` with stdlib `go/parser` under
+`SkipObjectResolution` for 128 valid-input cases; `ParseExpr` has eight
+additional oracle cases. Comment association, error recovery, nesting limits,
+exact `parser.Mode` behavior, exact generic/array ambiguity analysis, and exact
+receive/channel-type reassociation remain unimplemented.
 
 ## TODO before calling the experiment complete
 

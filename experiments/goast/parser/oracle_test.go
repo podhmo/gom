@@ -153,6 +153,14 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 		"package p\nfunc f() { switch x := v; x := v.(type) { case int: y() } }\n",
 		"package p\nfunc f() { select { case x := <-ch: y(); case ch <- x: z(); default: w() } }\n",
 		"package p\nfunc f() { select { case x, ok := <-ch: y(); case <-ch: z() } }\n",
+		"package p\ntype List[T any] []T\n",
+		"package p\ntype Pair[T any, U comparable] struct { left T; right U }\n",
+		"package p\ntype Set[T ~int | ~string] map[T]bool\n",
+		"package p\ntype Alias[T any] = []T\n",
+		"package p\nfunc Identity[T any](x T) T { return x }\n",
+		"package p\nfunc Combine[T, U any](x T, y U) {}\n",
+		"package p\ntype B [N]int\n",
+		"package p\ntype C [N+1]int\n",
 	}
 	for i, src := range cases {
 		t.Run(fmt.Sprintf("case%d", i), func(t *testing.T) {

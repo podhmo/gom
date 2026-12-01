@@ -499,17 +499,25 @@ fn parse_type_name (p: Ref ParserState) -> ast.Expr = {
   if s1.tok == token.LBRACK { parse_type_instance p typ } else { typ }
 }
 
-fn parse_array_type (p: Ref ParserState) -> ast.Expr = {
-  let lbrack = expect p token.LBRACK
+fn finish_array_type (p: Ref ParserState) (lbrack: token.Pos) (len: Option ast.Expr) -> ast.Expr = {
+  let _rbrack = expect p token.RBRACK
+  let elt = parse_type p
+  ast.ExprArrayType (Ptr.make (ast.ArrayType { lbrack = lbrack, len = len, elt = elt }))
+}
+
+fn parse_array_type_after_open (p: Ref ParserState) (lbrack: token.Pos) -> ast.Expr = {
   let s0 = Ref.get p
   let len = if s0.tok == token.ELLIPSIS {
     let pos = s0.pos
     next0 p
     Some (ast.ExprEllipsis (Ptr.make (ast.Ellipsis { ellipsis = pos, elt = None })))
   } else { if s0.tok != token.RBRACK { Some (parse_expr_node p) } else { None } }
-  let _rbrack = expect p token.RBRACK
-  let elt = parse_type p
-  ast.ExprArrayType (Ptr.make (ast.ArrayType { lbrack = lbrack, len = len, elt = elt }))
+  finish_array_type p lbrack len
+}
+
+fn parse_array_type (p: Ref ParserState) -> ast.Expr = {
+  let lbrack = expect p token.LBRACK
+  parse_array_type_after_open p lbrack
 }
 
 fn parse_pointer_type (p: Ref ParserState) -> ast.Expr = {
@@ -633,6 +641,23 @@ fn parse_array_field_or_type_instance (p: Ref ParserState) (name: Ptr ast.Ident)
   }
 }
 
+fn parse_type_or_type_set (p: Ref ParserState) -> ast.Expr = {
+  let typ = parse_type p
+  let s = Ref.get p
+  if s.tok == token.OR { parse_embedded_elem_tail p typ } else { typ }
+}
+
+fn parse_type_param_after_name (p: Ref ParserState) (name: Ptr ast.Ident) -> ParamPart = {
+  let s = Ref.get p
+  if s.tok == token.TILDE {
+    { name = Some name, typ = Some (parse_embedded_elem p) }
+  } else {
+    if is_type_start s.tok {
+      { name = Some name, typ = Some (parse_type_or_type_set p) }
+    } else { { name = Some name, typ = None } }
+  }
+}
+
 fn parse_param_decl (p: Ref ParserState) -> ParamPart = {
   let s0 = Ref.get p
   if s0.tok == token.IDENT {
@@ -651,9 +676,13 @@ fn parse_param_decl (p: Ref ParserState) -> ParamPart = {
         let (name2, typ) = parse_array_field_or_type_instance p name
         { name = name2, typ = Some typ }
       } else {
-        if is_type_start s1.tok { { name = Some name, typ = Some (parse_type p) } } else {
-          if s1.tok == token.ELLIPSIS { { name = Some name, typ = Some (parse_ellipsis_type p) } } else {
-            { name = Some name, typ = None }
+        if s1.tok == token.TILDE {
+          { name = Some name, typ = Some (parse_embedded_elem p) }
+        } else {
+          if is_type_start s1.tok { { name = Some name, typ = Some (parse_type_or_type_set p) } } else {
+            if s1.tok == token.ELLIPSIS { { name = Some name, typ = Some (parse_ellipsis_type p) } } else {
+              { name = Some name, typ = None }
+            }
           }
         }
       }
@@ -767,6 +796,34 @@ fn params_to_fields (parts: List ParamPart) -> List (Ptr ast.Field) = {
 
 fn parse_parameter_list (p: Ref ParserState) (closing: token.Token) -> List (Ptr ast.Field) =
   params_to_fields (parse_param_parts_loop p closing [])
+
+fn parse_param_parts_after_first_loop (p: Ref ParserState) (closing: token.Token) (acc: List ParamPart) -> List ParamPart = {
+  let s = Ref.get p
+  if s.tok == token.COMMA {
+    next0 p
+    let s2 = Ref.get p
+    if s2.tok == closing || s2.tok == token.EOF { List.rev acc } else {
+      let part = parse_param_decl p
+      parse_param_parts_after_first_loop p closing [part, ..acc]
+    }
+  } else { List.rev acc }
+}
+
+fn parse_type_parameters (p: Ref ParserState) -> Ptr ast.FieldList = {
+  let lbrack = expect p token.LBRACK
+  let s = Ref.get p
+  let fields = if s.tok == token.RBRACK { [] } else { parse_parameter_list p token.RBRACK }
+  let rbrack = expect p token.RBRACK
+  Ptr.make (ast.FieldList { opening = lbrack, list = slice_of_list fields, closing = rbrack })
+}
+
+fn parse_type_parameters_after_first (p: Ref ParserState) (lbrack: token.Pos) (first: Ptr ast.Ident) -> Ptr ast.FieldList = {
+  let first_part = parse_type_param_after_name p first
+  let parts = parse_param_parts_after_first_loop p token.RBRACK [first_part]
+  let fields = params_to_fields parts
+  let rbrack = expect p token.RBRACK
+  Ptr.make (ast.FieldList { opening = lbrack, list = slice_of_list fields, closing = rbrack })
+}
 
 fn parse_parameters (p: Ref ParserState) (result: Bool) -> Ptr ast.FieldList = {
   let s0 = Ref.get p
@@ -1670,16 +1727,54 @@ fn parse_gen_value (p: Ref ParserState) (keyword: token.Token) -> ast.Decl = {
   }
 }
 
+fn parse_array_len_after_ident (p: Ref ParserState) (ident: Ptr ast.Ident) -> ast.Expr = {
+  expr_level_inc p
+  let x0 = parse_primary_tail p (ast.ExprIdent ident)
+  let len = parse_binary_tail p 1 x0
+  expr_level_dec p
+  len
+}
+
+fn type_param_suffix_start (tok: token.Token) -> Bool =
+  tok == token.COMMA || tok == token.TILDE || is_type_start tok
+
+fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> (Ptr ast.FieldList, token.Pos, ast.Expr) = {
+  let s0 = Ref.get p
+  if s0.tok == token.LBRACK {
+    let lbrack = s0.pos
+    next0 p
+    let s1 = Ref.get p
+    if s1.tok == token.IDENT {
+      let first = parse_ident p
+      let s2 = Ref.get p
+      if type_param_suffix_start s2.tok {
+        let type_params = parse_type_parameters_after_first p lbrack first
+        let s3 = Ref.get p
+        let assign = if s3.tok == token.ASSIGN { let pos = s3.pos; next0 p; pos } else { token.NoPos }
+        (type_params, assign, parse_type p)
+      } else {
+        let len = parse_array_len_after_ident p first
+        let typ = finish_array_type p lbrack (Some len)
+        (Go.nil (), token.NoPos, typ)
+      }
+    } else {
+      let typ = parse_array_type_after_open p lbrack
+      (Go.nil (), token.NoPos, typ)
+    }
+  } else {
+    let assign = if s0.tok == token.ASSIGN { let pos = s0.pos; next0 p; pos } else { token.NoPos }
+    (Go.nil (), assign, parse_type p)
+  }
+}
+
 fn parse_type_spec (p: Ref ParserState) -> ast.Spec = {
   let name = parse_ident p
-  let s0 = Ref.get p
-  let assign = if s0.tok == token.ASSIGN { let pos = s0.pos; next0 p; pos } else { token.NoPos }
-  let typ = parse_type p
+  let (type_params, assign, typ) = parse_type_spec_body p name
   expect_semi p
   ast.SpecType (Ptr.make (ast.TypeSpec {
     doc = Go.nil (),
     name = name,
-    type_params = Go.nil (),
+    type_params = type_params,
     assign = assign,
     type_ = typ,
     comment = Go.nil (),
@@ -1728,7 +1823,14 @@ fn parse_func_decl (p: Ref ParserState) -> ast.Decl = {
   let s0 = Ref.get p
   let recv = if s0.tok == token.LPAREN { parse_parameters p false } else { Go.nil () }
   let name = parse_ident p
-  let typ = parse_func_type_after_keyword p pos
+  let s_tp = Ref.get p
+  let type_params = if s_tp.tok == token.LBRACK { parse_type_parameters p } else { Go.nil () }
+  let typ0 = parse_func_type_after_keyword p pos
+  let typ = if Ptr.is_nil type_params {
+    typ0
+  } else {
+    Ptr.make { (Ptr.get typ0) with type_params = type_params }
+  }
   let s1 = Ref.get p
   let body = if s1.tok == token.LBRACE { parse_body p } else { Go.nil () }
   expect_semi p

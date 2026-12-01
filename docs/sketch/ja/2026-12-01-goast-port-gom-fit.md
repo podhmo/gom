@@ -219,3 +219,11 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `switch` / `select` も valid input では case/default clause の body を `parse_stmt_list_loop` に任せる形で写せ、expression switch、type switch guard、init statement、send/receive comm clause、assignment receive の deep equality が取れた。`case` / `default` を statement list の terminator に足すだけで、通常 block と clause body の両方を再利用できた。
 - receive expression `<-ch` は unary operator として追加できた。ただし Go parser は `<-chan T` / `<-chan<-T` のような入力について、unary arrow を nested `ChanType` へ再帰的に再関連付けするため immutable record では写しにくい。現時点は receive expression を優先し、exact な receive/channel-type reassociation は未実装として STATUS に残した。これは Go の in-place node rewrite に依存する代表例。
 - `go` / `defer` は valid input では expression を読んで `ExprCall` かを `match` するだけで足りた。`GoStmt` / `DeferStmt` は call pointer を直接持つため、adapter 側も追加作業なしで oracle 一致した。
+
+## 追記: type parameter declaration 移植で見えたこと (2026-12-02)
+
+- 既存の parameter-list 配布 (`ParamPart` → reverse scan → same-type grouping) を再利用すると、`[T, U any]` のような type parameter group を Go AST の 1 つの `Field` に自然に写せた。`Ptr` equality が identity comparison であるため、配布時に共有された constraint node だけが grouped field になるという前段の仕様依存がそのまま効いた。
+- constraint の union (`T int | string`) と approximation (`T ~int`) は、interface embedded element 用に先に作っていた `parse_embedded_elem` / `parse_embedded_elem_tail` を再利用できた。closed ADT として既に `BinaryExpr` / `UnaryExpr` で表現されるので、adapter 側の追加作業なしで deep equality が取れた。
+- `type List[T any] []T` と `type B [N]int` の曖昧性は、one-token lookahead だけでは完全には解けない。valid input subset では「最初の ident の次が constraint/type-set/comma なら type parameter、そうでなければ array length expression」という簡易規則で足りたが、Go 本体は ident/type/expression を解析しながら後から意味を確定する。exact 移植には token rewind または未確定 node を保持する中間表現が必要で、現在の immutable direct parser とは相性が悪い。
+- generic function declaration では、通常の function type を読んだ後で `type_params` だけ immutable record update する形にした。`{ base with field = value }` はここでも使えるが、`Ptr.make { ... }` のように write 側は括弧まわりの precedence が読みにくく、小さな mutation 1 箇所のために式が重くなる。
+- Go parser の `parseGenericType` は array type と type parameter listを同じ入口で扱い、`parseArrayType` 側へ len expression を引き渡す。Gom でも一度読んだ ident から `parse_primary_tail` / `parse_binary_tail` へ続ければ array length を保てた。forward reference と既存 expression suffix helper の組み合わせで backtracking なしの近似は書けたが、分岐の条件だけは Go より非自明になる。
