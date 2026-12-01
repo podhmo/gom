@@ -40,9 +40,50 @@ sealed interfaces with variant structs, and `//line` directives point back
 to the `.gom` source. The output is a debuggable artifact, not source to
 maintain by hand.
 
+## Install
+
+Go 1.27 or newer is required. After the v0.1.0 tag is published,
+install the toolchain with:
+
+```sh
+go install github.com/podhmo/gom/cmd/gom@v0.1.0
+```
+
+A release-installed binary makes `gom init` and module-less `gom run`
+use the exact `github.com/podhmo/gom v0.1.0` module dependency. A binary
+built from a source checkout instead uses a local `replace` to that
+checkout (or `GOM_TOOLCHAIN_ROOT`), which is intended for development.
+
 ## Quick start
 
-Go 1.27 or newer is required.
+`gom run` is the zero-config path for one program. It compiles the `.gom`
+source, writes the generated `.go` beside it, links a temporary binary,
+and executes it:
+
+```sh
+cat > main.gom <<'EOF'
+package main
+
+import go "fmt"
+
+fn main () -> Unit = {
+  ignore (fmt.Println "hello")
+  ()
+}
+EOF
+
+gom run main.gom
+```
+
+For a project, create its module files with `gom init`:
+
+```sh
+gom init -dir hello example.com/hello
+cd hello
+gom run main.gom
+```
+
+To work on the compiler or run the repository tutorial locally:
 
 ```sh
 go build -o ./gom ./cmd/gom
@@ -74,9 +115,11 @@ tutorial inputs change on `main`; generated HTML is not committed.
 | `gom fix` | Apply diagnostic fixes marked safe |
 | `gom info` | Generate `.gomi` interface drafts or inspect stdlib interfaces |
 | `gom list` | List importable stdlib short names |
+| `gom guide` | Print or copy the embedded language guides |
 | `gom dump` | Print a compiler phase's IR (developer tool) |
 | `gom explain` | Explain an error code |
 | `gom schema` | Print the JSON Schema of the message stream |
+| `gom ide` | Inspect one exact source position (`hover` / `peek-def`) |
 
 Diagnostics are JSON Lines by default; add `-format text` for a human-readable
 rendering.
@@ -96,6 +139,8 @@ rendering.
 | Design decisions and their rationale | [`docs/decisions/`](docs/decisions/) |
 | Known spec/implementation gaps and open concerns | [`docs/implementation-gaps.md`](docs/implementation-gaps.md), [`docs/implementation-gaps-archive.md`](docs/implementation-gaps-archive.md), [`docs/problems/`](docs/problems/) |
 | A larger example program (Gist CLI) | [`examples/gist-cli/README.md`](examples/gist-cli/README.md) |
+| Concurrent link checker example | [`examples/linkcheck/README.md`](examples/linkcheck/README.md) |
+| Recursive grep / cancellation example | [`examples/rgrep/README.md`](examples/rgrep/README.md) |
 | Publishable library module layout | [`examples/module-layout/README.md`](examples/module-layout/README.md) |
 | Repository layout and development commands | [`skills/gom-compiler-dev/SKILL.md`](skills/gom-compiler-dev/SKILL.md) |
 

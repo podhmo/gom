@@ -63,7 +63,18 @@ func TestModuleLayout(t *testing.T) {
 		t.Fatalf("textkit.go is stale; regenerate from the repository root with `gom build examples/module-layout/textkit`")
 	}
 
-	out, _ := run(t, filepath.Join(example, "gom-app"), gom, "run", "main.gom")
+	gomApp := filepath.Join(example, "gom-app")
+	appGenDir := filepath.Join(tmp, "app-gen")
+	if err := os.Mkdir(appGenDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	run(t, gomApp, gom, "build", "-o", appGenDir, "main.gom")
+	got = readFile(t, filepath.Join(appGenDir, "main.go"))
+	if want := readFile(t, filepath.Join(gomApp, "main.go")); got != want {
+		t.Fatalf("gom-app/main.go is stale; regenerate from its module directory with `gom build main.gom`")
+	}
+
+	out, _ := run(t, gomApp, gom, "run", "main.gom")
 	if out != "hello-gom-modules\n" {
 		t.Fatalf("gom consumer stdout = %q", out)
 	}

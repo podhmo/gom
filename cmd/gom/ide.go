@@ -59,6 +59,10 @@ func runIDE(args []string, stdout, stderr io.Writer) int {
 Single-unit exact-position inspection. References, rename, and workspace search are not included.`)
 		fs.PrintDefaults()
 	}
+	if len(args) > 0 && (args[0] == "-h" || args[0] == "--help") {
+		fs.Usage()
+		return 0
+	}
 	if len(args) == 0 || (args[0] != "hover" && args[0] != "peek-def") {
 		fs.Usage()
 		return diag.ExitInternal

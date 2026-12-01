@@ -61,9 +61,12 @@ func TestSubcommandHelpExplainsPositionalArgs(t *testing.T) {
 		{"fix", "gom fix [flags] [FILE|DIR ...]"},
 		{"dump", "gom dump [flags] -phase=PHASE FILE|DIR"},
 		{"init", "gom init [flags] [MODULE-PATH]"},
+		{"info", "gom info [flags] [paths]"},
 		{"list", "gom info <name>"},
+		{"explain", "gom explain [flags] [CODE ...]"},
 		{"schema", "takes no positional arguments"},
 		{"guide", "gom guide"},
+		{"ide", "gom ide hover --loc FILE:LINE:COL --json"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.cmd, func(t *testing.T) {
@@ -87,8 +90,8 @@ func TestUsageListsAllSubcommands(t *testing.T) {
 	if code := run([]string{"-h"}, &stdout, &strings.Builder{}); code != 0 {
 		t.Fatalf("run(-h) exit code = %d, want 0", code)
 	}
-	for _, c := range []string{"build", "check", "dump", "test", "fmt", "fix", "gomi", "explain", "schema", "guide"} {
-		if !strings.Contains(stdout.String(), c) {
+	for _, c := range []string{"build", "check", "dump", "test", "run", "fmt", "fix", "info", "guide", "init", "list", "explain", "schema", "ide"} {
+		if !strings.Contains(stdout.String(), "\n\t"+c+" ") {
 			t.Errorf("usage text does not list subcommand %q", c)
 		}
 	}
