@@ -130,3 +130,23 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - scanner 本体の依存は `bytes` / `fmt` / `path/filepath` / `strconv` / `unicode` / `unicode/utf8` に見えるが、意味論上の中心は UTF-8 decode、Unicode identifier 判定、literal scanning、CR stripping、line directive 解釈、semicolon insertion、error 蓄積。`fmt` は error message 構成と panic だけ、`bytes` は CR stripping と line directive 補助、`path/filepath` は relative line directive の base directory だけなので、依存 import 数ほど移植面は広くない。
 - parser 本体の `go/build/constraint` 依存は `//go:build` comment から `File.GoVersion` を取るだけで、grammar には使われていない。初期 oracle では defer できる。
 - Go parser は error 数制限で `panic(bailout{})` を使う。Gom には panic/recover 制御がないので、error recovery 段階では bailout を panic として写さず、parser state の explicit termination として扱う必要がある。trace/debug output は意味論ではないので省略候補。
+
+## 追記: scanner core 移植で見えたこと (2026-12-02)
+
+うまくいったこと:
+
+- scanner 本体は `ScannerState` record を `Ref` に入れる形で Go の mutable scanner にかなり機械的に写せた。`Ref` の mutation は scanner lifetime に閉じているので、この種の state machine 移植では明示的な pure state threading より読みやすい。
+- `utf8.DecodeRuneInString` はそのまま呼べ、返り値の rune は `Int32` として扱えた。scanner 内部で `Char` ではなく `Int32` を通すと、`unicode.IsLetter` / `unicode.IsDigit` も変換なしで呼べる。`Char` を直接渡すと型エラーになる罠は、この表現なら避けられた。
+- 自己再帰の scanning loop は generated Go では `for` loop へ lowering された。`scanIdentifier` や whitespace skipping を loop 相当で書いても、実ファイル corpus で stack を気にせず動いた。
+- `token.File` method (`AddLine` / `Pos` / `Position` / `AddLineColumnInfo`) と `token.Position` の exported field は Gom から直接使えた。line table を Go interop boundary に残す設計で、scanner の意味論移植に集中できた。
+- Go scanner oracle との比較は `(pos, tok, lit)` に加えて error position/message と adjusted position を見る形にすると、line directive の index ずれを検出できた。GOROOT の `go/ast` / `go/parser` / `go/scanner` / `go/token` から 25 個の非 test file (100KiB 以下) を scan して一致した。
+
+不足・詰まり:
+
+- `Ref.new (-1)` は負数 literal の parse/inference に引っかかり、`let invalid_ref : Ref Int = Ref.new (-1)` のように型注釈と括弧が必要だった。
+- `@extern fn ... -> Unit` に対応する handwritten Go 関数は `struct{}` を返す形が必要。Go の void function では generated extern witness と型が合わない。
+- extern snake_case 名は generated linkage では lower camel になる。`strip_cr` は handwritten Go 側を `stripCr` にする必要があり、Go 標準の `stripCR` 風命名とはずれる。
+- Go scanner は line directive を CR stripping 前の comment text から読む。最初 stripped text を使ってしまっていたが、CR 混じり directive の意味差になり得るため raw text側へ修正した。
+- `//line file:line:col` の error position/message は「最終 colon 区切りの index」を 2 段階で使い回す Go 固有の実装で、素直な structured parser にするとずれる。`invalid column number` の oracle で検出して Go と同じ index 規則へ合わせた。
+- scanner port は value-oriented API (`ScanToken` / `ScanError` / `ScanOptions`) を返す core で、exact な mutable `scanner.Scanner` / `scanner.ErrorList` drop-in API ではない。parser が必要とする scan/end/error 蓄積はあるが、Go-facing compatibility は adapter layer に残す必要がある。
+- `dontInsertSemis` は Go scanner では unexported flag なので、外部 oracle から直接比較できない。`ScanOptions` には写したが、検証は主に parser 経由か internal test に寄せる必要がある。

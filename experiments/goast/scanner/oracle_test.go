@@ -32,25 +32,6 @@ type oracleResult struct {
 	position []token.Position
 }
 
-func scanStdlib(src string) []oracleToken {
-	fset := token.NewFileSet()
-	file := fset.AddFile("input.go", -1, len(src))
-	var sc stdscanner.Scanner
-	sc.Init(file, []byte(src), nil, stdscanner.ScanComments)
-	var out []oracleToken
-	for {
-		pos, tok, lit := sc.Scan()
-		out = append(out, oracleToken{pos, tok, lit})
-		if tok == token.EOF {
-			return out
-		}
-	}
-}
-
-func scanGom(src string) []oracleToken {
-	return scanGomFull(src).tokens
-}
-
 func scanStdlibFull(src string) oracleResult {
 	fset := token.NewFileSet()
 	file := fset.AddFile("input.go", -1, len(src))

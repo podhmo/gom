@@ -56,7 +56,7 @@ Known temporary regressions in this layer:
 | Stage 2: idiomatic core | Done | Stacked PR #460; core sums, `Option` boundaries, positions/filter/merge/walk, and the first conversion adapter are in place |
 | Stage 3: tree-shaped modernization | Done | Stacked PR #462; traversal is tree-shaped and deterministic for packages, filtering is pure, and merge uses typed options |
 | Stage 4: final oracle audit | Done for the supported AST surface | Real-file corpus now checks preorder order, `Pos`/`End`, and exported syntax fields after round-trip; filtering, merging, comments, printing, and import sorting also have Go oracle coverage |
-| Parser rewrite | Inventory done; implementation not started | Conditional on the AST boundary stabilizing; parser work continues above stacked PR #462 |
+| Parser rewrite | Scanner core oracle passed; parser grammar not started | Conditional on the AST boundary stabilizing; parser work continues above stacked PR #462 |
 
 ## Parser dependency inventory
 
@@ -83,11 +83,17 @@ it when `SkipObjectResolution` is unset.
 | `go/build/constraint` | only extracting `File.GoVersion` from `//go:build` comments | defer; not needed for initial grammar oracle |
 | resolver/object resolution | deprecated `Obj`/`Scope`/`Unresolved` fields | out of scope by design |
 
-The first oracle for the scanner should compare `(pos, tok, lit)` sequences and
-error positions/messages with Go's scanner over the same `token.File` line-table
-implementation. Parser output should reuse the existing adapter oracle:
-`go/parser` output converted with `FromGoNode` and compared by preorder order,
-`Pos`/`End`, and exported syntax fields.
+The first oracle for the scanner compares `(pos, tok, lit)` sequences and error
+positions/messages with Go's scanner over the same `token.File` line-table
+implementation. The initial `experiments/goast/scanner` port now passes that
+oracle for handwritten operator/literal/comment cases, malformed-input cases,
+CR stripping, line directives, invalid UTF-8/UTF-16 BOM input, `ScanComments`
+disabled scanning, and 25 non-test files up to 100KiB from GOROOT's `go/ast`,
+`go/parser`, `go/scanner`, and `go/token` packages. The exact mutable
+`scanner.Scanner`/`scanner.ErrorList` API is still an adapter concern rather
+than this value-oriented core. Parser output should reuse the existing adapter
+oracle: `go/parser` output converted with `FromGoNode` and compared by preorder
+order, `Pos`/`End`, and exported syntax fields.
 
 ## TODO before calling the experiment complete
 
@@ -96,7 +102,7 @@ The supported AST surface has passed its final Go-oracle audit. Remaining work i
 Parser rewrite milestones, if the AST experiment proceeds that far:
 
 1. Done: inventory which parts of `go/scanner`, `go/parser`, and `go/token` are required rather than assuming a full port.
-2. Port scanner primitives needed by the parser, with Go oracle tests for positions and literals; `token.Token`/`token.Pos`/`token.File` initially remain narrow Go interop dependencies.
+2. Done: port scanner primitives needed by the parser, with Go oracle tests for positions, literals, comments, errors, semicolon insertion, and real Go corpus files; `token.Token`/`token.Pos`/`token.File` initially remain narrow Go interop dependencies.
 3. Port parser grammar coverage incrementally: declarations, expressions, statements, comments, then error recovery.
 4. Compare parser output against `go/parser` through the reverse adapter using preorder position sequences and selected structural fields.
 5. Keep mutation-heavy or FileSet-heavy behavior in adapters unless the core representation can express it idiomatically.
