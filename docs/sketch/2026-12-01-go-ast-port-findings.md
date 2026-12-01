@@ -91,8 +91,8 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 
 余分・縮小候補:
 
-- `slice_concat`: 現在 `.gom` 側の参照は 0。mutation-era traversal の残りと思われ、直接の削除候補。
-- `MergeMode` / `FilterFuncDuplicates` / `FilterUnassociatedComments` / `FilterImportDuplicates`: `.gom` 側では raw `Int` の bit 1/2/4 を使い、現在の `.gomi` public surface にも出ていない。stage 1 の exact Go-facing API 名残りなので、この layer では削除か adapter 側への移動候補。
-- `SEND` / `RECV` と `Bad` / `Pkg` / `Con` / `Typ` / `Var` / `Fun` / `Lbl`: `.gom` 内部では `obj_kind_*` constructor を使っており、exported constant 側は参照されていない。Go 互換 API を adapter layer に再構築するなら core package には残さず移動したい。
+- `slice_concat`: 現在 `.gom` 側の参照は 0。mutation-era traversal の残りだったため、この layer では削除した。
+- `MergeMode` / `FilterFuncDuplicates` / `FilterUnassociatedComments` / `FilterImportDuplicates`: `.gom` 側では raw `Int` の bit 1/2/4 を使い、現在の `.gomi` public surface にも出ていない。stage 1 の exact Go-facing API 名残りなので、この layer の core からは削除した。Go 互換 API を再構築する場合は adapter package に置く。
+- `SEND` / `RECV` と `Bad` / `Pkg` / `Con` / `Typ` / `Var` / `Fun` / `Lbl`: `.gom` 内部では `obj_kind_*` constructor を使っており、exported constant 側は参照されていなかった。core package からは削除し、Go 互換 API を adapter layer に再構築するときだけ adapter 側へ置く方針にした。
 - setter群は「未使用」ではないが、idiomatic core の中では設計上の厚い shim だった。filter を pure rebuild へ変えるか、in-place filter 互換を adapter boundary に閉じ込めれば、setter は core から消せる可能性が高い。
 - reflection conversion 側の explicit variant table（`reverse.go`）は余分というより generated ADT の runtime discovery がないことの埋め合わせ。compiler/runtime が ADT variant metadata を提供するなら、あの table は生成または elimination できる。

@@ -25,70 +25,63 @@ func gomExternWitnessSliceAppend[A any]() {
 }
 
 //line ast/externs.gom:16
-func gomExternWitnessSliceConcat[A any]() {
-//line ast/externs.gom:16
-	var _ func([]A, []A) []A = sliceConcat
-//line ast/externs.gom:16
-}
-
-//line ast/externs.gom:20
 func gomExternWitnessMapStringEntries[A any]() {
-//line ast/externs.gom:20
+//line ast/externs.gom:16
 	var _ func(map[string]A) list.List[rt.Tuple2[string, A]] = mapStringEntries
-//line ast/externs.gom:20
+//line ast/externs.gom:16
 }
 
-//line ast/externs.gom:23
+//line ast/externs.gom:19
 func gomExternWitnessFilterSlice[A any]() {
-//line ast/externs.gom:23
+//line ast/externs.gom:19
 	var _ func([]A, func(A) bool) []A = filterSlice
-//line ast/externs.gom:23
+//line ast/externs.gom:19
 }
 
-//line ast/externs.gom:26
+//line ast/externs.gom:22
 var _ func(*Field, []*Ident) struct{} = setFieldNames
 
-//line ast/externs.gom:29
+//line ast/externs.gom:25
 var _ func(*FieldList, []*Field) struct{} = setFieldListList
 
-//line ast/externs.gom:32
+//line ast/externs.gom:28
 var _ func(*CompositeLit, []Expr) struct{} = setCompositeElts
 
-//line ast/externs.gom:35
+//line ast/externs.gom:31
 var _ func(*CompositeLit, bool) struct{} = setCompositeIncomplete
 
-//line ast/externs.gom:38
+//line ast/externs.gom:34
 var _ func(*StructType, bool) struct{} = setStructIncomplete
 
-//line ast/externs.gom:41
+//line ast/externs.gom:37
 var _ func(*InterfaceType, bool) struct{} = setInterfaceIncomplete
 
-//line ast/externs.gom:44
+//line ast/externs.gom:40
 var _ func(*ValueSpec, []*Ident) struct{} = setValueSpecNames
 
-//line ast/externs.gom:47
+//line ast/externs.gom:43
 var _ func(*ValueSpec, []Expr) struct{} = setValueSpecValues
 
-//line ast/externs.gom:50
+//line ast/externs.gom:46
 var _ func(*GenDecl, []Spec) struct{} = setGenDeclSpecs
 
-//line ast/externs.gom:53
+//line ast/externs.gom:49
 var _ func(*File, []Decl) struct{} = setFileDecls
 
-//line ast/externs.gom:56
+//line ast/externs.gom:52
 var _ func(string) string = trimLeftSpace
 
-//line ast/externs.gom:59
+//line ast/externs.gom:55
 var _ func(string) string = trimRightSpace
 
-//line ast/externs.gom:62
+//line ast/externs.gom:58
 var _ func(string) int64 = indexSpace
 
-//line ast/externs.gom:65
+//line ast/externs.gom:61
 var _ func(string) rt.Tuple2[string, bool] = quotedPrefix
 
-//line ast/externs.gom:68
+//line ast/externs.gom:64
 var _ func(string) string = unquote
 
-//line ast/externs.gom:71
+//line ast/externs.gom:67
 var _ func(string) bool = startsUnicodeSpace

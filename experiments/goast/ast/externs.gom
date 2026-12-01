@@ -13,10 +13,6 @@ fn slice_of_list (xs: List a) -> Go.Slice a
 fn slice_append (xs: Go.Slice a) (x: a) -> Go.Slice a
 
 @extern
-fn slice_concat (xs: Go.Slice a) (ys: Go.Slice a) -> Go.Slice a
-
-
-@extern
 fn map_string_entries (m: Go.Map String a) -> List (String, a)
 
 @extern

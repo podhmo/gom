@@ -57,7 +57,7 @@ Known temporary regressions in this layer:
 
 Highest priority:
 
-1. Resolve the shim inventory recorded in `docs/sketch/2026-12-01-go-ast-port-findings.md`: remove clearly dead helpers such as `slice_concat`, move stage-1-only constants such as `MergeMode` out of the core or delete them, and decide whether in-place filter setters remain in core or move behind the adapter boundary.
+1. Resolve the remaining shim inventory recorded in `docs/sketch/2026-12-01-go-ast-port-findings.md`: decide whether in-place filter setters remain in core or move behind the adapter boundary. Dead helpers and unused stage-1 constants have already been removed.
 2. Finish readability cleanup in `positions.gom` where variant-local boundary expressions are still repetitive.
 3. Reconstruct or explicitly reject the missing adapter-level APIs: `Print`/`Fprint`, `CommentMap`, `SortImports`, `NewPackage`, and any exact interface adapters still needed for compatibility.
 4. Run the final Go-oracle audit and fix regressions before considering the AST rewrite complete.

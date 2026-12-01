@@ -196,7 +196,6 @@ import go "go/token"
 //gom:private fn set_struct_incomplete (x: Ptr StructType) (v: Bool) -> Unit
 //gom:private fn set_value_spec_names (x: Ptr ValueSpec) (xs: Go.Slice (Ptr Ident)) -> Unit
 //gom:private fn slice_append (xs: Go.Slice a) (x: a) -> Go.Slice a
-//gom:private fn slice_concat (xs: Go.Slice a) (ys: Go.Slice a) -> Go.Slice a
 //gom:private fn slice_of_list (xs: List a) -> Go.Slice a
 //gom:private fn sorted_filenames (files: Go.Map String (Ptr File)) -> List String
 //gom:private fn starts_unicode_space (s: String) -> Bool
