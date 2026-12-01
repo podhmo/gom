@@ -64,3 +64,6 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - 反面、nullable child 1 件を入れるたびに singleton list と `List.concat` を並べる形になり、Go の `if x != nil { Walk(...) }` よりかなり冗長だった。`Option` や nullable pointer をそのまま list-of-children に畳む stdlib helper があると、木 constructor はもっと読みやすく書けそう。
 - mutation-era の `walk_*` helper は `.gomi` 上まで public API として残っていた。implementation を消すと E0603 になるため hand-pruning が必要で、生成された公開面を後から絞るコストが高いことを再確認した。
 - `.gomi` の公開面を絞ると generated Go の top-level helper も lowercase になった。extern implementation の linkage 名もその lowercase 側を見るため、`SetCompositeElts` のように public 前提で書いていた handwritten Go shim は `setCompositeElts` へ合わせる必要があった。visibility 整理は API だけでなく extern ABI の命名にも効く。
+- positions の slice boundary helper は generic fn `slice_first_pos` / `slice_last_pos` に畳み込めた。annotated lambda を generic helper へ渡す形は型推論が通り、generated Go もかなり小さくなった。
+- direct field access へ書き換えるとき、`first_comment_pos v.list` を `first_comment_pos (Ptr.get x).list` と書くと application precedence で `(first_comment_pos (Ptr.get x)).list` 側へ読まれる。`first_comment_pos ((Ptr.get x).list)` の二重括弧が必要で、既知の selector precedence trap が机械化した rewrite で再現した。
+- `for child in children_list node` は `Go.Slice` へ戻さず `List Node` のまま書けた。tree API の内部では boundary conversion を減らせる。

@@ -32,7 +32,7 @@ longer become exported Go API.
 
 Currently verified:
 
-- Gom smoke tests for comments, positions, traversal, scope, unparen, and generated-file detection (9/9 passing, zero warnings)
+- Gom smoke tests for comments, positions, traversal control flow, scope, unparen, and generated-file detection (12/12 passing, zero warnings)
 - Go-oracle tests for expression positions, preorder traversal, and `Unparen`
 
 Known temporary regressions in this layer:
