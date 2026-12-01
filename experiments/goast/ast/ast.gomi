@@ -136,17 +136,13 @@ import go "go/token"
 //gom:private fn directive_chars_ok (chars: List Char) (i: Int) (colon: Int) -> Bool
 //gom:private fn directive_prefix_chars_ok (s: String) (i: Int) (colon: Int) -> Bool
 //gom:private fn export_filter (name: String) -> Bool
-//gom:private fn filter_composite_lit (lit: Ptr CompositeLit) (filter: String -> Bool) (export: Bool) -> Unit
-//gom:private fn filter_field_list (fields: Ptr FieldList) (filter: String -> Bool) (export: Bool) -> Bool
-//gom:private fn filter_file (src: Ptr File) (f: String -> Bool) (export: Bool) -> Bool
-//gom:private fn filter_file_exported (src: Ptr File) -> Bool
-//gom:private fn filter_file_general (src: Ptr File) (f: String -> Bool) -> Bool
+//gom:private fn filter_composite_lit (lit: Ptr CompositeLit) (filter: String -> Bool) (export: Bool) -> Ptr CompositeLit
+//gom:private fn filter_field_list (fields: Ptr FieldList) (filter: String -> Bool) (export: Bool) -> (Ptr FieldList, Bool)
 //gom:private fn filter_ident_list (xs: Go.Slice (Ptr Ident)) (f: String -> Bool) -> Go.Slice (Ptr Ident)
-//gom:private fn filter_package (pkg: Ptr Package) (f: String -> Bool) (export: Bool) -> Bool
-//gom:private fn filter_package_exported (pkg: Ptr Package) -> Bool
-//gom:private fn filter_package_general (pkg: Ptr Package) (f: String -> Bool) -> Bool
-//gom:private fn filter_param_list (fields: Ptr FieldList) (filter: String -> Bool) (export: Bool) -> Bool
-//gom:private fn filter_slice (xs: Go.Slice a) (keep: a -> Bool) -> Go.Slice a
+//gom:private fn filter_package (pkg: Ptr Package) (f: String -> Bool) (export: Bool) -> (Ptr Package, Bool)
+//gom:private fn filter_package_exported (pkg: Ptr Package) -> (Ptr Package, Bool)
+//gom:private fn filter_package_general (pkg: Ptr Package) (f: String -> Bool) -> (Ptr Package, Bool)
+//gom:private fn filter_param_list (fields: Ptr FieldList) (filter: String -> Bool) (export: Bool) -> (Ptr FieldList, Bool)
 //gom:private fn first_comment_pos (xs: Go.Slice (Ptr Comment)) -> token.Pos
 //gom:private fn first_field_pos (xs: Go.Slice (Ptr Field)) -> token.Pos
 //gom:private fn first_ident_pos (xs: Go.Slice (Ptr Ident)) -> token.Pos
@@ -189,12 +185,6 @@ import go "go/token"
 //gom:private fn pos_plus_bytes (p: token.Pos) (n: Int) -> token.Pos
 //gom:private fn pos_plus_len (p: token.Pos) (s: String) -> token.Pos
 //gom:private fn quoted_prefix (s: String) -> (String, Bool)
-//gom:private fn set_composite_incomplete (x: Ptr CompositeLit) (v: Bool) -> Unit
-//gom:private fn set_field_list_list (x: Ptr FieldList) (xs: Go.Slice (Ptr Field)) -> Unit
-//gom:private fn set_field_names (x: Ptr Field) (xs: Go.Slice (Ptr Ident)) -> Unit
-//gom:private fn set_interface_incomplete (x: Ptr InterfaceType) (v: Bool) -> Unit
-//gom:private fn set_struct_incomplete (x: Ptr StructType) (v: Bool) -> Unit
-//gom:private fn set_value_spec_names (x: Ptr ValueSpec) (xs: Go.Slice (Ptr Ident)) -> Unit
 //gom:private fn slice_append (xs: Go.Slice a) (x: a) -> Go.Slice a
 //gom:private fn slice_of_list (xs: List a) -> Go.Slice a
 //gom:private fn sorted_filenames (files: Go.Map String (Ptr File)) -> List String
@@ -208,9 +198,15 @@ import go "go/token"
 type alias FilterFn = String -> Bool
 
 //gom:result-notaint filter_decl 2
-fn filter_decl (decl: Decl) (f: String -> Bool) (export: Bool) -> Bool
+fn filter_decl (decl: Decl) (f: String -> Bool) (export: Bool) -> (Decl, Bool)
 
-fn filter_decl_general (decl: Decl) (f: String -> Bool) -> Bool
+fn filter_decl_general (decl: Decl) (f: String -> Bool) -> (Decl, Bool)
+
+fn filter_file (src: Ptr File) (f: String -> Bool) (export: Bool) -> (Ptr File, Bool)
+
+fn filter_file_exported (src: Ptr File) -> (Ptr File, Bool)
+
+fn filter_file_general (src: Ptr File) (f: String -> Bool) -> (Ptr File, Bool)
 
 fn unparen (e: Expr) -> Expr
 

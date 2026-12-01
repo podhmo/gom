@@ -37,6 +37,7 @@ Currently verified:
 - parser-backed oracle tests covering preorder child order across the broad fixture's interior node shapes, including adapter round-trip conversion
 - real-Go-file corpus oracle tests using non-test files up to 100KiB from GOROOT's `go/ast`, `go/parser`, `go/scanner`, and `go/token` packages, comparing both preorder order and adapter round-trip conversion
 - adapter-level `Fprint`, `NewCommentMap`, and duplicate-removing `SortImports` behavior against Go oracle results
+- pure rebuild filtering for files and declarations against `FilterFile`/`FileExports` Go oracles, including input immutability
 
 Known temporary regressions in this layer:
 
@@ -50,7 +51,7 @@ Known temporary regressions in this layer:
 | --- | --- | --- |
 | Stage 1: faithful `go/ast` port | Done | Stacked PR #459 |
 | Stage 2: idiomatic core | Mostly done | Stacked PR #460; core sums, `Option` boundaries, positions/filter/merge/walk, and the first conversion adapter are in place |
-| Stage 3: tree-shaped modernization | In progress | Stacked PR #462; traversal is tree-shaped and parser-backed preorder oracle coverage exists |
+| Stage 3: tree-shaped modernization | In progress | Stacked PR #462; traversal is tree-shaped, filtering is pure, and parser-backed preorder oracle coverage exists |
 | Stage 4: final oracle audit | Not complete | Broad fixture, real-file parser corpus, and adapter API oracle coverage exist; a final end-to-end audit is still pending |
 | Parser rewrite | Not started | Conditional on the AST boundary stabilizing |
 
@@ -58,8 +59,7 @@ Known temporary regressions in this layer:
 
 Highest priority:
 
-1. Resolve the remaining shim inventory recorded in `docs/sketch/2026-12-01-go-ast-port-findings.md`: decide whether in-place filter setters remain in core or move behind the adapter boundary. Dead helpers and unused stage-1 constants have already been removed.
-2. Run the final Go-oracle audit and fix regressions before considering the AST rewrite complete.
+1. Run the final Go-oracle audit and fix regressions before considering the AST rewrite complete. The filtering shim inventory is resolved: filtering now uses pure rebuilds and the setter shims are gone.
 
 Parser rewrite milestones, if the AST experiment proceeds that far:
 

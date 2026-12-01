@@ -84,6 +84,14 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `NewPackage` は deprecated な object resolution API で、今回意図的に syntax-tree adapter の外に置いた `Obj` / `Scope` / `Unresolved` を中心に据える。この layer では再構築せず、必要なら Go 側で stdlib `go/ast` か `go/types` を使う判断にした。
 - exact interface adapter（`ast.Expr` などの unexported marker method を満たす drop-in 型群）も再構築しない。adapter の責務を type erasure による置き換えではなく syntax tree conversion に限定したほうが、idiomatic core の closed sum type と矛盾しない。
 
+
+## 追記: filtering の pure rebuild 化
+
+- filtering は入力を mutate せず、`filter_decl` / `filter_file` 系が `(filtered, has_decls)` を返す API にした。`Ptr.make` + record functional update で structurally shared な新しい木を作れるため、in-place setter なしでも Go `filter.go` の意味論を写せた。
+- `List.filter_map` / `List.filter` / 再帰的な cons rebuild で Go slice を pure に加工し、最後だけ `slice_of_list` へ戻す形は、mutation-era の `filter_slice` より見通しがよい。
+- Go oracle 側は `FilterFile` / `FileExports` が mutate するため、oracle tree も一度 adapter round-trip へ通して object resolution field の差を normalize してから `reflect.DeepEqual` で比較した。この normalize により、positions・`Incomplete` flag・spec/field 残存まで厳密に比較できる。
+- pure API の確認には「filter 後も入力 file を conversion した dump が変わらない」ことを別途見る必要があった。意味論一致だけでは、従来の in-place 実装が残っていても通ってしまう。
+
 ## 追記: 現存 shim inventory
 
 ここでの shim は `ast/shim.go` に置いた extern implementation と exported Go constant を指す。`adapter/convert.go` / `adapter/reverse.go` も handwritten boundary code だが、core を Go 表現へ寄せないための意図的な adapter であり、この inventory では削除候補とは別に扱う。
@@ -93,7 +101,6 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `any_is_nil`: visitor return が cyclic type を書けず `Go.Any` に残っている間、nil 判定に必要。typed visitor が書けるようになれば消したい。
 - `slice_of_list` / `slice_append`: `List` → `Go.Slice` と slice append が compiler/stdlib surface にない。`merge` と `preorder_stack` が使う。
 - `map_string_entries`: `Go.Map` の entry iteration がないため必要。ただし Go map range なので順序は非 deterministic。
-- `filter_slice` と `set_field_names` / `set_field_list_list` / `set_composite_elts` / `set_composite_incomplete` / `set_struct_incomplete` / `set_interface_incomplete` / `set_value_spec_names` / `set_value_spec_values` / `set_gen_decl_specs` / `set_file_decls`: 現在の in-place filter 実装には必要。意味論は `.gom`、Go slice compaction と record field write だけを shim に逃がす構成になっている。
 - `trim_left_space` / `trim_right_space` / `index_space` / `starts_unicode_space`: directive parsing に必要な Unicode whitespace 処理で、現在の `str` surface には対応がない。
 - `quoted_prefix` / `unquote`: `strconv.QuotedPrefix` / `strconv.Unquote` の error 付き Go signature を directive parser 向けの `(String, Bool)` / `String` へ寄せる adapter。stdlib に quote surface ができるまでは必要。
 
@@ -102,5 +109,5 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `slice_concat`: 現在 `.gom` 側の参照は 0。mutation-era traversal の残りだったため、この layer では削除した。
 - `MergeMode` / `FilterFuncDuplicates` / `FilterUnassociatedComments` / `FilterImportDuplicates`: `.gom` 側では raw `Int` の bit 1/2/4 を使い、現在の `.gomi` public surface にも出ていない。stage 1 の exact Go-facing API 名残りなので、この layer の core からは削除した。Go 互換 API を再構築する場合は adapter package に置く。
 - `SEND` / `RECV` と `Bad` / `Pkg` / `Con` / `Typ` / `Var` / `Fun` / `Lbl`: `.gom` 内部では `obj_kind_*` constructor を使っており、exported constant 側は参照されていなかった。core package からは削除し、Go 互換 API を adapter layer に再構築するときだけ adapter 側へ置く方針にした。
-- setter群は「未使用」ではないが、idiomatic core の中では設計上の厚い shim だった。filter を pure rebuild へ変えるか、in-place filter 互換を adapter boundary に閉じ込めれば、setter は core から消せる可能性が高い。
+- `filter_slice` と setter 群は、filtering を pure rebuild API へ書き換えたことで削除できた。`{ base with field = value }` の functional update と `Ptr.make` で node を再構築する形に変えたため、Go slice compaction や record field write を extern shim へ逃がす必要がなくなった。
 - reflection conversion 側の explicit variant table（`reverse.go`）は余分というより generated ADT の runtime discovery がないことの埋め合わせ。compiler/runtime が ADT variant metadata を提供するなら、あの table は生成または elimination できる。
