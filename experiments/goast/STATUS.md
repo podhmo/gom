@@ -1,25 +1,32 @@
-# goast port status
+# goast experiment status
 
-Implemented in Gom and covered by smoke tests or Go-facing oracle tests:
+## Stage 1: faithful port
 
-- all node data types (adapted: interface positions are `any`; `CommentGroup`, `DeclStmt`, and `ExprStmt` have a `gom_node` marker field)
-- `Pos`/`End` methods and dynamic dispatch helpers
-- `Walk`, `Inspect`, preorder traversal, and `PreorderStack`
-- `CommentGroup.Text`
-- `Scope`/`Object` core operations
-- `NewIdent`, `IsExported`, `Unparen`, `IsGenerated`
-- filtering/export APIs (`FilterDecl`, `FilterFile`, `FilterPackage`, `FileExports`, `PackageExports`)
-- directives (`ParseDirective`, `Directive.ParseArgs`)
-- `MergePackageFiles`
-- exact `Node`/`Expr`/`Stmt`/`Decl`/`Spec`/`Visitor` interfaces through handwritten marker-method shims
+The base layer contains a faithful first-pass port of the `go/ast` API surface.
+Exact Go-facing interfaces and reflection/FileSet/mutation-heavy adapters live
+in that layer's handwritten compatibility files.
 
-Implemented as explicit Go-boundary adaptations because they depend on reflection,
-`token.FileSet` mutation/position tables, scanner error lists, or dense in-place mutation:
+## Stage 2: idiomatic core
 
-- `Print`, `Fprint`, `NotNilFilter`
-- `CommentMap` / `NewCommentMap`
-- `SortImports`
-- `NewPackage`
+The current layer prioritizes an idiomatic Gom core:
 
-Known differences and Gom feature gaps are recorded in
-`../../../docs/sketch/2026-12-01-go-ast-port-findings.md`.
+- expression, statement, spec, declaration, object-reference, and node alternatives are closed sum types
+- nullable syntax positions use `Option` where the core representation can express them
+- position dispatch and traversal are exhaustive matches over those sums
+- filtering and package merging operate on typed alternatives rather than `Go.Any` type switches
+- Go compatibility is being separated into an adapter layer instead of being maintained in the core package
+
+The exact drop-in `go/ast` interface shims from stage 1 are intentionally not
+part of this layer. They are recoverable from the base branch and will be
+replaced by conversion-oriented adapters rather than in-place type erasure.
+
+Currently verified:
+
+- Gom smoke tests for comments, positions, traversal, scope, unparen, and generated-file detection
+- Go-oracle tests for expression positions, preorder traversal, and `Unparen`
+
+Known temporary regressions in this layer:
+
+- `Print`/`Fprint`, `CommentMap`, `SortImports`, `NewPackage`, and exact interface adapters are absent until the conversion adapter is rebuilt
+- broad object `Data`/`Type` remain `Go.Any` because `go/ast` defines them as open-ended extension points
+- visitor return remains `Go.Any` because Gom currently rejects the cyclic function type required for a fully typed visitor
