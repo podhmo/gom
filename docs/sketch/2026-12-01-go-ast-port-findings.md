@@ -74,3 +74,24 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - stdlib parser で parse した広めの fixture を reverse conversion し、`PreorderList` と `ast.Inspect` の sequence を `型@Pos` で比較すると一度に広い child-order coverage を取れた。type 名だけだと `BinaryExpr` の 2 つの `Ident` のような same-type sibling の入れ替えを検出できないが、position 付きなら検出できる。
 - parser fixture は明示 semicolon から `EmptyStmt` を生成した。valid parse では `BadExpr` / `BadStmt` / `BadDecl` は出せないが、これらは direct child を持たないので child-order oracle 上の盲点ではない。
 - `ast.Package` の `Files` walk は Go 側も map range なので 2 回の独立した traversal 間に deterministic な oracle ordering が存在しない。`NodePackage` の ordering を oracle test するには、Go 互換から外れて filename sort へ変えるか、1 file のみの退化 case に限る必要がある。
+
+## 追記: 現存 shim inventory
+
+ここでの shim は `ast/shim.go` に置いた extern implementation と exported Go constant を指す。`adapter/convert.go` / `adapter/reverse.go` も handwritten boundary code だが、core を Go 表現へ寄せないための意図的な adapter であり、この inventory では削除候補とは別に扱う。
+
+現時点で必要側:
+
+- `any_is_nil`: visitor return が cyclic type を書けず `Go.Any` に残っている間、nil 判定に必要。typed visitor が書けるようになれば消したい。
+- `slice_of_list` / `slice_append`: `List` → `Go.Slice` と slice append が compiler/stdlib surface にない。`merge` と `preorder_stack` が使う。
+- `map_string_entries`: `Go.Map` の entry iteration がないため必要。ただし Go map range なので順序は非 deterministic。
+- `filter_slice` と `set_field_names` / `set_field_list_list` / `set_composite_elts` / `set_composite_incomplete` / `set_struct_incomplete` / `set_interface_incomplete` / `set_value_spec_names` / `set_value_spec_values` / `set_gen_decl_specs` / `set_file_decls`: 現在の in-place filter 実装には必要。意味論は `.gom`、Go slice compaction と record field write だけを shim に逃がす構成になっている。
+- `trim_left_space` / `trim_right_space` / `index_space` / `starts_unicode_space`: directive parsing に必要な Unicode whitespace 処理で、現在の `str` surface には対応がない。
+- `quoted_prefix` / `unquote`: `strconv.QuotedPrefix` / `strconv.Unquote` の error 付き Go signature を directive parser 向けの `(String, Bool)` / `String` へ寄せる adapter。stdlib に quote surface ができるまでは必要。
+
+余分・縮小候補:
+
+- `slice_concat`: 現在 `.gom` 側の参照は 0。mutation-era traversal の残りと思われ、直接の削除候補。
+- `MergeMode` / `FilterFuncDuplicates` / `FilterUnassociatedComments` / `FilterImportDuplicates`: `.gom` 側では raw `Int` の bit 1/2/4 を使い、現在の `.gomi` public surface にも出ていない。stage 1 の exact Go-facing API 名残りなので、この layer では削除か adapter 側への移動候補。
+- `SEND` / `RECV` と `Bad` / `Pkg` / `Con` / `Typ` / `Var` / `Fun` / `Lbl`: `.gom` 内部では `obj_kind_*` constructor を使っており、exported constant 側は参照されていない。Go 互換 API を adapter layer に再構築するなら core package には残さず移動したい。
+- setter群は「未使用」ではないが、idiomatic core の中では設計上の厚い shim だった。filter を pure rebuild へ変えるか、in-place filter 互換を adapter boundary に閉じ込めれば、setter は core から消せる可能性が高い。
+- reflection conversion 側の explicit variant table（`reverse.go`）は余分というより generated ADT の runtime discovery がないことの埋め合わせ。compiler/runtime が ADT variant metadata を提供するなら、あの table は生成または elimination できる。
