@@ -1,0 +1,813 @@
+package scanner
+
+import go "fmt"
+import go "go/token"
+import go "path/filepath"
+import go "unicode"
+import go "unicode/utf8"
+import "str"
+
+type ScanOptions = {
+  scan_comments: Bool,
+  dont_insert_semis: Bool,
+}
+
+type ScanError = {
+  pos: token.Position,
+  message: String,
+}
+
+type ScanToken = {
+  pos: token.Pos,
+  tok: token.Token,
+  lit: String,
+}
+
+type ScannerState = {
+  file: Ptr token.File,
+  dir: String,
+  src: String,
+  scan_comments: Bool,
+  dont_insert_semis: Bool,
+  ch: Int32,
+  offset: Int,
+  rd_offset: Int,
+  line_offset: Int,
+  insert_semi: Bool,
+  nl_pos: token.Pos,
+  end_pos_valid: Bool,
+  end_pos: token.Pos,
+  error_count: Int,
+  errors_rev: List ScanError,
+}
+
+fn byte_at (s: String) (i: Int) -> Int = match str.get i s {
+  Some b -> Go.conv b : Int
+  None -> 0
+}
+
+fn byte_is (s: String) (i: Int) (want: Int) -> Bool = byte_at s i == want
+
+fn lower (ch: Int32) -> Int32 = 32 ||| ch
+
+fn is_decimal (ch: Int32) -> Bool = 48 <= ch && ch <= 57
+
+fn is_hex (ch: Int32) -> Bool =
+  (48 <= ch && ch <= 57) || (97 <= lower ch && lower ch <= 102)
+
+fn is_letter (ch: Int32) -> Bool =
+  (97 <= lower ch && lower ch <= 122) || ch == 95 || (ch >= 128 && unicode.IsLetter ch)
+
+fn is_digit (ch: Int32) -> Bool = is_decimal ch || (ch >= 128 && unicode.IsDigit ch)
+
+fn add_error (sc: Ref ScannerState) (offs: Int) (msg: String) -> Unit = {
+  let s = Ref.get sc
+  let pos = (s.file).Position((s.file).Pos(offs))
+  let err = ScanError { pos = pos, message = msg }
+  Ref.set sc { s with error_count = s.error_count + 1, errors_rev = [err, ..s.errors_rev] }
+}
+
+fn next (sc: Ref ScannerState) -> Unit = {
+  let s = Ref.get sc
+  let len_src = str.length s.src
+  if s.rd_offset < len_src {
+    let offset = s.rd_offset
+    if s.ch == 10 { (s.file).AddLine(offset) } else { () }
+    let tail = str.slice s.rd_offset len_src s.src
+    let (r, w) = utf8.DecodeRuneInString(tail)
+    let is_utf16 = r == (Go.conv utf8.RuneError : Int32) && w == 1 && offset == 0 && str.length tail >= 2 &&
+      ((byte_at tail 0 == 255 && byte_at tail 1 == 254) || (byte_at tail 0 == 254 && byte_at tail 1 == 255))
+    let consumed = if is_utf16 { str.length tail + w } else { w }
+    Ref.set sc { s with offset = offset, rd_offset = s.rd_offset + consumed, ch = r }
+    if r == 0 {
+      add_error sc offset "illegal character NUL"
+    } else {
+      if r == (Go.conv utf8.RuneError : Int32) && w == 1 {
+        if is_utf16 {
+          add_error sc offset "illegal UTF-8 encoding (got UTF-16)"
+        } else {
+          add_error sc offset "illegal UTF-8 encoding"
+        }
+      } else {
+        if r == 65279 && offset > 0 { add_error sc offset "illegal byte order mark" } else { () }
+      }
+    }
+  } else {
+    let offset = len_src
+    if s.ch == 10 { (s.file).AddLine(offset) } else { () }
+    Ref.set sc { s with offset = offset, ch = -1 }
+  }
+}
+
+fn peek (sc: Ref ScannerState) -> Int = {
+  let s = Ref.get sc
+  if s.rd_offset < str.length s.src { byte_at s.src s.rd_offset } else { 0 }
+}
+
+fn init_scanner (file: Ptr token.File) (src: String) (options: ScanOptions) -> Ref ScannerState = {
+  if file.Size() != str.length src { scanner_panic_size (file.Size()) (str.length src) } else { () }
+  let (dir, _rest) = filepath.Split(file.Name())
+  let sc = Ref.new (ScannerState {
+    file = file,
+    dir = dir,
+    src = src,
+    scan_comments = options.scan_comments,
+    dont_insert_semis = options.dont_insert_semis,
+    ch = 32,
+    offset = 0,
+    rd_offset = 0,
+    line_offset = 0,
+    insert_semi = false,
+    nl_pos = token.NoPos,
+    end_pos_valid = true,
+    end_pos = token.NoPos,
+    error_count = 0,
+    errors_rev = [],
+  })
+  next sc
+  if (Ref.get sc).ch == 65279 { next sc } else { () }
+  sc
+}
+
+fn scan_ident_loop (sc: Ref ScannerState) -> Unit = {
+  let ch = (Ref.get sc).ch
+  if is_letter ch || is_digit ch {
+    next sc
+    scan_ident_loop sc
+  } else {
+    ()
+  }
+}
+
+fn scan_identifier (sc: Ref ScannerState) -> String = {
+  let s0 = Ref.get sc
+  let offs = s0.offset
+  next sc
+  scan_ident_loop sc
+  let s1 = Ref.get sc
+  str.slice offs s1.offset s1.src
+}
+
+fn scan_ident_or_keyword (sc: Ref ScannerState) -> (token.Token, String, Bool) = {
+  let lit = scan_identifier sc
+  if str.length lit > 1 {
+    let tok = token.Lookup(lit)
+    let insert = tok == token.IDENT || tok == token.BREAK || tok == token.CONTINUE || tok == token.FALLTHROUGH || tok == token.RETURN
+    (tok, lit, insert)
+  } else {
+    (token.IDENT, lit, true)
+  }
+}
+
+fn skip_whitespace (sc: Ref ScannerState) -> Unit = {
+  let s = Ref.get sc
+  if s.ch == 32 || s.ch == 9 || (s.ch == 10 && not s.insert_semi) || s.ch == 13 {
+    next sc
+    skip_whitespace sc
+  } else {
+    ()
+  }
+}
+
+fn finish_scan (sc: Ref ScannerState) (pos: token.Pos) (tok: token.Token) (lit: String) (insert: Bool) -> ScanToken = {
+  let s = Ref.get sc
+  if not s.dont_insert_semis { Ref.set sc { s with insert_semi = insert } } else { () }
+  ScanToken { pos = pos, tok = tok, lit = lit }
+}
+
+fn scan_escape_digits (sc: Ref ScannerState) (n: Int) (base: Int) (x: Int) -> (Bool, Int) =
+  if n == 0 {
+    (true, x)
+  } else {
+    let s = Ref.get sc
+    let d = digit_val s.ch
+    if d >= base {
+      let msg = if s.ch < 0 { "escape sequence not terminated" } else { fmt.Sprintf ("illegal character %#U in escape sequence", s.ch) }
+      add_error sc s.offset msg
+      (false, x)
+    } else {
+      next sc
+      scan_escape_digits sc (n - 1) base (x * base + d)
+    }
+  }
+
+fn digit_val (ch: Int32) -> Int =
+  if 48 <= ch && ch <= 57 {
+    (Go.conv ch : Int) - 48
+  } else {
+    if 97 <= lower ch && lower ch <= 102 {
+      (Go.conv (lower ch) : Int) - 97 + 10
+    } else {
+      16
+    }
+  }
+
+fn scan_escape (sc: Ref ScannerState) (quote: Int32) -> Bool = {
+  let s0 = Ref.get sc
+  let offs = s0.offset
+  let ch = s0.ch
+  if ch == 97 || ch == 98 || ch == 102 || ch == 110 || ch == 114 || ch == 116 || ch == 118 || ch == 92 || ch == quote {
+    next sc
+    true
+  } else {
+    let (n, base, max, consume_first) =
+      if 48 <= ch && ch <= 55 {
+        (3, 8, 255, false)
+      } else {
+        if ch == 120 {
+          (2, 16, 255, true)
+        } else {
+          if ch == 117 {
+            (4, 16, 1114111, true)
+          } else {
+            if ch == 85 {
+              (8, 16, 1114111, true)
+            } else {
+              (0, 0, 0, false)
+            }
+          }
+        }
+      }
+    if n == 0 {
+      let msg = if ch < 0 { "escape sequence not terminated" } else { "unknown escape sequence" }
+      add_error sc offs msg
+      false
+    } else {
+      if consume_first { next sc } else { () }
+      let (ok, x) = scan_escape_digits sc n base 0
+      if not ok {
+        false
+      } else {
+        if x > max || (55296 <= x && x < 57344) {
+          add_error sc offs "escape sequence is invalid Unicode code point"
+          false
+        } else {
+          true
+        }
+      }
+    }
+  }
+}
+
+fn scan_rune_loop (sc: Ref ScannerState) (offs: Int) (n: Int) (valid: Bool) -> (Int, Bool) = {
+  let s = Ref.get sc
+  let ch = s.ch
+  if ch == 10 || ch < 0 {
+    if valid { add_error sc offs "rune literal not terminated" } else { () }
+    (n, false)
+  } else {
+    next sc
+    if ch == 39 {
+      (n, valid)
+    } else {
+      let valid2 =
+        if ch == 92 {
+          scan_escape sc 39 && valid
+        } else {
+          valid
+        }
+      scan_rune_loop sc offs (n + 1) valid2
+    }
+  }
+}
+
+fn scan_rune (sc: Ref ScannerState) -> String = {
+  let s0 = Ref.get sc
+  let offs = s0.offset - 1
+  let (n, valid) = scan_rune_loop sc offs 0 true
+  if valid && n != 1 { add_error sc offs "illegal rune literal" } else { () }
+  let s1 = Ref.get sc
+  str.slice offs s1.offset s1.src
+}
+
+fn scan_string_loop (sc: Ref ScannerState) (offs: Int) -> Unit = {
+  let s = Ref.get sc
+  let ch = s.ch
+  if ch == 10 || ch < 0 {
+    add_error sc offs "string literal not terminated"
+  } else {
+    next sc
+    if ch == 34 {
+      ()
+    } else {
+      if ch == 92 { ignore (scan_escape sc 34) } else { () }
+      scan_string_loop sc offs
+    }
+  }
+}
+
+fn scan_string (sc: Ref ScannerState) -> String = {
+  let s0 = Ref.get sc
+  let offs = s0.offset - 1
+  scan_string_loop sc offs
+  let s1 = Ref.get sc
+  str.slice offs s1.offset s1.src
+}
+
+fn scan_raw_string_loop (sc: Ref ScannerState) (offs: Int) (has_cr: Bool) -> Bool = {
+  let s = Ref.get sc
+  let ch = s.ch
+  if ch < 0 {
+    add_error sc offs "raw string literal not terminated"
+    has_cr
+  } else {
+    next sc
+    if ch == 96 {
+      has_cr
+    } else {
+      scan_raw_string_loop sc offs (has_cr || ch == 13)
+    }
+  }
+}
+
+fn scan_raw_string (sc: Ref ScannerState) -> String = {
+  let s0 = Ref.get sc
+  let offs = s0.offset - 1
+  let has_cr = scan_raw_string_loop sc offs false
+  let s1 = Ref.get sc
+  let lit = str.slice offs s1.offset s1.src
+  if has_cr { strip_cr lit false } else { lit }
+}
+
+fn scan_line_comment_loop (sc: Ref ScannerState) (num_cr: Int) -> Int = {
+  let s = Ref.get sc
+  if s.ch != 10 && s.ch >= 0 {
+    next sc
+    scan_line_comment_loop sc (num_cr + (if s.ch == 13 { 1 } else { 0 }))
+  } else {
+    num_cr
+  }
+}
+
+fn scan_block_comment_loop (sc: Ref ScannerState) (num_cr: Int) (nl_offset: Int) -> (Int, Int, Bool) = {
+  let s = Ref.get sc
+  if s.ch >= 0 {
+    let ch = s.ch
+    let num_cr2 = num_cr + (if ch == 13 { 1 } else { 0 })
+    let nl_offset2 = if ch == 10 && nl_offset == 0 { s.offset } else { nl_offset }
+    next sc
+    if ch == 42 && (Ref.get sc).ch == 47 {
+      next sc
+      (num_cr2, nl_offset2, true)
+    } else {
+      scan_block_comment_loop sc num_cr2 nl_offset2
+    }
+  } else {
+    (num_cr, nl_offset, false)
+  }
+}
+
+fn scan_comment (sc: Ref ScannerState) -> (String, Int) = {
+  let s0 = Ref.get sc
+  let offs = s0.offset - 1
+  if s0.ch == 47 {
+    next sc
+    let num_cr = scan_line_comment_loop sc 0
+    let s1 = Ref.get sc
+    let next_pos = s1.offset + (if s1.ch == 10 { 1 } else { 0 })
+    let raw = str.slice offs s1.offset s1.src
+    let lit = if num_cr > 0 && str.length raw >= 2 && byte_at raw (str.length raw - 1) == 13 {
+      strip_cr (str.slice 0 (str.length raw - 1) raw) false
+    } else {
+      if num_cr > 0 { strip_cr raw false } else { raw }
+    }
+    if byte_is lit 1 42 || offs == s1.line_offset {
+      if str.length lit >= 7 && str.slice 2 7 lit == "line " { update_line_info sc next_pos offs lit } else { () }
+    } else {
+      ()
+    }
+    (lit, 0)
+  } else {
+    next sc
+    let (num_cr, nl_offset, closed) = scan_block_comment_loop sc 0 0
+    if not closed { add_error sc offs "comment not terminated" } else { () }
+    let s1 = Ref.get sc
+    let raw = str.slice offs s1.offset s1.src
+    let lit = if num_cr > 0 { strip_cr raw true } else { raw }
+    let next_pos = if closed { s1.offset } else { -1 }
+    if closed && (offs == s1.line_offset || byte_is lit 1 42) {
+      if str.length lit >= 7 && str.slice 2 7 lit == "line " { update_line_info sc next_pos offs lit } else { () }
+    } else {
+      ()
+    }
+    (lit, nl_offset)
+  }
+}
+
+fn trailing_digits (text: String) -> (Int, Int, Bool) = {
+  let i = last_index_byte text (Go.conv 58 : Byte)
+  if i < 0 {
+    (0, 0, false)
+  } else {
+    let (n, ok) = parse_uint10 (str.slice (i + 1) (str.length text) text)
+    (i + 1, n, ok)
+  }
+}
+
+fn update_line_info (sc: Ref ScannerState) (next_pos: Int) (offs: Int) (input: String) -> Unit = {
+  let text0 = if byte_is input 1 42 { str.slice 0 (str.length input - 2) input } else { input }
+  let text1 = str.slice 7 (str.length text0) text0
+  let offs2 = offs + 7
+  let (i0, n0, ok0) = trailing_digits text1
+  if i0 == 0 {
+    ()
+  } else {
+    if not ok0 {
+      add_error sc (offs2 + i0) "invalid line number: ${str.slice i0 (str.length text1) text1}"
+    } else {
+      let max_line_col = 1073741824
+      let before0 = str.slice 0 (i0 - 1) text1
+      let (i1, n1, ok1) = trailing_digits before0
+      if ok1 {
+        let line = n1
+        let col = n0
+        if col == 0 || col > max_line_col {
+          add_error sc (offs2 + i1) "invalid column number: ${str.slice i1 (str.length text1) text1}"
+        } else {
+          let text2 = str.slice 0 (i1 - 1) text1
+          if line == 0 || line > max_line_col {
+            add_error sc (offs2 + i1) "invalid line number: ${str.slice i1 (str.length text1) text1}"
+          } else {
+            let filename0 = str.slice 0 (i1 - 1) text2
+            let s = Ref.get sc
+            let filename1 = if filename0 == "" {
+              ((s.file).Position((s.file).Pos(offs))).Filename
+            } else {
+              let cleaned = filepath.Clean(filename0)
+              if filepath.IsAbs(cleaned) { cleaned } else { filepath.Join (s.dir, cleaned) }
+            }
+            (s.file).AddLineColumnInfo(next_pos, filename1, line, col)
+          }
+        }
+      } else {
+        let line = n0
+        if line == 0 || line > max_line_col {
+          add_error sc (offs2 + i0) "invalid line number: ${str.slice i0 (str.length text1) text1}"
+        } else {
+          let filename0 = str.slice 0 (i0 - 1) text1
+          let s = Ref.get sc
+          let filename1 = if filename0 == "" {
+            filename0
+          } else {
+            let cleaned = filepath.Clean(filename0)
+            if filepath.IsAbs(cleaned) { cleaned } else { filepath.Join (s.dir, cleaned) }
+          }
+          (s.file).AddLineColumnInfo(next_pos, filename1, line, 0)
+        }
+      }
+    }
+  }
+}
+
+fn scan_number (sc: Ref ScannerState) -> (token.Token, String) = {
+  let s0 = Ref.get sc
+  let offs = s0.offset
+  let tok_ref : Ref token.Token = Ref.new token.ILLEGAL
+  let base_ref = Ref.new 10
+  let prefix_ref : Ref Int32 = Ref.new 0
+  let digsep_ref = Ref.new 0
+  let invalid_ref : Ref Int = Ref.new (-1)
+  if s0.ch != 46 {
+    Ref.set tok_ref token.INT
+    if s0.ch == 48 {
+      next sc
+      let lc = lower ((Ref.get sc).ch)
+      if lc == 120 {
+        next sc
+        Ref.set base_ref 16
+        Ref.set prefix_ref 120
+      } else {
+        if lc == 111 {
+          next sc
+          Ref.set base_ref 8
+          Ref.set prefix_ref 111
+        } else {
+          if lc == 98 {
+            next sc
+            Ref.set base_ref 2
+            Ref.set prefix_ref 98
+          } else {
+            Ref.set base_ref 8
+            Ref.set prefix_ref 48
+            Ref.set digsep_ref 1
+          }
+        }
+      }
+    } else {
+      ()
+    }
+    let (ds, invalid) = scan_digits sc (Ref.get base_ref) (Ref.get invalid_ref) 0
+    Ref.set invalid_ref invalid
+    Ref.set digsep_ref ((Ref.get digsep_ref) ||| ds)
+  } else {
+    ()
+  }
+  if (Ref.get sc).ch == 46 {
+    Ref.set tok_ref token.FLOAT
+    let prefix = Ref.get prefix_ref
+    if prefix == 111 || prefix == 98 {
+      add_error sc ((Ref.get sc).offset) "invalid radix point in ${litname prefix}"
+    } else {
+      ()
+    }
+    next sc
+    let (ds, invalid) = scan_digits sc (Ref.get base_ref) (Ref.get invalid_ref) 0
+    Ref.set invalid_ref invalid
+    Ref.set digsep_ref ((Ref.get digsep_ref) ||| ds)
+  } else {
+    ()
+  }
+  if ((Ref.get digsep_ref) &&& 1) == 0 {
+    add_error sc ((Ref.get sc).offset) "${litname (Ref.get prefix_ref)} has no digits"
+  } else {
+    ()
+  }
+  let e = lower ((Ref.get sc).ch)
+  if e == 101 || e == 112 {
+    let prefix = Ref.get prefix_ref
+    if e == 101 && prefix != 0 && prefix != 48 {
+      add_error sc ((Ref.get sc).offset) (fmt.Sprintf ("%q exponent requires decimal mantissa", (Ref.get sc).ch))
+    } else {
+      if e == 112 && prefix != 120 {
+        add_error sc ((Ref.get sc).offset) (fmt.Sprintf ("%q exponent requires hexadecimal mantissa", (Ref.get sc).ch))
+      } else {
+        ()
+      }
+    }
+    next sc
+    Ref.set tok_ref token.FLOAT
+    if (Ref.get sc).ch == 43 || (Ref.get sc).ch == 45 { next sc } else { () }
+    let (ds, invalid) = scan_digits sc 10 (Ref.get invalid_ref) 0
+    Ref.set invalid_ref invalid
+    Ref.set digsep_ref ((Ref.get digsep_ref) ||| ds)
+    if (ds &&& 1) == 0 { add_error sc ((Ref.get sc).offset) "exponent has no digits" } else { () }
+  } else {
+    if Ref.get prefix_ref == 120 && Ref.get tok_ref == token.FLOAT {
+      add_error sc ((Ref.get sc).offset) "hexadecimal mantissa requires a 'p' exponent"
+    } else {
+      ()
+    }
+  }
+  if (Ref.get sc).ch == 105 {
+    Ref.set tok_ref token.IMAG
+    next sc
+  } else {
+    ()
+  }
+  let s1 = Ref.get sc
+  let lit = str.slice offs s1.offset s1.src
+  if Ref.get tok_ref == token.INT && Ref.get invalid_ref >= 0 {
+    let bad = byte_at lit ((Ref.get invalid_ref) - offs)
+    add_error sc (Ref.get invalid_ref) (fmt.Sprintf ("invalid digit %q in %s", (Go.conv bad : Int32), litname (Ref.get prefix_ref)))
+  } else {
+    ()
+  }
+  if ((Ref.get digsep_ref) &&& 2) != 0 {
+    let i = invalid_sep lit
+    if i >= 0 { add_error sc (offs + i) "'_' must separate successive digits" } else { () }
+  } else {
+    ()
+  }
+  (Ref.get tok_ref, lit)
+}
+
+fn scan_digits (sc: Ref ScannerState) (base: Int) (invalid: Int) (digsep: Int) -> (Int, Int) = {
+  let s = Ref.get sc
+  let digit_ok = if base <= 10 { is_decimal s.ch } else { is_hex s.ch }
+  if digit_ok || s.ch == 95 {
+    let ds = if s.ch == 95 { 2 } else { 1 }
+    let max = 48 + base
+    let invalid2 = if base <= 10 && s.ch != 95 && (Go.conv s.ch : Int) >= max && invalid < 0 { s.offset } else { invalid }
+    next sc
+    scan_digits sc base invalid2 (digsep ||| ds)
+  } else {
+    (digsep, invalid)
+  }
+}
+
+fn litname (prefix: Int32) -> String =
+  if prefix == 120 {
+    "hexadecimal literal"
+  } else {
+    if prefix == 111 || prefix == 48 {
+      "octal literal"
+    } else {
+      if prefix == 98 { "binary literal" } else { "decimal literal" }
+    }
+  }
+
+fn invalid_sep (x: String) -> Int = {
+  let len_x = str.length x
+  let prefixed = len_x >= 2 && byte_at x 0 == 48
+  let x1 = if prefixed { lower (Go.conv (byte_at x 1) : Int32) } else { 32 }
+  let has_prefix = prefixed && (x1 == 120 || x1 == 111 || x1 == 98)
+  invalid_sep_loop x (if has_prefix { 2 } else { 0 }) x1 (if has_prefix { 48 } else { 46 })
+}
+
+fn invalid_sep_loop (x: String) (i: Int) (x1: Int32) (d0: Int32) -> Int =
+  if i >= str.length x {
+    if d0 == 95 { str.length x - 1 } else { -1 }
+  } else {
+    let p = d0
+    let d_raw = Go.conv (byte_at x i) : Int32
+    if d_raw == 95 {
+      if p != 48 { i } else { invalid_sep_loop x (i + 1) x1 95 }
+    } else {
+      if is_decimal d_raw || (x1 == 120 && is_hex d_raw) {
+        invalid_sep_loop x (i + 1) x1 48
+      } else {
+        if p == 95 { i - 1 } else { invalid_sep_loop x (i + 1) x1 46 }
+      }
+    }
+  }
+
+fn switch2 (sc: Ref ScannerState) (tok0: token.Token) (tok1: token.Token) -> token.Token =
+  if (Ref.get sc).ch == 61 {
+    next sc
+    tok1
+  } else {
+    tok0
+  }
+
+fn switch3 (sc: Ref ScannerState) (tok0: token.Token) (tok1: token.Token) (ch2: Int32) (tok2: token.Token) -> token.Token =
+  if (Ref.get sc).ch == 61 {
+    next sc
+    tok1
+  } else {
+    if (Ref.get sc).ch == ch2 {
+      next sc
+      tok2
+    } else {
+      tok0
+    }
+  }
+
+fn switch4 (sc: Ref ScannerState) (tok0: token.Token) (tok1: token.Token) (ch2: Int32) (tok2: token.Token) (tok3: token.Token) -> token.Token =
+  if (Ref.get sc).ch == 61 {
+    next sc
+    tok1
+  } else {
+    if (Ref.get sc).ch == ch2 {
+      next sc
+      if (Ref.get sc).ch == 61 {
+        next sc
+        tok3
+      } else {
+        tok2
+      }
+    } else {
+      tok0
+    }
+  }
+
+fn end (sc: Ref ScannerState) -> token.Pos = {
+  let s = Ref.get sc
+  if s.end_pos_valid { s.end_pos } else { (s.file).Pos(s.offset) }
+}
+
+fn error_count (sc: Ref ScannerState) -> Int = (Ref.get sc).error_count
+
+fn errors (sc: Ref ScannerState) -> List ScanError = List.rev ((Ref.get sc).errors_rev)
+
+fn scan (sc: Ref ScannerState) -> ScanToken = {
+  let sreset = Ref.get sc
+  Ref.set sc { sreset with end_pos_valid = false }
+  let s0 = Ref.get sc
+  if s0.nl_pos.IsValid () {
+    let pos = s0.nl_pos
+    Ref.set sc { s0 with nl_pos = token.NoPos, end_pos = pos + 1, end_pos_valid = true }
+    ScanToken { pos = pos, tok = token.SEMICOLON, lit = "\n" }
+  } else {
+    skip_whitespace sc
+    let s = Ref.get sc
+    let pos = (s.file).Pos(s.offset)
+    let ch = s.ch
+    if is_letter ch {
+      let (tok, lit, insert) = scan_ident_or_keyword sc
+      finish_scan sc pos tok lit insert
+    } else {
+      if is_decimal ch || (ch == 46 && is_decimal (Go.conv (peek sc) : Int32)) {
+        let (tok, lit) = scan_number sc
+        finish_scan sc pos tok lit true
+      } else {
+        next sc
+        scan_after_first sc pos ch s
+      }
+    }
+  }
+}
+
+fn scan_after_first (sc: Ref ScannerState) (pos: token.Pos) (ch: Int32) (before: ScannerState) -> ScanToken = match ch {
+  -1 ->
+    if before.insert_semi {
+      let cur = Ref.get sc
+      Ref.set sc { cur with insert_semi = false }
+      ScanToken { pos = pos, tok = token.SEMICOLON, lit = "\n" }
+    } else {
+      finish_scan sc pos token.EOF "" false
+    }
+  10 -> {
+    let cur = Ref.get sc
+    Ref.set sc { cur with insert_semi = false }
+    ScanToken { pos = pos, tok = token.SEMICOLON, lit = "\n" }
+  }
+  34 -> {
+    let lit = scan_string sc
+    finish_scan sc pos token.STRING lit true
+  }
+  39 -> {
+    let lit = scan_rune sc
+    finish_scan sc pos token.CHAR lit true
+  }
+  96 -> {
+    let lit = scan_raw_string sc
+    finish_scan sc pos token.STRING lit true
+  }
+  58 -> finish_scan sc pos (switch2 sc token.COLON token.DEFINE) "" false
+  46 -> {
+    if (Ref.get sc).ch == 46 && peek sc == 46 {
+      next sc
+      next sc
+      finish_scan sc pos token.ELLIPSIS "" false
+    } else {
+      finish_scan sc pos token.PERIOD "" false
+    }
+  }
+  44 -> finish_scan sc pos token.COMMA "" false
+  59 -> finish_scan sc pos token.SEMICOLON ";" false
+  40 -> finish_scan sc pos token.LPAREN "" false
+  41 -> finish_scan sc pos token.RPAREN "" true
+  91 -> finish_scan sc pos token.LBRACK "" false
+  93 -> finish_scan sc pos token.RBRACK "" true
+  123 -> finish_scan sc pos token.LBRACE "" false
+  125 -> finish_scan sc pos token.RBRACE "" true
+  43 -> {
+    let tok = switch3 sc token.ADD token.ADD_ASSIGN 43 token.INC
+    finish_scan sc pos tok "" (tok == token.INC)
+  }
+  45 -> {
+    let tok = switch3 sc token.SUB token.SUB_ASSIGN 45 token.DEC
+    finish_scan sc pos tok "" (tok == token.DEC)
+  }
+  42 -> finish_scan sc pos (switch2 sc token.MUL token.MUL_ASSIGN) "" false
+  47 -> scan_slash sc pos
+  37 -> finish_scan sc pos (switch2 sc token.REM token.REM_ASSIGN) "" false
+  94 -> finish_scan sc pos (switch2 sc token.XOR token.XOR_ASSIGN) "" false
+  60 ->
+    if (Ref.get sc).ch == 45 {
+      next sc
+      finish_scan sc pos token.ARROW "" false
+    } else {
+      finish_scan sc pos (switch4 sc token.LSS token.LEQ 60 token.SHL token.SHL_ASSIGN) "" false
+    }
+  62 -> finish_scan sc pos (switch4 sc token.GTR token.GEQ 62 token.SHR token.SHR_ASSIGN) "" false
+  61 -> finish_scan sc pos (switch2 sc token.ASSIGN token.EQL) "" false
+  33 -> finish_scan sc pos (switch2 sc token.NOT token.NEQ) "" false
+  38 ->
+    if (Ref.get sc).ch == 94 {
+      next sc
+      finish_scan sc pos (switch2 sc token.AND_NOT token.AND_NOT_ASSIGN) "" false
+    } else {
+      finish_scan sc pos (switch3 sc token.AND token.AND_ASSIGN 38 token.LAND) "" false
+    }
+  124 -> finish_scan sc pos (switch3 sc token.OR token.OR_ASSIGN 124 token.LOR) "" false
+  126 -> finish_scan sc pos token.TILDE "" false
+  _ -> {
+    if ch != 65279 {
+      let cur0 = Ref.get sc
+      if ch == 8220 || ch == 8221 {
+        add_error sc ((cur0.file).Offset(pos)) (fmt.Sprintf ("curly quotation mark %q (use neutral %q)", rune_string ch, "\""))
+      } else {
+        add_error sc ((cur0.file).Offset(pos)) (fmt.Sprintf ("illegal character %#U", ch))
+      }
+    } else {
+      ()
+    }
+    let cur = Ref.get sc
+    finish_scan sc pos token.ILLEGAL (rune_string ch) cur.insert_semi
+  }
+}
+
+fn scan_slash (sc: Ref ScannerState) (pos: token.Pos) -> ScanToken =
+  if (Ref.get sc).ch == 47 || (Ref.get sc).ch == 42 {
+    let (comment, nl_offset) = scan_comment sc
+    let s = Ref.get sc
+    if s.insert_semi && nl_offset != 0 {
+      Ref.set sc { s with nl_pos = (s.file).Pos(nl_offset), insert_semi = false }
+      if s.scan_comments {
+        finish_scan sc pos token.COMMENT comment false
+      } else {
+        scan sc
+      }
+    } else {
+      if s.scan_comments {
+        finish_scan sc pos token.COMMENT comment s.insert_semi
+      } else {
+        scan sc
+      }
+    }
+  } else {
+    finish_scan sc pos (switch2 sc token.QUO token.QUO_ASSIGN) "" false
+  }
+
+fn rune_string (ch: Int32) -> String = fmt.Sprintf ("%c", ch)
