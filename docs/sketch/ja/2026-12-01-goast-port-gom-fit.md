@@ -202,3 +202,10 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - type grammar を先に分けていたため、operand 側へ「type から始まる token なら `parse_type`」を足すだけで array/struct/map/named/qualified/instantiated type の composite literal を繋げられた。`Option Expr` の `type_` は bare nested literal (`{1, 2}`) の nil Type とも自然に対応した。
 - element list と call argument list はどちらも trailing comma を許す scan loop で、 immutable list accumulator + reverse の形で写せた。`KeyValueExpr` も `parse_value` を両側に使うだけで deep equality が取れた。
 - ただし Go parser は `exprLev` を使って `{` が composite literal と block statement のどちらかを判定している。statement/block 未実装の間は常に composite literal 側へ寄せられるが、function body を入れる時点で expression nesting level を `ParserState` または explicit parameter として設計する必要がある。これは言語機能不足ではなく parser state 設計の先送り。
+
+## 追記: function declaration / simple statement 移植で見えたこと (2026-12-02)
+
+- `FieldList` parsing を先に分けていたため、function declaration は receiver、parameter/result、body を組み合わせるだけで写せた。method receiver も `parse_parameters` をそのまま再利用でき、少なくとも valid input では追加の backtracking は不要だった。
+- simple statement は expression grammar をそのまま使い、後続 token (`:=` / `=` / compound assign / `<-` / `++` / `--`) で `AssignStmt` / `SendStmt` / `IncDecStmt` / `ExprStmt` へ分ける形に写せた。Go の mutable `x[0]` と mode 引数より、immutable list + guard 分岐のほうが意図が見えやすい。
+- block が書けた時点で function literal は小さな追加で済んだ。`func` を type と literal の共用入口にし、body が続くかだけで `FuncType` / `FuncLit` を分けられる。一方、`if x {` のような control-flow header と composite literal の ambiguity は、if/for を入れる時点で expression nesting level を parser state に入れる必要がある。現状は control flow 未実装なので保留。
+- Gom では forward reference が自然に使えたため、statement/body/function literal/declaration が相互再帰でも宣言順を意識せず書けた。言語機能としては十分。ただし再帰が増えると変更箇所の依存関係が追いにくいので、parser ファイルは expression/type/statement/declaration の区画を維持したほうがよい。

@@ -113,6 +113,18 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 		"package p\nvar x = []int{1, 2}[0]\n",
 		"package p\nvar x = f([]int{1, 2})\n",
 		"package p\nvar x = &T{}\n",
+		"package p\nfunc f()\n",
+		"package p\nfunc f() {}\n",
+		"package p\nfunc f(a int) int { return a }\n",
+		"package p\nfunc f(a, b int) (int, error) { return a + b, nil }\n",
+		"package p\nfunc f() {\n\tx := 1\n\treturn x\n}\n",
+		"package p\nfunc f() { x := 1; y = x + 1; f(x) }\n",
+		"package p\nfunc f() { const x = 1; var y int; type T int }\n",
+		"package p\nfunc (r T) M(x int) int { return x }\n",
+		"package p\nvar f = func(x int) int { return x }\n",
+		"package p\nfunc f() { x++; x--; ch <- x; x += 1 }\n",
+		"package p\nfunc f() { { x := 1 } }\n",
+		"package p\nfunc f() { ; }\n",
 	}
 	for i, src := range cases {
 		t.Run(fmt.Sprintf("case%d", i), func(t *testing.T) {

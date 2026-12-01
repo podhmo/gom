@@ -376,17 +376,19 @@ fn parse_operand (p: Ref ParserState) -> ast.Expr = {
         value = value,
       }))
     } else {
-      if s.tok == token.LPAREN {
-        let lparen = s.pos
-        next0 p
-        let x = parse_expr p
-        let rparen = expect p token.RPAREN
-        ast.ExprParen (Ptr.make (ast.ParenExpr { lparen = lparen, x = x, rparen = rparen }))
-      } else {
-        if is_operand_type_start s.tok { parse_type p } else {
-          add_error p s.pos "expected operand"
+      if s.tok == token.FUNC { parse_func_type_or_lit p } else {
+        if s.tok == token.LPAREN {
+          let lparen = s.pos
           next0 p
-          ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s.pos }))
+          let x = parse_expr p
+          let rparen = expect p token.RPAREN
+          ast.ExprParen (Ptr.make (ast.ParenExpr { lparen = lparen, x = x, rparen = rparen }))
+        } else {
+          if is_operand_type_start s.tok { parse_type p } else {
+            add_error p s.pos "expected operand"
+            next0 p
+            ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s.pos }))
+          }
         }
       }
     }
@@ -741,11 +743,23 @@ fn parse_parameters (p: Ref ParserState) (result: Bool) -> Ptr ast.FieldList = {
   }
 }
 
-fn parse_func_type_node (p: Ref ParserState) -> Ptr ast.FuncType = {
-  let pos = expect p token.FUNC
+fn parse_func_type_after_keyword (p: Ref ParserState) (pos: token.Pos) -> Ptr ast.FuncType = {
   let params = parse_parameters p false
   let results = parse_parameters p true
   Ptr.make (ast.FuncType { func = pos, type_params = Go.nil (), params = params, results = results })
+}
+
+fn parse_func_type_node (p: Ref ParserState) -> Ptr ast.FuncType = {
+  let pos = expect p token.FUNC
+  parse_func_type_after_keyword p pos
+}
+
+fn parse_func_type_or_lit (p: Ref ParserState) -> ast.Expr = {
+  let typ = parse_func_type_node p
+  let s = Ref.get p
+  if s.tok == token.LBRACE {
+    ast.ExprFuncLit (Ptr.make (ast.FuncLit { type_ = typ, body = parse_body p }))
+  } else { ast.ExprFuncType typ }
 }
 
 fn parse_field_names_tail (p: Ref ParserState) (acc: List (Ptr ast.Ident)) -> List (Ptr ast.Ident) = {
@@ -956,6 +970,121 @@ fn parse_type (p: Ref ParserState) -> ast.Expr = {
   }
 }
 
+fn first_expr (xs: List ast.Expr) -> ast.Expr = match xs {
+  [x, .._rest] -> x
+  [] -> ast.ExprBad (Ptr.make (ast.BadExpr { from = token.NoPos, to = token.NoPos }))
+}
+
+fn is_assign_op (tok: token.Token) -> Bool =
+  tok == token.DEFINE
+  || tok == token.ASSIGN
+  || tok == token.ADD_ASSIGN
+  || tok == token.SUB_ASSIGN
+  || tok == token.MUL_ASSIGN
+  || tok == token.QUO_ASSIGN
+  || tok == token.REM_ASSIGN
+  || tok == token.AND_ASSIGN
+  || tok == token.OR_ASSIGN
+  || tok == token.XOR_ASSIGN
+  || tok == token.SHL_ASSIGN
+  || tok == token.SHR_ASSIGN
+  || tok == token.AND_NOT_ASSIGN
+
+fn parse_simple_stmt (p: Ref ParserState) -> ast.Stmt = {
+  let xs = parse_expr_list p
+  let s0 = Ref.get p
+  if is_assign_op s0.tok {
+    let tok_pos = s0.pos
+    let tok = s0.tok
+    next0 p
+    let ys = parse_expr_list p
+    ast.StmtAssign (Ptr.make (ast.AssignStmt {
+      lhs = slice_of_list xs,
+      tok_pos = tok_pos,
+      tok = tok,
+      rhs = slice_of_list ys,
+    }))
+  } else {
+    let x = first_expr xs
+    let s1 = Ref.get p
+    if s1.tok == token.ARROW {
+      let arrow = s1.pos
+      next0 p
+      ast.StmtSend (Ptr.make (ast.SendStmt { chan = x, arrow = arrow, value = parse_expr p }))
+    } else {
+      if s1.tok == token.INC || s1.tok == token.DEC {
+        let tok_pos = s1.pos
+        let tok = s1.tok
+        next0 p
+        ast.StmtIncDec (Ptr.make (ast.IncDecStmt { x = x, tok_pos = tok_pos, tok = tok }))
+      } else { ast.StmtExprStmt (Ptr.make (ast.ExprStmt { x = x, gom_node = false })) }
+    }
+  }
+}
+
+fn parse_return_stmt (p: Ref ParserState) -> ast.Stmt = {
+  let pos = expect p token.RETURN
+  let s = Ref.get p
+  let results = if s.tok == token.SEMICOLON || s.tok == token.RBRACE { [] } else {
+    parse_expr_list p
+  }
+  expect_semi p
+  ast.StmtReturn (Ptr.make (ast.ReturnStmt { return = pos, results = slice_of_list results }))
+}
+
+fn parse_branch_stmt (p: Ref ParserState) -> ast.Stmt = {
+  let s0 = Ref.get p
+  let pos = s0.pos
+  let tok = s0.tok
+  next0 p
+  let s1 = Ref.get p
+  let label = if tok == token.GOTO
+  || (tok == token.CONTINUE || tok == token.BREAK) && s1.tok == token.IDENT { parse_ident p } else {
+    Go.nil ()
+  }
+  expect_semi p
+  ast.StmtBranch (Ptr.make (ast.BranchStmt { tok_pos = pos, tok = tok, label = label }))
+}
+
+fn parse_stmt (p: Ref ParserState) -> ast.Stmt = {
+  let s = Ref.get p
+  match s.tok {
+    t if t == token.CONST || t == token.VAR -> {
+      let decl = parse_gen_value p t
+      ast.StmtDeclStmt (Ptr.make (ast.DeclStmt { decl = decl, gom_node = false }))
+    }
+    t if t == token.TYPE -> {
+      let decl = parse_gen_type p
+      ast.StmtDeclStmt (Ptr.make (ast.DeclStmt { decl = decl, gom_node = false }))
+    }
+    t if t == token.RETURN -> parse_return_stmt p
+    t if t == token.BREAK || t == token.CONTINUE || t == token.GOTO || t == token.FALLTHROUGH ->
+      parse_branch_stmt p
+    t if t == token.LBRACE -> { let block = parse_body p; expect_semi p; ast.StmtBlock block }
+    t if t == token.SEMICOLON -> {
+      let pos = s.pos
+      let implicit = s.lit == "\n"
+      next0 p
+      ast.StmtEmpty (Ptr.make (ast.EmptyStmt { semicolon = pos, implicit = implicit }))
+    }
+    _ -> { let stmt = parse_simple_stmt p; expect_semi p; stmt }
+  }
+}
+
+fn parse_stmt_list_loop (p: Ref ParserState) (acc: List ast.Stmt) -> List ast.Stmt = {
+  let s = Ref.get p
+  if s.tok == token.RBRACE || s.tok == token.EOF { List.rev acc } else {
+    parse_stmt_list_loop p [parse_stmt p, ..acc]
+  }
+}
+
+fn parse_body (p: Ref ParserState) -> Ptr ast.BlockStmt = {
+  let lbrace = expect p token.LBRACE
+  let stmts = parse_stmt_list_loop p []
+  let rbrace = expect p token.RBRACE
+  Ptr.make (ast.BlockStmt { lbrace = lbrace, list = slice_of_list stmts, rbrace = rbrace })
+}
+
 fn parse_value_tail (p: Ref ParserState) (keyword: token.Token) -> (Option ast.Expr, List ast.Expr) = {
   let s0 = Ref.get p
   if keyword == token.CONST {
@@ -1113,13 +1242,35 @@ fn parse_gen_type (p: Ref ParserState) -> ast.Decl = {
   }
 }
 
+fn parse_func_decl (p: Ref ParserState) -> ast.Decl = {
+  let pos = expect p token.FUNC
+  let s0 = Ref.get p
+  let recv = if s0.tok == token.LPAREN { parse_parameters p false } else { Go.nil () }
+  let name = parse_ident p
+  let typ = parse_func_type_after_keyword p pos
+  let s1 = Ref.get p
+  let body = if s1.tok == token.LBRACE { parse_body p } else { Go.nil () }
+  expect_semi p
+  ast.DeclFunc (Ptr.make (ast.FuncDecl {
+    doc = Go.nil (),
+    recv = recv,
+    name = name,
+    type_ = typ,
+    body = body,
+  }))
+}
+
 fn parse_decls_loop (p: Ref ParserState) (acc: List ast.Decl) -> List ast.Decl = {
   let s = Ref.get p
   if s.tok == token.IMPORT { parse_decls_loop p [parse_gen_import p, ..acc] } else {
     if s.tok == token.CONST || s.tok == token.VAR {
       parse_decls_loop p [parse_gen_value p s.tok, ..acc]
     } else {
-      if s.tok == token.TYPE { parse_decls_loop p [parse_gen_type p, ..acc] } else { List.rev acc }
+      if s.tok == token.TYPE { parse_decls_loop p [parse_gen_type p, ..acc] } else {
+        if s.tok == token.FUNC { parse_decls_loop p [parse_func_decl p, ..acc] } else {
+          List.rev acc
+        }
+      }
     }
   }
 }
