@@ -180,11 +180,11 @@ func (c *checker) checkGoFuncCall(e *syntax.Apply, fn Expr, callee *resolve.Symb
 			break
 		}
 	}
-	outTyp := c.goFuncNType(e, n, ps, ret)
+	outTyp, resultOptions := c.goFuncNType(e, n, ps, ret)
 	if wCon != nil {
 		if pc, ok := types.Chase(outTyp).(*types.Con); ok {
 			switch {
-			case c.genericNilablePayloadLoss(pc, wCon):
+			case c.genericNilablePayloadLoss(pc, wCon, resultOptions):
 				c.diags.Add(diag.Error("E0510",
 					fmt.Sprintf("`Go.func%d` cannot infer a method-bearing-interface payload through the generic Go type parameter — its result payload would lose the `Option` wrap; use a concrete adapter instead", n)).At(e.Sp))
 			case !c.gomRawUnify(pc, wCon, e.Sp):
@@ -312,17 +312,17 @@ func (c *checker) checkGoFnCall(e *syntax.Apply, fn Expr, callee *resolve.Symbol
 	return out
 }
 
-// genericNilablePayloadLoss reports the generic Go-callee inference case where
-// a trailing-error callback's raw payload element is an unbound type
-// parameter and the produced evidence binds it to a method-bearing
-// interface. The imported generic signature spells its own result as
-// `Result T GoError` or `Result (T, U, ...) GoError`; once a payload
-// type argument is `error`/`net.Error`/..., the concrete boundary
-// mapping would instead wrap that element in `Option`. The checker
-// cannot change that already-instantiated result shape, so it rejects
-// the raw-view inference rather than silently dropping the Option wrap
-// (wave70 lane B, generalized to N-ary payloads in wave71 lane A).
-func (c *checker) genericNilablePayloadLoss(produced, want *types.Con) bool {
+// genericNilablePayloadLoss reports the generic Go-callee conversion case
+// where a trailing-error callback's `Option` payload element flows into a
+// type parameter whose instantiated result exposes the same parameter as a
+// bare payload. The raw view has already collapsed `Option error` and bare
+// `error` to the same type, so resultOptions carries the conversion-source
+// provenance. The type parameter may already be bound — a bound meta object
+// still names the instantiated type argument even though Chase hides it —
+// because the information loss happens in the raw view before binding.
+// Type parameters the callee merely consumes are safe: no Gom-facing result
+// exists whose payload shape could lose the wrap.
+func (c *checker) genericNilablePayloadLoss(produced, want *types.Con, resultOptions []bool) bool {
 	if produced.Qual != "Go" || want.Qual != "Go" || produced.Name != want.Name {
 		return false
 	}
@@ -335,8 +335,16 @@ func (c *checker) genericNilablePayloadLoss(produced, want *types.Con) bool {
 		return false
 	}
 	for i := n; i < payloadEnd; i++ {
-		m, ok := types.Chase(want.Args[i]).(*types.Meta)
-		if !ok || m.Bound() || !c.isGoGenericTypeArg(m) {
+		resultIndex := i - n
+		if resultIndex >= len(resultOptions) || !resultOptions[resultIndex] {
+			continue
+		}
+		m, ok := want.Args[i].(*types.Meta)
+		if !ok {
+			continue
+		}
+		use, argIndex, ok := c.goGenericTypeArg(m)
+		if !ok || !c.goGenericResultExposesTypeParam(use, argIndex) {
 			continue
 		}
 		if c.fnSeedNilable(produced.Args[i]) {
@@ -346,45 +354,90 @@ func (c *checker) genericNilablePayloadLoss(produced, want *types.Con) bool {
 	return false
 }
 
-// isGoGenericTypeArg reports whether m is one of the type arguments
-// minted for an instantiated generic Go callee. The rejection above
-// applies only there: a generic Gom pass-through such as
-// `fn id (f: Go.Func0 a GoError) -> Go.Func0 a GoError = f` never
-// crosses the generic callee boundary whose instantiated result
-// spelling would lose the interface payload's Option wrap.
-func (c *checker) isGoGenericTypeArg(m *types.Meta) bool {
+// goGenericTypeArg finds the generic Go callee use that minted m. The
+// rejection above applies only there: a generic Gom pass-through such as
+// `fn id (f: Go.Func0 a GoError) -> Go.Func0 a GoError = f` never crosses
+// the generic callee boundary whose instantiated result spelling would lose
+// the interface payload's Option wrap.
+func (c *checker) goGenericTypeArg(m *types.Meta) (*genericUse, int, bool) {
 	for _, use := range c.pendingGens {
-		for _, arg := range use.targs {
+		for i, arg := range use.targs {
 			if arg == m {
-				return true
+				return use, i, true
 			}
 		}
 	}
-	return false
+	return nil, 0, false
+}
+
+// goGenericResultExposesTypeParam reports whether the callee signature's
+// result exposes the indexed type parameter in one of the payload shapes the
+// nilable-interface rule covers: direct `T`, `Result T GoError`, or a direct
+// element of `Result (T, U, ...) GoError`. Nested exposures such as `List T`
+// or a tuple outside Result are deliberately outside this rule.
+func (c *checker) goGenericResultExposesTypeParam(use *genericUse, argIndex int) bool {
+	if argIndex < 0 || argIndex >= len(use.sig.TypeParams) {
+		return false
+	}
+	v := use.sig.TypeParams[argIndex]
+	ret := types.Chase(use.sig.Type)
+	if fn, ok := ret.(*types.Func); ok {
+		ret = types.Chase(fn.Ret)
+	}
+	isVar := func(t types.Type) bool {
+		x, ok := types.Chase(t).(*types.Var)
+		return ok && x.ID == v.ID
+	}
+	switch ret := ret.(type) {
+	case *types.Var:
+		return ret.ID == v.ID
+	case *types.Con:
+		if ret.Qual != "" || ret.Name != "Result" || len(ret.Args) != 2 || !isGoErrorCon(ret.Args[1]) {
+			return false
+		}
+		payload := types.Chase(ret.Args[0])
+		if isVar(payload) {
+			return true
+		}
+		if tup, ok := payload.(*types.Tuple); ok {
+			for _, el := range tup.Elems {
+				if isVar(el) {
+					return true
+				}
+			}
+		}
+		return false
+	case *types.Meta, *types.Func, *types.Tuple, *types.Go:
+		return false
+	default:
+		panic("unreachable")
+	}
 }
 
 // goFuncNType computes the `Go.FuncN` type a `Go.funcN` conversion
 // produces from the checked argument type — each parameter and
 // result argument is the raw Go view of the corresponding
-// Gom-facing type. A type with no raw view reports E0510.
-func (c *checker) goFuncNType(e *syntax.Apply, n int, ps []types.FuncParam, ret types.Type) types.Type {
+// Gom-facing type. The bool slice is parallel to the raw result
+// arguments and records which positions spelled `Option` before raw
+// conversion erased that provenance. A type with no raw view reports E0510.
+func (c *checker) goFuncNType(e *syntax.Apply, n int, ps []types.FuncParam, ret types.Type) (types.Type, []bool) {
 	args := make([]types.Type, 0, n+2)
 	for _, p := range ps {
 		rt, reason := c.goFuncRawView(p.Type)
 		if reason != "" {
 			c.diags.Add(diag.Error("E0510",
 				fmt.Sprintf("`Go.func%d` cannot convert the parameter type %s: %s", n, types.Display(p.Type, metaNamer()), reason)).At(e.Sp))
-			return c.quietMeta(e.Sp, "the conversion's result")
+			return c.quietMeta(e.Sp, "the conversion's result"), nil
 		}
 		args = append(args, rt)
 	}
-	rs, reason := c.goFuncRawResults(types.Chase(ret))
+	rs, resultOptions, reason := c.goFuncRawResults(types.Chase(ret))
 	if reason != "" {
 		c.diags.Add(diag.Error("E0510",
 			fmt.Sprintf("`Go.func%d` cannot convert the result type %s: %s", n, types.Display(ret, metaNamer()), reason)).At(e.Sp))
-		return c.quietMeta(e.Sp, "the conversion's result")
+		return c.quietMeta(e.Sp, "the conversion's result"), nil
 	}
-	return types.GoFunc(n, append(args, rs...)...)
+	return types.GoFunc(n, append(args, rs...)...), resultOptions
 }
 
 // goFuncSeedParams maps a FuncN con's raw parameter arguments back
@@ -768,10 +821,14 @@ func (c *checker) goFuncRawView(t types.Type) (types.Type, string) {
 // when its raw view is nil-able — `Result (Option Int) GoError`
 // has no honest `(int64, error)` reading (`None` would
 // materialize as `0`).
-func (c *checker) goFuncRawResults(ret types.Type) ([]types.Type, string) {
+func (c *checker) goFuncRawResults(ret types.Type) ([]types.Type, []bool, string) {
+	noOptions := func(rs []types.Type) []bool {
+		return make([]bool, len(rs))
+	}
 	// elemRaw reads one payload position: verbatim, or an Option
-	// spelling over a nil-able raw view.
-	elemRaw := func(el types.Type) (types.Type, string) {
+	// spelling over a nil-able raw view. The bool records that the
+	// Gom-facing spelling had Option before the raw view erased it.
+	elemRaw := func(el types.Type) (types.Type, bool, string) {
 		p := types.Chase(el)
 		if oc, isOpt := p.(*types.Con); isOpt && oc.Qual == "" &&
 			oc.Name == "Option" && len(oc.Args) == 1 &&
@@ -779,18 +836,19 @@ func (c *checker) goFuncRawResults(ret types.Type) ([]types.Type, string) {
 			p = types.Chase(oc.Args[0])
 			rt, reason := c.goFuncRawView(p)
 			if reason != "" {
-				return nil, reason
+				return nil, false, reason
 			}
 			if !c.goRawNilable(rt) {
-				return nil, fmt.Sprintf("`Option %s`'s payload is not nil-able — `None` cannot map to a Go value", types.Display(p, metaNamer()))
+				return nil, false, fmt.Sprintf("`Option %s`'s payload is not nil-able — `None` cannot map to a Go value", types.Display(p, metaNamer()))
 			}
-			return rt, ""
+			return rt, true, ""
 		}
-		return c.goFuncRawView(p)
+		rt, reason := c.goFuncRawView(p)
+		return rt, false, reason
 	}
 	if rc, ok := ret.(*types.Con); ok && rc.Qual == "" && !c.shadowedBuiltin(rc.Name) {
 		if rc.Name == "Unit" && len(rc.Args) == 0 {
-			return nil, ""
+			return nil, nil, ""
 		}
 		if rc.Name == "Result" && len(rc.Args) == 2 &&
 			isGoErrorCon(rc.Args[1]) {
@@ -798,56 +856,62 @@ func (c *checker) goFuncRawResults(ret types.Type) ([]types.Type, string) {
 			if uc, ok := p.(*types.Con); ok &&
 				uc.Qual == "" && uc.Name == "Unit" && len(uc.Args) == 0 &&
 				!c.shadowedBuiltin("Unit") {
-				return []types.Type{types.GoError}, ""
+				rs := []types.Type{types.GoError}
+				return rs, noOptions(rs), ""
 			}
 			if tup, isTup := p.(*types.Tuple); isTup {
 				// `Result (Tuple ...) GoError` — the N-ary
 				// trailing-error fold: element raws then `error`.
 				if len(tup.Elems)+1 > 8 {
-					return nil, fmt.Sprintf("a `Result (Tuple ...) GoError` callback may carry at most 7 payload elements — %d plus the trailing `error` exceeds the 8-result `Go.FuncN` maximum", len(tup.Elems))
+					return nil, nil, fmt.Sprintf("a `Result (Tuple ...) GoError` callback may carry at most 7 payload elements — %d plus the trailing `error` exceeds the 8-result `Go.FuncN` maximum", len(tup.Elems))
 				}
 				rs := make([]types.Type, 0, len(tup.Elems)+1)
+				options := make([]bool, 0, len(tup.Elems)+1)
 				for _, el := range tup.Elems {
-					rt, reason := elemRaw(el)
+					rt, isOption, reason := elemRaw(el)
 					if reason != "" {
-						return nil, reason
+						return nil, nil, reason
 					}
 					rs = append(rs, rt)
+					options = append(options, isOption)
 				}
-				return append(rs, types.GoError), ""
+				return append(rs, types.GoError), append(options, false), ""
 			}
-			rt, reason := elemRaw(p)
+			rt, isOption, reason := elemRaw(p)
 			if reason != "" {
-				return nil, reason
+				return nil, nil, reason
 			}
-			return []types.Type{rt, types.GoError}, ""
+			return []types.Type{rt, types.GoError}, []bool{isOption, false}, ""
 		}
 		if rc.Name == "Result" {
-			return nil, "only `Result Unit GoError`, `Result T GoError` and `Result (Tuple ...) GoError` map to Go results"
+			return nil, nil, "only `Result Unit GoError`, `Result T GoError` and `Result (Tuple ...) GoError` map to Go results"
 		}
 	}
 	if tup, ok := ret.(*types.Tuple); ok {
 		if len(tup.Elems) > 8 {
-			return nil, fmt.Sprintf("a %d-element tuple callback result exceeds the 8-result `Go.FuncN` maximum", len(tup.Elems))
+			return nil, nil, fmt.Sprintf("a %d-element tuple callback result exceeds the 8-result `Go.FuncN` maximum", len(tup.Elems))
 		}
 		rs := make([]types.Type, 0, len(tup.Elems))
+		options := make([]bool, 0, len(tup.Elems))
 		for _, el := range tup.Elems {
-			rt, reason := elemRaw(el)
+			rt, isOption, reason := elemRaw(el)
 			if reason != "" {
-				return nil, reason
+				return nil, nil, reason
 			}
 			rs = append(rs, rt)
+			options = append(options, isOption)
 		}
 		if isGoErrorCon(types.Chase(rs[len(rs)-1])) {
-			return nil, "a tuple result ending in `GoError` spells the same `func` signature as `Result ... GoError` — write the `Result` fold instead"
+			return nil, nil, "a tuple result ending in `GoError` spells the same `func` signature as `Result ... GoError` — write the `Result` fold instead"
 		}
-		return rs, ""
+		return rs, options, ""
 	}
 	rt, reason := c.goFuncRawView(ret)
 	if reason != "" {
-		return nil, reason
+		return nil, nil, reason
 	}
-	return []types.Type{rt}, ""
+	rs := []types.Type{rt}
+	return rs, noOptions(rs), ""
 }
 
 // gomRawUnify reports whether the produced and expected types inside

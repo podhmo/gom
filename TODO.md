@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **W72-A post-instantiation nilable payload validation**（wave73 lane Aとして採択、[decision](docs/decisions/2026-12-01-postinstantiation-nilable-payload-validation.md)、[prompts](docs/sketch/2026-12-01-wave73-prompts.md)）: `checkGoFuncCall` で callback resultの `Option` payload provenanceを記録し、generic Go callee type argumentが結果へ露出する場合は bound/unboundに関係なく拒否する。intentional bare payloadとconcrete conversionは許す
+- [x] **W72-A post-instantiation nilable payload validation**（wave73 lane Aとして採択、[decision](docs/decisions/2026-12-01-postinstantiation-nilable-payload-validation.md)、[prompts](docs/sketch/2026-12-01-wave73-prompts.md)）: `checkGoFuncCall` で callback resultの `Option` payload provenanceを記録し、generic Go callee type argumentが結果へ露出する場合は bound/unboundに関係なく拒否する。intentional bare payloadとconcrete conversionは許す
 
 
 ### examples

@@ -34,4 +34,4 @@ generic Go calleeの type argumentが callback conversion以前に束縛済み�
 
 ## 検証
 
-[wave72 lane A検証](../sketch/2026-12-01-wave72-lane-a-postinstantiation-validation-verify.md)
+[wave72 lane A検証](../sketch/2026-12-01-wave72-lane-a-postinstantiation-validation-verify.md)、[wave73 lane A検証](../sketch/2026-12-01-wave73-lane-a-postinstantiation-validation-verify.md)

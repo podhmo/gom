@@ -1,0 +1,17 @@
+package ex
+
+import go "errors"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn cb () -> Result (Option GoError) GoError = Ok None
+
+fn bound_result () -> Result GoError GoError =
+  goiface.ProtectAfter ((errors.New "x"), (Go.func0 cb))
+
+fn bound_direct () -> GoError =
+  goiface.ProtectValueAfter ((errors.New "x"), (Go.func0 cb))
+
+fn cb_pair () -> Result (Option GoError, Int) GoError = Ok (None, 1)
+
+fn bound_nary () -> Result (GoError, Int) GoError =
+  goiface.ProtectTripleAfter ((errors.New "x"), 1, (Go.func0 cb_pair))
