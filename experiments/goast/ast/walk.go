@@ -8,1143 +8,1151 @@ import (
 	option "github.com/podhmo/gom/stdlib/option"
 )
 
-//line ast/walk.gom:6
+//line ast/walk.gom:7
 type VisitorFn = func(option.Option[Node]) any
 
-//line ast/walk.gom:8
+//line ast/walk.gom:9
 func NextVisitor(v func(option.Option[Node]) any, node Node) option.Option[func(option.Option[Node]) any] {
-//line ast/walk.gom:9
+//line ast/walk.gom:10
 	tmp1 := option.Option[Node](option.Option_Some[Node]{V0: node})
-//line ast/walk.gom:9
+//line ast/walk.gom:10
 	w := v(tmp1)
-//line ast/walk.gom:10
+//line ast/walk.gom:11
 	tmp2 := anyIsNil(w)
-//line ast/walk.gom:10
+//line ast/walk.gom:11
 	if tmp2 {
-//line ast/walk.gom:10
+//line ast/walk.gom:11
 		return option.Option_None[func(option.Option[Node]) any]{}
-//line ast/walk.gom:10
+//line ast/walk.gom:11
 	} else {
-//line ast/walk.gom:10
+//line ast/walk.gom:11
 		v1, ok := w.(func(option.Option[Node]) any)
-//line ast/walk.gom:10
+//line ast/walk.gom:11
 		return option.FromGo(v1, ok)
-//line ast/walk.gom:10
+//line ast/walk.gom:11
 	}
-//line ast/walk.gom:8
+//line ast/walk.gom:9
 }
 
-//line ast/walk.gom:13
+//line ast/walk.gom:14
 func FinishVisit(v func(option.Option[Node]) any) struct{} {
-//line ast/walk.gom:14
-	tmp3 := option.Option[Node](option.Option_None[Node]{})
-//line ast/walk.gom:14
-	v(tmp3)
 //line ast/walk.gom:15
+	tmp3 := option.Option[Node](option.Option_None[Node]{})
+//line ast/walk.gom:15
+	v(tmp3)
+//line ast/walk.gom:16
 	return struct{}{}
-//line ast/walk.gom:13
+//line ast/walk.gom:14
 }
 
-//line ast/walk.gom:18
+//line ast/walk.gom:19
 func WalkExpr(v func(option.Option[Node]) any, x Expr) struct{} {
-//line ast/walk.gom:18
+//line ast/walk.gom:19
 	tmp4 := Node(Node_NodeExpr{V0: x})
-//line ast/walk.gom:18
+//line ast/walk.gom:19
 	return Walk(v, tmp4)
-//line ast/walk.gom:18
+//line ast/walk.gom:19
 }
 
-//line ast/walk.gom:19
+//line ast/walk.gom:20
 func WalkStmt(v func(option.Option[Node]) any, x Stmt) struct{} {
-//line ast/walk.gom:19
+//line ast/walk.gom:20
 	tmp5 := Node(Node_NodeStmt{V0: x})
-//line ast/walk.gom:19
+//line ast/walk.gom:20
 	return Walk(v, tmp5)
-//line ast/walk.gom:19
+//line ast/walk.gom:20
 }
 
-//line ast/walk.gom:20
+//line ast/walk.gom:21
 func WalkSpec(v func(option.Option[Node]) any, x Spec) struct{} {
-//line ast/walk.gom:20
+//line ast/walk.gom:21
 	tmp6 := Node(Node_NodeSpec{V0: x})
-//line ast/walk.gom:20
+//line ast/walk.gom:21
 	return Walk(v, tmp6)
-//line ast/walk.gom:20
+//line ast/walk.gom:21
 }
 
-//line ast/walk.gom:21
+//line ast/walk.gom:22
 func WalkDecl(v func(option.Option[Node]) any, x Decl) struct{} {
-//line ast/walk.gom:21
+//line ast/walk.gom:22
 	tmp7 := Node(Node_NodeDecl{V0: x})
-//line ast/walk.gom:21
+//line ast/walk.gom:22
 	return Walk(v, tmp7)
-//line ast/walk.gom:21
+//line ast/walk.gom:22
 }
 
-//line ast/walk.gom:23
+//line ast/walk.gom:24
 func WalkExprOption(v func(option.Option[Node]) any, x option.Option[Expr]) struct{} {
-//line ast/walk.gom:24
+//line ast/walk.gom:25
 	switch v2 := x.(type) {
-//line ast/walk.gom:24
+//line ast/walk.gom:25
 	case option.Option_Some[Expr]:
-//line ast/walk.gom:24
+//line ast/walk.gom:25
 		return WalkExpr(v, v2.V0)
-//line ast/walk.gom:24
+//line ast/walk.gom:25
 	case option.Option_None[Expr]:
-//line ast/walk.gom:25
+//line ast/walk.gom:26
 		return struct{}{}
-//line ast/walk.gom:25
+//line ast/walk.gom:26
 	default:
-//line ast/walk.gom:23
-		panic(rt.InvalidVariant("Option", x))
 //line ast/walk.gom:24
-	}
-//line ast/walk.gom:23
-}
-
-//line ast/walk.gom:28
-func WalkStmtOption(v func(option.Option[Node]) any, x option.Option[Stmt]) struct{} {
-//line ast/walk.gom:29
-	switch v3 := x.(type) {
-//line ast/walk.gom:29
-	case option.Option_Some[Stmt]:
-//line ast/walk.gom:29
-		return WalkStmt(v, v3.V0)
-//line ast/walk.gom:29
-	case option.Option_None[Stmt]:
-//line ast/walk.gom:30
-		return struct{}{}
-//line ast/walk.gom:30
-	default:
-//line ast/walk.gom:28
 		panic(rt.InvalidVariant("Option", x))
+//line ast/walk.gom:25
+	}
+//line ast/walk.gom:24
+}
+
 //line ast/walk.gom:29
+func WalkStmtOption(v func(option.Option[Node]) any, x option.Option[Stmt]) struct{} {
+//line ast/walk.gom:30
+	switch v3 := x.(type) {
+//line ast/walk.gom:30
+	case option.Option_Some[Stmt]:
+//line ast/walk.gom:30
+		return WalkStmt(v, v3.V0)
+//line ast/walk.gom:30
+	case option.Option_None[Stmt]:
+//line ast/walk.gom:31
+		return struct{}{}
+//line ast/walk.gom:31
+	default:
+//line ast/walk.gom:29
+		panic(rt.InvalidVariant("Option", x))
+//line ast/walk.gom:30
 	}
-//line ast/walk.gom:28
+//line ast/walk.gom:29
 }
 
-//line ast/walk.gom:33
+//line ast/walk.gom:34
 func WalkExprSlice(v func(option.Option[Node]) any, xs []Expr) struct{} {
-//line ast/walk.gom:34
+//line ast/walk.gom:35
 	for _, x := range xs {
-//line ast/walk.gom:34
+//line ast/walk.gom:35
 		WalkExpr(v, x)
-//line ast/walk.gom:34
+//line ast/walk.gom:35
 	}
-//line ast/walk.gom:34
+//line ast/walk.gom:35
 	return struct{}{}
-//line ast/walk.gom:33
+//line ast/walk.gom:34
 }
 
-//line ast/walk.gom:36
+//line ast/walk.gom:37
 func WalkStmtSlice(v func(option.Option[Node]) any, xs []Stmt) struct{} {
-//line ast/walk.gom:37
+//line ast/walk.gom:38
 	for _, x := range xs {
-//line ast/walk.gom:37
+//line ast/walk.gom:38
 		WalkStmt(v, x)
-//line ast/walk.gom:37
+//line ast/walk.gom:38
 	}
-//line ast/walk.gom:37
+//line ast/walk.gom:38
 	return struct{}{}
-//line ast/walk.gom:36
+//line ast/walk.gom:37
 }
 
-//line ast/walk.gom:39
+//line ast/walk.gom:40
 func WalkSpecSlice(v func(option.Option[Node]) any, xs []Spec) struct{} {
-//line ast/walk.gom:40
+//line ast/walk.gom:41
 	for _, x := range xs {
-//line ast/walk.gom:40
+//line ast/walk.gom:41
 		WalkSpec(v, x)
-//line ast/walk.gom:40
+//line ast/walk.gom:41
 	}
-//line ast/walk.gom:40
+//line ast/walk.gom:41
 	return struct{}{}
-//line ast/walk.gom:39
+//line ast/walk.gom:40
 }
 
-//line ast/walk.gom:42
+//line ast/walk.gom:43
 func WalkDeclSlice(v func(option.Option[Node]) any, xs []Decl) struct{} {
-//line ast/walk.gom:43
+//line ast/walk.gom:44
 	for _, x := range xs {
-//line ast/walk.gom:43
+//line ast/walk.gom:44
 		WalkDecl(v, x)
-//line ast/walk.gom:43
+//line ast/walk.gom:44
 	}
-//line ast/walk.gom:43
+//line ast/walk.gom:44
 	return struct{}{}
-//line ast/walk.gom:42
+//line ast/walk.gom:43
 }
 
-//line ast/walk.gom:45
+//line ast/walk.gom:46
 func WalkCommentGroupPtr(v func(option.Option[Node]) any, x *CommentGroup) struct{} {
-//line ast/walk.gom:46
+//line ast/walk.gom:47
 	tmp13 := rt.PtrIsNil[CommentGroup](x)
-//line ast/walk.gom:46
+//line ast/walk.gom:47
 	if tmp13 {
-//line ast/walk.gom:46
+//line ast/walk.gom:47
 		return struct{}{}
-//line ast/walk.gom:46
+//line ast/walk.gom:47
 	} else {
-//line ast/walk.gom:46
+//line ast/walk.gom:47
 		tmp12 := Node(Node_NodeCommentGroup{V0: x})
-//line ast/walk.gom:46
+//line ast/walk.gom:47
 		return Walk(v, tmp12)
+//line ast/walk.gom:47
+	}
 //line ast/walk.gom:46
-	}
-//line ast/walk.gom:45
 }
 
-//line ast/walk.gom:48
+//line ast/walk.gom:49
 func WalkFieldPtr(v func(option.Option[Node]) any, x *Field) struct{} {
-//line ast/walk.gom:49
+//line ast/walk.gom:50
 	tmp15 := rt.PtrIsNil[Field](x)
-//line ast/walk.gom:49
+//line ast/walk.gom:50
 	if tmp15 {
-//line ast/walk.gom:49
+//line ast/walk.gom:50
 		return struct{}{}
-//line ast/walk.gom:49
+//line ast/walk.gom:50
 	} else {
-//line ast/walk.gom:49
+//line ast/walk.gom:50
 		tmp14 := Node(Node_NodeField{V0: x})
-//line ast/walk.gom:49
+//line ast/walk.gom:50
 		return Walk(v, tmp14)
+//line ast/walk.gom:50
+	}
 //line ast/walk.gom:49
-	}
-//line ast/walk.gom:48
 }
 
-//line ast/walk.gom:51
+//line ast/walk.gom:52
 func WalkFieldListPtr(v func(option.Option[Node]) any, x *FieldList) struct{} {
-//line ast/walk.gom:52
+//line ast/walk.gom:53
 	tmp17 := rt.PtrIsNil[FieldList](x)
-//line ast/walk.gom:52
+//line ast/walk.gom:53
 	if tmp17 {
-//line ast/walk.gom:52
+//line ast/walk.gom:53
 		return struct{}{}
-//line ast/walk.gom:52
+//line ast/walk.gom:53
 	} else {
-//line ast/walk.gom:52
+//line ast/walk.gom:53
 		tmp16 := Node(Node_NodeFieldList{V0: x})
-//line ast/walk.gom:52
+//line ast/walk.gom:53
 		return Walk(v, tmp16)
+//line ast/walk.gom:53
+	}
 //line ast/walk.gom:52
-	}
-//line ast/walk.gom:51
 }
 
-//line ast/walk.gom:54
+//line ast/walk.gom:55
 func WalkIdentPtr(v func(option.Option[Node]) any, x *Ident) struct{} {
-//line ast/walk.gom:55
+//line ast/walk.gom:56
 	tmp19 := rt.PtrIsNil[Ident](x)
-//line ast/walk.gom:55
+//line ast/walk.gom:56
 	if tmp19 {
-//line ast/walk.gom:55
+//line ast/walk.gom:56
 		return struct{}{}
-//line ast/walk.gom:55
+//line ast/walk.gom:56
 	} else {
-//line ast/walk.gom:55
+//line ast/walk.gom:56
 		tmp18 := Expr(Expr_ExprIdent{V0: x})
-//line ast/walk.gom:55
+//line ast/walk.gom:56
 		return WalkExpr(v, tmp18)
+//line ast/walk.gom:56
+	}
 //line ast/walk.gom:55
-	}
-//line ast/walk.gom:54
 }
 
-//line ast/walk.gom:57
+//line ast/walk.gom:58
 func WalkBasicLitPtr(v func(option.Option[Node]) any, x *BasicLit) struct{} {
-//line ast/walk.gom:58
+//line ast/walk.gom:59
 	tmp21 := rt.PtrIsNil[BasicLit](x)
-//line ast/walk.gom:58
+//line ast/walk.gom:59
 	if tmp21 {
-//line ast/walk.gom:58
+//line ast/walk.gom:59
 		return struct{}{}
-//line ast/walk.gom:58
+//line ast/walk.gom:59
 	} else {
-//line ast/walk.gom:58
+//line ast/walk.gom:59
 		tmp20 := Expr(Expr_ExprBasicLit{V0: x})
-//line ast/walk.gom:58
+//line ast/walk.gom:59
 		return WalkExpr(v, tmp20)
+//line ast/walk.gom:59
+	}
 //line ast/walk.gom:58
-	}
-//line ast/walk.gom:57
 }
 
-//line ast/walk.gom:60
+//line ast/walk.gom:61
 func WalkCallPtr(v func(option.Option[Node]) any, x *CallExpr) struct{} {
-//line ast/walk.gom:61
+//line ast/walk.gom:62
 	tmp23 := rt.PtrIsNil[CallExpr](x)
-//line ast/walk.gom:61
+//line ast/walk.gom:62
 	if tmp23 {
-//line ast/walk.gom:61
+//line ast/walk.gom:62
 		return struct{}{}
-//line ast/walk.gom:61
+//line ast/walk.gom:62
 	} else {
-//line ast/walk.gom:61
+//line ast/walk.gom:62
 		tmp22 := Expr(Expr_ExprCall{V0: x})
-//line ast/walk.gom:61
+//line ast/walk.gom:62
 		return WalkExpr(v, tmp22)
+//line ast/walk.gom:62
+	}
 //line ast/walk.gom:61
-	}
-//line ast/walk.gom:60
 }
 
-//line ast/walk.gom:63
+//line ast/walk.gom:64
 func WalkBlockPtr(v func(option.Option[Node]) any, x *BlockStmt) struct{} {
-//line ast/walk.gom:64
+//line ast/walk.gom:65
 	tmp25 := rt.PtrIsNil[BlockStmt](x)
-//line ast/walk.gom:64
+//line ast/walk.gom:65
 	if tmp25 {
-//line ast/walk.gom:64
+//line ast/walk.gom:65
 		return struct{}{}
-//line ast/walk.gom:64
+//line ast/walk.gom:65
 	} else {
-//line ast/walk.gom:64
+//line ast/walk.gom:65
 		tmp24 := Stmt(Stmt_StmtBlock{V0: x})
-//line ast/walk.gom:64
+//line ast/walk.gom:65
 		return WalkStmt(v, tmp24)
+//line ast/walk.gom:65
+	}
 //line ast/walk.gom:64
-	}
-//line ast/walk.gom:63
 }
 
-//line ast/walk.gom:66
+//line ast/walk.gom:67
 func WalkFuncTypePtr(v func(option.Option[Node]) any, x *FuncType) struct{} {
-//line ast/walk.gom:67
+//line ast/walk.gom:68
 	tmp27 := rt.PtrIsNil[FuncType](x)
-//line ast/walk.gom:67
+//line ast/walk.gom:68
 	if tmp27 {
-//line ast/walk.gom:67
+//line ast/walk.gom:68
 		return struct{}{}
-//line ast/walk.gom:67
+//line ast/walk.gom:68
 	} else {
-//line ast/walk.gom:67
+//line ast/walk.gom:68
 		tmp26 := Expr(Expr_ExprFuncType{V0: x})
-//line ast/walk.gom:67
+//line ast/walk.gom:68
 		return WalkExpr(v, tmp26)
+//line ast/walk.gom:68
+	}
 //line ast/walk.gom:67
-	}
-//line ast/walk.gom:66
 }
 
-//line ast/walk.gom:69
+//line ast/walk.gom:70
 func WalkFieldSlice(v func(option.Option[Node]) any, xs []*Field) struct{} {
-//line ast/walk.gom:70
+//line ast/walk.gom:71
 	for _, x := range xs {
-//line ast/walk.gom:70
+//line ast/walk.gom:71
 		WalkFieldPtr(v, x)
-//line ast/walk.gom:70
+//line ast/walk.gom:71
 	}
-//line ast/walk.gom:70
+//line ast/walk.gom:71
 	return struct{}{}
-//line ast/walk.gom:69
+//line ast/walk.gom:70
 }
 
-//line ast/walk.gom:72
+//line ast/walk.gom:73
 func WalkIdentSlice(v func(option.Option[Node]) any, xs []*Ident) struct{} {
-//line ast/walk.gom:73
+//line ast/walk.gom:74
 	for _, x := range xs {
-//line ast/walk.gom:73
+//line ast/walk.gom:74
 		WalkIdentPtr(v, x)
-//line ast/walk.gom:73
+//line ast/walk.gom:74
 	}
-//line ast/walk.gom:73
+//line ast/walk.gom:74
 	return struct{}{}
-//line ast/walk.gom:72
+//line ast/walk.gom:73
 }
 
-//line ast/walk.gom:75
+//line ast/walk.gom:76
 func WalkExprChildren(v func(option.Option[Node]) any, node Expr) struct{} {
-//line ast/walk.gom:76
+//line ast/walk.gom:77
 	switch v4 := node.(type) {
-//line ast/walk.gom:76
+//line ast/walk.gom:77
 	case Expr_ExprBad:
-//line ast/walk.gom:76
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprIdent:
 //line ast/walk.gom:77
 		return struct{}{}
-//line ast/walk.gom:76
+//line ast/walk.gom:77
+	case Expr_ExprIdent:
+//line ast/walk.gom:78
+		return struct{}{}
+//line ast/walk.gom:77
 	case Expr_ExprEllipsis:
-//line ast/walk.gom:78
-		tmp32 := rt.PtrGet[Ellipsis](v4.V0)
-//line ast/walk.gom:78
-		return WalkExprOption(v, tmp32.Elt)
-//line ast/walk.gom:76
-	case Expr_ExprBasicLit:
 //line ast/walk.gom:79
+		tmp32 := rt.PtrGet[Ellipsis](v4.V0)
+//line ast/walk.gom:79
+		return WalkExprOption(v, tmp32.Elt)
+//line ast/walk.gom:77
+	case Expr_ExprBasicLit:
+//line ast/walk.gom:80
 		return struct{}{}
-//line ast/walk.gom:76
+//line ast/walk.gom:77
 	case Expr_ExprFuncLit:
-//line ast/walk.gom:81
-		x := rt.PtrGet[FuncLit](v4.V0)
 //line ast/walk.gom:82
-		WalkFuncTypePtr(v, x.Type)
+		x := rt.PtrGet[FuncLit](v4.V0)
 //line ast/walk.gom:83
-		WalkBlockPtr(v, x.Body)
+		WalkFuncTypePtr(v, x.Type)
 //line ast/walk.gom:84
+		WalkBlockPtr(v, x.Body)
+//line ast/walk.gom:85
 		return struct{}{}
-//line ast/walk.gom:76
+//line ast/walk.gom:77
 	case Expr_ExprCompositeLit:
-//line ast/walk.gom:87
-		x1 := rt.PtrGet[CompositeLit](v4.V0)
 //line ast/walk.gom:88
-		WalkExprOption(v, x1.Type)
+		x1 := rt.PtrGet[CompositeLit](v4.V0)
 //line ast/walk.gom:89
-		WalkExprSlice(v, x1.Elts)
-//line ast/walk.gom:90
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprParen:
-//line ast/walk.gom:92
-		tmp40 := rt.PtrGet[ParenExpr](v4.V0)
-//line ast/walk.gom:92
-		return WalkExpr(v, tmp40.X)
-//line ast/walk.gom:76
-	case Expr_ExprSelector:
-//line ast/walk.gom:94
-		x2 := rt.PtrGet[SelectorExpr](v4.V0)
-//line ast/walk.gom:95
-		WalkExpr(v, x2.X)
-//line ast/walk.gom:96
-		WalkIdentPtr(v, x2.Sel)
-//line ast/walk.gom:97
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprIndex:
-//line ast/walk.gom:100
-		x3 := rt.PtrGet[IndexExpr](v4.V0)
-//line ast/walk.gom:101
-		WalkExpr(v, x3.X)
-//line ast/walk.gom:102
-		WalkExpr(v, x3.Index)
-//line ast/walk.gom:103
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprIndexList:
-//line ast/walk.gom:106
-		x4 := rt.PtrGet[IndexListExpr](v4.V0)
-//line ast/walk.gom:107
-		WalkExpr(v, x4.X)
-//line ast/walk.gom:108
-		WalkExprSlice(v, x4.Indices)
-//line ast/walk.gom:109
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprSlice:
-//line ast/walk.gom:112
-		x5 := rt.PtrGet[SliceExpr](v4.V0)
-//line ast/walk.gom:113
-		WalkExpr(v, x5.X)
-//line ast/walk.gom:114
-		WalkExprOption(v, x5.Low)
-//line ast/walk.gom:115
-		WalkExprOption(v, x5.High)
-//line ast/walk.gom:116
-		WalkExprOption(v, x5.Max)
-//line ast/walk.gom:117
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprTypeAssert:
-//line ast/walk.gom:120
-		x6 := rt.PtrGet[TypeAssertExpr](v4.V0)
-//line ast/walk.gom:121
-		WalkExpr(v, x6.X)
-//line ast/walk.gom:122
-		WalkExprOption(v, x6.Type)
-//line ast/walk.gom:123
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprCall:
-//line ast/walk.gom:126
-		x7 := rt.PtrGet[CallExpr](v4.V0)
-//line ast/walk.gom:127
-		WalkExpr(v, x7.Fun)
-//line ast/walk.gom:128
-		WalkExprSlice(v, x7.Args)
-//line ast/walk.gom:129
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprStar:
-//line ast/walk.gom:131
-		tmp55 := rt.PtrGet[StarExpr](v4.V0)
-//line ast/walk.gom:131
-		return WalkExpr(v, tmp55.X)
-//line ast/walk.gom:76
-	case Expr_ExprUnary:
-//line ast/walk.gom:132
-		tmp58 := rt.PtrGet[UnaryExpr](v4.V0)
-//line ast/walk.gom:132
-		return WalkExpr(v, tmp58.X)
-//line ast/walk.gom:76
-	case Expr_ExprBinary:
-//line ast/walk.gom:134
-		x8 := rt.PtrGet[BinaryExpr](v4.V0)
-//line ast/walk.gom:135
-		WalkExpr(v, x8.X)
-//line ast/walk.gom:136
-		WalkExpr(v, x8.Y)
-//line ast/walk.gom:137
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprKeyValue:
-//line ast/walk.gom:140
-		x9 := rt.PtrGet[KeyValueExpr](v4.V0)
-//line ast/walk.gom:141
-		WalkExpr(v, x9.Key)
-//line ast/walk.gom:142
-		WalkExpr(v, x9.Value)
-//line ast/walk.gom:143
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprArrayType:
-//line ast/walk.gom:146
-		x10 := rt.PtrGet[ArrayType](v4.V0)
-//line ast/walk.gom:147
-		WalkExprOption(v, x10.Len)
-//line ast/walk.gom:148
-		WalkExpr(v, x10.Elt)
-//line ast/walk.gom:149
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprStructType:
-//line ast/walk.gom:151
-		tmp67 := rt.PtrGet[StructType](v4.V0)
-//line ast/walk.gom:151
-		return WalkFieldListPtr(v, tmp67.Fields)
-//line ast/walk.gom:76
-	case Expr_ExprFuncType:
-//line ast/walk.gom:153
-		x11 := rt.PtrGet[FuncType](v4.V0)
-//line ast/walk.gom:154
-		WalkFieldListPtr(v, x11.TypeParams)
-//line ast/walk.gom:155
-		WalkFieldListPtr(v, x11.Params)
-//line ast/walk.gom:156
-		WalkFieldListPtr(v, x11.Results)
-//line ast/walk.gom:157
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprInterfaceType:
-//line ast/walk.gom:159
-		tmp72 := rt.PtrGet[InterfaceType](v4.V0)
-//line ast/walk.gom:159
-		return WalkFieldListPtr(v, tmp72.Methods)
-//line ast/walk.gom:76
-	case Expr_ExprMapType:
-//line ast/walk.gom:161
-		x12 := rt.PtrGet[MapType](v4.V0)
-//line ast/walk.gom:162
-		WalkExpr(v, x12.Key)
-//line ast/walk.gom:163
-		WalkExpr(v, x12.Value)
-//line ast/walk.gom:164
-		return struct{}{}
-//line ast/walk.gom:76
-	case Expr_ExprChanType:
-//line ast/walk.gom:166
-		tmp77 := rt.PtrGet[ChanType](v4.V0)
-//line ast/walk.gom:166
-		return WalkExpr(v, tmp77.Value)
-//line ast/walk.gom:166
-	default:
-//line ast/walk.gom:75
-		panic(rt.InvalidVariant("Expr", node))
-//line ast/walk.gom:76
-	}
-//line ast/walk.gom:75
-}
-
-//line ast/walk.gom:169
-func WalkStmtChildren(v func(option.Option[Node]) any, node Stmt) struct{} {
-//line ast/walk.gom:170
-	switch v5 := node.(type) {
-//line ast/walk.gom:170
-	case Stmt_StmtBad:
-//line ast/walk.gom:170
-		return struct{}{}
-//line ast/walk.gom:170
-	case Stmt_StmtDeclStmt:
-//line ast/walk.gom:171
-		tmp81 := rt.PtrGet[DeclStmt](v5.V0)
-//line ast/walk.gom:171
-		return WalkDecl(v, tmp81.Decl)
-//line ast/walk.gom:170
-	case Stmt_StmtEmpty:
-//line ast/walk.gom:172
-		return struct{}{}
-//line ast/walk.gom:170
-	case Stmt_StmtLabeled:
-//line ast/walk.gom:174
-		x := rt.PtrGet[LabeledStmt](v5.V0)
-//line ast/walk.gom:175
-		WalkIdentPtr(v, x.Label)
-//line ast/walk.gom:176
-		WalkStmt(v, x.Stmt)
-//line ast/walk.gom:177
-		return struct{}{}
-//line ast/walk.gom:170
-	case Stmt_StmtExprStmt:
-//line ast/walk.gom:179
-		tmp87 := rt.PtrGet[ExprStmt](v5.V0)
-//line ast/walk.gom:179
-		return WalkExpr(v, tmp87.X)
-//line ast/walk.gom:170
-	case Stmt_StmtSend:
-//line ast/walk.gom:181
-		x1 := rt.PtrGet[SendStmt](v5.V0)
-//line ast/walk.gom:182
-		WalkExpr(v, x1.Chan)
-//line ast/walk.gom:183
-		WalkExpr(v, x1.Value)
-//line ast/walk.gom:184
-		return struct{}{}
-//line ast/walk.gom:170
-	case Stmt_StmtIncDec:
-//line ast/walk.gom:186
-		tmp92 := rt.PtrGet[IncDecStmt](v5.V0)
-//line ast/walk.gom:186
-		return WalkExpr(v, tmp92.X)
-//line ast/walk.gom:170
-	case Stmt_StmtAssign:
-//line ast/walk.gom:188
-		x2 := rt.PtrGet[AssignStmt](v5.V0)
-//line ast/walk.gom:189
-		WalkExprSlice(v, x2.Lhs)
-//line ast/walk.gom:190
-		WalkExprSlice(v, x2.Rhs)
-//line ast/walk.gom:191
-		return struct{}{}
-//line ast/walk.gom:170
-	case Stmt_StmtGo:
-//line ast/walk.gom:193
-		tmp97 := rt.PtrGet[GoStmt](v5.V0)
-//line ast/walk.gom:193
-		return WalkCallPtr(v, tmp97.Call)
-//line ast/walk.gom:170
-	case Stmt_StmtDefer:
-//line ast/walk.gom:194
-		tmp100 := rt.PtrGet[DeferStmt](v5.V0)
-//line ast/walk.gom:194
-		return WalkCallPtr(v, tmp100.Call)
-//line ast/walk.gom:170
-	case Stmt_StmtReturn:
-//line ast/walk.gom:195
-		tmp103 := rt.PtrGet[ReturnStmt](v5.V0)
-//line ast/walk.gom:195
-		return WalkExprSlice(v, tmp103.Results)
-//line ast/walk.gom:170
-	case Stmt_StmtBranch:
-//line ast/walk.gom:196
-		tmp106 := rt.PtrGet[BranchStmt](v5.V0)
-//line ast/walk.gom:196
-		return WalkIdentPtr(v, tmp106.Label)
-//line ast/walk.gom:170
-	case Stmt_StmtBlock:
-//line ast/walk.gom:197
-		tmp109 := rt.PtrGet[BlockStmt](v5.V0)
-//line ast/walk.gom:197
-		return WalkStmtSlice(v, tmp109.List)
-//line ast/walk.gom:170
-	case Stmt_StmtIf:
-//line ast/walk.gom:199
-		x3 := rt.PtrGet[IfStmt](v5.V0)
-//line ast/walk.gom:200
-		WalkStmtOption(v, x3.Init)
-//line ast/walk.gom:201
-		WalkExpr(v, x3.Cond)
-//line ast/walk.gom:202
-		WalkBlockPtr(v, x3.Body)
-//line ast/walk.gom:203
-		WalkStmtOption(v, x3.Else)
-//line ast/walk.gom:204
-		return struct{}{}
-//line ast/walk.gom:170
-	case Stmt_StmtCaseClause:
-//line ast/walk.gom:207
-		x4 := rt.PtrGet[CaseClause](v5.V0)
-//line ast/walk.gom:208
-		WalkExprSlice(v, x4.List)
-//line ast/walk.gom:209
-		WalkStmtSlice(v, x4.Body)
-//line ast/walk.gom:210
-		return struct{}{}
-//line ast/walk.gom:170
-	case Stmt_StmtSwitch:
-//line ast/walk.gom:213
-		x5 := rt.PtrGet[SwitchStmt](v5.V0)
-//line ast/walk.gom:214
-		WalkStmtOption(v, x5.Init)
-//line ast/walk.gom:215
-		WalkExprOption(v, x5.Tag)
-//line ast/walk.gom:216
-		WalkBlockPtr(v, x5.Body)
-//line ast/walk.gom:217
-		return struct{}{}
-//line ast/walk.gom:170
-	case Stmt_StmtTypeSwitch:
-//line ast/walk.gom:220
-		x6 := rt.PtrGet[TypeSwitchStmt](v5.V0)
-//line ast/walk.gom:221
-		WalkStmtOption(v, x6.Init)
-//line ast/walk.gom:222
-		WalkStmt(v, x6.Assign)
-//line ast/walk.gom:223
-		WalkBlockPtr(v, x6.Body)
-//line ast/walk.gom:224
-		return struct{}{}
-//line ast/walk.gom:170
-	case Stmt_StmtCommClause:
-//line ast/walk.gom:227
-		x7 := rt.PtrGet[CommClause](v5.V0)
-//line ast/walk.gom:228
-		WalkStmtOption(v, x7.Comm)
-//line ast/walk.gom:229
-		WalkStmtSlice(v, x7.Body)
-//line ast/walk.gom:230
-		return struct{}{}
-//line ast/walk.gom:170
-	case Stmt_StmtSelect:
-//line ast/walk.gom:232
-		tmp122 := rt.PtrGet[SelectStmt](v5.V0)
-//line ast/walk.gom:232
-		return WalkBlockPtr(v, tmp122.Body)
-//line ast/walk.gom:170
-	case Stmt_StmtFor:
-//line ast/walk.gom:234
-		x8 := rt.PtrGet[ForStmt](v5.V0)
-//line ast/walk.gom:235
-		WalkStmtOption(v, x8.Init)
-//line ast/walk.gom:236
-		WalkExprOption(v, x8.Cond)
-//line ast/walk.gom:237
-		WalkStmtOption(v, x8.Post)
-//line ast/walk.gom:238
-		WalkBlockPtr(v, x8.Body)
-//line ast/walk.gom:239
-		return struct{}{}
-//line ast/walk.gom:170
-	case Stmt_StmtRange:
-//line ast/walk.gom:242
-		x9 := rt.PtrGet[RangeStmt](v5.V0)
-//line ast/walk.gom:243
-		WalkExprOption(v, x9.Key)
-//line ast/walk.gom:244
-		WalkExprOption(v, x9.Value)
-//line ast/walk.gom:245
-		WalkExpr(v, x9.X)
-//line ast/walk.gom:246
-		WalkBlockPtr(v, x9.Body)
-//line ast/walk.gom:247
-		return struct{}{}
-//line ast/walk.gom:247
-	default:
-//line ast/walk.gom:169
-		panic(rt.InvalidVariant("Stmt", node))
-//line ast/walk.gom:170
-	}
-//line ast/walk.gom:169
-}
-
-//line ast/walk.gom:251
-func WalkSpecChildren(v func(option.Option[Node]) any, node Spec) struct{} {
-//line ast/walk.gom:252
-	switch v6 := node.(type) {
-//line ast/walk.gom:252
-	case Spec_SpecImport:
-//line ast/walk.gom:253
-		x := rt.PtrGet[ImportSpec](v6.V0)
-//line ast/walk.gom:254
-		WalkCommentGroupPtr(v, x.Doc)
-//line ast/walk.gom:255
-		WalkIdentPtr(v, x.Name)
-//line ast/walk.gom:256
-		WalkBasicLitPtr(v, x.Path)
-//line ast/walk.gom:257
-		WalkCommentGroupPtr(v, x.Comment)
-//line ast/walk.gom:258
-		return struct{}{}
-//line ast/walk.gom:252
-	case Spec_SpecValue:
-//line ast/walk.gom:261
-		x1 := rt.PtrGet[ValueSpec](v6.V0)
-//line ast/walk.gom:262
-		WalkCommentGroupPtr(v, x1.Doc)
-//line ast/walk.gom:263
-		WalkIdentSlice(v, x1.Names)
-//line ast/walk.gom:264
 		WalkExprOption(v, x1.Type)
-//line ast/walk.gom:265
-		WalkExprSlice(v, x1.Values)
-//line ast/walk.gom:266
-		WalkCommentGroupPtr(v, x1.Comment)
-//line ast/walk.gom:267
+//line ast/walk.gom:90
+		WalkExprSlice(v, x1.Elts)
+//line ast/walk.gom:91
 		return struct{}{}
-//line ast/walk.gom:252
-	case Spec_SpecType:
-//line ast/walk.gom:270
-		x2 := rt.PtrGet[TypeSpec](v6.V0)
-//line ast/walk.gom:271
-		WalkCommentGroupPtr(v, x2.Doc)
-//line ast/walk.gom:272
-		WalkIdentPtr(v, x2.Name)
-//line ast/walk.gom:273
-		WalkFieldListPtr(v, x2.TypeParams)
-//line ast/walk.gom:274
-		WalkExpr(v, x2.Type)
-//line ast/walk.gom:275
-		WalkCommentGroupPtr(v, x2.Comment)
-//line ast/walk.gom:276
+//line ast/walk.gom:77
+	case Expr_ExprParen:
+//line ast/walk.gom:93
+		tmp40 := rt.PtrGet[ParenExpr](v4.V0)
+//line ast/walk.gom:93
+		return WalkExpr(v, tmp40.X)
+//line ast/walk.gom:77
+	case Expr_ExprSelector:
+//line ast/walk.gom:95
+		x2 := rt.PtrGet[SelectorExpr](v4.V0)
+//line ast/walk.gom:96
+		WalkExpr(v, x2.X)
+//line ast/walk.gom:97
+		WalkIdentPtr(v, x2.Sel)
+//line ast/walk.gom:98
 		return struct{}{}
-//line ast/walk.gom:276
+//line ast/walk.gom:77
+	case Expr_ExprIndex:
+//line ast/walk.gom:101
+		x3 := rt.PtrGet[IndexExpr](v4.V0)
+//line ast/walk.gom:102
+		WalkExpr(v, x3.X)
+//line ast/walk.gom:103
+		WalkExpr(v, x3.Index)
+//line ast/walk.gom:104
+		return struct{}{}
+//line ast/walk.gom:77
+	case Expr_ExprIndexList:
+//line ast/walk.gom:107
+		x4 := rt.PtrGet[IndexListExpr](v4.V0)
+//line ast/walk.gom:108
+		WalkExpr(v, x4.X)
+//line ast/walk.gom:109
+		WalkExprSlice(v, x4.Indices)
+//line ast/walk.gom:110
+		return struct{}{}
+//line ast/walk.gom:77
+	case Expr_ExprSlice:
+//line ast/walk.gom:113
+		x5 := rt.PtrGet[SliceExpr](v4.V0)
+//line ast/walk.gom:114
+		WalkExpr(v, x5.X)
+//line ast/walk.gom:115
+		WalkExprOption(v, x5.Low)
+//line ast/walk.gom:116
+		WalkExprOption(v, x5.High)
+//line ast/walk.gom:117
+		WalkExprOption(v, x5.Max)
+//line ast/walk.gom:118
+		return struct{}{}
+//line ast/walk.gom:77
+	case Expr_ExprTypeAssert:
+//line ast/walk.gom:121
+		x6 := rt.PtrGet[TypeAssertExpr](v4.V0)
+//line ast/walk.gom:122
+		WalkExpr(v, x6.X)
+//line ast/walk.gom:123
+		WalkExprOption(v, x6.Type)
+//line ast/walk.gom:124
+		return struct{}{}
+//line ast/walk.gom:77
+	case Expr_ExprCall:
+//line ast/walk.gom:127
+		x7 := rt.PtrGet[CallExpr](v4.V0)
+//line ast/walk.gom:128
+		WalkExpr(v, x7.Fun)
+//line ast/walk.gom:129
+		WalkExprSlice(v, x7.Args)
+//line ast/walk.gom:130
+		return struct{}{}
+//line ast/walk.gom:77
+	case Expr_ExprStar:
+//line ast/walk.gom:132
+		tmp55 := rt.PtrGet[StarExpr](v4.V0)
+//line ast/walk.gom:132
+		return WalkExpr(v, tmp55.X)
+//line ast/walk.gom:77
+	case Expr_ExprUnary:
+//line ast/walk.gom:133
+		tmp58 := rt.PtrGet[UnaryExpr](v4.V0)
+//line ast/walk.gom:133
+		return WalkExpr(v, tmp58.X)
+//line ast/walk.gom:77
+	case Expr_ExprBinary:
+//line ast/walk.gom:135
+		x8 := rt.PtrGet[BinaryExpr](v4.V0)
+//line ast/walk.gom:136
+		WalkExpr(v, x8.X)
+//line ast/walk.gom:137
+		WalkExpr(v, x8.Y)
+//line ast/walk.gom:138
+		return struct{}{}
+//line ast/walk.gom:77
+	case Expr_ExprKeyValue:
+//line ast/walk.gom:141
+		x9 := rt.PtrGet[KeyValueExpr](v4.V0)
+//line ast/walk.gom:142
+		WalkExpr(v, x9.Key)
+//line ast/walk.gom:143
+		WalkExpr(v, x9.Value)
+//line ast/walk.gom:144
+		return struct{}{}
+//line ast/walk.gom:77
+	case Expr_ExprArrayType:
+//line ast/walk.gom:147
+		x10 := rt.PtrGet[ArrayType](v4.V0)
+//line ast/walk.gom:148
+		WalkExprOption(v, x10.Len)
+//line ast/walk.gom:149
+		WalkExpr(v, x10.Elt)
+//line ast/walk.gom:150
+		return struct{}{}
+//line ast/walk.gom:77
+	case Expr_ExprStructType:
+//line ast/walk.gom:152
+		tmp67 := rt.PtrGet[StructType](v4.V0)
+//line ast/walk.gom:152
+		return WalkFieldListPtr(v, tmp67.Fields)
+//line ast/walk.gom:77
+	case Expr_ExprFuncType:
+//line ast/walk.gom:154
+		x11 := rt.PtrGet[FuncType](v4.V0)
+//line ast/walk.gom:155
+		WalkFieldListPtr(v, x11.TypeParams)
+//line ast/walk.gom:156
+		WalkFieldListPtr(v, x11.Params)
+//line ast/walk.gom:157
+		WalkFieldListPtr(v, x11.Results)
+//line ast/walk.gom:158
+		return struct{}{}
+//line ast/walk.gom:77
+	case Expr_ExprInterfaceType:
+//line ast/walk.gom:160
+		tmp72 := rt.PtrGet[InterfaceType](v4.V0)
+//line ast/walk.gom:160
+		return WalkFieldListPtr(v, tmp72.Methods)
+//line ast/walk.gom:77
+	case Expr_ExprMapType:
+//line ast/walk.gom:162
+		x12 := rt.PtrGet[MapType](v4.V0)
+//line ast/walk.gom:163
+		WalkExpr(v, x12.Key)
+//line ast/walk.gom:164
+		WalkExpr(v, x12.Value)
+//line ast/walk.gom:165
+		return struct{}{}
+//line ast/walk.gom:77
+	case Expr_ExprChanType:
+//line ast/walk.gom:167
+		tmp77 := rt.PtrGet[ChanType](v4.V0)
+//line ast/walk.gom:167
+		return WalkExpr(v, tmp77.Value)
+//line ast/walk.gom:167
 	default:
-//line ast/walk.gom:251
-		panic(rt.InvalidVariant("Spec", node))
-//line ast/walk.gom:252
+//line ast/walk.gom:76
+		panic(rt.InvalidVariant("Expr", node))
+//line ast/walk.gom:77
 	}
-//line ast/walk.gom:251
+//line ast/walk.gom:76
 }
 
-//line ast/walk.gom:280
-func WalkDeclChildren(v func(option.Option[Node]) any, node Decl) struct{} {
-//line ast/walk.gom:281
-	switch v7 := node.(type) {
-//line ast/walk.gom:281
-	case Decl_DeclBad:
-//line ast/walk.gom:281
+//line ast/walk.gom:170
+func WalkStmtChildren(v func(option.Option[Node]) any, node Stmt) struct{} {
+//line ast/walk.gom:171
+	switch v5 := node.(type) {
+//line ast/walk.gom:171
+	case Stmt_StmtBad:
+//line ast/walk.gom:171
 		return struct{}{}
-//line ast/walk.gom:281
-	case Decl_DeclGen:
-//line ast/walk.gom:283
-		x := rt.PtrGet[GenDecl](v7.V0)
-//line ast/walk.gom:284
+//line ast/walk.gom:171
+	case Stmt_StmtDeclStmt:
+//line ast/walk.gom:172
+		tmp81 := rt.PtrGet[DeclStmt](v5.V0)
+//line ast/walk.gom:172
+		return WalkDecl(v, tmp81.Decl)
+//line ast/walk.gom:171
+	case Stmt_StmtEmpty:
+//line ast/walk.gom:173
+		return struct{}{}
+//line ast/walk.gom:171
+	case Stmt_StmtLabeled:
+//line ast/walk.gom:175
+		x := rt.PtrGet[LabeledStmt](v5.V0)
+//line ast/walk.gom:176
+		WalkIdentPtr(v, x.Label)
+//line ast/walk.gom:177
+		WalkStmt(v, x.Stmt)
+//line ast/walk.gom:178
+		return struct{}{}
+//line ast/walk.gom:171
+	case Stmt_StmtExprStmt:
+//line ast/walk.gom:180
+		tmp87 := rt.PtrGet[ExprStmt](v5.V0)
+//line ast/walk.gom:180
+		return WalkExpr(v, tmp87.X)
+//line ast/walk.gom:171
+	case Stmt_StmtSend:
+//line ast/walk.gom:182
+		x1 := rt.PtrGet[SendStmt](v5.V0)
+//line ast/walk.gom:183
+		WalkExpr(v, x1.Chan)
+//line ast/walk.gom:184
+		WalkExpr(v, x1.Value)
+//line ast/walk.gom:185
+		return struct{}{}
+//line ast/walk.gom:171
+	case Stmt_StmtIncDec:
+//line ast/walk.gom:187
+		tmp92 := rt.PtrGet[IncDecStmt](v5.V0)
+//line ast/walk.gom:187
+		return WalkExpr(v, tmp92.X)
+//line ast/walk.gom:171
+	case Stmt_StmtAssign:
+//line ast/walk.gom:189
+		x2 := rt.PtrGet[AssignStmt](v5.V0)
+//line ast/walk.gom:190
+		WalkExprSlice(v, x2.Lhs)
+//line ast/walk.gom:191
+		WalkExprSlice(v, x2.Rhs)
+//line ast/walk.gom:192
+		return struct{}{}
+//line ast/walk.gom:171
+	case Stmt_StmtGo:
+//line ast/walk.gom:194
+		tmp97 := rt.PtrGet[GoStmt](v5.V0)
+//line ast/walk.gom:194
+		return WalkCallPtr(v, tmp97.Call)
+//line ast/walk.gom:171
+	case Stmt_StmtDefer:
+//line ast/walk.gom:195
+		tmp100 := rt.PtrGet[DeferStmt](v5.V0)
+//line ast/walk.gom:195
+		return WalkCallPtr(v, tmp100.Call)
+//line ast/walk.gom:171
+	case Stmt_StmtReturn:
+//line ast/walk.gom:196
+		tmp103 := rt.PtrGet[ReturnStmt](v5.V0)
+//line ast/walk.gom:196
+		return WalkExprSlice(v, tmp103.Results)
+//line ast/walk.gom:171
+	case Stmt_StmtBranch:
+//line ast/walk.gom:197
+		tmp106 := rt.PtrGet[BranchStmt](v5.V0)
+//line ast/walk.gom:197
+		return WalkIdentPtr(v, tmp106.Label)
+//line ast/walk.gom:171
+	case Stmt_StmtBlock:
+//line ast/walk.gom:198
+		tmp109 := rt.PtrGet[BlockStmt](v5.V0)
+//line ast/walk.gom:198
+		return WalkStmtSlice(v, tmp109.List)
+//line ast/walk.gom:171
+	case Stmt_StmtIf:
+//line ast/walk.gom:200
+		x3 := rt.PtrGet[IfStmt](v5.V0)
+//line ast/walk.gom:201
+		WalkStmtOption(v, x3.Init)
+//line ast/walk.gom:202
+		WalkExpr(v, x3.Cond)
+//line ast/walk.gom:203
+		WalkBlockPtr(v, x3.Body)
+//line ast/walk.gom:204
+		WalkStmtOption(v, x3.Else)
+//line ast/walk.gom:205
+		return struct{}{}
+//line ast/walk.gom:171
+	case Stmt_StmtCaseClause:
+//line ast/walk.gom:208
+		x4 := rt.PtrGet[CaseClause](v5.V0)
+//line ast/walk.gom:209
+		WalkExprSlice(v, x4.List)
+//line ast/walk.gom:210
+		WalkStmtSlice(v, x4.Body)
+//line ast/walk.gom:211
+		return struct{}{}
+//line ast/walk.gom:171
+	case Stmt_StmtSwitch:
+//line ast/walk.gom:214
+		x5 := rt.PtrGet[SwitchStmt](v5.V0)
+//line ast/walk.gom:215
+		WalkStmtOption(v, x5.Init)
+//line ast/walk.gom:216
+		WalkExprOption(v, x5.Tag)
+//line ast/walk.gom:217
+		WalkBlockPtr(v, x5.Body)
+//line ast/walk.gom:218
+		return struct{}{}
+//line ast/walk.gom:171
+	case Stmt_StmtTypeSwitch:
+//line ast/walk.gom:221
+		x6 := rt.PtrGet[TypeSwitchStmt](v5.V0)
+//line ast/walk.gom:222
+		WalkStmtOption(v, x6.Init)
+//line ast/walk.gom:223
+		WalkStmt(v, x6.Assign)
+//line ast/walk.gom:224
+		WalkBlockPtr(v, x6.Body)
+//line ast/walk.gom:225
+		return struct{}{}
+//line ast/walk.gom:171
+	case Stmt_StmtCommClause:
+//line ast/walk.gom:228
+		x7 := rt.PtrGet[CommClause](v5.V0)
+//line ast/walk.gom:229
+		WalkStmtOption(v, x7.Comm)
+//line ast/walk.gom:230
+		WalkStmtSlice(v, x7.Body)
+//line ast/walk.gom:231
+		return struct{}{}
+//line ast/walk.gom:171
+	case Stmt_StmtSelect:
+//line ast/walk.gom:233
+		tmp122 := rt.PtrGet[SelectStmt](v5.V0)
+//line ast/walk.gom:233
+		return WalkBlockPtr(v, tmp122.Body)
+//line ast/walk.gom:171
+	case Stmt_StmtFor:
+//line ast/walk.gom:235
+		x8 := rt.PtrGet[ForStmt](v5.V0)
+//line ast/walk.gom:236
+		WalkStmtOption(v, x8.Init)
+//line ast/walk.gom:237
+		WalkExprOption(v, x8.Cond)
+//line ast/walk.gom:238
+		WalkStmtOption(v, x8.Post)
+//line ast/walk.gom:239
+		WalkBlockPtr(v, x8.Body)
+//line ast/walk.gom:240
+		return struct{}{}
+//line ast/walk.gom:171
+	case Stmt_StmtRange:
+//line ast/walk.gom:243
+		x9 := rt.PtrGet[RangeStmt](v5.V0)
+//line ast/walk.gom:244
+		WalkExprOption(v, x9.Key)
+//line ast/walk.gom:245
+		WalkExprOption(v, x9.Value)
+//line ast/walk.gom:246
+		WalkExpr(v, x9.X)
+//line ast/walk.gom:247
+		WalkBlockPtr(v, x9.Body)
+//line ast/walk.gom:248
+		return struct{}{}
+//line ast/walk.gom:248
+	default:
+//line ast/walk.gom:170
+		panic(rt.InvalidVariant("Stmt", node))
+//line ast/walk.gom:171
+	}
+//line ast/walk.gom:170
+}
+
+//line ast/walk.gom:252
+func WalkSpecChildren(v func(option.Option[Node]) any, node Spec) struct{} {
+//line ast/walk.gom:253
+	switch v6 := node.(type) {
+//line ast/walk.gom:253
+	case Spec_SpecImport:
+//line ast/walk.gom:254
+		x := rt.PtrGet[ImportSpec](v6.V0)
+//line ast/walk.gom:255
 		WalkCommentGroupPtr(v, x.Doc)
-//line ast/walk.gom:285
-		WalkSpecSlice(v, x.Specs)
-//line ast/walk.gom:286
+//line ast/walk.gom:256
+		WalkIdentPtr(v, x.Name)
+//line ast/walk.gom:257
+		WalkBasicLitPtr(v, x.Path)
+//line ast/walk.gom:258
+		WalkCommentGroupPtr(v, x.Comment)
+//line ast/walk.gom:259
 		return struct{}{}
-//line ast/walk.gom:281
-	case Decl_DeclFunc:
-//line ast/walk.gom:289
-		x1 := rt.PtrGet[FuncDecl](v7.V0)
-//line ast/walk.gom:290
+//line ast/walk.gom:253
+	case Spec_SpecValue:
+//line ast/walk.gom:262
+		x1 := rt.PtrGet[ValueSpec](v6.V0)
+//line ast/walk.gom:263
 		WalkCommentGroupPtr(v, x1.Doc)
-//line ast/walk.gom:291
-		WalkFieldListPtr(v, x1.Recv)
-//line ast/walk.gom:292
-		WalkIdentPtr(v, x1.Name)
-//line ast/walk.gom:293
-		WalkFuncTypePtr(v, x1.Type)
-//line ast/walk.gom:294
-		WalkBlockPtr(v, x1.Body)
-//line ast/walk.gom:295
-		return struct{}{}
-//line ast/walk.gom:295
-	default:
-//line ast/walk.gom:280
-		panic(rt.InvalidVariant("Decl", node))
-//line ast/walk.gom:281
-	}
-//line ast/walk.gom:280
-}
-
-//line ast/walk.gom:299
-func WalkChildren(v func(option.Option[Node]) any, node Node) struct{} {
-//line ast/walk.gom:300
-	switch v8 := node.(type) {
-//line ast/walk.gom:300
-	case Node_NodeComment:
-//line ast/walk.gom:300
-		return struct{}{}
-//line ast/walk.gom:300
-	case Node_NodeCommentGroup:
-//line ast/walk.gom:301
-		tmp141 := rt.PtrGet[CommentGroup](v8.V0)
-//line ast/walk.gom:301
-		for _, x := range tmp141.List {
-//line ast/walk.gom:301
-			tmp142 := Node(Node_NodeComment{V0: x})
-//line ast/walk.gom:301
-			Walk(v, tmp142)
-//line ast/walk.gom:301
-		}
-//line ast/walk.gom:301
-		return struct{}{}
-//line ast/walk.gom:300
-	case Node_NodeField:
-//line ast/walk.gom:303
-		x1 := rt.PtrGet[Field](v8.V0)
-//line ast/walk.gom:304
-		WalkCommentGroupPtr(v, x1.Doc)
-//line ast/walk.gom:305
+//line ast/walk.gom:264
 		WalkIdentSlice(v, x1.Names)
-//line ast/walk.gom:306
-		WalkExpr(v, x1.Type)
-//line ast/walk.gom:307
-		WalkBasicLitPtr(v, x1.Tag)
-//line ast/walk.gom:308
+//line ast/walk.gom:265
+		WalkExprOption(v, x1.Type)
+//line ast/walk.gom:266
+		WalkExprSlice(v, x1.Values)
+//line ast/walk.gom:267
 		WalkCommentGroupPtr(v, x1.Comment)
-//line ast/walk.gom:309
+//line ast/walk.gom:268
 		return struct{}{}
-//line ast/walk.gom:300
-	case Node_NodeFieldList:
-//line ast/walk.gom:311
-		tmp147 := rt.PtrGet[FieldList](v8.V0)
-//line ast/walk.gom:311
-		return WalkFieldSlice(v, tmp147.List)
-//line ast/walk.gom:300
-	case Node_NodeExpr:
-//line ast/walk.gom:312
-		return WalkExprChildren(v, v8.V0)
-//line ast/walk.gom:300
-	case Node_NodeStmt:
-//line ast/walk.gom:313
-		return WalkStmtChildren(v, v8.V0)
-//line ast/walk.gom:300
-	case Node_NodeSpec:
-//line ast/walk.gom:314
-		return WalkSpecChildren(v, v8.V0)
-//line ast/walk.gom:300
-	case Node_NodeDecl:
-//line ast/walk.gom:315
-		return WalkDeclChildren(v, v8.V0)
-//line ast/walk.gom:300
-	case Node_NodeFile:
-//line ast/walk.gom:317
-		x2 := rt.PtrGet[File](v8.V0)
-//line ast/walk.gom:318
+//line ast/walk.gom:253
+	case Spec_SpecType:
+//line ast/walk.gom:271
+		x2 := rt.PtrGet[TypeSpec](v6.V0)
+//line ast/walk.gom:272
 		WalkCommentGroupPtr(v, x2.Doc)
-//line ast/walk.gom:319
+//line ast/walk.gom:273
 		WalkIdentPtr(v, x2.Name)
+//line ast/walk.gom:274
+		WalkFieldListPtr(v, x2.TypeParams)
+//line ast/walk.gom:275
+		WalkExpr(v, x2.Type)
+//line ast/walk.gom:276
+		WalkCommentGroupPtr(v, x2.Comment)
+//line ast/walk.gom:277
+		return struct{}{}
+//line ast/walk.gom:277
+	default:
+//line ast/walk.gom:252
+		panic(rt.InvalidVariant("Spec", node))
+//line ast/walk.gom:253
+	}
+//line ast/walk.gom:252
+}
+
+//line ast/walk.gom:281
+func WalkDeclChildren(v func(option.Option[Node]) any, node Decl) struct{} {
+//line ast/walk.gom:282
+	switch v7 := node.(type) {
+//line ast/walk.gom:282
+	case Decl_DeclBad:
+//line ast/walk.gom:282
+		return struct{}{}
+//line ast/walk.gom:282
+	case Decl_DeclGen:
+//line ast/walk.gom:284
+		x := rt.PtrGet[GenDecl](v7.V0)
+//line ast/walk.gom:285
+		WalkCommentGroupPtr(v, x.Doc)
+//line ast/walk.gom:286
+		WalkSpecSlice(v, x.Specs)
+//line ast/walk.gom:287
+		return struct{}{}
+//line ast/walk.gom:282
+	case Decl_DeclFunc:
+//line ast/walk.gom:290
+		x1 := rt.PtrGet[FuncDecl](v7.V0)
+//line ast/walk.gom:291
+		WalkCommentGroupPtr(v, x1.Doc)
+//line ast/walk.gom:292
+		WalkFieldListPtr(v, x1.Recv)
+//line ast/walk.gom:293
+		WalkIdentPtr(v, x1.Name)
+//line ast/walk.gom:294
+		WalkFuncTypePtr(v, x1.Type)
+//line ast/walk.gom:295
+		WalkBlockPtr(v, x1.Body)
+//line ast/walk.gom:296
+		return struct{}{}
+//line ast/walk.gom:296
+	default:
+//line ast/walk.gom:281
+		panic(rt.InvalidVariant("Decl", node))
+//line ast/walk.gom:282
+	}
+//line ast/walk.gom:281
+}
+
+//line ast/walk.gom:300
+func WalkChildren(v func(option.Option[Node]) any, node Node) struct{} {
+//line ast/walk.gom:301
+	switch v8 := node.(type) {
+//line ast/walk.gom:301
+	case Node_NodeComment:
+//line ast/walk.gom:301
+		return struct{}{}
+//line ast/walk.gom:301
+	case Node_NodeCommentGroup:
+//line ast/walk.gom:302
+		tmp141 := rt.PtrGet[CommentGroup](v8.V0)
+//line ast/walk.gom:302
+		for _, x := range tmp141.List {
+//line ast/walk.gom:302
+			tmp142 := Node(Node_NodeComment{V0: x})
+//line ast/walk.gom:302
+			Walk(v, tmp142)
+//line ast/walk.gom:302
+		}
+//line ast/walk.gom:302
+		return struct{}{}
+//line ast/walk.gom:301
+	case Node_NodeField:
+//line ast/walk.gom:304
+		x1 := rt.PtrGet[Field](v8.V0)
+//line ast/walk.gom:305
+		WalkCommentGroupPtr(v, x1.Doc)
+//line ast/walk.gom:306
+		WalkIdentSlice(v, x1.Names)
+//line ast/walk.gom:307
+		WalkExpr(v, x1.Type)
+//line ast/walk.gom:308
+		WalkBasicLitPtr(v, x1.Tag)
+//line ast/walk.gom:309
+		WalkCommentGroupPtr(v, x1.Comment)
+//line ast/walk.gom:310
+		return struct{}{}
+//line ast/walk.gom:301
+	case Node_NodeFieldList:
+//line ast/walk.gom:312
+		tmp147 := rt.PtrGet[FieldList](v8.V0)
+//line ast/walk.gom:312
+		return WalkFieldSlice(v, tmp147.List)
+//line ast/walk.gom:301
+	case Node_NodeExpr:
+//line ast/walk.gom:313
+		return WalkExprChildren(v, v8.V0)
+//line ast/walk.gom:301
+	case Node_NodeStmt:
+//line ast/walk.gom:314
+		return WalkStmtChildren(v, v8.V0)
+//line ast/walk.gom:301
+	case Node_NodeSpec:
+//line ast/walk.gom:315
+		return WalkSpecChildren(v, v8.V0)
+//line ast/walk.gom:301
+	case Node_NodeDecl:
+//line ast/walk.gom:316
+		return WalkDeclChildren(v, v8.V0)
+//line ast/walk.gom:301
+	case Node_NodeFile:
+//line ast/walk.gom:318
+		x2 := rt.PtrGet[File](v8.V0)
+//line ast/walk.gom:319
+		WalkCommentGroupPtr(v, x2.Doc)
 //line ast/walk.gom:320
-		WalkDeclSlice(v, x2.Decls)
+		WalkIdentPtr(v, x2.Name)
 //line ast/walk.gom:321
+		WalkDeclSlice(v, x2.Decls)
+//line ast/walk.gom:322
 		return struct{}{}
-//line ast/walk.gom:300
+//line ast/walk.gom:301
 	case Node_NodePackage:
-//line ast/walk.gom:324
+//line ast/walk.gom:325
 		tmp160 := rt.PtrGet[Package](v8.V0)
-//line ast/walk.gom:324
+//line ast/walk.gom:325
 		tmp161 := mapStringEntries[*File](tmp160.Files)
-//line ast/walk.gom:324
+//line ast/walk.gom:325
 		for _, entry := range tmp161 {
-//line ast/walk.gom:325
+//line ast/walk.gom:326
 			_ = entry.V0
-//line ast/walk.gom:325
+//line ast/walk.gom:326
 			file := entry.V1
-//line ast/walk.gom:326
+//line ast/walk.gom:327
 			tmp162 := Node(Node_NodeFile{V0: file})
-//line ast/walk.gom:326
+//line ast/walk.gom:327
 			Walk(v, tmp162)
-//line ast/walk.gom:324
+//line ast/walk.gom:325
 		}
-//line ast/walk.gom:328
+//line ast/walk.gom:329
 		return struct{}{}
-//line ast/walk.gom:328
+//line ast/walk.gom:329
 	default:
-//line ast/walk.gom:299
-		panic(rt.InvalidVariant("Node", node))
 //line ast/walk.gom:300
+		panic(rt.InvalidVariant("Node", node))
+//line ast/walk.gom:301
 	}
-//line ast/walk.gom:299
+//line ast/walk.gom:300
 }
 
-//line ast/walk.gom:332
+//line ast/walk.gom:333
 func Walk(v func(option.Option[Node]) any, node Node) struct{} {
-//line ast/walk.gom:332
+//line ast/walk.gom:333
 	tmp163 := NextVisitor(v, node)
-//line ast/walk.gom:333
-	switch v9 := tmp163.(type) {
-//line ast/walk.gom:333
-	case option.Option_Some[func(option.Option[Node]) any]:
 //line ast/walk.gom:334
-		tmp165 := v9.V0
+	switch v9 := tmp163.(type) {
+//line ast/walk.gom:334
+	case option.Option_Some[func(option.Option[Node]) any]:
 //line ast/walk.gom:335
-		WalkChildren(tmp165, node)
+		tmp165 := v9.V0
 //line ast/walk.gom:336
+		tmp166 := ChildrenList(node)
+//line ast/walk.gom:336
+		tmp167 := sliceOfList[Node](tmp166)
+//line ast/walk.gom:336
+		for _, child := range tmp167 {
+//line ast/walk.gom:337
+			Walk(tmp165, child)
+//line ast/walk.gom:336
+		}
+//line ast/walk.gom:339
 		return FinishVisit(tmp165)
-//line ast/walk.gom:333
+//line ast/walk.gom:334
 	case option.Option_None[func(option.Option[Node]) any]:
-//line ast/walk.gom:333
+//line ast/walk.gom:334
 		return struct{}{}
-//line ast/walk.gom:333
+//line ast/walk.gom:334
 	default:
-//line ast/walk.gom:332
+//line ast/walk.gom:333
 		panic(rt.InvalidVariant("Option", tmp163))
+//line ast/walk.gom:334
+	}
 //line ast/walk.gom:333
-	}
-//line ast/walk.gom:332
 }
 
-//line ast/walk.gom:340
-func InspectVisit(f func(option.Option[Node]) bool, node option.Option[Node]) any {
-//line ast/walk.gom:341
-	tmp166 := f(node)
-//line ast/walk.gom:341
-	if tmp166 {
-//line ast/walk.gom:342
-		tmp167 := MakeInspector(f)
-//line ast/walk.gom:342
-		r := any(tmp167)
 //line ast/walk.gom:343
-		return r
-//line ast/walk.gom:341
-	} else {
+func InspectVisit(f func(option.Option[Node]) bool, node option.Option[Node]) any {
+//line ast/walk.gom:344
+	tmp168 := f(node)
+//line ast/walk.gom:344
+	if tmp168 {
 //line ast/walk.gom:345
-		z := rt.Nil[any]()
+		tmp169 := MakeInspector(f)
+//line ast/walk.gom:345
+		r := any(tmp169)
 //line ast/walk.gom:346
-		return z
-//line ast/walk.gom:341
-	}
-//line ast/walk.gom:340
-}
-
-//line ast/walk.gom:349
-func MakeInspector(f func(option.Option[Node]) bool) func(option.Option[Node]) any {
-//line ast/walk.gom:350
-	return func(node option.Option[Node]) any {
-//line ast/walk.gom:350
-		return InspectVisit(f, node)
-//line ast/walk.gom:350
-	}
-//line ast/walk.gom:349
-}
-
-//line ast/walk.gom:352
-func Inspect(node Node, f func(option.Option[Node]) bool) struct{} {
-//line ast/walk.gom:353
-	tmp168 := MakeInspector(f)
-//line ast/walk.gom:353
-	return Walk(tmp168, node)
-//line ast/walk.gom:352
-}
-
-//line ast/walk.gom:355
-func PreorderList(root Node) list.List[Node] {
-//line ast/walk.gom:356
-	tmp169 := list.List[Node]{}
-//line ast/walk.gom:356
-	acc := rt.RefNew[list.List[Node]](tmp169)
-//line ast/walk.gom:357
-	tmp174 := func(n option.Option[Node]) bool {
-//line ast/walk.gom:358
-		switch v10 := n.(type) {
-//line ast/walk.gom:358
-		case option.Option_Some[Node]:
-//line ast/walk.gom:359
-			tmp172 := rt.RefGet[list.List[Node]](acc)
-//line ast/walk.gom:359
-			tmp173 := append(list.List[Node]{v10.V0}, tmp172...)
-//line ast/walk.gom:359
-			rt.RefSet[list.List[Node]](acc, tmp173)
-//line ast/walk.gom:360
-			return true
-//line ast/walk.gom:358
-		case option.Option_None[Node]:
-//line ast/walk.gom:362
-			return true
-//line ast/walk.gom:362
-		default:
-//line ast/walk.gom:357
-			panic(rt.InvalidVariant("Option", n))
-//line ast/walk.gom:358
-		}
-//line ast/walk.gom:357
-	}
-//line ast/walk.gom:357
-	Inspect(root, tmp174)
-//line ast/walk.gom:364
-	tmp175 := rt.RefGet[list.List[Node]](acc)
-//line ast/walk.gom:364
-	return list.Rev[Node](tmp175)
-//line ast/walk.gom:355
-}
-
-//line ast/walk.gom:367
-func CollectDirectChild(acc *list.List[Node], node option.Option[Node]) any {
-//line ast/walk.gom:369
-	switch v11 := node.(type) {
-//line ast/walk.gom:369
-	case option.Option_Some[Node]:
-//line ast/walk.gom:369
-		tmp178 := rt.RefGet[list.List[Node]](acc)
-//line ast/walk.gom:369
-		tmp179 := append(list.List[Node]{v11.V0}, tmp178...)
-//line ast/walk.gom:369
-		rt.RefSet[list.List[Node]](acc, tmp179)
-//line ast/walk.gom:369
-		_ = struct{}{}
-//line ast/walk.gom:369
-	case option.Option_None[Node]:
-//line ast/walk.gom:370
-		_ = struct{}{}
-//line ast/walk.gom:370
-	default:
-//line ast/walk.gom:368
-		panic(rt.InvalidVariant("Option", node))
-//line ast/walk.gom:369
-	}
-//line ast/walk.gom:372
-	z := rt.Nil[any]()
-//line ast/walk.gom:373
-	return z
-//line ast/walk.gom:367
-}
-
-//line ast/walk.gom:376
-func ChildrenList(node Node) list.List[Node] {
-//line ast/walk.gom:377
-	tmp180 := list.List[Node]{}
-//line ast/walk.gom:377
-	acc := rt.RefNew[list.List[Node]](tmp180)
-//line ast/walk.gom:378
-	tmp181 := func(child option.Option[Node]) any {
-//line ast/walk.gom:378
-		return CollectDirectChild(acc, child)
-//line ast/walk.gom:378
-	}
-//line ast/walk.gom:378
-	WalkChildren(tmp181, node)
-//line ast/walk.gom:379
-	tmp182 := rt.RefGet[list.List[Node]](acc)
-//line ast/walk.gom:379
-	return list.Rev[Node](tmp182)
-//line ast/walk.gom:376
-}
-
-//line ast/walk.gom:382
-func PreorderStackRec(f func(Node, []Node) bool, node Node, stack []Node) struct{} {
-//line ast/walk.gom:383
-	tmp183 := f(node, stack)
-//line ast/walk.gom:383
-	if tmp183 {
-//line ast/walk.gom:384
-		nextStack := sliceAppend[Node](stack, node)
-//line ast/walk.gom:385
-		tmp184 := ChildrenList(node)
-//line ast/walk.gom:385
-		tmp185 := sliceOfList[Node](tmp184)
-//line ast/walk.gom:385
-		for _, child := range tmp185 {
-//line ast/walk.gom:386
-			PreorderStackRec(f, child, nextStack)
-//line ast/walk.gom:385
-		}
-//line ast/walk.gom:388
-		return struct{}{}
-//line ast/walk.gom:383
+		return r
+//line ast/walk.gom:344
 	} else {
-//line ast/walk.gom:390
-		return struct{}{}
-//line ast/walk.gom:383
+//line ast/walk.gom:348
+		z := rt.Nil[any]()
+//line ast/walk.gom:349
+		return z
+//line ast/walk.gom:344
 	}
-//line ast/walk.gom:382
+//line ast/walk.gom:343
 }
 
+//line ast/walk.gom:352
+func MakeInspector(f func(option.Option[Node]) bool) func(option.Option[Node]) any {
+//line ast/walk.gom:353
+	return func(node option.Option[Node]) any {
+//line ast/walk.gom:353
+		return InspectVisit(f, node)
+//line ast/walk.gom:353
+	}
+//line ast/walk.gom:352
+}
+
+//line ast/walk.gom:355
+func Inspect(node Node, f func(option.Option[Node]) bool) struct{} {
+//line ast/walk.gom:356
+	tmp170 := MakeInspector(f)
+//line ast/walk.gom:356
+	return Walk(tmp170, node)
+//line ast/walk.gom:355
+}
+
+//line ast/walk.gom:358
+func PreorderList(root Node) list.List[Node] {
+//line ast/walk.gom:359
+	tmp171 := list.List[Node]{}
+//line ast/walk.gom:359
+	acc := rt.RefNew[list.List[Node]](tmp171)
+//line ast/walk.gom:360
+	tmp176 := func(n option.Option[Node]) bool {
+//line ast/walk.gom:361
+		switch v10 := n.(type) {
+//line ast/walk.gom:361
+		case option.Option_Some[Node]:
+//line ast/walk.gom:362
+			tmp174 := rt.RefGet[list.List[Node]](acc)
+//line ast/walk.gom:362
+			tmp175 := append(list.List[Node]{v10.V0}, tmp174...)
+//line ast/walk.gom:362
+			rt.RefSet[list.List[Node]](acc, tmp175)
+//line ast/walk.gom:363
+			return true
+//line ast/walk.gom:361
+		case option.Option_None[Node]:
+//line ast/walk.gom:365
+			return true
+//line ast/walk.gom:365
+		default:
+//line ast/walk.gom:360
+			panic(rt.InvalidVariant("Option", n))
+//line ast/walk.gom:361
+		}
+//line ast/walk.gom:360
+	}
+//line ast/walk.gom:360
+	Inspect(root, tmp176)
+//line ast/walk.gom:367
+	tmp177 := rt.RefGet[list.List[Node]](acc)
+//line ast/walk.gom:367
+	return list.Rev[Node](tmp177)
+//line ast/walk.gom:358
+}
+
+//line ast/walk.gom:370
+func CollectDirectChild(acc *list.List[Node], node option.Option[Node]) any {
+//line ast/walk.gom:372
+	switch v11 := node.(type) {
+//line ast/walk.gom:372
+	case option.Option_Some[Node]:
+//line ast/walk.gom:372
+		tmp180 := rt.RefGet[list.List[Node]](acc)
+//line ast/walk.gom:372
+		tmp181 := append(list.List[Node]{v11.V0}, tmp180...)
+//line ast/walk.gom:372
+		rt.RefSet[list.List[Node]](acc, tmp181)
+//line ast/walk.gom:372
+		_ = struct{}{}
+//line ast/walk.gom:372
+	case option.Option_None[Node]:
+//line ast/walk.gom:373
+		_ = struct{}{}
+//line ast/walk.gom:373
+	default:
+//line ast/walk.gom:371
+		panic(rt.InvalidVariant("Option", node))
+//line ast/walk.gom:372
+	}
+//line ast/walk.gom:375
+	z := rt.Nil[any]()
+//line ast/walk.gom:376
+	return z
+//line ast/walk.gom:370
+}
+
+//line ast/walk.gom:379
+func ChildrenList(node Node) list.List[Node] {
+//line ast/walk.gom:380
+	tmp182 := list.List[Node]{}
+//line ast/walk.gom:380
+	acc := rt.RefNew[list.List[Node]](tmp182)
+//line ast/walk.gom:381
+	tmp183 := func(child option.Option[Node]) any {
+//line ast/walk.gom:381
+		return CollectDirectChild(acc, child)
+//line ast/walk.gom:381
+	}
+//line ast/walk.gom:381
+	WalkChildren(tmp183, node)
+//line ast/walk.gom:382
+	tmp184 := rt.RefGet[list.List[Node]](acc)
+//line ast/walk.gom:382
+	return list.Rev[Node](tmp184)
+//line ast/walk.gom:379
+}
+
+//line ast/walk.gom:385
+func PreorderStackRec(f func(Node, []Node) bool, node Node, stack []Node) struct{} {
+//line ast/walk.gom:386
+	tmp185 := f(node, stack)
+//line ast/walk.gom:386
+	if tmp185 {
+//line ast/walk.gom:387
+		nextStack := sliceAppend[Node](stack, node)
+//line ast/walk.gom:388
+		tmp186 := ChildrenList(node)
+//line ast/walk.gom:388
+		tmp187 := sliceOfList[Node](tmp186)
+//line ast/walk.gom:388
+		for _, child := range tmp187 {
+//line ast/walk.gom:389
+			PreorderStackRec(f, child, nextStack)
+//line ast/walk.gom:388
+		}
+//line ast/walk.gom:391
+		return struct{}{}
+//line ast/walk.gom:386
+	} else {
 //line ast/walk.gom:393
+		return struct{}{}
+//line ast/walk.gom:386
+	}
+//line ast/walk.gom:385
+}
+
+//line ast/walk.gom:396
 func PreorderStackAny(root Node, stack []Node, f func(Node, []Node) bool) struct{} {
-//line ast/walk.gom:394
+//line ast/walk.gom:397
 	return PreorderStackRec(f, root, stack)
-//line ast/walk.gom:393
+//line ast/walk.gom:396
 }
