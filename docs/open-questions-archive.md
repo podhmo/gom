@@ -162,6 +162,8 @@
 
 - [x] docs-only変更のCIを軽量化するか: **generated docs syncだけの軽量CIを採用**（wave73 lane B、2026-12-01、[decision](decisions/2026-12-01-docs-only-ci-lightweight.md)）。workflow triggerは変えず、job内で conservative allowlistを判定し、docs-only PRでは error-codes/decisions index sync testだけを走らせる。main pushとmixed PRは従来どおりfull check/fuzz
 
+- [x] goimport が要求する compiled export data の cold build cache cost をどこまで許容・低減するか: **Go build cacheへ委ねて許容**（wave73 lane E、2026-12-01、[decision](decisions/2026-12-01-goimport-cold-export-data-cost.md)）。cold compileは toolchain dependency compileであり、subprocess batching/file cache/decoded type共有の境界は維持するが、source-based loader・追加並列化・prewarmは採用しない
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject
