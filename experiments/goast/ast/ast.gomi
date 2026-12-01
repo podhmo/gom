@@ -177,8 +177,6 @@ import go "go/token"
 //gom:private fn new_ident (name: String) -> Ptr Ident
 //gom:private fn new_obj (kind: ObjKind) (name: String) -> Ptr Object
 //gom:private fn new_scope (outer: Ptr AstScope) -> Ptr AstScope
-//gom:private fn node_end (x: Go.Any) -> token.Pos
-//gom:private fn node_pos (x: Go.Any) -> token.Pos
 //gom:private fn obj_kind_bad () -> ObjKind
 //gom:private fn obj_kind_con () -> ObjKind
 //gom:private fn obj_kind_fun () -> ObjKind
@@ -323,6 +321,10 @@ fn spec_end (x: GSpec) -> token.Pos
 fn decl_pos (x: GDecl) -> token.Pos
 
 fn decl_end (x: GDecl) -> token.Pos
+
+fn node_pos (x: GNode) -> token.Pos
+
+fn node_end (x: GNode) -> token.Pos
 
 @method(Lookup)
 fn (s: Ptr AstScope) scope_lookup (name: String) -> Ptr Object
