@@ -26,7 +26,9 @@ Traversal is organized around `children_list` as the single direct-child tree
 description. `children_list` is now a pure per-node constructor rather than a
 mutation-driven reuse of traversal; `walk` consumes that tree generically, and
 `preorder` is derived with pure recursion. This is the broad structural
-refactor required before smaller modernizations.
+refactor required before smaller modernizations. The `.gomi` surface has also
+been narrowed so implementation helpers and test-only traversal helpers no
+longer become exported Go API.
 
 Currently verified:
 
