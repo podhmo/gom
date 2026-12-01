@@ -35,7 +35,7 @@ Currently verified:
 - Gom smoke tests for comments, positions, traversal control flow, scope, unparen, and generated-file detection (12/12 passing, zero warnings)
 - Go-oracle tests for expression positions, preorder traversal, and `Unparen`
 - parser-backed oracle tests covering preorder child order across the broad fixture's interior node shapes, including adapter round-trip conversion
-- real-Go-file corpus oracle tests using small non-test files from GOROOT's `go/ast`, `go/parser`, `go/scanner`, and `go/token` packages, comparing both preorder order and adapter round-trip conversion
+- real-Go-file corpus oracle tests using non-test files up to 100KiB from GOROOT's `go/ast`, `go/parser`, `go/scanner`, and `go/token` packages, comparing both preorder order and adapter round-trip conversion
 - adapter-level `Fprint`, `NewCommentMap`, and duplicate-removing `SortImports` behavior against Go oracle results
 
 Known temporary regressions in this layer:

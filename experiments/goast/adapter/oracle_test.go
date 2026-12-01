@@ -249,7 +249,6 @@ func realGoCorpusFiles(t *testing.T) []string {
 	files := []string{}
 	for _, pkg := range packages {
 		dir := filepath.Join(goroot, "src", filepath.FromSlash(pkg))
-		count := 0
 		err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
 			if err != nil {
 				return err
@@ -260,18 +259,17 @@ func realGoCorpusFiles(t *testing.T) []string {
 				}
 				return nil
 			}
-			if count >= 5 || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
+			if !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
 				return nil
 			}
 			info, err := entry.Info()
 			if err != nil {
 				return err
 			}
-			if info.Size() > 32768 {
+			if info.Size() > 100000 {
 				return nil
 			}
 			files = append(files, path)
-			count++
 			return nil
 		})
 		if err != nil {

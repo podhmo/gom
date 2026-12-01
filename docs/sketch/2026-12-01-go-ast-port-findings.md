@@ -75,7 +75,7 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - stdlib parser で parse した広めの fixture を reverse conversion し、`PreorderList` と `ast.Inspect` の sequence を `型@Pos` で比較すると一度に広い child-order coverage を取れた。type 名だけだと `BinaryExpr` の 2 つの `Ident` のような same-type sibling の入れ替えを検出できないが、position 付きなら検出できる。
 - parser fixture は明示 semicolon から `EmptyStmt` を生成した。valid parse では `BadExpr` / `BadStmt` / `BadDecl` は出せないが、これらは direct child を持たないので child-order oracle 上の盲点ではない。
 - `ast.Package` の `Files` walk は Go 側も map range なので 2 回の独立した traversal 間に deterministic な oracle ordering が存在しない。`NodePackage` の ordering を oracle test するには、Go 互換から外れて filename sort へ変えるか、1 file のみの退化 case に限る必要がある。
-- oracle を手書き fixture から GOROOT の `go/ast` / `go/parser` / `go/scanner` / `go/token` の小さめな実ファイル corpus へ広げても、preorder sequence と adapter round-trip は壊れなかった。32KiB 以下の非 test file を各 package 5 件まで使う動的 corpus にしたので、Go version 差で fixture 自体は固定しない一方、stdlib parser が実際に出力する node shape を継続的に取り込める。
+- oracle を手書き fixture から GOROOT の `go/ast` / `go/parser` / `go/scanner` / `go/token` の実ファイル corpus へ広げても、preorder sequence と adapter round-trip は壊れなかった。100KiB 以下の非 test file を使う動的 corpus にしたので、Go version 差で fixture 自体は固定しない一方、現行 Go では `go/parser/parser.go` を含む対象 package の全非 test file を取り込める。
 
 ## 追記: conversion adapter API の再構築判断
 
