@@ -37,6 +37,8 @@
 
 - [ ] `gom fix` でも `.gomi` 適合検査を走らせるか（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)）。2026-11-24 wave43 lane E で再確認 — 状況不変、保留を維持
 
+- [ ] 公開docs siteを versioned documentation にするか: **v0.1.0前の要判断**。現行 `https://podhmo.github.io/gom/` は main由来の latest/unversioned入口として整理したが、v0.1.0固定版にするか、latestのままにするか、landing/whyはlatestでinstall/specだけ版付きにするかは未決（podhmo、2026-12-01、[検証](sketch/2026-12-01-wave73-public-docs-site-verify.md)）
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - 省略可能引数とデフォルト値 → defaults record + `{base with x = v}` パターンで代替する方針に収束（2026-11-19、[sketch](sketch/2026-11-19-labeled-args.md)）。record→ラベル引数の spread は wave29 lane C で実装済み（`f ~..opts`、[decision](decisions/2026-11-21-record-spread-arg.md)、spec 3 章）
@@ -55,4 +57,3 @@
 - セルフホスト（コンパイラを Gom で書き直す）
 
 エフェクトシステム、高度な所有権型、独自 GC は急いで導入しない。型クラスは不採用（明示的辞書渡し — [decision](decisions/2026-11-19-ad-hoc-poly-dict-passing.md)）。
-- [ ] 公開docs siteを versioned documentation にするか: **v0.1.0前の要判断**。現行 `https://podhmo.github.io/gom/` は main由来の latest/unversioned入口として整理したが、v0.1.0固定版にするか、latestのままにするか、landing/whyはlatestでinstall/specだけ版付きにするかは未決（podhmo、2026-12-01、[検証](sketch/2026-12-01-wave73-public-docs-site-verify.md)）
