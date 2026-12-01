@@ -119,3 +119,14 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `SEND` / `RECV` と `Bad` / `Pkg` / `Con` / `Typ` / `Var` / `Fun` / `Lbl`: `.gom` 内部では `obj_kind_*` constructor を使っており、exported constant 側は参照されていなかった。core package からは削除し、Go 互換 API を adapter layer に再構築するときだけ adapter 側へ置く方針にした。
 - `filter_slice` と setter 群は、filtering を pure rebuild API へ書き換えたことで削除できた。`{ base with field = value }` の functional update と `Ptr.make` で node を再構築する形に変えたため、Go slice compaction や record field write を extern shim へ逃がす必要がなくなった。
 - reflection conversion 側の explicit variant table（`reverse.go`）は余分というより generated ADT の runtime discovery がないことの埋め合わせ。compiler/runtime が ADT variant metadata を提供するなら、あの table は生成または elimination できる。
+
+## 追記: parser phase の依存 inventory と boundary 判断 (2026-12-02)
+
+- parser phase の初期 scope は `ParseFile` / `ParseExprFrom` 相当で、object resolution は常に skip する。Go の `resolver.go` は `SkipObjectResolution` 未設定時にしか呼ばれず、今回の AST surface が `Obj` / `Scope` / `Unresolved` を外しているので依存 inventory から外せた。`ParseDir` も deprecated 側なので初期 scope に入れない。
+- `token.Token` / precedence / keyword lookup は scanner/parser の前提だが、これらは既に `import go "go/token"` で正確に使える。最初に enum を Gom へ写すより、scanner/parser 本体の意味論移植に進むほうが差分を小さくできる。`token.Pos` も AST core が既に Go interop 型を使っているため、この layer では port しない。
+- probe では `token.NewFileSet()` → `AddFile` → `file.AddLine` → `file.Pos` → `file.Position` と、返ってきた `token.Position` の exported field `Line` まで Gom から直接読めた。したがって `token.File` line table は Gom port せず、`Name` / `Size` / `Pos` / `Offset` / `Position` / `AddLine` / `AddLineColumnInfo` だけを使う narrow boundary にできる。`FileSet` 自体は public entrypoint adapter に残す。
+- `token.File` を残す判断の理由は、line table・`//line` / `//go:line` 調整・FileSet base allocation・concurrency/serialization が position の正確性に直結し、しかも mutation-heavy だから。scanner が必要とするのは上記 7 method 程度で、inverse direction に広い surface を持ち込まなくてよい。
+- `unicode.IsLetter` には Gom の `Char` をそのまま渡せず、`Go.conv 'a' : Int32` が必要だった。guide 上は rune が `Char` に対応するように読めるが、Go export 側の raw signature は `Int32` として見える。scanner port では Unicode 判定用の小さな変換 helper が必要。
+- scanner 本体の依存は `bytes` / `fmt` / `path/filepath` / `strconv` / `unicode` / `unicode/utf8` に見えるが、意味論上の中心は UTF-8 decode、Unicode identifier 判定、literal scanning、CR stripping、line directive 解釈、semicolon insertion、error 蓄積。`fmt` は error message 構成と panic だけ、`bytes` は CR stripping と line directive 補助、`path/filepath` は relative line directive の base directory だけなので、依存 import 数ほど移植面は広くない。
+- parser 本体の `go/build/constraint` 依存は `//go:build` comment から `File.GoVersion` を取るだけで、grammar には使われていない。初期 oracle では defer できる。
+- Go parser は error 数制限で `panic(bailout{})` を使う。Gom には panic/recover 制御がないので、error recovery 段階では bailout を panic として写さず、parser state の explicit termination として扱う必要がある。trace/debug output は意味論ではないので省略候補。
