@@ -291,9 +291,10 @@ fn children_list (node: Node) -> List Node = match node {
       decl_slice_children x.decls,
     ]
   }
-  NodePackage n ->
-    map_string_entries ((Ptr.get n).files)
-    |> List.map (fn entry -> { let (_name, file) = entry; NodeFile file })
+  NodePackage n -> {
+    let pv = Ptr.get n
+    sorted_filenames pv.files |> List.map (fn name -> NodeFile (package_file pv.files name))
+  }
 }
 
 fn walk (v: VisitorFn) (node: Node) -> Unit = match next_visitor v node {

@@ -1056,21 +1056,19 @@ func ChildrenList(node Node) list.List[Node] {
 //line ast/walk.gom:269
 	case Node_NodePackage:
 //line ast/walk.gom:295
-		tmp312 := rt.PtrGet[Package](v8.V0)
-//line ast/walk.gom:295
-		tmp313 := mapStringEntries[*File](tmp312.Files)
+		pv := rt.PtrGet[Package](v8.V0)
 //line ast/walk.gom:296
-		tmp314 := func(entry rt.Tuple2[string, *File]) Node {
+		tmp312 := sortedFilenames(pv.Files)
 //line ast/walk.gom:296
-			_ = entry.V0
+		tmp314 := func(name string) Node {
 //line ast/walk.gom:296
-			file := entry.V1
+			tmp313 := packageFile(pv.Files, name)
 //line ast/walk.gom:296
-			return Node_NodeFile{V0: file}
+			return Node_NodeFile{V0: tmp313}
 //line ast/walk.gom:296
 		}
 //line ast/walk.gom:296
-		return list.Map[rt.Tuple2[string, *File], Node](tmp314, tmp313)
+		return list.Map[string, Node](tmp314, tmp312)
 //line ast/walk.gom:296
 	default:
 //line ast/walk.gom:268
@@ -1080,132 +1078,132 @@ func ChildrenList(node Node) list.List[Node] {
 //line ast/walk.gom:268
 }
 
-//line ast/walk.gom:299
+//line ast/walk.gom:300
 func Walk(v func(option.Option[Node]) any, node Node) struct{} {
-//line ast/walk.gom:299
+//line ast/walk.gom:300
 	tmp315 := nextVisitor(v, node)
-//line ast/walk.gom:300
+//line ast/walk.gom:301
 	switch v9 := tmp315.(type) {
-//line ast/walk.gom:300
+//line ast/walk.gom:301
 	case option.Option_Some[func(option.Option[Node]) any]:
-//line ast/walk.gom:301
+//line ast/walk.gom:302
 		tmp317 := v9.V0
-//line ast/walk.gom:301
+//line ast/walk.gom:302
 		tmp318 := ChildrenList(node)
-//line ast/walk.gom:301
+//line ast/walk.gom:302
 		for _, child := range tmp318 {
-//line ast/walk.gom:301
+//line ast/walk.gom:302
 			Walk(tmp317, child)
-//line ast/walk.gom:301
+//line ast/walk.gom:302
 		}
-//line ast/walk.gom:301
+//line ast/walk.gom:302
 		return finishVisit(tmp317)
-//line ast/walk.gom:300
+//line ast/walk.gom:301
 	case option.Option_None[func(option.Option[Node]) any]:
-//line ast/walk.gom:300
+//line ast/walk.gom:301
 		return struct{}{}
-//line ast/walk.gom:300
+//line ast/walk.gom:301
 	default:
-//line ast/walk.gom:299
-		panic(rt.InvalidVariant("Option", tmp315))
 //line ast/walk.gom:300
+		panic(rt.InvalidVariant("Option", tmp315))
+//line ast/walk.gom:301
 	}
-//line ast/walk.gom:299
+//line ast/walk.gom:300
 }
 
-//line ast/walk.gom:304
+//line ast/walk.gom:305
 func inspectVisit(f func(option.Option[Node]) bool, node option.Option[Node]) any {
-//line ast/walk.gom:304
+//line ast/walk.gom:305
 	tmp319 := f(node)
-//line ast/walk.gom:304
+//line ast/walk.gom:305
 	if tmp319 {
-//line ast/walk.gom:305
-		tmp320 := makeInspector(f)
-//line ast/walk.gom:305
-		r := any(tmp320)
 //line ast/walk.gom:306
+		tmp320 := makeInspector(f)
+//line ast/walk.gom:306
+		r := any(tmp320)
+//line ast/walk.gom:307
 		return r
-//line ast/walk.gom:304
+//line ast/walk.gom:305
 	} else {
-//line ast/walk.gom:307
+//line ast/walk.gom:308
 		z := rt.Nil[any]()
-//line ast/walk.gom:307
+//line ast/walk.gom:308
 		return z
-//line ast/walk.gom:304
+//line ast/walk.gom:305
 	}
-//line ast/walk.gom:304
+//line ast/walk.gom:305
 }
 
-//line ast/walk.gom:309
+//line ast/walk.gom:310
 func makeInspector(f func(option.Option[Node]) bool) func(option.Option[Node]) any {
-//line ast/walk.gom:309
+//line ast/walk.gom:310
 	return func(node option.Option[Node]) any {
-//line ast/walk.gom:309
+//line ast/walk.gom:310
 		return inspectVisit(f, node)
-//line ast/walk.gom:309
+//line ast/walk.gom:310
 	}
-//line ast/walk.gom:309
+//line ast/walk.gom:310
 }
 
-//line ast/walk.gom:311
+//line ast/walk.gom:312
 func Inspect(node Node, f func(option.Option[Node]) bool) struct{} {
-//line ast/walk.gom:311
+//line ast/walk.gom:312
 	tmp321 := makeInspector(f)
-//line ast/walk.gom:311
+//line ast/walk.gom:312
 	return Walk(tmp321, node)
-//line ast/walk.gom:311
+//line ast/walk.gom:312
 }
 
-//line ast/walk.gom:313
+//line ast/walk.gom:314
 func preorderTree(node Node) list.List[Node] {
-//line ast/walk.gom:315
+//line ast/walk.gom:316
 	tmp322 := ChildrenList(node)
-//line ast/walk.gom:315
+//line ast/walk.gom:316
 	tmp323 := list.Map[Node, list.List[Node]](preorderTree, tmp322)
-//line ast/walk.gom:315
+//line ast/walk.gom:316
 	tmp324 := list.Concat[Node](tmp323)
-//line ast/walk.gom:313
+//line ast/walk.gom:314
 	return append(list.List[Node]{node}, tmp324...)
-//line ast/walk.gom:313
+//line ast/walk.gom:314
 }
 
-//line ast/walk.gom:318
+//line ast/walk.gom:319
 func PreorderList(root Node) list.List[Node] {
-//line ast/walk.gom:318
+//line ast/walk.gom:319
 	return preorderTree(root)
-//line ast/walk.gom:318
+//line ast/walk.gom:319
 }
 
-//line ast/walk.gom:320
+//line ast/walk.gom:321
 func preorderStackRec(f func(Node, []Node) bool, node Node, stack []Node) struct{} {
-//line ast/walk.gom:320
+//line ast/walk.gom:321
 	tmp325 := f(node, stack)
-//line ast/walk.gom:320
+//line ast/walk.gom:321
 	if tmp325 {
-//line ast/walk.gom:323
+//line ast/walk.gom:324
 		nextStack := sliceAppend[Node](stack, node)
-//line ast/walk.gom:324
-		tmp326 := ChildrenList(node)
-//line ast/walk.gom:324
-		for _, child := range tmp326 {
-//line ast/walk.gom:324
-			preorderStackRec(f, child, nextStack)
-//line ast/walk.gom:324
-		}
 //line ast/walk.gom:325
-		return struct{}{}
-//line ast/walk.gom:320
-	} else {
+		tmp326 := ChildrenList(node)
+//line ast/walk.gom:325
+		for _, child := range tmp326 {
+//line ast/walk.gom:325
+			preorderStackRec(f, child, nextStack)
+//line ast/walk.gom:325
+		}
 //line ast/walk.gom:326
 		return struct{}{}
-//line ast/walk.gom:320
+//line ast/walk.gom:321
+	} else {
+//line ast/walk.gom:327
+		return struct{}{}
+//line ast/walk.gom:321
 	}
-//line ast/walk.gom:320
+//line ast/walk.gom:321
 }
 
-//line ast/walk.gom:328
-func PreorderStack(root Node, stack []Node, f func(Node, []Node) bool) struct{} {
 //line ast/walk.gom:329
+func PreorderStack(root Node, stack []Node, f func(Node, []Node) bool) struct{} {
+//line ast/walk.gom:330
 	return preorderStackRec(f, root, stack)
-//line ast/walk.gom:328
+//line ast/walk.gom:329
 }

@@ -70,6 +70,25 @@ func stdPreorderKeys(root stdast.Node) []string {
 	return keys
 }
 
+func gomPreorderEndKeys(root gomast.Node) []string {
+	keys := []string{}
+	for _, node := range gomast.PreorderList(root) {
+		keys = append(keys, fmt.Sprintf("%s@%d", concreteNodeName(reflect.ValueOf(node)), gomast.NodeEnd(node)))
+	}
+	return keys
+}
+
+func stdPreorderEndKeys(root stdast.Node) []string {
+	keys := []string{}
+	stdast.Inspect(root, func(node stdast.Node) bool {
+		if node != nil {
+			keys = append(keys, fmt.Sprintf("%s@%d", concreteNodeName(reflect.ValueOf(node)), node.End()))
+		}
+		return true
+	})
+	return keys
+}
+
 func assertPreorderKeysEqual(t *testing.T, got, want []string) {
 	t.Helper()
 	if len(got) != len(want) {
@@ -79,6 +98,89 @@ func assertPreorderKeysEqual(t *testing.T, got, want []string) {
 		if got[i] != want[i] {
 			t.Fatalf("preorder[%d]: got %s want %s\ngot:  %v\nwant: %v", i, got[i], want[i], got, want)
 		}
+	}
+}
+
+func firstSyntaxDifference(got, want reflect.Value, path string) string {
+	if !got.IsValid() || !want.IsValid() {
+		if got.IsValid() == want.IsValid() {
+			return ""
+		}
+		return path + ": one value is invalid"
+	}
+	if got.Type() != want.Type() {
+		return fmt.Sprintf("%s: type got %s want %s", path, got.Type(), want.Type())
+	}
+	switch got.Kind() {
+	case reflect.Interface:
+		if got.IsNil() || want.IsNil() {
+			if got.IsNil() == want.IsNil() {
+				return ""
+			}
+			return path + ": one interface is nil"
+		}
+		return firstSyntaxDifference(got.Elem(), want.Elem(), path)
+	case reflect.Pointer:
+		if got.IsNil() || want.IsNil() {
+			if got.IsNil() == want.IsNil() {
+				return ""
+			}
+			return path + ": one pointer is nil"
+		}
+		return firstSyntaxDifference(got.Elem(), want.Elem(), path)
+	case reflect.Struct:
+		for i := 0; i < got.NumField(); i++ {
+			field := got.Type().Field(i)
+			if field.Name == "Obj" || field.Name == "Scope" || field.Name == "Unresolved" {
+				continue
+			}
+			if diff := firstSyntaxDifference(got.Field(i), want.Field(i), path+"."+field.Name); diff != "" {
+				return diff
+			}
+		}
+		return ""
+	case reflect.Slice:
+		if got.IsNil() != want.IsNil() {
+			return path + ": one slice is nil"
+		}
+		if got.Len() != want.Len() {
+			return fmt.Sprintf("%s: slice length got %d want %d", path, got.Len(), want.Len())
+		}
+		for i := 0; i < got.Len(); i++ {
+			if diff := firstSyntaxDifference(got.Index(i), want.Index(i), fmt.Sprintf("%s[%d]", path, i)); diff != "" {
+				return diff
+			}
+		}
+		return ""
+	case reflect.Map:
+		if got.IsNil() != want.IsNil() {
+			return path + ": one map is nil"
+		}
+		if got.Len() != want.Len() {
+			return fmt.Sprintf("%s: map length got %d want %d", path, got.Len(), want.Len())
+		}
+		for _, key := range want.MapKeys() {
+			gotValue := got.MapIndex(key)
+			if !gotValue.IsValid() {
+				return fmt.Sprintf("%s: missing map key %v", path, key)
+			}
+			if diff := firstSyntaxDifference(gotValue, want.MapIndex(key), fmt.Sprintf("%s[%v]", path, key)); diff != "" {
+				return diff
+			}
+		}
+		return ""
+	default:
+		if !reflect.DeepEqual(got.Interface(), want.Interface()) {
+			return fmt.Sprintf("%s: got %#v want %#v", path, got.Interface(), want.Interface())
+		}
+		return ""
+	}
+}
+
+func assertRoundTripPreservesSyntax(t *testing.T, got, want stdast.Node) {
+	t.Helper()
+	if diff := firstSyntaxDifference(reflect.ValueOf(got), reflect.ValueOf(want), concreteNodeName(reflect.ValueOf(want))); diff != "" {
+		t.Fatalf("round-tripped syntax tree differs at %s", diff)
 	}
 }
 
@@ -199,6 +301,7 @@ func TestFromGoNodePreorderMatchesParsedGoOracle(t *testing.T) {
 	}
 	want := stdPreorderKeys(stdFile)
 	assertPreorderKeysEqual(t, gomPreorderKeys(root), want)
+	assertPreorderKeysEqual(t, gomPreorderEndKeys(root), stdPreorderEndKeys(stdFile))
 
 	roundTripped, err := ToGoNode(root)
 	if err != nil {
@@ -297,6 +400,7 @@ func TestRealGoCorpusPreorderAndRoundTripMatchOracle(t *testing.T) {
 			}
 			want := stdPreorderKeys(stdFile)
 			assertPreorderKeysEqual(t, gomPreorderKeys(root), want)
+			assertPreorderKeysEqual(t, gomPreorderEndKeys(root), stdPreorderEndKeys(stdFile))
 
 			roundTripped, err := ToGoNode(root)
 			if err != nil {

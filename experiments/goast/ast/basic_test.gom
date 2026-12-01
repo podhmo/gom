@@ -90,6 +90,37 @@ test "preorder stack reports enclosing nodes" {
   assert_eq (Ref.get stack_sum) 2
 }
 
+fn package_test_file (pos: token.Pos) -> Ptr File =
+  Ptr.make (File {
+    doc = Go.nil (),
+    package_ = pos,
+    name = Go.nil (),
+    decls = Go.nil (),
+    file_start = pos,
+    file_end = pos,
+    scope = Go.nil (),
+    imports = Go.nil (),
+    unresolved = Go.nil (),
+    comments = Go.nil (),
+    go_version = "",
+  })
+
+test "package preorder uses sorted filenames" {
+  let files: Go.Map String (Ptr File) = Go.Map.make ()
+  Go.Map.set files "z.go" (package_test_file (test_pos 30))
+  Go.Map.set files "a.go" (package_test_file (test_pos 10))
+  Go.Map.set files "m.go" (package_test_file (test_pos 20))
+  let pkg = Ptr.make { name = "p", scope = Go.nil (), imports = Go.Map.make (), files = files }
+  let positions =
+    preorder_list (NodePackage pkg)
+    |> List.filter_map (fn node ->
+      match node {
+        NodeFile file -> Some ((Ptr.get file).package_)
+        _ -> None
+      })
+  assert_eq positions [test_pos 10, test_pos 20, test_pos 30]
+}
+
 test "scope insert lookup and object position" {
   let scope = new_scope (Go.nil ())
   let x = Ptr.make { name_pos = test_pos 42, name = "x", obj = Go.nil () }

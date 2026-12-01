@@ -32,12 +32,15 @@ longer become exported Go API.
 
 Currently verified:
 
-- Gom smoke tests for comments, positions, traversal control flow, scope, unparen, and generated-file detection (12/12 passing, zero warnings)
+- Gom smoke tests for comments, positions, traversal control flow, scope, unparen, and generated-file detection (13/13 passing, zero warnings)
 - Go-oracle tests for expression positions, preorder traversal, and `Unparen`
 - parser-backed oracle tests covering preorder child order across the broad fixture's interior node shapes, including adapter round-trip conversion
 - real-Go-file corpus oracle tests using non-test files up to 100KiB from GOROOT's `go/ast`, `go/parser`, `go/scanner`, and `go/token` packages, comparing both preorder order and adapter round-trip conversion
 - adapter-level `Fprint`, `NewCommentMap`, and duplicate-removing `SortImports` behavior against Go oracle results
 - pure rebuild filtering for files and declarations against `FilterFile`/`FileExports` Go oracles, including input immutability
+- deterministic `NodePackage` traversal in filename order
+- package merging through typed `MergeOptions` against all eight Go `MergeMode` combinations
+- final structural oracle audit comparing preorder order, `Pos`/`End`, and all exported syntax fields after adapter round-trip, excluding only the intentionally unsupported object-resolution fields
 
 Known temporary regressions in this layer:
 
@@ -50,16 +53,14 @@ Known temporary regressions in this layer:
 | Area | State | Notes |
 | --- | --- | --- |
 | Stage 1: faithful `go/ast` port | Done | Stacked PR #459 |
-| Stage 2: idiomatic core | Mostly done | Stacked PR #460; core sums, `Option` boundaries, positions/filter/merge/walk, and the first conversion adapter are in place |
-| Stage 3: tree-shaped modernization | In progress | Stacked PR #462; traversal is tree-shaped, filtering is pure, and parser-backed preorder oracle coverage exists |
-| Stage 4: final oracle audit | Not complete | Broad fixture, real-file parser corpus, and adapter API oracle coverage exist; a final end-to-end audit is still pending |
+| Stage 2: idiomatic core | Done | Stacked PR #460; core sums, `Option` boundaries, positions/filter/merge/walk, and the first conversion adapter are in place |
+| Stage 3: tree-shaped modernization | Done | Stacked PR #462; traversal is tree-shaped and deterministic for packages, filtering is pure, and merge uses typed options |
+| Stage 4: final oracle audit | Done for the supported AST surface | Real-file corpus now checks preorder order, `Pos`/`End`, and exported syntax fields after round-trip; filtering, merging, comments, printing, and import sorting also have Go oracle coverage |
 | Parser rewrite | Not started | Conditional on the AST boundary stabilizing |
 
 ## TODO before calling the experiment complete
 
-Highest priority:
-
-1. Run the final Go-oracle audit and fix regressions before considering the AST rewrite complete. The filtering shim inventory is resolved: filtering now uses pure rebuilds and the setter shims are gone.
+The supported AST surface has passed its final Go-oracle audit. Remaining work is the optional parser rewrite below; object-resolution compatibility remains intentionally outside the syntax-tree adapter.
 
 Parser rewrite milestones, if the AST experiment proceeds that far:
 
@@ -69,8 +70,8 @@ Parser rewrite milestones, if the AST experiment proceeds that far:
 4. Compare parser output against `go/parser` through the reverse adapter using preorder position sequences and selected structural fields.
 5. Keep mutation-heavy or FileSet-heavy behavior in adapters unless the core representation can express it idiomatically.
 
-Open design decisions to make before the end:
+Resolved design decisions:
 
-- whether `NodePackage` keeps Go-compatible unordered map traversal or adopts deterministic filename ordering as an intentional modernization
-- whether filtering keeps Go-compatible in-place mutation or becomes a pure rebuild API in the idiomatic core
-- whether object-resolution fields remain permanently outside the syntax-tree adapter or get a separate explicitly deprecated adapter
+- `NodePackage` uses deterministic filename ordering as an intentional modernization rather than Go's unstable map traversal order
+- filtering is a pure rebuild API in the idiomatic core
+- object-resolution fields remain outside the syntax-tree adapter; exact deprecated object-resolution compatibility is not part of this layer

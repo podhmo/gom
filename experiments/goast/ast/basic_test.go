@@ -168,6 +168,29 @@ func walkLabel(x Node) string {
 //line ast/basic_test.gom:25
 }
 
+//line ast/basic_test.gom:93
+func packageTestFile(pos token.Pos) *File {
+//line ast/basic_test.gom:95
+	tmp106 := rt.Nil[*CommentGroup]()
+//line ast/basic_test.gom:97
+	tmp107 := rt.Nil[*Ident]()
+//line ast/basic_test.gom:98
+	tmp108 := rt.Nil[[]Decl]()
+//line ast/basic_test.gom:101
+	tmp109 := rt.Nil[*AstScope]()
+//line ast/basic_test.gom:102
+	tmp110 := rt.Nil[[]*ImportSpec]()
+//line ast/basic_test.gom:103
+	tmp111 := rt.Nil[[]*Ident]()
+//line ast/basic_test.gom:104
+	tmp112 := rt.Nil[[]*CommentGroup]()
+//line ast/basic_test.gom:94
+	tmp113 := File{Doc: tmp106, Package: pos, Name: tmp107, Decls: tmp108, FileStart: pos, FileEnd: pos, Scope: tmp109, Imports: tmp110, Unresolved: tmp111, Comments: tmp112, GoVersion: ""}
+//line ast/basic_test.gom:94
+	return rt.PtrMake[File](tmp113)
+//line ast/basic_test.gom:93
+}
+
 //line ast/basic_test.gom:36
 func gomEq16cd81148(a, b list.List[string]) bool {
 //line ast/basic_test.gom:36
@@ -189,4 +212,27 @@ func gomEq16cd81148(a, b list.List[string]) bool {
 //line ast/basic_test.gom:36
 	return true
 //line ast/basic_test.gom:36
+}
+
+//line ast/basic_test.gom:121
+func gomEq26cd81148(a, b list.List[token.Pos]) bool {
+//line ast/basic_test.gom:121
+	if len(a) != len(b) {
+//line ast/basic_test.gom:121
+		return false
+//line ast/basic_test.gom:121
+	}
+//line ast/basic_test.gom:121
+	for i := range a {
+//line ast/basic_test.gom:121
+		if !(rt.Equal(a[i], b[i])) {
+//line ast/basic_test.gom:121
+			return false
+//line ast/basic_test.gom:121
+		}
+//line ast/basic_test.gom:121
+	}
+//line ast/basic_test.gom:121
+	return true
+//line ast/basic_test.gom:121
 }

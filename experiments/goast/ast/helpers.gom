@@ -2,14 +2,21 @@ package ast
 
 import go "strings"
 
+fn sorted_filenames (files: Go.Map String (Ptr File)) -> List String =
+  map_string_entries files
+  |> List.map (fn entry -> { let (name, _file) = entry; name })
+  |> List.sort_by (fn a b -> a < b)
+
+fn package_file (files: Go.Map String (Ptr File)) (name: String) -> Ptr File = match (Go.Map.get
+  files
+  name) {
+  Some file -> file
+  None -> Go.nil ()
+}
+
 fn generated_line_has_marker (line: String) -> Bool = {
   let (rest, ok) = strings.CutPrefix (line, "// Code generated ")
-  if ok {
-    let (_gen, ok2) = strings.CutSuffix (rest, " DO NOT EDIT.")
-    ok2
-  } else {
-    false
-  }
+  if ok { let (_gen, ok2) = strings.CutSuffix (rest, " DO NOT EDIT."); ok2 } else { false }
 }
 
 fn comment_has_generated_marker (text: String) -> Bool = {
@@ -17,19 +24,24 @@ fn comment_has_generated_marker (text: String) -> Bool = {
   List.fold (fn acc line -> acc || generated_line_has_marker line) false lines
 }
 
-fn is_generated_file (file: File) -> Bool =
-  Go.Slice.fold file.comments (fn found group ->
+fn is_generated_file (file: File) -> Bool = (Go.Slice.fold
+  file.comments
+  (fn found group ->
     if found { true } else {
-      Go.Slice.fold ((Ptr.get group).list) (fn inner comment ->
-        if inner || comment_pos comment () > file.package_ { inner } else {
-          strings.Contains ((Ptr.get comment).text, "// Code generated ") && comment_has_generated_marker ((Ptr.get comment).text)
-        }
-      ) false
-    }
-  ) false
+      (Go.Slice.fold
+        ((Ptr.get group).list)
+        (fn inner comment ->
+          if inner || comment_pos comment () > file.package_ { inner } else {
+            strings.Contains ((Ptr.get comment).text, "// Code generated ")
+            && comment_has_generated_marker ((Ptr.get comment).text)
+          })
+        false)
+    })
+  false)
 
-fn is_generated (file: Ptr File) -> Bool =
-  if Ptr.is_nil file { false } else { is_generated_file (Ptr.get file) }
+fn is_generated (file: Ptr File) -> Bool = if Ptr.is_nil file { false } else {
+  is_generated_file (Ptr.get file)
+}
 
 fn unparen (e: Expr) -> Expr = match e {
   ExprParen p -> unparen ((Ptr.get p).x)

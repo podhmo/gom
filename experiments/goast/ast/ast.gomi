@@ -208,6 +208,14 @@ fn filter_file_exported (src: Ptr File) -> (Ptr File, Bool)
 
 fn filter_file_general (src: Ptr File) (f: String -> Bool) -> (Ptr File, Bool)
 
+type MergeOptions = {
+  filter_func_duplicates: Bool,
+  filter_unassociated_comments: Bool,
+  filter_import_duplicates: Bool,
+}
+
+fn merge_package_files (pkg: Ptr Package) (options: MergeOptions) -> Ptr File
+
 fn unparen (e: Expr) -> Expr
 
 fn expr_pos (x: Expr) -> token.Pos
@@ -264,6 +272,7 @@ type Expr =
   | ExprInterfaceType (Ptr InterfaceType)
   | ExprMapType (Ptr MapType)
   | ExprChanType (Ptr ChanType)
+
 type Stmt =
   | StmtBad (Ptr BadStmt)
   | StmtDeclStmt (Ptr DeclStmt)
@@ -286,14 +295,17 @@ type Stmt =
   | StmtSelect (Ptr SelectStmt)
   | StmtFor (Ptr ForStmt)
   | StmtRange (Ptr RangeStmt)
+
 type Spec =
   | SpecImport (Ptr ImportSpec)
   | SpecValue (Ptr ValueSpec)
   | SpecType (Ptr TypeSpec)
+
 type Decl =
   | DeclBad (Ptr BadDecl)
   | DeclGen (Ptr GenDecl)
   | DeclFunc (Ptr FuncDecl)
+
 type Node =
   | NodeComment (Ptr Comment)
   | NodeCommentGroup (Ptr CommentGroup)
@@ -305,6 +317,7 @@ type Node =
   | NodeDecl Decl
   | NodeFile (Ptr File)
   | NodePackage (Ptr Package)
+
 type Comment = { slash: token.Pos, text: String }
 
 type CommentGroup = { list: Go.Slice (Ptr Comment), gom_node: Bool }
@@ -529,6 +542,7 @@ type ObjectDecl =
   | ObjectDeclLabeled (Ptr LabeledStmt)
   | ObjectDeclAssign (Ptr AssignStmt)
   | ObjectDeclScope (Ptr AstScope)
+
 type Object = { kind: ObjKind, name: String, decl: Option ObjectDecl, data: Go.Any, type_: Go.Any }
 
 type Directive = { tool: String, name: String, args: String, slash: token.Pos, args_pos: token.Pos }

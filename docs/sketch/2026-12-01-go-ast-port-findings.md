@@ -85,6 +85,14 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - exact interface adapter（`ast.Expr` などの unexported marker method を満たす drop-in 型群）も再構築しない。adapter の責務を type erasure による置き換えではなく syntax tree conversion に限定したほうが、idiomatic core の closed sum type と矛盾しない。
 
 
+
+## 追記: 最終 oracle audit で効いた確認
+
+- real Go corpus の round-trip では preorder 順だけでなく、全 node の `Pos` / `End` と、object resolution fields (`Obj` / `Scope` / `Unresolved`) を除く全 exported field の deep equality を見るようにした。preorder 順だけでは `End` boundary helper のずれや、同じ型・同じ位置を持つ field の値落ちを検出できない。
+- `MergePackageFiles` は全 8 通りの mode bit 組み合わせについて Go oracle と deep equality が一致した。 deprecated で poorly specified な関数だが、写した副作用は input mutation ではなく index map の状態遷移だったため、pure な `MergeOptions` API でも再現できた。
+- `NodePackage` traversal は Go 互換の map range order をやめ、filename sort へ寄せた。Go 側にも複数 file の stable order はないため、oracle として固定できる意味論ではなく、modernization 側の deterministic ordering として扱うのが自然だった。
+- `Package` merge 用の `sorted_filenames` / `package_file` は merge 専用ではなく traversal でも使う generic helper だった。`helpers.gom` へ寄せると、walk → merge という逆向きの局所依存を避けられる。
+
 ## 追記: filtering の pure rebuild 化
 
 - filtering は入力を mutate せず、`filter_decl` / `filter_file` 系が `(filtered, has_decls)` を返す API にした。`Ptr.make` + record functional update で structurally shared な新しい木を作れるため、in-place setter なしでも Go `filter.go` の意味論を写せた。
@@ -107,7 +115,7 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 余分・縮小候補:
 
 - `slice_concat`: 現在 `.gom` 側の参照は 0。mutation-era traversal の残りだったため、この layer では削除した。
-- `MergeMode` / `FilterFuncDuplicates` / `FilterUnassociatedComments` / `FilterImportDuplicates`: `.gom` 側では raw `Int` の bit 1/2/4 を使い、現在の `.gomi` public surface にも出ていない。stage 1 の exact Go-facing API 名残りなので、この layer の core からは削除した。Go 互換 API を再構築する場合は adapter package に置く。
+- `MergeMode` / `FilterFuncDuplicates` / `FilterUnassociatedComments` / `FilterImportDuplicates`: exact Go-facing constant は core へ戻さず、idiomatic core では `MergeOptions` record に置き換えた。内部では従来どおり bit mask へ落として `merge_package_files_impl` を駆動する。deprecated な exact API が必要なら adapter が `MergeOptions` へ変換する場所になる。
 - `SEND` / `RECV` と `Bad` / `Pkg` / `Con` / `Typ` / `Var` / `Fun` / `Lbl`: `.gom` 内部では `obj_kind_*` constructor を使っており、exported constant 側は参照されていなかった。core package からは削除し、Go 互換 API を adapter layer に再構築するときだけ adapter 側へ置く方針にした。
 - `filter_slice` と setter 群は、filtering を pure rebuild API へ書き換えたことで削除できた。`{ base with field = value }` の functional update と `Ptr.make` で node を再構築する形に変えたため、Go slice compaction や record field write を extern shim へ逃がす必要がなくなった。
 - reflection conversion 側の explicit variant table（`reverse.go`）は余分というより generated ADT の runtime discovery がないことの埋め合わせ。compiler/runtime が ADT variant metadata を提供するなら、あの table は生成または elimination できる。
