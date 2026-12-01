@@ -189,3 +189,10 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `IndexExpr` / `IndexListExpr` の pack 規則は list pattern (`[arg]`) で写せ、type instantiation を type grammar と expression suffix の両方から再利用できた。
 - 1-field record `ChanDir` は generated Go では named integer へ erase されるため、cross-package から record literal で構築せず `Go.conv value : ast.ChanDir` を使う必要があった。adapter 側では underlying integer conversion が効くが、Gom 側の構築記法としては record 宣言の見た目とずれる。
 - channel direction の `SEND | RECV` のような exported bit constant は `.gom` では作れない既知の制約がある。parser 内部では数値 literal を `ChanDir` へ変換して済むが、Go 互換 API 側へ露出するときは adapter constant が必要なまま。
+
+## 追記: FieldList 系 type grammar 移植で見えたこと (2026-12-02)
+
+- `struct` / `func` / `interface` のうち valid input の基本形は、`ParamPart` のような中間 record へ一旦落としてから `Field` を組み立てる形で書けた。Go parser が mutable struct slice と count/後処理でやっている parameter type distribution も、`distribute_param_types_loop` の reverse scan + rebuild で再現できた。
+- `a, b int` の grouped field と `a int, b int` の separate field を区別する必要がある。`same_type` は `x == y` で書けるが、これは `Ptr` equality が同一性比較という仕様に依存している。AST node が同じ構造でも別 pointer なら separate field になり、型配布で共有された node だけが grouped field になる。今回はこの性質が移植に都合よく効いたが、構造等価と同一性の境界はかなり微妙な仕様依存。
+- token 分岐は深く入れ子にした `if` より guard 付き `match` (`t if t == token.STRUCT -> ...`) のほうが読みやすく、brace 数の事故も減った。Go の switch 相当の dispatch はこの形へ寄せたい。
+- struct field の `x [3]int` と embedded type instance `pair[int, string]` は bracket の中身を読むまで分岐できない。Go parser は途中状態を mutable に解釈し直すが、Gom では `(Option name, type)` を返す helper にして後から named/embedded を決める形にした。backtracking を明示 state にしない範囲ではこの分解で十分だった。
