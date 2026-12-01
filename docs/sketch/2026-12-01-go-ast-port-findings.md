@@ -45,3 +45,9 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `CommentGroup` も 1-field record だと named slice に erase されて struct ではなくなる。`DeclStmt` と同じく `gom_node` marker を足した。primitive underlying (`Int`) の 1-field record は named integer としてかえって都合よく生成されるため、erase の是非は underlying type によって違う。
 - `List.sort_by` が既にあり、merge 用 filename sort は extern なしで書けた。
 - `MergePackageFiles` の package position は「doc を持つ file だけ」から最大値を取る Go 仕様で、直感とずれる。最初テスト期待値を 20 と書いて失敗し、Go oracle が 2 を返すことを確認して移植側は一致していた。deprecated API の挙動まで写す価値があった。
+
+## 追記: full API surface に向けた boundary 判断
+
+- `Print` / `Fprint` は arbitrary Go value の reflection が必要で、現在の Gom では実装面がない。`CommentMap` / `SortImports` / `NewPackage` も token.FileSet、in-place mutation、scanner.ErrorList、reflect など Go runtime 依存が強い。第一段ではこれらを Go source からの明示的な boundary adaptation として handwritten Go に置き、型・Walk・filter・directive・merge などの意味論中心は `.gom` に残した。
+- interface field (`Expr`, `Stmt`, `Decl`, `Spec`) は Gom 側で named Go interface を宣言できず `any` になる。public interface と marker method は shim で復元できたが、struct field の静的型までは exact にできない。これは第一段の最大の型表現差分。
+- `@method` は public method に加えて `ScopeInsert` のような uppercase top-level helper function も生成する。Go package surface が stdlib より汚れるので、compile-time implementation detail として整理したい。

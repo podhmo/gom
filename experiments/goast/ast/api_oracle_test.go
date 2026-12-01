@@ -1,7 +1,11 @@
 package ast
 
 import (
+	"bytes"
+	stdast "go/ast"
+	"go/parser"
 	"reflect"
+	"strings"
 	"testing"
 
 	"go/token"
@@ -208,5 +212,121 @@ func TestMergePackageFiles(t *testing.T) {
 	noComments := MergePackageFiles(pkg, FilterUnassociatedComments)
 	if len(noComments.Comments) != 0 {
 		t.Fatalf("filtered comments = %#v", noComments.Comments)
+	}
+}
+
+func convertTestIdent(x *stdast.Ident) *Ident {
+	if x == nil {
+		return nil
+	}
+	return &Ident{NamePos: x.NamePos, Name: x.Name}
+}
+
+func convertTestBasicLit(x *stdast.BasicLit) *BasicLit {
+	if x == nil {
+		return nil
+	}
+	return &BasicLit{ValuePos: x.ValuePos, Kind: x.Kind, Value: x.Value, ValueEnd: x.ValueEnd}
+}
+
+func convertTestImportSpec(x *stdast.ImportSpec) *ImportSpec {
+	if x == nil {
+		return nil
+	}
+	return &ImportSpec{
+		Name: convertTestIdent(x.Name), Path: convertTestBasicLit(x.Path),
+		EndPos: x.EndPos,
+	}
+}
+
+func convertTestCommentGroup(x *stdast.CommentGroup) *CommentGroup {
+	if x == nil {
+		return nil
+	}
+	list := make([]*Comment, len(x.List))
+	for i, c := range x.List {
+		list[i] = &Comment{Slash: c.Slash, Text: c.Text}
+	}
+	return &CommentGroup{List: list}
+}
+
+func convertTestImportFile(x *stdast.File) *File {
+	out := &File{
+		Doc: convertTestCommentGroup(x.Doc), Package: x.Package, Name: convertTestIdent(x.Name),
+		FileStart: x.FileStart, FileEnd: x.FileEnd, GoVersion: x.GoVersion,
+	}
+	for _, d := range x.Decls {
+		if gd, ok := d.(*stdast.GenDecl); ok {
+			specs := make([]any, len(gd.Specs))
+			for i, s := range gd.Specs {
+				specs[i] = convertTestImportSpec(s.(*stdast.ImportSpec))
+			}
+			out.Decls = append(out.Decls, &GenDecl{Doc: convertTestCommentGroup(gd.Doc), TokPos: gd.TokPos, Tok: gd.Tok, Lparen: gd.Lparen, Specs: specs, Rparen: gd.Rparen})
+		}
+	}
+	for _, imp := range x.Imports {
+		out.Imports = append(out.Imports, convertTestImportSpec(imp))
+	}
+	for _, cg := range x.Comments {
+		out.Comments = append(out.Comments, convertTestCommentGroup(cg))
+	}
+	return out
+}
+
+func TestSortImportsUsesFileSetLines(t *testing.T) {
+	src := "package p\n\nimport (\n\t\"z\"\n\t\"a\"\n)\n"
+	fset := token.NewFileSet()
+	parsed, err := parser.ParseFile(fset, "x.go", src, parser.ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := convertTestImportFile(parsed)
+	SortImports(fset, file)
+	if len(file.Imports) != 2 {
+		t.Fatalf("imports = %#v", file.Imports)
+	}
+	if file.Imports[0].Path.Value != "\"a\"" || file.Imports[1].Path.Value != "\"z\"" {
+		t.Fatalf("import order = %q, %q", file.Imports[0].Path.Value, file.Imports[1].Path.Value)
+	}
+}
+
+func TestNewPackageResolvesAcrossFileScope(t *testing.T) {
+	declIdent := &Ident{NamePos: 10, Name: "x"}
+	obj := NewObj(Var, "x")
+	obj.Decl = declIdent
+	fileScope := NewScope(nil)
+	fileScope.Insert(obj)
+	use := &Ident{NamePos: 20, Name: "x"}
+	file := &File{
+		Package: 1, Name: &Ident{Name: "p"}, FileStart: 1, FileEnd: 30,
+		Scope: fileScope, Unresolved: []*Ident{use},
+	}
+	pkg, err := NewPackage(token.NewFileSet(), map[string]*File{"x.go": file}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pkg.Name != "p" {
+		t.Fatalf("pkg name = %q", pkg.Name)
+	}
+	if use.Obj != obj {
+		t.Fatalf("use.Obj = %#v, want %#v", use.Obj, obj)
+	}
+	if len(file.Unresolved) != 0 {
+		t.Fatalf("unresolved = %#v", file.Unresolved)
+	}
+}
+
+func TestFprintPrintsGeneratedNodeShape(t *testing.T) {
+	var buf bytes.Buffer
+	err := Fprint(&buf, nil, &Ident{NamePos: 3, Name: "x"}, NotNilFilter)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	if !strings.Contains(out, "ast.Ident") || !strings.Contains(out, "NamePos: 3") || !strings.Contains(out, "Name: \"x\"") {
+		t.Fatalf("Fprint output = %q", out)
+	}
+	if strings.Contains(out, "GomNode") {
+		t.Fatalf("Fprint output exposes adaptation marker: %q", out)
 	}
 }
