@@ -371,7 +371,7 @@ func walkChildren(v func(any) any, node any) struct{} {
 //line ast/walk.gom:130
 		tmp14 := rt.PtrGet[DeclStmt](n28)
 //line ast/walk.gom:130
-		return walkAny(v, any(tmp14))
+		return walkAny(v, tmp14.Decl)
 //line ast/walk.gom:131
 	case *EmptyStmt:
 //line ast/walk.gom:131
@@ -395,7 +395,7 @@ func walkChildren(v func(any) any, node any) struct{} {
 //line ast/walk.gom:138
 		tmp15 := rt.PtrGet[ExprStmt](n31)
 //line ast/walk.gom:138
-		return walkAny(v, any(tmp15))
+		return walkAny(v, tmp15.X)
 //line ast/walk.gom:139
 	case *SendStmt:
 //line ast/walk.gom:139

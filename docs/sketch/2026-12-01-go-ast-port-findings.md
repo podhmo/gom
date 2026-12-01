@@ -37,3 +37,4 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `(Ptr.get x).field` を引数やネストした selector に使う場合、追加の括弧なしでは意図外に parse/infer されるケースが多い。
 - `+` は文字列結合に使えない。`strings.Join` などへ逃がす必要がある。
 - `Go.Slice.fold` は callback 内で型推論が不安定になりやすく、`List` へ変換して再帰したほうが書きやすい場面があった。
+- さらに重要な点として、1-field record の underlying が `Go.Any` だと生成 Go 型が interface へ erase され、record field access も underlying 値そのものへ読み替えられる。`DeclStmt` / `ExprStmt` は struct node として残らないため、今回は `gom_node: Bool` marker field を足して struct 化を選んだ。Go 側 struct shape とはずれるが、node identity が失われるよりは移植しやすい。

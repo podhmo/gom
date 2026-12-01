@@ -73,7 +73,7 @@ func newScope(outer *AstScope) *AstScope {
 }
 
 //line ast/scope.gom:20
-func scopeLookup(s *AstScope, name string) *Object {
+func ScopeLookup(s *AstScope, name string) *Object {
 //line ast/scope.gom:21
 	tmp3 := rt.PtrGet[AstScope](s)
 //line ast/scope.gom:21
@@ -104,12 +104,12 @@ func scopeLookup(s *AstScope, name string) *Object {
 //line ast/scope.gom:20
 func (s *AstScope) Lookup(name string) *Object {
 //line ast/scope.gom:20
-	return scopeLookup(s, name)
+	return ScopeLookup(s, name)
 //line ast/scope.gom:20
 }
 
 //line ast/scope.gom:27
-func scopeInsert(s *AstScope, obj *Object) *Object {
+func ScopeInsert(s *AstScope, obj *Object) *Object {
 //line ast/scope.gom:28
 	tmp7 := rt.PtrGet[AstScope](s)
 //line ast/scope.gom:28
@@ -148,7 +148,7 @@ func scopeInsert(s *AstScope, obj *Object) *Object {
 //line ast/scope.gom:27
 func (s *AstScope) Insert(obj *Object) *Object {
 //line ast/scope.gom:27
-	return scopeInsert(s, obj)
+	return ScopeInsert(s, obj)
 //line ast/scope.gom:27
 }
 

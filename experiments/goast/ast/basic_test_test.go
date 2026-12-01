@@ -176,13 +176,13 @@ func TestScopeInsertLookupAndObjectPosition(t *testing.T) {
 //line ast/basic_test.gom:49
 	obj := newObj(tmp53, "x")
 //line ast/basic_test.gom:50
-	inserted := scopeInsert(scope, obj)
+	inserted := ScopeInsert(scope, obj)
 //line ast/basic_test.gom:51
 	tmp54 := rt.PtrIsNil[Object](inserted)
 //line ast/basic_test.gom:51
 	testutil.AssertEq(t, tmp54 == true, strconv.FormatBool(tmp54), strconv.FormatBool(true), tmp54, true)
 //line ast/basic_test.gom:52
-	found := scopeLookup(scope, "x")
+	found := ScopeLookup(scope, "x")
 //line ast/basic_test.gom:53
 	tmp55 := rt.PtrIsNil[Object](found)
 //line ast/basic_test.gom:53

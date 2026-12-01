@@ -188,6 +188,9 @@ type BadStmt = {
 
 type DeclStmt = {
   decl: Go.Any,
+  // Gom erases one-field records over Go.Any to the underlying interface.
+  // Keep a private-shaped marker field so the statement node remains a struct.
+  gom_node: Bool,
 }
 
 type EmptyStmt = {
@@ -203,6 +206,8 @@ type LabeledStmt = {
 
 type ExprStmt = {
   x: Go.Any,
+  // See DeclStmt.gom_node.
+  gom_node: Bool,
 }
 
 type SendStmt = {

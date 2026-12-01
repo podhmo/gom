@@ -1543,7 +1543,7 @@ func declStmtPos(x *DeclStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:464
 	v := rt.PtrGet[DeclStmt](x)
 //line ast/positions.gom:465
-	return declPos(any(v))
+	return declPos(v.Decl)
 //line ast/positions.gom:463
 }
 
@@ -1552,7 +1552,7 @@ func declStmtEnd(x *DeclStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:469
 	v := rt.PtrGet[DeclStmt](x)
 //line ast/positions.gom:470
-	return declEnd(any(v))
+	return declEnd(v.Decl)
 //line ast/positions.gom:468
 }
 
@@ -1633,7 +1633,7 @@ func exprStmtPos(x *ExprStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:500
 	v := rt.PtrGet[ExprStmt](x)
 //line ast/positions.gom:501
-	return exprPos(any(v))
+	return exprPos(v.X)
 //line ast/positions.gom:499
 }
 
@@ -1642,7 +1642,7 @@ func exprStmtEnd(x *ExprStmt, _ struct{}) token.Pos {
 //line ast/positions.gom:505
 	v := rt.PtrGet[ExprStmt](x)
 //line ast/positions.gom:506
-	return exprEnd(any(v))
+	return exprEnd(v.X)
 //line ast/positions.gom:504
 }
 
