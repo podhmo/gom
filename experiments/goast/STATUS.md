@@ -20,6 +20,13 @@ The exact drop-in `go/ast` interface shims from stage 1 are intentionally not
 part of this layer. They are recoverable from the base branch and will be
 replaced by conversion-oriented adapters rather than in-place type erasure.
 
+## Stage 3: tree-shaped modernization
+
+Traversal is being reorganized around `children_list` as the single direct-child
+tree description. `walk` consumes that tree generically, and `preorder` is
+derived with pure recursion instead of mutation-driven inspection. This is the
+broad structural refactor required before smaller modernizations.
+
 Currently verified:
 
 - Gom smoke tests for comments, positions, traversal, scope, unparen, and generated-file detection
