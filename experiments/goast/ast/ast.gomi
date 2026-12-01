@@ -635,69 +635,6 @@ fn walk_spec (v: Option Node -> Go.Any) (x: Spec) -> Unit
 //gom:result-notaint walk_decl 0 1
 fn walk_decl (v: Option Node -> Go.Any) (x: Decl) -> Unit
 
-//gom:result-notaint walk_expr_option 0 1
-fn walk_expr_option (v: Option Node -> Go.Any) (x: Option Expr) -> Unit
-
-//gom:result-notaint walk_stmt_option 0 1
-fn walk_stmt_option (v: Option Node -> Go.Any) (x: Option Stmt) -> Unit
-
-//gom:result-notaint walk_expr_slice 0 1
-fn walk_expr_slice (v: Option Node -> Go.Any) (xs: Go.Slice Expr) -> Unit
-
-//gom:result-notaint walk_stmt_slice 0 1
-fn walk_stmt_slice (v: Option Node -> Go.Any) (xs: Go.Slice Stmt) -> Unit
-
-//gom:result-notaint walk_spec_slice 0 1
-fn walk_spec_slice (v: Option Node -> Go.Any) (xs: Go.Slice Spec) -> Unit
-
-//gom:result-notaint walk_decl_slice 0 1
-fn walk_decl_slice (v: Option Node -> Go.Any) (xs: Go.Slice Decl) -> Unit
-
-//gom:result-notaint walk_comment_group_ptr 0 1
-fn walk_comment_group_ptr (v: Option Node -> Go.Any) (x: Ptr CommentGroup) -> Unit
-
-//gom:result-notaint walk_field_ptr 0 1
-fn walk_field_ptr (v: Option Node -> Go.Any) (x: Ptr Field) -> Unit
-
-//gom:result-notaint walk_field_list_ptr 0 1
-fn walk_field_list_ptr (v: Option Node -> Go.Any) (x: Ptr FieldList) -> Unit
-
-//gom:result-notaint walk_ident_ptr 0 1
-fn walk_ident_ptr (v: Option Node -> Go.Any) (x: Ptr Ident) -> Unit
-
-//gom:result-notaint walk_basic_lit_ptr 0 1
-fn walk_basic_lit_ptr (v: Option Node -> Go.Any) (x: Ptr BasicLit) -> Unit
-
-//gom:result-notaint walk_call_ptr 0 1
-fn walk_call_ptr (v: Option Node -> Go.Any) (x: Ptr CallExpr) -> Unit
-
-//gom:result-notaint walk_block_ptr 0 1
-fn walk_block_ptr (v: Option Node -> Go.Any) (x: Ptr BlockStmt) -> Unit
-
-//gom:result-notaint walk_func_type_ptr 0 1
-fn walk_func_type_ptr (v: Option Node -> Go.Any) (x: Ptr FuncType) -> Unit
-
-//gom:result-notaint walk_field_slice 0 1
-fn walk_field_slice (v: Option Node -> Go.Any) (xs: Go.Slice (Ptr Field)) -> Unit
-
-//gom:result-notaint walk_ident_slice 0 1
-fn walk_ident_slice (v: Option Node -> Go.Any) (xs: Go.Slice (Ptr Ident)) -> Unit
-
-//gom:result-notaint walk_expr_children 0 1
-fn walk_expr_children (v: Option Node -> Go.Any) (node: Expr) -> Unit
-
-//gom:result-notaint walk_stmt_children 0 1
-fn walk_stmt_children (v: Option Node -> Go.Any) (node: Stmt) -> Unit
-
-//gom:result-notaint walk_spec_children 0 1
-fn walk_spec_children (v: Option Node -> Go.Any) (node: Spec) -> Unit
-
-//gom:result-notaint walk_decl_children 0 1
-fn walk_decl_children (v: Option Node -> Go.Any) (node: Decl) -> Unit
-
-//gom:result-notaint walk_children 0 1
-fn walk_children (v: Option Node -> Go.Any) (node: Node) -> Unit
-
 //gom:result-notaint walk 0 1
 //gom:noescape walk 0
 fn walk (v: Option Node -> Go.Any) (node: Node) -> Unit
@@ -712,9 +649,6 @@ fn inspect (node: Node) (f: Option Node -> Bool) -> Unit
 
 //gom:result-notaint preorder_list 0
 fn preorder_list (root: Node) -> List Node
-
-//gom:result-notaint collect_direct_child 0 1
-fn collect_direct_child (acc: Ref (List Node)) (node: Option Node) -> Go.Any
 
 //gom:result-notaint children_list 0
 fn children_list (node: Node) -> List Node
