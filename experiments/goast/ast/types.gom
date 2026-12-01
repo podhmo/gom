@@ -470,10 +470,23 @@ type AstScope = {
   objects: Go.Map String (Ptr Object),
 }
 
+
+// GObjectDecl is the closed set of declaration-like nodes recorded by Object
+// in go/ast. None represents the absent declaration case.
+type GObjectDecl =
+  | ObjectDeclField (Ptr Field)
+  | ObjectDeclImport (Ptr ImportSpec)
+  | ObjectDeclValue (Ptr ValueSpec)
+  | ObjectDeclType (Ptr TypeSpec)
+  | ObjectDeclFunc (Ptr FuncDecl)
+  | ObjectDeclLabeled (Ptr LabeledStmt)
+  | ObjectDeclAssign (Ptr AssignStmt)
+  | ObjectDeclScope (Ptr AstScope)
+
 type Object = {
   kind: ObjKind,
   name: String,
-  decl: Go.Any,
+  decl: Option GObjectDecl,
   data: Go.Any,
   type_: Go.Any,
 }

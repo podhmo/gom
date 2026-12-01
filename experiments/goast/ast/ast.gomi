@@ -166,8 +166,6 @@ import go "go/token"
 //gom:private fn last_comment_end (xs: Go.Slice (Ptr Comment)) -> token.Pos
 //gom:private fn last_field_end (xs: Go.Slice (Ptr Field)) -> token.Pos
 //gom:private fn last_ident_end (xs: Go.Slice (Ptr Ident)) -> token.Pos
-//gom:private fn lhs_ident_named (name: String) (xs: Go.Slice Go.Any) -> Option (Ptr Ident)
-//gom:private fn lhs_ident_named_list (name: String) (xs: List Go.Any) -> Option (Ptr Ident)
 //gom:private fn list_replace_at (index: Int) (value: a) (xs: List a) -> List a
 //gom:private fn map_string_entries (m: Go.Map String a) -> List (String, a)
 //gom:private fn merge_name_of (f: Ptr FuncDecl) -> String
@@ -184,6 +182,7 @@ import go "go/token"
 //gom:private fn obj_kind_pkg () -> ObjKind
 //gom:private fn obj_kind_typ () -> ObjKind
 //gom:private fn obj_kind_var () -> ObjKind
+//gom:private fn object_decl_pos (obj: Object) (decl: GObjectDecl) -> token.Pos
 //gom:private fn object_kind_string (kind: ObjKind) -> String
 //gom:private fn object_lines (s: Ptr AstScope) -> List String
 //gom:private fn object_pos_impl (obj: Object) -> token.Pos
@@ -331,6 +330,10 @@ fn (s: Ptr AstScope) scope_lookup (name: String) -> Ptr Object
 
 @method(Insert)
 fn (s: Ptr AstScope) scope_insert (obj: Ptr Object) -> Ptr Object
+
+fn lhs_ident_named_list (name: String) (xs: List GExpr) -> Option (Ptr Ident)
+
+fn lhs_ident_named (name: String) (xs: Go.Slice GExpr) -> Option (Ptr Ident)
 
 type ChanDir = { value: Int }
 
@@ -616,7 +619,16 @@ type Package = {
 
 type AstScope = { outer: Ptr AstScope, objects: Go.Map String (Ptr Object) }
 
-type Object = { kind: ObjKind, name: String, decl: Go.Any, data: Go.Any, type_: Go.Any }
+type GObjectDecl =
+  | ObjectDeclField (Ptr Field)
+  | ObjectDeclImport (Ptr ImportSpec)
+  | ObjectDeclValue (Ptr ValueSpec)
+  | ObjectDeclType (Ptr TypeSpec)
+  | ObjectDeclFunc (Ptr FuncDecl)
+  | ObjectDeclLabeled (Ptr LabeledStmt)
+  | ObjectDeclAssign (Ptr AssignStmt)
+  | ObjectDeclScope (Ptr AstScope)
+type Object = { kind: ObjKind, name: String, decl: Option GObjectDecl, data: Go.Any, type_: Go.Any }
 
 type Directive = { tool: String, name: String, args: String, slash: token.Pos, args_pos: token.Pos }
 

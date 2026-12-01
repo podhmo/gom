@@ -2080,71 +2080,178 @@ func gomShowInit_AstScope() {
 //line ast/types.gom:468
 var _ = func() bool { gomShowInit_AstScope(); return true }()
 
-//line ast/types.gom:473
-type Object struct {
-//line ast/types.gom:474
-	Kind ObjKind
-//line ast/types.gom:475
-	Name string
 //line ast/types.gom:476
-	Decl any
+type GObjectDecl interface{ isGObjectDecl() }
+
 //line ast/types.gom:477
-	Data any
+type GObjectDecl_ObjectDeclField struct {
+//line ast/types.gom:477
+	V0 *Field
+//line ast/types.gom:477
+}
+
+//line ast/types.gom:477
+func (GObjectDecl_ObjectDeclField) isGObjectDecl() {}
+
 //line ast/types.gom:478
+type GObjectDecl_ObjectDeclImport struct {
+//line ast/types.gom:478
+	V0 *ImportSpec
+//line ast/types.gom:478
+}
+
+//line ast/types.gom:478
+func (GObjectDecl_ObjectDeclImport) isGObjectDecl() {}
+
+//line ast/types.gom:479
+type GObjectDecl_ObjectDeclValue struct {
+//line ast/types.gom:479
+	V0 *ValueSpec
+//line ast/types.gom:479
+}
+
+//line ast/types.gom:479
+func (GObjectDecl_ObjectDeclValue) isGObjectDecl() {}
+
+//line ast/types.gom:480
+type GObjectDecl_ObjectDeclType struct {
+//line ast/types.gom:480
+	V0 *TypeSpec
+//line ast/types.gom:480
+}
+
+//line ast/types.gom:480
+func (GObjectDecl_ObjectDeclType) isGObjectDecl() {}
+
+//line ast/types.gom:481
+type GObjectDecl_ObjectDeclFunc struct {
+//line ast/types.gom:481
+	V0 *FuncDecl
+//line ast/types.gom:481
+}
+
+//line ast/types.gom:481
+func (GObjectDecl_ObjectDeclFunc) isGObjectDecl() {}
+
+//line ast/types.gom:482
+type GObjectDecl_ObjectDeclLabeled struct {
+//line ast/types.gom:482
+	V0 *LabeledStmt
+//line ast/types.gom:482
+}
+
+//line ast/types.gom:482
+func (GObjectDecl_ObjectDeclLabeled) isGObjectDecl() {}
+
+//line ast/types.gom:483
+type GObjectDecl_ObjectDeclAssign struct {
+//line ast/types.gom:483
+	V0 *AssignStmt
+//line ast/types.gom:483
+}
+
+//line ast/types.gom:483
+func (GObjectDecl_ObjectDeclAssign) isGObjectDecl() {}
+
+//line ast/types.gom:484
+type GObjectDecl_ObjectDeclScope struct {
+//line ast/types.gom:484
+	V0 *AstScope
+//line ast/types.gom:484
+}
+
+//line ast/types.gom:484
+func (GObjectDecl_ObjectDeclScope) isGObjectDecl() {}
+
+//line ast/types.gom:484
+func gomShowInit_GObjectDecl() {
+//line ast/types.gom:484
+	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclField](), "ObjectDeclField", "")
+//line ast/types.gom:484
+	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclImport](), "ObjectDeclImport", "")
+//line ast/types.gom:484
+	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclValue](), "ObjectDeclValue", "")
+//line ast/types.gom:484
+	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclType](), "ObjectDeclType", "")
+//line ast/types.gom:484
+	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclFunc](), "ObjectDeclFunc", "")
+//line ast/types.gom:484
+	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclLabeled](), "ObjectDeclLabeled", "")
+//line ast/types.gom:484
+	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclAssign](), "ObjectDeclAssign", "")
+//line ast/types.gom:484
+	_ = rt.RegisterShowVariant(rt.TypeOf[GObjectDecl_ObjectDeclScope](), "ObjectDeclScope", "")
+//line ast/types.gom:484
+}
+
+//line ast/types.gom:484
+var _ = func() bool { gomShowInit_GObjectDecl(); return true }()
+
+//line ast/types.gom:486
+type Object struct {
+//line ast/types.gom:487
+	Kind ObjKind
+//line ast/types.gom:488
+	Name string
+//line ast/types.gom:489
+	Decl option.Option[GObjectDecl]
+//line ast/types.gom:490
+	Data any
+//line ast/types.gom:491
 	Type any
-//line ast/types.gom:473
+//line ast/types.gom:486
 }
 
-//line ast/types.gom:473
+//line ast/types.gom:486
 func gomShowInit_Object() {
-//line ast/types.gom:473
+//line ast/types.gom:486
 	_ = rt.RegisterShowRecord(rt.TypeOf[Object](), false, "kind", "name", "decl", "data", "type_")
-//line ast/types.gom:473
+//line ast/types.gom:486
 }
 
-//line ast/types.gom:473
+//line ast/types.gom:486
 var _ = func() bool { gomShowInit_Object(); return true }()
 
-//line ast/types.gom:481
+//line ast/types.gom:494
 type Directive struct {
-//line ast/types.gom:482
+//line ast/types.gom:495
 	Tool string
-//line ast/types.gom:483
+//line ast/types.gom:496
 	Name string
-//line ast/types.gom:484
+//line ast/types.gom:497
 	Args string
-//line ast/types.gom:485
+//line ast/types.gom:498
 	Slash token.Pos
-//line ast/types.gom:486
+//line ast/types.gom:499
 	ArgsPos token.Pos
-//line ast/types.gom:481
+//line ast/types.gom:494
 }
 
-//line ast/types.gom:481
+//line ast/types.gom:494
 func gomShowInit_Directive() {
-//line ast/types.gom:481
+//line ast/types.gom:494
 	_ = rt.RegisterShowRecord(rt.TypeOf[Directive](), false, "tool", "name", "args", "slash", "args_pos")
-//line ast/types.gom:481
+//line ast/types.gom:494
 }
 
-//line ast/types.gom:481
+//line ast/types.gom:494
 var _ = func() bool { gomShowInit_Directive(); return true }()
 
-//line ast/types.gom:489
+//line ast/types.gom:502
 type DirectiveArg struct {
-//line ast/types.gom:490
+//line ast/types.gom:503
 	Arg string
-//line ast/types.gom:491
+//line ast/types.gom:504
 	Pos token.Pos
-//line ast/types.gom:489
+//line ast/types.gom:502
 }
 
-//line ast/types.gom:489
+//line ast/types.gom:502
 func gomShowInit_DirectiveArg() {
-//line ast/types.gom:489
+//line ast/types.gom:502
 	_ = rt.RegisterShowRecord(rt.TypeOf[DirectiveArg](), false, "arg", "pos")
-//line ast/types.gom:489
+//line ast/types.gom:502
 }
 
-//line ast/types.gom:489
+//line ast/types.gom:502
 var _ = func() bool { gomShowInit_DirectiveArg(); return true }()
