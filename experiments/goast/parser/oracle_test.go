@@ -146,6 +146,13 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 		"package p\nfunc f() { L: x(); goto L }\n",
 		"package p\nfunc f() { go g(); defer h() }\n",
 		"package p\nfunc f() { go func(x int) { h(x) }(1); defer func() { h() }() }\n",
+		"package p\nfunc f() { switch x { case 1: y(); case 2, 3: z(); default: w() } }\n",
+		"package p\nfunc f() { switch { case x: y(); default: z() } }\n",
+		"package p\nfunc f() { switch v := g(); v { case 1: y() } }\n",
+		"package p\nfunc f() { switch x := v.(type) { case int: y(); case string, bool: z(); default: w() } }\n",
+		"package p\nfunc f() { switch x := v; x := v.(type) { case int: y() } }\n",
+		"package p\nfunc f() { select { case x := <-ch: y(); case ch <- x: z(); default: w() } }\n",
+		"package p\nfunc f() { select { case x, ok := <-ch: y(); case <-ch: z() } }\n",
 	}
 	for i, src := range cases {
 		t.Run(fmt.Sprintf("case%d", i), func(t *testing.T) {

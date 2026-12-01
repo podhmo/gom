@@ -171,6 +171,7 @@ fn parse_unary_expr (p: Ref ParserState) -> ast.Expr = {
   || s.tok == token.NOT
   || s.tok == token.XOR
   || s.tok == token.AND
+  || s.tok == token.ARROW
   || s.tok == token.TILDE {
     let op_pos = s.pos
     let op = s.tok
@@ -1296,6 +1297,178 @@ fn parse_for_stmt (p: Ref ParserState) -> ast.Stmt = {
   }
 }
 
+fn parse_case_clause (p: Ref ParserState) -> ast.Stmt = {
+  let s0 = Ref.get p
+  let pos = s0.pos
+  let list = if s0.tok == token.CASE {
+    next0 p
+    parse_expr_list p
+  } else {
+    ignore (expect p token.DEFAULT)
+    []
+  }
+  let colon = expect p token.COLON
+  let body = parse_stmt_list_loop p []
+  ast.StmtCaseClause (Ptr.make (ast.CaseClause {
+    case = pos,
+    list = slice_of_list list,
+    colon = colon,
+    body = slice_of_list body,
+  }))
+}
+
+fn parse_case_clause_list_loop (p: Ref ParserState) (acc: List ast.Stmt) -> List ast.Stmt = {
+  let s = Ref.get p
+  if s.tok == token.CASE || s.tok == token.DEFAULT {
+    parse_case_clause_list_loop p [parse_case_clause p, ..acc]
+  } else { List.rev acc }
+}
+
+fn is_type_switch_assert (x: ast.Expr) -> Bool = match x {
+  ast.ExprTypeAssert assert_expr -> match (Ptr.get assert_expr).type_ {
+    None -> true
+    Some _ -> false
+  }
+  _ -> false
+}
+
+fn single_expr (xs: Go.Slice ast.Expr) -> Option ast.Expr = match Go.Slice.to_list xs {
+  [x] -> Some x
+  _ -> None
+}
+
+fn is_type_switch_guard (stmt_opt: Option ast.Stmt) -> Bool = match stmt_opt {
+  Some stmt -> match stmt {
+    ast.StmtExprStmt expr_stmt -> is_type_switch_assert ((Ptr.get expr_stmt).x)
+    ast.StmtAssign assign -> {
+      let av = Ptr.get assign
+      let lhs_ok = Go.Slice.length av.lhs == 1
+      let tok_ok = av.tok == token.DEFINE || av.tok == token.ASSIGN
+      let rhs_ok = match single_expr av.rhs {
+        Some rhs -> is_type_switch_assert rhs
+        None -> false
+      }
+      lhs_ok && tok_ok && rhs_ok
+    }
+    _ -> false
+  }
+  None -> false
+}
+
+fn bad_stmt_at (pos: token.Pos) -> ast.Stmt =
+  ast.StmtBad (Ptr.make (ast.BadStmt { from = pos, to = pos }))
+
+fn parse_switch_stmt (p: Ref ParserState) -> ast.Stmt = {
+  let pos = expect p token.SWITCH
+  let s1_ref : Ref (Option ast.Stmt) = Ref.new None
+  let s2_ref : Ref (Option ast.Stmt) = Ref.new None
+  let s0 = Ref.get p
+  if s0.tok != token.LBRACE {
+    let prev_level = s0.expr_lev
+    expr_level_set p (0 - 1)
+    let sh0 = Ref.get p
+    if sh0.tok != token.SEMICOLON {
+      let (stmt, _is_range) = parse_simple_stmt_mode p simple_basic
+      Ref.set s2_ref (Some stmt)
+    } else { () }
+    let sh1 = Ref.get p
+    if sh1.tok == token.SEMICOLON {
+      next0 p
+      Ref.set s1_ref (Ref.get s2_ref)
+      Ref.set s2_ref None
+      let sh2 = Ref.get p
+      if sh2.tok != token.LBRACE {
+        let (stmt, _is_range) = parse_simple_stmt_mode p simple_basic
+        Ref.set s2_ref (Some stmt)
+      } else { () }
+    } else { () }
+    expr_level_set p prev_level
+  } else { () }
+  let type_switch = is_type_switch_guard (Ref.get s2_ref)
+  let lbrace = expect p token.LBRACE
+  let clauses = parse_case_clause_list_loop p []
+  let rbrace = expect p token.RBRACE
+  expect_semi p
+  let body = Ptr.make (ast.BlockStmt { lbrace = lbrace, list = slice_of_list clauses, rbrace = rbrace })
+  if type_switch {
+    let assign = match Ref.get s2_ref {
+      Some stmt -> stmt
+      None -> bad_stmt_at pos
+    }
+    ast.StmtTypeSwitch (Ptr.make (ast.TypeSwitchStmt {
+      switch = pos,
+      init = Ref.get s1_ref,
+      assign = assign,
+      body = body,
+    }))
+  } else {
+    ast.StmtSwitch (Ptr.make (ast.SwitchStmt {
+      switch = pos,
+      init = Ref.get s1_ref,
+      tag = make_expr p (Ref.get s2_ref) "switch expression",
+      body = body,
+    }))
+  }
+}
+
+fn parse_comm_clause (p: Ref ParserState) -> ast.Stmt = {
+  let s0 = Ref.get p
+  let pos = s0.pos
+  let comm = if s0.tok == token.CASE {
+    next0 p
+    let lhs = parse_expr_list p
+    let s1 = Ref.get p
+    if s1.tok == token.ARROW {
+      let arrow = s1.pos
+      next0 p
+      Some (ast.StmtSend (Ptr.make (ast.SendStmt { chan = first_expr lhs, arrow = arrow, value = parse_expr p })))
+    } else {
+      if s1.tok == token.ASSIGN || s1.tok == token.DEFINE {
+        let tok_pos = s1.pos
+        let tok = s1.tok
+        next0 p
+        let rhs = parse_expr p
+        Some (ast.StmtAssign (Ptr.make (ast.AssignStmt {
+          lhs = slice_of_list lhs,
+          tok_pos = tok_pos,
+          tok = tok,
+          rhs = slice_of_list [rhs],
+        })))
+      } else {
+        Some (ast.StmtExprStmt (Ptr.make (ast.ExprStmt { x = first_expr lhs, gom_node = false })))
+      }
+    }
+  } else {
+    ignore (expect p token.DEFAULT)
+    None
+  }
+  let colon = expect p token.COLON
+  let body = parse_stmt_list_loop p []
+  ast.StmtCommClause (Ptr.make (ast.CommClause {
+    case = pos,
+    comm = comm,
+    colon = colon,
+    body = slice_of_list body,
+  }))
+}
+
+fn parse_comm_clause_list_loop (p: Ref ParserState) (acc: List ast.Stmt) -> List ast.Stmt = {
+  let s = Ref.get p
+  if s.tok == token.CASE || s.tok == token.DEFAULT {
+    parse_comm_clause_list_loop p [parse_comm_clause p, ..acc]
+  } else { List.rev acc }
+}
+
+fn parse_select_stmt (p: Ref ParserState) -> ast.Stmt = {
+  let pos = expect p token.SELECT
+  let lbrace = expect p token.LBRACE
+  let clauses = parse_comm_clause_list_loop p []
+  let rbrace = expect p token.RBRACE
+  expect_semi p
+  let body = Ptr.make (ast.BlockStmt { lbrace = lbrace, list = slice_of_list clauses, rbrace = rbrace })
+  ast.StmtSelect (Ptr.make (ast.SelectStmt { select_ = pos, body = body }))
+}
+
 fn expr_call_opt (x: ast.Expr) -> Option (Ptr ast.CallExpr) = match x {
   ast.ExprCall call -> Some call
   _ -> None
@@ -1358,6 +1531,8 @@ fn parse_stmt (p: Ref ParserState) -> ast.Stmt = {
       parse_branch_stmt p
     t if t == token.LBRACE -> { let block = parse_body p; expect_semi p; ast.StmtBlock block }
     t if t == token.IF -> parse_if_stmt p
+    t if t == token.SWITCH -> parse_switch_stmt p
+    t if t == token.SELECT -> parse_select_stmt p
     t if t == token.FOR -> parse_for_stmt p
     t if t == token.SEMICOLON -> {
       let pos = s.pos
@@ -1375,7 +1550,9 @@ fn parse_stmt (p: Ref ParserState) -> ast.Stmt = {
 
 fn parse_stmt_list_loop (p: Ref ParserState) (acc: List ast.Stmt) -> List ast.Stmt = {
   let s = Ref.get p
-  if s.tok == token.RBRACE || s.tok == token.EOF { List.rev acc } else {
+  if s.tok == token.CASE || s.tok == token.DEFAULT || s.tok == token.RBRACE || s.tok == token.EOF {
+    List.rev acc
+  } else {
     parse_stmt_list_loop p [parse_stmt p, ..acc]
   }
 }
