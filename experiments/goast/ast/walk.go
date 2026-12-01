@@ -242,974 +242,974 @@ func fieldPtrChildren(x *Field) list.List[Node] {
 		return list.List[Node]{}
 //line ast/walk.gom:62
 	} else {
-//line ast/walk.gom:62
-		tmp24 := Node(Node_NodeField{V0: x})
-//line ast/walk.gom:62
+//line ast/walk.gom:63
+		tmp24 := nodeOfField(x)
+//line ast/walk.gom:63
 		return list.List[Node]{tmp24}
 //line ast/walk.gom:62
 	}
 //line ast/walk.gom:62
 }
 
-//line ast/walk.gom:64
+//line ast/walk.gom:66
 func fieldListPtrChildren(x *FieldList) list.List[Node] {
-//line ast/walk.gom:64
+//line ast/walk.gom:66
 	tmp27 := rt.PtrIsNil[FieldList](x)
-//line ast/walk.gom:64
+//line ast/walk.gom:66
 	if tmp27 {
-//line ast/walk.gom:64
+//line ast/walk.gom:66
 		return list.List[Node]{}
-//line ast/walk.gom:64
+//line ast/walk.gom:66
 	} else {
-//line ast/walk.gom:65
+//line ast/walk.gom:67
 		tmp26 := Node(Node_NodeFieldList{V0: x})
-//line ast/walk.gom:65
+//line ast/walk.gom:67
 		return list.List[Node]{tmp26}
-//line ast/walk.gom:64
+//line ast/walk.gom:66
 	}
-//line ast/walk.gom:64
+//line ast/walk.gom:66
 }
 
-//line ast/walk.gom:68
+//line ast/walk.gom:70
 func identPtrChildren(x *Ident) list.List[Node] {
-//line ast/walk.gom:68
+//line ast/walk.gom:70
 	tmp30 := rt.PtrIsNil[Ident](x)
-//line ast/walk.gom:68
+//line ast/walk.gom:70
 	if tmp30 {
-//line ast/walk.gom:68
+//line ast/walk.gom:70
 		return list.List[Node]{}
-//line ast/walk.gom:68
+//line ast/walk.gom:70
 	} else {
-//line ast/walk.gom:69
+//line ast/walk.gom:71
 		tmp28 := Expr(Expr_ExprIdent{V0: x})
-//line ast/walk.gom:69
+//line ast/walk.gom:71
 		tmp29 := Node(Node_NodeExpr{V0: tmp28})
-//line ast/walk.gom:69
+//line ast/walk.gom:71
 		return list.List[Node]{tmp29}
-//line ast/walk.gom:68
+//line ast/walk.gom:70
 	}
-//line ast/walk.gom:68
+//line ast/walk.gom:70
 }
 
-//line ast/walk.gom:72
+//line ast/walk.gom:74
 func basicLitPtrChildren(x *BasicLit) list.List[Node] {
-//line ast/walk.gom:72
+//line ast/walk.gom:74
 	tmp33 := rt.PtrIsNil[BasicLit](x)
-//line ast/walk.gom:72
+//line ast/walk.gom:74
 	if tmp33 {
-//line ast/walk.gom:72
+//line ast/walk.gom:74
 		return list.List[Node]{}
-//line ast/walk.gom:72
+//line ast/walk.gom:74
 	} else {
-//line ast/walk.gom:73
+//line ast/walk.gom:75
 		tmp31 := Expr(Expr_ExprBasicLit{V0: x})
-//line ast/walk.gom:73
+//line ast/walk.gom:75
 		tmp32 := Node(Node_NodeExpr{V0: tmp31})
-//line ast/walk.gom:73
+//line ast/walk.gom:75
 		return list.List[Node]{tmp32}
-//line ast/walk.gom:72
+//line ast/walk.gom:74
 	}
-//line ast/walk.gom:72
+//line ast/walk.gom:74
 }
 
-//line ast/walk.gom:76
+//line ast/walk.gom:78
 func callPtrChildren(x *CallExpr) list.List[Node] {
-//line ast/walk.gom:76
+//line ast/walk.gom:78
 	tmp36 := rt.PtrIsNil[CallExpr](x)
-//line ast/walk.gom:76
+//line ast/walk.gom:78
 	if tmp36 {
-//line ast/walk.gom:76
+//line ast/walk.gom:78
 		return list.List[Node]{}
-//line ast/walk.gom:76
+//line ast/walk.gom:78
 	} else {
-//line ast/walk.gom:77
+//line ast/walk.gom:79
 		tmp34 := Expr(Expr_ExprCall{V0: x})
-//line ast/walk.gom:77
+//line ast/walk.gom:79
 		tmp35 := Node(Node_NodeExpr{V0: tmp34})
-//line ast/walk.gom:77
+//line ast/walk.gom:79
 		return list.List[Node]{tmp35}
-//line ast/walk.gom:76
+//line ast/walk.gom:78
 	}
-//line ast/walk.gom:76
+//line ast/walk.gom:78
 }
 
-//line ast/walk.gom:80
+//line ast/walk.gom:82
 func blockPtrChildren(x *BlockStmt) list.List[Node] {
-//line ast/walk.gom:80
+//line ast/walk.gom:82
 	tmp39 := rt.PtrIsNil[BlockStmt](x)
-//line ast/walk.gom:80
+//line ast/walk.gom:82
 	if tmp39 {
-//line ast/walk.gom:80
+//line ast/walk.gom:82
 		return list.List[Node]{}
-//line ast/walk.gom:80
+//line ast/walk.gom:82
 	} else {
-//line ast/walk.gom:81
+//line ast/walk.gom:83
 		tmp37 := Stmt(Stmt_StmtBlock{V0: x})
-//line ast/walk.gom:81
+//line ast/walk.gom:83
 		tmp38 := Node(Node_NodeStmt{V0: tmp37})
-//line ast/walk.gom:81
+//line ast/walk.gom:83
 		return list.List[Node]{tmp38}
-//line ast/walk.gom:80
+//line ast/walk.gom:82
 	}
-//line ast/walk.gom:80
+//line ast/walk.gom:82
 }
 
-//line ast/walk.gom:84
+//line ast/walk.gom:86
 func funcTypePtrChildren(x *FuncType) list.List[Node] {
-//line ast/walk.gom:84
+//line ast/walk.gom:86
 	tmp42 := rt.PtrIsNil[FuncType](x)
-//line ast/walk.gom:84
+//line ast/walk.gom:86
 	if tmp42 {
-//line ast/walk.gom:84
+//line ast/walk.gom:86
 		return list.List[Node]{}
-//line ast/walk.gom:84
+//line ast/walk.gom:86
 	} else {
-//line ast/walk.gom:85
+//line ast/walk.gom:87
 		tmp40 := Expr(Expr_ExprFuncType{V0: x})
-//line ast/walk.gom:85
+//line ast/walk.gom:87
 		tmp41 := Node(Node_NodeExpr{V0: tmp40})
-//line ast/walk.gom:85
+//line ast/walk.gom:87
 		return list.List[Node]{tmp41}
-//line ast/walk.gom:84
+//line ast/walk.gom:86
 	}
-//line ast/walk.gom:84
+//line ast/walk.gom:86
 }
 
-//line ast/walk.gom:88
+//line ast/walk.gom:90
 func fieldSliceChildren(xs []*Field) list.List[Node] {
-//line ast/walk.gom:89
+//line ast/walk.gom:91
 	tmp43 := rt.SliceToList[*Field](xs)
-//line ast/walk.gom:89
+//line ast/walk.gom:91
 	tmp44 := list.FromSlice(tmp43)
-//line ast/walk.gom:89
+//line ast/walk.gom:91
 	tmp45 := list.Map[*Field, list.List[Node]](fieldPtrChildren, tmp44)
-//line ast/walk.gom:89
+//line ast/walk.gom:91
 	return list.Concat[Node](tmp45)
-//line ast/walk.gom:88
+//line ast/walk.gom:90
 }
 
-//line ast/walk.gom:91
+//line ast/walk.gom:93
 func identSliceChildren(xs []*Ident) list.List[Node] {
-//line ast/walk.gom:92
+//line ast/walk.gom:94
 	tmp46 := rt.SliceToList[*Ident](xs)
-//line ast/walk.gom:92
+//line ast/walk.gom:94
 	tmp47 := list.FromSlice(tmp46)
-//line ast/walk.gom:92
+//line ast/walk.gom:94
 	tmp48 := list.Map[*Ident, list.List[Node]](identPtrChildren, tmp47)
-//line ast/walk.gom:92
+//line ast/walk.gom:94
 	return list.Concat[Node](tmp48)
-//line ast/walk.gom:91
+//line ast/walk.gom:93
 }
 
-//line ast/walk.gom:94
-func exprChildren(node Expr) list.List[Node] {
-//line ast/walk.gom:95
-	switch v4 := node.(type) {
-//line ast/walk.gom:95
-	case Expr_ExprBad:
-//line ast/walk.gom:95
-		return list.List[Node]{}
-//line ast/walk.gom:95
-	case Expr_ExprIdent:
 //line ast/walk.gom:96
+func exprChildren(node Expr) list.List[Node] {
+//line ast/walk.gom:97
+	switch v4 := node.(type) {
+//line ast/walk.gom:97
+	case Expr_ExprBad:
+//line ast/walk.gom:97
 		return list.List[Node]{}
-//line ast/walk.gom:95
-	case Expr_ExprEllipsis:
 //line ast/walk.gom:97
-		tmp53 := rt.PtrGet[Ellipsis](v4.V0)
-//line ast/walk.gom:97
-		return exprOptionChildren(tmp53.Elt)
-//line ast/walk.gom:95
-	case Expr_ExprBasicLit:
+	case Expr_ExprIdent:
 //line ast/walk.gom:98
 		return list.List[Node]{}
-//line ast/walk.gom:95
-	case Expr_ExprFuncLit:
+//line ast/walk.gom:97
+	case Expr_ExprEllipsis:
+//line ast/walk.gom:99
+		tmp53 := rt.PtrGet[Ellipsis](v4.V0)
+//line ast/walk.gom:99
+		return exprOptionChildren(tmp53.Elt)
+//line ast/walk.gom:97
+	case Expr_ExprBasicLit:
 //line ast/walk.gom:100
+		return list.List[Node]{}
+//line ast/walk.gom:97
+	case Expr_ExprFuncLit:
+//line ast/walk.gom:102
 		x := rt.PtrGet[FuncLit](v4.V0)
-//line ast/walk.gom:101
+//line ast/walk.gom:103
 		tmp57 := funcTypePtrChildren(x.Type)
-//line ast/walk.gom:101
+//line ast/walk.gom:103
 		tmp58 := blockPtrChildren(x.Body)
-//line ast/walk.gom:101
+//line ast/walk.gom:103
 		tmp59 := list.List[list.List[Node]]{tmp57, tmp58}
-//line ast/walk.gom:101
+//line ast/walk.gom:103
 		return list.Concat[Node](tmp59)
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprCompositeLit:
-//line ast/walk.gom:104
+//line ast/walk.gom:106
 		x1 := rt.PtrGet[CompositeLit](v4.V0)
-//line ast/walk.gom:105
+//line ast/walk.gom:107
 		tmp62 := exprOptionChildren(x1.Type)
-//line ast/walk.gom:105
+//line ast/walk.gom:107
 		tmp63 := exprSliceChildren(x1.Elts)
-//line ast/walk.gom:105
+//line ast/walk.gom:107
 		tmp64 := list.List[list.List[Node]]{tmp62, tmp63}
-//line ast/walk.gom:105
+//line ast/walk.gom:107
 		return list.Concat[Node](tmp64)
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprParen:
-//line ast/walk.gom:107
+//line ast/walk.gom:109
 		tmp67 := rt.PtrGet[ParenExpr](v4.V0)
-//line ast/walk.gom:107
+//line ast/walk.gom:109
 		tmp68 := Node(Node_NodeExpr{V0: tmp67.X})
-//line ast/walk.gom:107
+//line ast/walk.gom:109
 		return list.List[Node]{tmp68}
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprSelector:
-//line ast/walk.gom:108
+//line ast/walk.gom:110
 		x2 := rt.PtrGet[SelectorExpr](v4.V0)
-//line ast/walk.gom:108
+//line ast/walk.gom:110
 		tmp71 := Node(Node_NodeExpr{V0: x2.X})
-//line ast/walk.gom:108
+//line ast/walk.gom:110
 		tmp72 := list.List[Node]{tmp71}
-//line ast/walk.gom:108
+//line ast/walk.gom:110
 		tmp73 := identPtrChildren(x2.Sel)
-//line ast/walk.gom:108
+//line ast/walk.gom:110
 		tmp74 := list.List[list.List[Node]]{tmp72, tmp73}
-//line ast/walk.gom:108
+//line ast/walk.gom:110
 		return list.Concat[Node](tmp74)
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprIndex:
-//line ast/walk.gom:109
-		x3 := rt.PtrGet[IndexExpr](v4.V0)
-//line ast/walk.gom:109
-		tmp77 := Node(Node_NodeExpr{V0: x3.X})
-//line ast/walk.gom:109
-		tmp78 := Node(Node_NodeExpr{V0: x3.Index})
-//line ast/walk.gom:109
-		return list.List[Node]{tmp77, tmp78}
-//line ast/walk.gom:95
-	case Expr_ExprIndexList:
 //line ast/walk.gom:111
+		x3 := rt.PtrGet[IndexExpr](v4.V0)
+//line ast/walk.gom:111
+		tmp77 := Node(Node_NodeExpr{V0: x3.X})
+//line ast/walk.gom:111
+		tmp78 := Node(Node_NodeExpr{V0: x3.Index})
+//line ast/walk.gom:111
+		return list.List[Node]{tmp77, tmp78}
+//line ast/walk.gom:97
+	case Expr_ExprIndexList:
+//line ast/walk.gom:113
 		x4 := rt.PtrGet[IndexListExpr](v4.V0)
-//line ast/walk.gom:112
+//line ast/walk.gom:114
 		tmp81 := Node(Node_NodeExpr{V0: x4.X})
-//line ast/walk.gom:112
+//line ast/walk.gom:114
 		tmp82 := list.List[Node]{tmp81}
-//line ast/walk.gom:112
+//line ast/walk.gom:114
 		tmp83 := exprSliceChildren(x4.Indices)
-//line ast/walk.gom:112
+//line ast/walk.gom:114
 		tmp84 := list.List[list.List[Node]]{tmp82, tmp83}
-//line ast/walk.gom:112
+//line ast/walk.gom:114
 		return list.Concat[Node](tmp84)
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprSlice:
-//line ast/walk.gom:115
+//line ast/walk.gom:117
 		x5 := rt.PtrGet[SliceExpr](v4.V0)
-//line ast/walk.gom:117
-		tmp87 := Node(Node_NodeExpr{V0: x5.X})
-//line ast/walk.gom:117
-		tmp88 := list.List[Node]{tmp87}
-//line ast/walk.gom:118
-		tmp89 := exprOptionChildren(x5.Low)
 //line ast/walk.gom:119
-		tmp90 := exprOptionChildren(x5.High)
+		tmp87 := Node(Node_NodeExpr{V0: x5.X})
+//line ast/walk.gom:119
+		tmp88 := list.List[Node]{tmp87}
 //line ast/walk.gom:120
+		tmp89 := exprOptionChildren(x5.Low)
+//line ast/walk.gom:121
+		tmp90 := exprOptionChildren(x5.High)
+//line ast/walk.gom:122
 		tmp91 := exprOptionChildren(x5.Max)
-//line ast/walk.gom:116
+//line ast/walk.gom:118
 		tmp92 := list.List[list.List[Node]]{tmp88, tmp89, tmp90, tmp91}
-//line ast/walk.gom:116
+//line ast/walk.gom:118
 		return list.Concat[Node](tmp92)
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprTypeAssert:
-//line ast/walk.gom:124
+//line ast/walk.gom:126
 		x6 := rt.PtrGet[TypeAssertExpr](v4.V0)
-//line ast/walk.gom:125
+//line ast/walk.gom:127
 		tmp95 := Node(Node_NodeExpr{V0: x6.X})
-//line ast/walk.gom:125
+//line ast/walk.gom:127
 		tmp96 := list.List[Node]{tmp95}
-//line ast/walk.gom:125
+//line ast/walk.gom:127
 		tmp97 := exprOptionChildren(x6.Type)
-//line ast/walk.gom:125
+//line ast/walk.gom:127
 		tmp98 := list.List[list.List[Node]]{tmp96, tmp97}
-//line ast/walk.gom:125
+//line ast/walk.gom:127
 		return list.Concat[Node](tmp98)
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprCall:
-//line ast/walk.gom:127
+//line ast/walk.gom:129
 		x7 := rt.PtrGet[CallExpr](v4.V0)
-//line ast/walk.gom:127
+//line ast/walk.gom:129
 		tmp101 := Node(Node_NodeExpr{V0: x7.Fun})
-//line ast/walk.gom:127
+//line ast/walk.gom:129
 		tmp102 := list.List[Node]{tmp101}
-//line ast/walk.gom:127
+//line ast/walk.gom:129
 		tmp103 := exprSliceChildren(x7.Args)
-//line ast/walk.gom:127
+//line ast/walk.gom:129
 		tmp104 := list.List[list.List[Node]]{tmp102, tmp103}
-//line ast/walk.gom:127
+//line ast/walk.gom:129
 		return list.Concat[Node](tmp104)
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprStar:
-//line ast/walk.gom:128
+//line ast/walk.gom:130
 		tmp107 := rt.PtrGet[StarExpr](v4.V0)
-//line ast/walk.gom:128
+//line ast/walk.gom:130
 		tmp108 := Node(Node_NodeExpr{V0: tmp107.X})
-//line ast/walk.gom:128
+//line ast/walk.gom:130
 		return list.List[Node]{tmp108}
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprUnary:
-//line ast/walk.gom:129
+//line ast/walk.gom:131
 		tmp111 := rt.PtrGet[UnaryExpr](v4.V0)
-//line ast/walk.gom:129
+//line ast/walk.gom:131
 		tmp112 := Node(Node_NodeExpr{V0: tmp111.X})
-//line ast/walk.gom:129
+//line ast/walk.gom:131
 		return list.List[Node]{tmp112}
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprBinary:
-//line ast/walk.gom:130
+//line ast/walk.gom:132
 		x8 := rt.PtrGet[BinaryExpr](v4.V0)
-//line ast/walk.gom:130
+//line ast/walk.gom:132
 		tmp115 := Node(Node_NodeExpr{V0: x8.X})
-//line ast/walk.gom:130
+//line ast/walk.gom:132
 		tmp116 := Node(Node_NodeExpr{V0: x8.Y})
-//line ast/walk.gom:130
+//line ast/walk.gom:132
 		return list.List[Node]{tmp115, tmp116}
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprKeyValue:
-//line ast/walk.gom:131
-		x9 := rt.PtrGet[KeyValueExpr](v4.V0)
-//line ast/walk.gom:131
-		tmp119 := Node(Node_NodeExpr{V0: x9.Key})
-//line ast/walk.gom:131
-		tmp120 := Node(Node_NodeExpr{V0: x9.Value})
-//line ast/walk.gom:131
-		return list.List[Node]{tmp119, tmp120}
-//line ast/walk.gom:95
-	case Expr_ExprArrayType:
 //line ast/walk.gom:133
+		x9 := rt.PtrGet[KeyValueExpr](v4.V0)
+//line ast/walk.gom:133
+		tmp119 := Node(Node_NodeExpr{V0: x9.Key})
+//line ast/walk.gom:133
+		tmp120 := Node(Node_NodeExpr{V0: x9.Value})
+//line ast/walk.gom:133
+		return list.List[Node]{tmp119, tmp120}
+//line ast/walk.gom:97
+	case Expr_ExprArrayType:
+//line ast/walk.gom:135
 		x10 := rt.PtrGet[ArrayType](v4.V0)
-//line ast/walk.gom:134
+//line ast/walk.gom:136
 		tmp123 := exprOptionChildren(x10.Len)
-//line ast/walk.gom:134
+//line ast/walk.gom:136
 		tmp124 := Node(Node_NodeExpr{V0: x10.Elt})
-//line ast/walk.gom:134
+//line ast/walk.gom:136
 		tmp125 := list.List[Node]{tmp124}
-//line ast/walk.gom:134
+//line ast/walk.gom:136
 		tmp126 := list.List[list.List[Node]]{tmp123, tmp125}
-//line ast/walk.gom:134
+//line ast/walk.gom:136
 		return list.Concat[Node](tmp126)
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprStructType:
-//line ast/walk.gom:136
-		tmp129 := rt.PtrGet[StructType](v4.V0)
-//line ast/walk.gom:136
-		return fieldListPtrChildren(tmp129.Fields)
-//line ast/walk.gom:95
-	case Expr_ExprFuncType:
 //line ast/walk.gom:138
-		x11 := rt.PtrGet[FuncType](v4.V0)
+		tmp129 := rt.PtrGet[StructType](v4.V0)
+//line ast/walk.gom:138
+		return fieldListPtrChildren(tmp129.Fields)
+//line ast/walk.gom:97
+	case Expr_ExprFuncType:
 //line ast/walk.gom:140
-		tmp132 := fieldListPtrChildren(x11.TypeParams)
-//line ast/walk.gom:141
-		tmp133 := fieldListPtrChildren(x11.Params)
+		x11 := rt.PtrGet[FuncType](v4.V0)
 //line ast/walk.gom:142
+		tmp132 := fieldListPtrChildren(x11.TypeParams)
+//line ast/walk.gom:143
+		tmp133 := fieldListPtrChildren(x11.Params)
+//line ast/walk.gom:144
 		tmp134 := fieldListPtrChildren(x11.Results)
-//line ast/walk.gom:139
+//line ast/walk.gom:141
 		tmp135 := list.List[list.List[Node]]{tmp132, tmp133, tmp134}
-//line ast/walk.gom:139
+//line ast/walk.gom:141
 		return list.Concat[Node](tmp135)
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprInterfaceType:
-//line ast/walk.gom:145
+//line ast/walk.gom:147
 		tmp138 := rt.PtrGet[InterfaceType](v4.V0)
-//line ast/walk.gom:145
+//line ast/walk.gom:147
 		return fieldListPtrChildren(tmp138.Methods)
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprMapType:
-//line ast/walk.gom:146
+//line ast/walk.gom:148
 		x12 := rt.PtrGet[MapType](v4.V0)
-//line ast/walk.gom:146
+//line ast/walk.gom:148
 		tmp141 := Node(Node_NodeExpr{V0: x12.Key})
-//line ast/walk.gom:146
+//line ast/walk.gom:148
 		tmp142 := Node(Node_NodeExpr{V0: x12.Value})
-//line ast/walk.gom:146
+//line ast/walk.gom:148
 		return list.List[Node]{tmp141, tmp142}
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	case Expr_ExprChanType:
-//line ast/walk.gom:147
+//line ast/walk.gom:149
 		tmp145 := rt.PtrGet[ChanType](v4.V0)
-//line ast/walk.gom:147
+//line ast/walk.gom:149
 		tmp146 := Node(Node_NodeExpr{V0: tmp145.Value})
-//line ast/walk.gom:147
+//line ast/walk.gom:149
 		return list.List[Node]{tmp146}
-//line ast/walk.gom:147
+//line ast/walk.gom:149
 	default:
-//line ast/walk.gom:94
+//line ast/walk.gom:96
 		panic(rt.InvalidVariant("Expr", node))
-//line ast/walk.gom:95
+//line ast/walk.gom:97
 	}
-//line ast/walk.gom:94
+//line ast/walk.gom:96
 }
 
-//line ast/walk.gom:150
+//line ast/walk.gom:152
 func stmtChildren(node Stmt) list.List[Node] {
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	switch v5 := node.(type) {
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtBad:
-//line ast/walk.gom:151
-		return list.List[Node]{}
-//line ast/walk.gom:151
-	case Stmt_StmtDeclStmt:
-//line ast/walk.gom:152
-		tmp150 := rt.PtrGet[DeclStmt](v5.V0)
-//line ast/walk.gom:152
-		tmp151 := Node(Node_NodeDecl{V0: tmp150.Decl})
-//line ast/walk.gom:152
-		return list.List[Node]{tmp151}
-//line ast/walk.gom:151
-	case Stmt_StmtEmpty:
 //line ast/walk.gom:153
 		return list.List[Node]{}
-//line ast/walk.gom:151
-	case Stmt_StmtLabeled:
+//line ast/walk.gom:153
+	case Stmt_StmtDeclStmt:
+//line ast/walk.gom:154
+		tmp150 := rt.PtrGet[DeclStmt](v5.V0)
+//line ast/walk.gom:154
+		tmp151 := Node(Node_NodeDecl{V0: tmp150.Decl})
+//line ast/walk.gom:154
+		return list.List[Node]{tmp151}
+//line ast/walk.gom:153
+	case Stmt_StmtEmpty:
 //line ast/walk.gom:155
+		return list.List[Node]{}
+//line ast/walk.gom:153
+	case Stmt_StmtLabeled:
+//line ast/walk.gom:157
 		x := rt.PtrGet[LabeledStmt](v5.V0)
-//line ast/walk.gom:156
+//line ast/walk.gom:158
 		tmp155 := identPtrChildren(x.Label)
-//line ast/walk.gom:156
+//line ast/walk.gom:158
 		tmp156 := Node(Node_NodeStmt{V0: x.Stmt})
-//line ast/walk.gom:156
+//line ast/walk.gom:158
 		tmp157 := list.List[Node]{tmp156}
-//line ast/walk.gom:156
+//line ast/walk.gom:158
 		tmp158 := list.List[list.List[Node]]{tmp155, tmp157}
-//line ast/walk.gom:156
+//line ast/walk.gom:158
 		return list.Concat[Node](tmp158)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtExprStmt:
-//line ast/walk.gom:158
+//line ast/walk.gom:160
 		tmp161 := rt.PtrGet[ExprStmt](v5.V0)
-//line ast/walk.gom:158
+//line ast/walk.gom:160
 		tmp162 := Node(Node_NodeExpr{V0: tmp161.X})
-//line ast/walk.gom:158
+//line ast/walk.gom:160
 		return list.List[Node]{tmp162}
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtSend:
-//line ast/walk.gom:159
+//line ast/walk.gom:161
 		x1 := rt.PtrGet[SendStmt](v5.V0)
-//line ast/walk.gom:159
+//line ast/walk.gom:161
 		tmp165 := Node(Node_NodeExpr{V0: x1.Chan})
-//line ast/walk.gom:159
+//line ast/walk.gom:161
 		tmp166 := Node(Node_NodeExpr{V0: x1.Value})
-//line ast/walk.gom:159
+//line ast/walk.gom:161
 		return list.List[Node]{tmp165, tmp166}
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtIncDec:
-//line ast/walk.gom:160
-		tmp169 := rt.PtrGet[IncDecStmt](v5.V0)
-//line ast/walk.gom:160
-		tmp170 := Node(Node_NodeExpr{V0: tmp169.X})
-//line ast/walk.gom:160
-		return list.List[Node]{tmp170}
-//line ast/walk.gom:151
-	case Stmt_StmtAssign:
 //line ast/walk.gom:162
+		tmp169 := rt.PtrGet[IncDecStmt](v5.V0)
+//line ast/walk.gom:162
+		tmp170 := Node(Node_NodeExpr{V0: tmp169.X})
+//line ast/walk.gom:162
+		return list.List[Node]{tmp170}
+//line ast/walk.gom:153
+	case Stmt_StmtAssign:
+//line ast/walk.gom:164
 		x2 := rt.PtrGet[AssignStmt](v5.V0)
-//line ast/walk.gom:163
+//line ast/walk.gom:165
 		tmp173 := exprSliceChildren(x2.Lhs)
-//line ast/walk.gom:163
+//line ast/walk.gom:165
 		tmp174 := exprSliceChildren(x2.Rhs)
-//line ast/walk.gom:163
+//line ast/walk.gom:165
 		tmp175 := list.List[list.List[Node]]{tmp173, tmp174}
-//line ast/walk.gom:163
+//line ast/walk.gom:165
 		return list.Concat[Node](tmp175)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtGo:
-//line ast/walk.gom:165
+//line ast/walk.gom:167
 		tmp178 := rt.PtrGet[GoStmt](v5.V0)
-//line ast/walk.gom:165
+//line ast/walk.gom:167
 		return callPtrChildren(tmp178.Call)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtDefer:
-//line ast/walk.gom:166
+//line ast/walk.gom:168
 		tmp181 := rt.PtrGet[DeferStmt](v5.V0)
-//line ast/walk.gom:166
+//line ast/walk.gom:168
 		return callPtrChildren(tmp181.Call)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtReturn:
-//line ast/walk.gom:167
+//line ast/walk.gom:169
 		tmp184 := rt.PtrGet[ReturnStmt](v5.V0)
-//line ast/walk.gom:167
+//line ast/walk.gom:169
 		return exprSliceChildren(tmp184.Results)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtBranch:
-//line ast/walk.gom:168
+//line ast/walk.gom:170
 		tmp187 := rt.PtrGet[BranchStmt](v5.V0)
-//line ast/walk.gom:168
+//line ast/walk.gom:170
 		return identPtrChildren(tmp187.Label)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtBlock:
-//line ast/walk.gom:169
-		tmp190 := rt.PtrGet[BlockStmt](v5.V0)
-//line ast/walk.gom:169
-		return stmtSliceChildren(tmp190.List)
-//line ast/walk.gom:151
-	case Stmt_StmtIf:
 //line ast/walk.gom:171
-		x3 := rt.PtrGet[IfStmt](v5.V0)
+		tmp190 := rt.PtrGet[BlockStmt](v5.V0)
+//line ast/walk.gom:171
+		return stmtSliceChildren(tmp190.List)
+//line ast/walk.gom:153
+	case Stmt_StmtIf:
 //line ast/walk.gom:173
-		tmp193 := stmtOptionChildren(x3.Init)
-//line ast/walk.gom:174
-		tmp194 := Node(Node_NodeExpr{V0: x3.Cond})
-//line ast/walk.gom:174
-		tmp195 := list.List[Node]{tmp194}
+		x3 := rt.PtrGet[IfStmt](v5.V0)
 //line ast/walk.gom:175
-		tmp196 := blockPtrChildren(x3.Body)
+		tmp193 := stmtOptionChildren(x3.Init)
 //line ast/walk.gom:176
+		tmp194 := Node(Node_NodeExpr{V0: x3.Cond})
+//line ast/walk.gom:176
+		tmp195 := list.List[Node]{tmp194}
+//line ast/walk.gom:177
+		tmp196 := blockPtrChildren(x3.Body)
+//line ast/walk.gom:178
 		tmp197 := stmtOptionChildren(x3.Else)
-//line ast/walk.gom:172
+//line ast/walk.gom:174
 		tmp198 := list.List[list.List[Node]]{tmp193, tmp195, tmp196, tmp197}
-//line ast/walk.gom:172
+//line ast/walk.gom:174
 		return list.Concat[Node](tmp198)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtCaseClause:
-//line ast/walk.gom:180
+//line ast/walk.gom:182
 		x4 := rt.PtrGet[CaseClause](v5.V0)
-//line ast/walk.gom:181
+//line ast/walk.gom:183
 		tmp201 := exprSliceChildren(x4.List)
-//line ast/walk.gom:181
+//line ast/walk.gom:183
 		tmp202 := stmtSliceChildren(x4.Body)
-//line ast/walk.gom:181
+//line ast/walk.gom:183
 		tmp203 := list.List[list.List[Node]]{tmp201, tmp202}
-//line ast/walk.gom:181
+//line ast/walk.gom:183
 		return list.Concat[Node](tmp203)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtSwitch:
-//line ast/walk.gom:184
+//line ast/walk.gom:186
 		x5 := rt.PtrGet[SwitchStmt](v5.V0)
-//line ast/walk.gom:185
+//line ast/walk.gom:187
 		tmp206 := stmtOptionChildren(x5.Init)
-//line ast/walk.gom:185
+//line ast/walk.gom:187
 		tmp207 := exprOptionChildren(x5.Tag)
-//line ast/walk.gom:185
+//line ast/walk.gom:187
 		tmp208 := blockPtrChildren(x5.Body)
-//line ast/walk.gom:185
+//line ast/walk.gom:187
 		tmp209 := list.List[list.List[Node]]{tmp206, tmp207, tmp208}
-//line ast/walk.gom:185
+//line ast/walk.gom:187
 		return list.Concat[Node](tmp209)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtTypeSwitch:
-//line ast/walk.gom:188
+//line ast/walk.gom:190
 		x6 := rt.PtrGet[TypeSwitchStmt](v5.V0)
-//line ast/walk.gom:189
+//line ast/walk.gom:191
 		tmp212 := stmtOptionChildren(x6.Init)
-//line ast/walk.gom:189
+//line ast/walk.gom:191
 		tmp213 := Node(Node_NodeStmt{V0: x6.Assign})
-//line ast/walk.gom:189
+//line ast/walk.gom:191
 		tmp214 := list.List[Node]{tmp213}
-//line ast/walk.gom:189
+//line ast/walk.gom:191
 		tmp215 := blockPtrChildren(x6.Body)
-//line ast/walk.gom:189
+//line ast/walk.gom:191
 		tmp216 := list.List[list.List[Node]]{tmp212, tmp214, tmp215}
-//line ast/walk.gom:189
+//line ast/walk.gom:191
 		return list.Concat[Node](tmp216)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtCommClause:
-//line ast/walk.gom:192
+//line ast/walk.gom:194
 		x7 := rt.PtrGet[CommClause](v5.V0)
-//line ast/walk.gom:193
+//line ast/walk.gom:195
 		tmp219 := stmtOptionChildren(x7.Comm)
-//line ast/walk.gom:193
+//line ast/walk.gom:195
 		tmp220 := stmtSliceChildren(x7.Body)
-//line ast/walk.gom:193
+//line ast/walk.gom:195
 		tmp221 := list.List[list.List[Node]]{tmp219, tmp220}
-//line ast/walk.gom:193
+//line ast/walk.gom:195
 		return list.Concat[Node](tmp221)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtSelect:
-//line ast/walk.gom:195
-		tmp224 := rt.PtrGet[SelectStmt](v5.V0)
-//line ast/walk.gom:195
-		return blockPtrChildren(tmp224.Body)
-//line ast/walk.gom:151
-	case Stmt_StmtFor:
 //line ast/walk.gom:197
-		x8 := rt.PtrGet[ForStmt](v5.V0)
+		tmp224 := rt.PtrGet[SelectStmt](v5.V0)
+//line ast/walk.gom:197
+		return blockPtrChildren(tmp224.Body)
+//line ast/walk.gom:153
+	case Stmt_StmtFor:
 //line ast/walk.gom:199
-		tmp227 := stmtOptionChildren(x8.Init)
-//line ast/walk.gom:200
-		tmp228 := exprOptionChildren(x8.Cond)
+		x8 := rt.PtrGet[ForStmt](v5.V0)
 //line ast/walk.gom:201
-		tmp229 := stmtOptionChildren(x8.Post)
+		tmp227 := stmtOptionChildren(x8.Init)
 //line ast/walk.gom:202
+		tmp228 := exprOptionChildren(x8.Cond)
+//line ast/walk.gom:203
+		tmp229 := stmtOptionChildren(x8.Post)
+//line ast/walk.gom:204
 		tmp230 := blockPtrChildren(x8.Body)
-//line ast/walk.gom:198
+//line ast/walk.gom:200
 		tmp231 := list.List[list.List[Node]]{tmp227, tmp228, tmp229, tmp230}
-//line ast/walk.gom:198
+//line ast/walk.gom:200
 		return list.Concat[Node](tmp231)
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	case Stmt_StmtRange:
-//line ast/walk.gom:206
-		x9 := rt.PtrGet[RangeStmt](v5.V0)
 //line ast/walk.gom:208
+		x9 := rt.PtrGet[RangeStmt](v5.V0)
+//line ast/walk.gom:210
 		tmp234 := exprOptionChildren(x9.Key)
-//line ast/walk.gom:209
-		tmp235 := exprOptionChildren(x9.Value)
-//line ast/walk.gom:210
-		tmp236 := Node(Node_NodeExpr{V0: x9.X})
-//line ast/walk.gom:210
-		tmp237 := list.List[Node]{tmp236}
 //line ast/walk.gom:211
+		tmp235 := exprOptionChildren(x9.Value)
+//line ast/walk.gom:212
+		tmp236 := Node(Node_NodeExpr{V0: x9.X})
+//line ast/walk.gom:212
+		tmp237 := list.List[Node]{tmp236}
+//line ast/walk.gom:213
 		tmp238 := blockPtrChildren(x9.Body)
-//line ast/walk.gom:207
+//line ast/walk.gom:209
 		tmp239 := list.List[list.List[Node]]{tmp234, tmp235, tmp237, tmp238}
-//line ast/walk.gom:207
+//line ast/walk.gom:209
 		return list.Concat[Node](tmp239)
-//line ast/walk.gom:207
+//line ast/walk.gom:209
 	default:
-//line ast/walk.gom:150
+//line ast/walk.gom:152
 		panic(rt.InvalidVariant("Stmt", node))
-//line ast/walk.gom:151
+//line ast/walk.gom:153
 	}
-//line ast/walk.gom:150
+//line ast/walk.gom:152
 }
 
-//line ast/walk.gom:216
-func specChildren(node Spec) list.List[Node] {
-//line ast/walk.gom:217
-	switch v6 := node.(type) {
-//line ast/walk.gom:217
-	case Spec_SpecImport:
 //line ast/walk.gom:218
-		x := rt.PtrGet[ImportSpec](v6.V0)
+func specChildren(node Spec) list.List[Node] {
+//line ast/walk.gom:219
+	switch v6 := node.(type) {
+//line ast/walk.gom:219
+	case Spec_SpecImport:
 //line ast/walk.gom:220
-		tmp242 := commentGroupPtrChildren(x.Doc)
-//line ast/walk.gom:221
-		tmp243 := identPtrChildren(x.Name)
+		x := rt.PtrGet[ImportSpec](v6.V0)
 //line ast/walk.gom:222
-		tmp244 := basicLitPtrChildren(x.Path)
+		tmp242 := commentGroupPtrChildren(x.Doc)
 //line ast/walk.gom:223
+		tmp243 := identPtrChildren(x.Name)
+//line ast/walk.gom:224
+		tmp244 := basicLitPtrChildren(x.Path)
+//line ast/walk.gom:225
 		tmp245 := commentGroupPtrChildren(x.Comment)
-//line ast/walk.gom:219
+//line ast/walk.gom:221
 		tmp246 := list.List[list.List[Node]]{tmp242, tmp243, tmp244, tmp245}
-//line ast/walk.gom:219
+//line ast/walk.gom:221
 		return list.Concat[Node](tmp246)
-//line ast/walk.gom:217
+//line ast/walk.gom:219
 	case Spec_SpecValue:
-//line ast/walk.gom:227
-		x1 := rt.PtrGet[ValueSpec](v6.V0)
 //line ast/walk.gom:229
-		tmp249 := commentGroupPtrChildren(x1.Doc)
-//line ast/walk.gom:230
-		tmp250 := identSliceChildren(x1.Names)
+		x1 := rt.PtrGet[ValueSpec](v6.V0)
 //line ast/walk.gom:231
-		tmp251 := exprOptionChildren(x1.Type)
+		tmp249 := commentGroupPtrChildren(x1.Doc)
 //line ast/walk.gom:232
-		tmp252 := exprSliceChildren(x1.Values)
+		tmp250 := identSliceChildren(x1.Names)
 //line ast/walk.gom:233
+		tmp251 := exprOptionChildren(x1.Type)
+//line ast/walk.gom:234
+		tmp252 := exprSliceChildren(x1.Values)
+//line ast/walk.gom:235
 		tmp253 := commentGroupPtrChildren(x1.Comment)
-//line ast/walk.gom:228
+//line ast/walk.gom:230
 		tmp254 := list.List[list.List[Node]]{tmp249, tmp250, tmp251, tmp252, tmp253}
-//line ast/walk.gom:228
+//line ast/walk.gom:230
 		return list.Concat[Node](tmp254)
-//line ast/walk.gom:217
+//line ast/walk.gom:219
 	case Spec_SpecType:
-//line ast/walk.gom:237
-		x2 := rt.PtrGet[TypeSpec](v6.V0)
 //line ast/walk.gom:239
-		tmp257 := commentGroupPtrChildren(x2.Doc)
-//line ast/walk.gom:240
-		tmp258 := identPtrChildren(x2.Name)
+		x2 := rt.PtrGet[TypeSpec](v6.V0)
 //line ast/walk.gom:241
-		tmp259 := fieldListPtrChildren(x2.TypeParams)
+		tmp257 := commentGroupPtrChildren(x2.Doc)
 //line ast/walk.gom:242
-		tmp260 := Node(Node_NodeExpr{V0: x2.Type})
-//line ast/walk.gom:242
-		tmp261 := list.List[Node]{tmp260}
+		tmp258 := identPtrChildren(x2.Name)
 //line ast/walk.gom:243
+		tmp259 := fieldListPtrChildren(x2.TypeParams)
+//line ast/walk.gom:244
+		tmp260 := Node(Node_NodeExpr{V0: x2.Type})
+//line ast/walk.gom:244
+		tmp261 := list.List[Node]{tmp260}
+//line ast/walk.gom:245
 		tmp262 := commentGroupPtrChildren(x2.Comment)
-//line ast/walk.gom:238
+//line ast/walk.gom:240
 		tmp263 := list.List[list.List[Node]]{tmp257, tmp258, tmp259, tmp261, tmp262}
-//line ast/walk.gom:238
+//line ast/walk.gom:240
 		return list.Concat[Node](tmp263)
-//line ast/walk.gom:238
+//line ast/walk.gom:240
 	default:
-//line ast/walk.gom:216
+//line ast/walk.gom:218
 		panic(rt.InvalidVariant("Spec", node))
-//line ast/walk.gom:217
+//line ast/walk.gom:219
 	}
-//line ast/walk.gom:216
+//line ast/walk.gom:218
 }
 
-//line ast/walk.gom:248
+//line ast/walk.gom:250
 func declChildren(node Decl) list.List[Node] {
-//line ast/walk.gom:249
-	switch v7 := node.(type) {
-//line ast/walk.gom:249
-	case Decl_DeclBad:
-//line ast/walk.gom:249
-		return list.List[Node]{}
-//line ast/walk.gom:249
-	case Decl_DeclGen:
 //line ast/walk.gom:251
-		x := rt.PtrGet[GenDecl](v7.V0)
-//line ast/walk.gom:252
-		tmp267 := commentGroupPtrChildren(x.Doc)
-//line ast/walk.gom:252
-		tmp268 := specSliceChildren(x.Specs)
-//line ast/walk.gom:252
-		tmp269 := list.List[list.List[Node]]{tmp267, tmp268}
-//line ast/walk.gom:252
-		return list.Concat[Node](tmp269)
-//line ast/walk.gom:249
-	case Decl_DeclFunc:
-//line ast/walk.gom:255
-		x1 := rt.PtrGet[FuncDecl](v7.V0)
-//line ast/walk.gom:257
-		tmp272 := commentGroupPtrChildren(x1.Doc)
-//line ast/walk.gom:258
-		tmp273 := fieldListPtrChildren(x1.Recv)
-//line ast/walk.gom:259
-		tmp274 := identPtrChildren(x1.Name)
-//line ast/walk.gom:260
-		tmp275 := funcTypePtrChildren(x1.Type)
-//line ast/walk.gom:261
-		tmp276 := blockPtrChildren(x1.Body)
-//line ast/walk.gom:256
-		tmp277 := list.List[list.List[Node]]{tmp272, tmp273, tmp274, tmp275, tmp276}
-//line ast/walk.gom:256
-		return list.Concat[Node](tmp277)
-//line ast/walk.gom:256
-	default:
-//line ast/walk.gom:248
-		panic(rt.InvalidVariant("Decl", node))
-//line ast/walk.gom:249
-	}
-//line ast/walk.gom:248
-}
-
-//line ast/walk.gom:266
-func ChildrenList(node Node) list.List[Node] {
-//line ast/walk.gom:267
-	switch v8 := node.(type) {
-//line ast/walk.gom:267
-	case Node_NodeComment:
-//line ast/walk.gom:267
+	switch v7 := node.(type) {
+//line ast/walk.gom:251
+	case Decl_DeclBad:
+//line ast/walk.gom:251
 		return list.List[Node]{}
-//line ast/walk.gom:267
+//line ast/walk.gom:251
+	case Decl_DeclGen:
+//line ast/walk.gom:253
+		x := rt.PtrGet[GenDecl](v7.V0)
+//line ast/walk.gom:254
+		tmp267 := commentGroupPtrChildren(x.Doc)
+//line ast/walk.gom:254
+		tmp268 := specSliceChildren(x.Specs)
+//line ast/walk.gom:254
+		tmp269 := list.List[list.List[Node]]{tmp267, tmp268}
+//line ast/walk.gom:254
+		return list.Concat[Node](tmp269)
+//line ast/walk.gom:251
+	case Decl_DeclFunc:
+//line ast/walk.gom:257
+		x1 := rt.PtrGet[FuncDecl](v7.V0)
+//line ast/walk.gom:259
+		tmp272 := commentGroupPtrChildren(x1.Doc)
+//line ast/walk.gom:260
+		tmp273 := fieldListPtrChildren(x1.Recv)
+//line ast/walk.gom:261
+		tmp274 := identPtrChildren(x1.Name)
+//line ast/walk.gom:262
+		tmp275 := funcTypePtrChildren(x1.Type)
+//line ast/walk.gom:263
+		tmp276 := blockPtrChildren(x1.Body)
+//line ast/walk.gom:258
+		tmp277 := list.List[list.List[Node]]{tmp272, tmp273, tmp274, tmp275, tmp276}
+//line ast/walk.gom:258
+		return list.Concat[Node](tmp277)
+//line ast/walk.gom:258
+	default:
+//line ast/walk.gom:250
+		panic(rt.InvalidVariant("Decl", node))
+//line ast/walk.gom:251
+	}
+//line ast/walk.gom:250
+}
+
+//line ast/walk.gom:268
+func ChildrenList(node Node) list.List[Node] {
+//line ast/walk.gom:269
+	switch v8 := node.(type) {
+//line ast/walk.gom:269
+	case Node_NodeComment:
+//line ast/walk.gom:269
+		return list.List[Node]{}
+//line ast/walk.gom:269
 	case Node_NodeCommentGroup:
-//line ast/walk.gom:268
-		tmp281 := rt.PtrGet[CommentGroup](v8.V0)
-//line ast/walk.gom:268
-		tmp282 := rt.SliceToList[*Comment](tmp281.List)
-//line ast/walk.gom:268
-		tmp283 := list.FromSlice(tmp282)
-//line ast/walk.gom:268
-		return list.Map[*Comment, Node](nodeOfComment, tmp283)
-//line ast/walk.gom:267
-	case Node_NodeField:
 //line ast/walk.gom:270
-		x := rt.PtrGet[Field](v8.V0)
+		tmp281 := rt.PtrGet[CommentGroup](v8.V0)
+//line ast/walk.gom:270
+		tmp282 := rt.SliceToList[*Comment](tmp281.List)
+//line ast/walk.gom:270
+		tmp283 := list.FromSlice(tmp282)
+//line ast/walk.gom:270
+		return list.Map[*Comment, Node](nodeOfComment, tmp283)
+//line ast/walk.gom:269
+	case Node_NodeField:
 //line ast/walk.gom:272
+		x := rt.PtrGet[Field](v8.V0)
+//line ast/walk.gom:274
 		tmp286 := commentGroupPtrChildren(x.Doc)
-//line ast/walk.gom:273
-		tmp287 := identSliceChildren(x.Names)
-//line ast/walk.gom:274
-		tmp288 := Node(Node_NodeExpr{V0: x.Type})
-//line ast/walk.gom:274
-		tmp289 := list.List[Node]{tmp288}
 //line ast/walk.gom:275
-		tmp290 := basicLitPtrChildren(x.Tag)
+		tmp287 := identSliceChildren(x.Names)
 //line ast/walk.gom:276
+		tmp288 := Node(Node_NodeExpr{V0: x.Type})
+//line ast/walk.gom:276
+		tmp289 := list.List[Node]{tmp288}
+//line ast/walk.gom:277
+		tmp290 := basicLitPtrChildren(x.Tag)
+//line ast/walk.gom:278
 		tmp291 := commentGroupPtrChildren(x.Comment)
-//line ast/walk.gom:271
+//line ast/walk.gom:273
 		tmp292 := list.List[list.List[Node]]{tmp286, tmp287, tmp289, tmp290, tmp291}
-//line ast/walk.gom:271
+//line ast/walk.gom:273
 		return list.Concat[Node](tmp292)
-//line ast/walk.gom:267
+//line ast/walk.gom:269
 	case Node_NodeFieldList:
-//line ast/walk.gom:279
-		tmp295 := rt.PtrGet[FieldList](v8.V0)
-//line ast/walk.gom:279
-		return fieldSliceChildren(tmp295.List)
-//line ast/walk.gom:267
-	case Node_NodeExpr:
-//line ast/walk.gom:280
-		return exprChildren(v8.V0)
-//line ast/walk.gom:267
-	case Node_NodeStmt:
 //line ast/walk.gom:281
-		return stmtChildren(v8.V0)
-//line ast/walk.gom:267
-	case Node_NodeSpec:
+		tmp295 := rt.PtrGet[FieldList](v8.V0)
+//line ast/walk.gom:281
+		return fieldSliceChildren(tmp295.List)
+//line ast/walk.gom:269
+	case Node_NodeExpr:
 //line ast/walk.gom:282
-		return specChildren(v8.V0)
-//line ast/walk.gom:267
-	case Node_NodeDecl:
+		return exprChildren(v8.V0)
+//line ast/walk.gom:269
+	case Node_NodeStmt:
 //line ast/walk.gom:283
-		return declChildren(v8.V0)
-//line ast/walk.gom:267
-	case Node_NodeFile:
+		return stmtChildren(v8.V0)
+//line ast/walk.gom:269
+	case Node_NodeSpec:
+//line ast/walk.gom:284
+		return specChildren(v8.V0)
+//line ast/walk.gom:269
+	case Node_NodeDecl:
 //line ast/walk.gom:285
-		x1 := rt.PtrGet[File](v8.V0)
+		return declChildren(v8.V0)
+//line ast/walk.gom:269
+	case Node_NodeFile:
 //line ast/walk.gom:287
-		tmp306 := commentGroupPtrChildren(x1.Doc)
-//line ast/walk.gom:288
-		tmp307 := identPtrChildren(x1.Name)
+		x1 := rt.PtrGet[File](v8.V0)
 //line ast/walk.gom:289
+		tmp306 := commentGroupPtrChildren(x1.Doc)
+//line ast/walk.gom:290
+		tmp307 := identPtrChildren(x1.Name)
+//line ast/walk.gom:291
 		tmp308 := declSliceChildren(x1.Decls)
-//line ast/walk.gom:286
+//line ast/walk.gom:288
 		tmp309 := list.List[list.List[Node]]{tmp306, tmp307, tmp308}
-//line ast/walk.gom:286
+//line ast/walk.gom:288
 		return list.Concat[Node](tmp309)
-//line ast/walk.gom:267
+//line ast/walk.gom:269
 	case Node_NodePackage:
-//line ast/walk.gom:293
+//line ast/walk.gom:295
 		tmp312 := rt.PtrGet[Package](v8.V0)
-//line ast/walk.gom:293
+//line ast/walk.gom:295
 		tmp313 := mapStringEntries[*File](tmp312.Files)
-//line ast/walk.gom:294
+//line ast/walk.gom:296
 		tmp314 := func(entry rt.Tuple2[string, *File]) Node {
-//line ast/walk.gom:294
+//line ast/walk.gom:296
 			_ = entry.V0
-//line ast/walk.gom:294
+//line ast/walk.gom:296
 			file := entry.V1
-//line ast/walk.gom:294
+//line ast/walk.gom:296
 			return Node_NodeFile{V0: file}
-//line ast/walk.gom:294
+//line ast/walk.gom:296
 		}
-//line ast/walk.gom:294
+//line ast/walk.gom:296
 		return list.Map[rt.Tuple2[string, *File], Node](tmp314, tmp313)
-//line ast/walk.gom:294
+//line ast/walk.gom:296
 	default:
-//line ast/walk.gom:266
+//line ast/walk.gom:268
 		panic(rt.InvalidVariant("Node", node))
-//line ast/walk.gom:267
+//line ast/walk.gom:269
 	}
-//line ast/walk.gom:266
+//line ast/walk.gom:268
 }
 
-//line ast/walk.gom:297
+//line ast/walk.gom:299
 func Walk(v func(option.Option[Node]) any, node Node) struct{} {
-//line ast/walk.gom:297
+//line ast/walk.gom:299
 	tmp315 := NextVisitor(v, node)
-//line ast/walk.gom:298
+//line ast/walk.gom:300
 	switch v9 := tmp315.(type) {
-//line ast/walk.gom:298
+//line ast/walk.gom:300
 	case option.Option_Some[func(option.Option[Node]) any]:
-//line ast/walk.gom:299
+//line ast/walk.gom:301
 		tmp317 := v9.V0
-//line ast/walk.gom:299
+//line ast/walk.gom:301
 		tmp318 := ChildrenList(node)
-//line ast/walk.gom:299
+//line ast/walk.gom:301
 		tmp319 := sliceOfList[Node](tmp318)
-//line ast/walk.gom:299
+//line ast/walk.gom:301
 		for _, child := range tmp319 {
-//line ast/walk.gom:299
+//line ast/walk.gom:301
 			Walk(tmp317, child)
-//line ast/walk.gom:299
+//line ast/walk.gom:301
 		}
-//line ast/walk.gom:299
+//line ast/walk.gom:301
 		return FinishVisit(tmp317)
-//line ast/walk.gom:298
+//line ast/walk.gom:300
 	case option.Option_None[func(option.Option[Node]) any]:
-//line ast/walk.gom:298
+//line ast/walk.gom:300
 		return struct{}{}
-//line ast/walk.gom:298
+//line ast/walk.gom:300
 	default:
-//line ast/walk.gom:297
+//line ast/walk.gom:299
 		panic(rt.InvalidVariant("Option", tmp315))
-//line ast/walk.gom:298
+//line ast/walk.gom:300
 	}
-//line ast/walk.gom:297
+//line ast/walk.gom:299
 }
 
-//line ast/walk.gom:302
-func InspectVisit(f func(option.Option[Node]) bool, node option.Option[Node]) any {
-//line ast/walk.gom:302
-	tmp320 := f(node)
-//line ast/walk.gom:302
-	if tmp320 {
-//line ast/walk.gom:303
-		tmp321 := MakeInspector(f)
-//line ast/walk.gom:303
-		r := any(tmp321)
 //line ast/walk.gom:304
+func InspectVisit(f func(option.Option[Node]) bool, node option.Option[Node]) any {
+//line ast/walk.gom:304
+	tmp320 := f(node)
+//line ast/walk.gom:304
+	if tmp320 {
+//line ast/walk.gom:305
+		tmp321 := MakeInspector(f)
+//line ast/walk.gom:305
+		r := any(tmp321)
+//line ast/walk.gom:306
 		return r
-//line ast/walk.gom:302
+//line ast/walk.gom:304
 	} else {
-//line ast/walk.gom:305
+//line ast/walk.gom:307
 		z := rt.Nil[any]()
-//line ast/walk.gom:305
+//line ast/walk.gom:307
 		return z
-//line ast/walk.gom:302
+//line ast/walk.gom:304
 	}
-//line ast/walk.gom:302
+//line ast/walk.gom:304
 }
 
-//line ast/walk.gom:307
+//line ast/walk.gom:309
 func MakeInspector(f func(option.Option[Node]) bool) func(option.Option[Node]) any {
-//line ast/walk.gom:307
+//line ast/walk.gom:309
 	return func(node option.Option[Node]) any {
-//line ast/walk.gom:307
+//line ast/walk.gom:309
 		return InspectVisit(f, node)
-//line ast/walk.gom:307
+//line ast/walk.gom:309
 	}
-//line ast/walk.gom:307
+//line ast/walk.gom:309
 }
 
-//line ast/walk.gom:309
+//line ast/walk.gom:311
 func Inspect(node Node, f func(option.Option[Node]) bool) struct{} {
-//line ast/walk.gom:309
+//line ast/walk.gom:311
 	tmp322 := MakeInspector(f)
-//line ast/walk.gom:309
+//line ast/walk.gom:311
 	return Walk(tmp322, node)
-//line ast/walk.gom:309
+//line ast/walk.gom:311
 }
 
-//line ast/walk.gom:311
+//line ast/walk.gom:313
 func preorderTree(node Node) list.List[Node] {
-//line ast/walk.gom:313
+//line ast/walk.gom:315
 	tmp323 := ChildrenList(node)
-//line ast/walk.gom:313
+//line ast/walk.gom:315
 	tmp324 := list.Map[Node, list.List[Node]](preorderTree, tmp323)
-//line ast/walk.gom:313
+//line ast/walk.gom:315
 	tmp325 := list.Concat[Node](tmp324)
-//line ast/walk.gom:311
+//line ast/walk.gom:313
 	return append(list.List[Node]{node}, tmp325...)
-//line ast/walk.gom:311
+//line ast/walk.gom:313
 }
 
-//line ast/walk.gom:316
+//line ast/walk.gom:318
 func PreorderList(root Node) list.List[Node] {
-//line ast/walk.gom:316
+//line ast/walk.gom:318
 	return preorderTree(root)
-//line ast/walk.gom:316
+//line ast/walk.gom:318
 }
 
-//line ast/walk.gom:318
+//line ast/walk.gom:320
 func PreorderStackRec(f func(Node, []Node) bool, node Node, stack []Node) struct{} {
-//line ast/walk.gom:318
+//line ast/walk.gom:320
 	tmp326 := f(node, stack)
-//line ast/walk.gom:318
+//line ast/walk.gom:320
 	if tmp326 {
-//line ast/walk.gom:321
-		nextStack := sliceAppend[Node](stack, node)
-//line ast/walk.gom:322
-		tmp327 := ChildrenList(node)
-//line ast/walk.gom:322
-		tmp328 := sliceOfList[Node](tmp327)
-//line ast/walk.gom:322
-		for _, child := range tmp328 {
-//line ast/walk.gom:322
-			PreorderStackRec(f, child, nextStack)
-//line ast/walk.gom:322
-		}
 //line ast/walk.gom:323
-		return struct{}{}
-//line ast/walk.gom:318
-	} else {
+		nextStack := sliceAppend[Node](stack, node)
 //line ast/walk.gom:324
+		tmp327 := ChildrenList(node)
+//line ast/walk.gom:324
+		tmp328 := sliceOfList[Node](tmp327)
+//line ast/walk.gom:324
+		for _, child := range tmp328 {
+//line ast/walk.gom:324
+			PreorderStackRec(f, child, nextStack)
+//line ast/walk.gom:324
+		}
+//line ast/walk.gom:325
 		return struct{}{}
-//line ast/walk.gom:318
+//line ast/walk.gom:320
+	} else {
+//line ast/walk.gom:326
+		return struct{}{}
+//line ast/walk.gom:320
 	}
-//line ast/walk.gom:318
+//line ast/walk.gom:320
 }
 
-//line ast/walk.gom:326
-func PreorderStackAny(root Node, stack []Node, f func(Node, []Node) bool) struct{} {
-//line ast/walk.gom:327
+//line ast/walk.gom:328
+func PreorderStack(root Node, stack []Node, f func(Node, []Node) bool) struct{} {
+//line ast/walk.gom:329
 	return PreorderStackRec(f, root, stack)
-//line ast/walk.gom:326
+//line ast/walk.gom:328
 }

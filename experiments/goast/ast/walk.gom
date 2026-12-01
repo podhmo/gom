@@ -59,7 +59,9 @@ fn comment_group_ptr_children (x: Ptr CommentGroup) -> List Node = if Ptr.is_nil
   [NodeCommentGroup x]
 }
 
-fn field_ptr_children (x: Ptr Field) -> List Node = if Ptr.is_nil x { [] } else { [node_of_field x] }
+fn field_ptr_children (x: Ptr Field) -> List Node = if Ptr.is_nil x { [] } else {
+  [node_of_field x]
+}
 
 fn field_list_ptr_children (x: Ptr FieldList) -> List Node = if Ptr.is_nil x { [] } else {
   [NodeFieldList x]
@@ -323,5 +325,5 @@ fn preorder_stack_rec (f: Node -> Go.Slice Node -> Bool) (node: Node) (stack: Go
   ()
 } else { () }
 
-fn preorder_stack_any (root: Node) (stack: Go.Slice Node) (f: Node -> Go.Slice Node -> Bool) -> Unit =
+fn preorder_stack (root: Node) (stack: Go.Slice Node) (f: Node -> Go.Slice Node -> Bool) -> Unit =
   preorder_stack_rec f root stack

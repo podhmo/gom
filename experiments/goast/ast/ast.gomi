@@ -657,6 +657,6 @@ fn children_list (node: Node) -> List Node
 //gom:noescape preorder_stack_rec 0
 fn preorder_stack_rec (f: Node -> Go.Slice Node -> Bool) (node: Node) (stack: Go.Slice Node) -> Unit
 
-//gom:result-notaint preorder_stack_any 0 1 2
-//gom:noescape preorder_stack_any 2
-fn preorder_stack_any (root: Node) (stack: Go.Slice Node) (f: Node -> Go.Slice Node -> Bool) -> Unit
+//gom:result-notaint preorder_stack 0 1 2
+//gom:noescape preorder_stack 2
+fn preorder_stack (root: Node) (stack: Go.Slice Node) (f: Node -> Go.Slice Node -> Bool) -> Unit
