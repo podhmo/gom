@@ -60,6 +60,19 @@ func TestNavigationAcceptance(t *testing.T) {
 			t.Errorf("landing page missing %q", want)
 		}
 	}
+	for _, want := range []string{
+		`<h2>Why Gom</h2>`,
+		`<th>In typical Go</th>`,
+		`<li>choose one bounded decision-heavy component;</li>`,
+		`href="https://github.com/podhmo/gom/blob/main/skills/idiomatic-gom/SKILL.md"`,
+	} {
+		if !strings.Contains(landing, want) {
+			t.Errorf("landing page markdown rendering missing %q", want)
+		}
+	}
+	if strings.Contains(landing, `<p># Why Gom</p>`) {
+		t.Error("landing page leaks the why document's Markdown H1 as prose")
+	}
 
 	index := readFile(t, filepath.Join(out, "tutorial", "index.html"))
 	if got := strings.Count(index, `<span class="stepnum">`); got != len(steps) {
@@ -157,6 +170,40 @@ fn main () -> Unit = () // trailing stays in code
 	}
 	if blocks[3].Kind != "code" || !strings.Contains(blocks[3].Text, "// trailing stays in code") {
 		t.Errorf("trailing comment did not stay in code: %#v", blocks[3])
+	}
+}
+
+func TestRenderRepoMarkdownSubset(t *testing.T) {
+	got := renderRepoMarkdown(`# Why Gom
+
+| In typical Go | In Gom |
+| --- | --- |
+| nil means several things | ` + "`Option`" + ` is absence |
+
+1. choose one bounded component;
+   keep resources in Go;
+2. measure generated code.
+
+- first
+
+- second
+
+[skill](../skills/idiomatic-gom/SKILL.md)
+`)
+	for _, want := range []string{
+		`<h2>Why Gom</h2>`,
+		`<th>In typical Go</th>`,
+		`<td><code>Option</code> is absence</td>`,
+		`<ol><li>choose one bounded component; keep resources in Go;</li><li>measure generated code.</li></ol>`,
+		`<ul><li>first</li><li>second</li></ul>`,
+		`href="https://github.com/podhmo/gom/blob/main/skills/idiomatic-gom/SKILL.md"`,
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("rendered Markdown missing %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(renderMarkdown(`[skill](../skills/idiomatic-gom/SKILL.md)`), "github.com/podhmo/gom") {
+		t.Error("ordinary tutorial Markdown rewrites repository-relative links")
 	}
 }
 
