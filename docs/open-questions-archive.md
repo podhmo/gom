@@ -160,6 +160,8 @@
 
 - [x] `%w` や project独自 frameを扱う汎用 error wrapping ergonomicsを用意するか: **汎用helperは作らない**（wave72 lane G、2026-12-01、[decision](decisions/2026-12-01-error-wrapping-ergonomics.md)）。`fmt.Errorf` `%w`、標準 `errors`、`rt.StepError`、extern re-viewで十分
 
+- [x] docs-only変更のCIを軽量化するか: **generated docs syncだけの軽量CIを採用**（wave73 lane B、2026-12-01、[decision](decisions/2026-12-01-docs-only-ci-lightweight.md)）。workflow triggerは変えず、job内で conservative allowlistを判定し、docs-only PRでは error-codes/decisions index sync testだけを走らせる。main pushとmixed PRは従来どおりfull check/fuzz
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject

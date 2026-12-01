@@ -22,6 +22,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: classify changed paths
+        id: changes
+        run: echo "docs_only=$(sh scripts/ci-docs-only.sh "${{ github.event_name }}" "${{ github.event.pull_request.base.sha }}")" >> "$GITHUB_OUTPUT"
 
       # go.mod declares `go 1.27`; setup-go resolves the version file to
       # the latest 1.27.x patch release.
@@ -29,11 +35,18 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: generated docs sync tests (docs-only)
+        if: steps.changes.outputs.docs_only == 'true'
+        run: |
+          go test ./internal/diag -run TestErrorCodesDocInSync
+          go test ./internal/tool/decisionsdoc -run TestDecisionsReadmeInSync
+
       # gofmt is module-agnostic: one pass covers the root module and
       # the nested modules under experiments/.
       # The `exit` on gofmt's own failure also catches unparseable
       # files, which it reports on stderr without listing.
       - name: gofmt -l .
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           unformatted=$(gofmt -l .) || exit 1
           if [ -n "$unformatted" ]; then
@@ -43,9 +56,11 @@ jobs:
           fi
 
       - name: go vet ./... (root module)
+        if: steps.changes.outputs.docs_only != 'true'
         run: go vet ./...
 
       - name: go test -race ./... (root module)
+        if: steps.changes.outputs.docs_only != 'true'
         run: go test -race ./...
 
       # Type-switch exhaustiveness on the //sumtype:decl sealed
@@ -53,11 +68,13 @@ jobs:
       # asserts the tool still detects the deliberate missing variant
       # in the testdata/sumtype canary module.
       - name: go-check-sumtype (all modules + canary)
+        if: steps.changes.outputs.docs_only != 'true'
         run: sh scripts/check-sumtype.sh
 
       # staticcheck over every module in the repo (pinned tool version
       # lives in the script, same `go run` pattern as check-sumtype).
       - name: staticcheck (all modules)
+        if: steps.changes.outputs.docs_only != 'true'
         run: sh scripts/check-staticcheck.sh
 
       # experiments/ hold nested Go modules that `./...` never reaches.
@@ -65,6 +82,7 @@ jobs:
       # not silently rot. Revisit here — not the root checks — if an
       # experiment ever turns flaky or slow.
       - name: go vet + go test (experiments modules)
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           test -d experiments || exit 0
           for mod in $(find experiments -name go.mod | sort); do
@@ -95,8 +113,15 @@ jobs:
       issues: write # the failure step files fuzz-finding issues
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: classify changed paths
+        id: changes
+        run: echo "docs_only=$(sh scripts/ci-docs-only.sh "${{ github.event_name }}" "${{ github.event.pull_request.base.sha }}")" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-go@v7
+        if: steps.changes.outputs.docs_only != 'true'
         with:
           go-version-file: go.mod
 
@@ -104,6 +129,7 @@ jobs:
       # the default -eo pipefail shell still propagates a make
       # failure into the step result.
       - name: make check-fuzz
+        if: steps.changes.outputs.docs_only != 'true'
         run: make check-fuzz 2>&1 | tee check-fuzz.log
 
       # main pushes only: pull_request tokens are read-only, and
