@@ -22,4 +22,4 @@ lane G1監査で、filtering/mergeはpure rebuildへ移行済み、scanner/parse
 
 ## checks
 
-調査/decisionのみ。spec/designのユーザー向け挙動は変えない。docs更新後にrepo共通の `gofmt -l .` / `go vet ./...` / `go test ./...` を実施する。
+調査/decisionのみ。spec/designのユーザー向け挙動は変えない。repo共通の `gofmt -l .` / `go vet ./...` / `go test ./...` は実施しpass。

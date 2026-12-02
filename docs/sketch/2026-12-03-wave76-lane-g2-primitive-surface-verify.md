@@ -22,4 +22,4 @@ lane G1の shim inventoryを使った。`slice_of_list` が ast/parser に重複
 
 ## checks
 
-調査/decisionのみ。docs更新後に repo 共通の `gofmt -l .` / `go vet ./...` / `go test ./...` を実施する。
+調査/decisionのみ。repo共通の `gofmt -l .` / `go vet ./...` / `go test ./...` は実施しpass。
