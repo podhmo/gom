@@ -1,11 +1,10 @@
 package rt
 
 // Slice primitives backing the `Go.Slice` member table — the
-// runtime half of spec section 8.5's read-only slice surface
+// runtime half of spec section 8.5's slice surface
 // (decisions/2026-11-05-go-slice-ops). A `Go.Slice a` is Go's `[]T`
-// itself: every member is a read — nothing here mutates the slice
-// or its elements, so a `Go.Slice` value stays usable without the
-// boundary copies `List` pays.
+// itself: reads avoid the boundary copies `List` pays; `append`
+// follows Go's own result-and-sharing semantics.
 
 // SliceLen is `Go.Slice.length s` — 0 on a nil slice, like `len`.
 func SliceLen[T any](s []T) int64 { return int64(len(s)) }
@@ -25,6 +24,10 @@ func SliceGet[T any](s []T, i int64) (T, bool) {
 // of the same backing array, never a copy. Out-of-range or
 // inverted bounds panic like Go's own slice expression.
 func SliceSub[T any](s []T, lo, hi int64) []T { return s[lo:hi] }
+
+// SliceAppend is `Go.Slice.append s x` — Go's append, including its
+// backing-sharing behavior when the slice has spare capacity.
+func SliceAppend[T any](s []T, x T) []T { return append(s, x) }
 
 // SliceFold is `Go.Slice.fold s f acc` — a left fold over the
 // slice's elements: `acc = f(acc, v)` in index order. The f

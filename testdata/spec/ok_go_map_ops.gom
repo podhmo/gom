@@ -25,3 +25,6 @@ fn missing (m: Go.Map String Int) -> Bool =
     Some _ -> true
     None -> false
   }
+
+fn entries_snapshot (m: Go.Map String Int) -> List (String, Int) =
+  Go.Map.entries m

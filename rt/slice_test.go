@@ -51,6 +51,14 @@ func TestSliceOps(t *testing.T) {
 		t.Fatalf("SliceFold sum = %d, want 60", sum)
 	}
 
+	appended := rt.SliceAppend(s, int64(40))
+	if got := rt.SliceLen(appended); got != 4 {
+		t.Fatalf("SliceLen(SliceAppend(s, 40)) = %d, want 4", got)
+	}
+	if appended[3] != 40 {
+		t.Errorf("SliceAppend last element = %d, want 40", appended[3])
+	}
+
 	// SliceToList is pass-through — it must not clone: the
 	// generated call site wraps the result in list.FromSlice,
 	// which snapshots, so an inner clone would be a second O(n)

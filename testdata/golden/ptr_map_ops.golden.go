@@ -97,3 +97,12 @@ func pairs(m map[string]int64) list.List[rt.Tuple2[string, int64]] {
 	return list.FromSlice(tmp10)
 //line ptr_map_ops.gom:33
 }
+
+//line ptr_map_ops.gom:36
+func entryPairs(m map[string]int64) list.List[rt.Tuple2[string, int64]] {
+//line ptr_map_ops.gom:37
+	tmp11 := rt.MapToList[string, int64](m)
+//line ptr_map_ops.gom:37
+	return list.FromSlice(tmp11)
+//line ptr_map_ops.gom:36
+}

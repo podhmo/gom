@@ -302,14 +302,16 @@ fn slice_ops (gs: Go.Slice Int) -> Int = {
 Every member is a read — `to_list` is the only one that copies.
 `for x in gs { ... }` iterates a `Go.Slice` directly — index order,
 nil iterates zero times, same as Go's `range []T` — so
-`Go.Slice.fold` / `Go.Slice.to_list` are needed only for the fold
-result or a snapshot. The exclusions: `Go.Map` stays E0401, named
+`Go.Slice.append` is Go's `append`: it returns the appended slice and
+shares backing when capacity allows. `Go.Slice.fold` /
+`Go.Slice.to_list` are needed only for the fold result or a snapshot.
+The exclusions: `Go.Map` stays E0401, named
 Go slice types (`Go.Named`-style handles) are out of scope, and
 `Go.String`/`Go.Bytes` iteration is deferred. To mutate, do it on
 the Go side or copy into a `List`; `Go.conv` between `List` and
 `Go.Slice` copies both ways (the same semantics as the implicit
-boundary), so `Go.Slice`-to-`Go.Slice` forwarding is the only
-no-copy path.
+boundary). `Go.Slice`-to-`Go.Slice` forwarding and `Go.Slice.append`
+are the no-copy paths — append follows Go's backing-sharing rules.
 
 ## Copied-`List` warning (W0501)
 
@@ -471,6 +473,9 @@ emits the backing `var` itself because `//go:embed` needs it.)
   the implicit boundary, so only `Go.Slice`-to-`Go.Slice`
   forwarding shares backing. Read a `Go.Slice` in place with the
   `Go.Slice.<op>` members above.
+- `Go.Map.entries m` snapshots a map as a `List (k, v)`; entry order is
+  unspecified, like Go map iteration. `Go.Map.to_list` is the same
+  snapshot kept under the v1 name.
 - Generated `.go` is a normal package: Go code calls Gom functions
   directly; ADTs surface as sealed interfaces (type-switch them);
   `Result` is a tagged struct via `Ok`/`Err`/`Tag()`/`Unwrap()`.

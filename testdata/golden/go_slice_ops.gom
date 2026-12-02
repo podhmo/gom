@@ -19,3 +19,6 @@ fn ops (gs: Go.Slice Int) -> Int = {
 
 fn count (xs: List Int) -> Int =
   Go.Slice.fold (Go.conv xs : Go.Slice Int) (fn n _ -> n + 1) 0
+
+fn append_count (xs: Go.Slice Int) (x: Int) -> Int =
+  Go.Slice.length (Go.Slice.append xs x)

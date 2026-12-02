@@ -73,3 +73,12 @@ func count(xs list.List[int64]) int64 {
 	return rt.SliceFold[int64, int64](tmp8, tmp9, 0)
 //line go_slice_ops.gom:20
 }
+
+//line go_slice_ops.gom:23
+func appendCount(xs []int64, x int64) int64 {
+//line go_slice_ops.gom:24
+	tmp10 := rt.SliceAppend[int64](xs, x)
+//line go_slice_ops.gom:24
+	return rt.SliceLen[int64](tmp10)
+//line go_slice_ops.gom:23
+}
