@@ -167,6 +167,8 @@
 
 - [x] plain multi-result direct tuple要素を post-instantiation nilable payload validationへ含めるか: **含める**（wave74 lane Aとして採択、2026-12-02、[prompts](sketch/2026-12-01-wave74-prompts.md)）。`(T, int64)` の direct tuple要素は single-result `T` と同じ bare nil interface露出として拒否する。`([]T, error)` のcontainer内露出は未決のまま live open questionへ残す
 
+- [x] post-instantiation validationの container内 nested result shapeをどこまで扱うか: **拡張しない**（wave75 lane A2、2026-12-02、[decision](decisions/2026-12-02-go-func-container-nilable-payload-validation.md)、[検証](sketch/2026-12-02-wave75-lane-a2-container-nilable-payload-verify.md)）。container要素内の explicit `Option` は `Go.funcN` raw representationを持たず validation以前に E0510 で拒否され、intentionalなbare nested elementには落とすべき provenanceがない。direct payload shape限定の現行scopeを維持する
+
 - [x] 公開docs siteを versioned documentation にするか: **latest-only**（wave74 lane Cとして採択、2026-12-02、[prompts](sketch/2026-12-01-wave74-prompts.md)）。公開Pagesは main由来 latest/unversioned入口に確定し、v0.1.0固定版やhybrid versioning基盤は作らない。版付きdocs基盤はv0.2以降の roadmap判断へ残す
 
 ## Future work（v1 では扱わないと決めたもの）

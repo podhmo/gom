@@ -1,0 +1,11 @@
+package ex
+
+import go "errors"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// A method-bearing-interface payload wrapped in Option inside List
+// cannot cross the func boundary: the container has no element-wise
+// conversion, so no post-instantiation provenance rule is needed here.
+fn cb () -> Result (List (Option GoError)) GoError = Ok [Some (errors.New "x")]
+fn use () -> Result (List GoError) GoError =
+  goiface.ProtectSlice (Go.func0 cb)
