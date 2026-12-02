@@ -26,4 +26,5 @@
 以下は 2026-11-03 の実装・実行検証で発見、または関連資料から確認したもの。
 未解消項目は網羅的な未実装機能一覧ではない。
 
-- [ ] **design の codegen 中間表現と現行実装がずれている**: design は phase 7 を `Core IR → go/ast`、出力を `go/printer` と説明するが、現行 `internal/codegen/gen.go` は文構造・インデント・`//gomsrc` sentinel を `bytes.Buffer` へ直接書き、`go/ast`/`go/printer` を主に式と型の fragment rendering に使う hybrid emission になっている。[文書](design.md)、[実装](../internal/codegen/gen.go)（podhmo指摘、2026-12-01。解消方向は codegen を go/ast 全体へ戻すのではなく、design/spec 側を現行 hybrid emission に合わせる予定）
+- [x] **design の codegen 中間表現と現行実装がずれている**: design は phase 7 を `Core IR → go/ast`、出力を `go/printer` と説明するが、現行 `internal/codegen/gen.go` は文構造・インデント・`//gomsrc` sentinel を `bytes.Buffer` へ直接書き、`go/ast`/`go/printer` を主に式と型の fragment rendering に使う hybrid emission になっている。[文書](design.md)、[実装](../internal/codegen/gen.go)（podhmo指摘、2026-12-01。解消方向は codegen を go/ast 全体へ戻すのではなく、design/spec 側を現行 hybrid emission に合わせる予定）
+  - 解消: design 側を現行 hybrid emission に合わせた。spec には対象となる内部 emission 記述がないことを確認。[検証](sketch/2026-12-02-wave74-lane-b-codegen-emission-doc-verify.md)
