@@ -10,7 +10,7 @@ wave74 lane Fの最有力候補。imported Gom package memberの `hover` / `peek
 
 ## G2. goast/parser gotchas分類後の導線修整とW0501 precision観測（小〜中）
 
-wave74 lane Gの発見経路整理を反映する。selector resultを関数引数へ渡す括弧、Go named integerの比較conversion、list rest pattern、文字列連結の入口、error nil boundaryを合成recipeとしてguideへ小さく足す。`.gomi` regenerate後diff確認の置き場も整理する。`Ref` + `List` + `Ref.set` のW0501だけ current mainで最小再現を作り、precision bugか意図的なcopied-list警告かを分類する。experiment branchや過去memoのauditは引き続き行わない。
+wave74 lane Gの発見経路整理を反映する。selector resultを関数引数へ渡す括弧、list rest wildcard `.._`、文字列連結の入口、error nil boundaryをguide gap/合成recipeとして小さく足す。`.gomi` regenerate後diff確認の置き場も整理する。`token.Pos`どうし比較はgotchaではないためconversion recipeは追加しない。`Ref` + `List` + `Ref.set` のW0501はparser agentの最小再現確認をfixture化し、precision bugか意図的なcopied-list警告かをdecisionする。experiment branchや過去memoのauditは引き続き行わない。
 
 ## A2. post-instantiation validationのcontainer内 nested result shapeを決める（中・調査/実装）
 
