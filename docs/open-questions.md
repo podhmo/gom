@@ -6,6 +6,9 @@
 
 ### 言語機能
 
+- [ ] Go 互換 API を `.gom` から直接宣言する面をどこまで広げるか: go/ast 移植では Go interface declaration、unexported marker method、uppercase exported top-level const/function、exact な 1-field struct representation が作れず adapter/shim が必要だった。case-based visibility 不採用 decision を単純に覆すのではなく、Go-facing API 向けの限定的な宣言面・emit option・adapter 層のどれで扱うかを、移植 PR と実コードを併読して決める必要がある（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
+- [ ] immutable record と段階的構築/in-place rewrite の境界をどう設計するか: parser/scanner 移植では、Go の mutable struct を育てる処理や node の in-place rewrite を immutable rebuild / helper state / `Ref` へ写す必要があった。record field mutation を言語へ入れるか、mutable builder・`Ptr`・adapter 層で十分かは未決。scoped cleanup が対にする必要がある state 復帰をどこまで保証できるかも同じ調査で見る（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
+- [ ] cyclic function type、ADT variant metadata の runtime discovery、panic/recover 相当を個別に扱うか: visitor、backtracking/bailout、reverse adapter の移植で制約として観測されたが、いずれも言語意味へ影響する大きい論点であり、単一の workaround 群として扱うべきではない。まず go/ast 移植での必要性と代替表現を精査し、必要なものだけ個別 open question / decision へ分ける（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
 
 - [ ] stdlib `str` の最小面を超える文字列操作を広げるか: wave48 lane E で byte length/index/range と `runes` は stdlib package `str` に決着したが、`fold_chars` 相当の中間 List を作らない走査、panic しない slice、Unicode 一般処理は未提供。PR #256 F1 の組み込み `String` module 案自体は採用済み decision と競合するため戻さない（[decision](decisions/2026-11-26-string-byte-surface.md)、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 - [ ] Option を Result へ畳む traverse 系 helper を追加するか: wave49 lane C では `Result.sequence` / `List.traverse_result` の採用が決まり、配置も `Result.sequence` を compiler-owned forwarding member にする方向へ絞った。Option 側 helper は需要と命名が弱く今回は見送り（[prompts](sketch/2026-11-27-wave49-prompts.md)）
@@ -22,6 +25,8 @@
 - [ ] goast/parser探索で得られた Gom/toolchain gotchasをどう分類し導線・機能・roadmapへ反映するか: wave74 lane Gで分類済み（2026-12-02、[lane G検証](sketch/2026-12-02-wave74-lane-g-goast-gotchas-verify.md)）。多くは機能不足ではなくモデル理解の誤りか導線不足で、compiler実装根拠は出なかった。guide cross-reference強化候補、W0501の`Ref List` precision観測、v0.1.0判断と次version roadmapへの影響はこの分類結果を材料に別途判断する
 
 ### Go 相互運用
+
+- [ ] Go slice/map/string/unicode/strconv の primitive surface を stdlib/compiler へどこまで足すか: go/ast/scanner 移植では小さな extern shim が繰り返し必要になり、`Go.conv` が `List (Ptr <Gom type>)` から Go slice への変換を拒否する場面もあった。既存の `str` open question より広く、porting 時に毎回 shim が要る操作を inventory 化し、stdlib API・compiler-owned conversion・extern shim のどの層で引き受けるかを決める（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
 
 - [ ] `gom fix` の sibling `.gom` resolution は build tag や条件付き package 構成をどう扱うか: wave62 lane A は direct sibling `.gom` を name resolution にだけ含め、write allowlist は明示 input に限定した。異なる tag の兄弟 file で同名 binder が意図的に衝突し得る場合の扱いは未決（[lane A 検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
 
