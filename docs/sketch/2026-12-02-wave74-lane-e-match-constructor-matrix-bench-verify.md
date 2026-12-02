@@ -50,9 +50,18 @@ labelは `f`=flat match / `n`=nested match、数字は constructor数、`p`はpa
 
 ## 判断
 
-wave75へ match codegen tuning laneを進めない。理由は、matrixが示す worst cellでも 1.31x / 2.823ns対2.161ns程度で、全cellに再現する構造的悪化として確認できていないためである。最適化前に必要なのは tuningではなく measurement methodologyの改善（更に長い benchtime、cellごとの input case固定効果の確認、direct/opaque inline境界の分離、複数runでの安定性確認）と判断する。
+wave75へ match codegen tuning laneを進めない。理由は、matrixが示す worst cellでも 1.31x / 2.823ns対2.161ns程度で、全cellに再現する構造的悪化として確認できていないためである。最適化前に必要なのは tuningではなく measurement methodologyの改善と判断する。
 
-この判断は tuning禁止や performance作業自体の否定ではない。wave74 scopeどおり、CI閾値・大規模suite恒久化・memory profile整備も追加しない。
+## 次に拡張する方向
+
+拡張するのは constructor/payload matrixの段数ではなく、**測定が意味を持つかを確認する方向**である。次の順で進めるのがよい。
+
+1. **noise floorを確定する**: 現行cellのうち代表3〜4cellだけに絞り、`benchtime` を長くし、複数runで中央値だけでなくばらつきを記録する。1.2〜3.0 ns/opで再現しない差は最適化対象にしない
+2. **input case固定効果を分離する**: constructorごとの分岐予測やpayload参照パターンがcell差を作っていないか、同一shape内で入力caseを固定/シャッフルしたvariantを比較する
+3. **inline境界を分離する**: direct callとopaque callを別labelで残し、generated/handwritten両側でinline有無の寄与を見る。現行のopaque化はhandwritten側だけを不利/有利にしていないかを確認する
+4. **allocation-sensitiveなmatch workloadを1本足す**: 現行matrixは両側0 allocで、小さなscalar dispatchしか見ていない。payload extractionが allocationやcopyへ効くshapeだけを別benchmarkとして足し、ns/op以外のsignalを取る
+
+この拡張で安定した構造的退行が見えた場合だけ、そのshapeへ限定した tuning laneを立てる。逆にnoise floor以下かcell間で符号が入れ替わるなら、generated match最適化は引き続き行わず、benchmark suiteは実利用に近いallocation/dispatch workloadへ重心を移すべきである。CI閾値・大規模suite恒久化・memory profile整備はこの判断ができるまで追加しない。
 
 ## open question更新
 
