@@ -25,5 +25,3 @@
 
 以下は 2026-11-03 の実装・実行検証で発見、または関連資料から確認したもの。
 未解消項目は網羅的な未実装機能一覧ではない。
-
-- [x] **`gom info` の sum variant payload rendering が compile 不可能な `.gomi` を作る**: `(Ptr T)` payload を `Ptr T` へ落とし、出力自体が E0401 になる。wave76 lane G1で current branch 上の最小例で再現。[監査](sketch/2026-12-03-wave76-lane-g1-goast-audit.md)、[実装](../internal/iface/draft.go)。positional payloadをtype argument相当のprecedenceでrenderするよう修正し、生成した `.gomi` の `gom check` round-tripを確認（[wave77 lane B1検証](sketch/2026-12-03-wave77-lane-b1-gomi-ptr-payload-verify.md)）
