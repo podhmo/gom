@@ -242,3 +242,10 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - panic/recover の bailout を使わなくても、少なくとも operand/statement/declaration の recovery は explicit state で再現でき、4 件の invalid input で recovered partial AST が stdlib と deep equality した。「Go の error recovery は panic 前提」という予想より、同期ロジック本体は値と状態だけで写せる。
 - `expect` と `expect2` の違い (mismatch 時に `NoPos` を返すか) は recovered AST の `Rbrace` position に出る。valid input では観測できない差分なので、invalid oracle を足して初めて検出できた。error recovery の検証は「error が出ること」ではなく partial AST の deep equality に寄せる価値がある。
 - `advance` 内で `token.Pos` の大小比較をするには `Go.conv s.pos : Int` が必要だった。`Pos` は Go named int だが、Gom 側では opaque な interop 型として扱われるため演算が直接効かない。position 算術が増えるなら Pos helper の薄い wrapper があるとよい。
+
+## 追記: real Go corpus oracle で見えたこと (2026-12-02)
+
+- GOROOT の `go/ast` / `go/parser` / `go/scanner` / `go/token` から 100KiB 以下の非 test file を対象にした corpus oracle では、24 件の valid file が初回実行でほぼそのまま deep equality した。失敗したのは `go/parser/testdata` 内の意図的に invalid な fixture だけで、parser 本体の未知の不具合は出なかった。small oracle を積み上げたあとの corpus は「新規バグの発見」より「coverage の保証」として機能した。
+- `go/parser/testdata` には valid な fixture も混ざっている。単純に testdata を exclude すると coverage が 24→18 に落ちたため、stdlib parser が受け付けた file だけを oracle 対象にし、invalid fixture は skip 判定にする形が妥当だった。
+- `File.GoVersion` は `//go:build` constraint の評価が必要で、parser の grammar とは独立の依存 (`go/build/constraint`) になる。corpus 比較では両側の GoVersion を normalize して比較した。adapter の narrow boundary 方針と同じく、「grammar に必要ない依存は後回し」が綺麗に効いた例。
+- corpus test の harness は Go 側 (walk + 大小 2 parser + reflect.DeepEqual) に書け、Gom 側の追加実装なしで済んだ。oracle 層を Go test に寄せる分割は引き続き効率がよい。
