@@ -331,7 +331,7 @@
 | [invalid-variant-lazy-error](2026-11-30-invalid-variant-lazy-error.md) | invalid variant panic は遅延 format の error 値にする | 採用 |
 | [local-toolchain-bootstrap](2026-11-30-local-toolchain-bootstrap.md) | local development binary の toolchain bootstrap は source checkout replace にする | 採用（prototype 検証済み） |
 | [metadata-attribute-directive-boundary](2026-11-30-metadata-attribute-directive-boundary.md) | `@`-attribute と `//gom:` directive の選択基準 | 採用 |
-| [module-layout-example-placement](2026-11-30-module-layout-example-placement.md) | module boundary example は examples に project-template 型で置く | 採用 |
+| [module-layout-example-placement](2026-11-30-module-layout-example-placement.md) | module boundary example は examples に project-template 型で置く（一部を [v010-project-template-and-module-layout](2026-12-02-v010-project-template-and-module-layout.md) で置き換え） | 採用 |
 | [module-publish-workflow-boundary](2026-11-30-module-publish-workflow-boundary.md) | module publish workflow は Go module proxy 前提の versioned dependency にする | 採用 |
 | [panic-capture-boundary-adapter](2026-11-30-panic-capture-boundary-adapter.md) | panic capture boundary adapter は project-local `@extern` を正とし、`Go.funcN` は広げない | 採用 |
 | [toolchain-release-preparation](2026-11-30-toolchain-release-preparation.md) | 初回 toolchain release は手動 runbook + 既存 CI freshness gate で行う | 採用 |
@@ -353,4 +353,5 @@
 | [stack-error-ergonomics](2026-12-01-stack-error-ergonomics.md) | stack を持つ error 値生成は stdlib helper ではなく extern recipe を案内する | 採用（prototype 検証済み） |
 | [type-test-gom-methodset-oracle](2026-12-01-type-test-gom-methodset-oracle.md) | declared Gom type の type-test implementability は一元化した method-set oracle で判定する | 採用（prototype 検証済み） |
 | [public-docs-latest-only](2026-12-02-public-docs-latest-only.md) | 公開 documentation site は latest-only とする | 採用 |
+| [v010-project-template-and-module-layout](2026-12-02-v010-project-template-and-module-layout.md) | v0.1.0では `gom init` を project template の正とし module-layout は参照例とする | 採用 |
 <!-- END GENERATED -->
