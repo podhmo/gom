@@ -6,10 +6,12 @@ import (
 	stdparser "go/parser"
 	"go/token"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/podhmo/gom/experiments/goast/adapter"
 	gomast "github.com/podhmo/gom/experiments/goast/ast"
+	"github.com/podhmo/gom/stdlib/option"
 )
 
 func parseGomFile(src string) (*stdast.File, error) {
@@ -209,7 +211,11 @@ func parseGomExpr(src string) (stdast.Expr, error) {
 	if len(result.Errors) != 0 {
 		return nil, fmt.Errorf("gom parser errors: %#v", result.Errors)
 	}
-	node, err := adapter.ToGoNode(gomast.Node_NodeExpr{V0: result.Expr})
+	some, ok := result.Expr.(option.Option_Some[gomast.Expr])
+	if !ok {
+		return nil, fmt.Errorf("gom parser returned no expression: %#v", result.Errors)
+	}
+	node, err := adapter.ToGoNode(gomast.Node_NodeExpr{V0: some.V0})
 	if err != nil {
 		return nil, err
 	}
@@ -272,6 +278,91 @@ func TestParserErrorRecovery(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestParserNestingLimit(t *testing.T) {
+	parenExpr := func(n int) string {
+		return strings.Repeat("(", n) + "0" + strings.Repeat(")", n)
+	}
+
+	t.Run("valid below limit", func(t *testing.T) {
+		fset := token.NewFileSet()
+		src := parenExpr(99998)
+		file := fset.AddFile("input.go", -1, len(src))
+		result := ParseExpr(file, src)
+		if len(result.Errors) != 0 {
+			t.Fatalf("gom parser errors below nesting limit: %#v", result.Errors)
+		}
+		if _, ok := result.Expr.(option.Option_Some[gomast.Expr]); !ok {
+			t.Fatalf("gom parser returned no expression below nesting limit")
+		}
+		if _, err := stdparser.ParseExpr(src); err != nil {
+			t.Fatalf("stdlib parser unexpectedly rejected below-limit input: %v", err)
+		}
+	})
+
+	cases := []struct {
+		name       string
+		src        string
+		wantColumn int
+	}{
+		{"parentheses", parenExpr(99999), 100001},
+		{"binary chain", "0" + strings.Repeat("+0", 99999), 200000},
+		{"selector chain", "x" + strings.Repeat(".y", 99999), 200000},
+		{"composite literals", "[]int" + strings.Repeat("{", 99999) + strings.Repeat("}", 99999), 100004},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			fset := token.NewFileSet()
+			file := fset.AddFile("input.go", -1, len(tc.src))
+			result := ParseExpr(file, tc.src)
+			if _, ok := result.Expr.(option.Option_None[gomast.Expr]); !ok {
+				t.Fatalf("gom parser expression is not None after nesting bailout")
+			}
+			if len(result.Errors) != 1 {
+				t.Fatalf("gom parser error count = %d, want 1: %#v", len(result.Errors), result.Errors)
+			}
+			gotErr := result.Errors[0]
+			if gotErr.Message != "exceeded max nesting depth" {
+				t.Fatalf("gom parser error message = %q", gotErr.Message)
+			}
+			if gotErr.Pos.Line != 1 || gotErr.Pos.Column != tc.wantColumn {
+				t.Fatalf("gom parser error position = %d:%d, want 1:%d", gotErr.Pos.Line, gotErr.Pos.Column, tc.wantColumn)
+			}
+			_, stdErr := stdparser.ParseExpr(tc.src)
+			wantStdErr := fmt.Sprintf("1:%d: exceeded max nesting depth", tc.wantColumn)
+			if stdErr == nil || stdErr.Error() != wantStdErr {
+				t.Fatalf("stdlib error = %v, want %q", stdErr, wantStdErr)
+			}
+		})
+	}
+
+	t.Run("file bailout result", func(t *testing.T) {
+		src := "package p\nvar x = " + parenExpr(99999) + "\n"
+		fset := token.NewFileSet()
+		file := fset.AddFile("input.go", -1, len(src))
+		result := ParseFile(file, src)
+		if len(result.Errors) != 1 {
+			t.Fatalf("gom parser error count = %d, want 1: %#v", len(result.Errors), result.Errors)
+		}
+		gotErr := result.Errors[0]
+		if gotErr.Message != "exceeded max nesting depth" || gotErr.Pos.Line != 2 || gotErr.Pos.Column != 100009 {
+			t.Fatalf("gom parser error = %d:%d %q, want 2:100009 exceeded max nesting depth", gotErr.Pos.Line, gotErr.Pos.Column, gotErr.Message)
+		}
+		got, err := adapter.ToGoNode(gomast.Node_NodeFile{V0: result.File})
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, stdErr := parseStdFile(src)
+		if stdErr == nil {
+			t.Fatalf("stdlib parser unexpectedly accepted over-limit input")
+		}
+		// Object resolution compatibility is outside this experiment's AST surface.
+		want.Scope = nil
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("bailout file mismatch:\ngot  %#v\nwant %#v", got, want)
+		}
+	})
 }
 
 func TestParserOracleParseExpr(t *testing.T) {

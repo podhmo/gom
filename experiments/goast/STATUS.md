@@ -129,7 +129,15 @@ corpus oracle parses 24 valid non-test files up to 100KiB from GOROOT's
 `go/ast`, `go/parser`, `go/scanner`, and `go/token` packages (including valid
 `testdata` fixtures, with one intentionally invalid fixture skipped) and
 compares complete `go/ast.File` deep equality including `File.GoVersion`
-extracted from `//go:build` constraints. Nesting limits, error recovery in
+extracted from `//go:build` constraints. Go's `nestLev` limit is also in
+place: the parser tracks the same entry points and iterative primary/binary
+nesting counts with explicit state rather than panic/recover, emits
+`exceeded max nesting depth` at the Go position, stops advancing after the
+bailout, returns the empty recovery `File` shape for `ParseFile`, and uses
+`Option` for the `ParseExpr` result because the Go API returns a nil
+expression after bailout. Nesting oracle cases cover the below-limit
+boundary, deep parentheses, flat binary and selector chains, nested composite
+literals, and the empty-file bailout result. Error recovery in
 type/parameter/spec internals, exact error messages/positions, bailout-style
 error capping, and exact `parser.Mode` behavior (comments are currently
 always parsed) remain unimplemented.

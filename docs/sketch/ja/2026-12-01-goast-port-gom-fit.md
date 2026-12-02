@@ -265,3 +265,12 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 
 - Go parser は `<-` unary の直後が channel type だったとき、in-place な代入列 (`arrow, typ.Begin, typ.Arrow = typ.Arrow, arrow, arrow`) で木を書き換える。immutable な Gom では「上から降りながら再構築し、下から上へ再構築済み child を返す」再帰で同じ意味論を書けた。多重代入は `(rebuilt, final_dir, final_arrow)` の tuple 返しに落とせるが、loop の継続条件 (親の元 dir) と子への遷移の依存関係を読み解く必要があり、この種の in-place 書き換えは写す側の頭の中でデータフローを一度明示化しないといけない。
 - 再帰に書き直した結果、Go の loop より「dir==SEND かつ value が chan type のときだけ再帰する」という構造が明白になった。写し直しが必ずしも悪い方向ではなく、semantics の露出という点では idiomatic 側に寄っている。
+
+## 追記: nesting limit 移植で見えたこと (2026-12-02)
+
+- Go parser の `incNestLev` / `decNestLev` は 7 箇所だけで、再帰 depth だけでなく primary suffix chain や binary operator chain のような「 iterative だが出力木が深くなる箇所」も count している。Gom では `ParserState` に `nest_lev` / `nest_bailed` を持たせ、loop helper へ count `n` を渡して終端で `nest_lev - n` に戻す形で同じ計量を写せた。`Ref` 更新だけで実装でき、言語機能としての不足ではない。
+- 一方で Go は上限超過を `panic(bailout{})` で API 境界まで一気に unwind する。Gom に panic/recover がないため、「bail 後は error を追加しない」「`next` を EOF へ寄せて parse loop を終わらせる」「entry function は dummy node を返す」という explicit state が必要になった。結果として valid input では差が出ないが、panic による non-local exit を写す箇所では制御フローをデータとして設計し直す必要がある。
+- Go の `defer decNestLev(incNestLev(p))` に相当する対応は、body function を分けて wrapper が `nest_enter` / `nest_dec` を挟む形にすると書きやすかった。ただしこれは規約であり、compiler が対の漏れを検査してくれるわけではない。scoped cleanup や linear/affine な使用回数チェックがあると安心できる領域。
+- `ParseExpr` は bailout 時に nil expression を返す。closed ADT には nil が入らないため、Gom の public result は `Option Expr` にする必要があった。Go interface type の nilability は ADT 化したときに自然には消えず、boundary の型を `Option` に変える判断が必要になる代表例。
+- `ParseFile` 側は Go API が bailout recovery で empty File を保証するため、Gom 側も explicit に empty File を構築すれば nil を公開せずに済んだ。ただし recovery File には object-resolution 系の `Scope` が stdlib では作られるため、この experiment が除外している object-resolution surface だけは oracle 側で normalize が必要だった。
+- nesting oracle は 100k 規模の入力になるが、Go interop の `token.File` と immutable AST のままでも 1 件あたり 0.1–0.6 秒程度で完了した。少なくともこの workload では generated Go の再帰と refcount 相当の値構築が実用上問題なかった。
