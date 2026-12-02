@@ -28,6 +28,8 @@ type ParserState = {
   line_comment: Ptr ast.CommentGroup,
   sync_pos: token.Pos,
   sync_cnt: Int,
+  top: Bool,
+  go_version: String,
 }
 
 fn scan_options () -> scanner.ScanOptions = { scan_comments = true, dont_insert_semis = false }
@@ -57,7 +59,16 @@ fn add_error (p: Ref ParserState) (pos: token.Pos) (message: String) -> Unit = {
 fn next0 (p: Ref ParserState) -> Unit = {
   let s = Ref.get p
   let t = scanner.scan s.sc
-  Ref.set p { s with pos = t.pos, tok = t.tok, lit = t.lit }
+  if t.tok == token.COMMENT {
+    if s.top && str.length t.lit >= 10 && str.slice 0 10 t.lit == "//go:build" {
+      let v = go_build_version t.lit
+      Ref.set p { s with pos = t.pos, tok = t.tok, lit = t.lit, go_version = v }
+    } else {
+      Ref.set p { s with pos = t.pos, tok = t.tok, lit = t.lit }
+    }
+  } else {
+    Ref.set p { s with pos = t.pos, tok = t.tok, lit = t.lit, top = false }
+  }
 }
 
 fn line_for (p: Ref ParserState) (pos: token.Pos) -> Int =
@@ -154,6 +165,8 @@ fn init_parser (file: Ptr token.File) (src: String) -> Ref ParserState = {
       line_comment = Go.nil (),
       sync_pos = token.NoPos,
       sync_cnt = 0,
+      top = true,
+      go_version = "",
     }
   next p
   p
@@ -2098,7 +2111,7 @@ fn parse_file (file: Ptr token.File) (src: String) -> ParseResult = {
       imports = slice_of_list (List.rev s.imports_rev),
       unresolved = Go.nil (),
       comments = slice_of_list (List.rev s.comments_rev),
-      go_version = "",
+      go_version = s.go_version,
     })
   { file = result_file, errors = errors }
 }

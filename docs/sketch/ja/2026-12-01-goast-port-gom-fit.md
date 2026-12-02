@@ -249,3 +249,8 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `go/parser/testdata` には valid な fixture も混ざっている。単純に testdata を exclude すると coverage が 24→18 に落ちたため、stdlib parser が受け付けた file だけを oracle 対象にし、invalid fixture は skip 判定にする形が妥当だった。
 - `File.GoVersion` は `//go:build` constraint の評価が必要で、parser の grammar とは独立の依存 (`go/build/constraint`) になる。corpus 比較では両側の GoVersion を normalize して比較した。adapter の narrow boundary 方針と同じく、「grammar に必要ない依存は後回し」が綺麗に効いた例。
 - corpus test の harness は Go 側 (walk + 大小 2 parser + reflect.DeepEqual) に書け、Gom 側の追加実装なしで済んだ。oracle 層を Go test に寄せる分割は引き続き効率がよい。
+
+## 追記: GoVersion 移植で見えたこと (2026-12-02)
+
+- `//go:build` constraint の評価は grammar ではなく依存 library (`go/build/constraint`) の仕事なので、Gom へ写さず extern helper 1 本 (`go_build_version: String -> String`) に閉じ込めた。Go error を Gom 側で nil check する必要がなく、interop boundary としてはこの形が一番薄い。
+- `top` (package clause 前か) と `goVersion` は `next0` の raw scan 層に足すだけで済んだ。comment-aware な `next` に入れなくてよいのは、Go 本体も scan loop 内で処理しているためで、層の対応がそのまま保てた。

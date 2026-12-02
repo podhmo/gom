@@ -172,6 +172,8 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 		"// first\n// second\npackage p\n",
 		"// detached\n\n// Package p documents the package.\npackage p\n",
 		"/* multi\nline */\npackage p\n",
+		"//go:build go1.18\n\npackage p\n",
+		"//go:build go1.18 && linux\n\npackage p\n",
 	}
 	for i, src := range cases {
 		t.Run(fmt.Sprintf("case%d", i), func(t *testing.T) {

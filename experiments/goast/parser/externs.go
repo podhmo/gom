@@ -12,3 +12,6 @@ func gomExternWitnessSliceOfList[A any]() {
 	var _ func(list.List[A]) []A = sliceOfList
 //line parser/externs.gom:4
 }
+
+//line parser/externs.gom:7
+var _ func(string) string = goBuildVersion

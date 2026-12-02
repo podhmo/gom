@@ -1,7 +1,6 @@
 package parser
 
 import (
-	stdast "go/ast"
 	"go/build"
 	stdparser "go/parser"
 	"go/token"
@@ -12,12 +11,6 @@ import (
 	"strings"
 	"testing"
 )
-
-func clearGoVersion(f *stdast.File) {
-	if f != nil {
-		f.GoVersion = ""
-	}
-}
 
 func TestParserOracleRealGoCorpus(t *testing.T) {
 	goroot := build.Default.GOROOT
@@ -52,8 +45,6 @@ func TestParserOracleRealGoCorpus(t *testing.T) {
 				if nerr != 0 {
 					t.Fatalf("gom parser reported %d errors", nerr)
 				}
-				clearGoVersion(got)
-				clearGoVersion(want)
 				if !reflect.DeepEqual(got, want) {
 					t.Fatalf("file mismatch:\ngot  %#v\nwant %#v", got, want)
 				}
