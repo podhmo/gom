@@ -1,29 +1,29 @@
 # wave76 prompts
 
 - 日付: 2026-12-02
-- 状態: wave76開始見送り（2026-12-02、podhmo採否）。lane候補は採択されていない
-- 入力: [wave75 round](2026-12-02-wave75-round.md)、[open-questions](../open-questions.md)、[TODO](../../TODO.md)
+- 状態: 採択候補（podhmoコメントで概ね承認。v0.1.0は初リリースなので後方互換維持を前提としない）
+- 入力: [wave75 round](2026-12-02-wave75-round.md)、[open-questions](../open-questions.md)、[TODO](../../TODO.md)、[PR #465](https://github.com/podhmo/gom/pull/465)、[go/ast / scanner 移植レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)
 
-## I2. `gom ide` dependency `.gomi` navigationをdogfoodし次のboundaryを決める（小〜中・調査中心）
+## D. `gom ide` の発見導線とCLI命名を決める（小）
 
-wave75 lane Iで入れた hover/peek-def `.gomi` definitionを、repo内exampleと実際の編集シナリオで使う。definition表示の精度、module layout、interface freshness、位置ずれの観測を集め、次に implementation `.gom` jump / reference index / rename / workspace search のどれを扱うか、あるいはdogfood不足で保留にするかを決める。大きなreference index実装はこのlaneに含めない。
+bare binaryで `gom -h` と embedded skillだけが使える状態を前提に、dependency definition/type inspection が必要な利用者・agentが到達できるかを決める。`gom ide` のまま help/skill cross-referenceを強めるか、`gom inspect` などへrenameするか、entrypointの形自体を変えるかを決める。v0.1.0は初リリースなので後方互換維持やaliasを前提にしない。採用内容が小さければhelp/skill/specと必要なCLI変更まで行う。
 
-## M. nested位置のmethod-bearing interface representationを調査する（中〜大・調査/decision）
+## G1. go/ast/scanner移植PRとレポートを全量監査する（中〜大・調査）
 
-wave75 lane A2でgeneric validationを拡張しない理由になった論点。`List GoError`、tuple payloadの外側、Go struct field、slice/map/pointer/channel要素など nested位置でnilable interfaceを `Option` として表すか、現行bare mappingを維持するかを調査する。import mapping、`.gomi` 表現、emitされるelement-wise conversion有無、後方互換への影響を整理し、採用/非採用のdecisionまで行う。実装はscope外。
+TODO GOAST-1。PR #465の実際の移植コード、workaround、adapter、レポートを併読し、粗い不足列挙を (a) 既存decisionで済むもの、(b) open question化するもの、(c) 明確なbug/TODOへ落とすもの、(d) v0.1後roadmap候補へ留めるもの、へ分類する。後続G2/G3/G4の入力を確定させる。
 
-## T. `gom fix` sibling `.gom` resolutionとbuild tag境界を決める（小〜中・調査/decision）
+## G2. Go primitive surfaceの担当層を決める（中・調査/decision）
 
-wave62 lane Aで残った open question。異なるbuild tagの sibling `.gom` で同名binderが意図的に衝突し得る場合、name resolutionへ含める規則をどうするか決める。現行挙動のfixture probe、Go側のpackage semantics、fix write allowlistとの関係を整理する。実装は採用内容が小さい場合のみ。
+G1の結果を使い、slice/map/string/unicode/strconvで繰り返されたextern shimと、`Go.conv` のcontainer/nested変換制約をinventory化する。stdlib API、compiler-owned conversion、extern shim、adapter層のどこで引き受けるかを決める。実装は明確に小さい修正だけに限定する。
 
-## U. UTF-16 diagnostic position helperのdead APIを残すか決める（小）
+## G3. Go互換宣言面の設計を決める（中〜大・調査/decision）
 
-production callerのないUTF-16 conversion helperについて、将来LSP復帰に備えて残すか、使われるまで削除するかを決める。残すならテストと所有方針を明確化し、削除なら小さく実装する。
+G1の結果を使い、Go interface declaration、unexported marker method、uppercase exported const/function、exact 1-field struct representationを `.gom` から直接作る面が必要か決める。case-based visibility不採用 decisionを単純に覆すのではなく、Go-facing API向けの限定的な宣言面・emit option・adapter層のどれで扱うかを整理する。実装は基本scope外。
 
-## E3. rotation/allocation中心のbenchmark baselineを取り直す（小〜中・計測のみ）
+## G4. mutation/control/runtime論点を個別化する（中・調査/decision）
 
-wave75 lane E2で整えたmethodologyを使い、fixed inputではなくshuffled rotationとallocation込みworkloadを中心に安定したbaselineを記録する。spreadが小さい形状で構造的退行が見えるかだけを判断し、見えた場合でもtuning実装は次wave以降へ分ける。CI閾値・大規模suite恒久化・memory profileは引き続き入れない。
+G1の結果を使い、immutable rebuild vs mutable builder、Goのin-place rewrite、backtracking/error recoveryで必要なbracket/cleanup、cyclic function type、ADT variant metadata runtime discovery、panic/recover相当を個別の論点へ分ける。採用実装ではなく、次wave以降のdecision candidateと非採用候補を確定する。
 
 ## 実行上の注意
 
-wave76は開始しない採否になったため、ここに列挙したlane候補は未採択のまま保留する。再開時に採否をやり直す。
+順序は `D → G1 → G2 → G3 → G4`。1 lane = 1 branch = 1 PR。前lane未mergeならchainして積み、GitHub stacked PRsの規範に従う。mergeはpodhmo。G2/G3/G4はG1の監査結果で範囲を確定し、不足が大きい場合は実装ではなくdecisionとledger整理で閉じる。E3 benchmark再測定、I2 ide dogfood、T build-tag境界、U UTF-16 dead APIは今回のwave76対象から外し、後続waveで再評価する。
