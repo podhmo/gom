@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **GOAST-1 go/ast/scanner 移植 PR とレポートを併読し、Gom の機能不足を分類する**: [PR #465](https://github.com/podhmo/gom/pull/465) と [go/ast / scanner 移植から見えた Gom の充足・不足](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md) を対象に、実際の移植コード・workaround・adapter まで確認する。粗い機能不足列挙だけでは仕様化可否を判断できないため、1 lane または 1 wave 相当の調査として、(a) 既存 decision で済むもの、(b) open question 化するもの、(c) 明確な bug/TODO へ落とすもの、(d) v0.1 後 roadmap 候補に留めるものへ分類する（依存: なし）
+- [x] **GOAST-1 go/ast/scanner 移植 PR とレポートを併読し、Gom の機能不足を分類する**: [PR #465](https://github.com/podhmo/gom/pull/465) と [go/ast / scanner 移植から見えた Gom の充足・不足](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md) を対象に、実際の移植コード・workaround・adapter まで確認する。粗い機能不足列挙だけでは仕様化可否を判断できないため、1 lane または 1 wave 相当の調査として、(a) 既存 decision で済むもの、(b) open question 化するもの、(c) 明確な bug/TODO へ落とすもの、(d) v0.1 後 roadmap 候補に留めるものへ分類する（依存: なし）
 
 ### examples
 
@@ -55,3 +55,5 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
+
+- [ ] **GOMI-PTR-PAYLOAD `gom info` が sum variant payload `(Ptr T)` の括弧を落とす**: `type X = | A (Ptr Y)` を持つ package で `gom info -o -` が `| A Ptr Y` を出力し、再読み込みすると `Ptr takes 1 type argument(s), got 0` になる。`gom info` の出力は compile 可能な interface draft でなければならない。再現と分類は [wave76 lane G1監査](docs/sketch/2026-12-03-wave76-lane-g1-goast-audit.md)（依存: なし）
