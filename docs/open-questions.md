@@ -6,6 +6,9 @@
 
 ### 言語機能
 
+- [ ] Go 互換 API を `.gom` から直接宣言する面をどこまで広げるか: go/ast 移植では Go interface declaration、unexported marker method、uppercase exported top-level const/function、exact な 1-field struct representation が作れず adapter/shim が必要だった。case-based visibility 不採用 decision を単純に覆すのではなく、Go-facing API 向けの限定的な宣言面・emit option・adapter 層のどれで扱うかを、移植 PR と実コードを併読して決める必要がある（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
+- [ ] immutable record と段階的構築/in-place rewrite の境界をどう設計するか: parser/scanner 移植では、Go の mutable struct を育てる処理や node の in-place rewrite を immutable rebuild / helper state / `Ref` へ写す必要があった。record field mutation を言語へ入れるか、mutable builder・`Ptr`・adapter 層で十分かは未決。scoped cleanup が対にする必要がある state 復帰をどこまで保証できるかも同じ調査で見る（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
+- [ ] cyclic function type、ADT variant metadata の runtime discovery、panic/recover 相当を個別に扱うか: visitor、backtracking/bailout、reverse adapter の移植で制約として観測されたが、いずれも言語意味へ影響する大きい論点であり、単一の workaround 群として扱うべきではない。まず go/ast 移植での必要性と代替表現を精査し、必要なものだけ個別 open question / decision へ分ける（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
 
 - [ ] stdlib `str` の最小面を超える文字列操作を広げるか: wave48 lane E で byte length/index/range と `runes` は stdlib package `str` に決着したが、`fold_chars` 相当の中間 List を作らない走査、panic しない slice、Unicode 一般処理は未提供。PR #256 F1 の組み込み `String` module 案自体は採用済み decision と競合するため戻さない（[decision](decisions/2026-11-26-string-byte-surface.md)、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 - [ ] Option を Result へ畳む traverse 系 helper を追加するか: wave49 lane C では `Result.sequence` / `List.traverse_result` の採用が決まり、配置も `Result.sequence` を compiler-owned forwarding member にする方向へ絞った。Option 側 helper は需要と命名が弱く今回は見送り（[prompts](sketch/2026-11-27-wave49-prompts.md)）
@@ -23,6 +26,8 @@
 
 ### Go 相互運用
 
+- [ ] Go slice/map/string/unicode/strconv の primitive surface を stdlib/compiler へどこまで足すか: go/ast/scanner 移植では小さな extern shim が繰り返し必要になり、`Go.conv` が `List (Ptr <Gom type>)` から Go slice への変換を拒否する場面もあった。既存の `str` open question より広く、porting 時に毎回 shim が要る操作を inventory 化し、stdlib API・compiler-owned conversion・extern shim のどの層で引き受けるかを決める（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
+
 - [ ] `gom fix` の sibling `.gom` resolution は build tag や条件付き package 構成をどう扱うか: wave62 lane A は direct sibling `.gom` を name resolution にだけ含め、write allowlist は明示 input に限定した。異なる tag の兄弟 file で同名 binder が意図的に衝突し得る場合の扱いは未決（[lane A 検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
 
 ### 最適化
@@ -32,6 +37,8 @@
 - [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave74 lane Eでは constructor matrix measurement-only を測定し、wave75 lane E2では測定方法を noise-first で安定化した（2026-12-02、[lane E検証](sketch/2026-12-02-wave74-lane-e-match-constructor-matrix-bench-verify.md)、[lane E2検証](sketch/2026-12-02-wave75-lane-e2-bench-methodology-verify.md)、[decision](decisions/2026-12-02-generated-code-benchmark-methodology.md)）。fixed-input scalar matrixの小さい差は input case固定効果と測定spreadを分離できず、allocation込みworkloadでは構造的退行が見えないため tuningへは進まない。次は rotation/allocation workload中心で安定した差が出るかを見てから、大規模 suite・memory profile・shape限定tuningの採否を決める
 
 ### ツール
+
+- [ ] `gom ide` の名前と発見導線は sufficient か: PR #475 review で、bare binary + `gom -h` + skill だけの環境では、dependency definition/type inspection が必要な agent が `ide` という editor 向け命名から `gom ide -h` へ辿り着けない可能性が指摘された。`gom inspect` などの rename/alias、root help 文言、skill の discovery section、`gom info` からの cross-reference のどこまでを v0.1.0 前に入れるか未決（[PR #475](https://github.com/podhmo/gom/pull/475#issuecomment-7348527365)）
 
 - [ ] `gom ide` vertical sliceを cross-package navigationやreferencesへ広げるか: wave73では v0.1.0 readiness優先のため見送り、wave74 lane Fでは需要調査と `experiments/` 相当の小さい実験・レポートを行い、unit外 definition（dependency `.gomi` へのdefinition表示 / peek-def）を次waveの最有力vertical sliceとして提案した（2026-12-02、[prompts](sketch/2026-12-01-wave74-prompts.md)、[lane F検証](sketch/2026-12-02-wave74-lane-f-gom-ide-boundary-verify.md)）。wave75 lane Iでproduction統合済み。cross-package implementation jump、reference index、rename、workspace fuzzy search、registry doc searchの採否はこのsliceのdogfood観測後に決める（[lane B検証](sketch/2026-12-01-wave72-lane-b-gom-ide-verify.md)）
 
