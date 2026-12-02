@@ -42,8 +42,8 @@ type ParserState = {
   errors_rev: List ParseError,
   imports_rev: List (Ptr ast.ImportSpec),
   comments_rev: List (Ptr ast.CommentGroup),
-  lead_comment: Ptr ast.CommentGroup,
-  line_comment: Ptr ast.CommentGroup,
+  lead_comment: Option (Ptr ast.CommentGroup),
+  line_comment: Option (Ptr ast.CommentGroup),
   sync_pos: token.Pos,
   sync_cnt: Int,
   top: Bool,
@@ -215,26 +215,29 @@ fn consume_comment_group (p: Ref ParserState) (n: Int) -> (Ptr ast.CommentGroup,
   (group, endline)
 }
 
-fn consume_successor_comments_loop (p: Ref ParserState) (endline: Int) (comment: Ptr ast.CommentGroup) -> (
-  Ptr ast.CommentGroup,
+fn consume_successor_comments_loop (p: Ref ParserState) (endline: Int) (comment: Option (Ptr ast.CommentGroup)) -> (
+  Option (Ptr ast.CommentGroup),
   Int,
 ) = {
   let s = Ref.get p
   if s.tok == token.COMMENT {
     let (group, endline2) = consume_comment_group p 1
-    consume_successor_comments_loop p endline2 group
+    consume_successor_comments_loop p endline2 (Some group)
   } else { (comment, endline) }
+}
+
+fn comment_group_ptr (comment: Option (Ptr ast.CommentGroup)) -> Ptr ast.CommentGroup = match comment {
+  Some group -> group
+  None -> Go.nil ()
 }
 
 fn next (p: Ref ParserState) -> Unit = {
   let s0 = Ref.get p
   if s0.nest_bailed {
-    (Ref.set
-      p
-      { s0 with tok = token.EOF, lit = "", lead_comment = Go.nil (), line_comment = Go.nil () })
+    Ref.set p { s0 with tok = token.EOF, lit = "", lead_comment = None, line_comment = None }
   } else {
     let prev = s0.pos
-    Ref.set p { s0 with lead_comment = Go.nil (), line_comment = Go.nil () }
+    Ref.set p { s0 with lead_comment = None, line_comment = None }
     next0 p
     let s1 = Ref.get p
     if s1.tok == token.COMMENT {
@@ -242,10 +245,10 @@ fn next (p: Ref ParserState) -> Unit = {
         let (comment, endline) = consume_comment_group p 0
         let s2 = Ref.get p
         if line_for p s2.pos != endline || s2.tok == token.SEMICOLON || s2.tok == token.EOF {
-          Ref.set p { s2 with line_comment = comment }
+          Ref.set p { s2 with line_comment = Some comment }
         } else { () }
       } else { () }
-      let (comment, endline) = consume_successor_comments_loop p (-1) (Go.nil ())
+      let (comment, endline) = consume_successor_comments_loop p (-1) None
       let s4 = Ref.get p
       if endline + 1 == line_for p s4.pos { Ref.set p { s4 with lead_comment = comment } } else {
         ()
@@ -271,8 +274,8 @@ fn init_parser (file: Ptr token.File) (src: String) (mode: Mode) -> Ref ParserSt
       errors_rev = [],
       imports_rev = [],
       comments_rev = [],
-      lead_comment = Go.nil (),
-      line_comment = Go.nil (),
+      lead_comment = None,
+      line_comment = None,
       sync_pos = token.NoPos,
       sync_cnt = 0,
       top = true,
@@ -314,8 +317,8 @@ fn expect_semi (p: Ref ParserState) -> Ptr ast.CommentGroup = {
     if s.tok == token.COMMA { error_expected p s.pos (quoted_token_string token.SEMICOLON) } else {
       ()
     }
-    if s.lit == ";" { next p; (Ref.get p).line_comment } else {
-      let comment = s.line_comment
+    if s.lit == ";" { next p; comment_group_ptr ((Ref.get p).line_comment) } else {
+      let comment = comment_group_ptr s.line_comment
       next p
       comment
     }
@@ -1402,7 +1405,7 @@ fn finish_struct_field (p: Ref ParserState) (doc: Ptr ast.CommentGroup) (names: 
 }
 
 fn parse_struct_field_decl (p: Ref ParserState) -> Ptr ast.Field = {
-  let doc = (Ref.get p).lead_comment
+  let doc = comment_group_ptr ((Ref.get p).lead_comment)
   let s0 = Ref.get p
   if s0.tok == token.IDENT {
     let first = parse_ident p
@@ -1584,7 +1587,7 @@ fn with_field_doc_comment (field: Ptr ast.Field) (doc: Ptr ast.CommentGroup) (co
 fn parse_interface_fields_loop (p: Ref ParserState) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field) = {
   let s = Ref.get p
   if s.tok == token.IDENT {
-    let doc = s.lead_comment
+    let doc = comment_group_ptr s.lead_comment
     let field0 = parse_method_spec p
     let comment = expect_semi p
     parse_interface_fields_loop p [with_field_doc_comment field0 doc comment, ..acc]
@@ -2360,12 +2363,12 @@ fn parse_value_spec (p: Ref ParserState) (doc: Ptr ast.CommentGroup) (keyword: t
 fn parse_import_spec_list_loop (p: Ref ParserState) (acc: List ast.Spec) -> List ast.Spec = {
   let s = Ref.get p
   if s.tok == token.RPAREN || s.tok == token.EOF { List.rev acc } else {
-    parse_import_spec_list_loop p [parse_import_spec p s.lead_comment, ..acc]
+    parse_import_spec_list_loop p [parse_import_spec p (comment_group_ptr s.lead_comment), ..acc]
   }
 }
 
 fn parse_gen_import (p: Ref ParserState) -> ast.Decl = {
-  let doc = (Ref.get p).lead_comment
+  let doc = comment_group_ptr ((Ref.get p).lead_comment)
   let pos = expect p token.IMPORT
   let s0 = Ref.get p
   if s0.tok == token.LPAREN {
@@ -2398,12 +2401,15 @@ fn parse_gen_import (p: Ref ParserState) -> ast.Decl = {
 fn parse_value_spec_list_loop (p: Ref ParserState) (keyword: token.Token) (acc: List ast.Spec) -> List ast.Spec = {
   let s = Ref.get p
   if s.tok == token.RPAREN || s.tok == token.EOF { List.rev acc } else {
-    parse_value_spec_list_loop p keyword [parse_value_spec p s.lead_comment keyword, ..acc]
+    (parse_value_spec_list_loop
+      p
+      keyword
+      [parse_value_spec p (comment_group_ptr s.lead_comment) keyword, ..acc])
   }
 }
 
 fn parse_gen_value (p: Ref ParserState) (keyword: token.Token) -> ast.Decl = {
-  let doc = (Ref.get p).lead_comment
+  let doc = comment_group_ptr ((Ref.get p).lead_comment)
   let pos = expect p keyword
   let s0 = Ref.get p
   if s0.tok == token.LPAREN {
@@ -2578,12 +2584,12 @@ fn parse_type_spec (p: Ref ParserState) (doc: Ptr ast.CommentGroup) -> ast.Spec 
 fn parse_type_spec_list_loop (p: Ref ParserState) (acc: List ast.Spec) -> List ast.Spec = {
   let s = Ref.get p
   if s.tok == token.RPAREN || s.tok == token.EOF { List.rev acc } else {
-    parse_type_spec_list_loop p [parse_type_spec p s.lead_comment, ..acc]
+    parse_type_spec_list_loop p [parse_type_spec p (comment_group_ptr s.lead_comment), ..acc]
   }
 }
 
 fn parse_gen_type (p: Ref ParserState) -> ast.Decl = {
-  let doc = (Ref.get p).lead_comment
+  let doc = comment_group_ptr ((Ref.get p).lead_comment)
   let pos = expect p token.TYPE
   let s0 = Ref.get p
   if s0.tok == token.LPAREN {
@@ -2614,7 +2620,7 @@ fn parse_gen_type (p: Ref ParserState) -> ast.Decl = {
 }
 
 fn parse_func_decl (p: Ref ParserState) -> ast.Decl = {
-  let doc = (Ref.get p).lead_comment
+  let doc = comment_group_ptr ((Ref.get p).lead_comment)
   let pos = expect p token.FUNC
   let s0 = Ref.get p
   let recv = if s0.tok == token.LPAREN { parse_parameters p false } else { Go.nil () }
@@ -2713,7 +2719,7 @@ fn parse_file (file: Ptr token.File) (src: String) (mode: Mode) -> ParseResult =
   if List.length s_initial.errors_rev != 0 {
     { file = empty_file file, errors = parser_errors s_initial }
   } else {
-    let doc = (Ref.get p).lead_comment
+    let doc = comment_group_ptr ((Ref.get p).lead_comment)
     let package_pos = expect p token.PACKAGE
     let name = parse_ident p
     let s_name = Ref.get p
