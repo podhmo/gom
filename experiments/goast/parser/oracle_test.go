@@ -366,6 +366,45 @@ func TestParserTypeAndParameterRecovery(t *testing.T) {
 	}
 }
 
+func TestParserLessCommonErrorRecovery(t *testing.T) {
+	cases := []string{
+		"package p\nfunc f() { x, y++ }\n",
+		"package p\nfunc f() { if x = true { } }\n",
+		"package p\nfunc f() { if var x = true; x { } }\n",
+		"package p\nfunc f() { if x\n{ } }\n",
+		"package p\nfunc f() { switch x = y { case 1: } }\n",
+		"package p\nfunc f() { switch x = v.(type) { case int: } }\n",
+		"package p\nfunc f() { for a, b, c := range xs { } }\n",
+		"package p\nfunc f() { select { case a, b <- x: } }\n",
+		"package p\nfunc f() { select { case a, b, c = <-ch: } }\n",
+		"package p\nfunc f() { select { case a, b: } }\n",
+		"package p\ntype X T[]\n",
+		"package p\ntype X T[int string]\n",
+		"package p\ntype X T[int\nstring]\n",
+	}
+	for i, src := range cases {
+		t.Run(fmt.Sprintf("less_common%d", i), func(t *testing.T) {
+			got, gomErrs, err := parseGomFileWithErrors(src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(gomErrs) == 0 {
+				t.Fatalf("expected gom parse errors for %q", src)
+			}
+			want, stdErr := parseStdFile(src)
+			if stdErr == nil {
+				t.Fatalf("expected stdlib parse error for %q", src)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("recovered file mismatch:\ngot  %#v\nwant %#v", got, want)
+			}
+			if gotErrs, wantErrs := gomErrorStrings(gomErrs), stdErrorStrings(stdErr); !reflect.DeepEqual(gotErrs, wantErrs) {
+				t.Fatalf("error mismatch:\ngot  %q\nwant %q", gotErrs, wantErrs)
+			}
+		})
+	}
+}
+
 func stdErrorStringsOrNil(err error) []string {
 	if err == nil {
 		return nil
