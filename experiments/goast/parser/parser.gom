@@ -14,9 +14,25 @@ type ParseResult = { file: Ptr ast.File, errors: List ParseError }
 
 type ParseExprResult = { expr: Option ast.Expr, errors: List ParseError }
 
+type alias Mode = Int
+
+let package_clause_only: Mode = 1
+
+let imports_only: Mode = 2
+
+let parse_comments: Mode = 4
+
+let declaration_errors: Mode = 16
+
+let all_errors: Mode = 32
+
+fn mode_has (mode: Mode) (bit: Mode) -> Bool = mode &&& bit != 0
+
 type ParserState = {
   file: Ptr token.File,
   sc: Ref scanner.ScannerState,
+  mode: Mode,
+  scan_error_count: Int,
   pos: token.Pos,
   tok: token.Token,
   lit: String,
@@ -90,26 +106,63 @@ fn add_error (p: Ref ParserState) (pos: token.Pos) (message: String) -> Unit = {
   let s = Ref.get p
   if s.nest_bailed { () } else {
     let epos = s.file.Position pos
-    let same_line = match s.errors_rev {
-      [last, .._] -> last.pos.Line == epos.Line
-      [] -> false
-    }
-    if same_line { () } else {
-      if List.length s.errors_rev > 10 { Ref.set p { s with nest_bailed = true } } else {
-        Ref.set p { s with errors_rev = [{ pos = epos, message = message }, ..s.errors_rev] }
+    if mode_has s.mode all_errors {
+      Ref.set p { s with errors_rev = [{ pos = epos, message = message }, ..s.errors_rev] }
+    } else {
+      let same_line = match s.errors_rev {
+        [last, .._] -> last.pos.Line == epos.Line
+        [] -> false
+      }
+      if same_line { () } else {
+        if List.length s.errors_rev > 10 { Ref.set p { s with nest_bailed = true } } else {
+          Ref.set p { s with errors_rev = [{ pos = epos, message = message }, ..s.errors_rev] }
+        }
       }
     }
   }
 }
 
-fn next0 (p: Ref ParserState) -> Unit = {
+fn drain_scan_errors_loop (xs: List scanner.ScanError) (acc: List ParseError) -> List ParseError = match xs {
+  [] -> acc
+  [e, ..rest] -> drain_scan_errors_loop rest [{ pos = e.pos, message = e.message }, ..acc]
+}
+
+fn drain_scan_errors (p: Ref ParserState) -> Unit = {
   let s = Ref.get p
-  let t = scanner.scan s.sc
+  let count = scanner.error_count s.sc
+  if count == s.scan_error_count { () } else {
+    let new_errors = List.drop s.scan_error_count (scanner.errors s.sc)
+    (Ref.set
+      p
+      { s with
+        scan_error_count = count,
+        errors_rev = drain_scan_errors_loop new_errors s.errors_rev,
+      })
+  }
+}
+
+fn comment_go_version (s: ParserState) (lit: String) -> String = if s.top
+&& str.length lit >= 10
+&& str.slice 0 10 lit == "//go:build" { go_build_version lit } else { s.go_version }
+
+fn scan_non_comment (p: Ref ParserState) -> scanner.ScanToken = {
+  let s0 = Ref.get p
+  let t = scanner.scan s0.sc
+  drain_scan_errors p
+  let s = Ref.get p
+  if t.tok == token.COMMENT && not (mode_has s.mode parse_comments) {
+    Ref.set p { s with go_version = comment_go_version s t.lit }
+    scan_non_comment p
+  } else { t }
+}
+
+fn next0 (p: Ref ParserState) -> Unit = {
+  let t = scan_non_comment p
+  let s = Ref.get p
   if t.tok == token.COMMENT {
-    if s.top && str.length t.lit >= 10 && str.slice 0 10 t.lit == "//go:build" {
-      let v = go_build_version t.lit
-      Ref.set p { s with pos = t.pos, tok = t.tok, lit = t.lit, go_version = v }
-    } else { Ref.set p { s with pos = t.pos, tok = t.tok, lit = t.lit } }
+    (Ref.set
+      p
+      { s with pos = t.pos, tok = t.tok, lit = t.lit, go_version = comment_go_version s t.lit })
   } else { Ref.set p { s with pos = t.pos, tok = t.tok, lit = t.lit, top = false } }
 }
 
@@ -201,12 +254,14 @@ fn next (p: Ref ParserState) -> Unit = {
   }
 }
 
-fn init_parser (file: Ptr token.File) (src: String) -> Ref ParserState = {
+fn init_parser (file: Ptr token.File) (src: String) (mode: Mode) -> Ref ParserState = {
   let sc = scanner.init_scanner file src (scan_options ())
   let p: Ref ParserState =
     Ref.new {
       file = file,
       sc = sc,
+      mode = mode,
+      scan_error_count = 0,
       pos = token.NoPos,
       tok = token.ILLEGAL,
       lit = "",
@@ -2502,37 +2557,52 @@ fn parse_func_decl (p: Ref ParserState) -> ast.Decl = {
   }))
 }
 
-fn parse_decls_loop (p: Ref ParserState) (acc: List ast.Decl) -> List ast.Decl = {
+fn parse_decl (p: Ref ParserState) -> ast.Decl = {
   let s = Ref.get p
-  if s.tok == token.IMPORT { parse_decls_loop p [parse_gen_import p, ..acc] } else {
-    if s.tok == token.CONST || s.tok == token.VAR {
-      parse_decls_loop p [parse_gen_value p s.tok, ..acc]
-    } else {
-      if s.tok == token.TYPE { parse_decls_loop p [parse_gen_type p, ..acc] } else {
-        if s.tok == token.FUNC { parse_decls_loop p [parse_func_decl p, ..acc] } else {
-          if s.tok == token.EOF { List.rev acc } else {
-            error_expected p s.pos "declaration"
-            advance p is_decl_start
-            let s2 = Ref.get p
-            let bad = ast.DeclBad (Ptr.make (ast.BadDecl { from = s.pos, to = s2.pos }))
-            parse_decls_loop p [bad, ..acc]
-          }
+  if s.tok == token.IMPORT { parse_gen_import p } else {
+    if s.tok == token.CONST || s.tok == token.VAR { parse_gen_value p s.tok } else {
+      if s.tok == token.TYPE { parse_gen_type p } else {
+        if s.tok == token.FUNC { parse_func_decl p } else {
+          error_expected p s.pos "declaration"
+          advance p is_decl_start
+          let s2 = Ref.get p
+          ast.DeclBad (Ptr.make (ast.BadDecl { from = s.pos, to = s2.pos }))
         }
       }
     }
   }
 }
 
-fn parser_errors (s: ParserState) -> List ParseError = {
-  let scan_errors = scanner.errors s.sc
-  let parse_errors = List.rev s.errors_rev
-  (List.append
-    (scan_errors |> List.map (fn e -> ParseError { pos = e.pos, message = e.message }))
-    parse_errors)
+fn parse_imports_loop (p: Ref ParserState) (acc: List ast.Decl) -> List ast.Decl = {
+  let s = Ref.get p
+  if s.tok == token.IMPORT { parse_imports_loop p [parse_gen_import p, ..acc] } else {
+    List.rev acc
+  }
 }
 
-fn parse_expr (file: Ptr token.File) (src: String) -> ParseExprResult = {
-  let p = init_parser file src
+fn parse_body_decls_loop (p: Ref ParserState) (prev: token.Token) (acc: List ast.Decl) -> List ast.Decl = {
+  let s = Ref.get p
+  if s.tok == token.EOF { List.rev acc } else {
+    if s.tok == token.IMPORT && prev != token.IMPORT {
+      add_error p s.pos "imports must appear before other declarations"
+    } else { () }
+    parse_body_decls_loop p s.tok [parse_decl p, ..acc]
+  }
+}
+
+fn parse_error_less (a: ParseError) (b: ParseError) -> Bool = if a.pos.Filename != b.pos.Filename {
+  a.pos.Filename < b.pos.Filename
+} else {
+  if a.pos.Line != b.pos.Line { a.pos.Line < b.pos.Line } else {
+    if a.pos.Column != b.pos.Column { a.pos.Column < b.pos.Column } else { a.message < b.message }
+  }
+}
+
+fn parser_errors (s: ParserState) -> List ParseError =
+  List.sort_by parse_error_less (List.rev s.errors_rev)
+
+fn parse_expr (file: Ptr token.File) (src: String) (mode: Mode) -> ParseExprResult = {
+  let p = init_parser file src mode
   let expr = parse_expr_node p
   let s0 = Ref.get p
   if s0.tok == token.SEMICOLON && s0.lit == "\n" { next p } else { () }
@@ -2557,29 +2627,48 @@ fn empty_file (file: Ptr token.File) -> Ptr ast.File =
     go_version = "",
   })
 
-fn parse_file (file: Ptr token.File) (src: String) -> ParseResult = {
-  let p = init_parser file src
-  let doc = (Ref.get p).lead_comment
-  let package_pos = expect p token.PACKAGE
-  let name = parse_ident p
-  ignore expect_semi p
-  let decls = parse_decls_loop p []
-  let s = Ref.get p
-  let errors = parser_errors s
-  let result_file = if s.nest_bailed { empty_file file } else {
-    Ptr.make (ast.File {
-      doc = doc,
-      package_ = package_pos,
-      name = name,
-      decls = slice_of_list decls,
-      file_start = Go.conv (file.Base ()) : token.Pos,
-      file_end = file.End (),
-      scope = Go.nil (),
-      imports = slice_of_list (List.rev s.imports_rev),
-      unresolved = Go.nil (),
-      comments = slice_of_list (List.rev s.comments_rev),
-      go_version = s.go_version,
-    })
+fn parse_file (file: Ptr token.File) (src: String) (mode: Mode) -> ParseResult = {
+  let p = init_parser file src mode
+  let s_initial = Ref.get p
+  if List.length s_initial.errors_rev != 0 {
+    { file = empty_file file, errors = parser_errors s_initial }
+  } else {
+    let doc = (Ref.get p).lead_comment
+    let package_pos = expect p token.PACKAGE
+    let name = parse_ident p
+    let s_name = Ref.get p
+    if (Ptr.get name).name == "_" && mode_has mode declaration_errors {
+      add_error p s_name.pos "invalid package name _"
+    } else { () }
+    ignore expect_semi p
+    let s_clause = Ref.get p
+    if List.length s_clause.errors_rev != 0 {
+      { file = empty_file file, errors = parser_errors s_clause }
+    } else {
+      let decls = if mode_has mode package_clause_only { [] } else {
+        let import_decls = parse_imports_loop p []
+        if mode_has mode imports_only { import_decls } else {
+          parse_body_decls_loop p token.IMPORT (List.rev import_decls)
+        }
+      }
+      let s = Ref.get p
+      let errors = parser_errors s
+      let result_file = if s.nest_bailed { empty_file file } else {
+        Ptr.make (ast.File {
+          doc = doc,
+          package_ = package_pos,
+          name = name,
+          decls = slice_of_list decls,
+          file_start = Go.conv (file.Base ()) : token.Pos,
+          file_end = file.End (),
+          scope = Go.nil (),
+          imports = slice_of_list (List.rev s.imports_rev),
+          unresolved = Go.nil (),
+          comments = slice_of_list (List.rev s.comments_rev),
+          go_version = s.go_version,
+        })
+      }
+      { file = result_file, errors = errors }
+    }
   }
-  { file = result_file, errors = errors }
 }

@@ -18,7 +18,7 @@ import (
 func parseGomFile(src string) (*stdast.File, error) {
 	fset := token.NewFileSet()
 	file := fset.AddFile("input.go", -1, len(src))
-	result := ParseFile(file, src)
+	result := ParseFile(file, src, ParseComments)
 	if len(result.Errors) != 0 {
 		return nil, fmt.Errorf("gom parser errors: %#v", result.Errors)
 	}
@@ -30,8 +30,17 @@ func parseGomFile(src string) (*stdast.File, error) {
 }
 
 func parseStdFile(src string) (*stdast.File, error) {
+	return parseStdFileMode(src, ParseComments)
+}
+
+func parseStdFileMode(src string, mode int64) (*stdast.File, error) {
 	fset := token.NewFileSet()
-	return stdparser.ParseFile(fset, "input.go", src, stdparser.SkipObjectResolution|stdparser.ParseComments)
+	file, err := stdparser.ParseFile(fset, "input.go", src, stdparser.Mode(mode)|stdparser.SkipObjectResolution)
+	if file != nil {
+		// Object resolution compatibility is outside this experiment's AST surface.
+		file.Scope = nil
+	}
+	return file, err
 }
 
 func TestParserOraclePackageAndImports(t *testing.T) {
@@ -208,7 +217,7 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 func parseGomExpr(src string) (stdast.Expr, error) {
 	fset := token.NewFileSet()
 	file := fset.AddFile("input.go", -1, len(src))
-	result := ParseExpr(file, src)
+	result := ParseExpr(file, src, 0)
 	if len(result.Errors) != 0 {
 		return nil, fmt.Errorf("gom parser errors: %#v", result.Errors)
 	}
@@ -224,6 +233,9 @@ func parseGomExpr(src string) (stdast.Expr, error) {
 }
 
 func gomErrorStrings(errors []ParseError) []string {
+	if len(errors) == 0 {
+		return nil
+	}
 	out := make([]string, len(errors))
 	for i, err := range errors {
 		out[i] = fmt.Sprintf("%d:%d: %s", err.Pos.Line, err.Pos.Column, err.Message)
@@ -244,9 +256,13 @@ func stdErrorStrings(err error) []string {
 }
 
 func parseGomFileWithErrors(src string) (*stdast.File, []ParseError, error) {
+	return parseGomFileMode(src, ParseComments)
+}
+
+func parseGomFileMode(src string, mode int64) (*stdast.File, []ParseError, error) {
 	fset := token.NewFileSet()
 	file := fset.AddFile("input.go", -1, len(src))
-	result := ParseFile(file, src)
+	result := ParseFile(file, src, mode)
 	node, err := adapter.ToGoNode(gomast.Node_NodeFile{V0: result.File})
 	if err != nil {
 		return nil, nil, err
@@ -350,6 +366,101 @@ func TestParserTypeAndParameterRecovery(t *testing.T) {
 	}
 }
 
+func stdErrorStringsOrNil(err error) []string {
+	if err == nil {
+		return nil
+	}
+	return stdErrorStrings(err)
+}
+
+func compareParserMode(t *testing.T, src string, mode int64) {
+	t.Helper()
+	got, gomErrs, err := parseGomFileMode(src, mode)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, stdErr := parseStdFileMode(src, mode)
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("mode %d file mismatch:\ngot  %#v\nwant %#v", mode, got, want)
+	}
+	if gotErrs, wantErrs := gomErrorStrings(gomErrs), stdErrorStringsOrNil(stdErr); !reflect.DeepEqual(gotErrs, wantErrs) {
+		t.Fatalf("mode %d error mismatch:\ngot  %q\nwant %q", mode, gotErrs, wantErrs)
+	}
+}
+
+func TestParserModeOracle(t *testing.T) {
+	src := "//go:build go1.18\n\n// Package p documents p.\npackage p\n\n// import doc\nimport \"fmt\" // fmt line\n\n// const doc\nconst x = 1 // x line\n\n// f doc\nfunc f() { fmt.Println(x) }\n"
+	cases := []struct {
+		name string
+		mode int64
+	}{
+		{"default", 0},
+		{"parse comments", ParseComments},
+		{"package clause only", PackageClauseOnly | ParseComments},
+		{"imports only", ImportsOnly | ParseComments},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			compareParserMode(t, src, tc.mode)
+		})
+	}
+}
+
+func TestParserModeTruncationOracle(t *testing.T) {
+	cases := []struct {
+		name string
+		src  string
+		mode int64
+	}{
+		{"package clause ignores declarations", "package p\n)\n", PackageClauseOnly},
+		{"imports only ignores declarations", "package p\nimport \"fmt\"\n)\n", ImportsOnly},
+		{"full parse keeps bad declaration", "package p\n)\n", 0},
+		{"import after declaration", "package p\nconst x = 1\nimport \"fmt\"\n", 0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			compareParserMode(t, tc.src, tc.mode)
+		})
+	}
+}
+
+func TestParserDeclarationErrorsMode(t *testing.T) {
+	src := "package _\nconst x = 1\n"
+	cases := []struct {
+		name string
+		mode int64
+	}{
+		{"default", 0},
+		{"declaration errors", DeclarationErrors},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			compareParserMode(t, src, tc.mode)
+		})
+	}
+}
+
+func TestParserAllErrorsMode(t *testing.T) {
+	var src strings.Builder
+	src.WriteString("package p\n")
+	for i := 0; i < 20; i++ {
+		fmt.Fprintf(&src, ")\nvar x%d = 1\n", i)
+	}
+	input := src.String()
+	cases := []struct {
+		name string
+		mode int64
+	}{
+		{"default", 0},
+		{"all errors", AllErrors},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			compareParserMode(t, input, tc.mode)
+		})
+	}
+}
+
 func TestParserErrorCapping(t *testing.T) {
 	var src strings.Builder
 	src.WriteString("package p\n")
@@ -359,7 +470,7 @@ func TestParserErrorCapping(t *testing.T) {
 	input := src.String()
 	fset := token.NewFileSet()
 	file := fset.AddFile("input.go", -1, len(input))
-	result := ParseFile(file, input)
+	result := ParseFile(file, input, ParseComments)
 	_, stdErr := parseStdFile(input)
 	if gotErrs, wantErrs := gomErrorStrings(result.Errors), stdErrorStrings(stdErr); !reflect.DeepEqual(gotErrs, wantErrs) {
 		t.Fatalf("capped error mismatch:\ngot  %q\nwant %q", gotErrs, wantErrs)
@@ -378,7 +489,7 @@ func TestParserNestingLimit(t *testing.T) {
 		fset := token.NewFileSet()
 		src := parenExpr(99998)
 		file := fset.AddFile("input.go", -1, len(src))
-		result := ParseExpr(file, src)
+		result := ParseExpr(file, src, 0)
 		if len(result.Errors) != 0 {
 			t.Fatalf("gom parser errors below nesting limit: %#v", result.Errors)
 		}
@@ -404,7 +515,7 @@ func TestParserNestingLimit(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			fset := token.NewFileSet()
 			file := fset.AddFile("input.go", -1, len(tc.src))
-			result := ParseExpr(file, tc.src)
+			result := ParseExpr(file, tc.src, 0)
 			if _, ok := result.Expr.(option.Option_None[gomast.Expr]); !ok {
 				t.Fatalf("gom parser expression is not None after nesting bailout")
 			}
@@ -430,7 +541,7 @@ func TestParserNestingLimit(t *testing.T) {
 		src := "package p\nvar x = " + parenExpr(99999) + "\n"
 		fset := token.NewFileSet()
 		file := fset.AddFile("input.go", -1, len(src))
-		result := ParseFile(file, src)
+		result := ParseFile(file, src, ParseComments)
 		if len(result.Errors) != 1 {
 			t.Fatalf("gom parser error count = %d, want 1: %#v", len(result.Errors), result.Errors)
 		}
@@ -452,6 +563,52 @@ func TestParserNestingLimit(t *testing.T) {
 			t.Fatalf("bailout file mismatch:\ngot  %#v\nwant %#v", got, want)
 		}
 	})
+}
+
+func parseGomExprMode(src string, mode int64) (stdast.Expr, []ParseError, error) {
+	fset := token.NewFileSet()
+	file := fset.AddFile("input.go", -1, len(src))
+	result := ParseExpr(file, src, mode)
+	if some, ok := result.Expr.(option.Option_Some[gomast.Expr]); ok {
+		node, err := adapter.ToGoNode(gomast.Node_NodeExpr{V0: some.V0})
+		if err != nil {
+			return nil, nil, err
+		}
+		return node.(stdast.Expr), result.Errors, nil
+	}
+	return nil, result.Errors, nil
+}
+
+func compareParseExprMode(t *testing.T, src string, mode int64) {
+	t.Helper()
+	got, gomErrs, err := parseGomExprMode(src, mode)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, stdErr := stdparser.ParseExprFrom(token.NewFileSet(), "input.go", src, stdparser.Mode(mode))
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("expr mode %d AST mismatch:\ngot  %#v\nwant %#v", mode, got, want)
+	}
+	if gotErrs, wantErrs := gomErrorStrings(gomErrs), stdErrorStringsOrNil(stdErr); !reflect.DeepEqual(gotErrs, wantErrs) {
+		t.Fatalf("expr mode %d error mismatch:\ngot  %q\nwant %q", mode, gotErrs, wantErrs)
+	}
+}
+
+func TestParserParseExprModeOracle(t *testing.T) {
+	cases := []struct {
+		name string
+		src  string
+	}{
+		{"missing commas", "f(1 2 3 4 5)"},
+		{"scanner and parser errors", "x?=y"},
+	}
+	for _, tc := range cases {
+		for _, mode := range []int64{0, AllErrors} {
+			t.Run(fmt.Sprintf("%s/mode%d", tc.name, mode), func(t *testing.T) {
+				compareParseExprMode(t, tc.src, mode)
+			})
+		}
+	}
 }
 
 func TestParserOracleParseExpr(t *testing.T) {
