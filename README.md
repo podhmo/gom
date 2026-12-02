@@ -99,8 +99,11 @@ directive that points generated code at this repository.
 
 The public documentation entrypoint is <https://podhmo.github.io/gom/>, which
 links to the rendered tutorial at <https://podhmo.github.io/gom/tutorial/>.
-The tutorial is regenerated and deployed by the Tutorial Pages workflow when
-tutorial inputs change on `main`; generated HTML is not committed.
+It is the latest-only, unversioned documentation site generated from `main`;
+there is no v0.1.0-fixed or hybrid versioned documentation site for v0.1.0
+([decision](docs/decisions/2026-12-02-public-docs-latest-only.md)). The tutorial
+is regenerated and deployed by the Tutorial Pages workflow when tutorial inputs
+change on `main`; generated HTML is not committed.
 
 ## Commands
 

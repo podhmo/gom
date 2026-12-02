@@ -352,4 +352,5 @@
 | [postinstantiation-nilable-payload-validation](2026-12-01-postinstantiation-nilable-payload-validation.md) | post-instantiation nilable payload validation | 採用 |
 | [stack-error-ergonomics](2026-12-01-stack-error-ergonomics.md) | stack を持つ error 値生成は stdlib helper ではなく extern recipe を案内する | 採用（prototype 検証済み） |
 | [type-test-gom-methodset-oracle](2026-12-01-type-test-gom-methodset-oracle.md) | declared Gom type の type-test implementability は一元化した method-set oracle で判定する | 採用（prototype 検証済み） |
+| [public-docs-latest-only](2026-12-02-public-docs-latest-only.md) | 公開 documentation site は latest-only とする | 採用 |
 <!-- END GENERATED -->

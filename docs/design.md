@@ -253,7 +253,7 @@ gom/
 ├── editor/           エディタ同梱物（emacs モード）
 ├── tree-sitter-gom/  tree-sitter 文法（シンタックスハイライト用）
 ├── examples/         実行可能なユースケース（gist-cli — 7 節）
-├── tutorial/         実行可能 tutorial 章（7 節）。`internal/tool/tutorialsite` が README の step table と fixture から static HTML を生成し、生成先 `tutorial/_site/` は commit しない
+├── tutorial/         実行可能 tutorial 章（7 節）。`internal/tool/tutorialsite` が README の step table と fixture から static HTML を生成し、生成先 `tutorial/_site/` は commit しない。公開 Pages は main 由来の latest-only / unversioned documentation入口とする（[decision](decisions/2026-12-02-public-docs-latest-only.md)）
 ├── experiments/      設計検証のスクラッチ置き場
 ├── skills/           エージェント向けスキル（gom-agent-guide など）。guide は規範・落とし穴を持ち、ツールで得られる inventory は `gom list` / `gom info` へ問い合わせる形を正とする（[decision](decisions/2026-11-27-agent-skill-tool-inventory.md)）
 ├── scripts/          開発用スクリプト（check-sumtype / check-staticcheck など）

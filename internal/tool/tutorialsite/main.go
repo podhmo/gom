@@ -307,7 +307,7 @@ func renderLanding(why string) string {
 </section>
 <section class="prose intro">
 <h2>Documentation shape</h2>
-<p>This site is generated from <code>main</code> and is currently the latest/unversioned documentation entrypoint. The executable tutorial is rendered here; the normative spec, design notes, decisions, and repository guides remain linked in the repository until a versioned documentation policy is decided.</p>
+<p>This site is generated from <code>main</code> and is the latest-only, unversioned documentation entrypoint. The executable tutorial is rendered here; the normative spec, design notes, decisions, and repository guides remain linked in the repository. The project does not publish a v0.1.0-fixed or hybrid versioned documentation site; versioned documentation infrastructure is deferred to the post-v0.2 roadmap.</p>
 </section>
 </main>
 </body>
