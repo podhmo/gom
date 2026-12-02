@@ -1944,89 +1944,105 @@ fn range_key_value (lhs: List ast.Expr) -> (Option ast.Expr, Option ast.Expr) = 
   [key, value, .._rest] -> (Some key, Some value)
 }
 
-fn parse_for_stmt (p: Ref ParserState) -> ast.Stmt = {
-  let pos = expect p token.FOR
-  let s1_ref: Ref (Option ast.Stmt) = Ref.new None
-  let s2_ref: Ref (Option ast.Stmt) = Ref.new None
-  let s3_ref: Ref (Option ast.Stmt) = Ref.new None
-  let is_range_ref: Ref Bool = Ref.new false
+// A for header is either the special range form or the classic three-part
+// form. Keeping those alternatives explicit avoids threading a separate
+// boolean next to three mutable statement slots.
+type ForClassicHeader = { init: Option ast.Stmt, cond: Option ast.Stmt, post: Option ast.Stmt }
+
+type ForHeader =
+  | ForClassic ForClassicHeader
+  | ForRange ast.Stmt
+
+fn parse_classic_for_tail (p: Ref ParserState) (first: Option ast.Stmt) -> ForClassicHeader = {
+  let s = Ref.get p
+  if s.tok == token.SEMICOLON {
+    next p
+    let s_cond = Ref.get p
+    let cond = if s_cond.tok != token.SEMICOLON {
+      let simple_result = parse_simple_stmt_mode p SimpleBasic
+      Some (simple_result_stmt simple_result)
+    } else { None }
+    ignore expect_semi p
+    let s_post = Ref.get p
+    let post = if s_post.tok != token.LBRACE {
+      let simple_result = parse_simple_stmt_mode p SimpleBasic
+      Some (simple_result_stmt simple_result)
+    } else { None }
+    { init = first, cond = cond, post = post }
+  } else { { init = None, cond = first, post = None } }
+}
+
+fn bare_range_assign (range_pos: token.Pos) (x: ast.Expr) -> ast.Stmt = {
+  let range_rhs =
+    ast.ExprUnary (Ptr.make (ast.UnaryExpr { op_pos = range_pos, op = token.RANGE, x = x }))
+  ast.StmtAssign (Ptr.make (ast.AssignStmt {
+    lhs = slice_of_list [],
+    tok_pos = token.NoPos,
+    tok = token.ILLEGAL,
+    rhs = slice_of_list [range_rhs],
+  }))
+}
+
+fn parse_for_header (p: Ref ParserState) -> ForHeader = {
   let s0 = Ref.get p
-  if s0.tok != token.LBRACE {
+  if s0.tok == token.LBRACE { ForClassic { init = None, cond = None, post = None } } else {
     let prev_level = s0.expr_lev
     expr_level_set p (0 - 1)
     let sh0 = Ref.get p
-    if sh0.tok != token.SEMICOLON {
+    let header = if sh0.tok != token.SEMICOLON {
       if sh0.tok == token.RANGE {
         let range_pos = sh0.pos
         next p
-        let x = parse_expr_node p
-        let range_rhs =
-          ast.ExprUnary (Ptr.make (ast.UnaryExpr { op_pos = range_pos, op = token.RANGE, x = x }))
-        let assign =
-          ast.StmtAssign (Ptr.make (ast.AssignStmt {
-            lhs = slice_of_list [],
-            tok_pos = token.NoPos,
-            tok = token.ILLEGAL,
-            rhs = slice_of_list [range_rhs],
-          }))
-        Ref.set s2_ref (Some assign)
-        Ref.set is_range_ref true
+        ForRange (bare_range_assign range_pos (parse_expr_node p))
       } else {
         let simple_result = parse_simple_stmt_mode p SimpleRangeOk
-        Ref.set s2_ref (Some (simple_result_stmt simple_result))
-        Ref.set is_range_ref (simple_result_is_range simple_result)
+        let stmt = simple_result_stmt simple_result
+        if simple_result_is_range simple_result { ForRange stmt } else {
+          ForClassic (parse_classic_for_tail p (Some stmt))
+        }
       }
-    } else { () }
-    let sh1 = Ref.get p
-    if not (Ref.get is_range_ref) && sh1.tok == token.SEMICOLON {
-      next p
-      Ref.set s1_ref (Ref.get s2_ref)
-      Ref.set s2_ref None
-      let sh2 = Ref.get p
-      if sh2.tok != token.SEMICOLON {
-        let simple_result = parse_simple_stmt_mode p SimpleBasic
-        Ref.set s2_ref (Some (simple_result_stmt simple_result))
-      } else { () }
-      ignore expect_semi p
-      let sh3 = Ref.get p
-      if sh3.tok != token.LBRACE {
-        let simple_result = parse_simple_stmt_mode p SimpleBasic
-        Ref.set s3_ref (Some (simple_result_stmt simple_result))
-      } else { () }
-    } else { () }
+    } else { ForClassic (parse_classic_for_tail p None) }
     expr_level_set p prev_level
-  } else { () }
+    header
+  }
+}
+
+fn parse_for_stmt (p: Ref ParserState) -> ast.Stmt = {
+  let pos = expect p token.FOR
+  let header = parse_for_header p
   let body = parse_body p
   ignore expect_semi p
-  if Ref.get is_range_ref {
-    let (lhs, tok_pos, tok, range_pos, x) = range_parts (Ref.get s2_ref)
-    if List.length lhs > 2 {
-      match List.last lhs {
-        Some last -> error_expected p (ast.expr_pos last) "at most 2 expressions"
-        None -> ()
+  match header {
+    ForRange range_stmt -> {
+      let (lhs, tok_pos, tok, range_pos, x) = range_parts (Some range_stmt)
+      if List.length lhs > 2 {
+        match List.last lhs {
+          Some last -> error_expected p (ast.expr_pos last) "at most 2 expressions"
+          None -> ()
+        }
+        ast.StmtBad (Ptr.make (ast.BadStmt { from = pos, to = ast.stmt_end (ast.StmtBlock body) }))
+      } else {
+        let (key, value) = range_key_value lhs
+        ast.StmtRange (Ptr.make (ast.RangeStmt {
+          for_ = pos,
+          key = key,
+          value = value,
+          tok_pos = tok_pos,
+          tok = tok,
+          range = range_pos,
+          x = x,
+          body = body,
+        }))
       }
-      ast.StmtBad (Ptr.make (ast.BadStmt { from = pos, to = ast.stmt_end (ast.StmtBlock body) }))
-    } else {
-      let (key, value) = range_key_value lhs
-      ast.StmtRange (Ptr.make (ast.RangeStmt {
+    }
+    ForClassic classic ->
+      ast.StmtFor (Ptr.make (ast.ForStmt {
         for_ = pos,
-        key = key,
-        value = value,
-        tok_pos = tok_pos,
-        tok = tok,
-        range = range_pos,
-        x = x,
+        init = classic.init,
+        cond = make_expr p classic.cond "boolean or range expression",
+        post = classic.post,
         body = body,
       }))
-    }
-  } else {
-    ast.StmtFor (Ptr.make (ast.ForStmt {
-      for_ = pos,
-      init = Ref.get s1_ref,
-      cond = make_expr p (Ref.get s2_ref) "boolean or range expression",
-      post = Ref.get s3_ref,
-      body = body,
-    }))
   }
 }
 
