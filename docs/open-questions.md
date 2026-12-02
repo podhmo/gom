@@ -6,7 +6,6 @@
 
 ### 言語機能
 
-- [ ] Go 互換 API を `.gom` から直接宣言する面をどこまで広げるか: go/ast 移植では Go interface declaration、unexported marker method、uppercase exported top-level const/function、exact な 1-field struct representation が作れず adapter/shim が必要だった。case-based visibility 不採用 decision を単純に覆すのではなく、Go-facing API 向けの限定的な宣言面・emit option・adapter 層のどれで扱うかを、移植 PR と実コードを併読して決める必要がある（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
 - [ ] immutable record と段階的構築/in-place rewrite の境界をどう設計するか: parser/scanner 移植では、Go の mutable struct を育てる処理や node の in-place rewrite を immutable rebuild / helper state / `Ref` へ写す必要があった。record field mutation を言語へ入れるか、mutable builder・`Ptr`・adapter 層で十分かは未決。scoped cleanup が対にする必要がある state 復帰をどこまで保証できるかも同じ調査で見る（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
 - [ ] cyclic function type、ADT variant metadata の runtime discovery、panic/recover 相当を個別に扱うか: visitor、backtracking/bailout、reverse adapter の移植で制約として観測されたが、いずれも言語意味へ影響する大きい論点であり、単一の workaround 群として扱うべきではない。まず go/ast 移植での必要性と代替表現を精査し、必要なものだけ個別 open question / decision へ分ける（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
 
