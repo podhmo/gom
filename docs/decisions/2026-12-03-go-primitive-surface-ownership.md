@@ -10,7 +10,7 @@ go/ast/scanner 移植では `slice_of_list`、`slice_append`、`map_string_entri
 ## 決定
 
 1. **`List T` ↔ `Go.Slice T` の浅い境界 copy は compiler-owned conversion とする**。T が Gom 宣言型や `Ptr <Gom type>` でも、両辺の要素型が同じ Gom 型なら拒否しない。copy の深さは container 1 段に限り、要素の nested conversion や値変換は行わない。要素を変えたい場合は `List.map` / adapter で明示する。
-2. **`Go.Slice.append` と `Go.Map.entries` は compiler-owned な `Go.Slice` / `Go.Map` の操作面へ足す候補とする**。`append` は Go builtin、map entry走査は Go の range/型参数 runtime support が要るため、ユーザーごとの extern shim に置かない。entries の順序は Go map に従い unspecified とする。
+2. **`Go.Slice.append` と `Go.Map.entries` は compiler-owned な `Go.Slice` / `Go.Map` の操作面へ足す対象とする**。`append` は Go builtin、map entry走査は Go の range/型参数 runtime support が要るため、ユーザーごとの extern shim に置かない。entries の順序は Go map に従い unspecified とする。
 3. **Unicode/string/strconv の包括的な並行 stdlib surface は今回作らない**。直接呼べる Go API は `import go` と必要箇所での小さい adapter を使う。`str` に足すのは porting で繰り返し観測され、意味と命名が安定した操作だけに限る。
 4. **領域固有の合成は adapter/extern に残す**。`strip_cr`（commentかどうかでCR規則が変わる）、`go_build_version`（`go/build/constraint`合成）、`scanner_panic_size`（invariant violation）は言語 primitive にしない。
 

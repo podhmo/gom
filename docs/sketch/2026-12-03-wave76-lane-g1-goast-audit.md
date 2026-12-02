@@ -89,4 +89,4 @@ report だけでなく、tip の `ast/*.gom`、`scanner/*.gom`、`parser/parser.
 - 調査主体。compiler/source変更は台帳登録のみ
 - current branchで `gom info -o -` の最小例を実行し、`| A Ptr Y` の invalid outputを確認
 - 同じ出力を `gom check` へ入力し、`Ptr takes 1 type argument(s), got 0` を確認
-- repo共通: `gofmt -l .` / `go vet ./...` / `go test ./...` はPR作成前に実施する
+- repo共通: `gofmt -l .` / `go vet ./...` / `go test ./...` はPR作成前に実施しpass

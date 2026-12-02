@@ -1,7 +1,7 @@
 # wave77 prompts
 
 - 日付: 2026-12-03
-- 状態: 草案（採否インタビュー前）
+- 状態: lane B1/P2/P3/R1/R2/C1 採択済み（2026-12-03、実行順 B1 → P2 → P3 → R1 → R2 → C1）
 - 入力: [wave76 round](2026-12-03-wave76-round.md)、[open-questions](../open-questions.md)、[TODO](../../TODO.md)、[implementation-gaps](../implementation-gaps.md)
 
 ## B1. `gom info` のADT payload括弧落ちを直す（小・bug）
@@ -28,7 +28,7 @@ reverse adapterの全件variant tableとmanual `Option` runtime instantiationを
 
 invariant violationやunreachableをformatted panicで落とす最小surfaceを持つかを、recoverとは分けて決める。goastでは`scanner_panic_size`だけが観測されたため、需要不足なら非採用でcloseする。既存panic reporting policyや`Panic.install`との境界を明確にする。
 
-## 再評価するが既定では採用しない候補
+## 再評価したがwave77では採用しない候補
 
 - E3 benchmark再測定: rotation/allocation workload中心の安定した差が出るかだけ確認し、 tuningは差が出た場合のみ
 - I2 `gom inspect` dogfood: lane Dでrenameした公開面を実利用し、cross-package implementation jump/referencesの需要を再評価
@@ -37,4 +37,4 @@ invariant violationやunreachableをformatted panicで落とす最小surfaceを�
 
 ## 実行上の注意
 
-推奨順は `B1 → P2 → P3 → R1 → R2 → C1`。ただし採否インタビューで削る。1 lane = 1 branch = 1 PR。前lane未mergeならchainして積み、GitHub stacked PRsの規範に従う。mergeはpodhmo。R1/R2/C1はdecisionとledger整理で閉じてよい。v0.1.0 tag/publish/post-tag proxy smokeはwave77 laneではなくpodhmoのrelease gate。
+実行順は `B1 → P2 → P3 → R1 → R2 → C1`。1 lane = 1 branch = 1 PR。前lane未mergeならchainして積み、GitHub stacked PRsの規範に従う。mergeはpodhmo。R1/R2/C1はdecisionとledger整理で閉じてよい。v0.1.0 tag/publish/post-tag proxy smokeはwave77 laneではなくpodhmoのrelease gate。

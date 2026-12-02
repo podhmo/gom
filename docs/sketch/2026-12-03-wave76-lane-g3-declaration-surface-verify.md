@@ -14,3 +14,7 @@ lane G1の実コード監査で、interface/marker method/uppercase export/1-fie
 ## 後続
 
 manual variant tableやadapter boilerplateの削減は、宣言面拡張ではなくADT runtime metadata / adapter generation の論点としてG4へ引き継ぐ。
+
+## checks
+
+調査/decisionのみ。repo共通の `gofmt -l .` / `go vet ./...` / `go test ./...` はchained branch上で実施しpass。
