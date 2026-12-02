@@ -56,7 +56,7 @@ func runIDE(args []string, stdout, stderr io.Writer) int {
 	gom ide hover --loc FILE:LINE:COL --json
 	gom ide peek-def --loc FILE:LINE:COL --json
 
-Single-unit exact-position inspection. References, rename, and workspace search are not included.`)
+Package-unit exact-position inspection with dependency interface definitions. References, rename, and workspace search are not included.`)
 		fs.PrintDefaults()
 	}
 	if len(args) > 0 && (args[0] == "-h" || args[0] == "--help") {
@@ -96,7 +96,7 @@ Single-unit exact-position inspection. References, rename, and workspace search 
 		fmt.Fprintf(stderr, "gom ide: %v\n", err)
 		return diag.ExitInternal
 	}
-	results, _, err := compileInputs(inputs, true, nil, "", nil)
+	results, gomi, err := compileInputs(inputs, true, nil, "", nil)
 	if err != nil {
 		fmt.Fprintf(stderr, "gom ide: %v\n", err)
 		return diag.ExitInternal
@@ -106,9 +106,12 @@ Single-unit exact-position inspection. References, rename, and workspace search 
 		return diag.ExitInternal
 	}
 	lineIndexes := map[string]*diag.LineIndex{}
+	srcs := map[string][]byte{}
 	for _, unitIn := range inputs {
 		lineIndexes[unitIn.path] = diag.NewLineIndex(unitIn.src)
+		srcs[unitIn.path] = unitIn.src
 	}
+	defResolver := newDiskFallbackResolver(diag.NewMapResolver(srcs), gomi)
 	hit := findIDEHit(results[0].Typed, in.path, off)
 	compileOK := true
 	for _, r := range results {
@@ -126,7 +129,7 @@ Single-unit exact-position inspection. References, rename, and workspace search 
 		if sym := ideSymbolOf(hit); sym != nil {
 			is := ideSymbol{Name: sym.Name, Kind: sym.Kind.String()}
 			if sym.Def != nil {
-				if ds, ok := ideDefSpan(lineIndexes, sym.Def); ok {
+				if ds, ok := ideDefSpan(defResolver, sym.Def); ok {
 					is.Definition = ds
 				}
 				resp.Doc = ideDoc(sym.Def)
@@ -368,13 +371,13 @@ func readIDEUnit(target input) ([]input, error) {
 	return inputs, nil
 }
 
-func ideDefSpan(indexes map[string]*diag.LineIndex, n syntax.Node) (*ideSpan, bool) {
+func ideDefSpan(resolver diag.Resolver, n syntax.Node) (*ideSpan, bool) {
 	sp := n.Span()
 	if d, ok := n.(*syntax.FnDecl); ok && d.Name != nil {
 		sp = d.Name.Sp
 	}
-	li := indexes[sp.File]
-	if li == nil {
+	li, err := resolver.LineIndex(sp.File)
+	if err != nil {
 		return nil, false
 	}
 	out := ideSpanOf(li, sp.File, sp)

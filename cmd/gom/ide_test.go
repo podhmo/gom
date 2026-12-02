@@ -90,3 +90,42 @@ func TestIDEPositionOutsideFile(t *testing.T) {
 		t.Fatalf("outside position = code %d stderr %q", code, errout)
 	}
 }
+
+func TestIDEHoverDependencyGomiDefinition(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := writeFiles(t, map[string]string{
+		"dep/go.mod": "module example.com/dep\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"dep/dep.gomi": `package dep
+
+fn add (x: Int) (y: Int) -> Int
+`,
+		"app/go.mod": "module example.com/app\n\ngo 1.27\n\nrequire (\n\texample.com/dep v0.0.0\n\tgithub.com/podhmo/gom v0.0.0\n)\n\nreplace example.com/dep => ../dep\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"app/main.gom": `package main
+
+import dep "example.com/dep"
+
+fn main () -> Unit = ignore (dep.add 1 2)
+`,
+	})
+	loc := filepath.Join(dir, "app", "main.gom") + ":5:34"
+
+	code, out, errout := invoke("ide", "hover", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover JSON: %v\n%s", err, out)
+	}
+	def := got["symbol"].(map[string]any)["definition"].(map[string]any)
+	if def["file"] != filepath.Join(dir, "dep", "dep.gomi") {
+		t.Fatalf("definition = %#v", def)
+	}
+	start := def["start"].(map[string]any)
+	if start["line"] != float64(3) || start["col"] != float64(4) {
+		t.Fatalf("definition start = %#v", start)
+	}
+}
