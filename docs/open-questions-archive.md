@@ -73,7 +73,7 @@
 
 - [x] idiomatic-gom の実使用レビューと内容分離をどう進めるか: **決着**（2026-11-30、wave68 lane A、[decision](decisions/2026-11-30-why-idiomatic-separation.md)）。why/adoption fit は user-facing `docs/why.md` と README 導線、post-adoption design judgment は `skills/idiomatic-gom` に分離。DMMF-1 の 3 アーム実験（[PR #415](https://github.com/podhmo/gom/pull/415)）で idiomatic-gom の実効は確認済みなので、同じ実使用レビューはやり直さない
 
-- [x] examples に library/module boundary の実用例を追加するか: **examples に project-template 型で追加する方針を採択**（2026-11-30、[decision](decisions/2026-11-30-module-layout-example-placement.md)、[wave64 lane F 調査](sketch/2026-11-30-wave64-lane-f-library-example-verify.md)）。初版 scope は publishable Gom library、Gom/Go consumer、最小 `@extern` shim に限定し、third-party dependency と multi-package application は含めない。実装は wave65 lane B
+- [x] examples に library/module boundary の実用例を追加するか: **examples に project-template 型で追加する方針を採択**（2026-11-30、[decision](decisions/2026-11-30-module-layout-example-placement.md)、[wave64 lane F 調査](sketch/2026-11-30-wave64-lane-f-library-example-verify.md)）。初版 scope は publishable Gom library、Gom/Go consumer、最小 `@extern` shim に限定し、third-party dependency と multi-package application は含めない。実装は wave65 lane B。なお project-template 型という位置づけは wave74 lane D で supersede され、v0.1.0では `gom init` を templateの正、`examples/module-layout` を参照例とする（[decision](decisions/2026-12-02-v010-project-template-and-module-layout.md)）
 
 ### Go 相互運用
 

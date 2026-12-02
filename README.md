@@ -75,13 +75,18 @@ EOF
 gom run main.gom
 ```
 
-For a project, create its module files with `gom init`:
+For a project, create its module files with `gom init` — the canonical project
+template for v0.1.0:
 
 ```sh
 gom init -dir hello example.com/hello
 cd hello
 gom run main.gom
 ```
+
+The detailed module-resolution, checksum, existing-module, and rollback rules
+stay in the language spec and the [project layout guide](skills/gom-agent-guide/references/project-layout.md);
+this README intentionally keeps only the minimal path.
 
 To work on the compiler or run the repository tutorial locally:
 
@@ -104,6 +109,22 @@ there is no v0.1.0-fixed or hybrid versioned documentation site for v0.1.0
 ([decision](docs/decisions/2026-12-02-public-docs-latest-only.md)). The tutorial
 is regenerated and deployed by the Tutorial Pages workflow when tutorial inputs
 change on `main`; generated HTML is not committed.
+
+## Project layout and generated artifacts
+
+`gom init` is the starting point for a new project. `examples/module-layout/`
+is **not** a copy template; it is a reference example showing how a publishable
+library, Gom/Go consumers, and committed generated artifacts can be arranged.
+
+`foo.gom` generates `foo.go` beside it. Never edit or hand-write over that
+generated file. The repository uses generated `.go` differently by purpose:
+
+| Use | Policy |
+| --- | --- |
+| Tutorial outputs | Ignored; the `.gom` inputs are the source of truth |
+| Publishable library artifacts | Committed so Go-only consumers do not need the compiler |
+| Consumer examples | Committed as teaching artifacts and checked for freshness |
+| CLI examples | Built into temporary output; generated `.go` is not committed |
 
 ## Commands
 
@@ -144,7 +165,7 @@ rendering.
 | A larger example program (Gist CLI) | [`examples/gist-cli/README.md`](examples/gist-cli/README.md) |
 | Concurrent link checker example | [`examples/linkcheck/README.md`](examples/linkcheck/README.md) |
 | Recursive grep / cancellation example | [`examples/rgrep/README.md`](examples/rgrep/README.md) |
-| Publishable library module layout | [`examples/module-layout/README.md`](examples/module-layout/README.md) |
+| Module boundary reference example (library, consumers, artifacts) | [`examples/module-layout/README.md`](examples/module-layout/README.md) |
 | Repository layout and development commands | [`skills/gom-compiler-dev/SKILL.md`](skills/gom-compiler-dev/SKILL.md) |
 
 The compiler itself is written in Go. Sources flow through

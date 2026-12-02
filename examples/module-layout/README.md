@@ -1,8 +1,10 @@
-# Module layout example: publishable Gom library plus consumers
+# Module layout reference: publishable Gom library plus consumers
 
-This directory is a project template for the module boundary that the CLI
-examples do not show: one publishable Gom library consumed both from Gom and
-from handwritten Go.
+This directory is a **reference example**, not a project template. For a new
+project, use `gom init`; that command is the canonical v0.1.0 template. This
+example exists to show the module boundary that the CLI examples do not show:
+one publishable Gom library consumed both from Gom and from handwritten Go,
+with the generated artifacts arranged so the boundary can be inspected.
 
 ```text
 examples/module-layout/
@@ -15,6 +17,27 @@ The modules are nested on purpose. They are separate Go modules, and the root
 `go test ./...` does not enter them automatically. `integration_test.go` in
 this directory is the repository-local harness: it regenerates the committed
 artifacts into temporary output, compares them, then runs both consumers.
+
+The `example.com` module paths and local `replace` entries are part of that
+repository-local harness. They are not a copy/paste publishing template, and
+v0.1.0 does not document rewriting them for a real publish. The direction for
+real versioned module publishing is recorded in
+[the module publish workflow decision](../../docs/decisions/2026-11-30-module-publish-workflow-boundary.md).
+
+## Generated artifact policy
+
+Generated `.go` files have different roles in this repository:
+
+| Use | Policy | Example here |
+| --- | --- | --- |
+| Tutorial outputs | Ignored; the `.gom` inputs are the source of truth | not in this example |
+| Publishable library artifacts | Committed so Go-only consumers do not need the compiler | `textkit/textkit.go` |
+| Consumer examples | Committed as teaching artifacts and checked for freshness | `gom-app/main.go` |
+| CLI examples | Built into temporary output; generated `.go` is not committed | not in this example |
+
+`go-app/main.go` is handwritten Go, not generated output. Handwritten Go
+backing such as `textkit/shim.go` is source and is committed independently of
+this generated-artifact policy.
 
 ## `textkit`: the publishable library
 
@@ -43,12 +66,6 @@ Use these exact repository-root commands when checking freshness. Generated
 a different absolute/relative spelling can produce a different generated
 file for the same source.
 
-The checked-in `go.mod` uses local `replace` entries so this repository is
-self-contained. When publishing a real library, keep `require
-github.com/podhmo/gom` for the runtime dependency but remove the local
-`replace`; publish the `.gom`, `.gomi`, generated `.go`, and handwritten shim
-together.
-
 ## `gom-app`: consuming from Gom
 
 `gom-app/main.gom` imports the library as a Gom module dependency. The import
@@ -59,7 +76,8 @@ uses an explicit `textkit` alias because the module path ends in
 import textkit "example.com/gom-textkit"
 ```
 
-Run it from its module directory:
+The generated `gom-app/main.go` is committed as part of the teaching example
+and is checked for freshness. Run it from its module directory:
 
 ```sh
 cd examples/module-layout/gom-app
