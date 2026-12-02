@@ -1,7 +1,7 @@
 # wave75 prompts
 
 - 日付: 2026-12-02
-- 状態: 草案。採否インタビュー未実施
+- 状態: lane I/G2/A2/E2/R 採択済み（2026-12-02、実行順 I → G2 → A2 → E2 → R）
 - 入力: [wave74 round](2026-12-02-wave74-round.md)、[open-questions](../open-questions.md)、[TODO](../../TODO.md)
 
 ## I. `gom ide` unit外 `.gomi` definition vertical slice（小〜中）
