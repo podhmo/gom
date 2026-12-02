@@ -346,7 +346,7 @@
 | [go-func-generic-nary-nilable-payload](2026-12-01-go-func-generic-nary-nilable-payload.md) | generic N-ary result payload も interface payload の `Option` 落ちを拒否する | 採用（prototype 検証済み） |
 | [go-func-generic-nilable-payload](2026-12-01-go-func-generic-nilable-payload.md) | generic `Go.FuncN` inference は interface payload の `Option` 落ちを拒否する | 採用（prototype 検証済み） |
 | [goimport-cold-export-data-cost](2026-12-01-goimport-cold-export-data-cost.md) | goimport の cold export-data compile cost は Go build cache へ委ねる | 採用 |
-| [gom-ide-vertical-slice](2026-12-01-gom-ide-vertical-slice.md) | `gom ide hover/peek-def` exact-position vertical slice | 採用 |
+| [gom-ide-vertical-slice](2026-12-01-gom-ide-vertical-slice.md) | `gom ide hover/peek-def` exact-position vertical slice（一部を [gom-inspect-command-name](2026-12-03-gom-inspect-command-name.md) で置き換え） | 採用 |
 | [instantiated-go-methodset-oracle](2026-12-01-instantiated-go-methodset-oracle.md) | instantiated named Go type の method-set は go/types instantiation で判定し、不明と反証を分ける | 採用（prototype 検証済み） |
 | [open-questions-archive-sweep](2026-12-01-open-questions-archive-sweep.md) | resolved open questions は archive へ移し live 台帳を未決だけにする | 採用 |
 | [postinstantiation-nilable-payload-validation](2026-12-01-postinstantiation-nilable-payload-validation.md) | post-instantiation nilable payload validation | 採用 |
@@ -354,8 +354,9 @@
 | [type-test-gom-methodset-oracle](2026-12-01-type-test-gom-methodset-oracle.md) | declared Gom type の type-test implementability は一元化した method-set oracle で判定する | 採用（prototype 検証済み） |
 | [generated-code-benchmark-methodology](2026-12-02-generated-code-benchmark-methodology.md) | generated code benchmark methodologyはnoise-firstで安定化する | 採用 |
 | [go-func-container-nilable-payload-validation](2026-12-02-go-func-container-nilable-payload-validation.md) | generic container-exposed nilable payload validation は拡張しない | 採用 |
-| [gom-ide-dependency-gomi-definition](2026-12-02-gom-ide-dependency-gomi-definition.md) | `gom ide` dependency `.gomi` definition | 採用 |
+| [gom-ide-dependency-gomi-definition](2026-12-02-gom-ide-dependency-gomi-definition.md) | `gom ide` dependency `.gomi` definition（一部を [gom-inspect-command-name](2026-12-03-gom-inspect-command-name.md) で置き換え） | 採用 |
 | [public-docs-latest-only](2026-12-02-public-docs-latest-only.md) | 公開 documentation site は latest-only とする | 採用 |
 | [v010-project-template-and-module-layout](2026-12-02-v010-project-template-and-module-layout.md) | v0.1.0では `gom init` を project template の正とし module-layout は参照例とする | 採用 |
 | [w0501-refset-precision](2026-12-02-w0501-refset-precision.md) | W0501 `Ref.set` precision | 採用 |
+| [gom-inspect-command-name](2026-12-03-gom-inspect-command-name.md) | exact-position inspection command は `gom inspect` とする | 採用 |
 <!-- END GENERATED -->

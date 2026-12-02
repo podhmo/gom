@@ -2,7 +2,7 @@
 // sources to Go.
 //
 // build, check, dump, test, run, fmt, fix, info, explain, schema,
-// and list are implemented; `gomi` reports its rename to `info`
+// list, and inspect are implemented; `gomi` reports its rename to `info`
 // (docs/design.md section 3). The command stays a thin layer over
 // internal/build, internal/format and internal/diag: cli.go holds
 // flag parsing, file walking, and message-stream emission;
@@ -38,14 +38,15 @@ The commands are:
 	list      print the importable stdlib package names
 	explain   explain an error code
 	schema    print the JSON Schema of the message format
-	ide       inspect one exact source position (hover/peek-def)
+	inspect   inspect one exact source position (hover/peek-def)
 
 Run "gom <command> -h" for command-specific help.
 
 Discover the toolchain with the binary itself: "gom explain" lists every
 error code with example programs, "gom list" prints the importable stdlib
-package names, and "gom info <name>" prints a package's interface. "gom guide"
-prints or copies the embedded language guides.
+package names, "gom info <name>" prints a package's interface, and
+"gom inspect" reports the type and definition at one exact source position.
+"gom guide" prints or copies the embedded language guides.
 `
 
 // run executes the CLI with the given arguments (excluding the program
@@ -87,8 +88,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runExplain(args[1:], stdout, stderr)
 	case "schema":
 		return runSchema(args[1:], stdout, stderr)
-	case "ide":
-		return runIDE(args[1:], stdout, stderr)
+	case "inspect":
+		return runInspect(args[1:], stdout, stderr)
 	case "test":
 		return runTest(args[1:], stdout, stderr)
 	case "run":

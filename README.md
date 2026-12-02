@@ -143,7 +143,7 @@ generated file. The repository uses generated `.go` differently by purpose:
 | `gom dump` | Print a compiler phase's IR (developer tool) |
 | `gom explain` | Explain an error code |
 | `gom schema` | Print the JSON Schema of the message stream |
-| `gom ide` | Inspect one exact source position (`hover` / `peek-def`) |
+| `gom inspect` | Inspect one exact source position (`hover` / `peek-def`) |
 
 Diagnostics are JSON Lines by default; add `-format text` for a human-readable
 rendering.
