@@ -16,6 +16,8 @@
 
 ### 言語機能
 
+- [x] ADT variant metadata / generated adapter supportをどの層へ置くか — 決着（2026-12-03、wave77 lane R2）: compiler-generated metadata layerを採用。typed adapter generationはdomain policy固定、runtime reflection support単体はgeneric instantiation不能のため不採用。実装は後続lane（[decision](decisions/2026-12-03-adt-adapter-metadata-layer.md)、[検証](sketch/2026-12-03-wave77-lane-r2-adt-metadata-verify.md)）
+
 - [x] cyclic function typeを自己参照的なvisitor/callbackのために許すか — 決着（2026-12-03、wave77 lane R1）: compiler changeなし。1フィールド関数 record `{ visit: Option Node -> Option Visitor }` が Go defined func typeへemitされる canonical spelling。transparent aliasの cyclic exceptionは不採用（[decision](decisions/2026-12-03-recursive-function-type-via-onefield-record.md)、[検証](sketch/2026-12-03-wave77-lane-r1-cyclic-fn-verify.md)）
 
 - [x] ビット演算子の提供形: `|`/`&`/`^`/shift がなく、Go のフラグ合成（`os.O_APPEND|os.O_CREATE|os.O_WRONLY`）を `+` で代用するしかない。`<<`/`>>` は関数合成に使用済みで名称の余地が狭い（[problem](problems/2026-11-01-operator-coverage.md)、sandbox 探索 jot で再観測 — [sketch](sketch/2026-11-23-sandbox-missing-features.md)）。wave37 lane B で decision 化 — 三重字 `&&&`/`|||`/`^^^`/`<<<`/`>>>`（+`&&^`）を推薦（[decision](decisions/2026-11-23-bit-operators.md)、[prompts](sketch/2026-11-23-wave37-prompts.md)）。**2026-11-24 採択・実装済み** — wave38 lane B で `&&&`/`&&^`/`|||`/`^^^`/`<<<`/`>>>` として実装
