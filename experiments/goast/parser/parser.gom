@@ -1706,6 +1706,16 @@ fn simple_result_is_range (result: SimpleStmtResult) -> Bool = match result {
   SimpleRange _ -> true
 }
 
+fn simple_mode_allows_range (mode: SimpleStmtMode) -> Bool = match mode {
+  SimpleRangeOk -> true
+  _ -> false
+}
+
+fn simple_mode_allows_label (mode: SimpleStmtMode) -> Bool = match mode {
+  SimpleLabelOk -> true
+  _ -> false
+}
+
 fn expr_ident_opt (x: ast.Expr) -> Option (Ptr ast.Ident) = match x {
   ast.ExprIdent ident -> Some ident
   _ -> None
@@ -1719,12 +1729,10 @@ fn parse_simple_stmt_mode (p: Ref ParserState) (mode: SimpleStmtMode) -> SimpleS
     let tok = s0.tok
     next p
     let sr = Ref.get p
-    let range_mode = (match mode {
-      SimpleRangeOk -> true
-      _ -> false
-    })
-    && sr.tok == token.RANGE
-    && (tok == token.DEFINE || tok == token.ASSIGN)
+    let range_mode =
+      simple_mode_allows_range mode
+      && sr.tok == token.RANGE
+      && (tok == token.DEFINE || tok == token.ASSIGN)
     let (ys, is_range) = if range_mode {
       let range_pos = sr.pos
       next p
@@ -1749,10 +1757,7 @@ fn parse_simple_stmt_mode (p: Ref ParserState) (mode: SimpleStmtMode) -> SimpleS
       let colon = s1.pos
       next p
       match expr_ident_opt x {
-        Some label -> if (match mode {
-          SimpleLabelOk -> true
-          _ -> false
-        }) {
+        Some label -> if simple_mode_allows_label mode {
           let stmt = parse_stmt p
           SimplePlain (ast.StmtLabeled (Ptr.make (ast.LabeledStmt {
             label = label,
