@@ -19,7 +19,7 @@
 - [ ] UTF-16 diagnostic position helper の dead API を残すか: wave62 lane C で LSP 前提文書は現行 JSON/text renderer へ揃えたが、`internal/diag` の UTF-16 conversion helper には production caller がない。将来 LSP 復帰時の変換 helper として残すか、使われるまで削除するかを決める（[lane C 検証](sketch/2026-11-29-wave62-lane-c-lsp-output-docs-verify.md)）
 - [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
 - [ ] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）
-- [ ] goast/parser探索で得られた Gom/toolchain gotchasをどう分類し導線・機能・roadmapへ反映するか: wave74 lane Gとして採択（2026-12-02、[prompts](sketch/2026-12-01-wave74-prompts.md)）。lane Gではgotchaを機能不足・導線不足・モデル理解の誤り等へ分類するだけで、experiment branchやコミット済みmemo内容の検証はwave75以降。v0.1.0判断と次version roadmapへの影響はこの分類結果を材料に別途判断する
+- [ ] goast/parser探索で得られた Gom/toolchain gotchasをどう分類し導線・機能・roadmapへ反映するか: wave74 lane Gで分類済み（2026-12-02、[lane G検証](sketch/2026-12-02-wave74-lane-g-goast-gotchas-verify.md)）。多くは機能不足ではなくモデル理解の誤りか導線不足で、compiler実装根拠は出なかった。guide cross-reference強化候補、W0501の`Ref List` precision観測、v0.1.0判断と次version roadmapへの影響はこの分類結果を材料に別途判断する
 
 ### Go 相互運用
 

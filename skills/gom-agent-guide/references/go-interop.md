@@ -173,7 +173,8 @@ wrap; Gom values still box as before.
   in inference — `ProtectResult[T](func() (T, error))` accepts a
   shape-matched `Go.func0` thunk and solves `T` from the callback —
   except when a generic Go callee exposes that type variable in a direct
-  result payload while dropping the callback payload's `Option` wrap. The
+  result payload — including a direct element of a plain multi-result tuple —
+  while dropping the callback payload's `Option` wrap. The
   rejection applies whether inference solves the variable at that call or
   another argument already bound it (E0510; use a concrete Go adapter
   there). This does not widen the adapter shapes. A
