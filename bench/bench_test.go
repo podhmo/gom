@@ -46,6 +46,10 @@ var (
 	handn8p1Input       handN8P1  = handN8P1C7{X: 3}
 	gomn8p2Input        N8P2      = N8P2_N8P2C7{X: 3, Y: 4}
 	handn8p2Input       handN8P2  = handN8P2C7{X: 3, Y: 4}
+	gomf4p1FirstInput   F4P1      = F4P1_F4P1C0{X: 3}
+	handf4p1FirstInput  handF4P1  = handF4P1C0{X: 3}
+	gomn8p1FirstInput   N8P1      = N8P1_N8P1C0{X: 3}
+	handn8p1FirstInput  handN8P1  = handN8P1C0{X: 3}
 	opaqueGomScoref2p0            = scoref2p0
 	opaqueHandScoref2p0           = handScoreF2P0
 	opaqueGomScoref2p1            = scoref2p1
@@ -87,6 +91,35 @@ var (
 	gomInput            Shape     = Shape_Rect{W: 2, H: 3}
 	handInput           handShape = handRect{w: 2, h: 3}
 )
+
+var (
+	gomf4p1RotateInputs = []F4P1{
+		F4P1_F4P1C0{X: 3}, F4P1_F4P1C1{X: 3}, F4P1_F4P1C2{X: 3}, F4P1_F4P1C3{X: 3},
+	}
+	handf4p1RotateInputs = []handF4P1{
+		handF4P1C0{X: 3}, handF4P1C1{X: 3}, handF4P1C2{X: 3}, handF4P1C3{X: 3},
+	}
+	gomn8p1RotateInputs = []N8P1{
+		N8P1_N8P1C0{X: 3}, N8P1_N8P1C1{X: 3}, N8P1_N8P1C2{X: 3}, N8P1_N8P1C3{X: 3},
+		N8P1_N8P1C4{X: 3}, N8P1_N8P1C5{X: 3}, N8P1_N8P1C6{X: 3}, N8P1_N8P1C7{X: 3},
+	}
+	handn8p1RotateInputs = []handN8P1{
+		handN8P1C0{X: 3}, handN8P1C1{X: 3}, handN8P1C2{X: 3}, handN8P1C3{X: 3},
+		handN8P1C4{X: 3}, handN8P1C5{X: 3}, handN8P1C6{X: 3}, handN8P1C7{X: 3},
+	}
+)
+
+// inputCasePattern is a deterministic shuffled constructor sequence. It
+// varies branch input without paying a PRNG in the measured loop.
+var inputCasePattern [64]int
+
+func init() {
+	x := uint32(1)
+	for i := range inputCasePattern {
+		x = x*1664525 + 1013904223
+		inputCasePattern[i] = int(x >> 29)
+	}
+}
 
 func BenchmarkDispatch(b *testing.B) {
 	b.Run("gom", func(b *testing.B) {
@@ -148,6 +181,46 @@ func BenchmarkInlineBoundary(b *testing.B) {
 	b.Run("handwritten/opaque", func(b *testing.B) {
 		for i := 0; i < b.N; i++ {
 			sinkI64 = opaqueHandScoref2p1(handf2p1Input)
+		}
+	})
+	b.Run("gom/f4p1/direct", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = scoref4p1(gomf4p1Input)
+		}
+	})
+	b.Run("gom/f4p1/opaque", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueGomScoref4p1(gomf4p1Input)
+		}
+	})
+	b.Run("handwritten/f4p1/direct", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = handScoreF4P1(handf4p1Input)
+		}
+	})
+	b.Run("handwritten/f4p1/opaque", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueHandScoref4p1(handf4p1Input)
+		}
+	})
+	b.Run("gom/n8p1/direct", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = scoren8p1(gomn8p1Input)
+		}
+	})
+	b.Run("gom/n8p1/opaque", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueGomScoren8p1(gomn8p1Input)
+		}
+	})
+	b.Run("handwritten/n8p1/direct", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = handScoreN8P1(handn8p1Input)
+		}
+	})
+	b.Run("handwritten/n8p1/opaque", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueHandScoren8p1(handn8p1Input)
 		}
 	})
 }
@@ -331,6 +404,96 @@ func BenchmarkMatchMatrix(b *testing.B) {
 	b.Run("handwritten/n8p2", func(b *testing.B) {
 		for i := 0; i < b.N; i++ {
 			sinkI64 = opaqueHandScoren8p2(handn8p2Input)
+		}
+	})
+}
+
+func BenchmarkMatchInput(b *testing.B) {
+	b.Run("gom/f4p1first", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueGomScoref4p1(gomf4p1FirstInput)
+		}
+	})
+	b.Run("handwritten/f4p1first", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueHandScoref4p1(handf4p1FirstInput)
+		}
+	})
+	b.Run("gom/f4p1last", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueGomScoref4p1(gomf4p1Input)
+		}
+	})
+	b.Run("handwritten/f4p1last", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueHandScoref4p1(handf4p1Input)
+		}
+	})
+	b.Run("gom/f4p1rotate", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueGomScoref4p1(gomf4p1RotateInputs[inputCasePattern[i&63]&3])
+		}
+	})
+	b.Run("handwritten/f4p1rotate", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueHandScoref4p1(handf4p1RotateInputs[inputCasePattern[i&63]&3])
+		}
+	})
+	b.Run("gom/n8p1first", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueGomScoren8p1(gomn8p1FirstInput)
+		}
+	})
+	b.Run("handwritten/n8p1first", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueHandScoren8p1(handn8p1FirstInput)
+		}
+	})
+	b.Run("gom/n8p1last", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueGomScoren8p1(gomn8p1Input)
+		}
+	})
+	b.Run("handwritten/n8p1last", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueHandScoren8p1(handn8p1Input)
+		}
+	})
+	b.Run("gom/n8p1rotate", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueGomScoren8p1(gomn8p1RotateInputs[inputCasePattern[i&63]])
+		}
+	})
+	b.Run("handwritten/n8p1rotate", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			sinkI64 = opaqueHandScoren8p1(handn8p1RotateInputs[inputCasePattern[i&63]])
+		}
+	})
+}
+
+func BenchmarkMatchAllocation(b *testing.B) {
+	b.Run("gom/f8p2", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			v := F8P2_F8P2C7{X: int64(i), Y: 4}
+			sinkI64 = opaqueGomScoref8p2(v)
+		}
+	})
+	b.Run("handwritten/f8p2", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			v := handF8P2C7{X: int64(i), Y: 4}
+			sinkI64 = opaqueHandScoref8p2(v)
+		}
+	})
+	b.Run("gom/n8p2", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			v := N8P2_N8P2C7{X: int64(i), Y: 4}
+			sinkI64 = opaqueGomScoren8p2(v)
+		}
+	})
+	b.Run("handwritten/n8p2", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			v := handN8P2C7{X: int64(i), Y: 4}
+			sinkI64 = opaqueHandScoren8p2(v)
 		}
 	})
 }

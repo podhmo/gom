@@ -29,7 +29,7 @@
 
 - [ ] goimport の stdlib export data decode を process 内で共有できるか: module pool ごとの再 decode は大きな build で hotspot になりうるが、`importer.ForCompiler` の lookup は `*types.Package` ではなく export data reader を返す。decode 済み型 identity を保つ共有構成を prototype で確かめるまで実装不可（PR #256 P1、Devin Review 指摘、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 
-- [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave72/wave73では見送り、wave74 lane Eでは constructor matrix measurement-only を採択し、測定済み（2026-12-02、[wave74 prompts](sketch/2026-12-01-wave74-prompts.md)、[lane E検証](sketch/2026-12-02-wave74-lane-e-match-constructor-matrix-bench-verify.md)）。結果は単調な悪化傾向を示さず、wave75で match tuning laneへ進めない判断。次は tuning前に測定方法の安定化を判断する。背景: wave62 lane E の `bench/` は dispatch/match/allocation の local ratio 基盤だけ。wave63 lane E baseline は allocation 1.02x、dispatch 1.09x、match 1.32x（ns/op ratio）で、次は match constructor matrix に絞った。matrix 結果が出るまで大規模 suite・memory profile・結果保管の恒久化は保留する（[baseline](sketch/2026-11-29-wave63-lane-e-benchmark-baseline-verify.md)、[decision](decisions/2026-11-29-generated-code-next-benchmark-workload.md)）
+- [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave74 lane Eでは constructor matrix measurement-only を測定し、wave75 lane E2では測定方法を noise-first で安定化した（2026-12-02、[lane E検証](sketch/2026-12-02-wave74-lane-e-match-constructor-matrix-bench-verify.md)、[lane E2検証](sketch/2026-12-02-wave75-lane-e2-bench-methodology-verify.md)、[decision](decisions/2026-12-02-generated-code-benchmark-methodology.md)）。fixed-input scalar matrixの小さい差は input case固定効果と測定spreadを分離できず、allocation込みworkloadでは構造的退行が見えないため tuningへは進まない。次は rotation/allocation workload中心で安定した差が出るかを見てから、大規模 suite・memory profile・shape限定tuningの採否を決める
 
 ### ツール
 
