@@ -765,8 +765,8 @@ fn parse_type_instance (p: Ref ParserState) (typ: ast.Expr) -> ast.Expr = {
   pack_index_expr typ lbrack args rbrack
 }
 
-fn parse_type_name (p: Ref ParserState) -> ast.Expr = {
-  let ident = parse_ident p
+fn parse_qualified_ident (p: Ref ParserState) (ident0: Ptr ast.Ident) -> ast.Expr = {
+  let ident = if Ptr.is_nil ident0 { parse_ident p } else { ident0 }
   let s = Ref.get p
   let typ = if s.tok == token.PERIOD {
     next p
@@ -776,6 +776,8 @@ fn parse_type_name (p: Ref ParserState) -> ast.Expr = {
   let s1 = Ref.get p
   if s1.tok == token.LBRACK { parse_type_instance p typ } else { typ }
 }
+
+fn parse_type_name (p: Ref ParserState) -> ast.Expr = parse_qualified_ident p (Go.nil ())
 
 fn finish_array_type (p: Ref ParserState) (lbrack: token.Pos) (len: Option ast.Expr) -> ast.Expr = {
   let _rbrack = expect p token.RBRACK
@@ -929,7 +931,9 @@ fn parse_type_param_after_name (p: Ref ParserState) (name: Ptr ast.Ident) -> Par
   let s = Ref.get p
   if s.tok == token.TILDE { { name = Some name, typ = Some (parse_embedded_elem p) } } else {
     if is_type_start s.tok { { name = Some name, typ = Some (parse_type_or_type_set p) } } else {
-      { name = Some name, typ = None }
+      if s.tok == token.ELLIPSIS { { name = Some name, typ = Some (parse_ellipsis_type p) } } else {
+        { name = Some name, typ = None }
+      }
     }
   }
 }
@@ -963,8 +967,20 @@ fn parse_param_decl (p: Ref ParserState) -> ParamPart = {
     }
   } else {
     if s0.tok == token.ELLIPSIS { { name = None, typ = Some (parse_ellipsis_type p) } } else {
-      { name = None, typ = Some (parse_type p) }
+      if is_type_start s0.tok { { name = None, typ = Some (parse_type p) } } else {
+        add_error p s0.pos "expected ')'"
+        advance p is_expr_end
+        { name = None, typ = None }
+      }
     }
+  }
+}
+
+fn param_part_empty (part: ParamPart) -> Bool = match part.name {
+  Some _ -> false
+  None -> match part.typ {
+    Some _ -> false
+    None -> true
   }
 }
 
@@ -972,7 +988,7 @@ fn parse_param_parts_loop (p: Ref ParserState) (closing: token.Token) (acc: List
   let s0 = Ref.get p
   if s0.tok == closing || s0.tok == token.EOF { List.rev acc } else {
     let part = parse_param_decl p
-    let acc2 = [part, ..acc]
+    let acc2 = if param_part_empty part { acc } else { [part, ..acc] }
     let s1 = Ref.get p
     if s1.tok == token.COMMA { next p; parse_param_parts_loop p closing acc2 } else {
       List.rev acc2
@@ -998,14 +1014,75 @@ fn count_param_parts_loop (parts: List ParamPart) (named: Int) (typed: Int) -> (
   }
 }
 
-fn distribute_param_types_loop (rev_parts: List ParamPart) (current: Option ast.Expr) (acc: List ParamPart) -> List ParamPart = match rev_parts {
-  [] -> acc
+fn distribute_param_types_loop (p: Ref ParserState) (rev_parts: List ParamPart) (current: Option ast.Expr) (err_pos: token.Pos) (acc: List ParamPart) -> (
+  List ParamPart,
+  token.Pos,
+) = match rev_parts {
+  [] -> (acc, err_pos)
   [part, ..rest] -> {
-    let (part2, current2) = match part.typ {
-      Some typ -> (part, Some typ)
-      None -> ({ part with typ = current }, current)
+    let (part2, current2, err_pos2) = match part.typ {
+      Some typ -> {
+        let (part1, err_pos1) = match part.name {
+          Some _ -> (part, err_pos)
+          None -> {
+            let pos = ast.expr_pos typ
+            (
+              { part with
+                name = Some (Ptr.make (ast.Ident { name_pos = pos, name = "_", obj = Go.nil () })),
+              },
+              pos,
+            )
+          }
+        }
+        (part1, Some typ, err_pos1)
+      }
+      None -> match current {
+        Some typ -> ({ part with typ = Some typ }, current, err_pos)
+        None -> {
+          let pos = match part.name {
+            Some name -> (Ptr.get name).name_pos
+            None -> token.NoPos
+          }
+          let now = (Ref.get p).pos
+          (
+            { part with typ = Some (ast.ExprBad (Ptr.make (ast.BadExpr { from = pos, to = now }))) },
+            current,
+            pos,
+          )
+        }
+      }
     }
-    distribute_param_types_loop rest current2 [part2, ..acc]
+    distribute_param_types_loop p rest current2 err_pos2 [part2, ..acc]
+  }
+}
+
+fn sanitize_ellipsis_loop (p: Ref ParserState) (parts: List ParamPart) (index: Int) (count: Int) (dddok: Bool) (reported: Bool) (acc: List ParamPart) -> List ParamPart = match parts {
+  [] -> List.rev acc
+  [part, ..rest] -> {
+    let (part2, reported2) = match part.typ {
+      Some typ -> match typ {
+        ast.ExprEllipsis ell -> if not dddok || index + 1 < count {
+          if not reported {
+            let msg = if dddok { "can only use ... with final parameter" } else {
+              "invalid use of ..."
+            }
+            add_error p ((Ptr.get ell).ellipsis) msg
+          } else { () }
+          (
+            { part with
+              typ = Some (ast.ExprBad (Ptr.make (ast.BadExpr {
+                from = ast.expr_pos typ,
+                to = ast.expr_end typ,
+              }))),
+            },
+            true,
+          )
+        } else { (part, reported) }
+        _ -> (part, reported)
+      }
+      None -> (part, reported)
+    }
+    sanitize_ellipsis_loop p rest (index + 1) count dddok reported2 [part2, ..acc]
   }
 }
 
@@ -1060,16 +1137,43 @@ fn group_named_params_loop (parts: List ParamPart) (acc: List (Ptr ast.Field)) -
   }
 }
 
-fn params_to_fields (parts: List ParamPart) -> List (Ptr ast.Field) = {
-  let (named, _typed) = count_param_parts_loop parts 0 0
-  if named == 0 { unnamed_param_fields_loop parts [] } else {
-    let distributed = distribute_param_types_loop (List.rev parts) None []
-    group_named_params_loop distributed []
+fn params_to_fields (p: Ref ParserState) (closing: token.Token) (dddok: Bool) (pos0: token.Pos) (parts: List ParamPart) -> List (Ptr ast.Field) = {
+  let count = List.length parts
+  let tparams = closing == token.RBRACK
+  let (named, typed) = count_param_parts_loop parts 0 0
+  let (parts1, err_pos) = if named != 0 && named != count {
+    distribute_param_types_loop p (List.rev parts) None token.NoPos []
+  } else { (parts, token.NoPos) }
+  if named == 0 && tparams {
+    if named == typed { add_error p ((Ref.get p).pos) "missing type constraint" } else {
+      let msg = if count == 1 { "missing type parameter name or invalid array length" } else {
+        "missing type parameter name"
+      }
+      add_error p pos0 msg
+    }
+  } else {
+    if named != 0 && named != count && err_pos != token.NoPos {
+      if named == typed {
+        let msg = if tparams { "missing type constraint" } else { "missing parameter type" }
+        add_error p ((Ref.get p).pos) msg
+      } else {
+        let msg = if tparams {
+          if count == 1 { "missing type parameter name or invalid array length" } else {
+            "missing type parameter name"
+          }
+        } else { "missing parameter name" }
+        add_error p err_pos msg
+      }
+    } else { () }
   }
+  let parts2 = sanitize_ellipsis_loop p parts1 0 count dddok false []
+  if named == 0 { unnamed_param_fields_loop parts2 [] } else { group_named_params_loop parts2 [] }
 }
 
-fn parse_parameter_list (p: Ref ParserState) (closing: token.Token) -> List (Ptr ast.Field) =
-  params_to_fields (parse_param_parts_loop p closing [])
+fn parse_parameter_list (p: Ref ParserState) (closing: token.Token) (dddok: Bool) -> List (Ptr ast.Field) = {
+  let pos0 = (Ref.get p).pos
+  params_to_fields p closing dddok pos0 (parse_param_parts_loop p closing [])
+}
 
 fn parse_param_parts_after_first_loop (p: Ref ParserState) (closing: token.Token) (acc: List ParamPart) -> List ParamPart = {
   let s = Ref.get p
@@ -1078,7 +1182,8 @@ fn parse_param_parts_after_first_loop (p: Ref ParserState) (closing: token.Token
     let s2 = Ref.get p
     if s2.tok == closing || s2.tok == token.EOF { List.rev acc } else {
       let part = parse_param_decl p
-      parse_param_parts_after_first_loop p closing [part, ..acc]
+      let acc2 = if param_part_empty part { acc } else { [part, ..acc] }
+      parse_param_parts_after_first_loop p closing acc2
     }
   } else { List.rev acc }
 }
@@ -1086,7 +1191,7 @@ fn parse_param_parts_after_first_loop (p: Ref ParserState) (closing: token.Token
 fn parse_type_parameters (p: Ref ParserState) -> Ptr ast.FieldList = {
   let lbrack = expect p token.LBRACK
   let s = Ref.get p
-  let fields = if s.tok == token.RBRACK { [] } else { parse_parameter_list p token.RBRACK }
+  let fields = if s.tok == token.RBRACK { [] } else { parse_parameter_list p token.RBRACK false }
   let rbrack = expect p token.RBRACK
   Ptr.make (ast.FieldList { opening = lbrack, list = slice_of_list fields, closing = rbrack })
 }
@@ -1094,7 +1199,7 @@ fn parse_type_parameters (p: Ref ParserState) -> Ptr ast.FieldList = {
 fn parse_type_parameters_after_first (p: Ref ParserState) (lbrack: token.Pos) (first: Ptr ast.Ident) -> Ptr ast.FieldList = {
   let first_part = parse_type_param_after_name p first
   let parts = parse_param_parts_after_first_loop p token.RBRACK [first_part]
-  let fields = params_to_fields parts
+  let fields = params_to_fields p token.RBRACK false ((Ptr.get first).name_pos) parts
   let rbrack = expect p token.RBRACK
   Ptr.make (ast.FieldList { opening = lbrack, list = slice_of_list fields, closing = rbrack })
 }
@@ -1104,7 +1209,9 @@ fn parse_parameters (p: Ref ParserState) (result: Bool) -> Ptr ast.FieldList = {
   if not result || s0.tok == token.LPAREN {
     let lparen = expect p token.LPAREN
     let s1 = Ref.get p
-    let fields = if s1.tok == token.RPAREN { [] } else { parse_parameter_list p token.RPAREN }
+    let fields = if s1.tok == token.RPAREN { [] } else {
+      parse_parameter_list p token.RPAREN (not result)
+    }
     let rparen = expect p token.RPAREN
     Ptr.make (ast.FieldList { opening = lparen, list = slice_of_list fields, closing = rparen })
   } else {
@@ -1204,12 +1311,57 @@ fn parse_struct_field_decl (p: Ref ParserState) -> Ptr ast.Field = {
         }
       }
     }
-  } else { finish_struct_field p doc [] (parse_type p) }
+  } else {
+    if s0.tok == token.MUL {
+      let star = s0.pos
+      next p
+      let s1 = Ref.get p
+      let base = if s1.tok == token.LPAREN {
+        add_error p s1.pos "cannot parenthesize embedded type"
+        next p
+        let typ = parse_qualified_ident p (Go.nil ())
+        let s2 = Ref.get p
+        if s2.tok == token.RPAREN { next p } else { () }
+        typ
+      } else { parse_qualified_ident p (Go.nil ()) }
+      (finish_struct_field
+        p
+        doc
+        []
+        (ast.ExprStar (Ptr.make (ast.StarExpr { star = star, x = base }))))
+    } else {
+      if s0.tok == token.LPAREN {
+        add_error p s0.pos "cannot parenthesize embedded type"
+        next p
+        let s1 = Ref.get p
+        let typ = if s1.tok == token.MUL {
+          let star = s1.pos
+          next p
+          ast.ExprStar (Ptr.make (ast.StarExpr {
+            star = star,
+            x = parse_qualified_ident p (Go.nil ()),
+          }))
+        } else { parse_qualified_ident p (Go.nil ()) }
+        let s2 = Ref.get p
+        if s2.tok == token.RPAREN { next p } else { () }
+        finish_struct_field p doc [] typ
+      } else {
+        add_error p s0.pos "expected field name or embedded type"
+        advance p is_expr_end
+        let s2 = Ref.get p
+        (finish_struct_field
+          p
+          doc
+          []
+          (ast.ExprBad (Ptr.make (ast.BadExpr { from = s0.pos, to = s2.pos }))))
+      }
+    }
+  }
 }
 
 fn parse_struct_fields_loop (p: Ref ParserState) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field) = {
   let s = Ref.get p
-  if s.tok == token.IDENT || s.tok == token.MUL {
+  if s.tok == token.IDENT || s.tok == token.MUL || s.tok == token.LPAREN {
     parse_struct_fields_loop p [parse_struct_field_decl p, ..acc]
   } else { List.rev acc }
 }
@@ -1285,7 +1437,17 @@ fn parse_embedded_term (p: Ref ParserState) -> ast.Expr = {
     let op_pos = s.pos
     next p
     ast.ExprUnary (Ptr.make (ast.UnaryExpr { op_pos = op_pos, op = token.TILDE, x = parse_type p }))
-  } else { parse_type p }
+  } else {
+    match try_ident_or_type p {
+      Some typ -> typ
+      None -> {
+        add_error p s.pos "expected ~ term or type"
+        advance p is_expr_end
+        let s2 = Ref.get p
+        ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s2.pos }))
+      }
+    }
+  }
 }
 
 fn parse_embedded_elem (p: Ref ParserState) -> ast.Expr = {
@@ -1329,7 +1491,18 @@ fn parse_interface_type (p: Ref ParserState) -> ast.Expr = {
   }))
 }
 
-fn parse_type (p: Ref ParserState) -> ast.Expr = {
+fn parse_type (p: Ref ParserState) -> ast.Expr = match try_ident_or_type p {
+  Some typ -> typ
+  None -> {
+    let s = Ref.get p
+    add_error p s.pos "expected type"
+    advance p is_expr_end
+    let s2 = Ref.get p
+    ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s2.pos }))
+  }
+}
+
+fn parse_type_direct (p: Ref ParserState) -> ast.Expr = {
   let s = Ref.get p
   match s.tok {
     t if t == token.IDENT -> parse_type_name p
@@ -1970,7 +2143,7 @@ fn try_ident_or_type (p: Ref ParserState) -> Option ast.Expr = {
 
 fn try_ident_or_type_body (p: Ref ParserState) -> Option ast.Expr = {
   let s = Ref.get p
-  if s.tok == token.IDENT || is_type_start s.tok { Some (parse_type p) } else { None }
+  if is_type_start s.tok { Some (parse_type_direct p) } else { None }
 }
 
 fn parse_value_tail (p: Ref ParserState) (keyword: token.Token) -> (Option ast.Expr, List ast.Expr) = {
@@ -2184,7 +2357,7 @@ fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> (
           None -> parse_type_param_after_name p name0
         }
         let parts = parse_param_parts_after_first_loop p token.RBRACK [first_part]
-        let fields = params_to_fields parts
+        let fields = params_to_fields p token.RBRACK false ((Ptr.get first).name_pos) parts
         let rbrack = expect p token.RBRACK
         let type_params =
           Ptr.make (ast.FieldList {

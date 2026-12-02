@@ -280,6 +280,45 @@ func TestParserErrorRecovery(t *testing.T) {
 	}
 }
 
+func TestParserTypeAndParameterRecovery(t *testing.T) {
+	cases := []string{
+		"package p\ntype T = )\nvar x = 1\n",
+		"package p\ntype T = var x = 1\n",
+		"package p\nvar x ) = 1\n",
+		"package p\nfunc f(=, b int) {}\n",
+		"package p\ntype S struct { (T) }\n",
+		"package p\ntype S struct { *(T) }\n",
+		"package p\ntype I interface { = }\n",
+		"package p\nfunc f(a int, string) {}\n",
+		"package p\nfunc f(a, b int, c) {}\n",
+		"package p\nfunc f(a int, pkg.T) {}\n",
+		"package p\nfunc f(a ...int, b string) {}\n",
+		"package p\nfunc f() (...int) { return nil }\n",
+		"package p\ntype T[P any, Q] int\n",
+		"package p\ntype T[P, any] int\n",
+		"package p\ntype T[P ...int] int\n",
+		"package p\ntype T[P, Q] int\n",
+	}
+	for i, src := range cases {
+		t.Run(fmt.Sprintf("type_recovery%d", i), func(t *testing.T) {
+			got, nerr, err := parseGomFileWithErrors(src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if nerr == 0 {
+				t.Fatalf("expected gom parse errors for %q", src)
+			}
+			want, stdErr := parseStdFile(src)
+			if stdErr == nil {
+				t.Fatalf("expected stdlib parse error for %q", src)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("recovered file mismatch:\ngot  %#v\nwant %#v", got, want)
+			}
+		})
+	}
+}
+
 func TestParserNestingLimit(t *testing.T) {
 	parenExpr := func(n int) string {
 		return strings.Repeat("(", n) + "0" + strings.Repeat(")", n)

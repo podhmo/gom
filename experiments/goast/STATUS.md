@@ -123,7 +123,7 @@ compares the complete `go/ast.File` with stdlib `go/parser` under
 eight additional oracle cases. Initial error recovery is in place: operand,
 statement, and declaration error paths synchronize through an
 `advance`-equivalent with `stmtStart`/`declStart` token sets and Go's
-`syncPos`/`syncCnt` progress protection, and four invalid-input cases compare
+`syncPos`/`syncCnt` progress protection, and invalid-input cases compare
 the complete recovered partial `go/ast.File` by deep equality. The real-Go
 corpus oracle parses 24 valid non-test files up to 100KiB from GOROOT's
 `go/ast`, `go/parser`, `go/scanner`, and `go/token` packages (including valid
@@ -137,10 +137,15 @@ bailout, returns the empty recovery `File` shape for `ParseFile`, and uses
 `Option` for the `ParseExpr` result because the Go API returns a nil
 expression after bailout. Nesting oracle cases cover the below-limit
 boundary, deep parentheses, flat binary and selector chains, nested composite
-literals, and the empty-file bailout result. Error recovery in
-type/parameter/spec internals, exact error messages/positions, bailout-style
-error capping, and exact `parser.Mode` behavior (comments are currently
-always parsed) remain unimplemented.
+literals, and the empty-file bailout result. Type/parameter/spec error recovery is also in place for the main invalid
+shapes: missing types in type specs and embedded struct/interface terms,
+invalid parameter tokens, missing parameter names/types, distributed blank
+names and `BadExpr` repair, invalid ellipses in parameter/result lists, and
+missing type-parameter constraints. These cases preserve Go's recovered AST
+shape while emitting the corresponding parser error. Exact error
+messages/positions across the whole parser, bailout-style error capping, and
+exact `parser.Mode` behavior (comments are currently always parsed) remain
+unimplemented.
 
 ## TODO before calling the experiment complete
 

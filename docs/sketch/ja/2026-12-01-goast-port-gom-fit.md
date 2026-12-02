@@ -274,3 +274,11 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `ParseExpr` は bailout 時に nil expression を返す。closed ADT には nil が入らないため、Gom の public result は `Option Expr` にする必要があった。Go interface type の nilability は ADT 化したときに自然には消えず、boundary の型を `Option` に変える判断が必要になる代表例。
 - `ParseFile` 側は Go API が bailout recovery で empty File を保証するため、Gom 側も explicit に empty File を構築すれば nil を公開せずに済んだ。ただし recovery File には object-resolution 系の `Scope` が stdlib では作られるため、この experiment が除外している object-resolution surface だけは oracle 側で normalize が必要だった。
 - nesting oracle は 100k 規模の入力になるが、Go interop の `token.File` と immutable AST のままでも 1 件あたり 0.1–0.6 秒程度で完了した。少なくともこの workload では generated Go の再帰と refcount 相当の値構築が実用上問題なかった。
+
+## 追記: parameter/spec error recovery 移植で見えたこと (2026-12-02)
+
+- Go parser の parameter list 後処理は、右から左へ直近の type を配布しつつ、欠けた name/type に `_` や `BadExpr` を挿入する。immutable な Gom でも reverse scan + rebuild tuple で AST 形は再現できた。ただし「配布用の current type」と「最初に見つけた error position」という 2 つの state を同時に運ぶ必要があり、Go の mutable local よりデータフローは明示的になる代わりに関数シグネチャが重い。
+- 空の recovery field (`=` だけの parameter など) を type distribution へ混入させないかは AST shape に効く。`ParamPart` の空判定を先に filter するだけで直ったが、Go では `if par.name != nil || par.typ != nil` の 1 行なのに対し、closed record + `Option` ではネストした `match` が必要で些細な条件が冗長になる。
+- invalid ellipsis は AST 修復 (`BadExpr` への置換) と error 報告が同じ走査に混ざる。Gom でも helper 1 本で書けたが、「最初の 1 件だけ報告する」ために reported flag を再帰 state として運ぶ必要があり、Go の早期 continue より状態数が増える。loop の continue/break 相当は再帰では状態として見える。
+- `type T[P ...int]` のような入力では、generic/array 曖昧性の first parameter を読み直す helper が `...` constraint を通常 parameter と同じ扱いにする必要があった。Go の switch 分岐を helper ごとに写した結果、分岐の重複と漏れが出やすい。closed ADT 側では grammar の特殊分岐を共有の predicate/helper へ集約しないと exactness の maintenance cost が高い。
+- 今回の error message は parameter/spec 周辺だけ exact に近い文字列を入れた。error を出すこと自体は `ParserState` helper で足りる一方、AST 修復と同じタイミングで position を決める必要があるため、「AST 構築」と「診断収集」を完全に分離する設計は Go parser との exactness ではかえって難しい。
