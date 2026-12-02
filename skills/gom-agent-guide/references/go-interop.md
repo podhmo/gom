@@ -474,8 +474,7 @@ emits the backing `var` itself because `//go:embed` needs it.)
   forwarding shares backing. Read a `Go.Slice` in place with the
   `Go.Slice.<op>` members above.
 - `Go.Map.entries m` snapshots a map as a `List (k, v)`; entry order is
-  unspecified, like Go map iteration. `Go.Map.to_list` is the same
-  snapshot kept under the v1 name.
+  unspecified, like Go map iteration.
 - Generated `.go` is a normal package: Go code calls Gom functions
   directly; ADTs surface as sealed interfaces (type-switch them);
   `Result` is a tagged struct via `Ok`/`Err`/`Tag()`/`Unwrap()`.

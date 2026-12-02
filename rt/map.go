@@ -29,7 +29,7 @@ func MapDelete[K comparable, V any](m map[K]V, k K) { delete(m, k) }
 func MapLen[K comparable, V any](m map[K]V) int64 { return int64(len(m)) }
 
 // MapToList snapshots m into a slice of (key, value) pairs —
-// `Go.Map.to_list m`, which generated code converts into the Gom
+// `Go.Map.entries m`, which generated code converts into the Gom
 // `List` view. Iteration order is unspecified, like Go's range.
 func MapToList[K comparable, V any](m map[K]V) []Tuple2[K, V] {
 	out := make([]Tuple2[K, V], 0, len(m))

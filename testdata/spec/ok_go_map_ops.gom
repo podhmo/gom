@@ -18,13 +18,10 @@ fn ops () -> Int = {
 }
 
 fn entries (m: Go.Map String Int) -> List (String, Int) =
-  Go.Map.to_list m
+  Go.Map.entries m
 
 fn missing (m: Go.Map String Int) -> Bool =
   match Go.Map.get m "absent" {
     Some _ -> true
     None -> false
   }
-
-fn entries_snapshot (m: Go.Map String Int) -> List (String, Int) =
-  Go.Map.entries m

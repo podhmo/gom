@@ -267,8 +267,8 @@ var ptrMembers = []builtinMember{
 // the *type* member rather than a builtin module, injected under
 // the qualified Modules key "Go.Map" that resolve's ctorTable
 // consults (decisions/2026-11-05-go-map-ops). `k` is `comparable`
-// because Go maps require it; `to_list` is the v1 iteration
-// surface — the []rt.Tuple2 result converts to a `List (k, v)`
+// because Go maps require it; `entries` is the iteration surface —
+// the []rt.Tuple2 result converts to a `List (k, v)`
 // through the ordinary Go-slice boundary conversion.
 var goMapMembers = []builtinMember{
 	{name: "make", goSym: "MapMake",
@@ -290,11 +290,6 @@ var goMapMembers = []builtinMember{
 	{name: "length", goSym: "MapLen",
 		sig: genericMapSig(types.Fn(types.Int, types.P(types.GoMap(keyTVar, valTVar)))),
 		gosig: lower.GoSig{Arity: 1, Results: core.GoResultsOne,
-			TypeParams: []*types.Var{keyTVar, valTVar}}},
-	{name: "to_list", goSym: "MapToList",
-		sig: genericMapSig(types.Fn(types.List(types.Tup(keyTVar, valTVar)), types.P(types.GoMap(keyTVar, valTVar)))),
-		gosig: lower.GoSig{Arity: 1, Results: core.GoResultsOne,
-			ResTypes:   []types.Type{types.GoSlice(types.Tup(keyTVar, valTVar))},
 			TypeParams: []*types.Var{keyTVar, valTVar}}},
 	{name: "entries", goSym: "MapToList",
 		sig: genericMapSig(types.Fn(types.List(types.Tup(keyTVar, valTVar)), types.P(types.GoMap(keyTVar, valTVar)))),

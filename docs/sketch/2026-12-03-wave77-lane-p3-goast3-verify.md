@@ -6,7 +6,7 @@
 
 ## 実施
 
-compiler-owned operation surface に `Go.Slice.append : Go.Slice a -> a -> Go.Slice a` と `Go.Map.entries : Go.Map k v -> List (k, v)` を追加した。`append` は Go builtin `append` そのもので、新しい slice を返し、capacity があるときは backing を共有する。`entries` の順序は Go map に従い unspecified。既存の `Go.Map.to_list` は同じ snapshot 意味を持つ v1 名として残し、`entries` は同じ `rt.MapToList` backing を使う。
+compiler-owned operation surface に `Go.Slice.append : Go.Slice a -> a -> Go.Slice a` と `Go.Map.entries : Go.Map k v -> List (k, v)` を追加した。`append` は Go builtin `append` そのもので、新しい slice を返し、capacity があれば元の backing を共有する。`entries` の順序は Go map に従い unspecified。実装中に既存 `Go.Map.to_list` が同じ snapshot 意味を既に持つ重複 surface だと分かったが、v0.1.0 は初リリースで release前互換を守る必要はないため、alias は残さず `to_list` を `entries` へ置き換える。 backing は同じ `rt.MapToList` を使う。
 
 spec と `gom-agent-guide` の操作面説明を更新した。`Go.Slice` surface は read-only-only ではなくなったため、rt/builtin table の説明も修正した。
 
@@ -25,4 +25,4 @@ spec と `gom-agent-guide` の操作面説明を更新した。`Go.Slice` surfac
 
 ## 残件
 
-なし。`entries` / `to_list` の命名重複は v1 surface互換のため残す。後続waveで deprecation を決めるほどの論点にはしていない。
+なし。`entries` / `to_list` の命名重複は review 指摘を受けて解消し、初リリース前のため互換 alias は残さない。
