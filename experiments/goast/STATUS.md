@@ -148,18 +148,25 @@ literal/newline/token rendering, missing-comma diagnostics, and exact
 line/column positions in the invalid-input oracle. Default-mode duplicate
 suppression on a line and bailout-style error capping are also in place: the
 oracle reproduces Go's 11 recorded errors for a 20-error declaration stream.
-Exact `parser.Mode` behavior (comments are currently always parsed) and a
-complete audit of less-common error paths remain unimplemented.
-
-Parser mode representation decision: the public parser API will take an
-explicit `Mode` argument represented as `type alias Mode = Int` plus exported
-bit constants, combined with `|||` and tested with `&&&`. This mirrors Go's
-bit-flag mode exactly and avoids a closed ADT or options record encoding every
-combination of independent flags. A later idiomatic layer can wrap the flags in
-a narrower Gom-facing API if the experiment shows that bit manipulation is too
-easy to misuse. `Trace` and object-resolution modes remain outside this layer;
-`SkipObjectResolution` is effectively always true because object resolution is
-outside the supported AST surface.
+Exact `parser.Mode` support is now in place for the implemented parser surface.
+The public parser API takes an explicit `Mode` argument represented as
+`type alias Mode = Int` plus exported bit constants, combined with `|||` and
+tested with `&&&`. This mirrors Go's bit-flag mode exactly and avoids a closed
+ADT or options record encoding every combination of independent flags. A later
+idiomatic layer can wrap the flags in a narrower Gom-facing API if the
+experiment shows that bit manipulation is too easy to misuse. Implemented mode
+behavior covers `PackageClauseOnly`, `ImportsOnly`, `ParseComments`,
+`DeclarationErrors` for the invalid `_` package name, and `AllErrors` control
+of same-line suppression/error capping. Comments are skipped in the scanner
+lookahead when `ParseComments` is unset, while `//go:build` version extraction
+still runs. Scanner and parser errors are merged in event order for suppression
+and capping, then sorted with Go's `scanner.ErrorList` ordering. Mode oracle
+coverage compares complete ASTs and exact error positions/messages for comment
+retention, package/import truncation, declaration errors, all-errors behavior,
+and scanner/parser error interleaving in `ParseExpr`. `Trace` and
+object-resolution modes remain outside this layer; `SkipObjectResolution` is
+effectively always true because object resolution is outside the supported AST
+surface. A complete audit of less-common error paths remains unimplemented.
 
 ## TODO before calling the experiment complete
 

@@ -291,3 +291,13 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - missing comma (`atComma`) は error を出した後も「comma があったもの」として offending token を 1 つ消費する。Gom 側も再帰 loop の継続条件として同じ形に写せたが、Go の boolean return が実質 consume 操作と結合しているため、読み写しでは副作用を展開して追う必要がある。
 - 同一行の重複 error 抑制は errors を reverse order で蓄えているとちょうど先頭が最新 error なので、head pattern だけで書けた。10 件上限は Go の条件が `len(errors) > 10` なので実際には 11 件記録される。off-by-one に見えるが oracle でも 11 件一致を確認した。
 - error capping の bailout も panic/recover ではなく `nest_bailed` flag で止められた。nesting limit と error cap で原因は違うのに同じ boolean を使っているため、今後 mode や復帰条件を増やすなら `bailout` を enum/record として分けたほうが意図を保ちやすい。
+
+## 追記: parser.Mode exactness で見えたこと (2026-12-02)
+
+- Go の bit-flag mode は `type alias Mode = Int` と `&&&` / `|||` でそのまま表現でき、独立 flag の組み合わせを closed ADT や options record で爆発させずに済んだ。ただし alias なので `Mode` 以外の `Int` や未定義 bit も型上は通る。primitive 演算をそのまま持つ nominal な flag type を作る手段がなく、型安全性と表記の簡単さは現状トレードオフ。
+- `.gom` 側では lowercase の top-level `let` を `.gomi` へ載せるだけで generated Go では `ParseComments` のような exported 名にできた。一方で top-level `let` は Go では `var` なので、Go の mode constant のような immutable `const` にはならない。interop surface を exact に見せる用途では、exported scalar constant を生成する手段がまだ不足している。
+- `ParseComments` unset 時も scanner 自体は comment token を返し、parser の lookahead 層で読み捨てる Go 構造を再帰で写せた。`//go:build` だけは読み捨て前に処理する必要があり、comment suppression と build metadata は同じ token 種別でも別責務だった。
+- Go parser の error list は scanner error と parser error が時系列で混ざる。Gom 側でも scan 後に新規 scanner error を parser state へ drain する形で suppression/capping の「直前 error」を再現できた。`scanner.error_count` と `scanner.errors` があれば incremental drain は書けるが、errors を毎回 reverse してから drop するので、大量 error 時には O(n²) 寄り。event stream を pull する API か mutable ErrorList 相当があると自然。
+- 最終的な error ordering は Go `scanner.ErrorList.Sort` と同じ filename/line/column/message 順へ `List.sort_by` で並べられた。String/int field の比較と `List.sort_by` で十分で、extern sort shim は不要だった。
+- `PackageClauseOnly` / `ImportsOnly` は grammar ではなく top-level declaration loop の構成差なので、宣言列を「連続 import 部」と「本体部」に分けるだけで写せた。Go では同じ loop 内の mode guard だが、Gom 側で helper を分けたほうが accumulator の reversed/ordered 境界が見え、かえって局所バグを避けやすい。
+- parser mode oracle では AST だけでなく、`ParseExpr` で scanner error (`?`) と parser error (`expected 'EOF'`) が同位置に混ざる入力を使った。sort 規則の message tie-break まで確かめられるため、error exactness の fixture として有用だった。
