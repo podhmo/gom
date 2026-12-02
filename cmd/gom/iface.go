@@ -378,6 +378,9 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 	                    Task, Panic, Ptr, Ref, Array, View, Scope, Go.Map,
 	                    Go.Slice, plus compiler additions to List/Option/Result
 
+	Use "gom inspect hover|peek-def --loc FILE:LINE:COL --json" for
+	exact source-position type and dependency definition inspection.
+
 Flags:`)
 		fs.PrintDefaults()
 	}

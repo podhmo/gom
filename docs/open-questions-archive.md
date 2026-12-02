@@ -147,6 +147,8 @@
 - [x] compiler-registered メンバ（`Go.Map`/`Go.Slice`/`Ptr`/`Go.conv` 等）の署名索引をどう提供するか: **決着**（2026-11-30、wave67 lane G、[decision](decisions/2026-11-30-dist-guide-and-builtin-index.md)、[調査](sketch/2026-11-30-wave67-lane-g-dist-index-verify.md)）。compiler-owned member table の署名索引は `gom info` の read-only inspection 拡張に置き、`gom explain` や static reference の exhaustive table には置かない。`Go.conv` の変換関係や `os.Args` の型写像は semantics/reference の責務
 
 
+- [x] `gom ide` の名前と発見導線は sufficient か: **`gom inspect` へ rename し、root help / `gom info -h` / embedded skill の cross-reference を入れて決着**（wave76 lane D、2026-12-03、[decision](decisions/2026-12-03-gom-inspect-command-name.md)、[検証](sketch/2026-12-03-wave76-lane-d-gom-inspect-verify.md)）。v0.1.0 は初リリースなので `gom ide` alias は残さない。`gom info` は package interface inspection、`gom inspect` は exact source-position inspectionという分担
+
 - [x] moonbit `moon ide` 相当の inspection/search 面を gom toolingへ提供するか: **調査済み**（wave71 lane D、[調査](sketch/2026-12-01-wave71-lane-d-moon-ide-survey.md)）。最小候補は single-unit `gom ide hover/peek-def --loc --json`。registry/wildcard doc search、workspace fuzzy symbols、references/rename、codelensは現時点では過剰
 
 - [x] `gom ide` exact-position inspectionの single-unit vertical sliceを実装するか: **実装する**（wave72 lane B として採択、2026-12-01、[prompts](sketch/2026-12-01-wave72-prompts.md)）。残りの scope 確認: wave71 lane Dの最小候補は `hover` / `peek-def` の `--loc FILE:LINE:COL --json`。reference index、rename、workspace fuzzy search、registry doc searchは含めない（[lane D調査](sketch/2026-12-01-wave71-lane-d-moon-ide-survey.md)）

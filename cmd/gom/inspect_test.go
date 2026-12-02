@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func writeIDEProbe(t *testing.T) string {
+func writeInspectProbe(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "main.gom")
@@ -29,11 +29,11 @@ fn add (x: Int) (y: Int) -> Int = x + y
 	return path
 }
 
-func TestIDEHoverAndPeekDef(t *testing.T) {
-	path := writeIDEProbe(t)
+func TestInspectHoverAndPeekDef(t *testing.T) {
+	path := writeInspectProbe(t)
 	loc := path + ":3:30"
 
-	code, out, errout := invoke("ide", "hover", "--loc", loc, "--json")
+	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
 	if code != 0 || errout != "" {
 		t.Fatalf("hover = code %d stderr %q, want success; out=%s", code, errout, out)
 	}
@@ -54,7 +54,7 @@ func TestIDEHoverAndPeekDef(t *testing.T) {
 		t.Fatalf("definition start = %#v", start)
 	}
 
-	code, out, errout = invoke("ide", "peek-def", "--loc", loc, "--json")
+	code, out, errout = invoke("inspect", "peek-def", "--loc", loc, "--json")
 	if code != 0 || errout != "" {
 		t.Fatalf("peek-def = code %d stderr %q, want success; out=%s", code, errout, out)
 	}
@@ -67,10 +67,10 @@ func TestIDEHoverAndPeekDef(t *testing.T) {
 	}
 }
 
-func TestIDEHoverDefinitionPosition(t *testing.T) {
-	path := writeIDEProbe(t)
+func TestInspectHoverDefinitionPosition(t *testing.T) {
+	path := writeInspectProbe(t)
 	helper := filepath.Join(filepath.Dir(path), "helper.gom")
-	code, out, errout := invoke("ide", "hover", "--loc", helper+":4:4", "--json")
+	code, out, errout := invoke("inspect", "hover", "--loc", helper+":4:4", "--json")
 	if code != 0 || errout != "" {
 		t.Fatalf("hover definition = code %d stderr %q, want success; out=%s", code, errout, out)
 	}
@@ -83,15 +83,15 @@ func TestIDEHoverDefinitionPosition(t *testing.T) {
 	}
 }
 
-func TestIDEPositionOutsideFile(t *testing.T) {
-	path := writeIDEProbe(t)
-	code, _, errout := invoke("ide", "hover", "--loc", path+":99:1", "--json")
+func TestInspectPositionOutsideFile(t *testing.T) {
+	path := writeInspectProbe(t)
+	code, _, errout := invoke("inspect", "hover", "--loc", path+":99:1", "--json")
 	if code != 2 || errout == "" {
 		t.Fatalf("outside position = code %d stderr %q", code, errout)
 	}
 }
 
-func TestIDEHoverDependencyGomiDefinition(t *testing.T) {
+func TestInspectHoverDependencyGomiDefinition(t *testing.T) {
 	root, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {
 		t.Fatal(err)
@@ -112,7 +112,7 @@ fn main () -> Unit = ignore (dep.add 1 2)
 	})
 	loc := filepath.Join(dir, "app", "main.gom") + ":5:34"
 
-	code, out, errout := invoke("ide", "hover", "--loc", loc, "--json")
+	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
 	if code != 0 || errout != "" {
 		t.Fatalf("hover = code %d stderr %q, want success; out=%s", code, errout, out)
 	}

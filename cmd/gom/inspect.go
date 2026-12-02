@@ -17,44 +17,44 @@ import (
 	"github.com/podhmo/gom/internal/types"
 )
 
-type idePos struct {
+type inspectPos struct {
 	Line   int `json:"line"`
 	Col    int `json:"col"`
 	Offset int `json:"offset"`
 }
 
-type ideSpan struct {
-	File  string `json:"file"`
-	Start idePos `json:"start"`
-	End   idePos `json:"end"`
+type inspectSpan struct {
+	File  string     `json:"file"`
+	Start inspectPos `json:"start"`
+	End   inspectPos `json:"end"`
 }
 
-type ideSymbol struct {
-	Name       string   `json:"name"`
-	Kind       string   `json:"kind"`
-	Definition *ideSpan `json:"definition,omitempty"`
+type inspectSymbol struct {
+	Name       string       `json:"name"`
+	Kind       string       `json:"kind"`
+	Definition *inspectSpan `json:"definition,omitempty"`
 }
 
-type ideResponse struct {
-	Command   string     `json:"command"`
-	Found     bool       `json:"found"`
-	CompileOk bool       `json:"compile_ok"`
-	Type      string     `json:"type,omitempty"`
-	Doc       string     `json:"doc,omitempty"`
-	Span      *ideSpan   `json:"span,omitempty"`
-	Symbol    *ideSymbol `json:"symbol,omitempty"`
+type inspectResponse struct {
+	Command   string         `json:"command"`
+	Found     bool           `json:"found"`
+	CompileOk bool           `json:"compile_ok"`
+	Type      string         `json:"type,omitempty"`
+	Doc       string         `json:"doc,omitempty"`
+	Span      *inspectSpan   `json:"span,omitempty"`
+	Symbol    *inspectSymbol `json:"symbol,omitempty"`
 }
 
-func runIDE(args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet("ide", flag.ContinueOnError)
+func runInspect(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("inspect", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	loc := fs.String("loc", "", "exact source position FILE:LINE:COL (1-based line/column)")
 	jsonOut := fs.Bool("json", false, "emit JSON (required in this vertical slice)")
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, `Usage of ide:
+		fmt.Fprintln(stderr, `Usage of inspect:
 
-	gom ide hover --loc FILE:LINE:COL --json
-	gom ide peek-def --loc FILE:LINE:COL --json
+	gom inspect hover --loc FILE:LINE:COL --json
+	gom inspect peek-def --loc FILE:LINE:COL --json
 
 Package-unit exact-position inspection with dependency interface definitions. References, rename, and workspace search are not included.`)
 		fs.PrintDefaults()
@@ -75,34 +75,34 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 		fs.Usage()
 		return diag.ExitInternal
 	}
-	path, line, col, err := parseIDELoc(*loc)
+	path, line, col, err := parseInspectLoc(*loc)
 	if err != nil {
-		fmt.Fprintf(stderr, "gom ide: %v\n", err)
+		fmt.Fprintf(stderr, "gom inspect: %v\n", err)
 		return diag.ExitInternal
 	}
 	src, err := os.ReadFile(path)
 	if err != nil {
-		fmt.Fprintf(stderr, "gom ide: read %s: %v\n", path, err)
+		fmt.Fprintf(stderr, "gom inspect: read %s: %v\n", path, err)
 		return diag.ExitInternal
 	}
-	off, err := ideOffset(src, line, col)
+	off, err := inspectOffset(src, line, col)
 	if err != nil {
-		fmt.Fprintf(stderr, "gom ide: %v\n", err)
+		fmt.Fprintf(stderr, "gom inspect: %v\n", err)
 		return diag.ExitInternal
 	}
 	in := input{path: filepath.Clean(path), src: src}
-	inputs, err := readIDEUnit(in)
+	inputs, err := readInspectUnit(in)
 	if err != nil {
-		fmt.Fprintf(stderr, "gom ide: %v\n", err)
+		fmt.Fprintf(stderr, "gom inspect: %v\n", err)
 		return diag.ExitInternal
 	}
 	results, gomi, err := compileInputs(inputs, true, nil, "", nil)
 	if err != nil {
-		fmt.Fprintf(stderr, "gom ide: %v\n", err)
+		fmt.Fprintf(stderr, "gom inspect: %v\n", err)
 		return diag.ExitInternal
 	}
 	if len(results) == 0 || results[0].Typed == nil {
-		fmt.Fprintln(stderr, "gom ide: the input did not reach the typed AST")
+		fmt.Fprintln(stderr, "gom inspect: the input did not reach the typed AST")
 		return diag.ExitInternal
 	}
 	lineIndexes := map[string]*diag.LineIndex{}
@@ -112,7 +112,7 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 		srcs[unitIn.path] = unitIn.src
 	}
 	defResolver := newDiskFallbackResolver(diag.NewMapResolver(srcs), gomi)
-	hit := findIDEHit(results[0].Typed, in.path, off)
+	hit := findInspectHit(results[0].Typed, in.path, off)
 	compileOK := true
 	for _, r := range results {
 		if r != nil && r.Diagnostics.HasError() {
@@ -120,19 +120,19 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 			break
 		}
 	}
-	resp := ideResponse{Command: command, CompileOk: compileOK}
+	resp := inspectResponse{Command: command, CompileOk: compileOK}
 	if hit != nil {
 		resp.Found = true
-		sp := ideSpanOf(lineIndexes[in.path], in.path, hit.Span())
+		sp := inspectSpanOf(lineIndexes[in.path], in.path, hit.Span())
 		resp.Span = &sp
-		resp.Type = ideTypeString(hit.Type())
-		if sym := ideSymbolOf(hit); sym != nil {
-			is := ideSymbol{Name: sym.Name, Kind: sym.Kind.String()}
+		resp.Type = inspectTypeString(hit.Type())
+		if sym := inspectSymbolOf(hit); sym != nil {
+			is := inspectSymbol{Name: sym.Name, Kind: sym.Kind.String()}
 			if sym.Def != nil {
-				if ds, ok := ideDefSpan(defResolver, sym.Def); ok {
+				if ds, ok := inspectDefSpan(defResolver, sym.Def); ok {
 					is.Definition = ds
 				}
-				resp.Doc = ideDoc(sym.Def)
+				resp.Doc = inspectDoc(sym.Def)
 			}
 			resp.Symbol = &is
 		}
@@ -140,7 +140,7 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 	enc := json.NewEncoder(stdout)
 	enc.SetEscapeHTML(false)
 	if err := enc.Encode(resp); err != nil {
-		fmt.Fprintf(stderr, "gom ide: %v\n", err)
+		fmt.Fprintf(stderr, "gom inspect: %v\n", err)
 		return diag.ExitInternal
 	}
 	if !resp.Found || (command == "peek-def" && (resp.Symbol == nil || resp.Symbol.Definition == nil)) {
@@ -149,7 +149,7 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 	return 0
 }
 
-func parseIDELoc(s string) (string, int, int, error) {
+func parseInspectLoc(s string) (string, int, int, error) {
 	i := strings.LastIndex(s, ":")
 	if i < 0 {
 		return "", 0, 0, fmt.Errorf("invalid --loc %q (want FILE:LINE:COL)", s)
@@ -174,7 +174,7 @@ func parseIDELoc(s string) (string, int, int, error) {
 	return filepath.Clean(path), line, col, nil
 }
 
-func ideOffset(src []byte, line, col int) (int, error) {
+func inspectOffset(src []byte, line, col int) (int, error) {
 	curLine, curCol := 1, 1
 	for off, r := range string(src) {
 		if curLine == line && curCol == col {
@@ -193,7 +193,7 @@ func ideOffset(src []byte, line, col int) (int, error) {
 	return 0, fmt.Errorf("position %d:%d is outside the file", line, col)
 }
 
-func findIDEHit(f *check.File, path string, off int) check.Expr {
+func findInspectHit(f *check.File, path string, off int) check.Expr {
 	var best check.Expr
 	consider := func(e check.Expr) {
 		if e == nil {
@@ -208,7 +208,7 @@ func findIDEHit(f *check.File, path string, off int) check.Expr {
 		}
 	}
 	considerPat := func(p check.Pat) {
-		walkIDEPat(p, func(sym *resolve.Symbol, sp diag.Span, typ types.Type) {
+		walkInspectPat(p, func(sym *resolve.Symbol, sp diag.Span, typ types.Type) {
 			consider(&check.Var{Base: check.Base{Sp: sp, Typ: typ}, Sym: sym})
 		})
 	}
@@ -269,7 +269,7 @@ func findIDEHit(f *check.File, path string, off int) check.Expr {
 	return best
 }
 
-func walkIDEPat(p check.Pat, fn func(*resolve.Symbol, diag.Span, types.Type)) {
+func walkInspectPat(p check.Pat, fn func(*resolve.Symbol, diag.Span, types.Type)) {
 	if p == nil {
 		return
 	}
@@ -290,30 +290,30 @@ func walkIDEPat(p check.Pat, fn func(*resolve.Symbol, diag.Span, types.Type)) {
 		bind(p.Sym, p.Span(), p.Type())
 	case *check.AsPat:
 		bind(p.Sym, p.Span(), p.Type())
-		walkIDEPat(p.Pat, fn)
+		walkInspectPat(p.Pat, fn)
 	case *check.CtorPat:
 		for _, a := range p.Args {
-			walkIDEPat(a.Pat, fn)
+			walkInspectPat(a.Pat, fn)
 		}
 		for _, f := range p.Fields {
-			walkIDEPat(f.Pat, fn)
+			walkInspectPat(f.Pat, fn)
 		}
 	case *check.TuplePat:
 		for _, el := range p.Elems {
-			walkIDEPat(el, fn)
+			walkInspectPat(el, fn)
 		}
 	case *check.RecordPat:
 		for _, f := range p.Fields {
-			walkIDEPat(f.Pat, fn)
+			walkInspectPat(f.Pat, fn)
 		}
 	case *check.ListPat:
 		for _, el := range p.Elems {
-			walkIDEPat(el, fn)
+			walkInspectPat(el, fn)
 		}
-		walkIDEPat(p.Rest, fn)
+		walkInspectPat(p.Rest, fn)
 	case *check.OrPat:
 		for _, el := range p.Alts {
-			walkIDEPat(el, fn)
+			walkInspectPat(el, fn)
 		}
 	case *check.WildPat, *check.LitPat:
 	default:
@@ -321,7 +321,7 @@ func walkIDEPat(p check.Pat, fn func(*resolve.Symbol, diag.Span, types.Type)) {
 	}
 }
 
-func ideSymbolOf(e check.Expr) *resolve.Symbol {
+func inspectSymbolOf(e check.Expr) *resolve.Symbol {
 	switch e := e.(type) {
 	case *check.Var:
 		return e.Sym
@@ -338,15 +338,15 @@ func ideSymbolOf(e check.Expr) *resolve.Symbol {
 	}
 }
 
-func ideSpanOf(li *diag.LineIndex, path string, sp diag.Span) ideSpan {
-	return ideSpan{File: path, Start: idePosOf(li.Pos(sp.Start)), End: idePosOf(li.Pos(sp.End))}
+func inspectSpanOf(li *diag.LineIndex, path string, sp diag.Span) inspectSpan {
+	return inspectSpan{File: path, Start: inspectPosOf(li.Pos(sp.Start)), End: inspectPosOf(li.Pos(sp.End))}
 }
 
-func idePosOf(p diag.Pos) idePos {
-	return idePos{Line: p.Line, Col: p.Col, Offset: p.Offset}
+func inspectPosOf(p diag.Pos) inspectPos {
+	return inspectPos{Line: p.Line, Col: p.Col, Offset: p.Offset}
 }
 
-func readIDEUnit(target input) ([]input, error) {
+func readInspectUnit(target input) ([]input, error) {
 	inputs := []input{target}
 	dir := filepath.Dir(target.path)
 	ents, err := os.ReadDir(dir)
@@ -371,7 +371,7 @@ func readIDEUnit(target input) ([]input, error) {
 	return inputs, nil
 }
 
-func ideDefSpan(resolver diag.Resolver, n syntax.Node) (*ideSpan, bool) {
+func inspectDefSpan(resolver diag.Resolver, n syntax.Node) (*inspectSpan, bool) {
 	sp := n.Span()
 	if d, ok := n.(*syntax.FnDecl); ok && d.Name != nil {
 		sp = d.Name.Sp
@@ -380,11 +380,11 @@ func ideDefSpan(resolver diag.Resolver, n syntax.Node) (*ideSpan, bool) {
 	if err != nil {
 		return nil, false
 	}
-	out := ideSpanOf(li, sp.File, sp)
+	out := inspectSpanOf(li, sp.File, sp)
 	return &out, true
 }
 
-func ideDoc(n syntax.Node) string {
+func inspectDoc(n syntax.Node) string {
 	switch d := n.(type) {
 	case *syntax.FnDecl:
 		if d.Doc != nil {
@@ -402,7 +402,7 @@ func ideDoc(n syntax.Node) string {
 	return ""
 }
 
-func ideTypeString(t types.Type) string {
+func inspectTypeString(t types.Type) string {
 	names := map[*types.Meta]string{}
 	next := 0
 	return types.Display(t, func(m *types.Meta) string {

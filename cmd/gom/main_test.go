@@ -22,6 +22,7 @@ func TestRun(t *testing.T) {
 		{"--help shows usage", []string{"--help"}, 0, "Usage:", ""},
 		{"help shows usage", []string{"help"}, 0, "Usage:", ""},
 		{"unknown command fails", []string{"bogus"}, 2, "", `unknown command "bogus"`},
+		{"old ide command is not an alias", []string{"ide"}, 2, "", `unknown command "ide"`},
 		{"check -h prints its usage", []string{"check", "-h"}, 0, "", "Usage of check"},
 		{"check -format typo is a usage error", []string{"check", "-fmt"}, 2, "", "flag provided but not defined"},
 		{"missing input file", []string{"check", "no/such/file.gom"}, 2, "", "no such file"},
@@ -66,7 +67,7 @@ func TestSubcommandHelpExplainsPositionalArgs(t *testing.T) {
 		{"explain", "gom explain [flags] [CODE ...]"},
 		{"schema", "takes no positional arguments"},
 		{"guide", "gom guide"},
-		{"ide", "gom ide hover --loc FILE:LINE:COL --json"},
+		{"inspect", "gom inspect hover --loc FILE:LINE:COL --json"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.cmd, func(t *testing.T) {
@@ -90,7 +91,7 @@ func TestUsageListsAllSubcommands(t *testing.T) {
 	if code := run([]string{"-h"}, &stdout, &strings.Builder{}); code != 0 {
 		t.Fatalf("run(-h) exit code = %d, want 0", code)
 	}
-	for _, c := range []string{"build", "check", "dump", "test", "run", "fmt", "fix", "info", "guide", "init", "list", "explain", "schema", "ide"} {
+	for _, c := range []string{"build", "check", "dump", "test", "run", "fmt", "fix", "info", "guide", "init", "list", "explain", "schema", "inspect"} {
 		if !strings.Contains(stdout.String(), "\n\t"+c+" ") {
 			t.Errorf("usage text does not list subcommand %q", c)
 		}
