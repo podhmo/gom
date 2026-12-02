@@ -188,3 +188,5 @@
 - [x] `CtorApp`/`CtorRef` の `TypeArgs` を廃止して `Typ` の `Con.Args` を唯一の正にするか: podhmo 判定 (b) 採用（廃止）→ wave24 lane A で実装済み — `Typ` の `Con.Args` が唯一の正（[decision](decisions/2026-11-19-ctor-typeargs-removed.md)、元 [decision](decisions/2026-11-18-ctor-typeargs-authoritative.md)、棚卸し [sketch](sketch/2026-11-19-ctor-targs-b-inventory.md)）
 
 - [x] `gom list` の列挙対象を外部 Gom パッケージまで広げる — wave41 lane C で `gom list -external` として実装: main module + `go list -m all` の build list 内 `.gomi` 所在を import パスで列挙（vendor 列挙は別項目のまま future work）
+
+- [x] Go slice/map/string/unicode/strconv の primitive surface を stdlib/compiler へどこまで足すか — wave76 lane G2で compiler-owned boundary / compiler-owned操作 / stdlib・direct Go API / adapter の分担を決定（[decision](decisions/2026-12-03-go-primitive-surface-ownership.md)）

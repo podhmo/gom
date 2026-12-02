@@ -358,5 +358,6 @@
 | [public-docs-latest-only](2026-12-02-public-docs-latest-only.md) | 公開 documentation site は latest-only とする | 採用 |
 | [v010-project-template-and-module-layout](2026-12-02-v010-project-template-and-module-layout.md) | v0.1.0では `gom init` を project template の正とし module-layout は参照例とする | 採用 |
 | [w0501-refset-precision](2026-12-02-w0501-refset-precision.md) | W0501 `Ref.set` precision | 採用 |
+| [go-primitive-surface-ownership](2026-12-03-go-primitive-surface-ownership.md) | Go primitive surface は compiler-owned boundary と adapter に分ける | 採用 |
 | [gom-inspect-command-name](2026-12-03-gom-inspect-command-name.md) | exact-position inspection command は `gom inspect` とする | 採用 |
 <!-- END GENERATED -->

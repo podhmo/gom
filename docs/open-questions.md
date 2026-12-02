@@ -26,8 +26,6 @@
 
 ### Go 相互運用
 
-- [ ] Go slice/map/string/unicode/strconv の primitive surface を stdlib/compiler へどこまで足すか: go/ast/scanner 移植では小さな extern shim が繰り返し必要になり、`Go.conv` が `List (Ptr <Gom type>)` から Go slice への変換を拒否する場面もあった。既存の `str` open question より広く、porting 時に毎回 shim が要る操作を inventory 化し、stdlib API・compiler-owned conversion・extern shim のどの層で引き受けるかを決める（[レポート](https://github.com/podhmo/gom/blob/c06dd943b1ae45cb59acf37cc4e7c5ca80cde4c6/docs/sketch/ja/2026-12-01-goast-port-gom-fit.md)、[PR #465](https://github.com/podhmo/gom/pull/465)）
-
 - [ ] `gom fix` の sibling `.gom` resolution は build tag や条件付き package 構成をどう扱うか: wave62 lane A は direct sibling `.gom` を name resolution にだけ含め、write allowlist は明示 input に限定した。異なる tag の兄弟 file で同名 binder が意図的に衝突し得る場合の扱いは未決（[lane A 検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
 
 ### 最適化
