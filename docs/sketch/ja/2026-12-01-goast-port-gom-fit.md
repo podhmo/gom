@@ -301,3 +301,12 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - 最終的な error ordering は Go `scanner.ErrorList.Sort` と同じ filename/line/column/message 順へ `List.sort_by` で並べられた。String/int field の比較と `List.sort_by` で十分で、extern sort shim は不要だった。
 - `PackageClauseOnly` / `ImportsOnly` は grammar ではなく top-level declaration loop の構成差なので、宣言列を「連続 import 部」と「本体部」に分けるだけで写せた。Go では同じ loop 内の mode guard だが、Gom 側で helper を分けたほうが accumulator の reversed/ordered 境界が見え、かえって局所バグを避けやすい。
 - parser mode oracle では AST だけでなく、`ParseExpr` で scanner error (`?`) と parser error (`expected 'EOF'`) が同位置に混ざる入力を使った。sort 規則の message tie-break まで確かめられるため、error exactness の fixture として有用だった。
+
+## 追記: less-common error recovery audit で見えたこと (2026-12-02)
+
+- `1 expression` / `1 or 2 expressions` / `at most 2 expressions` は、Go では first/truncate しながら error だけ出す小さな分岐だが、Gom では `first_expr_report` / `first_two_exprs_report` のような「診断つき access helper」へ閉じ込めると重複を避けられた。partial AST を保つ error recovery では、list の先頭取得そのものより「報告しながら先頭を選ぶ」操作が primitive になる。
+- select の receive assignment は 3 個以上の lhs を 2 個へ切り詰める。immutable list でも pattern (`[x0, x1, _x2, .._]`) で truncate でき、closed な list pattern はこの種の修復に向いている。
+- if header の exactness には explicit/inserted semicolon の `pos` と `lit` を後段まで運ぶ必要があった。Go の mutable local struct ではなく tuple 返しにしたほうが依存関係は見えたが、分岐ごとに 4 要素をそろえる必要があり、correlated optional state はやはり冗長。小さな record 型を置くか、parser 本体を木構造の状態遷移へ refactor する余地がある。
+- type argument list の exactness は `atComma` だけでなく `expectClosing` と `exprLev` の increment/decrement も一体だった。error message を個別に足すのではなく、Go parser 側の「list context」を単位として写さないと partial AST がずれる。
+- missing condition や assignment guard の診断は、grammar 本体より後の `makeExpr` で出る。つまり構文木としては一度 assignment statement を受理し、guard 用の意味変換で `BadExpr` へ落とす。Gom の closed ADT でもこの 2 段構えは自然に写せ、validation をparse 時点へ前倒しするとかえって Go とずれることが分かった。
+- 今回の audit はまず stdlib message 文字列を機械的に抜き出し、`.gom` 側にないものを inventory 化した。error path は広いので、この種の negative-space audit は手動の case 想起より残りを把握しやすい。

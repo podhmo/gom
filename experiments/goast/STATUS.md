@@ -166,7 +166,20 @@ retention, package/import truncation, declaration errors, all-errors behavior,
 and scanner/parser error interleaving in `ParseExpr`. `Trace` and
 object-resolution modes remain outside this layer; `SkipObjectResolution` is
 effectively always true because object resolution is outside the supported AST
-surface. A complete audit of less-common error paths remains unimplemented.
+surface.
+
+The first less-common error-path audit is also in place. Exact recovered AST
+and diagnostic position/message oracle cases now cover `1 expression`, `1 or 2
+expressions`, `at most 2 expressions`, empty/missing-comma type argument lists,
+assignment expressions in if/for/switch guards, `=` in a type-switch guard,
+missing if conditions, newline-before-block if headers, and select send/receive
+expression-count recovery. The remaining known diagnostic gaps are array-length
+trailing commas, empty type-parameter lists, type parameters on function types
+or interface methods, missing middle/final indices in 3-index slices,
+parenthesized types in composite literals, parenthesized/non-call expressions
+in `go`/`defer`, non-string literal import paths, and unexpected semicolon or
+newline before a function body. A complete audit of those and any other
+less-common error paths remains unimplemented.
 
 ## TODO before calling the experiment complete
 
