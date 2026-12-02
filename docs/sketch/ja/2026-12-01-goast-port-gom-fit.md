@@ -254,3 +254,9 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 
 - `//go:build` constraint の評価は grammar ではなく依存 library (`go/build/constraint`) の仕事なので、Gom へ写さず extern helper 1 本 (`go_build_version: String -> String`) に閉じ込めた。Go error を Gom 側で nil check する必要がなく、interop boundary としてはこの形が一番薄い。
 - `top` (package clause 前か) と `goVersion` は `next0` の raw scan 層に足すだけで済んだ。comment-aware な `next` に入れなくてよいのは、Go 本体も scan loop 内で処理しているためで、層の対応がそのまま保てた。
+
+## 追記: extractName 移植で見えたこと (2026-12-02)
+
+- Go parser の generic/array 曖昧性解消は「式として parse した後、AST をパターンマッチして name と constraint に split する」in-place 書き換え (`extractName`)。immutable な Gom AST でも、分裂は新規 node 構築 (`StarExpr` / `ParenExpr` / 再構築 binary) だけなので忠実に写せた。`{ bx with x = l }` の record update で binary を部分書き換えできるのが効いた。
+- `(Option name, Option type)` の 2 値で Go の `(name, typ)` nil 组合をそのまま表現でき、3 状態 (split+type / split+typeless / no split) の区別も問題なかった。
+- 判定ロジックを別増分に分けていたおかげで、簡易版 (`type_param_suffix_start`) から exact 版への差し替えは `parse_type_spec_body` の分岐だけで済んだ。段階的 exactness の進め方はこの構造と相性がよい。

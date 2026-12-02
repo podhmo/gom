@@ -1943,6 +1943,71 @@ fn parse_array_len_after_ident (p: Ref ParserState) (ident: Ptr ast.Ident) -> as
 fn type_param_suffix_start (tok: token.Token) -> Bool =
   tok == token.COMMA || tok == token.TILDE || is_type_start tok
 
+fn is_type_elem (x: ast.Expr) -> Bool = match x {
+  ast.ExprArrayType _ -> true
+  ast.ExprStructType _ -> true
+  ast.ExprFuncType _ -> true
+  ast.ExprInterfaceType _ -> true
+  ast.ExprMapType _ -> true
+  ast.ExprChanType _ -> true
+  ast.ExprBinary b -> {
+    let bx = Ptr.get b
+    is_type_elem bx.x || is_type_elem bx.y
+  }
+  ast.ExprUnary u -> (Ptr.get u).op == token.TILDE
+  ast.ExprParen pe -> is_type_elem ((Ptr.get pe).x)
+  _ -> false
+}
+
+fn extract_name (x: ast.Expr) (force: Bool) -> (Option (Ptr ast.Ident), Option ast.Expr) = match x {
+  ast.ExprIdent name -> (Some name, None)
+  ast.ExprBinary b -> {
+    let bx = Ptr.get b
+    if bx.op == token.MUL {
+      match bx.x {
+        ast.ExprIdent name ->
+          if force || is_type_elem bx.y {
+            (Some name, Some (ast.ExprStar (Ptr.make (ast.StarExpr { star = bx.op_pos, x = bx.y }))))
+          } else { (None, Some x) }
+        _ -> (None, Some x)
+      }
+    } else {
+      if bx.op == token.OR {
+        let (name, lhs) = extract_name bx.x (force || is_type_elem bx.y)
+        match name {
+          Some n -> match lhs {
+            Some l ->
+              (Some n, Some (ast.ExprBinary (Ptr.make { bx with x = l })))
+            None -> (None, Some x)
+          }
+          None -> (None, Some x)
+        }
+      } else { (None, Some x) }
+    }
+  }
+  ast.ExprCall c -> {
+    let cx = Ptr.get c
+    match cx.fun {
+      ast.ExprIdent name ->
+        if cx.ellipsis == token.NoPos {
+          match Go.Slice.to_list cx.args {
+            [arg] ->
+              if force || is_type_elem arg {
+                (Some name, Some (ast.ExprParen (Ptr.make (ast.ParenExpr {
+                  lparen = cx.lparen,
+                  x = arg,
+                  rparen = cx.rparen,
+                }))))
+              } else { (None, Some x) }
+            _ -> (None, Some x)
+          }
+        } else { (None, Some x) }
+      _ -> (None, Some x)
+    }
+  }
+  _ -> (None, Some x)
+}
+
 fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> (Ptr ast.FieldList, token.Pos, ast.Expr) = {
   let s0 = Ref.get p
   if s0.tok == token.LBRACK {
@@ -1952,14 +2017,38 @@ fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> (Ptr ast.F
     if s1.tok == token.IDENT {
       let first = parse_ident p
       let s2 = Ref.get p
-      if type_param_suffix_start s2.tok {
-        let type_params = parse_type_parameters_after_first p lbrack first
-        let s3 = Ref.get p
-        let assign = if s3.tok == token.ASSIGN { let pos = s3.pos; next p; pos } else { token.NoPos }
+      let x = if s2.tok == token.LBRACK {
+        ast.ExprIdent first
+      } else {
+        parse_array_len_after_ident p first
+      }
+      let s3 = Ref.get p
+      let (pname, ptype) = extract_name x (s3.tok == token.COMMA)
+      let is_generic = match pname {
+        Some _ -> match ptype {
+          Some _ -> true
+          None -> s3.tok != token.RBRACK
+        }
+        None -> false
+      }
+      if is_generic {
+        let name0 = match pname {
+          Some n -> n
+          None -> first
+        }
+        let first_part = match ptype {
+          Some typ -> { name = Some name0, typ = Some typ }
+          None -> parse_type_param_after_name p name0
+        }
+        let parts = parse_param_parts_after_first_loop p token.RBRACK [first_part]
+        let fields = params_to_fields parts
+        let rbrack = expect p token.RBRACK
+        let type_params = Ptr.make (ast.FieldList { opening = lbrack, list = slice_of_list fields, closing = rbrack })
+        let s4 = Ref.get p
+        let assign = if s4.tok == token.ASSIGN { let pos = s4.pos; next p; pos } else { token.NoPos }
         (type_params, assign, parse_type p)
       } else {
-        let len = parse_array_len_after_ident p first
-        let typ = finish_array_type p lbrack (Some len)
+        let typ = finish_array_type p lbrack (Some x)
         (Go.nil (), token.NoPos, typ)
       }
     } else {

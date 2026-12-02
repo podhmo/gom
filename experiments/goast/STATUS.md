@@ -128,13 +128,11 @@ the complete recovered partial `go/ast.File` by deep equality. The real-Go
 corpus oracle parses 24 valid non-test files up to 100KiB from GOROOT's
 `go/ast`, `go/parser`, `go/scanner`, and `go/token` packages (including valid
 `testdata` fixtures, with one intentionally invalid fixture skipped) and
-compares complete `go/ast.File` deep equality, normalizing only the
-`File.GoVersion` field because `//go:build` constraint evaluation is still
-deferred. Nesting limits, error recovery in type/parameter/spec internals,
-exact error messages/positions, bailout-style error capping, exact
-`parser.Mode` behavior (comments are currently always parsed), exact
-generic/array ambiguity analysis, and exact receive/channel-type reassociation
-remain unimplemented.
+compares complete `go/ast.File` deep equality including `File.GoVersion`
+extracted from `//go:build` constraints. Nesting limits, error recovery in
+type/parameter/spec internals, exact error messages/positions, bailout-style
+error capping, exact `parser.Mode` behavior (comments are currently always
+parsed), and exact receive/channel-type reassociation remain unimplemented.
 
 ## TODO before calling the experiment complete
 
