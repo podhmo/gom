@@ -954,8 +954,10 @@ bridge — is rejected. The produced "Go.FuncN" is compared to the
 expected one on raw views; a mismatch there is E0401. Generic Go callee
 inference through that comparison is also rejected when a callback result's
 "Option" payload of a method-bearing interface flows into a type parameter
-that the callee result exposes as a direct payload, whether that type
-argument is still being inferred or was bound earlier. The instantiated
+that the callee result exposes as a direct payload — a direct "T", a
+direct element of a plain multi-result tuple, or a direct payload inside a
+trailing-error "Result" — whether that type argument is still being inferred
+or was bound earlier. The instantiated
 unwrapped payload cannot recover the "Option" wrap a concrete
 interface-payload boundary would carry.
 

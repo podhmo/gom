@@ -23,7 +23,7 @@
 
 ### Go 相互運用
 
-- [ ] post-instantiation validationの container内 nested result shapeをどこまで扱うか: wave73 lane Aは direct `T` / trailing-error `Result` payloadを実装した。plain multi-result `(T, int64)` の direct tuple要素は wave74 lane Aで拒否対象へ広げると採択済み（[prompts](sketch/2026-12-01-wave74-prompts.md)）。一方 `([]T, error)` のcontainer内露出は、従来の import mappingも nested位置の method-bearing interfaceを `Option` wrapしないため同じ契約かは未決。container内へ同じ provenance規則を広げるかを決める（[wave72 lane A検証](sketch/2026-12-01-wave72-lane-a-postinstantiation-validation-verify.md)、[wave73 lane A検証](sketch/2026-12-01-wave73-lane-a-postinstantiation-validation-verify.md)）
+- [ ] post-instantiation validationの container内 nested result shapeをどこまで扱うか: wave73 lane Aは direct `T` / trailing-error `Result` payloadを実装し、wave74 lane Aで plain multi-result `(T, int64)` の direct tuple要素も拒否対象へ広げた。一方 `([]T, error)` のcontainer内露出は、従来の import mappingも nested位置の method-bearing interfaceを `Option` wrapしないため同じ契約かは未決。container内へ同じ provenance規則を広げるかを決める（[wave72 lane A検証](sketch/2026-12-01-wave72-lane-a-postinstantiation-validation-verify.md)、[wave73 lane A検証](sketch/2026-12-01-wave73-lane-a-postinstantiation-validation-verify.md)）
 - [ ] `gom fix` の sibling `.gom` resolution は build tag や条件付き package 構成をどう扱うか: wave62 lane A は direct sibling `.gom` を name resolution にだけ含め、write allowlist は明示 input に限定した。異なる tag の兄弟 file で同名 binder が意図的に衝突し得る場合の扱いは未決（[lane A 検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
 
 ### 最適化

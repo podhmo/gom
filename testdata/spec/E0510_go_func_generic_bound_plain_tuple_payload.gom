@@ -1,0 +1,9 @@
+package ex
+
+import go "errors"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn cb_pair () -> (Option GoError, Int) = (None, 1)
+
+fn bound_plain_pair () -> (GoError, Int) =
+  goiface.ProtectPlainPairAfter ((errors.New "x"), (Go.func0 cb_pair))
