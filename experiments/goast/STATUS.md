@@ -181,6 +181,17 @@ in `go`/`defer`, non-string literal import paths, and unexpected semicolon or
 newline before a function body. A complete audit of those and any other
 less-common error paths remains unimplemented.
 
+## Parser idiomatic refactor (stage 2)
+
+The parser now has a separate idiomatic-refactor layer. The first type-level
+increments replace primitive encodings with domain alternatives: simple
+statement parsing modes/results are sum types rather than integer modes plus a
+boolean, parser comment slots use `Option` internally rather than nil comment
+sentinels, and for headers distinguish classic three-part headers from range
+headers as a sum type. Each increment is oracle-checked at 259 tests passing /
+1 skipped. Broader control-flow tree restructuring is intentionally left for
+the modernization layer.
+
 ## TODO before calling the experiment complete
 
 The supported AST surface has passed its final Go-oracle audit. Remaining work is the optional parser rewrite below; object-resolution compatibility remains intentionally outside the syntax-tree adapter.
