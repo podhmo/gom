@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0510",
+      "severity": "error",
+      "message": "`Go.func0` cannot convert the result type Result (List (Option GoError)) GoError: the type has no Go representation",
+      "span": {
+        "file": "E0510_go_func_generic_slice_option_payload.gom",
+        "start": {
+          "line": 11,
+          "col": 25,
+          "offset": 441
+        },
+        "end": {
+          "line": 11,
+          "col": 36,
+          "offset": 452
+        }
+      }
+    }
+  ]
+}

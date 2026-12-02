@@ -258,3 +258,7 @@ func Consume[T any](fn func() (T, error)) error {
 	_, err := fn()
 	return err
 }
+
+// ProtectSlice is the generic `([]T, error)` thunk shape — the
+// container-exposed payload probe for nested nilable validation.
+func ProtectSlice[T any](fn func() ([]T, error)) ([]T, error) { return fn() }

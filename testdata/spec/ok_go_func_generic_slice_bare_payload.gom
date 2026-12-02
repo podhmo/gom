@@ -1,0 +1,11 @@
+package ex
+
+import go "errors"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// An intentionally bare GoError element inside List has no Option
+// provenance to preserve. The existing nested import mapping reads it
+// as a bare GoError element, so the conversion remains valid.
+fn cb () -> Result (List GoError) GoError = Ok [errors.New "x"]
+fn use () -> Result (List GoError) GoError =
+  goiface.ProtectSlice (Go.func0 cb)
