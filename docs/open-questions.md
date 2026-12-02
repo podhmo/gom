@@ -19,23 +19,25 @@
 - [ ] UTF-16 diagnostic position helper の dead API を残すか: wave62 lane C で LSP 前提文書は現行 JSON/text renderer へ揃えたが、`internal/diag` の UTF-16 conversion helper には production caller がない。将来 LSP 復帰時の変換 helper として残すか、使われるまで削除するかを決める（[lane C 検証](sketch/2026-11-29-wave62-lane-c-lsp-output-docs-verify.md)）
 - [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
 - [ ] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）
+- [ ] goast/parser探索で得られた Gom/toolchain gotchasをどう分類し導線・機能・roadmapへ反映するか: wave74 lane Gとして採択（2026-12-02、[prompts](sketch/2026-12-01-wave74-prompts.md)）。lane Gではgotchaを機能不足・導線不足・モデル理解の誤り等へ分類するだけで、experiment branchやコミット済みmemo内容の検証はwave75以降。v0.1.0判断と次version roadmapへの影響はこの分類結果を材料に別途判断する
 
 ### Go 相互運用
 
-- [ ] post-instantiation validationの nested result shapeをどこまで扱うか: wave73 lane Aは direct `T` / trailing-error `Result` payloadを実装した。probeでは plain multi-result `(T, int64)` の direct tuple要素と `([]T, error)` の container内露出はどちらも diagnosticsなく通った。plain tupleの direct要素は single-result `T` と同じ bare nil interface露出に見える一方、container内要素は従来の import mappingも `Option` wrapしないため同じ契約かは未決。どこまで同じ provenance規則で拒否するかを決める（[wave72 lane A検証](sketch/2026-12-01-wave72-lane-a-postinstantiation-validation-verify.md)、[wave73 lane A検証](sketch/2026-12-01-wave73-lane-a-postinstantiation-validation-verify.md)）
+- [ ] post-instantiation validationの container内 nested result shapeをどこまで扱うか: wave73 lane Aは direct `T` / trailing-error `Result` payloadを実装した。plain multi-result `(T, int64)` の direct tuple要素は wave74 lane Aで拒否対象へ広げると採択済み（[prompts](sketch/2026-12-01-wave74-prompts.md)）。一方 `([]T, error)` のcontainer内露出は、従来の import mappingも nested位置の method-bearing interfaceを `Option` wrapしないため同じ契約かは未決。container内へ同じ provenance規則を広げるかを決める（[wave72 lane A検証](sketch/2026-12-01-wave72-lane-a-postinstantiation-validation-verify.md)、[wave73 lane A検証](sketch/2026-12-01-wave73-lane-a-postinstantiation-validation-verify.md)）
 - [ ] `gom fix` の sibling `.gom` resolution は build tag や条件付き package 構成をどう扱うか: wave62 lane A は direct sibling `.gom` を name resolution にだけ含め、write allowlist は明示 input に限定した。異なる tag の兄弟 file で同名 binder が意図的に衝突し得る場合の扱いは未決（[lane A 検証](sketch/2026-11-29-wave62-lane-a-import-safe-fix-verify.md)）
 
 ### 最適化
 
 - [ ] goimport の stdlib export data decode を process 内で共有できるか: module pool ごとの再 decode は大きな build で hotspot になりうるが、`importer.ForCompiler` の lookup は `*types.Package` ではなく export data reader を返す。decode 済み型 identity を保つ共有構成を prototype で確かめるまで実装不可（PR #256 P1、Devin Review 指摘、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 
-- [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave72/wave73では見送り（2026-12-01、[wave72 prompts](sketch/2026-12-01-wave72-prompts.md)、[wave73 prompts](sketch/2026-12-01-wave73-prompts.md)）。背景: wave62 lane E の `bench/` は dispatch/match/allocation の local ratio 基盤だけ。wave63 lane E baseline は allocation 1.02x、dispatch 1.09x、match 1.32x（ns/op ratio）で、次は match constructor matrix に絞った。matrix 結果が出るまで大規模 suite・memory profile・結果保管の恒久化は保留する（[baseline](sketch/2026-11-29-wave63-lane-e-benchmark-baseline-verify.md)、[decision](decisions/2026-11-29-generated-code-next-benchmark-workload.md)）
+- [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave72/wave73では見送り、wave74 lane Eでは constructor matrix measurement-only を採択（2026-12-02、[wave74 prompts](sketch/2026-12-01-wave74-prompts.md)）。悪化が見えても tuning実装は次wave以降。背景: wave62 lane E の `bench/` は dispatch/match/allocation の local ratio 基盤だけ。wave63 lane E baseline は allocation 1.02x、dispatch 1.09x、match 1.32x（ns/op ratio）で、次は match constructor matrix に絞った。matrix 結果が出るまで大規模 suite・memory profile・結果保管の恒久化は保留する（[baseline](sketch/2026-11-29-wave63-lane-e-benchmark-baseline-verify.md)、[decision](decisions/2026-11-29-generated-code-next-benchmark-workload.md)）
 
 ### ツール
 
-- [ ] `gom ide` vertical sliceを cross-package navigationやreferencesへ広げるか: wave73では v0.1.0 readiness優先のため見送り（2026-12-01、[prompts](sketch/2026-12-01-wave73-prompts.md)）。wave72 lane Bは same-package unitの hover/peek-defに限定した。unit外 definition、cross-package jump、reference index、rename、workspace fuzzy search、registry doc searchのどれに需要があるか、dogfoodで観測してから決める（[lane B検証](sketch/2026-12-01-wave72-lane-b-gom-ide-verify.md)）
+- [ ] `gom ide` vertical sliceを cross-package navigationやreferencesへ広げるか: wave73では v0.1.0 readiness優先のため見送り、wave74 lane Fでは需要調査と `experiments/` 相当の小さい実験・レポートを採択（2026-12-02、[prompts](sketch/2026-12-01-wave74-prompts.md)）。production統合はしない。wave72 lane Bは same-package unitの hover/peek-defに限定した。unit外 definition、cross-package jump、reference index、rename、workspace fuzzy search、registry doc searchのどれに需要があるか、dogfoodで観測してから決める（[lane B検証](sketch/2026-12-01-wave72-lane-b-gom-ide-verify.md)）
 
 - [ ] `gom fix` でも `.gomi` 適合検査を走らせるか（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)）。2026-11-24 wave43 lane E で再確認 — 状況不変、保留を維持
+
 
 ## Future work（v1 では扱わないと決めたもの）
 
@@ -55,4 +57,3 @@
 - セルフホスト（コンパイラを Gom で書き直す）
 
 エフェクトシステム、高度な所有権型、独自 GC は急いで導入しない。型クラスは不採用（明示的辞書渡し — [decision](decisions/2026-11-19-ad-hoc-poly-dict-passing.md)）。
-- [ ] 公開docs siteを versioned documentation にするか: **v0.1.0前の要判断**。現行 `https://podhmo.github.io/gom/` は main由来の latest/unversioned入口として整理したが、v0.1.0固定版にするか、latestのままにするか、landing/whyはlatestでinstall/specだけ版付きにするかは未決（podhmo、2026-12-01、[検証](sketch/2026-12-01-wave73-public-docs-site-verify.md)）

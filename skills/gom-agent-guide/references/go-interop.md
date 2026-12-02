@@ -172,9 +172,11 @@ wrap; Gom values still box as before.
   Type variables inside an expected `Go.FuncN` parameter do participate
   in inference — `ProtectResult[T](func() (T, error))` accepts a
   shape-matched `Go.func0` thunk and solves `T` from the callback —
-  except when a generic Go callee inference would solve a trailing-error
-  payload element to a method-bearing interface and drop the `Option`
-  wrap (E0510; use a concrete Go adapter there). This does not widen the adapter shapes. A
+  except when a generic Go callee exposes that type variable in a direct
+  result payload while dropping the callback payload's `Option` wrap. The
+  rejection applies whether inference solves the variable at that call or
+  another argument already bound it (E0510; use a concrete Go adapter
+  there). This does not widen the adapter shapes. A
   `Unit -> Result X DomainError` function is just a Gom function
   returning a `Result` value, so it cannot adapt a generic Go helper
   such as `Protect[T](func() T) (T, error)`. For a panic-capture or

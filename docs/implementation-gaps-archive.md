@@ -2056,3 +2056,8 @@
 
 - [x] **stack を持つ error 値の生成が書けない（`pkg/errors` 系）**: extern signature override recipeで `pkg/errors.Errorf` を直接呼べることを確認し、stdlib helperではなく guide recipeを正とした。
   参照: [decision](decisions/2026-12-01-stack-error-ergonomics.md)、[検証](sketch/2026-12-01-wave71-lane-c-stack-error-verify.md)、[guide](../skills/gom-agent-guide/references/go-interop.md)。
+
+
+- [x] **`gom ide -h` が top-level usage の案内とずれていた**: `gom <command> -h` で command-specific help を見られる案内に対し、`gom ide -h` は mode validation が先に走り exit 2 だった。lane R で `-h` / `--help` を mode validation より先に処理し、help regression test に `ide` / `info` / `explain` を追加した。[実装](../cmd/gom/ide.go)、[検証](sketch/2026-12-01-wave73-lane-r-release-readiness-verify.md)
+
+- [x] **macOS dangling symlink bug の TODO entry が stale だった**: TODO は未解決 bug としていたが、[a3a6b98f](https://github.com/podhmo/gom/commit/a3a6b98f11da6cf9a4c96c77b6b0347fd0a2b329) で `outputKey` の dangling symlink canonicalization は修正済みで、commit message は macOS pass を報告していた。lane R で live TODO から削除した。[検証](sketch/2026-12-01-wave73-lane-r-release-readiness-verify.md)
