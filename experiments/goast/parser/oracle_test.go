@@ -166,6 +166,8 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 		"package p\ntype Arr [N]int\n",
 		"package p\ntype ArrMul [N * M]int\n",
 		"package p\ntype ArrCall [F(3)]int\n",
+		"package p\nfunc f(ch chan int) {\n\t_ = (<-chan int)(ch)\n\t_ = (chan<- int)(ch)\n\t_ = <-ch\n}\n",
+		"package p\nfunc f(ch chan chan int) {\n\t_ = (<-chan chan int)(ch)\n}\n",
 		"package p\nfunc Combine[T, U any](x T, y U) {}\n",
 		"package p\ntype B [N]int\n",
 		"package p\ntype C [N+1]int\n",

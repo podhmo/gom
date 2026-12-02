@@ -351,25 +351,54 @@ fn parse_binary_tail (p: Ref ParserState) (prec1: Int) (x0: ast.Expr) -> ast.Exp
   }
 }
 
+fn reassoc_chan_node (p: Ref ParserState) (typ: ast.ChanType) (arrow: token.Pos) -> (ast.ChanType, Int, token.Pos) = {
+  if typ.dir.value == 2 { add_error p typ.arrow "expected chan" } else { () }
+  let dir = typ.dir.value
+  let arrow2 = typ.arrow
+  let base = { typ with begin = arrow, arrow = arrow, dir = chan_dir 2 }
+  if dir == 1 {
+    match typ.value {
+      ast.ExprChanType child -> {
+        let (child2, d2, a2) = reassoc_chan_node p (Ptr.get child) arrow2
+        ({ base with value = ast.ExprChanType (Ptr.make child2) }, d2, a2)
+      }
+      _ -> (base, dir, arrow2)
+    }
+  } else { (base, dir, arrow2) }
+}
+
 fn parse_unary_expr (p: Ref ParserState) -> ast.Expr = {
   let s = Ref.get p
-  if s.tok == token.ADD
-  || s.tok == token.SUB
-  || s.tok == token.NOT
-  || s.tok == token.XOR
-  || s.tok == token.AND
-  || s.tok == token.ARROW
-  || s.tok == token.TILDE {
-    let op_pos = s.pos
-    let op = s.tok
+  if s.tok == token.ARROW {
+    let arrow = s.pos
     next p
-    ast.ExprUnary (Ptr.make (ast.UnaryExpr { op_pos = op_pos, op = op, x = parse_unary_expr p }))
+    let x = parse_unary_expr p
+    match x {
+      ast.ExprChanType ct -> {
+        let (rebuilt, final_dir, final_arrow) = reassoc_chan_node p (Ptr.get ct) arrow
+        if final_dir == 1 { add_error p final_arrow "expected channel type" } else { () }
+        ast.ExprChanType (Ptr.make rebuilt)
+      }
+      _ -> ast.ExprUnary (Ptr.make (ast.UnaryExpr { op_pos = arrow, op = token.ARROW, x = x }))
+    }
   } else {
-    if s.tok == token.MUL {
-      let star = s.pos
+    if s.tok == token.ADD
+    || s.tok == token.SUB
+    || s.tok == token.NOT
+    || s.tok == token.XOR
+    || s.tok == token.AND
+    || s.tok == token.TILDE {
+      let op_pos = s.pos
+      let op = s.tok
       next p
-      ast.ExprStar (Ptr.make (ast.StarExpr { star = star, x = parse_unary_expr p }))
-    } else { parse_primary_expr p }
+      ast.ExprUnary (Ptr.make (ast.UnaryExpr { op_pos = op_pos, op = op, x = parse_unary_expr p }))
+    } else {
+      if s.tok == token.MUL {
+        let star = s.pos
+        next p
+        ast.ExprStar (Ptr.make (ast.StarExpr { star = star, x = parse_unary_expr p }))
+      } else { parse_primary_expr p }
+    }
   }
 }
 

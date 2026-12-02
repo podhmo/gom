@@ -260,3 +260,8 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - Go parser の generic/array 曖昧性解消は「式として parse した後、AST をパターンマッチして name と constraint に split する」in-place 書き換え (`extractName`)。immutable な Gom AST でも、分裂は新規 node 構築 (`StarExpr` / `ParenExpr` / 再構築 binary) だけなので忠実に写せた。`{ bx with x = l }` の record update で binary を部分書き換えできるのが効いた。
 - `(Option name, Option type)` の 2 値で Go の `(name, typ)` nil 组合をそのまま表現でき、3 状態 (split+type / split+typeless / no split) の区別も問題なかった。
 - 判定ロジックを別増分に分けていたおかげで、簡易版 (`type_param_suffix_start`) から exact 版への差し替えは `parse_type_spec_body` の分岐だけで済んだ。段階的 exactness の進め方はこの構造と相性がよい。
+
+## 追記: `<-chan` reassociation で見えたこと (2026-12-02)
+
+- Go parser は `<-` unary の直後が channel type だったとき、in-place な代入列 (`arrow, typ.Begin, typ.Arrow = typ.Arrow, arrow, arrow`) で木を書き換える。immutable な Gom では「上から降りながら再構築し、下から上へ再構築済み child を返す」再帰で同じ意味論を書けた。多重代入は `(rebuilt, final_dir, final_arrow)` の tuple 返しに落とせるが、loop の継続条件 (親の元 dir) と子への遷移の依存関係を読み解く必要があり、この種の in-place 書き換えは写す側の頭の中でデータフローを一度明示化しないといけない。
+- 再帰に書き直した結果、Go の loop より「dir==SEND かつ value が chan type のときだけ再帰する」という構造が明白になった。写し直しが必ずしも悪い方向ではなく、semantics の露出という点では idiomatic 側に寄っている。

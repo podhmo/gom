@@ -131,8 +131,8 @@ corpus oracle parses 24 valid non-test files up to 100KiB from GOROOT's
 compares complete `go/ast.File` deep equality including `File.GoVersion`
 extracted from `//go:build` constraints. Nesting limits, error recovery in
 type/parameter/spec internals, exact error messages/positions, bailout-style
-error capping, exact `parser.Mode` behavior (comments are currently always
-parsed), and exact receive/channel-type reassociation remain unimplemented.
+error capping, and exact `parser.Mode` behavior (comments are currently
+always parsed) remain unimplemented.
 
 ## TODO before calling the experiment complete
 
