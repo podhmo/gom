@@ -1,0 +1,11 @@
+package ex
+
+// A transparent type alias cannot be recursive even when the cycle is
+// guarded by a function arrow: alias expansion would be infinite. Use
+// a one-field record such as `{ visit: ... }` when a nominal recursive
+// function type is needed.
+type Node = | N
+
+type alias VisitorFn = Option Node -> Option VisitorFn
+
+fn use (v: VisitorFn) -> Unit = ()
