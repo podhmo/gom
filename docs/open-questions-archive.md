@@ -164,6 +164,11 @@
 
 - [x] goimport が要求する compiled export data の cold build cache cost をどこまで許容・低減するか: **Go build cacheへ委ねて許容**（wave73 lane E、2026-12-01、[decision](decisions/2026-12-01-goimport-cold-export-data-cost.md)）。cold compileは toolchain dependency compileであり、subprocess batching/file cache/decoded type共有の境界は維持するが、source-based loader・追加並列化・prewarmは採用しない
 
+
+- [x] plain multi-result direct tuple要素を post-instantiation nilable payload validationへ含めるか: **含める**（wave74 lane Aとして採択、2026-12-02、[prompts](sketch/2026-12-01-wave74-prompts.md)）。`(T, int64)` の direct tuple要素は single-result `T` と同じ bare nil interface露出として拒否する。`([]T, error)` のcontainer内露出は未決のまま live open questionへ残す
+
+- [x] 公開docs siteを versioned documentation にするか: **latest-only**（wave74 lane Cとして採択、2026-12-02、[prompts](sketch/2026-12-01-wave74-prompts.md)）。公開Pagesは main由来 latest/unversioned入口に確定し、v0.1.0固定版やhybrid versioning基盤は作らない。版付きdocs基盤はv0.2以降の roadmap判断へ残す
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject

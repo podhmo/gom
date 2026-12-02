@@ -24,6 +24,7 @@
 
 ### compiler
 
+- [ ] **NILABLE-TUPLE-1 plain multi-result direct tuple要素の nilable payload lossを拒否する**: wave74 lane A。`(T, int64)` のような direct tuple要素を single-result `T` と同じ bare nil interface露出として E0510対象へ加える。`([]T, error)` のcontainer内露出は wave74では対象外で open questionのまま（[prompts](docs/sketch/2026-12-01-wave74-prompts.md)）
 
 ### examples
 
@@ -31,10 +32,12 @@
 ### ドキュメント
 
 
-- [ ] **CODEGEN-DOC-1 design/spec の codegen emission 記述を現行 hybrid emission へ合わせる**: design は phase 7 を `Core IR → go/ast` / output は `go/printer` と読めるが、実装は statement構造と `//gomsrc` sentinelを `bytes.Buffer` へ書き、`go/ast`/`go/printer` を式・型 fragment renderingに使う。podhmo方針どおり codegen実装ではなく文書側を修正する（[gap](docs/implementation-gaps.md)）
+- [ ] **DOCS-LATEST-1 公開docs siteを latest-only として明確化する**: wave74 lane C。Pagesは main由来 latest/unversioned入口に確定し、v0.1.0固定版やhybrid versioning基盤は作らない。decision recordとlanding/README/docsの最小反映を行う（[prompts](docs/sketch/2026-12-01-wave74-prompts.md)）
 
-- [ ] **D-3 `README.md` を書く**（wave73 lane Rで v0.1.0向け最小版を仮置き）: first-read の user-facing README として、言語の概要・compiler 入手/ビルド・最短 `gom run` / `gom init` quick start・主要ツール群・ドキュメント/examples への link map を載せる。module/publish story の詳細は D-4 へ残す（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)）。**プロジェクト終盤に書く** — 機能が増えるたびに更新対象になるのを避けるため、内容が安定してから一括で書く（ユーザー指定）。PR #3 で英語 README の初版は入ったが、十分性の最終判定は終盤に行う
-- [ ] **D-4 tutorial/examples の module 配置の最終整理**（wave73 lane Rで仮置き判断と blocker抽出のみ）: tutorial/examples が repository 内教材・copy template・publishable module example のどれを主役にするか、generated `.go` commit/ignore、external dependency、実 publish/versioning、multi-package/workspace、`gom init` advanced semantics を最終確認する。**D-3 と同程度の後の作業**（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)、ユーザー指定。2026-11-26 に stale な前提を修正）
+- [ ] **CODEGEN-DOC-1 design/spec の codegen emission 記述を現行 hybrid emission へ合わせる**: wave74 lane B。design は phase 7 を `Core IR → go/ast` / output は `go/printer` と読めるが、実装は statement構造と `//gomsrc` sentinelを `bytes.Buffer` へ書き、`go/ast`/`go/printer` を式・型 fragment renderingに使う。podhmo方針どおり codegen実装ではなく文書側を修正する（[gap](docs/implementation-gaps.md)）
+
+- [ ] **D-3 `README.md` を書く**（wave73 lane Rで v0.1.0向け最小版を仮置き、wave74 lane Dでv0.1.0向け最終copyeditを行う）: first-read の user-facing README として、言語の概要・compiler 入手/ビルド・最短 `gom run` / `gom init` quick start・主要ツール群・ドキュメント/examples への link map を載せる。module/publish story の詳細は D-4 へ残す（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)）。**プロジェクト終盤に書く** — 機能が増えるたびに更新対象になるのを避けるため、内容が安定してから一括で書く（ユーザー指定）。PR #3 で英語 README の初版は入ったが、十分性の最終判定は終盤に行う
+- [ ] **D-4 tutorial/examples の module 配置の最終整理**（wave73 lane Rで仮置き判断と blocker抽出のみ。wave74 lane Dでは `gom init` を templateの正、`examples/module-layout` を参照例、generated `.go` policy明文化までに限定し、external dependency/multi-package/workspace/実publish versioningは引き続き後送り）: tutorial/examples が repository 内教材・copy template・publishable module example のどれを主役にするか、generated `.go` commit/ignore、external dependency、実 publish/versioning、multi-package/workspace、`gom init` advanced semantics を最終確認する。**D-3 と同程度の後の作業**（[分割境界](docs/decisions/2026-11-30-d3-d4-split-boundary.md)、ユーザー指定。2026-11-26 に stale な前提を修正）
 
 ### 計測
 
