@@ -28,7 +28,7 @@ func parseGomFile(src string) (*stdast.File, error) {
 
 func parseStdFile(src string) (*stdast.File, error) {
 	fset := token.NewFileSet()
-	return stdparser.ParseFile(fset, "input.go", src, stdparser.SkipObjectResolution)
+	return stdparser.ParseFile(fset, "input.go", src, stdparser.SkipObjectResolution|stdparser.ParseComments)
 }
 
 func TestParserOraclePackageAndImports(t *testing.T) {
@@ -161,6 +161,17 @@ func TestParserOraclePackageAndImports(t *testing.T) {
 		"package p\nfunc Combine[T, U any](x T, y U) {}\n",
 		"package p\ntype B [N]int\n",
 		"package p\ntype C [N+1]int\n",
+		"// Package p documents the package.\npackage p\n",
+		"package p\n// import doc\nimport \"fmt\" // fmt line\n",
+		"package p\nimport (\n\t// fmt doc\n\t\"fmt\" // fmt line\n\t// os doc\n\talias \"os\"\n)\n",
+		"package p\n// const doc\nconst (\n\t// x doc\n\tx = 1 // x line\n\ty = 2\n)\n",
+		"package p\n// type doc\ntype (\n\t// T doc\n\tT int // T line\n)\n",
+		"package p\n// f doc\nfunc f() {}\n",
+		"package p\ntype S struct {\n\t// x doc\n\tx int `json:\"x\"` // x line\n\t// T doc\n\tT\n}\n",
+		"package p\ntype I interface {\n\t// M doc\n\tM() // M line\n\t// R doc\n\tpkg.Reader\n\t~int // int line\n}\n",
+		"// first\n// second\npackage p\n",
+		"// detached\n\n// Package p documents the package.\npackage p\n",
+		"/* multi\nline */\npackage p\n",
 	}
 	for i, src := range cases {
 		t.Run(fmt.Sprintf("case%d", i), func(t *testing.T) {

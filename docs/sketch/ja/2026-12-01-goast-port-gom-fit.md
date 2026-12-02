@@ -227,3 +227,11 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `type List[T any] []T` と `type B [N]int` の曖昧性は、one-token lookahead だけでは完全には解けない。valid input subset では「最初の ident の次が constraint/type-set/comma なら type parameter、そうでなければ array length expression」という簡易規則で足りたが、Go 本体は ident/type/expression を解析しながら後から意味を確定する。exact 移植には token rewind または未確定 node を保持する中間表現が必要で、現在の immutable direct parser とは相性が悪い。
 - generic function declaration では、通常の function type を読んだ後で `type_params` だけ immutable record update する形にした。`{ base with field = value }` はここでも使えるが、`Ptr.make { ... }` のように write 側は括弧まわりの precedence が読みにくく、小さな mutation 1 箇所のために式が重くなる。
 - Go parser の `parseGenericType` は array type と type parameter listを同じ入口で扱い、`parseArrayType` 側へ len expression を引き渡す。Gom でも一度読んだ ident から `parse_primary_tail` / `parse_binary_tail` へ続ければ array length を保てた。forward reference と既存 expression suffix helper の組み合わせで backtracking なしの近似は書けたが、分岐の条件だけは Go より非自明になる。
+
+## 追記: comment association 移植で見えたこと (2026-12-02)
+
+- `next0` を raw token scan、`next` を comment-aware advance に分けると、Go parser の lead/line comment 判定をかなり忠実に写せた。`Ref ParserState` に `lead_comment` / `line_comment` / `comments_rev` を持たせるだけで、既存の one-token lookahead 設計を壊さずに済んだ。
+- comment group の「同一行」「n 行以内」「次 token が直後の行」判定は line directive 調整前の line が必要で、`token.File.PositionFor(pos, false)` を直接呼べることが重要だった。line table を Go interop boundary に残す判断がここでも有効だった。
+- multiline block comment の終了行は text 中の `\n` 数で調整する。Gom の `str.get` は byte 相当に使えたが、返り値変換 (`Go.conv b : Int`) が必要で、文字列を byte sequence として扱う primitive はもう少し direct だと写しやすい。
+- `expect_semi` が `Unit` ではなく line comment を返す Go 設計は Gom でも自然に写せたが、mid-block expression は `Unit` 必須なので、comment を使わない 20 箇所に `ignore` が必要になった。Go の返り値黙殺より明示的でよい一方、機械移植では diff が増える。
+- immutable AST では、interface method の doc/comment のように parsing 後半で確定する field を作るとき `Ptr.make { base with ... }` で再構成する必要がある。今回は 1 箇所なので写せたが、Go の「先に object を作って後ろの field を埋める」スタイルが増えるほど冗長になる。
