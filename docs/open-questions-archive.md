@@ -190,3 +190,5 @@
 - [x] `gom list` の列挙対象を外部 Gom パッケージまで広げる — wave41 lane C で `gom list -external` として実装: main module + `go list -m all` の build list 内 `.gomi` 所在を import パスで列挙（vendor 列挙は別項目のまま future work）
 
 - [x] Go slice/map/string/unicode/strconv の primitive surface を stdlib/compiler へどこまで足すか — wave76 lane G2で compiler-owned boundary / compiler-owned操作 / stdlib・direct Go API / adapter の分担を決定（[decision](decisions/2026-12-03-go-primitive-surface-ownership.md)）
+
+- [x] Go 互換 API を `.gom` から直接宣言する面をどこまで広げるか — wave76 lane G3で direct declaration surfaceは広げず adapter層へ置くと決定（[decision](decisions/2026-12-03-go-compatible-declaration-surface.md)）
