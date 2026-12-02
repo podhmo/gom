@@ -151,6 +151,16 @@ oracle reproduces Go's 11 recorded errors for a 20-error declaration stream.
 Exact `parser.Mode` behavior (comments are currently always parsed) and a
 complete audit of less-common error paths remain unimplemented.
 
+Parser mode representation decision: the public parser API will take an
+explicit `Mode` argument represented as `type alias Mode = Int` plus exported
+bit constants, combined with `|||` and tested with `&&&`. This mirrors Go's
+bit-flag mode exactly and avoids a closed ADT or options record encoding every
+combination of independent flags. A later idiomatic layer can wrap the flags in
+a narrower Gom-facing API if the experiment shows that bit manipulation is too
+easy to misuse. `Trace` and object-resolution modes remain outside this layer;
+`SkipObjectResolution` is effectively always true because object resolution is
+outside the supported AST surface.
+
 ## TODO before calling the experiment complete
 
 The supported AST surface has passed its final Go-oracle audit. Remaining work is the optional parser rewrite below; object-resolution compatibility remains intentionally outside the syntax-tree adapter.
