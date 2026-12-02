@@ -32,14 +32,31 @@ run結果の要点:
 
 詳細は [experiment README](../../experiments/ide-cross-package-def/README.md)。
 
+
+## 参照系use caseと既存経路
+
+renameなどの更新系は前回計画で既に優先度を落としているため、ここでは参照・ navigation系だけを見る。価値の基準は、editor/ripgrep/`go doc`/generated `.go` では辿れない経路をcompilerの解決情報で埋められるかである。
+
+| use case | 現在の代替経路 | 代替経路で不足するもの | 該当候補 |
+| --- | --- | --- | --- |
+| library利用中に imported functionの正確なsignature/docを見る（例: `textkit.make_slug`） | `gom ide hover` はtypeを返す。`.gomi` をeditorで開くにはimport pathから `go.mod` replace/module cache/stdlib locationを自分で解決する必要がある | compilerは既にimport解決済みなのに、利用者が同じ解決を手でやり直す。`go doc` はGom interfaceを読めず、generated `.go` はGom-facing type/docの正ではない | unit外 `.gomi` definition |
+| dependency APIの公開面を確認してから呼ぶ（`CaseStyle` の variantsやhelper有無など） | `rg` はtext検索なので公開/非公開、type宣言、同名memberの区別ができない。module cache内ではそもそも検索対象pathを特定しにくい | `.gomi` は公開interfaceの正だが、editorのfile searchだけではimport pathから辿れない | unit外 `.gomi` definition / peek-def |
+| type mismatch修正中に callee側の宣言へ行って期待shapeを確認する | diagnosticにはtypeが出るが定義位置は出ない。generated `.go` を開くとGo表現へ落ちるため、`Option`/`Result`のGom-facing viewが分かりにくい | compilerはsymbol resolutionと `.gomi` bytesを既に持つ。既存toolではこの経路を置き換えられない | unit外 `.gomi` definition |
+| repo-local libraryの実装を読む | local pathが分かっているなら `rg "fn make_slug"` や editor file searchで辿れる | 外部module/cache/stdlibではsource presenceとpath解決が不安定。implementation jumpは便利だが、参照例だけなら `.gomi` jumpで相当部分を埋められる | cross-package implementation jump |
+| 公開API変更前に参照箇所を洗う | `rg make_slug` で近似できる | alias import、同名member、shadowing、生成物/テストを区別できない。compiler identityベースなら精度が上がるが全unit indexが必要 | references |
+| workspace内のsymbolを曖昧検索する | editor/ripgrepが既に強い | compiler解決によるranking/type表示はあるが、text searchに対する差別化は小さい | workspace fuzzy search |
+| Gom package docsを横断検索する | Go packageなら `go doc` がある。Gomにはregistry/docs検索基盤がない | 価値はあるが、distribution/versioning基盤が未確立なのでv0.1.0直前のIDE sliceではない | registry doc search |
+
+この比較では、**最も既存toolで代替できない経路**は imported symbolから dependency `.gomi` へ行く経路である。compilerだけが import resolution、`.gomi` cache、resolved symbol identity、Gom-facing typeを同時に持つ。referencesもcompiler identityの価値はあるが、index構築が必要でcostが高い。implementation jumpは価値が高い場面もあるが、repo-localでは既存text searchが部分的に効くため、最初のsliceとしては `.gomi` definitionほど一意ではない。
+
 ## 候補の需要・成本分類
 
 | 候補 | dogfood需要 | 実装成本 | 判断 |
 | --- | --- | --- | --- |
 | unit外 definition（dependency `.gomi` へのdefinition表示 / peek-def） | 高い。module-layoutやstdlib利用で typeだけ見えて定義へ行けない落差が頻繁に出る | 低い。imported symbolの `Def` spanと `.gomi` source cacheは既にある。IDE側のline index解決とdoc抽出を広げる中心 | **最有力。次waveのvertical slice候補** |
-| cross-package implementation jump（`.gom` 実装本体へjump） | 高いが主にrepo内dogfood。library consumerには `.gomi` jumpでも価値がある | 中〜高。import pathからmodule/source dir解決、replace/module cache/stdlib、multi-package unit、private/hidden decl、interfaceとimplementationの対応づけが要る | `.gomi` jumpの次。まずlocal module sourceに限定した調査が要る |
-| references | 中〜高。影響範囲確認に欲しいが、hover/definitionほど頻繁ではない | 高い。同一unit内でも全occurrence indexが必要。cross-packageではdependent側の探索範囲・module境界・test/generated file扱いが未決 | 単独vertical sliceには早い。definition導線のdogfood後に再評価 |
-| rename | 中。あると便利だが利用頻度は低め | 非常に高い。正確なreferences、shadowing/conflict、import alias、複数file編集、安全なrollbackが前提 | referencesが安定するまで採らない |
+| cross-package implementation jump（`.gom` 実装本体へjump） | 中〜高。repo-localではtext searchで部分的に代替できるが、外部module/stdlibではpath/source presenceが不安定 | 中〜高。import pathからmodule/source dir解決、replace/module cache/stdlib、multi-package unit、private/hidden decl、interfaceとimplementationの対応づけが要る | `.gomi` jumpの次。library利用者の参照導線としては `.gomi` が先 |
+| references | 中〜高。公開API変更前の影響範囲確認でcompiler identityの価値があるが、hover/definitionほど頻繁ではない | 高い。同一unit内でも全occurrence indexが必要。cross-packageではdependent側の探索範囲・module境界・test/generated file扱いが未決 | 参照系ではあるがindex前提で重い。definition導線のdogfood後に再評価 |
+| rename | 中。あると便利だが利用頻度は低め | 非常に高い。正確なreferences、shadowing/conflict、import alias、複数file編集、安全なrollbackが前提 | 更新系は前回計画で既に優先度を落としているため今回の参照系比較では採らない |
 | workspace fuzzy search | 低〜中。editor/ripgrepが既に強い | 中。workspace discoveryとrankingは作れるがcompiler固有の差別化が薄い | 優先しない。symbol indexができた後なら自然に乗る |
 | registry doc search | 低〜中。stdlib/.gomi docを横断検索できれば便利 | 中〜高。registryの定義・index更新・doc正規化が必要。そもそもregistry workflowが未確立 | v0.1.0後のdistribution/docs基盤と一緒に考える |
 
