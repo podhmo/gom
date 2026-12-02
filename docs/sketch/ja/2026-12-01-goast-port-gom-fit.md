@@ -235,3 +235,10 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - multiline block comment の終了行は text 中の `\n` 数で調整する。Gom の `str.get` は byte 相当に使えたが、返り値変換 (`Go.conv b : Int`) が必要で、文字列を byte sequence として扱う primitive はもう少し direct だと写しやすい。
 - `expect_semi` が `Unit` ではなく line comment を返す Go 設計は Gom でも自然に写せたが、mid-block expression は `Unit` 必須なので、comment を使わない 20 箇所に `ignore` が必要になった。Go の返り値黙殺より明示的でよい一方、機械移植では diff が増える。
 - immutable AST では、interface method の doc/comment のように parsing 後半で確定する field を作るとき `Ptr.make { base with ... }` で再構成する必要がある。今回は 1 箇所なので写せたが、Go の「先に object を作って後ろの field を埋める」スタイルが増えるほど冗長になる。
+
+## 追記: error recovery 移植で見えたこと (2026-12-02)
+
+- Go parser の `advance` は token set ごとの同期点探索 + `syncPos`/`syncCnt` による no-progress 解除という小さな state machine で、`ParserState` に 2 フィールド足すだけで写せた。Gom では token set を map ではなく predicate 関数 (`token.Token -> Bool`) として渡した。first-class function をそのまま再帰 helper に渡せるので、この種の写し替えは自然。
+- panic/recover の bailout を使わなくても、少なくとも operand/statement/declaration の recovery は explicit state で再現でき、4 件の invalid input で recovered partial AST が stdlib と deep equality した。「Go の error recovery は panic 前提」という予想より、同期ロジック本体は値と状態だけで写せる。
+- `expect` と `expect2` の違い (mismatch 時に `NoPos` を返すか) は recovered AST の `Rbrace` position に出る。valid input では観測できない差分なので、invalid oracle を足して初めて検出できた。error recovery の検証は「error が出ること」ではなく partial AST の deep equality に寄せる価値がある。
+- `advance` 内で `token.Pos` の大小比較をするには `Go.conv s.pos : Int` が必要だった。`Pos` は Go named int だが、Gom 側では opaque な interop 型として扱われるため演算が直接効かない。position 算術が増えるなら Pos helper の薄い wrapper があるとよい。

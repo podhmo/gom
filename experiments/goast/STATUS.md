@@ -120,10 +120,15 @@ inside parentheses, call arguments, composite literal elements, and function
 literal bodies. Its oracle test converts the Gom AST through `ToGoNode` and
 compares the complete `go/ast.File` with stdlib `go/parser` under
 `SkipObjectResolution|ParseComments` for 139 valid-input cases; `ParseExpr` has
-eight additional oracle cases. Error recovery, nesting limits, exact
-`parser.Mode` behavior (comments are currently always parsed), exact
-generic/array ambiguity analysis, and exact receive/channel-type reassociation
-remain unimplemented.
+eight additional oracle cases. Initial error recovery is in place: operand,
+statement, and declaration error paths synchronize through an
+`advance`-equivalent with `stmtStart`/`declStart` token sets and Go's
+`syncPos`/`syncCnt` progress protection, and four invalid-input cases compare
+the complete recovered partial `go/ast.File` by deep equality. Nesting limits,
+error recovery in type/parameter/spec internals, exact error
+messages/positions, bailout-style error capping, exact `parser.Mode` behavior
+(comments are currently always parsed), exact generic/array ambiguity analysis,
+and exact receive/channel-type reassociation remain unimplemented.
 
 ## TODO before calling the experiment complete
 

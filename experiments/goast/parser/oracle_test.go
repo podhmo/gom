@@ -204,6 +204,64 @@ func parseGomExpr(src string) (stdast.Expr, error) {
 	return node.(stdast.Expr), nil
 }
 
+func parseGomFileWithErrors(src string) (*stdast.File, int, error) {
+	fset := token.NewFileSet()
+	file := fset.AddFile("input.go", -1, len(src))
+	result := ParseFile(file, src)
+	node, err := adapter.ToGoNode(gomast.Node_NodeFile{V0: result.File})
+	if err != nil {
+		return nil, 0, err
+	}
+	return node.(*stdast.File), len(result.Errors), nil
+}
+
+func TestParserErrorRecovery(t *testing.T) {
+	cases := []struct {
+		src         string
+		wantBadDecl bool
+		wantBadStmt bool
+	}{
+		{"package p\n) garbage\nvar y = 2\n", true, false},
+		{"package p\nfunc f() {\n)\nx := 1\n}\n", false, true},
+		{"package p\nvar x = )\nvar y = 2\n", false, false},
+		{"package p\nfunc f() {\n}\n;;;\nconst z = 1\n", true, false},
+	}
+	for i, tc := range cases {
+		t.Run(fmt.Sprintf("invalid%d", i), func(t *testing.T) {
+			got, nerr, err := parseGomFileWithErrors(tc.src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if nerr == 0 {
+				t.Fatalf("expected gom parse errors for %q", tc.src)
+			}
+			want, stdErr := parseStdFile(tc.src)
+			if stdErr == nil {
+				t.Fatalf("expected stdlib parse error for %q", tc.src)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("recovered file mismatch:\ngot  %#v\nwant %#v", got, want)
+			}
+			var badDecl, badStmt bool
+			stdast.Inspect(got, func(n stdast.Node) bool {
+				switch n.(type) {
+				case *stdast.BadDecl:
+					badDecl = true
+				case *stdast.BadStmt:
+					badStmt = true
+				}
+				return true
+			})
+			if badDecl != tc.wantBadDecl {
+				t.Fatalf("BadDecl presence = %v, want %v for %q", badDecl, tc.wantBadDecl, tc.src)
+			}
+			if badStmt != tc.wantBadStmt {
+				t.Fatalf("BadStmt presence = %v, want %v for %q", badStmt, tc.wantBadStmt, tc.src)
+			}
+		})
+	}
+}
+
 func TestParserOracleParseExpr(t *testing.T) {
 	cases := []string{
 		"x",
