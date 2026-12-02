@@ -32,7 +32,7 @@
 | record/update/Ptr | `language-fundamentals` のrecord literal/update、spec 8.3 `Ptr`操作、SKILLのrecord例 | 経路はある。探索時に `=` / `:` / `:=` のGo/ML混同が起きただけで、追加機能は不要 |
 | bitwiseと`token.Pos` conversion | SKILLのbitwise spelling警告、spec 1.4 bitwise表、go-interopの`Go.conv`規則 | bitwise単体は辿れる。`token.Pos`どうしの比較は直接通るためconversion recipeは不要。別型と混ぜた場合だけ`Go.conv`が要る |
 | extern Unit backing / lower camel | go-interopのextern backing規則、UnitがGo empty struct parameterになる説明、spec 8.4/8.5 | 規則はある。ただしsignature driftがGomではなく`go build`側で出る点は、初回debug時の発見経路として弱い |
-| `Ref List` + W0501 | `docs/error-codes.md` W0501のcopied-list mutation警告、specのList/Go.Slice copy境界 | parser agentの最小reproでwarning自体は確認済み。次はfixtureをrepoへ残してprecision問題として分類するかを決める段階 |
+| `Ref List` + W0501 | `docs/error-codes.md` W0501のcopied-list mutation警告、specのList/Go.Slice copy境界 | current toolchainの最小reproでもwarningを確認済み。次はfixtureをrepoへ残してprecision問題として分類するかを決める段階 |
 | import full path / `.gomi` diff | `interface-files` reference、spec module/interface規則 | 利用者向けの規則はある。「regenerate後はdiffを見る」運用習慣はworkflow知識で、guideのどこに置くかは未整理 |
 | `Ptr` equality / fmt churn | spec 8.3 `Ptr`同一性比較、`gom fmt` canonical formatting規則 | 経路はある。churn許容はformatterの仕様理解であってgotcha側の機能不足ではない |
 | multiline/block/ignore | SKILLのmulti-line application警告、spec 1.5改行規則、diagnosticsの`ignore`/block説明 | 経路は比較的強い。長い探索になるのはML/Goのindentation習慣が先に効くためで、例の不足より注意喚起の問題 |
@@ -47,7 +47,7 @@
 
 1. **明確なguide gap / 合成recipe不足**: selector resultをapplication引数へ置く例、error nil boundaryの1例、list rest wildcard `.._`の例。これらは規則の追加ではなくcross-reference/recipeで埋められる。Go named integer conversionは`token.Pos`どうし比較には不要で、別型と混ぜる場合だけ説明すればよい
 2. **運用習慣の置き場不足**: `.gomi` regenerate後のdiff確認のようなworkflow知識。user guideへ全面展開するか、repo開発guideへ留めるかは対象読者を分けて決める必要がある
-3. **precision分類の確定**: W0501 `Ref List` はparser agentの最小reproでwarning自体が確認済み。次はそのreproをrepo fixtureとして残し、lint precision bugとして扱うか意図的warningかをdecisionする
+3. **precision分類の確定**: W0501 `Ref List` はcurrent toolchainの最小reproでwarning自体を確認済み。次はそのreproをrepo fixtureとして残し、lint precision bugとして扱うか意図的warningかをdecisionする
 
 それ以外は既存のspec/guide/error catalogに発見経路があり、探索が長くなった理由は主にGo/ML習慣による誤探索である。したがってcompiler機能追加ではなく、合成recipeと観測fixtureの整備が次の一手になる。
 
@@ -57,7 +57,7 @@
 
 1. `skills/gom-agent-guide` の Go interop / common mistakesに「selector resultを関数引数へ渡す括弧」「Go named integerの比較conversion」「list rest pattern」「文字列連結したいときの入口」の短いcross-reference例を足す
 2. error nilの扱いは、「bare `GoError`はnever-nil、nilableは`Option GoError`、Go側nil判定はextern backingに閉じ込める」という1例に集約する
-3. W0501の`Ref List`ケースは、parser agent確認で`rt.RefSet`へのcopied `[]T` warningが再現済み。次waveではfixture化とprecision decisionを行う
+3. W0501の`Ref List`ケースは、current toolchainの最小reproで`rt.RefSet`へのcopied `[]T` warningを確認済み。次waveではfixture化とprecision decisionを行う
 
 ## 結論
 
@@ -65,4 +65,11 @@
 
 ## checks
 
-調査のみでcompiler/source変更なし。branch上の既存checksを流用し、docs-only差分として `git diff --check` を確認する。
+調査のみでcompiler/source変更なし。review後に current toolchainで確認した点:
+
+- `token.Pos`どうしの `<` / `==` は`go/token` importを使う最小fileで`gom check` pass。`Int`と混ぜる場合だけ`Go.conv`が必要
+- `use (Ptr.get p).x` は`R`を`use`へ渡したあとUnitへ`.x`する読みになりE0401。`use ((Ptr.get p).x)` はpass
+- `Ref (List Int)`へ分岐内`Ref.set`する最小fileで`rt.RefSet`へのcopied `[]T` W0501が出る
+- `.._`の明示例は`skills/gom-agent-guide` / `docs/spec.md`にない
+
+branch上の既存checksを流用し、docs-only差分として `git diff --check` を確認する。
