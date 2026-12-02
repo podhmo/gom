@@ -10,7 +10,7 @@ wave74 lane Fの最有力候補。imported Gom package memberの `hover` / `peek
 
 ## G2. goast/parser gotchas分類後の導線修整とW0501 precision観測（小〜中）
 
-wave74 lane Gの guide候補を反映する。selector resultを関数引数へ渡す括弧、Go named integerの比較conversion、list rest pattern、error nil boundaryのcross-reference例を guideへ小さく足す。`Ref` + `List` + `Ref.set` のW0501だけ current mainで最小再現を作り、precision bugか意図的なcopied-list警告かを分類する。experiment branchや過去memoのauditは引き続き行わない。
+wave74 lane Gの発見経路整理を反映する。selector resultを関数引数へ渡す括弧、Go named integerの比較conversion、list rest pattern、文字列連結の入口、error nil boundaryを合成recipeとしてguideへ小さく足す。`.gomi` regenerate後diff確認の置き場も整理する。`Ref` + `List` + `Ref.set` のW0501だけ current mainで最小再現を作り、precision bugか意図的なcopied-list警告かを分類する。experiment branchや過去memoのauditは引き続き行わない。
 
 ## A2. post-instantiation validationのcontainer内 nested result shapeを決める（中・調査/実装）
 
@@ -18,7 +18,7 @@ wave74 lane Gの guide候補を反映する。selector resultを関数引数へ�
 
 ## E2. generated-code benchmark methodologyを安定化する（小〜中・計測基盤のみ）
 
-wave74 lane Eではmatch tuningへ進まない判断だったが、cellごとの1.2〜3.0ns/op差は測定ノイズと分離できていない。長いbenchtime、input case固定効果、direct/opaque inline境界、複数run安定性を確認する最小改善だけを行い、次のtuning判断材料を作る。CI閾値・大規模suite恒久化・memory profile整備は引き続き入れない。
+wave74 lane Eではmatch tuningへ進まない判断だったが、cellごとの1.2〜3.0ns/op差は測定ノイズと分離できていない。constructor/payload matrixを広げるのではなく、noise floor確定、input case固定効果、direct/opaque inline境界分離、allocation-sensitive workload追加の4方向だけ整える。安定した構造的退行が見えた場合だけshape限定tuningを次wave以降で検討する。CI閾値・大規模suite恒久化・memory profile整備は引き続き入れない。
 
 ## R. v0.1.0 release readinessの残確認（小）
 
