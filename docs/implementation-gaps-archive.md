@@ -2061,3 +2061,6 @@
 - [x] **`gom ide -h` が top-level usage の案内とずれていた**: `gom <command> -h` で command-specific help を見られる案内に対し、`gom ide -h` は mode validation が先に走り exit 2 だった。lane R で `-h` / `--help` を mode validation より先に処理し、help regression test に `ide` / `info` / `explain` を追加した。[実装](../cmd/gom/ide.go)、[検証](sketch/2026-12-01-wave73-lane-r-release-readiness-verify.md)
 
 - [x] **macOS dangling symlink bug の TODO entry が stale だった**: TODO は未解決 bug としていたが、[a3a6b98f](https://github.com/podhmo/gom/commit/a3a6b98f11da6cf9a4c96c77b6b0347fd0a2b329) で `outputKey` の dangling symlink canonicalization は修正済みで、commit message は macOS pass を報告していた。lane R で live TODO から削除した。[検証](sketch/2026-12-01-wave73-lane-r-release-readiness-verify.md)
+
+- [x] **design の codegen 中間表現と現行実装がずれている**: design は phase 7 を `Core IR → go/ast`、出力を `go/printer` と説明するが、現行 `internal/codegen/gen.go` は文構造・インデント・`//gomsrc` sentinel を `bytes.Buffer` へ直接書き、`go/ast`/`go/printer` を主に式と型の fragment rendering に使う hybrid emission になっている。[文書](design.md)、[実装](../internal/codegen/gen.go)（podhmo指摘、2026-12-01。解消方向は codegen を go/ast 全体へ戻すのではなく、design/spec 側を現行 hybrid emission に合わせる予定）
+  - 解消: design 側を現行 hybrid emission に合わせた。spec には対象となる内部 emission 記述がないことを確認。[検証](sketch/2026-12-02-wave74-lane-b-codegen-emission-doc-verify.md)
