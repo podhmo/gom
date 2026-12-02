@@ -57,4 +57,4 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 
 （見つけたバグはここに `- [ ]` で足す）
 
-- [ ] **GOMI-PTR-PAYLOAD `gom info` が sum variant payload `(Ptr T)` の括弧を落とす**: `type X = | A (Ptr Y)` を持つ package で `gom info -o -` が `| A Ptr Y` を出力し、再読み込みすると `Ptr takes 1 type argument(s), got 0` になる。`gom info` の出力は compile 可能な interface draft でなければならない。再現と分類は [wave76 lane G1監査](docs/sketch/2026-12-03-wave76-lane-g1-goast-audit.md)（依存: なし）
+- [x] **GOMI-PTR-PAYLOAD `gom info` が sum variant payload `(Ptr T)` の括弧を落とす**: `type X = | A (Ptr Y)` を持つ package で `gom info -o -` が `| A Ptr Y` を出力し、再読み込みすると `Ptr takes 1 type argument(s), got 0` になる。`gom info` の出力は compile 可能な interface draft でなければならない。再現と分類は [wave76 lane G1監査](docs/sketch/2026-12-03-wave76-lane-g1-goast-audit.md)、修正・検証は [wave77 lane B1検証](docs/sketch/2026-12-03-wave77-lane-b1-gomi-ptr-payload-verify.md)（依存: なし）

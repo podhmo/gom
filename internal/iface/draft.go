@@ -947,7 +947,8 @@ func (d *drafter) writeField(sb *strings.Builder, f check.TField) {
 		d.writeType(sb, f.Type)
 		sb.WriteByte(')')
 	default:
-		d.writeType(sb, f.Type)
+		// Positional payloads are whitespace-separated like type arguments.
+		d.writeT(sb, types.Chase(f.Type), precArg)
 	}
 }
 
