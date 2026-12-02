@@ -55,7 +55,7 @@ func TestNavigationAcceptance(t *testing.T) {
 	if !strings.Contains(landing, `href="tutorial/"`) {
 		t.Error("landing page does not link to tutorial/")
 	}
-	for _, want := range []string{"Why Gom", "decision-heavy", "latest/unversioned", "docs/spec.md"} {
+	for _, want := range []string{"Why Gom", "decision-heavy", "latest-only", "unversioned documentation", "docs/spec.md"} {
 		if !strings.Contains(landing, want) {
 			t.Errorf("landing page missing %q", want)
 		}

@@ -32,7 +32,7 @@
 ### ドキュメント
 
 
-- [ ] **DOCS-LATEST-1 公開docs siteを latest-only として明確化する**: wave74 lane C。Pagesは main由来 latest/unversioned入口に確定し、v0.1.0固定版やhybrid versioning基盤は作らない。decision recordとlanding/README/docsの最小反映を行う（[prompts](docs/sketch/2026-12-01-wave74-prompts.md)）
+- [x] **DOCS-LATEST-1 公開docs siteを latest-only として明確化する**: wave74 lane C。Pagesは main由来 latest/unversioned入口に確定し、v0.1.0固定版やhybrid versioning基盤は作らない。decision recordとlanding/README/docsの最小反映を行う（[prompts](docs/sketch/2026-12-01-wave74-prompts.md)）
 
 - [x] **CODEGEN-DOC-1 design/spec の codegen emission 記述を現行 hybrid emission へ合わせる**: wave74 lane B。design は phase 7 を `Core IR → go/ast` / output は `go/printer` と読めるが、実装は statement構造と `//gomsrc` sentinelを `bytes.Buffer` へ書き、`go/ast`/`go/printer` を式・型 fragment renderingに使う。podhmo方針どおり codegen実装ではなく文書側を修正する（[gap](docs/implementation-gaps.md)）
 
