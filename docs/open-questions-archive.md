@@ -192,3 +192,6 @@
 - [x] Go slice/map/string/unicode/strconv の primitive surface を stdlib/compiler へどこまで足すか — wave76 lane G2で compiler-owned boundary / compiler-owned操作 / stdlib・direct Go API / adapter の分担を決定（[decision](decisions/2026-12-03-go-primitive-surface-ownership.md)）
 
 - [x] Go 互換 API を `.gom` から直接宣言する面をどこまで広げるか — wave76 lane G3で direct declaration surfaceは広げず adapter層へ置くと決定（[decision](decisions/2026-12-03-go-compatible-declaration-surface.md)）
+
+- [x] immutable record と段階的構築/in-place rewrite の境界をどう設計するか — wave76 lane G4で general record field mutation / core in-place rewrite /専用bracket構文は採用せず、`Ref`・immutable rebuild・adapter層で扱うと決定（[decision](decisions/2026-12-03-goast-mutation-control-runtime-split.md)）
+- [x] cyclic function type、ADT variant metadata の runtime discovery、panic/recover 相当を個別に扱うか — wave76 lane G4で個別化済み。cyclic function type、ADT metadata/adapter generation、panic送出surfaceをlive open questionへ分け、recover相当は非採用候補に留めた（[decision](decisions/2026-12-03-goast-mutation-control-runtime-split.md)）
