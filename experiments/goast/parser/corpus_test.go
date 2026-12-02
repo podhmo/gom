@@ -42,8 +42,8 @@ func TestParserOracleRealGoCorpus(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if nerr != 0 {
-					t.Fatalf("gom parser reported %d errors", nerr)
+				if len(nerr) != 0 {
+					t.Fatalf("gom parser reported %d errors", len(nerr))
 				}
 				if !reflect.DeepEqual(got, want) {
 					t.Fatalf("file mismatch:\ngot  %#v\nwant %#v", got, want)

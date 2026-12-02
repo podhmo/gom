@@ -4,6 +4,7 @@ import (
 	"fmt"
 	stdast "go/ast"
 	stdparser "go/parser"
+	"go/scanner"
 	"go/token"
 	"reflect"
 	"strings"
@@ -222,15 +223,35 @@ func parseGomExpr(src string) (stdast.Expr, error) {
 	return node.(stdast.Expr), nil
 }
 
-func parseGomFileWithErrors(src string) (*stdast.File, int, error) {
+func gomErrorStrings(errors []ParseError) []string {
+	out := make([]string, len(errors))
+	for i, err := range errors {
+		out[i] = fmt.Sprintf("%d:%d: %s", err.Pos.Line, err.Pos.Column, err.Message)
+	}
+	return out
+}
+
+func stdErrorStrings(err error) []string {
+	list, ok := err.(scanner.ErrorList)
+	if !ok {
+		return []string{err.Error()}
+	}
+	out := make([]string, len(list))
+	for i, item := range list {
+		out[i] = fmt.Sprintf("%d:%d: %s", item.Pos.Line, item.Pos.Column, item.Msg)
+	}
+	return out
+}
+
+func parseGomFileWithErrors(src string) (*stdast.File, []ParseError, error) {
 	fset := token.NewFileSet()
 	file := fset.AddFile("input.go", -1, len(src))
 	result := ParseFile(file, src)
 	node, err := adapter.ToGoNode(gomast.Node_NodeFile{V0: result.File})
 	if err != nil {
-		return nil, 0, err
+		return nil, nil, err
 	}
-	return node.(*stdast.File), len(result.Errors), nil
+	return node.(*stdast.File), result.Errors, nil
 }
 
 func TestParserErrorRecovery(t *testing.T) {
@@ -246,11 +267,11 @@ func TestParserErrorRecovery(t *testing.T) {
 	}
 	for i, tc := range cases {
 		t.Run(fmt.Sprintf("invalid%d", i), func(t *testing.T) {
-			got, nerr, err := parseGomFileWithErrors(tc.src)
+			got, gomErrs, err := parseGomFileWithErrors(tc.src)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if nerr == 0 {
+			if len(gomErrs) == 0 {
 				t.Fatalf("expected gom parse errors for %q", tc.src)
 			}
 			want, stdErr := parseStdFile(tc.src)
@@ -259,6 +280,9 @@ func TestParserErrorRecovery(t *testing.T) {
 			}
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("recovered file mismatch:\ngot  %#v\nwant %#v", got, want)
+			}
+			if gotErrs, wantErrs := gomErrorStrings(gomErrs), stdErrorStrings(stdErr); !reflect.DeepEqual(gotErrs, wantErrs) {
+				t.Fatalf("error mismatch:\ngot  %q\nwant %q", gotErrs, wantErrs)
 			}
 			var badDecl, badStmt bool
 			stdast.Inspect(got, func(n stdast.Node) bool {
@@ -298,14 +322,18 @@ func TestParserTypeAndParameterRecovery(t *testing.T) {
 		"package p\ntype T[P, any] int\n",
 		"package p\ntype T[P ...int] int\n",
 		"package p\ntype T[P, Q] int\n",
+		"package p\nconst x = 1 2\n",
+		"package p\nfunc f(a 1) {}\n",
+		"package p\nvar x = []int{1 2}\n",
+		"package p\nvar x = (1\nvar y = 2\n",
 	}
 	for i, src := range cases {
 		t.Run(fmt.Sprintf("type_recovery%d", i), func(t *testing.T) {
-			got, nerr, err := parseGomFileWithErrors(src)
+			got, gomErrs, err := parseGomFileWithErrors(src)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if nerr == 0 {
+			if len(gomErrs) == 0 {
 				t.Fatalf("expected gom parse errors for %q", src)
 			}
 			want, stdErr := parseStdFile(src)
@@ -315,7 +343,29 @@ func TestParserTypeAndParameterRecovery(t *testing.T) {
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("recovered file mismatch:\ngot  %#v\nwant %#v", got, want)
 			}
+			if gotErrs, wantErrs := gomErrorStrings(gomErrs), stdErrorStrings(stdErr); !reflect.DeepEqual(gotErrs, wantErrs) {
+				t.Fatalf("error mismatch:\ngot  %q\nwant %q", gotErrs, wantErrs)
+			}
 		})
+	}
+}
+
+func TestParserErrorCapping(t *testing.T) {
+	var src strings.Builder
+	src.WriteString("package p\n")
+	for i := 0; i < 20; i++ {
+		fmt.Fprintf(&src, ")\nvar x%d = 1\n", i)
+	}
+	input := src.String()
+	fset := token.NewFileSet()
+	file := fset.AddFile("input.go", -1, len(input))
+	result := ParseFile(file, input)
+	_, stdErr := parseStdFile(input)
+	if gotErrs, wantErrs := gomErrorStrings(result.Errors), stdErrorStrings(stdErr); !reflect.DeepEqual(gotErrs, wantErrs) {
+		t.Fatalf("capped error mismatch:\ngot  %q\nwant %q", gotErrs, wantErrs)
+	}
+	if len(result.Errors) != 11 {
+		t.Fatalf("gom parser error count = %d, want 11", len(result.Errors))
 	}
 }
 

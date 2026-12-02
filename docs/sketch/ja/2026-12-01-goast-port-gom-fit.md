@@ -282,3 +282,12 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - invalid ellipsis は AST 修復 (`BadExpr` への置換) と error 報告が同じ走査に混ざる。Gom でも helper 1 本で書けたが、「最初の 1 件だけ報告する」ために reported flag を再帰 state として運ぶ必要があり、Go の早期 continue より状態数が増える。loop の continue/break 相当は再帰では状態として見える。
 - `type T[P ...int]` のような入力では、generic/array 曖昧性の first parameter を読み直す helper が `...` constraint を通常 parameter と同じ扱いにする必要があった。Go の switch 分岐を helper ごとに写した結果、分岐の重複と漏れが出やすい。closed ADT 側では grammar の特殊分岐を共有の predicate/helper へ集約しないと exactness の maintenance cost が高い。
 - 今回の error message は parameter/spec 周辺だけ exact に近い文字列を入れた。error を出すこと自体は `ParserState` helper で足りる一方、AST 修復と同じタイミングで position を決める必要があるため、「AST 構築」と「診断収集」を完全に分離する設計は Go parser との exactness ではかえって難しい。
+
+## 追記: exact diagnostics / error capping 移植で見えたこと (2026-12-02)
+
+- `errorExpected` の `"expected X, found ..."` 組み立ては string interpolation で書けた。`String + String` は numeric 専用の `+` では型が付かないが、interpolation は lowering が concat hook を持つため parser の診断には十分だった。user-facing な文字列連結演算子がないこと自体は interpolation で大部分を埋められる。
+- Go の `parseIdent` は invalid token でも `expect(IDENT)` 経由で 1 token 消費し、name は `_` になる。最初 error message だけを合わせたときはこの進行差が残ったが、invalid input では「1 token 消費するか」が後続 AST に効く。exactness では error handling が制御フローの一部で、付け足しではない。
+- `expectSemi` も同様で、default error 後に `advance(stmtStart)` するかで `const x = 1 2` の recovered File が変わる。error list と partial AST を両方 oracle にすると、message 修正だけでは足りない同期処理の欠けが検出できた。
+- missing comma (`atComma`) は error を出した後も「comma があったもの」として offending token を 1 つ消費する。Gom 側も再帰 loop の継続条件として同じ形に写せたが、Go の boolean return が実質 consume 操作と結合しているため、読み写しでは副作用を展開して追う必要がある。
+- 同一行の重複 error 抑制は errors を reverse order で蓄えているとちょうど先頭が最新 error なので、head pattern だけで書けた。10 件上限は Go の条件が `len(errors) > 10` なので実際には 11 件記録される。off-by-one に見えるが oracle でも 11 件一致を確認した。
+- error capping の bailout も panic/recover ではなく `nest_bailed` flag で止められた。nesting limit と error cap で原因は違うのに同じ boolean を使っているため、今後 mode や復帰条件を増やすなら `bailout` を enum/record として分けたほうが意図を保ちやすい。

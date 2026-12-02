@@ -89,9 +89,16 @@ fn expr_level_set (p: Ref ParserState) (level: Int) -> Unit = {
 fn add_error (p: Ref ParserState) (pos: token.Pos) (message: String) -> Unit = {
   let s = Ref.get p
   if s.nest_bailed { () } else {
-    (Ref.set
-      p
-      { s with errors_rev = [{ pos = s.file.Position pos, message = message }, ..s.errors_rev] })
+    let epos = s.file.Position pos
+    let same_line = match s.errors_rev {
+      [last, .._] -> last.pos.Line == epos.Line
+      [] -> false
+    }
+    if same_line { () } else {
+      if List.length s.errors_rev > 10 { Ref.set p { s with nest_bailed = true } } else {
+        Ref.set p { s with errors_rev = [{ pos = epos, message = message }, ..s.errors_rev] }
+      }
+    }
   }
 }
 
@@ -222,17 +229,36 @@ fn init_parser (file: Ptr token.File) (src: String) -> Ref ParserState = {
 
 fn end_pos (p: Ref ParserState) -> token.Pos = scanner.end ((Ref.get p).sc)
 
+fn quoted_token_string (tok: token.Token) -> String = { let tokstr = tok.String (); "'${tokstr}'" }
+
+fn error_expected (p: Ref ParserState) (pos: token.Pos) (msg: String) -> Unit = {
+  let s = Ref.get p
+  let base = "expected ${msg}"
+  let message = if pos == s.pos {
+    if s.tok == token.SEMICOLON && s.lit == "\n" { "${base}, found newline" } else {
+      if s.tok.IsLiteral () { "${base}, found ${s.lit}" } else {
+        let tokstr = s.tok.String ()
+        "${base}, found '${tokstr}'"
+      }
+    }
+  } else { base }
+  add_error p pos message
+}
+
 fn expect (p: Ref ParserState) (tok: token.Token) -> token.Pos = {
   let s = Ref.get p
   let pos = s.pos
-  if s.tok != tok { add_error p pos "expected token" } else { () }
+  if s.tok != tok { error_expected p pos (quoted_token_string tok) } else { () }
   next p
   pos
 }
 
 fn expect_semi (p: Ref ParserState) -> Ptr ast.CommentGroup = {
   let s = Ref.get p
-  if s.tok == token.SEMICOLON {
+  if s.tok == token.SEMICOLON || s.tok == token.COMMA {
+    if s.tok == token.COMMA { error_expected p s.pos (quoted_token_string token.SEMICOLON) } else {
+      ()
+    }
     if s.lit == ";" { next p; (Ref.get p).line_comment } else {
       let comment = s.line_comment
       next p
@@ -240,7 +266,8 @@ fn expect_semi (p: Ref ParserState) -> Ptr ast.CommentGroup = {
     }
   } else {
     if s.tok == token.RPAREN || s.tok == token.RBRACE { Go.nil () } else {
-      add_error p s.pos "expected semicolon"
+      error_expected p s.pos (quoted_token_string token.SEMICOLON)
+      advance p is_stmt_start
       Go.nil ()
     }
   }
@@ -288,6 +315,19 @@ fn advance_loop (p: Ref ParserState) (pred: token.Token -> Bool) -> Unit = {
 
 fn advance (p: Ref ParserState) (pred: token.Token -> Bool) -> Unit = advance_loop p pred
 
+fn at_comma (p: Ref ParserState) (context: String) (follow: token.Token) -> Bool = {
+  let s = Ref.get p
+  if s.tok == token.COMMA { true } else {
+    if s.tok != follow {
+      let base = if s.tok == token.SEMICOLON && s.lit == "\n" { "missing ',' before newline" } else {
+        "missing ','"
+      }
+      add_error p s.pos "${base} in ${context}"
+      true
+    } else { false }
+  }
+}
+
 fn may_start_expr (tok: token.Token) -> Bool =
   tok == token.IDENT
   || tok == token.INT
@@ -312,7 +352,10 @@ fn may_start_expr (tok: token.Token) -> Bool =
 
 fn expect2 (p: Ref ParserState) (tok: token.Token) -> token.Pos = {
   let s = Ref.get p
-  let pos = if s.tok == tok { s.pos } else { add_error p s.pos "expected token"; token.NoPos }
+  let pos = if s.tok == tok { s.pos } else {
+    error_expected p s.pos (quoted_token_string tok)
+    token.NoPos
+  }
   next p
   pos
 }
@@ -320,9 +363,14 @@ fn expect2 (p: Ref ParserState) (tok: token.Token) -> token.Pos = {
 fn parse_ident (p: Ref ParserState) -> Ptr ast.Ident = {
   let s = Ref.get p
   let pos = s.pos
-  let name = s.lit
-  if s.tok == token.IDENT { next p } else { add_error p pos "expected identifier" }
-  Ptr.make (ast.Ident { name_pos = pos, name = name, obj = Go.nil () })
+  if s.tok == token.IDENT {
+    let name = s.lit
+    next p
+    Ptr.make (ast.Ident { name_pos = pos, name = name, obj = Go.nil () })
+  } else {
+    ignore expect p token.IDENT
+    Ptr.make (ast.Ident { name_pos = pos, name = "_", obj = Go.nil () })
+  }
 }
 
 fn parse_import_name (p: Ref ParserState) -> Ptr ast.Ident = {
@@ -398,7 +446,7 @@ fn reassoc_chan_node (p: Ref ParserState) (typ: ast.ChanType) (arrow: token.Pos)
   Int,
   token.Pos,
 ) = {
-  if typ.dir.value == 2 { add_error p typ.arrow "expected chan" } else { () }
+  if typ.dir.value == 2 { error_expected p typ.arrow (quoted_token_string token.CHAN) } else { () }
   let dir = typ.dir.value
   let arrow2 = typ.arrow
   let base = { typ with begin = arrow, arrow = arrow, dir = chan_dir 2 }
@@ -427,7 +475,7 @@ fn parse_unary_expr_body (p: Ref ParserState) -> ast.Expr = {
     match x {
       ast.ExprChanType ct -> {
         let (rebuilt, final_dir, final_arrow) = reassoc_chan_node p (Ptr.get ct) arrow
-        if final_dir == 1 { add_error p final_arrow "expected channel type" } else { () }
+        if final_dir == 1 { error_expected p final_arrow "channel type" } else { () }
         ast.ExprChanType (Ptr.make rebuilt)
       }
       _ -> ast.ExprUnary (Ptr.make (ast.UnaryExpr { op_pos = arrow, op = token.ARROW, x = x }))
@@ -499,8 +547,9 @@ fn parse_element_list_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast
   if s0.tok == token.RBRACE || s0.tok == token.EOF { List.rev acc } else {
     let x = parse_element p
     let acc2 = [x, ..acc]
-    let s1 = Ref.get p
-    if s1.tok == token.COMMA { next p; parse_element_list_loop p acc2 } else { List.rev acc2 }
+    if at_comma p "composite literal" token.RBRACE { next p; parse_element_list_loop p acc2 } else {
+      List.rev acc2
+    }
   }
 }
 
@@ -533,7 +582,7 @@ fn parse_primary_tail_count (p: Ref ParserState) (x0: ast.Expr) (n: Int) -> ast.
         ast.ExprSelector (Ptr.make (ast.SelectorExpr { x = x0, sel = sel }))
       } else {
         if s1.tok == token.LPAREN { parse_type_assertion p x0 } else {
-          add_error p s1.pos "expected selector or type assertion"
+          error_expected p s1.pos "selector or type assertion"
           let sel = Ptr.make (ast.Ident { name_pos = s1.pos, name = "_", obj = Go.nil () })
           ast.ExprSelector (Ptr.make (ast.SelectorExpr { x = x0, sel = sel }))
         }
@@ -645,10 +694,10 @@ fn parse_call_args_loop (p: Ref ParserState) (acc: List ast.Expr) (ellipsis: tok
     let arg = parse_expr_node p
     let s1 = Ref.get p
     let ellipsis1 = if s1.tok == token.ELLIPSIS { let pos = s1.pos; next p; pos } else { ellipsis }
-    let s2 = Ref.get p
-    if s2.tok == token.COMMA { next p; parse_call_args_loop p [arg, ..acc] ellipsis1 } else {
-      (List.rev [arg, ..acc], ellipsis1)
-    }
+    if at_comma p "argument list" token.RPAREN {
+      next p
+      parse_call_args_loop p [arg, ..acc] ellipsis1
+    } else { (List.rev [arg, ..acc], ellipsis1) }
   }
 }
 
@@ -707,7 +756,7 @@ fn parse_operand (p: Ref ParserState) -> ast.Expr = {
           ast.ExprParen (Ptr.make (ast.ParenExpr { lparen = lparen, x = x, rparen = rparen }))
         } else {
           if is_operand_type_start s.tok { parse_type p } else {
-            add_error p s.pos "expected operand"
+            error_expected p s.pos "operand"
             advance p is_stmt_start
             let s2 = Ref.get p
             ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s2.pos }))
@@ -968,7 +1017,7 @@ fn parse_param_decl (p: Ref ParserState) -> ParamPart = {
   } else {
     if s0.tok == token.ELLIPSIS { { name = None, typ = Some (parse_ellipsis_type p) } } else {
       if is_type_start s0.tok { { name = None, typ = Some (parse_type p) } } else {
-        add_error p s0.pos "expected ')'"
+        error_expected p s0.pos (quoted_token_string token.RPAREN)
         advance p is_expr_end
         { name = None, typ = None }
       }
@@ -989,8 +1038,7 @@ fn parse_param_parts_loop (p: Ref ParserState) (closing: token.Token) (acc: List
   if s0.tok == closing || s0.tok == token.EOF { List.rev acc } else {
     let part = parse_param_decl p
     let acc2 = if param_part_empty part { acc } else { [part, ..acc] }
-    let s1 = Ref.get p
-    if s1.tok == token.COMMA { next p; parse_param_parts_loop p closing acc2 } else {
+    if at_comma p "parameter list" closing { next p; parse_param_parts_loop p closing acc2 } else {
       List.rev acc2
     }
   }
@@ -1346,7 +1394,7 @@ fn parse_struct_field_decl (p: Ref ParserState) -> Ptr ast.Field = {
         if s2.tok == token.RPAREN { next p } else { () }
         finish_struct_field p doc [] typ
       } else {
-        add_error p s0.pos "expected field name or embedded type"
+        error_expected p s0.pos "field name or embedded type"
         advance p is_expr_end
         let s2 = Ref.get p
         (finish_struct_field
@@ -1441,7 +1489,7 @@ fn parse_embedded_term (p: Ref ParserState) -> ast.Expr = {
     match try_ident_or_type p {
       Some typ -> typ
       None -> {
-        add_error p s.pos "expected ~ term or type"
+        error_expected p s.pos "~ term or type"
         advance p is_expr_end
         let s2 = Ref.get p
         ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s2.pos }))
@@ -1495,7 +1543,7 @@ fn parse_type (p: Ref ParserState) -> ast.Expr = match try_ident_or_type p {
   Some typ -> typ
   None -> {
     let s = Ref.get p
-    add_error p s.pos "expected type"
+    error_expected p s.pos "type"
     advance p is_expr_end
     let s2 = Ref.get p
     ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s2.pos }))
@@ -1521,7 +1569,7 @@ fn parse_type_direct (p: Ref ParserState) -> ast.Expr = {
       ast.ExprParen (Ptr.make (ast.ParenExpr { lparen = lparen, x = typ, rparen = rparen }))
     }
     _ -> {
-      add_error p s.pos "expected type"
+      error_expected p s.pos "type"
       next p
       ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s.pos }))
     }
@@ -1720,7 +1768,7 @@ fn parse_if_stmt_body (p: Ref ParserState) -> ast.Stmt = {
         ignore expect_semi p
         Some (ast.StmtBlock else_body)
       } else {
-        add_error p s1.pos "expected if statement or block"
+        error_expected p s1.pos "if statement or block"
         Some (ast.StmtBad (Ptr.make (ast.BadStmt { from = s1.pos, to = s1.pos })))
       }
     }
@@ -2112,7 +2160,7 @@ fn parse_stmt_body (p: Ref ParserState) -> ast.Stmt = {
         if s.tok == token.RBRACE {
           ast.StmtEmpty (Ptr.make (ast.EmptyStmt { semicolon = s.pos, implicit = true }))
         } else {
-          add_error p s.pos "expected statement"
+          error_expected p s.pos "statement"
           advance p is_stmt_start
           let s2 = Ref.get p
           ast.StmtBad (Ptr.make (ast.BadStmt { from = s.pos, to = s2.pos }))
@@ -2463,7 +2511,7 @@ fn parse_decls_loop (p: Ref ParserState) (acc: List ast.Decl) -> List ast.Decl =
       if s.tok == token.TYPE { parse_decls_loop p [parse_gen_type p, ..acc] } else {
         if s.tok == token.FUNC { parse_decls_loop p [parse_func_decl p, ..acc] } else {
           if s.tok == token.EOF { List.rev acc } else {
-            add_error p s.pos "expected declaration"
+            error_expected p s.pos "declaration"
             advance p is_decl_start
             let s2 = Ref.get p
             let bad = ast.DeclBad (Ptr.make (ast.BadDecl { from = s.pos, to = s2.pos }))

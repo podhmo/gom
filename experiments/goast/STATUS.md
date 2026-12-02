@@ -142,10 +142,14 @@ shapes: missing types in type specs and embedded struct/interface terms,
 invalid parameter tokens, missing parameter names/types, distributed blank
 names and `BadExpr` repair, invalid ellipses in parameter/result lists, and
 missing type-parameter constraints. These cases preserve Go's recovered AST
-shape while emitting the corresponding parser error. Exact error
-messages/positions across the whole parser, bailout-style error capping, and
-exact `parser.Mode` behavior (comments are currently always parsed) remain
-unimplemented.
+shape while emitting the corresponding parser error. Parser diagnostics now
+use Go's `errorExpected` formatting for the implemented error paths, including
+literal/newline/token rendering, missing-comma diagnostics, and exact
+line/column positions in the invalid-input oracle. Default-mode duplicate
+suppression on a line and bailout-style error capping are also in place: the
+oracle reproduces Go's 11 recorded errors for a 20-error declaration stream.
+Exact `parser.Mode` behavior (comments are currently always parsed) and a
+complete audit of less-common error paths remain unimplemented.
 
 ## TODO before calling the experiment complete
 
