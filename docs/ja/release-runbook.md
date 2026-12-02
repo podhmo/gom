@@ -1,6 +1,6 @@
 # Gom toolchain release runbook
 
-maintainer 向けの初回 toolchain release 手順。決定根拠は [toolchain-release-preparation](../decisions/2026-11-30-toolchain-release-preparation.md)。この文書は運用の正であり、利用者向け docs への最終配置は D-3/D-4 で決める。
+maintainer 向けの初回 toolchain release 手順。決定根拠は [toolchain-release-preparation](../decisions/2026-11-30-toolchain-release-preparation.md)。この文書は運用の正であり、利用者向けの project template / module layout 方針は README と [v0.1.0 project template decision](../decisions/2026-12-02-v010-project-template-and-module-layout.md) に確定済みである。
 
 例では `v0.1.0` を使うが、実際の version 採番は maintainer が決める。以下の `vX.Y.Z` をすべて同じ version に置き換える。
 
