@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **GOAST-2 `Go.conv` の浅い `List T` ↔ `Go.Slice T` で Gom宣言要素を許す**: 要素型が同じ Gom 型なら `Ptr <Gom type>` や宣言型でもcopy変換できるようにする。nested conversionや要素 coercionは対象外。spec fixtureとGo→Gom/Gom→Go双方のtestを足す（依存: なし）
+- [x] **GOAST-2 `Go.conv` の浅い `List T` ↔ `Go.Slice T` で Gom宣言要素を許す**: 要素型が同じ Gom 型なら `Ptr <Gom type>` や宣言型でもcopy変換できるようにする。nested conversionや要素 coercionは対象外。spec fixtureとGo→Gom/Gom→Go双方のtestを足す（依存: なし）。修正・検証は [wave77 lane P2検証](docs/sketch/2026-12-03-wave77-lane-p2-goast2-verify.md)
 - [ ] **GOAST-3 `Go.Slice.append` / `Go.Map.entries` の操作面を追加する**: 設計は [go-primitive-surface-ownership](docs/decisions/2026-12-03-go-primitive-surface-ownership.md)。entries順序は unspecified としてspecとguideへ明記する（依存: なし）
 
 ### examples

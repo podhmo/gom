@@ -1,0 +1,24 @@
+package ex
+
+// `Go.conv` between `List T` and `Go.Slice T` copies only the outer
+// container. The element type itself is not converted, so a declared
+// Gom element — including `Ptr` to one — may cross unchanged when both
+// sides name the same type (wave77 lane P2/GOAST-2).
+type Rec = { name: String, n: Int }
+type Sum = | A | B
+
+fn thaw_rec (xs: List Rec) -> Go.Slice Rec = Go.conv xs : Go.Slice Rec
+
+fn freeze_rec (xs: Go.Slice Rec) -> List Rec = Go.conv xs : List Rec
+
+fn thaw_ptr (xs: List (Ptr Rec)) -> Go.Slice (Ptr Rec) = Go.conv xs : Go.Slice (Ptr Rec)
+
+fn freeze_ptr (xs: Go.Slice (Ptr Rec)) -> List (Ptr Rec) = Go.conv xs : List (Ptr Rec)
+
+fn thaw_sum (xs: List Sum) -> Go.Slice Sum = Go.conv xs : Go.Slice Sum
+
+fn freeze_sum (xs: Go.Slice Sum) -> List Sum = Go.conv xs : List Sum
+
+fn thaw_poly (xs: List a) -> Go.Slice a = Go.conv xs : Go.Slice a
+
+fn freeze_poly (xs: Go.Slice a) -> List a = Go.conv xs : List a

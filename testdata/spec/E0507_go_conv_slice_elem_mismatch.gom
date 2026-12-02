@@ -2,6 +2,9 @@ package ex
 
 import go "sort"
 
+type Rec = { name: String }
+type Other = { name: String }
+
 // A `Go.conv` between `Go.Slice T` and `List U` requires equal
 // element types — the same equality the implicit boundary copy
 // needs (spec 8.5). The convertibility oracle judges the Go
@@ -27,3 +30,10 @@ fn thru (xs: Go.Slice (Go.Slice Int64)) -> List (List Int) =
 fn to_named (xs: List Int) -> sort.IntSlice = Go.conv xs : sort.IntSlice
 
 fn from_named (xs: sort.IntSlice) -> List Int = Go.conv xs : List Int
+
+// Declared elements do not coerce to one another, and the outer copy
+// does not recursively cross a nested List/Go.Slice boundary.
+fn no_decl_coercion (xs: List Rec) -> Go.Slice Other = Go.conv xs : Go.Slice Other
+
+fn no_nested_boundary (xs: List (List Int)) -> Go.Slice (Go.Slice Int) =
+  Go.conv xs : Go.Slice (Go.Slice Int)
