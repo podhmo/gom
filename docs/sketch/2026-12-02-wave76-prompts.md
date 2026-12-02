@@ -1,7 +1,7 @@
 # wave76 prompts
 
 - 日付: 2026-12-02
-- 状態: 草案（採否インタビュー前）
+- 状態: wave76開始見送り（2026-12-02、podhmo採否）。lane候補は採択されていない
 - 入力: [wave75 round](2026-12-02-wave75-round.md)、[open-questions](../open-questions.md)、[TODO](../../TODO.md)
 
 ## I2. `gom ide` dependency `.gomi` navigationをdogfoodし次のboundaryを決める（小〜中・調査中心）
@@ -26,4 +26,4 @@ wave75 lane E2で整えたmethodologyを使い、fixed inputではなくshuffled
 
 ## 実行上の注意
 
-wave75と同じく単一セッション直列。1 lane = 1 branch = 1 PR。前 lane未mergeなら chainして積み、GitHub stacked PRsの規範に従う。mergeはpodhmo。採否インタビューで laneと順序を確定してから開始する。
+wave76は開始しない採否になったため、ここに列挙したlane候補は未採択のまま保留する。再開時に採否をやり直す。
