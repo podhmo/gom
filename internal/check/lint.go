@@ -198,6 +198,12 @@ func (c *checker) lintGoSliceCopy(ap *Apply, aliases map[*resolve.Symbol]*resolv
 		return
 	}
 	params, _ := flattenFunc(sig.Type)
+	if callee.Package == rtPath && callee.Name == "RefSet" {
+		// RefSet assigns the copied value into the cell; it does not
+		// mutate the slice in place, so the generic Unit-result copy
+		// heuristic is noise for this compiler-known runtime helper.
+		return
+	}
 	for i, a := range ap.Args {
 		pi := i
 		if ap.Call.ArgToParam != nil && i < len(ap.Call.ArgToParam) {

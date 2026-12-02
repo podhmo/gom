@@ -1061,8 +1061,9 @@ List first. A bare Go.Slice reaches its []T slot verbatim — the
 extern Go.Slice parameter, a ..gs spread, a ...[]T element — so
 those stay silent. Read-only []T consumers never return Unit, so
 the shape keeps false positives rare (signal.Notify is the known
-one — the warning is advisory either way). To let Go mutate the
-data, pass a Go.Slice binding declared through extern instead.
+one — the warning is advisory either way). Compiler-known non-mutating
+helpers such as rt.RefSet are excluded. To let Go mutate the data,
+pass a Go.Slice binding declared through extern instead.
 
 ```gom
 import go "sort"
