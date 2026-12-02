@@ -232,6 +232,12 @@ func ProtectTripleAfter[T any, U any](x T, y U, fn func() (T, U, error)) (T, U, 
 	return fn()
 }
 
+// ProtectPlainPairAfter binds its type argument before the callback parameter
+// and exposes it as a direct element of a plain multi-result tuple.
+func ProtectPlainPairAfter[T any](x T, fn func() (T, int64)) (T, int64) {
+	return fn()
+}
+
 // ProtectValueAfter is ProtectAfter with the type parameter exposed as a
 // direct result rather than in a trailing-error result pair.
 func ProtectValueAfter[T any](x T, fn func() (T, error)) T {

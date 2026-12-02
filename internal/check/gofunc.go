@@ -313,9 +313,8 @@ func (c *checker) checkGoFnCall(e *syntax.Apply, fn Expr, callee *resolve.Symbol
 }
 
 // genericNilablePayloadLoss reports the generic Go-callee conversion case
-// where a trailing-error callback's `Option` payload element flows into a
-// type parameter whose instantiated result exposes the same parameter as a
-// bare payload. The raw view has already collapsed `Option error` and bare
+// where a callback's `Option` payload element flows into a type parameter
+// whose instantiated result exposes the same parameter as a bare payload. The raw view has already collapsed `Option error` and bare
 // `error` to the same type, so resultOptions carries the conversion-source
 // provenance. The type parameter may already be bound — a bound meta object
 // still names the instantiated type argument even though Chase hides it —
@@ -332,7 +331,9 @@ func (c *checker) genericNilablePayloadLoss(produced, want *types.Con, resultOpt
 	}
 	payloadEnd := len(want.Args) - 1
 	if !isGoErrorCon(types.Chase(want.Args[payloadEnd])) {
-		return false
+		// Without a trailing error the callback is a plain multi-result
+		// tuple; every raw result position is payload.
+		payloadEnd = len(want.Args)
 	}
 	for i := n; i < payloadEnd; i++ {
 		resultIndex := i - n
@@ -372,9 +373,10 @@ func (c *checker) goGenericTypeArg(m *types.Meta) (*genericUse, int, bool) {
 
 // goGenericResultExposesTypeParam reports whether the callee signature's
 // result exposes the indexed type parameter in one of the payload shapes the
-// nilable-interface rule covers: direct `T`, `Result T GoError`, or a direct
-// element of `Result (T, U, ...) GoError`. Nested exposures such as `List T`
-// or a tuple outside Result are deliberately outside this rule.
+// nilable-interface rule covers: direct `T`, a direct element of a plain
+// multi-result tuple `(T, U, ...)`, `Result T GoError`, or a direct element
+// of `Result (T, U, ...) GoError`. Nested exposures such as `List T` are
+// deliberately outside this rule.
 func (c *checker) goGenericResultExposesTypeParam(use *genericUse, argIndex int) bool {
 	if argIndex < 0 || argIndex >= len(use.sig.TypeParams) {
 		return false
@@ -391,6 +393,13 @@ func (c *checker) goGenericResultExposesTypeParam(use *genericUse, argIndex int)
 	switch ret := ret.(type) {
 	case *types.Var:
 		return ret.ID == v.ID
+	case *types.Tuple:
+		for _, el := range ret.Elems {
+			if isVar(el) {
+				return true
+			}
+		}
+		return false
 	case *types.Con:
 		if ret.Qual != "" || ret.Name != "Result" || len(ret.Args) != 2 || !isGoErrorCon(ret.Args[1]) {
 			return false
@@ -407,7 +416,7 @@ func (c *checker) goGenericResultExposesTypeParam(use *genericUse, argIndex int)
 			}
 		}
 		return false
-	case *types.Meta, *types.Func, *types.Tuple, *types.Go:
+	case *types.Meta, *types.Func, *types.Go:
 		return false
 	default:
 		panic("unreachable")

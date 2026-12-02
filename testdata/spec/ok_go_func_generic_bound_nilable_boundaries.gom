@@ -29,3 +29,9 @@ fn concrete_roundtrip () -> Go.Func0 GoError GoError = {
   let g = Go.fn0 (goiface.ErrPair ())
   Go.func0 g
 }
+// A plain multi-result tuple can also carry an intentional bare payload.
+// Without `Option` provenance there is no wrap for the raw view to lose.
+fn cb_plain_pair () -> (GoError, Int) = ((errors.New "x"), 1)
+
+fn intentional_bare_plain_pair () -> (GoError, Int) =
+  goiface.ProtectPlainPairAfter ((errors.New "x"), (Go.func0 cb_plain_pair))
