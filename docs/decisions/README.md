@@ -355,4 +355,5 @@
 | [gom-ide-dependency-gomi-definition](2026-12-02-gom-ide-dependency-gomi-definition.md) | `gom ide` dependency `.gomi` definition | 採用 |
 | [public-docs-latest-only](2026-12-02-public-docs-latest-only.md) | 公開 documentation site は latest-only とする | 採用 |
 | [v010-project-template-and-module-layout](2026-12-02-v010-project-template-and-module-layout.md) | v0.1.0では `gom init` を project template の正とし module-layout は参照例とする | 採用 |
+| [w0501-refset-precision](2026-12-02-w0501-refset-precision.md) | W0501 `Ref.set` precision | 採用 |
 <!-- END GENERATED -->

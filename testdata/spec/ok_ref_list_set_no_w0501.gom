@@ -1,0 +1,7 @@
+package ex
+
+// `Ref.set` stores the copied list value in the cell. It does not mutate
+// the copied slice in place, so the copied-List mutation warning does not
+// apply to this compiler-known runtime helper.
+fn store (r: Ref (List Int)) (flag: Bool) -> Unit =
+  if flag { Ref.set r [1] } else { Ref.set r [2] }

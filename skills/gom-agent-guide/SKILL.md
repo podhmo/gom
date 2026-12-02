@@ -634,7 +634,8 @@ fn prepend (x: Int) (xs: List Int) -> List Int =
 ```
 
 No `xs[i]`, no `::`, no `h::t`, no `[]` access — destructure with
-`match` on `[x, ..rest]`. List *literals* are `[a, b, c]` or
+`match` on `[x, ..rest]`; use `[x, .._]` when the tail is unused.
+List *literals* are `[a, b, c]` or
 `[x, ..xs]` (a spread tail splices a whole list; `..rest` must be
 the last element). `List.cons`, `List.append`, `List.rev_append`
 and the other `List.*` stdlib functions cover the rest.
@@ -676,6 +677,44 @@ operators use three-character spellings: `&&& &&^ ||| ^^^ <<< >>>`
 flips all bits on signed types, `y &&^ x` clears bits. Operators:
 `+ - * / %  &&& &&^ ||| ^^^ <<< >>>  == != < <= > >=  && ||  |> <|
 |?> >> <<` and that's it.
+
+## Application arguments ending in field access
+
+```gom fail=E0401
+package main
+
+type R = { x: Int }
+
+fn use (x: Int) -> Unit = ignore x
+
+fn main () -> Unit = {
+  let p = Ptr.make { x = 1 }
+  use (Ptr.get p).x       // NG: reads as `(use (Ptr.get p)).x`
+}
+```
+
+```gom
+package main
+
+type R = { x: Int }
+
+fn use (x: Int) -> Unit = ignore x
+
+fn main () -> Unit = {
+  let p = Ptr.make { x = 1 }
+  use ((Ptr.get p).x)     // OK: parenthesize the field access itself
+}
+```
+
+Field/module access binds tighter than application, but a selector after a
+parenthesized argument continues the whole preceding expression. When the
+argument itself is a field access, wrap that access in its own parentheses.
+
+## Strings and interpolation
+
+`String + String` does not exist. For small message assembly use
+interpolation — `"expected ${msg}"` — or build pieces explicitly rather
+than looking for a concat operator.
 
 ## Method calls on Gom values
 
@@ -949,7 +988,10 @@ fn inner (e: GoError) -> Option GoError = errors.Unwrap e
 Any other lone-`error`-result Go function defaults to
 `Result Unit GoError`; a file's own `extern` may re-declare it
 `-> GoError` (never-nil claim — a nil return panics at the
-boundary) or `-> Option GoError` (nil-able value). `errors.As`
+boundary) or `-> Option GoError` (nil-able value). Keep Go-side
+`err != nil` branching inside an extern backing and expose the result as
+`Option GoError`; do not try to express a nilable bare `GoError` in Gom.
+`errors.As`
 needs an out-pointer: `Ptr.new ()` at `Ptr (Ptr T)` (a `**T`) or at
 `Ptr GoError` (a `*error`) is the target to pass.
 
