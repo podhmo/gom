@@ -271,6 +271,22 @@ the Go toolchain checks platform coverage at build time (spec section
 	},
 
 	{
+		Code:     "E0005",
+		Severity: SeverityError,
+		Title:    "reserved test output file name",
+		Phase:    PhaseDriver,
+		Spec:     "5",
+		Explanation: `A .gom file whose base name ends in "__internal_test" is refused
+before compilation. gom test writes the compiler-internal test half
+of x.gom as x__internal_test.go, so accepting x__internal_test.gom
+would make the user-owned natural output path collide with that
+compiler-owned file. Rename the test source; ordinary x_test.gom files
+are supported test-only sources.`,
+		Example: `// x__internal_test.gom — refused: rename it to x_test.gom or another
+// non-reserved test-only source name`,
+	},
+
+	{
 		Code:     "E0101",
 		Severity: SeverityError,
 		Title:    "syntax error",

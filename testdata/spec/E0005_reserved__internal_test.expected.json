@@ -1,0 +1,26 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0005",
+      "severity": "error",
+      "message": "reserved test output file name `E0005_reserved__internal_test.gom` — the compiler owns the `__internal_test.go` output namespace; rename the test source",
+      "span": {
+        "file": "E0005_reserved__internal_test.gom",
+        "start": {
+          "line": 1,
+          "col": 1,
+          "offset": 0
+        },
+        "end": {
+          "line": 1,
+          "col": 1,
+          "offset": 0
+        }
+      },
+      "data": {
+        "path": "E0005_reserved__internal_test.gom"
+      }
+    }
+  ]
+}

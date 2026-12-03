@@ -8,27 +8,37 @@ import (
 // second pass, run once every top-level name is bound.
 func (r *resolver) resolveDecls(f *syntax.File, file *scope) {
 	for _, d := range f.Decls {
-		switch decl := d.(type) {
-		case *syntax.FnDecl:
-			r.resolveFn(decl, file)
-		case *syntax.LetDecl:
-			r.resolveLetDecl(decl, file)
-		case *syntax.TypeDecl:
-			r.resolveTypeDecl(decl, file)
-		case *syntax.ExternDecl:
-			r.resolveExtern(decl, file)
-		case *syntax.TestDecl:
-			r.withTest(func() {
-				// a test block is a fresh signature-less scope for
-				// type variables — no outer declaration to see
-				r.withTV(&tvScope{implicit: true}, func() {
-					r.expr(decl.Body, file)
+		resolveOne := func() {
+			switch decl := d.(type) {
+			case *syntax.FnDecl:
+				r.resolveFn(decl, file)
+			case *syntax.LetDecl:
+				r.resolveLetDecl(decl, file)
+			case *syntax.TypeDecl:
+				r.resolveTypeDecl(decl, file)
+			case *syntax.ExternDecl:
+				r.resolveExtern(decl, file)
+			case *syntax.TestDecl:
+				r.withTest(func() {
+					// a test block is a fresh signature-less scope for
+					// type variables — no outer declaration to see
+					r.withTV(&tvScope{implicit: true}, func() {
+						r.expr(decl.Body, file)
+					})
 				})
-			})
-		case *syntax.ImportDecl:
-			// bound and loaded in the collection pass
-		default:
-			panic("unreachable")
+			case *syntax.ImportDecl:
+				// bound and loaded in the collection pass
+			default:
+				panic("unreachable")
+			}
+		}
+		if r.fileTestOnly {
+			// Every declaration body and signature of a `_test.gom`
+			// file is test-only code, so it may reference test-only
+			// symbols without an explicit @test attribute.
+			r.withTest(resolveOne)
+		} else {
+			resolveOne()
 		}
 	}
 }

@@ -1,0 +1,3 @@
+package ex
+
+fn production () -> Int = 1

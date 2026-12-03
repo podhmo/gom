@@ -242,7 +242,7 @@ type drafter struct {
 
 // file renders one source's declarations into w, in surface order.
 func (d *drafter) file(w *strings.Builder, s Source) {
-	if s.AST == nil || s.Typed == nil {
+	if s.AST == nil || s.Typed == nil || s.AST.TestOnly {
 		return
 	}
 	typed := typedByName(s.Typed)

@@ -246,11 +246,12 @@ func File(f *check.File, env *Env) (*core.File, []diag.Diagnostic) {
 	l.eqMark = fmt.Sprintf("%08x", h.Sum32())
 
 	out := &core.File{
-		Sp:      f.Sp,
-		Package: f.Package,
-		PkgSp:   f.PkgSp,
-		Unit:    l.unitScope(f.Package, env.Siblings),
-		Tests:   env.Tests,
+		Sp:           f.Sp,
+		Package:      f.Package,
+		PkgSp:        f.PkgSp,
+		Unit:         l.unitScope(f.Package, env.Siblings),
+		Tests:        env.Tests,
+		TestOnlyFile: f.TestOnly,
 	}
 	for _, im := range f.Imports {
 		out.Imports = append(out.Imports, core.Import{
@@ -1220,6 +1221,11 @@ func (l *lowerer) decl(d check.Decl, out *core.File) {
 		}
 		l.letDecl(d, out)
 	case *check.TypeDecl:
+		if !l.env.Tests && d.Sym != nil && d.Sym.TestOnly {
+			// A type declared in a `_test.gom` file is test-only
+			// code: checked but not lowered under gom build.
+			return
+		}
 		body := l.typeBody(d.Body)
 		if _, ok := check.DefinedField(d); ok {
 			body.(*core.TRecord).Defined = true

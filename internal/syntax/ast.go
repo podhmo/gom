@@ -1,6 +1,11 @@
 package syntax
 
-import "github.com/podhmo/gom/internal/diag"
+import (
+	"path/filepath"
+	"strings"
+
+	"github.com/podhmo/gom/internal/diag"
+)
 
 // Node is any node of the surface AST. Every node produced by the
 // parser carries the source range it was written at (docs/design.md
@@ -23,6 +28,11 @@ type File struct {
 	Comments []*Comment  // every comment in the file, in source order
 	Blanks   []diag.Span // one span per blank line, in source order
 	Layout   *Layout     // parser-provided line/column trivia
+
+	// TestOnly marks a source file whose base name ends in `_test`
+	// (`foo_test.gom`): every declaration is test-only, mirroring Go's
+	// `_test.go` inclusion rule (docs/spec.md section 11).
+	TestOnly bool
 }
 
 // Span returns the whole-file span.
@@ -77,3 +87,12 @@ func (c *Comment) Span() diag.Span { return c.Sp }
 
 // Doc reports whether this is a `///` documentation comment.
 func (c *Comment) Doc() bool { return c.Kind == CommentDoc }
+
+// IsTestOnlyFile reports whether path names a test-only `.gom`
+// source file — one whose base name, before the `.gom` extension,
+// ends in `_test` (for example `foo_test.gom`). Interface files do
+// not end in `.gom` and therefore never classify as test-only.
+func IsTestOnlyFile(path string) bool {
+	base := strings.TrimSuffix(filepath.Base(path), ".gom")
+	return strings.HasSuffix(base, "_test")
+}

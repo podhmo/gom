@@ -953,6 +953,12 @@ Flags:`)
 			if _, ok := outByDir[dir]; !ok {
 				outByDir[dir] = cacheOutForInput(inputs[i], *out)
 			}
+			if r != nil && r.Output == nil && syntax.IsTestOnlyFile(inputs[i].path) && !failed[r] {
+				// A `_test.gom` member is checked with the package but has
+				// no production output under gom build. Its absence is not
+				// a write failure and must not disable the package cache.
+				continue
+			}
 			if r == nil || r.Cached || r.Output == nil || failed[r] || !writeOK[r] {
 				broken[dir] = true
 				continue

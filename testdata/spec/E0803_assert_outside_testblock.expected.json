@@ -6,7 +6,7 @@
       "severity": "error",
       "message": "`assert` may only be used inside a test block",
       "span": {
-        "file": "E0803_assert_outside_test.gom",
+        "file": "E0803_assert_outside_testblock.gom",
         "start": {
           "line": 7,
           "col": 3,

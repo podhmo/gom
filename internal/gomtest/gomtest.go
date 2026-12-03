@@ -22,7 +22,7 @@ var update = flag.Bool("update", false,
 
 // File extensions and suffixes making up a case, by suite. A spec case
 // is <name>.gom plus <name>.expected.json; a golden case is <name>.gom
-// plus <name>.golden.go — and <name>_test.golden.go when its manifest
+// plus <name>.golden.go — and <name>__internal_test.golden.go when its manifest
 // sets "tests": true. Either may add <name>.case.json. A directory
 // case drops the <name> prefix from its side files: <case>/ has bare
 // expected.json / golden.go / case.json next to its member .gom files.
@@ -73,15 +73,15 @@ func IsInterfaceFile(path string) bool {
 type DiagnosticsFunc func(fs []File) ([]diag.Diagnostic, error)
 
 // GeneratedFile is one generated output file of a case — a member's
-// package source, or its _test.go half under the "tests" manifest
-// option. A single-file case produces <name>.go plus <name>_test.go
+// package source, or its compiler-owned __internal_test.go half under the "tests" manifest
+// option. A single-file case produces <name>.go plus <name>__internal_test.go
 // under "tests"; a directory case one per .gom member (a .gomi
 // member produces none) plus any test halves.
 type GeneratedFile struct {
 	// Path is the output file's suite-relative slash path as
 	// `gom build`/`gom test` would write it (e.g. "a.go" for a flat
-	// case — or "a_test.go" for its test half — and
-	// "pkgcase/a_test.go" inside a directory case). The golden
+	// case — or "a__internal_test.go" for its compiler-owned test half — and
+	// "pkgcase/a__internal_test.go" inside a directory case). The golden
 	// pinning it is the same path with .golden.go substituted for
 	// .go.
 	Path string
@@ -233,7 +233,7 @@ func discoverCases(suiteDir string) (cases []testCase, orphans []string, err err
 
 	gomPaths := make(map[string]bool, len(cases))
 	seenNames := make(map[string]bool, len(cases))
-	// flatTestGoldens are the <name>_test.golden.go paths a flat
+	// flatTestGoldens are the <name>__internal_test.golden.go paths a flat
 	// case legitimately holds — the golden of its test-mode _test.go
 	// half — because its manifest sets "tests": true. Without the
 	// option the file is an orphan like any other unmatched side
@@ -258,7 +258,7 @@ func discoverCases(suiteDir string) (cases []testCase, orphans []string, err err
 		c.skip = m.skip
 		c.tests = m.tests
 		if !c.isDir && c.tests && len(c.files) > 0 {
-			flatTestGoldens[strings.TrimSuffix(c.files[0].AbsPath(), gomExt)+"_test"+goldenExt] = true
+			flatTestGoldens[strings.TrimSuffix(c.files[0].AbsPath(), gomExt)+"__internal_test"+goldenExt] = true
 		}
 	}
 
@@ -375,8 +375,8 @@ type caseManifest struct {
 	skip string
 	// tests is the "tests" option: the golden suite compiles the
 	// case in `gom test` mode (lower.Env.Tests), so test-mode
-	// outputs — <name>_test.go for a flat case, the members'
-	// _test.go halves for a directory case — join the golden
+	// outputs — <name>__internal_test.go for a flat case, the members'
+	// __internal_test.go halves for a directory case — join the golden
 	// expectations.
 	tests bool
 }

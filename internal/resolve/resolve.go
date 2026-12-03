@@ -211,10 +211,12 @@ type resolver struct {
 	// u is the package unit this file resolves inside; file is the
 	// file-private scope — a child of u.scope — that holds the
 	// file's own import aliases. fileAST is the parsed file itself,
-	// used by source-layout-aware safe fixes.
-	u       *unit
-	file    *scope
-	fileAST *syntax.File
+	// used by source-layout-aware safe fixes. fileTestOnly marks a
+	// `_test.gom` source: every declaration it binds is test-only.
+	u            *unit
+	file         *scope
+	fileAST      *syntax.File
+	fileTestOnly bool
 
 	defs  map[*syntax.Ident]*Symbol
 	uses  map[*syntax.Ident]*Symbol
@@ -324,18 +326,19 @@ func Files(fs []*syntax.File, cfg *Config) ([]*Resolved, diag.List) {
 	for i, f := range fs {
 		u.checkPackage(f)
 		r := &resolver{
-			cfg:         c,
-			u:           u,
-			file:        pushScope(u.scope),
-			fileAST:     f,
-			defs:        make(map[*syntax.Ident]*Symbol),
-			uses:        make(map[*syntax.Ident]*Symbol),
-			ctorsOf:     u.ctorsOf,
-			ctorFields:  u.ctorFields,
-			members:     make(map[*Symbol]map[string]*Symbol),
-			externs:     make(map[pkgKey]map[string]*Symbol),
-			pkgCache:    make(map[pkgKey]*Package),
-			importPaths: make(map[*syntax.ImportDecl]string),
+			cfg:          c,
+			u:            u,
+			file:         pushScope(u.scope),
+			fileAST:      f,
+			fileTestOnly: f.TestOnly,
+			defs:         make(map[*syntax.Ident]*Symbol),
+			uses:         make(map[*syntax.Ident]*Symbol),
+			ctorsOf:      u.ctorsOf,
+			ctorFields:   u.ctorFields,
+			members:      make(map[*Symbol]map[string]*Symbol),
+			externs:      make(map[pkgKey]map[string]*Symbol),
+			pkgCache:     make(map[pkgKey]*Package),
+			importPaths:  make(map[*syntax.ImportDecl]string),
 		}
 		r.collect(f)
 		rs[i] = r
@@ -412,7 +415,7 @@ func (r *resolver) collect(f *syntax.File) {
 				continue
 			}
 			sym := &Symbol{Name: fn.Name.Name, Kind: KindFunc, IsGo: true,
-				Package: ex.Path, Def: fn}
+				Package: ex.Path, Def: fn, TestOnly: r.fileTestOnly}
 			r.defs[fn.Name] = sym
 			// two entries of one name in one extern table — same
 			// scope, same name — are an ordinary duplicate
@@ -430,7 +433,7 @@ func (r *resolver) collect(f *syntax.File) {
 		if !ok || td.Name == nil {
 			continue
 		}
-		sym := &Symbol{Name: td.Name.Name, Kind: KindType, Def: td}
+		sym := &Symbol{Name: td.Name.Name, Kind: KindType, Def: td, TestOnly: r.fileTestOnly}
 		r.defs[td.Name] = sym
 		if prev := pkg.defineType(sym.Name, sym); prev != nil {
 			r.dupDef(td.Name, prev)
@@ -455,7 +458,7 @@ func (r *resolver) collect(f *syntax.File) {
 				if v.Name == nil {
 					continue
 				}
-				cs := &Symbol{Name: v.Name.Name, Kind: KindCtor, Def: v, Owner: tsym}
+				cs := &Symbol{Name: v.Name.Name, Kind: KindCtor, Def: v, Owner: tsym, TestOnly: r.fileTestOnly}
 				r.defs[v.Name] = cs
 				table[v.Name.Name] = cs
 				if prev := pkg.defineTerm(v.Name.Name, cs); prev != nil {
@@ -501,7 +504,7 @@ func (r *resolver) bindTerms(f *syntax.File) {
 				continue
 			}
 			sym := &Symbol{Name: decl.Name.Name, Kind: KindFunc, Def: decl,
-				TestOnly: decl.TestOnly}
+				TestOnly: decl.TestOnly || r.fileTestOnly}
 			r.defs[decl.Name] = sym
 			if prev := pkg.defineTerm(sym.Name, sym); prev != nil {
 				r.dupDef(decl.Name, prev)
@@ -526,7 +529,7 @@ func (r *resolver) bindTerms(f *syntax.File) {
 					!(prev.Kind == KindVar && prev.DefSpan().File == f.Sp.File) {
 					r.dupDefName(id.Name, id, prev.DefSpan())
 				}
-				if decl.TestOnly {
+				if decl.TestOnly || r.fileTestOnly {
 					sym.TestOnly = true
 				}
 			}

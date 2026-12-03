@@ -203,11 +203,12 @@ type Import struct {
 // File is a fully type-checked source file: the typed AST root
 // produced by phase 4.
 type File struct {
-	Sp      diag.Span
-	Package string
-	PkgSp   diag.Span // span of the package name
-	Imports []Import
-	Decls   []Decl
+	Sp       diag.Span
+	TestOnly bool // the source is a `_test.gom` file: every declaration is test-only
+	Package  string
+	PkgSp    diag.Span // span of the package name
+	Imports  []Import
+	Decls    []Decl
 }
 
 // Span returns the whole-file span.

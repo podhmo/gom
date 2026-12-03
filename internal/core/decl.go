@@ -262,6 +262,10 @@ type File struct {
 	// on UnitScope regardless of the mode — from one that will
 	// actually emit a Go name.
 	Tests bool
+	// TestOnlyFile marks a `_test.gom` source. In test mode every
+	// declaration belongs to the generated test file rather than to
+	// a production half.
+	TestOnlyFile bool
 	// EqDecls are the generated structural comparators the file's
 	// Equal nodes and CallBuiltin{assert_eq} plans call — one per
 	// distinct composite type lowering compared. They are emitted

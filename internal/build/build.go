@@ -174,6 +174,10 @@ func Compile(in Input, opts *Options) (*Result, error) {
 		r.Diagnostics = append(r.Diagnostics, *d)
 		return r, nil
 	}
+	if d := internalTestFileDiag(in.Path); d != nil {
+		r.Diagnostics = append(r.Diagnostics, *d)
+		return r, nil
+	}
 
 	// `//gom:allow` directives: the file's relaxable-code set demotes
 	// matching error diagnostics to warnings below; unusable entries
@@ -236,6 +240,12 @@ func Compile(in Input, opts *Options) (*Result, error) {
 	diags = diag.DemoteAllowed(diags, allows)
 	r.Diagnostics = append(r.Diagnostics, diags...)
 	if diags.HasError() || o.CheckOnly {
+		return r, nil
+	}
+	testsMode := o.Lower != nil && o.Lower.Tests
+	if tf.TestOnly && !testsMode {
+		// A `_test.gom` file is checked with the package but has no
+		// production output under gom build.
 		return r, nil
 	}
 
@@ -384,6 +394,24 @@ func platformFileDiag(path string) *diag.Diagnostic {
 	return nil
 }
 
+// internalTestFileDiag reserves the compiler-owned internal test-output
+// namespace. `gom test` writes the test half of `foo.gom` as
+// `foo__internal_test.go`; accepting `foo__internal_test.gom` would make
+// the user's natural output path collide with that compiler-owned file.
+func internalTestFileDiag(path string) *diag.Diagnostic {
+	if IsInterfaceFile(path) || !strings.HasSuffix(path, ".gom") {
+		return nil
+	}
+	base := strings.TrimSuffix(filepath.Base(path), ".gom")
+	if !strings.HasSuffix(base, "__internal_test") {
+		return nil
+	}
+	d := diag.Error("E0005", "reserved test output file name `"+filepath.Base(path)+"` — the compiler owns the `__internal_test.go` output namespace; rename the test source").
+		At(diag.Point(path, 0)).
+		Set("path", path)
+	return &d
+}
+
 // platformConstraintTag reports the build-constraint tag a Go file
 // named base+".go" would carry, mirroring go/build: the trailing
 // underscore-separated elements of the base name, where the final
@@ -528,6 +556,11 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 			failed = true
 			continue
 		}
+		if d := internalTestFileDiag(in.Path); d != nil {
+			r.Diagnostics = append(r.Diagnostics, *d)
+			failed = true
+			continue
+		}
 		f, diags := syntax.Parse(in.Src, in.Path)
 		r.File = f
 		diags = diag.DemoteAllowed(diags, allows)
@@ -608,6 +641,12 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 		r.Diagnostics = append(r.Diagnostics, pdiags...)
 		if diag.List(pdiags).HasError() || o.CheckOnly {
 			unitFailed = unitFailed || diag.List(pdiags).HasError()
+			continue
+		}
+		testsMode := o.Lower != nil && o.Lower.Tests
+		if tf.TestOnly && !testsMode {
+			// Checked with the unit, but no production output exists
+			// for a `_test.gom` member under gom build.
 			continue
 		}
 
