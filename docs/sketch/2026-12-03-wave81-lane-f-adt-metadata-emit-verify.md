@@ -20,7 +20,7 @@ goast適用で観測された concrete generic ADT constructor metadata overlay�
 - unit dedup: `go test ./internal/build -run 'TestCompileFilesADTMetadata' -count=1` は PASS。`Box Int` registrationは `[1 0 0]` / total 1になった。
 - sibling owner shape: `TestCompileFilesADTMetadataSiblingSumInstantiation` は PASS。ADT宣言fileとuse fileが分かれていても、owner-shaped metadataはunit owner fileへ生成される。
 - runtime: `go test ./internal/build -run TestADTMetadataRuntime -count=1` は PASS。imported builtin `Option[shape]` overlayは引き続きconstruct可能。
-- golden compile: `go test ./internal/build -count=1` は PASS。
+- golden compile: `go test ./internal/build -count=1` は PASS。初回CIで `examples/module-layout/textkit/textkit.go` のstale artifactが見つかったため regenerate し、`go test -count=1 ./examples/module-layout` がPASS。
 - readability: `internal/codegen/testdata/fixture.golden.go` の最長行は371文字から74文字、`testdata/golden/poly_adts.golden.go` は469文字から87文字になった。`testdata/golden/recursive_fn_record.golden.go` でもADT registration由来の400文字超の行は消えた（全体最長は非ADTの111文字行）。
 - cost: 同じconcrete instantiationのproduction overlayはunit内1回だけemitされる。複数行化で行数は増えるが、これは重複分ではなくreadabilityのための整形である。
 
