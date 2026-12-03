@@ -28,7 +28,20 @@ func gomShowInit_CaseStyle() {
 //line examples/module-layout/textkit/textkit.gom:6
 	_ = rt.RegisterShowVariant(rt.TypeOf[CaseStyle_Upper](), "Upper")
 //line examples/module-layout/textkit/textkit.gom:6
-	_ = rt.RegisterADT(rt.TypeOf[CaseStyle](), 0, rt.ADTVariantSchema{Name: "Lower", Type: rt.TypeOf[CaseStyle_Lower](), Construct: func(args ...any) any { return CaseStyle_Lower{} }}, rt.ADTVariantSchema{Name: "Upper", Type: rt.TypeOf[CaseStyle_Upper](), Construct: func(args ...any) any { return CaseStyle_Upper{} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[CaseStyle](),
+		0,
+		rt.ADTVariantSchema{
+			Name:      "Lower",
+			Type:      rt.TypeOf[CaseStyle_Lower](),
+			Construct: func(args ...any) any { return CaseStyle_Lower{} },
+		},
+		rt.ADTVariantSchema{
+			Name:      "Upper",
+			Type:      rt.TypeOf[CaseStyle_Upper](),
+			Construct: func(args ...any) any { return CaseStyle_Upper{} },
+		},
+	)
 //line examples/module-layout/textkit/textkit.gom:6
 }
 
