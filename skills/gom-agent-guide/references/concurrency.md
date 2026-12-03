@@ -86,6 +86,48 @@ fn drain (ch: Chan Int) -> Unit = {
 
 Also iterates a `List` or a `Go.Slice`. `Unit` body only.
 
+## `context.Context` recipe
+
+`context.Context` is an ordinary imported Go interface value. Pass it
+explicitly as the first parameter; there is no separate Gom context type or
+syntax. Cancellation functions are method-less named Go func types, so call
+them through `Go.fn0` / `Go.fn1`:
+
+```gom skip
+import go "context"
+
+fn stop_later () -> Unit = {
+  let (ctx, cancel) = context.WithCancel (context.Background ())
+  go { work ctx }
+  (Go.fn0 cancel) ()
+}
+```
+
+`ctx.Done ()` is a `RecvChan Unit` and drops directly into `select`.
+`ctx.Err ()` imports as `Result Unit GoError`: `Err e` means the context is
+done and `e` is the cancellation error. `ctx.Deadline ()` is the ordinary
+`(time.Time, Bool)` tuple. `AfterFunc` callbacks and its stop callback use
+the normal `Go.func0` / `Go.fn0` adapters.
+
+Use `context.WithValue` plus `Go.try_as` for simple internal values. For a
+collision-resistant typed key, write the key and accessors in a tiny Go shim
+and expose them with `@extern`; Gom cannot declare the unexported Go key type
+recommended by the `context` package.
+
+`errgroup.WithContext` and the group methods work through ordinary interop:
+wrap each `func() error` callback with `Go.func0`. `Ptr errgroup.Group` is
+already exempt from the shared-mutable-pointer warnings.
+
+HTTP handlers can read `r.Context ()`, construct outbound requests with
+`http.NewRequestWithContext`, and implement `http.Handler` either with
+`@method(ServeHTTP)` on a record or by converting a `Go.func2` adapter to
+`http.HandlerFunc`. `http.Server`'s `BaseContext` / `ConnContext` function
+fields and `RegisterOnShutdown` accept the same explicit `Go.funcN` adapters;
+`Shutdown ctx` is an ordinary method call. Starting `Serve` in one goroutine
+while calling `Shutdown` in another currently warns W0702 because
+`Ptr net/http.Server` is a mutable Go pointer and is not in the closed
+shared-type table; the pattern still compiles and runs.
+
 ## Sharing rules (linter warnings)
 
 Immutable Gom values send freely. The linter warns (W0701/W0702,
