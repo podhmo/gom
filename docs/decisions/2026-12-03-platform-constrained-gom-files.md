@@ -1,4 +1,4 @@
-# platform 条件付き `.gom` ファイル名は unsupported とし、`gom fix` の sibling scope は広げない
+# platform 条件付き `.gom` ファイル名は unsupported とし、platform 固有処理は Go 側へ書くよう導く
 
 - 状態: 採用
 - 日付: 2026-12-03
@@ -14,28 +14,35 @@ prototype でこの齟齬を2方向から確認した。
 
 wave62 lane A で `gom fix` は direct sibling `.gom` を name resolution にだけ含めたが、build tag 付き sibling の解釈は未決のままだった。
 
+## 前提: platform 固有処理は Gom で書くものではない
+
+[why.md](../why.md) と [idiomatic-gom](../../skills/idiomatic-gom/references/go-boundary.md) の layered 構造では、OS・framework・resource lifecycle は Go 側に残し、Gom は decision core を持つ。platform 固有の処理はまさに OS/platform 層の関心事であり、そもそも Gom で書きたい状況はほぼない — Go で書く内容である。したがってこの問題は「Gom で conditional compilation をどう support するか」ではなく、「誤って `.gom` で platform 分岐しようとした利用者を、正しい Go 側の書き方へどう導くか」である。
+
 ## Decision
 
 platform 条件付きの `.gom` ファイル名（`_GOOS` / `_GOARCH` / `_GOOS_GOARCH` suffix）は **unsupported とし、compiler が診断で拒否する** 方向を採用する。実装は後続 lane に分ける。
 
+診断は単なる拒否ではなく、**「platform 固有の実装は Go で書く」というメッセージと、そのやり方のリファレンスを示す** ものにする。正しい書き方は既に存在し、検証済みである:
+
+1. `.gom` 側には `@extern fn`（または `@extern let`）で platform independent なシグネチャだけを書く
+2. 実装は同じ package の手書き `*_linux.go` / `*_windows.go` などに書く。build constraint は Go ファイル側の自由であり、Go toolchain が正しく解釈する
+3. `.gomi` には通常どおりシグネチャが出るため、依存側は platform を意識せず使える
+4. 対応していない platform では `go build` が backing 未定義を報告する — platform coverage の検査は Go toolchain の責務であり、それが正しい境界
+
 `gom fix` の write allowlist と name resolution scope は現行のまま広げない。constraint-aware な filtering を `gom fix` だけへ入れることもしない。
 
-## 理由
+## 検証済みの代替パターン
 
-正しく constraint を support するには `gom fix` だけの filtering では不十分で、compiler 全体の問題になる。
+wave78 lane T の probe（[検証レポート](../sketch/2026-12-03-wave78-lane-t-build-tag-boundary-verify.md)）で確認:
 
-- `gom fix` だけ active file へ絞っても、`gom build` / `gom check` が全 sibling を見る以上、fix 適用後の package が compile できない齟齬が残る
-- 逆に compiler 全体を GOOS/GOARCH ごとの compile unit へ変えると、package interface の正である `.gomi` が platform ごとに分岐する。dependency loading は単一 `.gomi` を読む設計であり、platform dependent interface は artifact 配置・依存解決・cache key の再設計を要する
-- custom `//go:build` line は `.gom` から generated `.go` へコメントとして運ばれないため、実際に効く constraint はファイル名 suffix だけという半端な model になる
-
-Gom の package を platform independent に保つ現行設計と矛盾しないよう、conditional compilation は v0.1/v1 scope 外とし、入口である constraint 付きファイル名を明示拒否する。silent に半分だけ動く状態より、利用者へ早期に分かる診断の方がよい。
-
-需要が集まれば、platform dependent `.gomi` を含む conditional compilation の全体設計として別途検討する。
+- dependency package `plat` が `@extern fn platform_value () -> Int` を `.gom` に持ち、`plat.gomi` にそのまま export される。backing は `value_linux.go` / `value_windows.go` に `PlatformValue` として手書きする
+- `GOOS=linux` / `GOOS=windows` の `go build` はともに pass。`GOOS=darwin` では `undefined: PlatformValue` — backing 未対応 platform が Go compile で正しく検出される
+- generated witness（`var _ func(struct{}) int64 = PlatformValue`）により、参照されない backing の drift も同じ境界で検出される
 
 ## 採らなかった案
 
-- **compiler 全体を constraint-aware にする**: 正しい方向ではあるが、platform dependent `.gomi`、cross-compile 時の再 compile、`gom fix` の multi-config 編集意味論まで必要で大きい。v0.1 前に partial 実装を入れる価値に見合わない
-- **`gom fix` だけ active sibling を filter する**: build/check との不整合を残し、linux で書いた fix が windows package composition を壊す multi-config 問題にも無力
+- **compiler 全体を constraint-aware にする**: platform dependent `.gomi`、cross-compile 時の再 compile、cache key、multi-config editing の再設計が必要。そもそも platform 固有処理を Gom で書く需要自体が弱く、cost に見合わない
+- **`gom fix` だけ active sibling を filter する**: build/check との不整合が残り、片側だけで見る composition が実際の Go build と一致しない
 - **現状維持（全 sibling を無条件で見る）**: probe のとおり、Go 出力との意味論が壊れているのに診断が出ない
 
 ## Verification
