@@ -112,6 +112,7 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 		srcs[unitIn.path] = unitIn.src
 	}
 	defResolver := newDiskFallbackResolver(diag.NewMapResolver(srcs), gomi)
+	implJumpCache := map[string][]*syntax.File{}
 	hit := findInspectHit(results[0].Typed, in.path, off)
 	compileOK := true
 	for _, r := range results {
@@ -129,10 +130,23 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 		if sym := inspectSymbolOf(hit); sym != nil {
 			is := inspectSymbol{Name: sym.Name, Kind: sym.Kind.String()}
 			if sym.Def != nil {
-				if ds, ok := inspectDefSpan(defResolver, sym.Def); ok {
-					is.Definition = ds
+				jumped := false
+				if jt, ok := jumpToImplementation(sym, implJumpCache); ok {
+					if li, err := defResolver.LineIndex(jt.file); err == nil {
+						ds := inspectSpanOf(li, jt.file, jt.sp)
+						is.Definition = &ds
+						jumped = true
+					}
+					resp.Doc = jt.doc
 				}
-				resp.Doc = inspectDoc(sym.Def)
+				if !jumped {
+					if ds, ok := inspectDefSpan(defResolver, sym.Def); ok {
+						is.Definition = ds
+					}
+				}
+				if resp.Doc == "" {
+					resp.Doc = inspectDoc(sym.Def)
+				}
 			}
 			resp.Symbol = &is
 		}
@@ -400,6 +414,140 @@ func inspectDoc(n syntax.Node) string {
 		}
 	}
 	return ""
+}
+
+// implJumpTarget is a definition site inside a dependency package's
+// .gom implementation: the file, the declaration name span, and the
+// doc comment attached to the implementation declaration.
+type implJumpTarget struct {
+	file string
+	sp   diag.Span
+	doc  string
+}
+
+// jumpToImplementation resolves a dependency symbol whose definition
+// currently points into a `.gomi` interface to the matching declaration
+// in the dependency package's `.gom` implementation files. The `.gom`
+// files of a package live beside its `.gomi`, so the lookup parses the
+// direct siblings of the interface file; results are cached per
+// directory in cache. It reports false when the definition is not in a
+// `.gomi`, the package carries no parseable `.gom` implementation
+// (hand-written Go stdlib packages, interface-only modules), or no
+// declaration matches — callers fall back to the `.gomi` span.
+func jumpToImplementation(sym *resolve.Symbol, cache map[string][]*syntax.File) (*implJumpTarget, bool) {
+	if sym == nil || sym.Def == nil {
+		return nil, false
+	}
+	gomiFile := sym.Def.Span().File
+	if !strings.HasSuffix(gomiFile, ".gomi") {
+		return nil, false
+	}
+	dir := filepath.Dir(gomiFile)
+	files, ok := cache[dir]
+	if !ok {
+		files = parseImplGomFiles(dir)
+		cache[dir] = files
+	}
+	for _, f := range files {
+		if f == nil {
+			continue
+		}
+		for _, d := range f.Decls {
+			if t, ok := matchImplDecl(d, sym); ok {
+				return t, true
+			}
+		}
+	}
+	return nil, false
+}
+
+func parseImplGomFiles(dir string) []*syntax.File {
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+	var out []*syntax.File
+	for _, ent := range ents {
+		name := ent.Name()
+		if ent.IsDir() || !strings.HasSuffix(name, ".gom") {
+			continue
+		}
+		path := filepath.Join(dir, name)
+		src, err := os.ReadFile(path)
+		if err != nil {
+			continue
+		}
+		f, _ := syntax.Parse(src, path)
+		if f != nil {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// matchImplDecl reports the implementation jump target when d declares
+// sym. Constructor names are package-scope unique in Gom, so a name
+// match inside any sum type of the package identifies the variant; the
+// owner type is preferred when the symbol carries one.
+func matchImplDecl(d syntax.Decl, sym *resolve.Symbol) (*implJumpTarget, bool) {
+	switch sym.Kind {
+	case resolve.KindFunc:
+		fd, ok := d.(*syntax.FnDecl)
+		if !ok || fd.Name == nil || fd.Name.Name != sym.Name {
+			return nil, false
+		}
+		return &implJumpTarget{file: fd.Name.Sp.File, sp: fd.Name.Sp, doc: implDocOf(fd.Doc)}, true
+	case resolve.KindVar:
+		ld, ok := d.(*syntax.LetDecl)
+		if !ok {
+			return nil, false
+		}
+		vp, ok := ld.Pat.(*syntax.VarPat)
+		if !ok || vp.Name == nil || vp.Name.Name != sym.Name {
+			return nil, false
+		}
+		return &implJumpTarget{file: vp.Name.Sp.File, sp: vp.Name.Sp, doc: implDocOf(ld.Doc)}, true
+	case resolve.KindType:
+		td, ok := d.(*syntax.TypeDecl)
+		if !ok || td.Name == nil || td.Name.Name != sym.Name {
+			return nil, false
+		}
+		return &implJumpTarget{file: td.Name.Sp.File, sp: td.Name.Sp, doc: implDocOf(td.Doc)}, true
+	case resolve.KindCtor:
+		td, ok := d.(*syntax.TypeDecl)
+		if !ok {
+			return nil, false
+		}
+		sb, ok := td.Body.(*syntax.SumBody)
+		if !ok {
+			return nil, false
+		}
+		ownerMatch := sym.Owner == nil || td.Name == nil || td.Name.Name == sym.Owner.Name
+		for i := range sb.Variants {
+			v := &sb.Variants[i]
+			if v.Name == nil || v.Name.Name != sym.Name || !ownerMatch {
+				continue
+			}
+			doc := implDocOf(v.Doc)
+			if doc == "" {
+				doc = implDocOf(td.Doc)
+			}
+			return &implJumpTarget{file: v.Name.Sp.File, sp: v.Name.Sp, doc: doc}, true
+		}
+		return nil, false
+	case resolve.KindField, resolve.KindModule, resolve.KindTypeVar,
+		resolve.KindMethod, resolve.KindBuiltin:
+		return nil, false
+	default:
+		panic("unreachable")
+	}
+}
+
+func implDocOf(c *syntax.Comment) string {
+	if c == nil {
+		return ""
+	}
+	return strings.TrimSpace(c.Text)
 }
 
 func inspectTypeString(t types.Type) string {

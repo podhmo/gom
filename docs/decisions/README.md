@@ -365,7 +365,7 @@
 | [go-primitive-surface-ownership](2026-12-03-go-primitive-surface-ownership.md) | Go primitive surface は compiler-owned boundary と adapter に分ける | 採用 |
 | [goast-mutation-control-runtime-split](2026-12-03-goast-mutation-control-runtime-split.md) | goast mutation/control/runtime論点は個別化し、record field mutationは採用しない | 採用 |
 | [gom-inspect-command-name](2026-12-03-gom-inspect-command-name.md) | exact-position inspection command は `gom inspect` とする | 採用 |
-| [gom-inspect-next-vertical-slice](2026-12-03-gom-inspect-next-vertical-slice.md) | `gom inspect` の次 vertical slice は cross-package implementation jump | 採用 |
+| [gom-inspect-next-vertical-slice](2026-12-03-gom-inspect-next-vertical-slice.md) | `gom inspect` の次 vertical slice は cross-package implementation jump | 採用・実装済み（wave79 lane A） |
 | [panic-raising-surface-not-adopted](2026-12-03-panic-raising-surface-not-adopted.md) | formatted panic送出surfaceは需要不足のため採用しない | 採用（panic送出surfaceは非採用） |
 | [platform-constrained-gom-files](2026-12-03-platform-constrained-gom-files.md) | platform 条件付き `.gom` ファイル名は unsupported とし、platform 固有処理は Go 側へ書くよう導く | 採用 |
 | [recursive-function-type-via-onefield-record](2026-12-03-recursive-function-type-via-onefield-record.md) | cyclic function type は 1 フィールド関数 record で表し、alias 例外は入れない | 採用（compiler change なし） |
