@@ -4,11 +4,8 @@ package diag
 // system of the message format: a 1-based line, a 1-based column, and
 // the 0-based UTF-8 byte offset (docs/spec.md section 12).
 //
-// Offset is the source of truth. The unit of Col depends on the
-// conversion that produced it: LineIndex.Pos counts Unicode code
-// points — the column unit of the JSON and text formats — while
-// LineIndex.PosUTF16 counts UTF-16 code units for coordinate systems
-// that need them; the current JSON and text outputs use Pos.
+// Offset is the source of truth. LineIndex.Pos counts columns in
+// Unicode code points — the column unit of the JSON and text formats.
 //
 // The JSON tags mirror the position objects of the message format so
 // that renderings can marshal a Pos directly.
@@ -68,8 +65,7 @@ func (s Span) Contains(off int) bool {
 
 // SpanPos is a Span with both ends resolved to line and column — the
 // shape the message format serializes as "span" (docs/spec.md
-// section 12). Build it with LineIndex.Resolve or
-// LineIndex.ResolveUTF16.
+// section 12). Build it with LineIndex.Resolve.
 type SpanPos struct {
 	File  string `json:"file"`
 	Start Pos    `json:"start"`

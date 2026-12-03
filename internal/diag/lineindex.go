@@ -40,42 +40,6 @@ func NewLineIndex(src []byte) *LineIndex {
 // character produce a best-effort column; valid spans always begin and
 // end on rune boundaries.
 func (li *LineIndex) Pos(offset int) Pos {
-	return li.pos(offset, func(r rune) int { return 1 })
-}
-
-// PosUTF16 is Pos with the column counted in UTF-16 code units. It is
-// retained for coordinate systems that need UTF-16 columns; the current
-// JSON and text outputs use Pos (docs/design.md section 2.3).
-func (li *LineIndex) PosUTF16(offset int) Pos {
-	return li.pos(offset, utf16Len)
-}
-
-// OffsetUTF16 is the inverse of PosUTF16: it converts a 1-based line
-// and a 1-based column counted in UTF-16 code units back to a byte
-// offset. line is clamped into [1, LineCount]; a column of 1 or less
-// resolves to the line's start and one past the line's last rune to
-// the line's end (the offset before the '\n' LineBounds excludes). A
-// column naming the middle of a multi-unit rune — the inside of a
-// UTF-16 surrogate pair — resolves to that rune's start.
-func (li *LineIndex) OffsetUTF16(line, col int) int {
-	start, end := li.LineBounds(line)
-	off := start
-	c := 1
-	for off < end && c < col {
-		r, size := utf8.DecodeRune(li.src[off:end])
-		if c+utf16Len(r) > col {
-			break // col lands inside this rune — keep its start
-		}
-		c += utf16Len(r)
-		off += size
-	}
-	return off
-}
-
-// pos computes line and column for offset, measuring columns with
-// colWidth, which returns the width of one rune in the target unit
-// (code points or UTF-16 code units).
-func (li *LineIndex) pos(offset int, colWidth func(rune) int) Pos {
 	offset = max(0, min(offset, len(li.src)))
 
 	// Find the last line start <= offset.
@@ -86,8 +50,8 @@ func (li *LineIndex) pos(offset int, colWidth func(rune) int) Pos {
 	col := 1
 	rest := li.src[li.starts[line]:offset]
 	for len(rest) > 0 {
-		r, size := utf8.DecodeRune(rest)
-		col += colWidth(r)
+		_, size := utf8.DecodeRune(rest)
+		col++
 		rest = rest[size:]
 	}
 	return Pos{Line: line + 1, Col: col, Offset: offset}
@@ -97,12 +61,6 @@ func (li *LineIndex) pos(offset int, colWidth func(rune) int) Pos {
 // producing the resolved span rendered by the message format.
 func (li *LineIndex) Resolve(sp Span) SpanPos {
 	return SpanPos{File: sp.File, Start: li.Pos(sp.Start), End: li.Pos(sp.End)}
-}
-
-// ResolveUTF16 is Resolve with UTF-16 code-unit columns, for future
-// outputs whose coordinate system needs them.
-func (li *LineIndex) ResolveUTF16(sp Span) SpanPos {
-	return SpanPos{File: sp.File, Start: li.PosUTF16(sp.Start), End: li.PosUTF16(sp.End)}
 }
 
 // LineCount returns the number of lines in the file. A file whose
@@ -130,12 +88,4 @@ func (li *LineIndex) LineBounds(line int) (start, end int) {
 func (li *LineIndex) LineText(line int) []byte {
 	start, end := li.LineBounds(line)
 	return li.src[start:end]
-}
-
-// utf16Len returns the number of UTF-16 code units needed to encode r.
-func utf16Len(r rune) int {
-	if r >= 0x10000 {
-		return 2 // surrogate pair
-	}
-	return 1
 }

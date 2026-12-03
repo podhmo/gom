@@ -369,4 +369,5 @@
 | [panic-raising-surface-not-adopted](2026-12-03-panic-raising-surface-not-adopted.md) | formatted panic送出surfaceは需要不足のため採用しない | 採用（panic送出surfaceは非採用） |
 | [platform-constrained-gom-files](2026-12-03-platform-constrained-gom-files.md) | platform 条件付き `.gom` ファイル名は unsupported とし、platform 固有処理は Go 側へ書くよう導く | 採用 |
 | [recursive-function-type-via-onefield-record](2026-12-03-recursive-function-type-via-onefield-record.md) | cyclic function type は 1 フィールド関数 record で表し、alias 例外は入れない | 採用（compiler change なし） |
+| [utf16-position-helper-removal](2026-12-03-utf16-position-helper-removal.md) | UTF-16 diagnostic position helper は残さず削除する | 採用・実装済み（wave78 lane U） |
 <!-- END GENERATED -->
