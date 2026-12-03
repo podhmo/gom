@@ -30,6 +30,8 @@
 
 ### ツール
 
+- [ ] 診断UXの位置表示の残件をどこまでやるか: wave80採否インタビューでpodhmo指定。(b) 位置を持たないdriver診断（E0001-E0004系）でもファイル位置表示、(c) `--format text` のsnippet/行番号表示の改善、(d) go buildエラーの `.gom` 位置変換の改善。実現しやすさと利便性を評価して採否を決める。主項目のruntime error file:line:col表示はRT-POS-UXとしてTODO登録済み
+
 - [ ] `gom inspect` を reference index / rename / workspace search / registry doc searchへ広げるか: dependency `.gomi` definitionはwave75 lane Iでproduction統合済み。wave78 lane I2のdogfoodで、cross-package implementation jumpは次 vertical sliceとして採択した（[decision](decisions/2026-12-03-gom-inspect-next-vertical-slice.md)、[lane I2検証](sketch/2026-12-03-wave78-lane-i2-inspect-dogfood-verify.md)）。reference index、rename、workspace fuzzy search、registry doc searchの採否はimplementation jumpのdogfood後に再評価する。implementation jumpはwave79 lane Aで実装済み（[検証](sketch/2026-12-03-wave79-lane-a-impl-jump-verify.md)）
 
 - [ ] `gom fix` でも `.gomi` 適合検査を走らせるか（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)）。2026-11-24 wave43 lane E で再確認 — 状況不変、保留を維持

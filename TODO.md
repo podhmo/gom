@@ -24,6 +24,8 @@
 
 ### compiler
 
+- [ ] **RT-POS-UX runtime error / eval panic で `.gom` の file:line:col を表示する**: 以前どこかで見送られた診断UX件。runtime errorやeval panicの位置が生成Goやbyte offsetではなく `.gom` の file:line:col で表示されるようにする。位置対応の基盤は `//line` directiveとsource-location correspondenceにある。調査と実装費用の見積もりから（依存: なし）
+
 
 
 ### examples

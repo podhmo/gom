@@ -1,7 +1,11 @@
 # wave80 prompts 草案
 
 - 日付: 2026-12-03
-- 状態: 採否待ち
+- 状態: 採否インタビュー済み — podhmo指定で主項目RT-POS-UX（runtime error file:line:col表示）を追加。b/c/d相当はopen questionsで実現性評価へ
+
+### A0. RT-POS-UX runtime error / eval panic で `.gom` file:line:col を表示する（中・podhmo指定の主項目）
+
+以前見送られた診断UX件。runtime errorの位置を `.gom` のfile:line:colで表示する。TODO登録済み。
 
 ### A. `_test.gom` filename conditionalの分類（小・調査）
 
