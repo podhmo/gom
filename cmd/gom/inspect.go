@@ -115,8 +115,18 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 	defResolver := newDiskFallbackResolver(diag.NewMapResolver(srcs), gomi)
 	implJumpCache := map[string][]*syntax.File{}
 	hit := findInspectHit(results[0].Typed, in.path, off)
-	if hit == nil {
-		hit = findInspectTypeHit(results[0].Resolved, in.path, off)
+	if th := findInspectTypeHit(results[0].Resolved, in.path, off); th != nil {
+		// A type-name occurrence carries no typed expression node of
+		// its own — a type-prefixed record literal head (`T { ... }`)
+		// is consumed by the checker, and a type annotation never had
+		// one. When the position lands on such an identifier, any
+		// expression hit covering it is an incidental enclosing node
+		// (the outer application), so the strictly smaller type hit
+		// wins; an equal-or-larger one cannot nest inside a real
+		// expression node and is left to the ordinary hit.
+		if hit == nil || th.Span().Len() < hit.Span().Len() {
+			hit = th
+		}
 	}
 	compileOK := true
 	for _, r := range results {

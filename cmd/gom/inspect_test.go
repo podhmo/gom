@@ -399,3 +399,67 @@ fn main () -> Unit = ignore (describe (dep.Circle 1.0))
 		t.Fatalf("ctor pattern span start = %#v, want line 6 col 3", start)
 	}
 }
+
+func TestInspectHoverNestedTypePrefixedRecordLit(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := writeFiles(t, map[string]string{
+		"dep/go.mod": "module example.com/dep\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"dep/dep.gomi": `package dep
+
+type Config = { scan_comments: Bool }
+
+fn wrap (c: Config) -> Config
+`,
+		"dep/dep.gom": `package dep
+
+type Config = { scan_comments: Bool }
+
+fn wrap (c: Config) -> Config = c
+`,
+		"app/go.mod": "module example.com/app\n\ngo 1.27\n\nrequire (\n\texample.com/dep v0.0.0\n\tgithub.com/podhmo/gom v0.0.0\n)\n\nreplace example.com/dep => ../dep\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"app/main.gom": `package main
+
+import dep "example.com/dep"
+
+fn main () -> Unit =
+  ignore (dep.wrap (dep.Config { scan_comments = true }))
+`,
+	})
+	mainLoc := filepath.Join(dir, "app", "main.gom")
+	line := `  ignore (dep.wrap (dep.Config { scan_comments = true }))`
+	col := strings.Index(line, "Config") + 1
+	loc := fmt.Sprintf("%s:6:%d", mainLoc, col)
+
+	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover type-prefixed record lit = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover JSON: %v\n%s", err, out)
+	}
+	sym, ok := got["symbol"].(map[string]any)
+	if !ok || sym["kind"] != "type" || sym["name"] != "Config" {
+		t.Fatalf("symbol = %#v, want type Config (full response %#v)", got["symbol"], got)
+	}
+	def, ok := sym["definition"].(map[string]any)
+	if !ok {
+		t.Fatalf("definition missing in %#v", sym)
+	}
+	if def["file"] != filepath.Join(dir, "dep", "dep.gom") {
+		t.Fatalf("definition file = %#v, want implementation dep.gom", def)
+	}
+	span := got["span"].(map[string]any)
+	start := span["start"].(map[string]any)
+	if start["line"] != float64(6) || start["col"] != float64(col) {
+		t.Fatalf("hit span start = %#v, want the type prefix at line 6 col %d", start, col)
+	}
+
+	code, out, errout = invoke("inspect", "peek-def", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("peek-def type-prefixed record lit = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+}
