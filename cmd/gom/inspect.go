@@ -477,6 +477,10 @@ func inspectDoc(n syntax.Node) string {
 		if d.Doc != nil {
 			return strings.TrimSpace(d.Doc.Text)
 		}
+	case *syntax.Variant:
+		if d.Doc != nil {
+			return strings.TrimSpace(d.Doc.Text)
+		}
 	}
 	return ""
 }

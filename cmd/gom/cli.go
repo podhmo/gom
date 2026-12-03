@@ -61,6 +61,7 @@ func compileOptions(in input, checkOnly bool, seen *depSeen, gl *goimport.Loader
 	gc := &gomimport.Config{Dir: dir, Go: gl, Sigs: gl, Modules: mods}
 	gomstd.NoteEmbeddedGomis(gomi.note)
 	gomstd.NoteEmbeddedGomImplementations(gomi.note)
+	gomi.note(resolve.BuiltinPreludeSource())
 	gc.OnLoadGomi = func(p string, src []byte) {
 		gomi.note(p, src)
 		if seen != nil {

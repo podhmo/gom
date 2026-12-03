@@ -133,9 +133,19 @@ func builtinScope() *scope {
 	}
 	// Constructors of the builtin Option and Result types — spec 3.1
 	// makes them builtin types, so their ctors sit in the builtin
-	// scope as ordinary KindCtor symbols.
-	for _, name := range []string{"Some", "None", "Ok", "Err"} {
-		s.terms[name] = &Symbol{Name: name, Kind: KindCtor}
+	// scope as ordinary KindCtor symbols. Their definitions — and the
+	// type symbols' — are the compiler-owned logical prelude
+	// declarations (prelude.go), giving inspection the same
+	// definition/jump surface file-declared sums have.
+	for tname, ctype := range map[string][]string{
+		"Option": {"Some", "None"},
+		"Result": {"Ok", "Err"},
+	} {
+		td := preludeDecl(tname)
+		s.types[tname].Def = td
+		for _, cn := range ctype {
+			s.terms[cn] = &Symbol{Name: cn, Kind: KindCtor, Def: preludeVariant(td, cn)}
+		}
 	}
 	for _, name := range []string{"assert", "assert_eq", "snapshot", "todo", "not"} {
 		s.terms[name] = &Symbol{Name: name, Kind: KindBuiltin}
