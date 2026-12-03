@@ -1,9 +1,9 @@
 # wave82 prompts 草案
 
 - 日付: 2026-12-03
-- 状態: 草案（採否未確定。wave81 closeout時点の入力整理）
+- 状態: lane A/B/C/D/E 採択済み、lane F 保留（2026-12-03、実行順 A → B → C → D → E）
 
-## 候補 lane
+## lane
 
 ### A. `gom inspect` 修正後dogfoodとreference index再評価（中・調査）
 
@@ -25,9 +25,9 @@ wave80 lane Aで `_test.gom` をfile-level test-only sourceとして受け入れ
 
 大きなbuildで stdlib export data decodeがhotspotになりうる。`importer.ForCompiler` が返すreaderをprocess内で共有しつつ decoded type identityを保てるかを小さくprototypeし、効果と安全性を計測する。効果がなければ採用しない。
 
-### F. `gom eval` / REPL公開の採否（中・調査）
+### F. `gom eval` / REPL公開の採否（中・調査、保留）
 
-`internal/eval` はoracleとしてあるが、Go interopや並行のカバー範囲はcompiledより狭い。公開する場合の返し値表示、compiledへ落とす式の境界、REPL需要を整理し、公開/非公開を decision 化する。実装は別laneへ分ける。
+`internal/eval` はoracleとしてあるが、Go interopや並行のカバー範囲はcompiledより狭い。公開する場合の返し値表示、compiledへ落とす式の境界、REPL需要を整理し、公開/非公開を decision 化する。実装は別laneへ分ける。wave82では保留。
 
 ## laneにしないもの
 
