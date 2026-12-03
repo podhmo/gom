@@ -24,8 +24,6 @@
 
 ### compiler
 
-- [x] **INSPECT-IMPL-JUMP `gom inspect` cross-package implementation jumpを実装する**: [gom-inspect-next-vertical-slice](docs/decisions/2026-12-03-gom-inspect-next-vertical-slice.md) に従い、dependency packageの `.gom` implementationが利用できるとき imported symbolのdefinitionを `.gomi` ではなく `.gom` declarationへ辿れるようにする。少なくとも `fn` とtype/constructorを対象、sourceがない・対応を特定できない場合は `.gomi` fallback。references/rename/workspace searchは対象外（依存: なし）
-- [x] **BUILD-TAG-REJECT platform条件付き `.gom` ファイル名を診断で拒否する**: [platform-constrained-gom-files](docs/decisions/2026-12-03-platform-constrained-gom-files.md) に従い、`_GOOS`/`_GOARCH`/`_GOOS_GOARCH` suffix付き `.gom` を unsupported として拒否する。判定規則はGoの `goodOSArchFile` 相当に揃え、診断は「platform固有の実装はGoで書く」旨と `@extern` backingパターンへのreferenceを示す（依存: なし）
 
 
 ### examples
