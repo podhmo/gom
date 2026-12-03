@@ -30,7 +30,9 @@ go.work workspaceに `example.com/mod{a..h}` の8 moduleを作り、各moduleに
 
 decode hotspotは実測されなかった。重複decodeは確かにmodule contextごとに発生するが、絶対量が1 module数msで、hotspotと言えるのは数十moduleを1 invocationでcompileする稀有な構成だけである。しかもその場合でも線形で、爆発的な増幅はない。type identityとfreshness generationの複雑さ（wave82 decisionの安全性評価）を正当化する実害はない。
 
-process-wide共有は再び見送り、wave82 lane E decisionを維持する。decisionの再評価条件（「multi-module buildのprofileでdecode costが実害として出た場合」）は依然未充足。
+process-wide共有は再び見送り、wave82 lane E decisionを維持する。
+
+なお安全性側の根拠としてpodhmoの指摘（PR #542 review）を記録する: 別moduleは`go.sum`が別になりうるため、同一ライブラリでも選択されるversionがmodule contextごとに違いうる。decode共有は「同じpackage pathのexport dataは1つ」という前提を必要とするが、version選択がmoduleごとに異なる以上その前提は構造的に成り立たない。測定でhotspotが出なかった以上、このリスクを引き受ける理由はどこにもない。decisionの再評価条件（「multi-module buildのprofileでdecode costが実害として出た場合」）は依然未充足。
 
 ## 残件
 
