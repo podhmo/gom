@@ -314,3 +314,6 @@ func main() {
 	_ = struct{}{}
 //line go_any.gom:61
 }
+
+//line go_any.gom:61
+var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[any]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[any]](), Construct: func(args ...any) any { return option.Option_None[any]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[any]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[any]{V0: args[0].(any)} }})

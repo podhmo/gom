@@ -34,6 +34,8 @@ func gomShowInit_shape() {
 //line match_ctor_scrutinee.gom:30
 	_ = rt.RegisterShowVariant(rt.TypeOf[shape_Empty](), "Empty")
 //line match_ctor_scrutinee.gom:30
+	_ = rt.RegisterADT(rt.TypeOf[shape](), 0, rt.ADTVariantSchema{Name: "Circle", Type: rt.TypeOf[shape_Circle](), Fields: []rt.ADTFieldSchema{{Name: "r"}}, Construct: func(args ...any) any { return shape_Circle{R: args[0].(float64)} }}, rt.ADTVariantSchema{Name: "Empty", Type: rt.TypeOf[shape_Empty](), Construct: func(args ...any) any { return shape_Empty{} }})
+//line match_ctor_scrutinee.gom:30
 }
 
 //line match_ctor_scrutinee.gom:30
@@ -168,3 +170,6 @@ func main() {
 	_ = struct{}{}
 //line match_ctor_scrutinee.gom:48
 }
+
+//line match_ctor_scrutinee.gom:48
+var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[int64]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[int64]](), Construct: func(args ...any) any { return option.Option_None[int64]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[int64]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[int64]{V0: args[0].(int64)} }})

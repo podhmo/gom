@@ -33,6 +33,8 @@ func gomShowInit_sh() {
 //line eq_variants.gom:6
 	_ = rt.RegisterShowVariant(rt.TypeOf[sh_B](), "B", "")
 //line eq_variants.gom:6
+	_ = rt.RegisterADT(rt.TypeOf[sh](), 0, rt.ADTVariantSchema{Name: "A", Type: rt.TypeOf[sh_A](), Construct: func(args ...any) any { return sh_A{} }}, rt.ADTVariantSchema{Name: "B", Type: rt.TypeOf[sh_B](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return sh_B{V0: args[0].(int64)} }})
+//line eq_variants.gom:6
 }
 
 //line eq_variants.gom:6
@@ -95,3 +97,6 @@ func main() {
 	_ = struct{}{}
 //line eq_variants.gom:24
 }
+
+//line eq_variants.gom:24
+var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[int64]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[int64]](), Construct: func(args ...any) any { return option.Option_None[int64]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[int64]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[int64]{V0: args[0].(int64)} }})

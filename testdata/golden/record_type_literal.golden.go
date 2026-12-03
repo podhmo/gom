@@ -94,6 +94,8 @@ func gomShowInit_wrap() {
 //line record_type_literal.gom:12
 	_ = rt.RegisterShowVariant(rt.TypeOf[wrap_Wrap](), "Wrap", "")
 //line record_type_literal.gom:12
+	_ = rt.RegisterADT(rt.TypeOf[wrap](), 0, rt.ADTVariantSchema{Name: "Wrap", Type: rt.TypeOf[wrap_Wrap](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return wrap_Wrap{V0: args[0].(ctorArg)} }})
+//line record_type_literal.gom:12
 }
 
 //line record_type_literal.gom:12

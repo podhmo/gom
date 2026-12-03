@@ -3,6 +3,7 @@
 package main
 
 import (
+	rt "github.com/podhmo/gom/rt"
 	list "github.com/podhmo/gom/stdlib/list"
 	option "github.com/podhmo/gom/stdlib/option"
 	result "github.com/podhmo/gom/stdlib/result"
@@ -160,3 +161,9 @@ func firstBig(xs list.List[int64]) option.Option[int64] {
 	return list.FindMap[int64, int64](tmp14, xs)
 //line stdlib_modules.gom:33
 }
+
+//line stdlib_modules.gom:33
+var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[int64]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[int64]](), Construct: func(args ...any) any { return option.Option_None[int64]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[int64]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[int64]{V0: args[0].(int64)} }})
+
+//line stdlib_modules.gom:33
+var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[string]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[string]](), Construct: func(args ...any) any { return option.Option_None[string]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[string]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[string]{V0: args[0].(string)} }})

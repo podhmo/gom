@@ -37,6 +37,8 @@ func gomShowInit_pair() {
 //line poly_adts.gom:3
 	_ = rt.RegisterShowVariant(rt.TypeOf[pair_MkPair[any, any]](), "MkPair", "fst", "snd")
 //line poly_adts.gom:3
+	_ = rt.RegisterADT(rt.TypeOf[pair[any, any]](), 2, rt.ADTVariantSchema{Name: "MkPair", Type: rt.TypeOf[pair_MkPair[any, any]](), Fields: []rt.ADTFieldSchema{{Name: "fst"}, {Name: "snd"}}})
+//line poly_adts.gom:3
 }
 
 //line poly_adts.gom:3
@@ -82,6 +84,8 @@ func (phantom_MkP[A]) isphantom() A {
 func gomShowInit_phantom() {
 //line poly_adts.gom:5
 	_ = rt.RegisterShowVariant(rt.TypeOf[phantom_MkP[any]](), "MkP", "")
+//line poly_adts.gom:5
+	_ = rt.RegisterADT(rt.TypeOf[phantom[any]](), 1, rt.ADTVariantSchema{Name: "MkP", Type: rt.TypeOf[phantom_MkP[any]](), Fields: []rt.ADTFieldSchema{{}}})
 //line poly_adts.gom:5
 }
 
@@ -129,6 +133,8 @@ func gomShowInit_w() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[w_WLeaf[any]](), "WLeaf", "")
 //line poly_adts.gom:6
 	_ = rt.RegisterShowVariant(rt.TypeOf[w_WNode[any]](), "WNode", "")
+//line poly_adts.gom:6
+	_ = rt.RegisterADT(rt.TypeOf[w[any]](), 1, rt.ADTVariantSchema{Name: "WLeaf", Type: rt.TypeOf[w_WLeaf[any]](), Fields: []rt.ADTFieldSchema{{}}}, rt.ADTVariantSchema{Name: "WNode", Type: rt.TypeOf[w_WNode[any]](), Fields: []rt.ADTFieldSchema{{}}})
 //line poly_adts.gom:6
 }
 
@@ -178,6 +184,8 @@ func gomShowInit_tree() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[tree_Leaf[any]](), "Leaf", "")
 //line poly_adts.gom:7
 	_ = rt.RegisterShowVariant(rt.TypeOf[tree_Node[any]](), "Node", "", "")
+//line poly_adts.gom:7
+	_ = rt.RegisterADT(rt.TypeOf[tree[any]](), 1, rt.ADTVariantSchema{Name: "Leaf", Type: rt.TypeOf[tree_Leaf[any]](), Fields: []rt.ADTFieldSchema{{}}}, rt.ADTVariantSchema{Name: "Node", Type: rt.TypeOf[tree_Node[any]](), Fields: []rt.ADTFieldSchema{{}, {}}})
 //line poly_adts.gom:7
 }
 
@@ -286,3 +294,12 @@ func answer(_ struct{}) string {
 	return tmp10 + ":" + tmp11 + ":" + tmp13 + ":" + tmp14 + ":" + tmp17 + ":" + tmp22
 //line poly_adts.gom:23
 }
+
+//line poly_adts.gom:23
+var _ = rt.RegisterADTConstructors(rt.TypeOf[pair[int64, string]](), rt.ADTConstructor{Name: "MkPair", Type: rt.TypeOf[pair_MkPair[int64, string]](), Fields: []rt.ADTFieldSchema{{Name: "fst"}, {Name: "snd"}}, Construct: func(args ...any) any { return pair_MkPair[int64, string]{Fst: args[0].(int64), Snd: args[1].(string)} }})
+
+//line poly_adts.gom:23
+var _ = rt.RegisterADTConstructors(rt.TypeOf[pair[string, int64]](), rt.ADTConstructor{Name: "MkPair", Type: rt.TypeOf[pair_MkPair[string, int64]](), Fields: []rt.ADTFieldSchema{{Name: "fst"}, {Name: "snd"}}, Construct: func(args ...any) any { return pair_MkPair[string, int64]{Fst: args[0].(string), Snd: args[1].(int64)} }})
+
+//line poly_adts.gom:23
+var _ = rt.RegisterADTConstructors(rt.TypeOf[tree[int64]](), rt.ADTConstructor{Name: "Leaf", Type: rt.TypeOf[tree_Leaf[int64]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return tree_Leaf[int64]{V0: args[0].(int64)} }}, rt.ADTConstructor{Name: "Node", Type: rt.TypeOf[tree_Node[int64]](), Fields: []rt.ADTFieldSchema{{}, {}}, Construct: func(args ...any) any { return tree_Node[int64]{V0: args[0].(tree[int64]), V1: args[1].(tree[int64])} }})

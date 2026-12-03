@@ -342,7 +342,11 @@ type UnitDecl struct {
 
 // UnitVariant is a sibling sum variant constructor fact. The symbol
 // carries the constructor's KindCtor identity; its owner type is the
-// Sums map key.
+// Sums map key. TypeParams and Fields carry the declared payload shape
+// so codegen can instantiate constructor metadata for a concrete use
+// in another file of the same package unit.
 type UnitVariant struct {
-	Sym *resolve.Symbol
+	Sym        *resolve.Symbol
+	TypeParams []*types.Var
+	Fields     []TField
 }

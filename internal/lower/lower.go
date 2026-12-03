@@ -351,7 +351,7 @@ func (l *lowerer) unitScope(pkg string, siblings []check.Decl) *core.UnitScope {
 					if v.Sym != nil {
 						u.TParams[v.Sym] = len(d.TypeParams)
 						if local {
-							u.Sums[d.Sym.Name] = append(u.Sums[d.Sym.Name], core.UnitVariant{Sym: v.Sym})
+							u.Sums[d.Sym.Name] = append(u.Sums[d.Sym.Name], core.UnitVariant{Sym: v.Sym, TypeParams: d.TypeParams, Fields: l.tfields(v.Fields)})
 						}
 					}
 				}
