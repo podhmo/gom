@@ -1,6 +1,6 @@
 # platform 条件付き `.gom` ファイル名は unsupported とし、platform 固有処理は Go 側へ書くよう導く
 
-- 状態: 採用
+- 状態: 採用・実装済み（wave79 lane B）
 - 日付: 2026-12-03
 
 ## Problem
@@ -20,7 +20,7 @@ wave62 lane A で `gom fix` は direct sibling `.gom` を name resolution にだ
 
 ## Decision
 
-platform 条件付きの `.gom` ファイル名（`_GOOS` / `_GOARCH` / `_GOOS_GOARCH` suffix）は **unsupported とし、compiler が診断で拒否する** 方向を採用する。実装は後続 lane に分ける。
+platform 条件付きの `.gom` ファイル名（`_GOOS` / `_GOARCH` / `_GOOS_GOARCH` suffix）は **unsupported とし、compiler が診断で拒否する** 方向を採用する。wave79 lane Bで実装済み（[検証](../sketch/2026-12-03-wave79-lane-b-build-tag-reject-verify.md)）。
 
 診断は単なる拒否ではなく、**「platform 固有の実装は Go で書く」というメッセージと、そのやり方のリファレンスを示す** ものにする。正しい書き方は既に存在し、検証済みである:
 

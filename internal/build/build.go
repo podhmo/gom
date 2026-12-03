@@ -170,6 +170,10 @@ func Compile(in Input, opts *Options) (*Result, error) {
 		r.Diagnostics = append(r.Diagnostics, ds...)
 		return r, nil
 	}
+	if d := platformFileDiag(in.Path); d != nil {
+		r.Diagnostics = append(r.Diagnostics, *d)
+		return r, nil
+	}
 
 	// `//gom:allow` directives: the file's relaxable-code set demotes
 	// matching error diagnostics to warnings below; unusable entries
@@ -355,6 +359,68 @@ func pathDiags(path string) diag.List {
 	return nil
 }
 
+// platformFileDiag implements the platform-constrained file name
+// rejection of docs/decisions/2026-12-03-platform-constrained-gom-files.md:
+// a .gom input whose base name ends in a Go build-constraint suffix
+// ("_GOOS" / "_GOARCH" / "_GOOS_GOARCH") is refused, because gom
+// compiles every sibling .gom into one package unit unconditionally
+// while the generated Go file would carry the constraint. The mirror
+// Go semantics live in go/build's goodOSArchFile: only the trailing
+// name elements count, matched against the known GOOS/GOARCH values —
+// a suffix outside the known lists (value_helper.gom) is not a
+// constraint and compiles normally.
+func platformFileDiag(path string) *diag.Diagnostic {
+	if IsInterfaceFile(path) || !strings.HasSuffix(path, ".gom") {
+		return nil
+	}
+	base := strings.TrimSuffix(filepath.Base(path), ".gom")
+	if tag := platformConstraintTag(base); tag != "" {
+		d := diag.Error("E0004", "platform-constrained file name `"+filepath.Base(path)+"` — write the platform-specific implementation in Go backing an @extern declaration").
+			Set("path", path).
+			Set("tag", tag)
+		return &d
+	}
+	return nil
+}
+
+// platformConstraintTag reports the build-constraint tag a Go file
+// named base+".go" would carry, mirroring go/build: the trailing
+// underscore-separated elements of the base name, where the final
+// element is a known GOOS or GOARCH (a trailing GOOS_GOARCH pair ends
+// in a GOARCH and is covered by the same check). Returns "" when the
+// name carries no constraint.
+func platformConstraintTag(base string) string {
+	l := strings.Split(base, "_")
+	if len(l) < 2 {
+		return ""
+	}
+	last := l[len(l)-1]
+	if knownGOOS[last] || knownGOARCH[last] {
+		return last
+	}
+	return ""
+}
+
+// knownGOOS and knownGOARCH mirror the name lists go/build matches
+// file-name constraints against. Values Go drops stop being produced
+// by the toolchain but stay valid constraints in older files, so the
+// historical values stay listed.
+var knownGOOS = map[string]bool{
+	"aix": true, "android": true, "darwin": true, "dragonfly": true,
+	"freebsd": true, "illumos": true, "ios": true, "js": true,
+	"linux": true, "netbsd": true, "openbsd": true, "plan9": true,
+	"solaris": true, "wasip1": true, "windows": true,
+}
+
+var knownGOARCH = map[string]bool{
+	"386": true, "amd64": true, "amd64p32": true, "arm": true,
+	"arm64": true, "arm64be": true, "armbe": true, "loong64": true,
+	"mips": true, "mips64": true, "mips64le": true, "mips64p32": true,
+	"mips64p32le": true, "mipsle": true, "ppc": true, "ppc64": true,
+	"ppc64le": true, "riscv": true, "riscv64": true, "s390": true,
+	"s390x": true, "sparc": true, "sparc64": true, "wasm": true,
+}
+
 // spread attributes each diagnostic to the result whose path its
 // span names; a diagnostic with no matching — or no — span attaches
 // to first. Unit-level diagnostics carry the span of the file they
@@ -453,6 +519,11 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 		r := results[i]
 		if ds := pathDiags(in.Path); len(ds) > 0 {
 			r.Diagnostics = append(r.Diagnostics, ds...)
+			failed = true
+			continue
+		}
+		if d := platformFileDiag(in.Path); d != nil {
+			r.Diagnostics = append(r.Diagnostics, *d)
 			failed = true
 			continue
 		}

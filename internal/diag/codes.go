@@ -250,6 +250,27 @@ path, not to a .gom source position.`,
 	},
 
 	{
+		Code:     "E0004",
+		Severity: SeverityError,
+		Title:    "platform-constrained file name",
+		Phase:    PhaseDriver,
+		Spec:     "12",
+		Explanation: `A .gom file whose base name ends in a Go build-constraint suffix
+("_GOOS", "_GOARCH", or "_GOOS_GOARCH" — for example value_linux.gom)
+is refused before compilation. The generated Go file would carry the
+constraint, but gom compiles every sibling .gom into one package unit
+unconditionally, so the same name would either collide across
+platform-specific siblings or silently drop out of the package on
+other platforms. Platform-specific implementations belong in Go:
+declare the signature once with @extern in .gom and write the bodies
+in hand-written constraint-suffixed .go files of the same package —
+the Go toolchain checks platform coverage at build time (spec section
+12, docs/decisions/2026-12-03-platform-constrained-gom-files.md).`,
+		Example: `// value_linux.gom — refused: write the platform-specific body
+// in a hand-written value_linux.go backing an @extern declaration`,
+	},
+
+	{
 		Code:     "E0101",
 		Severity: SeverityError,
 		Title:    "syntax error",

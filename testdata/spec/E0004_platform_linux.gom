@@ -1,0 +1,5 @@
+package ex
+
+// The file name itself is the case: value_linux-style suffixes are
+// refused before parsing, so this body never compiles.
+fn f () -> Int = 1
