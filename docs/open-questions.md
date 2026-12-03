@@ -30,10 +30,11 @@
 ### ツール
 
 
-- [ ] record literal field名を `gom inspect` のforward hit modelへ入れるか: `{ scan_comments = true, ... }` のfield名はouter record型だけを返し、field symbol/definitionへ進めない。reference indexとは別にfield occurrenceのhit modelを決める。wave83 lane Cとして採択済み（[wave82 lane A検証](sketch/2026-12-03-wave82-lane-a-inspect-dogfood-verify.md)、[wave83 prompts](sketch/2026-12-03-wave83-prompts.md)）
 
 - [ ] `gom fix` でも `.gomi` 適合検査を走らせるか（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)）。2026-11-24 wave43 lane E で再確認 — 状況不変、保留を維持
 
+
+- [ ] error recovery suppression matrix（phase横断の回復とcascade抑制）を採用するか: wave83 lane Dで設計材料（damage分類・suppression matrix・fixture規約）を作成済み。採否は未決で、2〜3件のprototype fixtureで独立性原則が観測可能か確かめる再評価laneが前提（[設計](sketch/2026-12-04-wave83-lane-d-suppression-matrix-design.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 

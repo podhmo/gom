@@ -55,5 +55,3 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 
 （見つけたバグはここに `- [ ]` で足す）
 
-- [x] **INSPECT-RECORD-TYPE-HIT qualified record literalのtype名をimplementation jumpへ載せる**: `ast.BadExpr { ... }` の `BadExpr` 位置がouter expression型だけを返しsymbol/definitionを持たない。type-hit modelの実装ずれを直す（依存: なし、[gap](docs/implementation-gaps.md)）
-- [x] **INSPECT-BUILTIN-OPTION-DEF builtin `Option` constructorのdefinition位置を決める**: `Some` / `None` がconstructor hitでもdefinitionを持たない。compiler-owned representationにsource identityを持たせるか、definitionなしを仕様化するか決める（依存: なし、[gap](docs/implementation-gaps.md)）
