@@ -58,7 +58,20 @@ func gomShowInit_Transparent() {
 //line type_visibility/a.gom:7
 	_ = rt.RegisterShowVariant(rt.TypeOf[Transparent_B](), "B")
 //line type_visibility/a.gom:7
-	_ = rt.RegisterADT(rt.TypeOf[Transparent](), 0, rt.ADTVariantSchema{Name: "A", Type: rt.TypeOf[Transparent_A](), Construct: func(args ...any) any { return Transparent_A{} }}, rt.ADTVariantSchema{Name: "B", Type: rt.TypeOf[Transparent_B](), Construct: func(args ...any) any { return Transparent_B{} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[Transparent](),
+		0,
+		rt.ADTVariantSchema{
+			Name:      "A",
+			Type:      rt.TypeOf[Transparent_A](),
+			Construct: func(args ...any) any { return Transparent_A{} },
+		},
+		rt.ADTVariantSchema{
+			Name:      "B",
+			Type:      rt.TypeOf[Transparent_B](),
+			Construct: func(args ...any) any { return Transparent_B{} },
+		},
+	)
 //line type_visibility/a.gom:7
 }
 
@@ -91,7 +104,27 @@ func gomShowInit_Abstract() {
 //line type_visibility/a.gom:10
 	_ = rt.RegisterShowVariant(rt.TypeOf[abstract_D](), "D")
 //line type_visibility/a.gom:10
-	_ = rt.RegisterADT(rt.TypeOf[Abstract](), 0, rt.ADTVariantSchema{Name: "C", Type: rt.TypeOf[abstract_C](), Fields: []rt.ADTFieldSchema{{Name: "v"}}, Construct: func(args ...any) any { return abstract_C{V: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "D", Type: rt.TypeOf[abstract_D](), Construct: func(args ...any) any { return abstract_D{} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[Abstract](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "C",
+			Type: rt.TypeOf[abstract_C](),
+			Fields: []rt.ADTFieldSchema{
+				{Name: "v"},
+			},
+			Construct: func(args ...any) any {
+				return abstract_C{
+					V: args[0].(int64),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name:      "D",
+			Type:      rt.TypeOf[abstract_D](),
+			Construct: func(args ...any) any { return abstract_D{} },
+		},
+	)
 //line type_visibility/a.gom:10
 }
 
@@ -120,7 +153,20 @@ func gomShowInit_hiddenSum() {
 //line type_visibility/a.gom:13
 	_ = rt.RegisterShowVariant(rt.TypeOf[hiddenSum_F](), "F")
 //line type_visibility/a.gom:13
-	_ = rt.RegisterADT(rt.TypeOf[hiddenSum](), 0, rt.ADTVariantSchema{Name: "E", Type: rt.TypeOf[hiddenSum_E](), Construct: func(args ...any) any { return hiddenSum_E{} }}, rt.ADTVariantSchema{Name: "F", Type: rt.TypeOf[hiddenSum_F](), Construct: func(args ...any) any { return hiddenSum_F{} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[hiddenSum](),
+		0,
+		rt.ADTVariantSchema{
+			Name:      "E",
+			Type:      rt.TypeOf[hiddenSum_E](),
+			Construct: func(args ...any) any { return hiddenSum_E{} },
+		},
+		rt.ADTVariantSchema{
+			Name:      "F",
+			Type:      rt.TypeOf[hiddenSum_F](),
+			Construct: func(args ...any) any { return hiddenSum_F{} },
+		},
+	)
 //line type_visibility/a.gom:13
 }
 

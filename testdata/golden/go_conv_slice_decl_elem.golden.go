@@ -48,7 +48,20 @@ func gomShowInit_sum() {
 //line go_conv_slice_decl_elem.gom:8
 	_ = rt.RegisterShowVariant(rt.TypeOf[sum_B](), "B")
 //line go_conv_slice_decl_elem.gom:8
-	_ = rt.RegisterADT(rt.TypeOf[sum](), 0, rt.ADTVariantSchema{Name: "A", Type: rt.TypeOf[sum_A](), Construct: func(args ...any) any { return sum_A{} }}, rt.ADTVariantSchema{Name: "B", Type: rt.TypeOf[sum_B](), Construct: func(args ...any) any { return sum_B{} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[sum](),
+		0,
+		rt.ADTVariantSchema{
+			Name:      "A",
+			Type:      rt.TypeOf[sum_A](),
+			Construct: func(args ...any) any { return sum_A{} },
+		},
+		rt.ADTVariantSchema{
+			Name:      "B",
+			Type:      rt.TypeOf[sum_B](),
+			Construct: func(args ...any) any { return sum_B{} },
+		},
+	)
 //line go_conv_slice_decl_elem.gom:8
 }
 

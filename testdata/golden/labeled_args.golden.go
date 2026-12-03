@@ -37,7 +37,29 @@ func gomShowInit_tx() {
 //line labeled_args.gom:15
 	_ = rt.RegisterShowVariant(rt.TypeOf[tx_Noop](), "Noop")
 //line labeled_args.gom:15
-	_ = rt.RegisterADT(rt.TypeOf[tx](), 0, rt.ADTVariantSchema{Name: "Transfer", Type: rt.TypeOf[tx_Transfer](), Fields: []rt.ADTFieldSchema{{Name: "to"}, {Name: "amount"}}, Construct: func(args ...any) any { return tx_Transfer{To: args[0].(string), Amount: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "Noop", Type: rt.TypeOf[tx_Noop](), Construct: func(args ...any) any { return tx_Noop{} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[tx](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "Transfer",
+			Type: rt.TypeOf[tx_Transfer](),
+			Fields: []rt.ADTFieldSchema{
+				{Name: "to"},
+				{Name: "amount"},
+			},
+			Construct: func(args ...any) any {
+				return tx_Transfer{
+					To:     args[0].(string),
+					Amount: args[1].(int64),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name:      "Noop",
+			Type:      rt.TypeOf[tx_Noop](),
+			Construct: func(args ...any) any { return tx_Noop{} },
+		},
+	)
 //line labeled_args.gom:15
 }
 

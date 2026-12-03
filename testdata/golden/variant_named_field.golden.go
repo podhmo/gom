@@ -32,7 +32,27 @@ func gomShowInit_shape() {
 //line variant_named_field.gom:15
 	_ = rt.RegisterShowVariant(rt.TypeOf[shape_Empty](), "Empty")
 //line variant_named_field.gom:15
-	_ = rt.RegisterADT(rt.TypeOf[shape](), 0, rt.ADTVariantSchema{Name: "Circle", Type: rt.TypeOf[shape_Circle](), Fields: []rt.ADTFieldSchema{{Name: "r"}}, Construct: func(args ...any) any { return shape_Circle{R: args[0].(float64)} }}, rt.ADTVariantSchema{Name: "Empty", Type: rt.TypeOf[shape_Empty](), Construct: func(args ...any) any { return shape_Empty{} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[shape](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "Circle",
+			Type: rt.TypeOf[shape_Circle](),
+			Fields: []rt.ADTFieldSchema{
+				{Name: "r"},
+			},
+			Construct: func(args ...any) any {
+				return shape_Circle{
+					R: args[0].(float64),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name:      "Empty",
+			Type:      rt.TypeOf[shape_Empty](),
+			Construct: func(args ...any) any { return shape_Empty{} },
+		},
+	)
 //line variant_named_field.gom:15
 }
 
@@ -65,7 +85,18 @@ func gomShowInit_pair() {
 //line variant_named_field.gom:31
 	_ = rt.RegisterShowVariant(rt.TypeOf[pair_MkPair[any]](), "MkPair", "fst", "snd")
 //line variant_named_field.gom:31
-	_ = rt.RegisterADT(rt.TypeOf[pair[any]](), 1, rt.ADTVariantSchema{Name: "MkPair", Type: rt.TypeOf[pair_MkPair[any]](), Fields: []rt.ADTFieldSchema{{Name: "fst"}, {Name: "snd"}}})
+	_ = rt.RegisterADT(
+		rt.TypeOf[pair[any]](),
+		1,
+		rt.ADTVariantSchema{
+			Name: "MkPair",
+			Type: rt.TypeOf[pair_MkPair[any]](),
+			Fields: []rt.ADTFieldSchema{
+				{Name: "fst"},
+				{Name: "snd"},
+			},
+		},
+	)
 //line variant_named_field.gom:31
 }
 

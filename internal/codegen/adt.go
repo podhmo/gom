@@ -41,9 +41,13 @@ type adtUseScan struct {
 // declarations are skipped so test-only usage does not add production
 // binary or initialization cost.
 func (g *gen) scanADTUses(f *core.File) *adtUseScan {
+	return scanADTUses(f, g.localT)
+}
+
+func scanADTUses(f *core.File, localT map[string]bool) *adtUseScan {
 	s := &adtUseScan{
 		owners: map[string]*adtOwnerInfo{},
-		localT: g.localT,
+		localT: localT,
 		uses:   map[string]*adtInstantiation{},
 	}
 	for _, d := range f.Decls {
@@ -385,7 +389,12 @@ func (g *gen) adtConstructorRegistrations(scan *adtUseScan) {
 			continue
 		}
 		owner := g.exprString(g.goType(inst.con))
-		g.raw("var _ = " + g.pkgQual(rtPath) + "RegisterADTConstructors(" + g.pkgQual(rtPath) + "TypeOf[" + owner + "](), " + strings.Join(parts, ", ") + ")")
+		var call strings.Builder
+		call.WriteString("var _ = " + g.pkgQual(rtPath) + "RegisterADTConstructors(\n")
+		call.WriteString(g.pkgQual(rtPath) + "TypeOf[" + owner + "](),\n")
+		call.WriteString(strings.Join(parts, ",\n"))
+		call.WriteString(",\n)")
+		g.raw(call.String())
 		g.nl()
 		g.nl()
 	}
@@ -398,34 +407,76 @@ func (g *gen) adtConstructorRegistration(owner *types.Con, use *adtCtorUse) (str
 			return "", false
 		}
 	}
-	var fields strings.Builder
+	var out strings.Builder
+	out.WriteString(g.pkgQual(rtPath) + "ADTConstructor{\n")
+	out.WriteString("Name: " + strconv.Quote(use.sym.Name) + ",\n")
+	out.WriteString("Type: " + g.pkgQual(rtPath) + "TypeOf[" + vtype + "](),\n")
 	if len(use.fields) > 0 {
 		names := make([]string, len(use.fields))
 		for i := range use.fields {
 			names[i] = adtFieldSchema(&use.fields[i])
 		}
-		fields.WriteString(", Fields: []" + g.pkgQual(rtPath) + "ADTFieldSchema{" + strings.Join(names, ", ") + "}")
+		out.WriteString("Fields: []" + g.pkgQual(rtPath) + "ADTFieldSchema{\n")
+		out.WriteString(strings.Join(names, ",\n"))
+		out.WriteString(",\n},\n")
 	}
+	out.WriteString("Construct: " + g.adtConstructionClosure(vtype, use.fields) + ",\n")
+	out.WriteString("}")
+	return out.String(), true
+}
 
-	var lit strings.Builder
-	lit.WriteString("func(args ...any) any { return ")
-	lit.WriteString(vtype)
-	lit.WriteString("{")
-	for i := range use.fields {
-		f := &use.fields[i]
-		if i > 0 {
-			lit.WriteString(", ")
+// UnitADTOverlay is the package-unit aggregate of concrete generic-ADT
+// constructor metadata uses. The scan type is opaque to callers outside
+// codegen; build computes it once after lowering every member and hands
+// it to the single file chosen to emit the overlay.
+type UnitADTOverlay struct {
+	scan *adtUseScan
+}
+
+// ScanUnitADTOverlay merges the production-side ADT constructor uses of
+// one package unit. Test-only files do not contribute production binary
+// or initialization cost.
+func ScanUnitADTOverlay(files []*core.File) *UnitADTOverlay {
+	localT := map[string]bool{}
+	for _, f := range files {
+		if f == nil {
+			continue
 		}
-		lit.WriteString(g.tfieldName(f))
-		lit.WriteString(": args[")
-		lit.WriteString(strconv.Itoa(i))
-		lit.WriteString("].(")
-		lit.WriteString(g.exprString(g.goType(f.Type)))
-		lit.WriteString(")")
+		for _, d := range f.Decls {
+			if td, ok := d.(*core.TypeDecl); ok && td.Sym != nil {
+				localT[td.Sym.Name] = true
+			}
+		}
+		if f.Unit != nil {
+			for name := range f.Unit.Types {
+				localT[name] = true
+			}
+		}
 	}
-	lit.WriteString("} }")
-
-	return g.pkgQual(rtPath) + "ADTConstructor{Name: " + strconv.Quote(use.sym.Name) +
-		", Type: " + g.pkgQual(rtPath) + "TypeOf[" + vtype + "]()" +
-		fields.String() + ", Construct: " + lit.String() + "}", true
+	merged := &adtUseScan{
+		owners: map[string]*adtOwnerInfo{},
+		localT: localT,
+		uses:   map[string]*adtInstantiation{},
+	}
+	for _, f := range files {
+		if f == nil || f.TestOnlyFile {
+			continue
+		}
+		s := scanADTUses(f, localT)
+		for key, inst := range s.uses {
+			dst := merged.ensureInstantiation(inst.con)
+			// ensureInstantiation keys by owner plus concrete type string;
+			// use the scan's key only for deterministic lookup of identical
+			// instantiations. The constructor tables then merge by name.
+			if existing := merged.uses[key]; existing != nil {
+				dst = existing
+			}
+			for name, use := range inst.ctors {
+				if _, ok := dst.ctors[name]; !ok {
+					dst.ctors[name] = use
+				}
+			}
+		}
+	}
+	return &UnitADTOverlay{scan: merged}
 }
