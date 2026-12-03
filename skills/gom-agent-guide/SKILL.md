@@ -381,6 +381,8 @@ fn main () -> Unit = {
 
 Compile: `gom build shapes.gom` → `shapes.go` → `go run .`
 
+File names must not end in a Go build-constraint suffix (`_GOOS`, `_GOARCH`, or `_GOOS_GOARCH` — e.g. `value_linux.gom`): they are refused with E0004 because the generated `.go` would silently become platform-constrained while gom compiles every sibling unconditionally. Platform-specific implementations belong in Go — see `references/go-boundary.md` for the `@extern` backing pattern.
+
 ## try and |?>
 
 ```gom

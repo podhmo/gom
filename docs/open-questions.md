@@ -20,7 +20,7 @@
 
 ### Go 相互運用
 
-- [ ] ADT constructor metadata overlayの残り制限をどこまで解消するか: wave78 lane M1の残件。(1) imported Gom packageのgeneric ADTがtype declaration fieldにだけ現れconstructor useがない場合、unit内でowner variant payload shapeを再構成できずoverlayを出せない（schemaはdefining packageのregistrationから見える）、(2) 同じconcrete instantiationの複数file重複emit、(3) metadata行が長い1行のgenerated expressionでreadabilityが低い。adapter適用が進んで実害が観測されたら対応を決める（[lane M1検証](sketch/2026-12-03-wave78-lane-m1-adt-metadata-verify.md)）。wave79 lane Dで再評価: goast側適用が未着手のため需要未観測、3件とも見送り。adapter適用後に再評価する（[再評価](sketch/2026-12-03-wave79-lane-d-adt-meta-reeval.md)）
+- [ ] ADT constructor metadata overlayの残り制限をどこまで解消するか: wave78 lane M1の残件。(1) imported Gom packageのgeneric ADTがtype declaration fieldにだけ現れconstructor useがない場合、unit内でowner variant payload shapeを再構成できずoverlayを出せない（schemaはdefining packageのregistrationから見える）、(2) 同じconcrete instantiationの複数file重複emit、(3) metadata行が長い1行のgenerated expressionでreadabilityが低い。adapter適用が進んで実害が観測されたら対応を決める（[lane M1検証](sketch/2026-12-03-wave78-lane-m1-adt-metadata-verify.md)）。wave79 lane Dは実査として成立せず、実施しなかった扱いで取り下げ。wave80以降へ持ち越す（[wave80 prompts](sketch/2026-12-03-wave80-prompts.md)）
 
 
 ### 最適化
@@ -29,6 +29,8 @@
 
 
 ### ツール
+
+- [ ] 診断UXの位置表示の残件をどこまでやるか: wave80採否インタビューでpodhmo指定。(b) 位置を持たないdriver診断（E0001-E0004系）でもファイル位置表示、(c) `--format text` のsnippet/行番号表示の改善、(d) go buildエラーの `.gom` 位置変換の改善。実現しやすさと利便性を評価して採否を決める。主項目のruntime error file:line:col表示はRT-POS-UXとしてTODO登録済み
 
 - [ ] `gom inspect` を reference index / rename / workspace search / registry doc searchへ広げるか: dependency `.gomi` definitionはwave75 lane Iでproduction統合済み。wave78 lane I2のdogfoodで、cross-package implementation jumpは次 vertical sliceとして採択した（[decision](decisions/2026-12-03-gom-inspect-next-vertical-slice.md)、[lane I2検証](sketch/2026-12-03-wave78-lane-i2-inspect-dogfood-verify.md)）。reference index、rename、workspace fuzzy search、registry doc searchの採否はimplementation jumpのdogfood後に再評価する。implementation jumpはwave79 lane Aで実装済み（[検証](sketch/2026-12-03-wave79-lane-a-impl-jump-verify.md)）
 

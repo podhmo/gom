@@ -24,8 +24,8 @@
 
 ### compiler
 
-- [x] **INSPECT-IMPL-JUMP `gom inspect` cross-package implementation jumpを実装する**: [gom-inspect-next-vertical-slice](docs/decisions/2026-12-03-gom-inspect-next-vertical-slice.md) に従い、dependency packageの `.gom` implementationが利用できるとき imported symbolのdefinitionを `.gomi` ではなく `.gom` declarationへ辿れるようにする。少なくとも `fn` とtype/constructorを対象、sourceがない・対応を特定できない場合は `.gomi` fallback。references/rename/workspace searchは対象外（依存: なし）
-- [x] **BUILD-TAG-REJECT platform条件付き `.gom` ファイル名を診断で拒否する**: [platform-constrained-gom-files](docs/decisions/2026-12-03-platform-constrained-gom-files.md) に従い、`_GOOS`/`_GOARCH`/`_GOOS_GOARCH` suffix付き `.gom` を unsupported として拒否する。判定規則はGoの `goodOSArchFile` 相当に揃え、診断は「platform固有の実装はGoで書く」旨と `@extern` backingパターンへのreferenceを示す（依存: なし）
+- [ ] **RT-POS-UX runtime error / eval panic で `.gom` の file:line:col を表示する**: 以前どこかで見送られた診断UX件。runtime errorやeval panicの位置が生成Goやbyte offsetではなく `.gom` の file:line:col で表示されるようにする。位置対応の基盤は `//line` directiveとsource-location correspondenceにある。調査と実装費用の見積もりから（依存: なし）
+
 
 
 ### examples
