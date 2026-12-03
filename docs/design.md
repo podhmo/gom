@@ -250,8 +250,8 @@ gom/
 ├── stdlib/           Gom で書いた標準ライブラリ（list, option, result, cmp, str）。各パッケージに .gomi。
 │                     types.go が手書きの Go 表現、.go / _test.go は `gom build` / `gom test` の生成物でコミットする
 │                     bench_test.go は生成物を直接測る手書きのベンチ（P5-3、[decision](decisions/2026-11-05-generated-code-benchmark-harness.md)）
-├── editor/           エディタ同梱物（emacs モード）
-├── tree-sitter-gom/  tree-sitter 文法（シンタックスハイライト用）
+├── editor/           エディタ同梱物（emacs モード、tree-sitter CLI を使った HTML 出力）
+├── tree-sitter-gom/  tree-sitter 文法と共有 highlight query（シンタックスハイライト用）
 ├── examples/         実行可能なユースケース（gist-cli — 7 節）。`module-layout` は copy templateではなく publishable library / consumer / generated artifact配置の参照例（[decision](decisions/2026-12-02-v010-project-template-and-module-layout.md)）
 ├── tutorial/         実行可能 tutorial 章（7 節）。`internal/tool/tutorialsite` が README の step table と fixture から static HTML を生成し、生成先 `tutorial/_site/` は commit しない。公開 Pages は main 由来の latest-only / unversioned documentation入口とする（[decision](decisions/2026-12-02-public-docs-latest-only.md)）
 ├── experiments/      設計検証のスクラッチ置き場
