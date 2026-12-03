@@ -317,3 +317,85 @@ fn main () -> Unit = ignore (dep.twice (fn n -> n + 1) 0)
 		t.Fatalf("generalized let doc = %#v", got["doc"])
 	}
 }
+
+func TestInspectHoverTypeAnnotationAndCtorPatternHits(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := writeFiles(t, map[string]string{
+		"dep/go.mod": "module example.com/dep\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"dep/dep.gomi": `package dep
+
+type Shape =
+  | Circle (r: Float)
+`,
+		"dep/dep.gom": `package dep
+
+/// A shape.
+type Shape =
+  | Circle (r: Float)
+`,
+		"app/go.mod": "module example.com/app\n\ngo 1.27\n\nrequire (\n\texample.com/dep v0.0.0\n\tgithub.com/podhmo/gom v0.0.0\n)\n\nreplace example.com/dep => ../dep\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"app/main.gom": `package main
+
+import dep "example.com/dep"
+
+fn describe (s: dep.Shape) -> String = match s {
+  dep.Circle r -> "circle"
+}
+
+fn main () -> Unit = ignore (describe (dep.Circle 1.0))
+`,
+	})
+	mainLoc := filepath.Join(dir, "app", "main.gom")
+	depGom := filepath.Join(dir, "dep", "dep.gom")
+
+	inspect := func(lineText string, line int, token string) map[string]any {
+		t.Helper()
+		col := strings.Index(lineText, token) + 1
+		loc := fmt.Sprintf("%s:%d:%d", mainLoc, line, col)
+		code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+		if code != 0 || errout != "" {
+			t.Fatalf("hover %s = code %d stderr %q, want success; out=%s", loc, code, errout, out)
+		}
+		var got map[string]any
+		if err := json.Unmarshal([]byte(out), &got); err != nil {
+			t.Fatalf("hover %s JSON: %v\n%s", loc, err, out)
+		}
+		return got
+	}
+
+	typeLine := `fn describe (s: dep.Shape) -> String = match s {`
+	got := inspect(typeLine, 5, "Shape")
+	if got["found"] != true || got["type"] != "example.com/dep.Shape" {
+		t.Fatalf("type annotation hover = %#v", got)
+	}
+	sym := got["symbol"].(map[string]any)
+	if sym["kind"] != "type" || sym["name"] != "Shape" {
+		t.Fatalf("type annotation symbol = %#v", sym)
+	}
+	def := sym["definition"].(map[string]any)
+	if def["file"] != depGom {
+		t.Fatalf("type annotation definition file = %#v, want implementation %s", def, depGom)
+	}
+
+	ctorLine := `  dep.Circle r -> "circle"`
+	got = inspect(ctorLine, 6, "Circle")
+	if got["found"] != true {
+		t.Fatalf("ctor pattern hover = %#v", got)
+	}
+	sym = got["symbol"].(map[string]any)
+	if sym["kind"] != "ctor" || sym["name"] != "Circle" {
+		t.Fatalf("ctor pattern symbol = %#v", sym)
+	}
+	def = sym["definition"].(map[string]any)
+	if def["file"] != depGom {
+		t.Fatalf("ctor pattern definition file = %#v, want implementation %s", def, depGom)
+	}
+	span := got["span"].(map[string]any)
+	start := span["start"].(map[string]any)
+	if start["line"] != float64(6) || start["col"] != float64(3) {
+		t.Fatalf("ctor pattern span start = %#v, want line 6 col 3", start)
+	}
+}
