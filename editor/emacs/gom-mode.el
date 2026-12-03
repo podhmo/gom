@@ -119,7 +119,7 @@ back to regexp font-lock, `gom-indent-line' and
   "Reserved words (docs/grammar.ebnf 2.2).")
 
 (defconst gom-builtin-functions
-  '("assert" "assert_eq" "todo" "not" "show" "compare")
+  '("assert" "assert_eq" "snapshot" "todo" "not" "show" "compare")
   "Ordinary functions provided by the language (spec 1.1, 11.4).")
 
 (defconst gom--not-after-dot "\\(?:^\\|[^.[:alnum:]_]\\)"
@@ -144,12 +144,39 @@ After `.' any keyword is a plain member name (`Chan.send').")
         (setq found t)))
     found))
 
+(defconst gom--method-fn-head
+  "^\\(?:@method\\(?:[ \t]*([^)\n]*)\\)?[ \t;]+\\)?fn\\_>"
+  "Start of a top-level function, optionally after an inline @method.")
+
+(defun gom--receiver-first-name (fn-end)
+  "Match a receiver-first function name after FN-END."
+  (save-excursion
+    (goto-char fn-end)
+    (let ((state (syntax-ppss)))
+      (when (and (zerop (car state)) (not (nth 8 state)))
+        (forward-comment (point-max))
+        (when (eq (char-after) ?\()
+          (let ((end (ignore-errors (scan-sexps (point) 1))))
+            (when end
+              (goto-char end)
+              (forward-comment (point-max))
+              (looking-at "\\([[:lower:]_][[:alnum:]_]*\\)[ \t\r\n]*("))))))))
+
+(defun gom--font-lock-method-name (limit)
+  "Find a receiver-first function name before LIMIT."
+  (catch 'found
+    (while (re-search-forward gom--method-fn-head limit t)
+      (when (and (gom--receiver-first-name (point))
+                 (<= (match-end 1) limit))
+        (goto-char (match-end 1))
+        (throw 'found t)))))
+
 (defconst gom-font-lock-keywords
   `(;; doc comments
     (gom--doc-comment-matcher 0 'gom-doc-comment-face t)
     ;; ${...} inside strings
     (gom--interpolation-matcher 0 'gom-interpolation-face t)
-    ;; attributes: @test @tailrec
+    ;; attributes: @test @tailrec @extern @method
     ("@[[:alpha:]_][[:alnum:]_]*" . font-lock-preprocessor-face)
     ;; keywords (not after `.')
     (,(concat gom--not-after-dot "\\(" (regexp-opt gom-keywords 'words) "\\)")
@@ -157,8 +184,9 @@ After `.' any keyword is a plain member name (`Chan.send').")
     ;; fn NAME (  — declarations and extern items; lambdas have no name
     ("\\_<fn[ \t]+\\([[:alpha:]_][[:alnum:]_]*\\)[ \t]*("
      1 font-lock-function-name-face)
-    ;; type NAME
-    ("\\_<type[ \t]+\\([[:upper:]][[:alnum:]_]*\\)" 1 font-lock-type-face)
+    (gom--font-lock-method-name 1 font-lock-function-name-face)
+    ;; type NAME / type alias NAME
+    ("\\_<type[ \t]+\\(?:alias[ \t]+\\)?\\([[:upper:]][[:alnum:]_]*\\)" 1 font-lock-type-face)
     ;; let NAME
     ("\\_<let[ \t]+\\([[:lower:]_][[:alnum:]_]*\\)" 1 font-lock-variable-name-face)
     ;; package NAME / import [go] ALIAS "path"
@@ -306,11 +334,19 @@ OPENER bounds the search: lines before it belong to an outer level."
 
 ;;; Imenu
 
+(defun gom--imenu-method-name ()
+  "Search backward for a top-level receiver-first function name."
+  (catch 'found
+    (while (re-search-backward gom--method-fn-head nil t)
+      (when (gom--receiver-first-name (match-end 0))
+        (throw 'found t)))))
+
 (defvar gom-imenu-generic-expression
   '(("Test" "^test[ \t]+\\(\"[^\"\n]*\"\\)" 1)
     ("Let" "^let[ \t]+\\([[:lower:]_][[:alnum:]_]*\\)" 1)
-    ("Type" "^type[ \t]+\\([[:upper:]][[:alnum:]_]*\\)" 1)
+    ("Type" "^type[ \t]+\\(?:alias[ \t]+\\)?\\([[:upper:]][[:alnum:]_]*\\)" 1)
     ("Extern" "^[ \t]+fn[ \t]+\\([[:alpha:]_][[:alnum:]_]*\\)[ \t]*(" 1)
+    (nil gom--imenu-method-name 1)
     (nil "^fn[ \t]+\\([[:alpha:]_][[:alnum:]_]*\\)" 1))
   "Imenu entries for top-level Gom declarations.")
 

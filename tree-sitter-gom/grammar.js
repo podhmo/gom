@@ -19,6 +19,8 @@
  *       (`if c\n{ }`), where the reference grammar reports an error.
  *     - `let pat [: T] = e` carries the type annotation the real parser
  *       accepts (docs/problems/2026-11-02-let-type-annotation.md).
+ *     - A receiver-first `fn` signature is accepted without requiring the
+ *       sibling `@method` attribute (the grammar cannot correlate them).
  */
 
 /// <reference types="tree-sitter-cli/dsl" />
@@ -90,14 +92,20 @@ module.exports = grammar({
       ),
     ),
 
-    attribute: $ => seq('@', $.member_name),
+    attribute: $ => seq(
+      '@',
+      $.member_name,
+      // Newlines are extras here. The compiler also skips explicit separators.
+      repeat(';'),
+      optional(seq('(', $.uident, ')', repeat(';'))),
+    ),
 
     _sep: $ => repeat1(choice($._nl, ';')),
 
     import_decl: $ => seq(
       'import',
       optional('go'),
-      optional($.ident),
+      optional(choice($.ident, '_')),
       $.string,
     ),
 
@@ -159,8 +167,12 @@ module.exports = grammar({
 
     fn_decl: $ => seq($.fn_sig, '=', $.expr),
 
+    // A leading parameter group is the receiver of an @method
+    // declaration. The editor grammar cannot make it conditional on the
+    // attribute (the attribute is a sibling node), so it stays lenient.
     fn_sig: $ => seq(
       'fn',
+      optional(field('receiver', $.fn_param)),
       field('name', $.ident),
       $.fn_param,
       repeat($.fn_param),
@@ -438,8 +450,10 @@ module.exports = grammar({
 
     select_arm: $ => choice($.recv_arm, $.send_arm, $.default_arm),
 
+    // The compiler keeps non-variable patterns in the AST so check can
+    // reject them as E0704; the editor grammar mirrors that recovery.
     recv_arm: $ => seq(
-      choice($.ident, '_'),
+      $.pattern,
       '\u003c-',
       $.expr,
       '-\u003e',
@@ -566,6 +580,7 @@ module.exports = grammar({
       $.head_arg_expr,
       prec(1, seq('~', $.ident, ':', $.head_arg_expr)),
       seq('~', $.ident),
+      seq('~', '..', $.head_arg_expr),
     ),
 
     head_arg_expr: $ => choice(prec(1, $.paren_expr), $.head_simple_expr),
