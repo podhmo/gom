@@ -506,10 +506,22 @@ func ParseGoErrorLine(line string) (file string, lineno, col int, msg string, ok
 // parseable line at all.
 func GoToolDiagnostics(lines []string, tool string, idx *GoPosIndex) []diag.Diagnostic {
 	var out []diag.Diagnostic
+	last := -1
+	detailLabel := tool + " output"
 	for _, chunk := range lines {
 		for line := range strings.SplitSeq(strings.TrimRight(chunk, "\n"), "\n") {
-			if line == "" || strings.HasPrefix(line, "# ") {
+			if line == "" {
+				last = -1
+				continue
+			}
+			if strings.HasPrefix(line, "# ") {
+				last = -1
 				continue // "# pkg [pkg.test]" headers name the package
+			}
+			trimmed := strings.TrimLeft(line, " \t")
+			if trimmed != line && last >= 0 {
+				appendDetailLine(&out[last], detailLabel, trimmed)
+				continue
 			}
 			dg := diag.Error("E0001", tool+" reported a build error").
 				From(diag.SourceGo).
@@ -541,8 +553,11 @@ func GoToolDiagnostics(lines []string, tool string, idx *GoPosIndex) []diag.Diag
 						}
 					}
 				}
+			} else {
+				dg = dg.AddDetail(detailLabel, trimmed)
 			}
 			out = append(out, dg)
+			last = len(out) - 1
 		}
 	}
 	if len(out) == 0 {
@@ -551,6 +566,17 @@ func GoToolDiagnostics(lines []string, tool string, idx *GoPosIndex) []diag.Diag
 			Set("tool", tool))
 	}
 	return out
+}
+
+// appendDetailLine appends one line to the current detail group,
+// opening that group when needed. Consecutive Go tool continuation
+// lines belong in one group rather than one repeated label per line.
+func appendDetailLine(d *diag.Diagnostic, label, line string) {
+	if n := len(d.Details); n > 0 && d.Details[n-1].Label == label {
+		d.Details[n-1].Lines = append(d.Details[n-1].Lines, line)
+		return
+	}
+	d.Details = append(d.Details, diag.Detail{Label: label, Lines: []string{line}})
 }
 
 // resolveSpans renders candidate spans the way diagnostics carry

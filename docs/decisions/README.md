@@ -360,6 +360,7 @@
 | [w0501-refset-precision](2026-12-02-w0501-refset-precision.md) | W0501 `Ref.set` precision | 採用 |
 | [adt-adapter-metadata-layer](2026-12-03-adt-adapter-metadata-layer.md) | ADT adapter support は compiler-generated metadata layer に置く | 採用（wave78 lane M1で実装） |
 | [adt-constructor-metadata-overlay](2026-12-03-adt-constructor-metadata-overlay.md) | ADT constructor metadata は schema registration と concrete-use overlay に分ける | 採用（wave78 lane M1で実装） |
+| [driver-gotool-diagnostic-positions](2026-12-03-driver-gotool-diagnostic-positions.md) | driver / Go tool 診断の位置と text 詳細表示 | 採用・実装済み（wave80 lane A1、検証: [sketch](../sketch/2026-12-03-wave80-lane-a1-pos-ux-eval-verify.md)） |
 | [generated-code-performance-suite-scope](2026-12-03-generated-code-performance-suite-scope.md) | generated-code performance suiteは現行の小さいpair benchmarkのまま維持する | 採用 |
 | [go-compatible-declaration-surface](2026-12-03-go-compatible-declaration-surface.md) | Go互換宣言面は `.gom` へ広げず adapter 層へ置く | 採用 |
 | [go-primitive-surface-ownership](2026-12-03-go-primitive-surface-ownership.md) | Go primitive surface は compiler-owned boundary と adapter に分ける | 採用 |

@@ -427,7 +427,7 @@ Flags:`)
 		rep := diag.Report{Files: []string{displayPath}}
 		if _, err := io.WriteString(stdout, text); err != nil {
 			rep.Diagnostics = append(rep.Diagnostics,
-				diag.Error("E0003", "output could not be written").Set("error", err.Error()))
+				outputWriteDiag(err))
 		}
 		if err := emitReport(stderr, *format, rep, map[string][]byte{displayPath: []byte(text)}, nil); err != nil {
 			fmt.Fprintf(stderr, "gom info: %v\n", err)
@@ -467,7 +467,7 @@ Flags:`)
 		rep := diag.Report{Files: []string{displayPath}}
 		if _, err := stdout.Write(src); err != nil {
 			rep.Diagnostics = append(rep.Diagnostics,
-				diag.Error("E0003", "output could not be written").Set("error", err.Error()))
+				outputWriteDiag(err))
 		}
 		srcs := map[string][]byte{displayPath: src}
 		if err := emitReport(stderr, *format, rep, srcs, nil); err != nil {
@@ -624,7 +624,7 @@ Flags:`)
 	}
 	for _, e := range writeErrs {
 		rep.Diagnostics = append(rep.Diagnostics,
-			diag.Error("E0003", "output could not be written").Set("error", e.Error()))
+			outputWriteDiag(e))
 	}
 	if err := emitReport(stderr, *format, rep, srcs, gomi); err != nil {
 		fmt.Fprintf(stderr, "gom info: %v\n", err)

@@ -173,7 +173,7 @@ Flags:`)
 	}
 	for _, e := range writeErrs {
 		rep.Diagnostics = append(rep.Diagnostics,
-			diag.Error("E0003", "output could not be written").Set("error", e.Error()))
+			outputWriteDiag(e))
 	}
 	if len(writeErrs) > 0 {
 		if err := emitReport(stdout, *format, rep, srcs, gomi); err != nil {
@@ -208,10 +208,7 @@ Flags:`)
 	bin, run, err := build.RunGoRunBin("", abs)
 	if err != nil {
 		rep.Diagnostics = append(rep.Diagnostics,
-			diag.Error("E0001", "go build could not run").
-				From(diag.SourceGo).
-				Set("tool", "go build").
-				Set("error", err.Error()))
+			goToolStartDiag("go build", err))
 		if err := emitReport(stdout, *format, rep, srcs, gomi); err != nil {
 			fmt.Fprintf(stderr, "gom run: %v\n", err)
 		}

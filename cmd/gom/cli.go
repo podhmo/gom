@@ -968,7 +968,7 @@ Flags:`)
 
 	for _, e := range writeErrs {
 		rep.Diagnostics = append(rep.Diagnostics,
-			diag.Error("E0003", "output could not be written").Set("error", e.Error()))
+			outputWriteDiag(e))
 	}
 	// -go/-vet invoke the go tool on what was just written — the
 	// only surface where a real generated .go exists for `go build`
@@ -1464,6 +1464,15 @@ func checkFormat(format string) error {
 	default:
 		return fmt.Errorf("unknown -format %q (want json or text)", format)
 	}
+}
+
+// outputWriteDiag carries the filesystem error in both machine-facing
+// data and human-facing details. Text output intentionally does not
+// dump data generically.
+func outputWriteDiag(err error) diag.Diagnostic {
+	return diag.Error("E0003", "output could not be written").
+		Set("error", err.Error()).
+		AddDetail("error", err.Error())
 }
 
 // emitReport renders rep in format to w: JSON Lines or text per spec

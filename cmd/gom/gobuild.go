@@ -8,6 +8,17 @@ import (
 	"github.com/podhmo/gom/internal/diag"
 )
 
+// goToolStartDiag reports failure before the Go tool could emit its
+// normal diagnostics. As with outputWriteDiag, the same fact is copied
+// into details because text output is intentionally selective.
+func goToolStartDiag(tool string, err error) diag.Diagnostic {
+	return diag.Error("E0001", tool+" could not run").
+		From(diag.SourceGo).
+		Set("tool", tool).
+		Set("error", err.Error()).
+		AddDetail("error", err.Error())
+}
+
 // runGoTools implements `gom build -go` and `-vet`: for every
 // directory that received generated output, run `go build` and/or
 // `go vet` there and fold the tools' diagnostics back onto .gom
@@ -66,10 +77,7 @@ func runGoTools(inputs []input, results []*build.Result, failed map[*build.Resul
 				// like a build failure, the same reporting
 				// runGoTests uses.
 				rep.Diagnostics = append(rep.Diagnostics,
-					diag.Error("E0001", "go build could not run").
-						From(diag.SourceGo).
-						Set("tool", "go build").
-						Set("error", err.Error()))
+					goToolStartDiag("go build", err))
 				continue
 			}
 			if !run.Failed {
@@ -90,10 +98,7 @@ func runGoTools(inputs []input, results []*build.Result, failed map[*build.Resul
 		run, err := build.RunGoVet("", p.dir)
 		if err != nil {
 			rep.Diagnostics = append(rep.Diagnostics,
-				diag.Error("E0001", "go vet could not run").
-					From(diag.SourceGo).
-					Set("tool", "go vet").
-					Set("error", err.Error()))
+				goToolStartDiag("go vet", err))
 			continue
 		}
 		if !run.Failed {

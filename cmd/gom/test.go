@@ -139,7 +139,7 @@ Flags:`)
 	}
 	for _, e := range writeErrs {
 		rep.Diagnostics = append(rep.Diagnostics,
-			diag.Error("E0003", "output could not be written").Set("error", e.Error()))
+			outputWriteDiag(e))
 	}
 	if len(writeErrs) > 0 {
 		if err := emitReport(stdout, *format, rep, srcs, gomi); err != nil {
@@ -241,10 +241,7 @@ func runGoTests(inputs []input, results []*build.Result, failed map[*build.Resul
 			// contract — the toolchain itself failed, which is a
 			// go-tool error like a build failure.
 			rep.Diagnostics = append(rep.Diagnostics,
-				diag.Error("E0001", "go test could not run").
-					From(diag.SourceGo).
-					Set("tool", "go test").
-					Set("error", err.Error()))
+				goToolStartDiag("go test", err))
 			continue
 		}
 		if len(run.Events) == 0 {

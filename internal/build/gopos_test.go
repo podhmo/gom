@@ -202,6 +202,38 @@ func TestGoToolDiagnosticsMultiLineChunks(t *testing.T) {
 	}
 }
 
+// TestGoToolDiagnosticsContinuationDetails: Go compiler continuation
+// lines ("have"/"want") belong to the preceding positioned diagnostic.
+// Keeping them as independent positionless E0001s both sorts them away
+// from the error they explain and renders as empty headers in text.
+func TestGoToolDiagnosticsContinuationDetails(t *testing.T) {
+	idx := build.NewGoPosIndex("", map[string][]byte{"m.gom": []byte(gposSrc)})
+	lines := []string{
+		"m.gom:3: cannot use x",
+		"	have (struct{})",
+		"	want ()",
+		"plain complaint",
+	}
+	ds := build.GoToolDiagnostics(lines, "go build", idx)
+	if len(ds) != 2 {
+		t.Fatalf("diagnostics = %d, want 2: %v", len(ds), ds)
+	}
+	if len(ds[0].Details) != 1 || ds[0].Details[0].Label != "go build output" {
+		t.Fatalf("first details = %#v", ds[0].Details)
+	}
+	got := ds[0].Details[0].Lines
+	if len(got) != 2 || got[0] != "have (struct{})" || got[1] != "want ()" {
+		t.Fatalf("continuation lines = %#v", got)
+	}
+	if len(ds[1].Details) != 1 || len(ds[1].Details[0].Lines) != 1 ||
+		ds[1].Details[0].Lines[0] != "plain complaint" {
+		t.Fatalf("unpositioned detail = %#v", ds[1].Details)
+	}
+	if ds[1].Message != "go build reported a build error" {
+		t.Fatalf("unpositioned message = %q", ds[1].Message)
+	}
+}
+
 func TestGoToolDiagnostics(t *testing.T) {
 	idx := build.NewGoPosIndex("", map[string][]byte{"m.gom": []byte(gposSrc)})
 	lines := []string{
