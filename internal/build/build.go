@@ -376,6 +376,7 @@ func platformFileDiag(path string) *diag.Diagnostic {
 	base := strings.TrimSuffix(filepath.Base(path), ".gom")
 	if tag := platformConstraintTag(base); tag != "" {
 		d := diag.Error("E0004", "platform-constrained file name `"+filepath.Base(path)+"` — write the platform-specific implementation in Go backing an @extern declaration").
+			At(diag.Point(path, 0)).
 			Set("path", path).
 			Set("tag", tag)
 		return &d
