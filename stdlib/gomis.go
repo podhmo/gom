@@ -16,3 +16,11 @@ import "embed"
 //
 //go:embed list/list.gomi option/option.gomi result/result.gomi
 var Gomis embed.FS
+
+// GomImplementations is the source of every standard-library implementation
+// file, keyed by its slash path ("list/list.gom", ...). Inspection uses it so
+// builtin implementation jump does not depend on the caller's working
+// directory or on a compiler source checkout being present.
+//
+//go:embed list/list.gom option/option.gom result/result.gom
+var GomImplementations embed.FS

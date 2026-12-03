@@ -53,3 +53,30 @@ func TestEmbeddedInterfacesMatchPackages(t *testing.T) {
 		}
 	}
 }
+
+func TestEmbeddedImplementationsMatchPackages(t *testing.T) {
+	var embedded []string
+	err := fs.WalkDir(gomstdlib.GomImplementations, ".", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() && strings.HasSuffix(path, ".gom") {
+			embedded = append(embedded, path)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("walk gomstdlib.GomImplementations: %v", err)
+	}
+	sort.Strings(embedded)
+
+	var want []string
+	for _, p := range packages {
+		want = append(want, p.pkg+"/"+p.pkg+".gom")
+	}
+	sort.Strings(want)
+
+	if strings.Join(embedded, ",") != strings.Join(want, ",") {
+		t.Fatalf("embedded .gom files %v do not match packages table %v — update stdlib/gomis.go's implementation //go:embed list or internal/stdlib's packages table", embedded, want)
+	}
+}

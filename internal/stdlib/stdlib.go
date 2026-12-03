@@ -18,6 +18,7 @@ package stdlib
 import (
 	"fmt"
 	"maps"
+	"strings"
 	"sync"
 
 	"github.com/podhmo/gom/internal/build"
@@ -76,6 +77,50 @@ func NoteEmbeddedGomis(note func(path string, src []byte)) {
 		}
 		note("stdlib/"+gomiPath, src)
 	}
+}
+
+// NoteEmbeddedGomImplementations passes every embedded implementation's
+// diagnostic path and exact bytes to note. These paths are source identities
+// rather than host paths, like the embedded interfaces.
+func NoteEmbeddedGomImplementations(note func(path string, src []byte)) {
+	for _, p := range packages {
+		gomPath := p.pkg + "/" + p.pkg + ".gom"
+		src, err := gomstdlib.GomImplementations.ReadFile(gomPath)
+		if err != nil {
+			panic(fmt.Sprintf("read %s: %v", gomPath, err))
+		}
+		note("stdlib/"+gomPath, src)
+	}
+}
+
+// EmbeddedImplementationForGomi resolves the logical interface path of a
+// builtin module (stdlib/list/list.gomi) to its embedded implementation
+// source. It reports false for ordinary module dependencies, whose .gom files
+// are host files beside their .gomi.
+func EmbeddedImplementationForGomi(gomiFile string) (string, []byte, bool) {
+	if !strings.HasPrefix(gomiFile, "stdlib/") || !strings.HasSuffix(gomiFile, ".gomi") {
+		return "", nil, false
+	}
+	rel := strings.TrimSuffix(strings.TrimPrefix(gomiFile, "stdlib/"), ".gomi") + ".gom"
+	parts := strings.Split(rel, "/")
+	if len(parts) != 2 || parts[1] != parts[0]+".gom" {
+		return "", nil, false
+	}
+	known := false
+	for _, p := range packages {
+		if p.pkg == parts[0] {
+			known = true
+			break
+		}
+	}
+	if !known {
+		return "", nil, false
+	}
+	src, err := gomstdlib.GomImplementations.ReadFile(rel)
+	if err != nil {
+		return "", nil, false
+	}
+	return "stdlib/" + rel, src, true
 }
 
 // load compiles every embedded .gomi once and surfaces it into the

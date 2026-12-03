@@ -2,8 +2,10 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -234,5 +236,34 @@ fn main () -> Unit = {
 	start = def["start"].(map[string]any)
 	if start["line"] != float64(7) {
 		t.Fatalf("ctor definition start = %#v (want line 7, the Circle variant in dep.gom)", start)
+	}
+}
+
+func TestInspectHoverBuiltinImplementationJumpIsCwdIndependent(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.gom")
+	line := `fn main () -> Unit = ignore (List.length [1])`
+	src := "package main\n\n" + line + "\n"
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col := strings.Index(line, "length") + 1
+	loc := fmt.Sprintf("%s:3:%d", path, col)
+
+	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover builtin = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover builtin JSON: %v\n%s", err, out)
+	}
+	def := got["symbol"].(map[string]any)["definition"].(map[string]any)
+	if def["file"] != "stdlib/list/list.gom" {
+		t.Fatalf("builtin definition file = %#v, want embedded stdlib/list/list.gom", def)
+	}
+	start := def["start"].(map[string]any)
+	if start["line"] != float64(34) || start["col"] != float64(4) {
+		t.Fatalf("builtin definition start = %#v, want list.gom line 34 col 4", start)
 	}
 }
