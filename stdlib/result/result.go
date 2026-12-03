@@ -63,7 +63,7 @@ func Get[A, E any](r Result[A, E]) A {
 //line stdlib/result/result.gom:20
 	case ResultTagErr:
 //line stdlib/result/result.gom:21
-		return rt.Todo[A]()
+		return rt.Todo[A]("stdlib/result/result.gom:21:12")
 //line stdlib/result/result.gom:21
 	default:
 //line stdlib/result/result.gom:19
@@ -105,7 +105,7 @@ func GetErr[A, E any](r Result[A, E]) E {
 //line stdlib/result/result.gom:33
 	case ResultTagOk:
 //line stdlib/result/result.gom:33
-		return rt.Todo[E]()
+		return rt.Todo[E]("stdlib/result/result.gom:33:11")
 //line stdlib/result/result.gom:33
 	case ResultTagErr:
 //line stdlib/result/result.gom:33

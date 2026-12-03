@@ -193,7 +193,7 @@
 | [flat-fn-params](2026-11-18-flat-fn-params.md) | >=2 本矢印の宣言パラメータは flat 表現（呼出側 uncurry） | 採用（wave20 lane 2 で実装・検証した — ベンチと生成コード差分は [sketch/2026-11-18-flat-fn-params-verify.md](../sketch/2026-11-18-flat-fn-params-verify.md)、全ゲート緑） |
 | [fn-interop](2026-11-18-fn-interop.md) | `Go.FuncN` 値を Gom 側から適用する(逆変換 `Go.fnN`) | 採用（実装・検証した — `Go.fn2`/`fn0`/`fn1` の変換+呼出、int/int64 境界、`func() error` と `func(A) (T, error)` の `Result` materialize が `gom check`/`build`→`go build`→実行まで通る。testdata/spec/ok_go_fn_adapter・E0510_go_fn_{arity,non_fn}、testdata/golden/go_fn_adapter で固定。spec.md §8.8 へ反映済み） |
 | [golist-export-cache](2026-11-18-golist-export-cache.md) | `go list -export` の process 越し file cache | 採用（実装・検証した — `TestExportCacheSecondLoaderSkipsGoList`（2 台目の Loader は `go list` 0 回）・`TestExportCacheSourceEditInvalidates`（ソース編集で invalidation）・`TestExportCacheDisabled`（NOCACHE 素通り）。実測: `gom check` で `go list` 3 回 ~253ms → cache hit 時 ~7ms に） |
-| [gom-run](2026-11-18-gom-run.md) | `gom run` サブコマンド: go build + temp バイナリ実行（一部を [module-external-run-init](2026-11-27-module-external-run-init.md) で置き換え） | 採択 |
+| [gom-run](2026-11-18-gom-run.md) | `gom run` サブコマンド: go build + temp バイナリ実行（一部を [module-external-run-init](2026-11-27-module-external-run-init.md)、[runtime-panic-position-display](2026-12-03-runtime-panic-position-display.md) で置き換え） | 採択 |
 | [gomi-poly-let](2026-11-18-gomi-poly-let.md) | .gomi の多相 let | 採用 |
 | [incremental-build-cache](2026-11-18-incremental-build-cache.md) | インクリメンタルビルドキャッシュ | 採用 |
 | [lint-callee-alias](2026-11-18-lint-callee-alias.md) | lint の callee 照合は let の値エイリアスを辿る | 採用 |
@@ -369,5 +369,6 @@
 | [panic-raising-surface-not-adopted](2026-12-03-panic-raising-surface-not-adopted.md) | formatted panic送出surfaceは需要不足のため採用しない | 採用（panic送出surfaceは非採用） |
 | [platform-constrained-gom-files](2026-12-03-platform-constrained-gom-files.md) | platform 条件付き `.gom` ファイル名は unsupported とし、platform 固有処理は Go 側へ書くよう導く | 採用・実装済み（wave79 lane B） |
 | [recursive-function-type-via-onefield-record](2026-12-03-recursive-function-type-via-onefield-record.md) | cyclic function type は 1 フィールド関数 record で表し、alias 例外は入れない | 採用（compiler change なし） |
+| [runtime-panic-position-display](2026-12-03-runtime-panic-position-display.md) | runtime panic 表示の `.gom` file:line:col 化 | 採用・実装済み（wave80 lane A0、検証: [sketch](../sketch/2026-12-03-wave80-lane-a0-rt-pos-ux-verify.md)） |
 | [utf16-position-helper-removal](2026-12-03-utf16-position-helper-removal.md) | UTF-16 diagnostic position helper は残さず削除する | 採用・実装済み（wave78 lane U） |
 <!-- END GENERATED -->

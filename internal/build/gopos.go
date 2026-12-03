@@ -318,16 +318,15 @@ func (x *GoPosIndex) ResolveStack(trace string) []StackPos {
 // RenderStack re-renders a panic or goroutine dump with .gom
 // positions: every tab-indented "file:line" frame position whose
 // file resolves through the index is rewritten to the input's .gom
-// path and line — a drifted frame resolves to its construct's line
-// rather than the drifted number Go printed. Everything else stays
-// verbatim — call lines, goroutine headers, the panic message,
-// frames in the toolchain, rt, or hand-written Go, and ambiguous
-// frames (the printed line is claimed by several constructs) keep
-// their raw text: rewriting one side of an ambiguity would be a
-// guess. The PC-offset trailer drops from resolved lines;
-// unresolved lines keep it. An output identical to the input means
-// no frame resolved, so a caller can tell "nothing mapped" from
-// "mapped".
+// path and position — a source-map mapped frame carries the line-restricted span's
+// line and column, while a naive line-only answer keeps line alone. Everything else stays verbatim — call lines, goroutine
+// headers, the panic message, frames in the toolchain, rt, or
+// hand-written Go, and ambiguous frames (the printed line is claimed
+// by several constructs) keep their raw position: rewriting one side
+// of an ambiguity would be a guess. The PC-offset trailer drops from
+// resolved lines; unresolved lines keep it. An output identical to
+// the input means no frame resolved, so a caller can tell "nothing
+// mapped" from "mapped".
 //
 // The rewrite is line-local: a line that fails to parse or resolve
 // can never corrupt a neighbour, so the rendered half of spec
@@ -358,8 +357,49 @@ func (x *GoPosIndex) RenderStack(trace string) string {
 			lines[i] = l[:len(l)-len(pos)] + file + ":" + strconv.Itoa(ln)
 			continue
 		}
+		if !pm.Mapped {
+			lines[i] = l[:len(l)-len(pos)] + pm.Span.File + ":" +
+				strconv.Itoa(x.index(pm.Span.File).Pos(pm.Span.Start).Line)
+			continue
+		}
+		spos := x.index(pm.Span.File).Pos(pm.Span.Start)
 		lines[i] = l[:len(l)-len(pos)] + pm.Span.File + ":" +
-			strconv.Itoa(x.index(pm.Span.File).Pos(pm.Span.Start).Line)
+			strconv.Itoa(spos.Line) + ":" + strconv.Itoa(spos.Col)
+	}
+	return strings.Join(lines, "\n")
+}
+
+// RenderStackInPlace re-renders one panic or goroutine dump for a
+// single-stream consumer (`gom run`). Mapped frames keep their printed
+// file name and gain the line-restricted span's line:col; unlike RenderStack
+// the PC-offset trailer also stays on the line: there is no second raw
+// copy in that output, so dropping the trailer would discard evidence.
+// Ambiguous frames, unmapped frames, and naive line-only answers stay
+// verbatim — adding a synthetic column there would pretend a precision
+// the source map does not have.
+func (x *GoPosIndex) RenderStackInPlace(trace string) string {
+	lines := strings.Split(trace, "\n")
+	for i, l := range lines {
+		if !strings.HasPrefix(l, "\t") {
+			continue
+		}
+		pos := strings.TrimLeft(l, "\t")
+		file, ln, ok := diag.ParseStackPos(pos)
+		if !ok {
+			continue
+		}
+		pm, ok := x.ResolveMatch(file, ln, 1)
+		if !ok || !pm.Mapped || pm.Kind == MatchAmbiguous {
+			continue
+		}
+		suffix := ""
+		posLen := len(file) + 1 + len(strconv.Itoa(ln))
+		if posLen <= len(pos) {
+			suffix = pos[posLen:]
+		}
+		spos := x.index(pm.Span.File).Pos(pm.Span.Start)
+		lines[i] = l[:len(l)-len(pos)] + file + ":" +
+			strconv.Itoa(spos.Line) + ":" + strconv.Itoa(spos.Col) + suffix
 	}
 	return strings.Join(lines, "\n")
 }

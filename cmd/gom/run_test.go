@@ -156,6 +156,81 @@ func TestRunReleasesGomiCacheBeforeChild(t *testing.T) {
 	}
 }
 
+// TestRunPanicRewriteAddsGomColumn: a crashed child's stderr stays the
+// program's stderr (no diagnostic stream), but gom rewrites the panic
+// frames it can resolve through the source map from file:line to
+// file:line:col. The PC trailer stays — `gom run` has no separate raw
+// trace copy from which that evidence could be recovered.
+func TestRunPanicRewriteAddsGomColumn(t *testing.T) {
+	if testing.Short() {
+		t.Skipf("long test: go build + exec, skipping in short mode")
+	}
+	t.Parallel()
+
+	haveGo(t)
+	dir := writeFiles(t, map[string]string{
+		"m.gom": `package main
+
+fn main () -> Unit = {
+  let x = 0
+  ignore (1 / x)
+  ()
+}
+`,
+	})
+	testModule(t, dir)
+
+	code, out, errout := invoke("run", filepath.Join(dir, "m.gom"))
+	if code != 2 {
+		t.Fatalf("exit = %d, want the panic exit 2; stdout=%q stderr=%q", code, out, errout)
+	}
+	if !strings.Contains(errout, "panic: runtime error: integer divide by zero") {
+		t.Fatalf("stderr missing the panic head: %q", errout)
+	}
+	if !strings.Contains(errout, "m.gom:5:11 +0x") {
+		t.Fatalf("stderr missing the column-carrying .gom frame: %q", errout)
+	}
+	if strings.Contains(errout, "m.gom:5 +0x") {
+		t.Fatalf("stderr kept the unrewritten .gom frame: %q", errout)
+	}
+	if out != "" {
+		t.Fatalf("stdout = %q, want no compiler message stream", out)
+	}
+}
+
+// TestRunTodoPanicMessageIncludesPosition: the todo hole carries its
+// exact position in the panic payload itself, so the position survives
+// even when the runtime frame inverse is ambiguous (here the whole
+// one-line function claims the same line as the hole).
+func TestRunTodoPanicMessageIncludesPosition(t *testing.T) {
+	if testing.Short() {
+		t.Skipf("long test: go build + exec, skipping in short mode")
+	}
+	t.Parallel()
+
+	haveGo(t)
+	dir := writeFiles(t, map[string]string{
+		"m.gom": `package main
+
+fn boom () -> Int = todo ()
+
+fn main () -> Unit = {
+  ignore (boom ())
+  ()
+}
+`,
+	})
+	testModule(t, dir)
+
+	code, _, errout := invoke("run", filepath.Join(dir, "m.gom"))
+	if code != 2 {
+		t.Fatalf("exit = %d, want the panic exit 2; stderr=%q", code, errout)
+	}
+	if !strings.Contains(errout, "panic: gom: todo at ") || !strings.Contains(errout, "m.gom:3:21") {
+		t.Fatalf("stderr missing the positioned todo message: %q", errout)
+	}
+}
+
 // TestRunCompileFailure: a .gom that fails checking reports the
 // usual message stream and does not run.
 func TestRunCompileFailure(t *testing.T) {

@@ -314,8 +314,21 @@ func TestRenderStackDrift(t *testing.T) {
 	idx, _ := compileDrift(t, "m.gom", driftSrc, nil)
 	trace := "panic: x\n\nmain.use()\n\tm.gom:11 +0x20\n"
 	got := idx.RenderStack(trace)
-	if !strings.Contains(got, "\tm.gom:11\n") {
-		t.Errorf("RenderStack = %q, want the frame kept on its construct line 11", got)
+	if !strings.Contains(got, "\tm.gom:11:5\n") {
+		t.Errorf("RenderStack = %q, want the frame kept on its construct line 11 with the expression column", got)
+	}
+}
+
+// TestRenderStackInPlace: the single-stream renderer used by `gom run`
+// adds the mapped .gom column but preserves the PC-offset trailer — there
+// is no separate raw copy in that output, so the rewrite must not drop
+// evidence. Ambiguous and unmapped frames stay byte-identical.
+func TestRenderStackInPlace(t *testing.T) {
+	idx, _ := compileDrift(t, "m.gom", driftSrc, nil)
+	trace := "panic: x\n\nmain.use()\n\tm.gom:4 +0x20\nmain.ambiguous()\n\tm.gom:9 +0x30\nrt.Todo()\n\t/work/gom/rt/rt.go:25 +0x40\n"
+	want := "panic: x\n\nmain.use()\n\tm.gom:4:16 +0x20\nmain.ambiguous()\n\tm.gom:9 +0x30\nrt.Todo()\n\t/work/gom/rt/rt.go:25 +0x40\n"
+	if got := idx.RenderStackInPlace(trace); got != want {
+		t.Errorf("RenderStackInPlace = %q, want %q", got, want)
 	}
 }
 
@@ -347,9 +360,9 @@ func TestResolveStackDrift(t *testing.T) {
 func TestRenderStackAmbiguous(t *testing.T) {
 	gl := goimport.New(&goimport.Config{Dir: "../.."})
 	idx, _ := compileDrift(t, "main.gom", driftSrcGo, suiteOptionsWith(gl))
-	trace := "panic: x\n\nmain.main()\n\tmain.gom:14 +0x20\n"
+	trace := "panic: x\n\nmain.main()\n\tmain.gom:13 +0x20\n"
 	got := idx.RenderStack(trace)
-	want := "panic: x\n\nmain.main()\n\tmain.gom:14\n"
+	want := "panic: x\n\nmain.main()\n\tmain.gom:13\n"
 	if got != want {
 		t.Errorf("RenderStack = %q, want %q — printed position kept, PC trailer dropped", got, want)
 	}

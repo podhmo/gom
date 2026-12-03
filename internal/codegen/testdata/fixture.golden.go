@@ -134,7 +134,7 @@ func main_(u struct{}, jobs chan int64) struct{} {
 //line t.gom:11
 	}
 //line t.gom:11
-	rt.Todo[struct{}]()
+	rt.Todo[struct{}]("t.gom:11:91")
 //line t.gom:12
 	go func() {
 //line t.gom:12

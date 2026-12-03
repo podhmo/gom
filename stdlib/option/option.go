@@ -60,7 +60,7 @@ func Get[A any](o Option[A]) A {
 //line stdlib/option/option.gom:20
 	case Option_None[A]:
 //line stdlib/option/option.gom:21
-		return rt.Todo[A]()
+		return rt.Todo[A]("stdlib/option/option.gom:21:11")
 //line stdlib/option/option.gom:21
 	default:
 //line stdlib/option/option.gom:19
