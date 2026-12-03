@@ -865,11 +865,42 @@ func TestCompileFilesADTMetadataSiblingSumInstantiation(t *testing.T) {
 			t.Fatalf("result %d diagnostics: %v", i, r.Diagnostics)
 		}
 	}
-	got := string(rs[1].Output.Source)
-	if !strings.Contains(got, "RegisterADTConstructors(rt.TypeOf[box[int64]]()") {
-		t.Fatalf("b.go lacks sibling Box[Int] constructor metadata:\n%s", got)
+	got := string(rs[0].Output.Source)
+	if !strings.Contains(got, "RegisterADTConstructors(") {
+		t.Fatalf("unit metadata owner lacks sibling-shaped Box[Int] constructor metadata:\n%s", got)
 	}
 	if !strings.Contains(got, "Boxed") || !strings.Contains(got, "Nada") {
-		t.Fatalf("b.go metadata is incomplete:\n%s", got)
+		t.Fatalf("unit metadata owner metadata is incomplete:\n%s", got)
+	}
+	if strings.Contains(string(rs[1].Output.Source), "RegisterADTConstructors(") {
+		t.Fatalf("sibling file duplicates the unit's Box[Int] constructor metadata:\n%s", rs[1].Output.Source)
+	}
+}
+
+// Concrete ADT instantiation overlays are package-unit metadata, not
+// per-file facts: two files using the same Box[Int] share one emitted
+// registration, anchored in the unit's first production file.
+func TestCompileFilesADTMetadataInstantiationEmittedOncePerUnit(t *testing.T) {
+	rs := compileFiles(t, map[string]string{
+		"a.gom": "package m\n\ntype Box a = | Boxed (v: a) | Nada\n",
+		"b.gom": "package m\n\nfn left () -> Box Int = Boxed 1\n",
+		"c.gom": "package m\n\nfn right () -> Box Int = Nada\n",
+	})
+	for i, r := range rs {
+		if r.Diagnostics.HasError() {
+			t.Fatalf("result %d diagnostics: %v", i, r.Diagnostics)
+		}
+		if r.Output == nil {
+			t.Fatalf("result %d produced no output", i)
+		}
+	}
+	counts := make([]int, len(rs))
+	total := 0
+	for i, r := range rs {
+		counts[i] = strings.Count(string(r.Output.Source), "RegisterADTConstructors(")
+		total += counts[i]
+	}
+	if total != 1 || counts[0] != 1 {
+		t.Fatalf("Box[Int] registration counts per file = %v (total %d), want [1 0 0]", counts, total)
 	}
 }

@@ -38,7 +38,27 @@ func gomShowInit_Shape() {
 //line t.gom:1
 	_ = rt.RegisterShowVariant(rt.TypeOf[Shape_Empty](), "Empty")
 //line t.gom:1
-	_ = rt.RegisterADT(rt.TypeOf[Shape](), 0, rt.ADTVariantSchema{Name: "Circle", Type: rt.TypeOf[Shape_Circle](), Fields: []rt.ADTFieldSchema{{Name: "radius"}}, Construct: func(args ...any) any { return Shape_Circle{Radius: args[0].(float64)} }}, rt.ADTVariantSchema{Name: "Empty", Type: rt.TypeOf[Shape_Empty](), Construct: func(args ...any) any { return Shape_Empty{} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[Shape](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "Circle",
+			Type: rt.TypeOf[Shape_Circle](),
+			Fields: []rt.ADTFieldSchema{
+				{Name: "radius"},
+			},
+			Construct: func(args ...any) any {
+				return Shape_Circle{
+					Radius: args[0].(float64),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name:      "Empty",
+			Type:      rt.TypeOf[Shape_Empty](),
+			Construct: func(args ...any) any { return Shape_Empty{} },
+		},
+	)
 //line t.gom:1
 }
 
@@ -208,7 +228,21 @@ func gomShowInit_Box() {
 //line t.gom:15
 	_ = rt.RegisterShowVariant(rt.TypeOf[Box_Nada[any]](), "Nada")
 //line t.gom:15
-	_ = rt.RegisterADT(rt.TypeOf[Box[any]](), 1, rt.ADTVariantSchema{Name: "Boxed", Type: rt.TypeOf[Box_Boxed[any]](), Fields: []rt.ADTFieldSchema{{Name: "v"}}}, rt.ADTVariantSchema{Name: "Nada", Type: rt.TypeOf[Box_Nada[any]]()})
+	_ = rt.RegisterADT(
+		rt.TypeOf[Box[any]](),
+		1,
+		rt.ADTVariantSchema{
+			Name: "Boxed",
+			Type: rt.TypeOf[Box_Boxed[any]](),
+			Fields: []rt.ADTFieldSchema{
+				{Name: "v"},
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "Nada",
+			Type: rt.TypeOf[Box_Nada[any]](),
+		},
+	)
 //line t.gom:15
 }
 

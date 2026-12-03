@@ -30,7 +30,7 @@ fn make () -> Shape = Circle 1.5
 		}
 	}
 	generated := string(r.Output.Source)
-	if !strings.Contains(generated, "RegisterADTConstructors(rt.TypeOf[option.Option[shape]]()") {
+	if !strings.Contains(generated, "RegisterADTConstructors(") || !strings.Contains(generated, "TypeOf[option.Option[shape]]()") {
 		t.Fatalf("generated source lacks concrete Option[shape] registration:\n%s", generated)
 	}
 

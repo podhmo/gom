@@ -28,6 +28,19 @@ import (
 // source and, when the file declares tests, its _test.go half
 // (docs/design.md section 4.8).
 func File(f *core.File, src []byte) (*Output, error) {
+	return fileWithUnitADTOverlay(f, src, nil, false)
+}
+
+// FileWithUnitADTOverlay translates f like File, but replaces its
+// production-side per-file ADT constructor overlay with the package-unit
+// aggregate. Only the member for which owner is true emits that
+// aggregate; other production members emit none. Test-only files and
+// generated test halves keep their existing file-local overlay behavior.
+func FileWithUnitADTOverlay(f *core.File, src []byte, overlay *UnitADTOverlay, owner bool) (*Output, error) {
+	return fileWithUnitADTOverlay(f, src, overlay, owner)
+}
+
+func fileWithUnitADTOverlay(f *core.File, src []byte, overlay *UnitADTOverlay, owner bool) (*Output, error) {
 	if f == nil {
 		return nil, fmt.Errorf("codegen: nil file")
 	}
@@ -109,6 +122,10 @@ func File(f *core.File, src []byte) (*Output, error) {
 	}
 	if f.TestOnlyFile {
 		test.adtConstructorRegistrations(test.scanADTUses(f))
+	} else if overlay != nil {
+		if owner && overlay.scan != nil {
+			main.adtConstructorRegistrations(overlay.scan)
+		}
 	} else {
 		main.adtConstructorRegistrations(main.scanADTUses(f))
 	}

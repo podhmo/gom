@@ -614,6 +614,13 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 	unitFailed := false
 	seenEmit := map[emitDiagKey]bool{}
 	cores := make([]*core.File, 0, len(impl))
+	type unitMember struct {
+		i     int
+		in    Input
+		r     *Result
+		coref *core.File
+	}
+	var members []unitMember
 	for k, i := range impl {
 		in := ins[i]
 		r := results[i]
@@ -667,31 +674,7 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 			unitFailed = true
 			continue
 		}
-
-		out, err := codegen.File(coref, in.Src)
-		if err != nil {
-			return nil, err
-		}
-		// Emit diagnostics are unit-level: every member file's codegen
-		// claims the same package-scope names, so a sibling decl's
-		// eviction is reported identically by each member — keep
-		// only the first copy of each (code, span, message).
-		for _, d := range diag.DemoteAllowed(out.Diags, allows) {
-			k := emitDiagKey{code: d.Code, span: d.Span, msg: d.Message}
-			if seenEmit[k] {
-				continue
-			}
-			seenEmit[k] = true
-			r.Diagnostics = append(r.Diagnostics, d)
-		}
-		// An emit error (E0608's verbatim double-claim) means the
-		// generated package cannot compile — withhold every member
-		// output like any other unit-level failure. The name listing
-		// survives on EmitNames either way: `gom dump -phase=emit`
-		// still reports the names behind a withheld collision.
-		unitFailed = unitFailed || diag.List(out.Diags).HasError()
-		r.EmitNames = out.EmitNames
-		r.Output = out
+		members = append(members, unitMember{i: i, in: in, r: r, coref: coref})
 	}
 	// Package initialization is a property of the unit, not of one
 	// file: the residual-cycle check builds its dependency graph
@@ -708,6 +691,44 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 		udiags = lower.CheckTailRecMutual(cores)
 		spread(results[impl[0]], byPath, udiags)
 		unitFailed = unitFailed || diag.List(udiags).HasError()
+	}
+	// Constructor metadata for concrete generic ADT instantiations is
+	// package-unit metadata. Scan after every member reached Core so two
+	// files using the same instantiation share one registration; the
+	// first production member emits it for the package.
+	overlay := codegen.ScanUnitADTOverlay(cores)
+	owner := -1
+	for idx, m := range members {
+		if !m.coref.TestOnlyFile {
+			owner = idx
+			break
+		}
+	}
+	for idx, m := range members {
+		out, err := codegen.FileWithUnitADTOverlay(m.coref, m.in.Src, overlay, idx == owner)
+		if err != nil {
+			return nil, err
+		}
+		// Emit diagnostics are unit-level: every member file's codegen
+		// claims the same package-scope names, so a sibling decl's
+		// eviction is reported identically by each member — keep
+		// only the first copy of each (code, span, message).
+		for _, d := range diag.DemoteAllowed(out.Diags, allows) {
+			k := emitDiagKey{code: d.Code, span: d.Span, msg: d.Message}
+			if seenEmit[k] {
+				continue
+			}
+			seenEmit[k] = true
+			m.r.Diagnostics = append(m.r.Diagnostics, d)
+		}
+		// An emit error (E0608's verbatim double-claim) means the
+		// generated package cannot compile — withhold every member
+		// output like any other unit-level failure. The name listing
+		// survives on EmitNames either way: `gom dump -phase=emit`
+		// still reports the names behind a withheld collision.
+		unitFailed = unitFailed || diag.List(out.Diags).HasError()
+		m.r.EmitNames = out.EmitNames
+		m.r.Output = out
 	}
 	if unitFailed {
 		for _, i := range impl {

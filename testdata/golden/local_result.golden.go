@@ -36,7 +36,34 @@ func gomShowInit_result() {
 //line local_result.gom:9
 	_ = rt.RegisterShowVariant(rt.TypeOf[result_Err](), "Err", "")
 //line local_result.gom:9
-	_ = rt.RegisterADT(rt.TypeOf[result](), 0, rt.ADTVariantSchema{Name: "Ok", Type: rt.TypeOf[result_Ok](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return result_Ok{V0: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "Err", Type: rt.TypeOf[result_Err](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return result_Err{V0: args[0].(string)} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[result](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "Ok",
+			Type: rt.TypeOf[result_Ok](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return result_Ok{
+					V0: args[0].(int64),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "Err",
+			Type: rt.TypeOf[result_Err](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return result_Err{
+					V0: args[0].(string),
+				}
+			},
+		},
+	)
 //line local_result.gom:9
 }
 

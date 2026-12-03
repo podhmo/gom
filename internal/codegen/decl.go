@@ -769,23 +769,30 @@ func adtFieldSchema(f *core.TField) string {
 // a monomorphic variant. Generic schema registrations leave Construct
 // nil; instantiations are registered separately from use sites.
 func (g *gen) adtConstructorClosure(v *core.TVariant, vtype string) string {
+	return g.adtConstructionClosure(vtype, v.Fields)
+}
+
+// adtConstructionClosure renders one metadata construction closure.
+// Payload-carrying constructors use a multiline composite literal so a
+// wide variant does not become a several-kilobyte generated line.
+func (g *gen) adtConstructionClosure(vtype string, fields []core.TField) string {
+	if len(fields) == 0 {
+		return "func(args ...any) any { return " + vtype + "{} }"
+	}
 	var b strings.Builder
-	b.WriteString("func(args ...any) any { return ")
+	b.WriteString("func(args ...any) any {\nreturn ")
 	b.WriteString(vtype)
-	b.WriteString("{")
-	for i := range v.Fields {
-		f := &v.Fields[i]
-		if i > 0 {
-			b.WriteString(", ")
-		}
+	b.WriteString("{\n")
+	for i := range fields {
+		f := &fields[i]
 		b.WriteString(g.tfieldName(f))
 		b.WriteString(": args[")
 		b.WriteString(itoa(i))
 		b.WriteString("].(")
 		b.WriteString(g.exprString(g.goType(f.Type)))
-		b.WriteString(")")
+		b.WriteString("),\n")
 	}
-	b.WriteString("} }")
+	b.WriteString("}\n}")
 	return b.String()
 }
 
@@ -807,26 +814,37 @@ func (g *gen) adtSchemaRegistrationExpr(d *core.TypeDecl, b *core.TSum) string {
 		}
 		typeExpr := showTypeInstantiation(vname, d.TypeParams)
 		var sb strings.Builder
-		sb.WriteString(g.pkgQual(rtPath) + "ADTVariantSchema{Name: " + strconv.Quote(v.Sym.Name))
-		sb.WriteString(", Type: " + g.pkgQual(rtPath) + "TypeOf[" + typeExpr + "]()")
+		sb.WriteString(g.pkgQual(rtPath) + "ADTVariantSchema{\n")
+		sb.WriteString("Name: " + strconv.Quote(v.Sym.Name) + ",\n")
+		sb.WriteString("Type: " + g.pkgQual(rtPath) + "TypeOf[" + typeExpr + "](),\n")
 		if len(v.Fields) > 0 {
 			fields := make([]string, len(v.Fields))
 			for j := range v.Fields {
 				fields[j] = adtFieldSchema(&v.Fields[j])
 			}
-			sb.WriteString(", Fields: []" + g.pkgQual(rtPath) + "ADTFieldSchema{" + strings.Join(fields, ", ") + "}")
+			sb.WriteString("Fields: []" + g.pkgQual(rtPath) + "ADTFieldSchema{\n")
+			sb.WriteString(strings.Join(fields, ",\n"))
+			sb.WriteString(",\n},\n")
 		}
 		if len(d.TypeParams) == 0 {
-			sb.WriteString(", Construct: " + g.adtConstructorClosure(v, typeExpr))
+			sb.WriteString("Construct: " + g.adtConstructorClosure(v, typeExpr) + ",\n")
 		}
 		sb.WriteString("}")
 		variants = append(variants, sb.String())
 	}
-	out := g.pkgQual(rtPath) + "RegisterADT(" + g.pkgQual(rtPath) + "TypeOf[" + ownerExpr + "](), " + itoa(len(d.TypeParams))
+	var out strings.Builder
+	out.WriteString(g.pkgQual(rtPath) + "RegisterADT(\n")
+	out.WriteString(g.pkgQual(rtPath) + "TypeOf[" + ownerExpr + "](),\n")
+	out.WriteString(itoa(len(d.TypeParams)))
 	if len(variants) > 0 {
-		out += ", " + strings.Join(variants, ", ")
+		out.WriteString(",\n")
+		out.WriteString(strings.Join(variants, ",\n"))
+		out.WriteString(",\n")
+	} else {
+		out.WriteString(",\n")
 	}
-	return out + ")"
+	out.WriteString(")")
+	return out.String()
 }
 
 // showInit emits one runtime registration function per type. A generic

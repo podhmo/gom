@@ -32,7 +32,27 @@ func gomShowInit_w() {
 //line match_neg_lit.gom:3
 	_ = rt.RegisterShowVariant(rt.TypeOf[w_B](), "B")
 //line match_neg_lit.gom:3
-	_ = rt.RegisterADT(rt.TypeOf[w](), 0, rt.ADTVariantSchema{Name: "A", Type: rt.TypeOf[w_A](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return w_A{V0: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "B", Type: rt.TypeOf[w_B](), Construct: func(args ...any) any { return w_B{} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[w](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "A",
+			Type: rt.TypeOf[w_A](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return w_A{
+					V0: args[0].(int64),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name:      "B",
+			Type:      rt.TypeOf[w_B](),
+			Construct: func(args ...any) any { return w_B{} },
+		},
+	)
 //line match_neg_lit.gom:3
 }
 
