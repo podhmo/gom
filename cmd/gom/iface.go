@@ -127,6 +127,18 @@ func checkInterfaces(inputs []input, results []*build.Result, rep *diag.Report, 
 				// interface contract (spec section 7.4).
 				continue
 			}
+			hasProductionInput := false
+			for _, in := range g.inputs {
+				if !syntax.IsTestOnlyFile(in.path) {
+					hasProductionInput = true
+					break
+				}
+			}
+			if !hasProductionInput {
+				// A package consisting only of `_test.gom` files has no
+				// production surface for a .gomi to contract.
+				continue
+			}
 			want := filepath.Join(dir, g.name+".gomi")
 			var gomiRes *build.Result
 			if idx, ok := gomiInputs[want]; ok {

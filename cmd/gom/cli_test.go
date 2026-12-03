@@ -327,14 +327,14 @@ fn pick (x: Choice) -> Int =
 }
 
 // TestTestClobberGuardTestFile: `gom test` refuses a handwritten
-// _test.go sharing the generated test-output name, and the refusal
+// file sharing the compiler-owned internal test-output name, and the refusal
 // advises shim_test.go (shim.go would escape test discovery).
 func TestTestClobberGuardTestFile(t *testing.T) {
 	t.Parallel()
 
 	dir := writeFiles(t, map[string]string{
-		"m.gom":     "package main\n\ntest \"ok\" {\n  assert true\n}\n",
-		"m_test.go": "// handwritten tests\npackage main\n",
+		"m.gom":               "package main\n\ntest \"ok\" {\n  assert true\n}\n",
+		"m__internal_test.go": "// handwritten tests\npackage main\n",
 	})
 	code, out, _ := invoke("test", filepath.Join(dir, "m.gom"))
 	if code != 1 {
@@ -343,7 +343,7 @@ func TestTestClobberGuardTestFile(t *testing.T) {
 	if !strings.Contains(out, "E0003") || !strings.Contains(out, "shim_test.go") {
 		t.Fatalf("missing refusal or shim_test.go advice: %q", out)
 	}
-	got, err := os.ReadFile(filepath.Join(dir, "m_test.go"))
+	got, err := os.ReadFile(filepath.Join(dir, "m__internal_test.go"))
 	if err != nil || !strings.HasPrefix(string(got), "// handwritten tests") {
 		t.Fatalf("handwritten test file changed: %q err=%v", got, err)
 	}
@@ -932,8 +932,8 @@ test "arith" {
 	if _, err := os.Stat(filepath.Join(dir, "m.go")); err != nil {
 		t.Errorf("m.go not written: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "m_test.go")); !os.IsNotExist(err) {
-		t.Errorf("m_test.go was written under gom build: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, "m__internal_test.go")); !os.IsNotExist(err) {
+		t.Errorf("m__internal_test.go was written under gom build: %v", err)
 	}
 	gen, err := os.ReadFile(filepath.Join(dir, "m.go"))
 	if err != nil {

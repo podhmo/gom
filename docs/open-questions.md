@@ -10,6 +10,10 @@
 - [ ] Option を Result へ畳む traverse 系 helper を追加するか: wave49 lane C では `Result.sequence` / `List.traverse_result` の採用が決まり、配置も `Result.sequence` を compiler-owned forwarding member にする方向へ絞った。Option 側 helper は需要と命名が弱く今回は見送り（[prompts](sketch/2026-11-27-wave49-prompts.md)）
 - [ ] match narrowing の残りの精度化をどこまで入れるか: same-scrutinee root constructor narrowing 以外に、guard 条件解析、literal/field path narrowing、複数 partial payload alternative の合成、interprocedural な絞り込み、alias 解釈を扱うか。contextual E0302 への移行時期・コード、進化検知を促す match スタイル支援も別 decision が要る（[lane D 検証](sketch/2026-11-27-wave50-lane-d-match-precision-verify.md)、[wave51 lane B 検証](sketch/2026-11-27-wave51-lane-b-match-narrowing-verify.md)）
 
+### テスト / パッケージ構成
+
+- [ ] Go の external test package（同じディレクトリに `package foo_test` を置く black-box test）へ対応するか: wave80 lane Aで `_test.gom` をfile-level test-only sourceとして受け入れたが、現行modelは「1 directory = 1 Gom package」のまま。Goの `foo_test` package相当を許すには package grouping、`.gomi`、generated Go、dependency/import解決の設計が必要。需要とblack-box testの価値を評価して採否を決める（PR #516 review）
+
 ### 開発体験 / 診断
 
 - [ ] resolve/type error 後のエラー回復をどこまで広げるか: 未定義名を error type として check に通す、pattern を宣言単位で走らせると 1 回の check で見える情報は増えるが、連鎖診断の抑止と fixture 設計が未決（PR #256 U5、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）

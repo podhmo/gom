@@ -1,0 +1,3 @@
+package ex
+
+fn helper () -> Int = 1

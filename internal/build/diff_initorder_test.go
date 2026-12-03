@@ -387,7 +387,7 @@ func TestDiffInitReadyOrderTestDecl(t *testing.T) {
 	if opts == nil {
 		t.Skip("no go toolchain on PATH — cannot typecheck the probe")
 	}
-	r, cerr := build.Compile(build.Input{Path: "initorder_test.gom", Src: []byte(initOrderTestDecl)}, opts)
+	r, cerr := build.Compile(build.Input{Path: "initorder_testdecl.gom", Src: []byte(initOrderTestDecl)}, opts)
 	if cerr != nil {
 		t.Fatalf("compile: %v", cerr)
 	}

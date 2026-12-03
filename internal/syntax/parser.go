@@ -470,6 +470,7 @@ func (p *parser) parseFile() *File {
 		}
 	}
 	f.Sp = diag.SpanIn(p.file, 0, len(p.src))
+	f.TestOnly = !p.gomi && IsTestOnlyFile(p.file)
 	return f
 }
 

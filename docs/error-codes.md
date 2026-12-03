@@ -106,6 +106,22 @@ the Go toolchain checks platform coverage at build time (spec section
 // in a hand-written value_linux.go backing an @extern declaration
 ```
 
+### E0005 — reserved test output file name
+
+**Severity:** error · **Phase:** driver · **Spec:** §5
+
+A .gom file whose base name ends in "__internal_test" is refused
+before compilation. gom test writes the compiler-internal test half
+of x.gom as x__internal_test.go, so accepting x__internal_test.gom
+would make the user-owned natural output path collide with that
+compiler-owned file. Rename the test source; ordinary x_test.gom files
+are supported test-only sources.
+
+```gom
+// x__internal_test.gom — refused: rename it to x_test.gom or another
+// non-reserved test-only source name
+```
+
 ### W0003 — unusable `//gom:allow` code
 
 **Severity:** warning · **Phase:** driver · **Spec:** §12

@@ -377,7 +377,7 @@ var elapsedField = regexp.MustCompile(`"elapsed":[0-9]+(\.[0-9]+)?`)
 // report against expected-test.txt — run for steps that declare test
 // blocks, so the harness actually exercises them rather than only the
 // main program. The step dir sits inside this repository's module, so
-// the generated main.go/main_test.go (gitignored) compile there.
+// the generated main.go/main__internal_test.go (gitignored) compile there.
 func testStep(t *testing.T, gom, root, dir string) {
 	t.Helper()
 	want, err := os.ReadFile(filepath.Join(dir, "expected-test.txt"))
@@ -399,12 +399,12 @@ func testStep(t *testing.T, gom, root, dir string) {
 	} else if !os.IsNotExist(err) {
 		t.Fatal(err)
 	}
-	// `gom test` writes the generated main.go/main_test.go in place —
+	// `gom test` writes the generated main.go/main__internal_test.go in place —
 	// overwriting even a handwritten one. Snapshot whatever was there
 	// and restore it after the run, so the tree (and later
 	// `go test ./...` package discovery) looks exactly as before.
 	keep := map[string][]byte{}
-	for _, gen := range []string{"main.go", "main_test.go"} {
+	for _, gen := range []string{"main.go", "main__internal_test.go"} {
 		if data, err := os.ReadFile(filepath.Join(dir, gen)); err == nil {
 			keep[gen] = data
 		} else if !os.IsNotExist(err) {
@@ -419,7 +419,7 @@ func testStep(t *testing.T, gom, root, dir string) {
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stdout
 	runErr := cmd.Run()
-	for _, gen := range []string{"main.go", "main_test.go"} {
+	for _, gen := range []string{"main.go", "main__internal_test.go"} {
 		path := filepath.Join(dir, gen)
 		if data, ok := keep[gen]; ok {
 			if err := os.WriteFile(path, data, 0o644); err != nil {

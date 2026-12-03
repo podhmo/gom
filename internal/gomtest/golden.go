@@ -17,10 +17,10 @@ import (
 //
 // The expected output lives in <name>.golden.go next to the input
 // <name>.gom — one golden per generated file: a flat case's
-// test-mode _test.go half pins to <name>_test.golden.go, and a
+// test-mode __internal_test.go half pins to <name>__internal_test.golden.go, and a
 // directory case <name>/ pins each member output the same way,
 // <name>/<base>.golden.go for <base>.go and
-// <name>/<base>_test.golden.go for its test half. Comparison is a
+// <name>/<base>__internal_test.golden.go for its compiler-owned test half. Comparison is a
 // literal string match after normalizing CRLF to LF and ignoring any
 // difference in trailing newlines — generated code comes from
 // go/printer, so whitespace is already canonical and no fuzzier
@@ -56,7 +56,7 @@ func RunGoldenTests(t *testing.T, dir string, generate GenerateFunc) {
 			t.Fatalf("gomtest: generate returned no files for case %s", c.name)
 		}
 		// A flat case's outputs are its <name>.go plus — under the
-		// manifest's "tests" option — the <name>_test.go half;
+		// manifest's "tests" option — the <name>__internal_test.go half;
 		// more outputs belong to directory cases.
 		if max := flatMaxOutputs(c.tests); !c.isDir && len(got) > max {
 			t.Fatalf("gomtest: case %s generated %d files, want at most %d "+
@@ -95,7 +95,7 @@ func RunGoldenTests(t *testing.T, dir string, generate GenerateFunc) {
 			base := strings.TrimSuffix(c.files[0].AbsPath(), gomExt)
 			strays := []string{base + goldenExt}
 			if c.tests {
-				strays = append(strays, base+"_test"+goldenExt)
+				strays = append(strays, base+"__internal_test"+goldenExt)
 			}
 			for _, stray := range strays {
 				if _, err := os.Stat(stray); err == nil && seen[stray] == "" {
@@ -107,7 +107,7 @@ func RunGoldenTests(t *testing.T, dir string, generate GenerateFunc) {
 }
 
 // flatMaxOutputs is the number of generated files a flat case may
-// produce: its <name>.go always, plus <name>_test.go when the
+// produce: its <name>.go always, plus <name>__internal_test.go when the
 // manifest's "tests" option compiles the case in `gom test` mode.
 func flatMaxOutputs(tests bool) int {
 	if tests {
@@ -118,9 +118,9 @@ func flatMaxOutputs(tests bool) int {
 
 // goldenFor maps a case's generated output to its golden file: the
 // same suite-relative path with .golden.go substituted for .go. A
-// flat case's outputs must be <name>.go — or <name>_test.go under
+// flat case's outputs must be <name>.go — or <name>__internal_test.go under
 // the manifest's "tests" option — the goldens then land on
-// <name>.golden.go and <name>_test.golden.go exactly as the flat
+// <name>.golden.go and <name>__internal_test.golden.go exactly as the flat
 // convention has them. A directory case's output must sit directly
 // inside the case directory, so a generated file can never map a
 // golden outside its own case.
@@ -138,7 +138,7 @@ func goldenFor(t *testing.T, c testCase, o GeneratedFile) string {
 	} else {
 		want := strings.TrimSuffix(c.files[0].Path, gomExt)
 		if o.Path != want+".go" {
-			if o.Path == want+"_test.go" {
+			if o.Path == want+"__internal_test.go" {
 				if c.tests {
 					return filepath.Join(c.files[0].Dir, filepath.FromSlash(base+".golden.go"))
 				}

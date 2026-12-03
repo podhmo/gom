@@ -1,0 +1,9 @@
+package ex
+
+type Fixture = { x: Int }
+
+fn helper () -> Int = 1
+
+test "helper" {
+  assert_eq (helper ()) 1
+}

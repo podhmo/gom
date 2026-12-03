@@ -6,7 +6,7 @@
       "severity": "error",
       "message": "`snapshot` may only be used inside a test block",
       "span": {
-        "file": "E0803_snapshot_outside_test.gom",
+        "file": "E0803_snapshot_outside_testblock.gom",
         "start": {
           "line": 4,
           "col": 3,

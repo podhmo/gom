@@ -48,7 +48,7 @@ func Files(ress []*resolve.Resolved, src SignatureSource) ([]*File, diag.List) {
 	files := make([]*File, len(ress))
 	byFile := make(map[string]*File, len(ress))
 	for i, res := range ress {
-		nf := &File{Sp: res.File.Sp}
+		nf := &File{Sp: res.File.Sp, TestOnly: res.File.TestOnly}
 		if res.File.Package != nil {
 			nf.Package = res.File.Package.Name
 			nf.PkgSp = res.File.Package.Sp

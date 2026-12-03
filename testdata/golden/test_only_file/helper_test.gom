@@ -1,0 +1,5 @@
+package ex
+
+fn helper () -> Int = 1
+
+type Fixture = { x: Int }

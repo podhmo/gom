@@ -89,7 +89,7 @@ func TestGoldenUpdate(t *testing.T) {
 }
 
 // TestGoldenFlatTests exercises the flat tests:true convention: a
-// case's test-mode _test.go half pins to <name>_test.golden.go next
+// case's test-mode _test.go half pins to <name>__internal_test.golden.go next
 // to <name>.golden.go, both written by -update.
 func TestGoldenFlatTests(t *testing.T) {
 	old := *update
@@ -110,7 +110,7 @@ func TestGoldenFlatTests(t *testing.T) {
 		t.Fatalf("discoverCases: %v", err)
 	}
 	if len(orphans) != 0 {
-		t.Fatalf("orphans = %v, want none (x_test.golden.go pairs with the tests case)", orphans)
+		t.Fatalf("orphans = %v, want none (x__internal_test.golden.go pairs with the tests case)", orphans)
 	}
 	if len(cases) != 1 || !cases[0].tests {
 		t.Fatalf("cases = %+v, want the single tests case", cases)
@@ -118,11 +118,11 @@ func TestGoldenFlatTests(t *testing.T) {
 	gen := func(fs []File, _ CaseOptions) ([]GeneratedFile, error) {
 		return []GeneratedFile{
 			{Path: "x.go", Src: []byte("package x\n")},
-			{Path: "x_test.go", Src: []byte("package x\n\nimport \"testing\"\n\nfunc TestX(t *testing.T) {}\n")},
+			{Path: "x__internal_test.go", Src: []byte("package x\n\nimport \"testing\"\n\nfunc TestX(t *testing.T) {}\n")},
 		}, nil
 	}
 	RunGoldenTests(t, dir, gen)
-	for _, name := range []string{"x.golden.go", "x_test.golden.go"} {
+	for _, name := range []string{"x.golden.go", "x__internal_test.golden.go"} {
 		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
 			t.Fatalf("-update did not write %s: %v", name, err)
 		}
@@ -130,7 +130,7 @@ func TestGoldenFlatTests(t *testing.T) {
 }
 
 // TestGoldenFlatTestsOrphan pins the other half of the pairing rule:
-// a <name>_test.golden.go whose case does not set "tests": true is a
+// a <name>__internal_test.golden.go whose case does not set "tests": true is a
 // stray expectation and reports as an orphan fixture.
 func TestGoldenFlatTestsOrphan(t *testing.T) {
 	for _, tt := range []struct {
@@ -145,8 +145,8 @@ func TestGoldenFlatTestsOrphan(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			dir := t.TempDir()
 			for name, src := range map[string]string{
-				"x.gom":            "package x\n",
-				"x_test.golden.go": "package x\n",
+				"x.gom":                      "package x\n",
+				"x__internal_test.golden.go": "package x\n",
 			} {
 				if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
 					t.Fatal(err)
@@ -162,8 +162,8 @@ func TestGoldenFlatTestsOrphan(t *testing.T) {
 				t.Fatalf("discoverCases: %v", err)
 			}
 			if tt.wantOrphan {
-				if len(orphans) != 1 || orphans[0] != "x_test.golden.go" {
-					t.Errorf("orphans = %v, want [x_test.golden.go]", orphans)
+				if len(orphans) != 1 || orphans[0] != "x__internal_test.golden.go" {
+					t.Errorf("orphans = %v, want [x__internal_test.golden.go]", orphans)
 				}
 			} else if len(orphans) != 0 {
 				t.Errorf("orphans = %v, want none", orphans)
@@ -294,12 +294,12 @@ func TestGoldenFatalHelperProcess(t *testing.T) {
 		write("d/stray.golden.go", src)
 		RunGoldenTests(t, dir, gen("d/a.go"))
 	case "stale-flat-test-golden":
-		// tests is set and x_test.golden.go exists, but the case
+		// tests is set and x__internal_test.golden.go exists, but the case
 		// no longer produces its test half — stale golden.
 		write("x.gom", src)
 		write("x.case.json", `{"tests": true}`)
 		write("x.golden.go", src)
-		write("x_test.golden.go", src)
+		write("x__internal_test.golden.go", src)
 		RunGoldenTests(t, dir, gen("x.go"))
 	case "stale-flat-golden":
 		// The mirror image: tests is set, both goldens exist, and
@@ -308,8 +308,8 @@ func TestGoldenFatalHelperProcess(t *testing.T) {
 		write("x.gom", src)
 		write("x.case.json", `{"tests": true}`)
 		write("x.golden.go", src)
-		write("x_test.golden.go", src)
-		RunGoldenTests(t, dir, gen("x_test.go"))
+		write("x__internal_test.golden.go", src)
+		RunGoldenTests(t, dir, gen("x__internal_test.go"))
 	case "dup-golden":
 		// Two outputs mapping to one golden — under -update the
 		// second would silently overwrite the first.
@@ -328,7 +328,7 @@ func TestGoldenFatalHelperProcess(t *testing.T) {
 		// the count check only lets a lone output reach it.
 		write("x.gom", src)
 		write("x.golden.go", src)
-		RunGoldenTests(t, dir, gen("x_test.go"))
+		RunGoldenTests(t, dir, gen("x__internal_test.go"))
 	default:
 		t.Fatalf("unknown scenario %q", scenario)
 	}

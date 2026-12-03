@@ -99,7 +99,7 @@ func Check(res *resolve.Resolved, src SignatureSource) (*File, diag.List) {
 	c.lintMutableSharing()
 	c.lintDiscardedFunc()
 
-	f := &File{Sp: res.File.Sp}
+	f := &File{Sp: res.File.Sp, TestOnly: res.File.TestOnly}
 	if res.File.Package != nil {
 		f.Package = res.File.Package.Name
 		f.PkgSp = res.File.Package.Sp

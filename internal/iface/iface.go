@@ -103,6 +103,9 @@ func Surface(f *check.File) *Package {
 				p.add(m)
 			}
 		case *check.TypeDecl:
+			if d.Sym != nil && d.Sym.TestOnly {
+				continue
+			}
 			name := ""
 			params := len(d.TypeParams)
 			if d.Sym != nil {

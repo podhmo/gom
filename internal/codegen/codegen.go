@@ -39,15 +39,6 @@ func File(f *core.File, src []byte) (*Output, error) {
 
 	main := newGen(li)
 	main.fileImports = f.Imports
-	for _, im := range f.Imports {
-		if im.Blank {
-			// `import go _ "path"` — nothing references it, so it
-			// registers eagerly instead of through imp(). It stays
-			// out of the alias table: the same path can also be
-			// named-imported and referenced.
-			main.blankImports[im.Path] = true
-		}
-	}
 	main.selfPath = f.SelfImportPath
 	main.reportEmit = true
 	main.indexDecls(f)
@@ -56,12 +47,27 @@ func File(f *core.File, src []byte) (*Output, error) {
 	test.fileImports = f.Imports
 	test.selfPath = f.SelfImportPath
 	test.indexDecls(f)
+	for _, im := range f.Imports {
+		if im.Blank {
+			// `import go _ "path"` — nothing references it, so it
+			// registers eagerly instead of through imp(). It stays
+			// out of the alias table: the same path can also be
+			// named-imported and referenced. In a `_test.gom` file
+			// every declaration is test-only, so the blank import
+			// belongs to the generated test file too.
+			if f.TestOnlyFile {
+				test.blankImports[im.Path] = true
+			} else {
+				main.blankImports[im.Path] = true
+			}
+		}
+	}
 
 	out := &Output{}
-	hasTests := false
+	hasTestHalf := false
 	for _, d := range f.Decls {
 		if td, ok := d.(*core.TestDecl); ok {
-			hasTests = true
+			hasTestHalf = true
 			out.Tests = append(out.Tests, TestMapping{
 				Name:   td.Name,
 				Func:   test.testDecl(td),
@@ -71,9 +77,10 @@ func File(f *core.File, src []byte) (*Output, error) {
 			continue
 		}
 		if testOnlyDecl(d) {
-			// An `@test` helper is test-only code (spec section
-			// 11): it renders into the _test.go half and never
-			// reaches production output.
+			// Test-only code (an `@test` helper or any declaration
+			// of a `_test.gom` file) renders into the test half and
+			// never reaches production output.
+			hasTestHalf = true
 			test.decl(d)
 			continue
 		}
@@ -83,20 +90,28 @@ func File(f *core.File, src []byte) (*Output, error) {
 	// even when only test code reaches for them — an unused func is
 	// legal Go, and the two halves share the file's symbol table.
 	for _, d := range f.EqDecls {
-		main.eqDecl(d)
+		if f.TestOnlyFile {
+			test.eqDecl(d)
+		} else {
+			main.eqDecl(d)
+		}
 	}
 	// Generated display functions split by reacher: production
 	// `display` splices mint Prod decls into the main half, while
 	// assert_eq-only decls stay in the test half so production
 	// output stays free of them.
 	for _, d := range f.ShowDecls {
-		if d.Prod {
+		if d.Prod && !f.TestOnlyFile {
 			main.showDecl(d)
 		} else {
 			test.showDecl(d)
 		}
 	}
-	main.adtConstructorRegistrations(main.scanADTUses(f))
+	if f.TestOnlyFile {
+		test.adtConstructorRegistrations(test.scanADTUses(f))
+	} else {
+		main.adtConstructorRegistrations(main.scanADTUses(f))
+	}
 
 	source, sm, err := render(f.Package, main)
 	if err != nil {
@@ -105,7 +120,7 @@ func File(f *core.File, src []byte) (*Output, error) {
 	out.Source = source
 	out.SourceMap = sm
 
-	if hasTests {
+	if hasTestHalf {
 		ts, tsm, err := render(f.Package, test)
 		if err != nil {
 			return nil, err
@@ -221,7 +236,7 @@ func testOnlyDecl(d core.Decl) bool {
 	case *core.TestDecl:
 		return true
 	case *core.TypeDecl:
-		return false
+		return d.Sym != nil && d.Sym.TestOnly
 	default:
 		panic("unreachable")
 	}

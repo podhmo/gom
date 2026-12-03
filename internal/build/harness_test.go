@@ -17,6 +17,7 @@ import (
 	"github.com/podhmo/gom/internal/lower"
 	"github.com/podhmo/gom/internal/resolve"
 	gomstd "github.com/podhmo/gom/internal/stdlib"
+	"github.com/podhmo/gom/internal/syntax"
 	"github.com/podhmo/gom/internal/types"
 	// Keep the named-interface golden helper in the Go test dependency graph.
 	_ "github.com/podhmo/gom/testdata/goiface"
@@ -251,9 +252,15 @@ func goldenGenerate(gl *goimport.Loader) func([]gomtest.File, gomtest.CaseOption
 					fs[i].Path, renderDiags(r.Diagnostics, fs[i].Dir))
 			}
 			base := strings.TrimSuffix(fs[i].Path, ".gom")
+			if syntax.IsTestOnlyFile(fs[i].Path) {
+				if r.Output.TestSource != nil {
+					out = append(out, gomtest.GeneratedFile{Path: base + ".go", Src: r.Output.TestSource})
+				}
+				continue
+			}
 			out = append(out, gomtest.GeneratedFile{Path: base + ".go", Src: r.Output.Source})
 			if r.Output.TestSource != nil {
-				out = append(out, gomtest.GeneratedFile{Path: base + "_test.go", Src: r.Output.TestSource})
+				out = append(out, gomtest.GeneratedFile{Path: base + "__internal_test.go", Src: r.Output.TestSource})
 			}
 		}
 		return out, nil

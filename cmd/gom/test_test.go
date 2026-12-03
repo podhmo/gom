@@ -96,7 +96,7 @@ func TestTestEmitsStream(t *testing.T) {
 	if code != 1 {
 		t.Fatalf("exit code = %d, want 1 (a test fails); out=%q", code, out)
 	}
-	for _, f := range []string{"m.go", "m_test.go"} {
+	for _, f := range []string{"m.go", "m__internal_test.go"} {
 		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
 			t.Errorf("%s not written: %v", f, err)
 		}
@@ -319,7 +319,7 @@ func TestTestSiblingPackage(t *testing.T) {
 	}
 	// Both members' production outputs land; only b, which declares
 	// the test block, gets a _test.go.
-	for _, f := range []string{"a.go", "b.go", "b_test.go"} {
+	for _, f := range []string{"a.go", "b.go", "b__internal_test.go"} {
 		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
 			t.Errorf("%s not written: %v", f, err)
 		}
@@ -460,8 +460,8 @@ func TestTestWithholdsOnInterfaceFailure(t *testing.T) {
 		t.Errorf("diagnostic codes = %v, want E0601 and E0603", codes)
 	}
 	for _, rel := range []string{
-		"noiface/lib.go", "noiface/lib_test.go",
-		"mismatch/mism.go", "mismatch/mism_test.go",
+		"noiface/lib.go", "noiface/lib__internal_test.go",
+		"mismatch/mism.go", "mismatch/mism__internal_test.go",
 	} {
 		if _, err := os.Stat(filepath.Join(dir, rel)); !os.IsNotExist(err) {
 			t.Errorf("%s was written despite interface failure: %v", rel, err)
@@ -559,7 +559,7 @@ func TestTestInterfaceEquivalentPaths(t *testing.T) {
 	if len(codes) != 1 || codes[0] != "E0603" {
 		t.Errorf("diagnostic codes = %v, want [E0603] for the missing member `h`", codes)
 	}
-	for _, rel := range []string{"pkg/a.go", "pkg/b.go", "pkg/b_test.go"} {
+	for _, rel := range []string{"pkg/a.go", "pkg/b.go", "pkg/b__internal_test.go"} {
 		if _, err := os.Stat(filepath.Join(dir, rel)); !os.IsNotExist(err) {
 			t.Errorf("%s was written despite the interface failure: %v", rel, err)
 		}
