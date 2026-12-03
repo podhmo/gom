@@ -370,6 +370,7 @@
 | [goast-mutation-control-runtime-split](2026-12-03-goast-mutation-control-runtime-split.md) | goast mutation/control/runtime論点は個別化し、record field mutationは採用しない | 採用 |
 | [gom-inspect-command-name](2026-12-03-gom-inspect-command-name.md) | exact-position inspection command は `gom inspect` とする | 採用 |
 | [gom-inspect-next-vertical-slice](2026-12-03-gom-inspect-next-vertical-slice.md) | `gom inspect` の次 vertical slice は cross-package implementation jump | 採用・実装済み（wave79 lane A） |
+| [gom-inspect-reference-index-boundary](2026-12-03-gom-inspect-reference-index-boundary.md) | `gom inspect` はreference indexを持たずforward navigation scopeを維持する | 採用（prototype/dogfood検証済み、検証: [sketch](../sketch/2026-12-03-wave82-lane-a-inspect-dogfood-verify.md)） |
 | [inspect-type-and-pattern-hit-model](2026-12-03-inspect-type-and-pattern-hit-model.md) | `gom inspect` のtype/pattern hit modelはtyped expression優先・resolved syntax overlay併用とする | 採用（prototype 検証済み、検証: [sketch](../sketch/2026-12-03-wave81-lane-d-inspect-hit-model-verify.md)） |
 | [panic-raising-surface-not-adopted](2026-12-03-panic-raising-surface-not-adopted.md) | formatted panic送出surfaceは需要不足のため採用しない | 採用（panic送出surfaceは非採用） |
 | [platform-constrained-gom-files](2026-12-03-platform-constrained-gom-files.md) | platform 条件付き `.gom` ファイル名は unsupported とし、platform 固有処理は Go 側へ書くよう導く | 採用・実装済み（wave79 lane B） |
