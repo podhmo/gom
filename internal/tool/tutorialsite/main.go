@@ -972,9 +972,9 @@ p code, li code, h2 code { color: #a5d6ff; }
   .navhit { min-height: 48px; padding: 12px; }
   .stepindex { grid-template-columns: 1fr; }
   .codewrap::before { width: 3px; }
-  .codewrap figcaption { padding-right: 8px; padding-left: 8px; }
+  .codewrap figcaption { padding-right: 10px; padding-left: 10px; }
   pre.code { padding: 8px 0 10px; font-size: 12.5px; }
-  pre.code .line { padding-right: 8px; padding-left: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre.code .line { padding-right: 8px; padding-left: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
   html[data-code-theme="paper"] pre.code .line { padding-left: 46px; }
   html[data-code-theme="paper"] pre.code .line::before { width: 32px; padding-right: 8px; }
 }
