@@ -523,7 +523,11 @@ fn f (ch: Chan Int) (done: Chan Unit) -> Int =
         (select_expr
           (select_arm
             (recv_arm
-              (ident)
+              (pattern
+                (or_pattern
+                  (ctor_pattern
+                    (pat_atom
+                      (ident)))))
               (expr
                 (ascribed_expr
                   (pipe_expr
@@ -2742,6 +2746,7 @@ type alias Wrap a = List a
             (uident))
           (type_atom
             (ident)))))))
+
 ================================================================================
 lambda labeled params
 ================================================================================
@@ -3025,3 +3030,371 @@ fn describe (x : Go.Any) -> String = match x {
                                     (literal
                                       (string
                                         (string_content)))))))))))))))))))))
+================================================================================
+method receiver and verbatim attribute argument
+================================================================================
+
+package m
+
+type Handler = { tag: String }
+
+@method(ServeHTTP)
+fn (h: Handler) serve_http () -> Unit = ()
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_decl
+    (ident))
+  (type_decl
+    name: (uident)
+    (type_body
+      (record_type
+        (record_field
+          (ident)
+          (type_expr
+            (arrow_type
+              (app_type
+                (type_atom
+                  (uident)))))))))
+  (attribute
+    (member_name
+      (ident))
+    (uident))
+  (fn_decl
+    (fn_sig
+      receiver: (fn_param
+        (pattern
+          (or_pattern
+            (ctor_pattern
+              (pat_atom
+                (ident)))))
+        (type_expr
+          (arrow_type
+            (app_type
+              (type_atom
+                (uident))))))
+      name: (ident)
+      (fn_param)
+      (type_expr
+        (arrow_type
+          (app_type
+            (type_atom
+              (uident))))))
+    (expr
+      (ascribed_expr
+        (pipe_expr
+          (bool_or_expr
+            (bool_and_expr
+              (rel_expr
+                (add_expr
+                  (mul_expr
+                    (unary_expr
+                      (apply_expr
+                        (postfix_expr
+                          (atom
+                            (paren_expr)))))))))))))))
+
+================================================================================
+blank go import and extern let
+================================================================================
+
+package m
+
+import go _ "embed"
+
+//gom:embed note.txt
+@extern let note : String
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_decl
+    (ident))
+  (import_decl
+    (string
+      (string_content)))
+  (comment)
+  (attribute
+    (member_name))
+  (let_decl
+    (pattern
+      (or_pattern
+        (ctor_pattern
+          (pat_atom
+            (ident)))))
+    (type_expr
+      (arrow_type
+        (app_type
+          (type_atom
+            (uident)))))))
+
+================================================================================
+select receive arm keeps a pattern
+================================================================================
+
+package m
+
+fn poll (jobs: Chan Job) -> Int =
+  select {
+    Some j <- jobs -> 0
+    _ <- jobs -> 0
+    default -> -1
+  }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_decl
+    (ident))
+  (fn_decl
+    (fn_sig
+      name: (ident)
+      (fn_param
+        (pattern
+          (or_pattern
+            (ctor_pattern
+              (pat_atom
+                (ident)))))
+        (type_expr
+          (arrow_type
+            (app_type
+              (type_atom
+                (uident))
+              (type_atom
+                (uident))))))
+      (type_expr
+        (arrow_type
+          (app_type
+            (type_atom
+              (uident))))))
+    (expr
+      (control_expr
+        (select_expr
+          (select_arm
+            (recv_arm
+              (pattern
+                (or_pattern
+                  (ctor_pattern
+                    (ctor_name
+                      (uident))
+                    (pat_arg
+                      (pat_atom
+                        (ident))))))
+              (expr
+                (ascribed_expr
+                  (pipe_expr
+                    (bool_or_expr
+                      (bool_and_expr
+                        (rel_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (apply_expr
+                                  (postfix_expr
+                                    (atom
+                                      (ident)))))))))))))
+              (expr
+                (ascribed_expr
+                  (pipe_expr
+                    (bool_or_expr
+                      (bool_and_expr
+                        (rel_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (apply_expr
+                                  (postfix_expr
+                                    (atom
+                                      (literal
+                                        (int_literal))))))))))))))))
+          (select_arm
+            (recv_arm
+              (pattern
+                (or_pattern
+                  (ctor_pattern
+                    (pat_atom))))
+              (expr
+                (ascribed_expr
+                  (pipe_expr
+                    (bool_or_expr
+                      (bool_and_expr
+                        (rel_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (apply_expr
+                                  (postfix_expr
+                                    (atom
+                                      (ident)))))))))))))
+              (expr
+                (ascribed_expr
+                  (pipe_expr
+                    (bool_or_expr
+                      (bool_and_expr
+                        (rel_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (apply_expr
+                                  (postfix_expr
+                                    (atom
+                                      (literal
+                                        (int_literal))))))))))))))))
+          (select_arm
+            (default_arm
+              (expr
+                (ascribed_expr
+                  (pipe_expr
+                    (bool_or_expr
+                      (bool_and_expr
+                        (rel_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (unary_expr
+                                  (apply_expr
+                                    (postfix_expr
+                                      (atom
+                                        (literal
+                                          (int_literal))))))))))))))))))))))
+
+================================================================================
+record spread argument in a head expression
+================================================================================
+
+package m
+
+fn f (opts: Opts) -> Int =
+  if check ~..opts { 1 } else { 0 }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_decl
+    (ident))
+  (fn_decl
+    (fn_sig
+      name: (ident)
+      (fn_param
+        (pattern
+          (or_pattern
+            (ctor_pattern
+              (pat_atom
+                (ident)))))
+        (type_expr
+          (arrow_type
+            (app_type
+              (type_atom
+                (uident))))))
+      (type_expr
+        (arrow_type
+          (app_type
+            (type_atom
+              (uident))))))
+    (expr
+      (control_expr
+        (if_expr
+          (head_expr
+            (head_ascribed_expr
+              (head_pipe_expr
+                (head_bool_or_expr
+                  (head_bool_and_expr
+                    (head_rel_expr
+                      (head_add_expr
+                        (head_mul_expr
+                          (head_unary_expr
+                            (head_apply_expr
+                              (head_postfix_expr
+                                (head_atom
+                                  (ident)))
+                              (head_app_arg
+                                (head_arg_expr
+                                  (head_simple_expr
+                                    (head_postfix_expr
+                                      (head_atom
+                                        (ident))))))))))))))))
+          (block
+            (block_item
+              (expr
+                (ascribed_expr
+                  (pipe_expr
+                    (bool_or_expr
+                      (bool_and_expr
+                        (rel_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (apply_expr
+                                  (postfix_expr
+                                    (atom
+                                      (literal
+                                        (int_literal))))))))))))))))
+          (block
+            (block_item
+              (expr
+                (ascribed_expr
+                  (pipe_expr
+                    (bool_or_expr
+                      (bool_and_expr
+                        (rel_expr
+                          (add_expr
+                            (mul_expr
+                              (unary_expr
+                                (apply_expr
+                                  (postfix_expr
+                                    (atom
+                                      (literal
+                                        (int_literal)))))))))))))))))))))
+
+================================================================================
+gomi method signature and type alias
+================================================================================
+
+package m
+
+type alias EventDto = Go.Map String Go.Any
+
+@method
+fn (f: Failure) error () -> String
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_decl
+    (ident))
+  (type_decl
+    name: (uident)
+    (type_expr
+      (arrow_type
+        (app_type
+          (type_atom
+            (uident)
+            (uident))
+          (type_atom
+            (uident))
+          (type_atom
+            (uident)
+            (uident))))))
+  (attribute
+    (member_name
+      (ident)))
+  (fn_sig
+    receiver: (fn_param
+      (pattern
+        (or_pattern
+          (ctor_pattern
+            (pat_atom
+              (ident)))))
+      (type_expr
+        (arrow_type
+          (app_type
+            (type_atom
+              (uident))))))
+    name: (ident)
+    (fn_param)
+    (type_expr
+      (arrow_type
+        (app_type
+          (type_atom
+            (uident)))))))

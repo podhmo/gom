@@ -80,12 +80,21 @@ interface-file = package-decl , { sep , iface-decl } , [ sep ] ;
 
 iface-decl     = import-decl
                | type-decl-iface
-               | fn-sig
+               | [ attribute ] , fn-sig
                | let-sig ;
+               (* the attribute position exists for @method, which a
+                  .gomi carries so importers can reconstruct the method
+                  set (spec §8.9); other attributes are rejected in the
+                  parser [SEMANTIC]                                      *)
 
-type-decl-iface = "type" , UIdent , { ident } , [ "=" , type-body ] ;
+type-decl-iface = "type" , UIdent , { ident } , [ "=" , type-body ]
+               | "type" , "alias" , UIdent , { ident } , "=" , type-expr ;
 
-fn-sig         = "fn" , ident , fn-param , { fn-param } , "->" , type-expr ;
+fn-sig         = "fn" , [ method-receiver ] , ident , fn-param ,
+                 { fn-param } , "->" , type-expr ;
+method-receiver = fn-param ;
+               (* present only on an @method declaration — spec §8.9's
+                  receiver-first form "fn (r: T) name ..." [SEMANTIC]     *)
 
 let-sig        = "let" , ident , ":" , type-expr ;
 
@@ -144,8 +153,8 @@ keyword        = "as" | "default" | "else" | "extern" | "false" | "fn"
      because the standard library exports names such as Chan.send.
      [SEMANTIC: whether keywords other than those actually needed may be
      member names is a style question; the grammar permits all.]
-   - assert / assert_eq / todo / not / show / compare are plain
-     functions, not keywords (spec 1.1, 11.4).                          *)
+   - assert / assert_eq / snapshot / todo / not / show / compare are
+     plain functions, not keywords (spec 1.1, 11.4).                    *)
 
 (* --------------------------------------------------------------------
    2.3 Literals

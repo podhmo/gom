@@ -463,6 +463,18 @@ func (g *Gen) expandSeq(x seq, top bool) {
 			}
 		}
 		if top {
+			// fn-sig's leading method-receiver is grammatical only when
+			// the declaration carries @method. The walker does not correlate
+			// the sibling attribute with the signature shape, so emitting it
+			// here would mostly manufacture parse errors rather than method
+			// coverage; editor/tree-sitter corpus cases cover that form.
+			if g.curRule == "fn-sig" && i == 1 {
+				if o, isOpt := m.(opt); isOpt {
+					if r, isRef := o.x.(ref); isRef && string(r) == "method-receiver" {
+						continue
+					}
+				}
+			}
 			// Some member positions DEFINE a name (the "type X"
 			// head, a variant's ctor, the fn name, an import
 			// alias) — flag them so the token producer records
@@ -529,7 +541,7 @@ func defSiteOf(rule string, i int) byte {
 			return defCtor
 		}
 	case "fn-sig":
-		if i == 1 { // "fn" , ident , ...
+		if i == 2 { // "fn" , [ method-receiver ] , ident , ...
 			return defFn
 		}
 	case "import-decl":
@@ -665,10 +677,10 @@ func (g *Gen) expandRef(name string, cost int) {
 		panic("unreachable: validated grammars define every reachable rule")
 	}
 	// attribute = "@" member-name — the grammar admits any member
-	// name but the parser itself rejects anything but "@test"
-	// ([SEMANTIC] in the grammar, enforced as E0101). Keeping the
-	// random branch rare preserves coverage without drowning the
-	// clean-parse rate.
+	// name but the parser rejects names outside the defined attribute
+	// vocabulary as E0204. The other defined attributes impose body and
+	// receiver-shape constraints this walker does not correlate, so
+	// "@test" stays the common clean case and the random branch rare.
 	if name == "attribute" && g.rng.Float64() < 0.92 {
 		g.emit("@")
 		g.emit("test")

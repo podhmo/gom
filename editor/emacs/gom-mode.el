@@ -119,7 +119,7 @@ back to regexp font-lock, `gom-indent-line' and
   "Reserved words (docs/grammar.ebnf 2.2).")
 
 (defconst gom-builtin-functions
-  '("assert" "assert_eq" "todo" "not" "show" "compare")
+  '("assert" "assert_eq" "snapshot" "todo" "not" "show" "compare")
   "Ordinary functions provided by the language (spec 1.1, 11.4).")
 
 (defconst gom--not-after-dot "\\(?:^\\|[^.[:alnum:]_]\\)"
@@ -149,7 +149,7 @@ After `.' any keyword is a plain member name (`Chan.send').")
     (gom--doc-comment-matcher 0 'gom-doc-comment-face t)
     ;; ${...} inside strings
     (gom--interpolation-matcher 0 'gom-interpolation-face t)
-    ;; attributes: @test @tailrec
+    ;; attributes: @test @tailrec @extern @method
     ("@[[:alpha:]_][[:alnum:]_]*" . font-lock-preprocessor-face)
     ;; keywords (not after `.')
     (,(concat gom--not-after-dot "\\(" (regexp-opt gom-keywords 'words) "\\)")

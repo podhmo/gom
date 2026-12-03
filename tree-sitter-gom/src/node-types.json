@@ -200,11 +200,15 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
           "type": "member_name",
+          "named": true
+        },
+        {
+          "type": "uident",
           "named": true
         }
       ]
@@ -547,6 +551,16 @@
         "types": [
           {
             "type": "ident",
+            "named": true
+          }
+        ]
+      },
+      "receiver": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "fn_param",
             "named": true
           }
         ]
@@ -1649,7 +1663,7 @@
           "named": true
         },
         {
-          "type": "ident",
+          "type": "pattern",
           "named": true
         }
       ]
