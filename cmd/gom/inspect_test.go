@@ -431,7 +431,7 @@ fn main () -> Unit =
 	mainLoc := filepath.Join(dir, "app", "main.gom")
 	line := `  ignore (dep.wrap (dep.Config { scan_comments = true }))`
 	col := strings.Index(line, "Config") + 1
-	loc := fmt.Sprintf("%s:10:%d", mainLoc, col)
+	loc := fmt.Sprintf("%s:6:%d", mainLoc, col)
 
 	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
 	if code != 0 || errout != "" {
