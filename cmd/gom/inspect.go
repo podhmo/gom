@@ -589,12 +589,12 @@ func jumpToImplementation(sym *resolve.Symbol, cache map[string][]*syntax.File) 
 		cache[dir] = files
 	}
 	if sym.Kind == resolve.KindField {
-		// A field belongs to its record type or variant, but the
-		// symbol does not carry the owner — a name match inside any
-		// one declaration of the package identifies the field only
-		// when it is unique across the whole package. An ambiguous
-		// name (`name`, `value`, ...) falls back to the `.gomi` span
-		// rather than jumping to the wrong record.
+		// A field belongs to its record type or variant. Prefer the
+		// owner carried by the field symbol; ownerless symbols from
+		// older/test-constructed tables keep the compatibility rule
+		// that a name match must be unique across the whole package.
+		// Ambiguity inside the selected owner still falls back to the
+		// `.gomi` span rather than jumping to the wrong field.
 		var hit *implJumpTarget
 		for _, f := range files {
 			if f == nil {
@@ -634,6 +634,9 @@ func jumpToImplementation(sym *resolve.Symbol, cache map[string][]*syntax.File) 
 func matchImplField(d syntax.Decl, sym *resolve.Symbol) (*implJumpTarget, bool) {
 	td, ok := d.(*syntax.TypeDecl)
 	if !ok {
+		return nil, false
+	}
+	if sym.Owner != nil && (td.Name == nil || td.Name.Name != sym.Owner.Name) {
 		return nil, false
 	}
 	match := func(f *syntax.Field) (*implJumpTarget, bool) {

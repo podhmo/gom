@@ -431,7 +431,7 @@ fn main () -> Unit =
 	mainLoc := filepath.Join(dir, "app", "main.gom")
 	line := `  ignore (dep.wrap (dep.Config { scan_comments = true }))`
 	col := strings.Index(line, "Config") + 1
-	loc := fmt.Sprintf("%s:6:%d", mainLoc, col)
+	loc := fmt.Sprintf("%s:10:%d", mainLoc, col)
 
 	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
 	if code != 0 || errout != "" {
@@ -713,5 +713,98 @@ fn f (x: Int) -> Int = x
 	sym, ok := got["symbol"].(map[string]any)
 	if !ok || sym["definition"] == nil {
 		t.Fatalf("shadowed Int should keep its local definition: %#v", got["symbol"])
+	}
+}
+
+func TestInspectHoverImportedFieldUsesOwnerForImplementationJump(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := writeFiles(t, map[string]string{
+		"dep/go.mod": "module example.com/dep\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"dep/dep.gomi": `package dep
+
+type KeyValueExpr = { key: String, value: String }
+
+type MapType = { key: String, value: String }
+
+type Box = | Box (value: String)
+
+type OtherBox = | OtherBox (value: String)
+
+fn wrap (kv: KeyValueExpr) -> KeyValueExpr
+`,
+		"dep/dep.gom": `package dep
+
+type KeyValueExpr = { key: String, value: String }
+
+type MapType = { key: String, value: String }
+
+type Box = | Box (value: String)
+
+type OtherBox = | OtherBox (value: String)
+
+fn wrap (kv: KeyValueExpr) -> KeyValueExpr = kv
+`,
+		"app/go.mod": "module example.com/app\n\ngo 1.27\n\nrequire (\n\texample.com/dep v0.0.0\n\tgithub.com/podhmo/gom v0.0.0\n)\n\nreplace example.com/dep => ../dep\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"app/main.gom": `package main
+
+import dep "example.com/dep"
+
+fn unbox (x: dep.Box) -> String = match x {
+  dep.Box { value = v } -> v
+}
+
+fn main () -> Unit =
+  ignore (dep.wrap (dep.KeyValueExpr { key = "k", value = "v" }))
+`,
+	})
+	mainLoc := filepath.Join(dir, "app", "main.gom")
+	line := `  ignore (dep.wrap (dep.KeyValueExpr { key = "k", value = "v" }))`
+	col := strings.Index(line, "value") + 1
+	loc := fmt.Sprintf("%s:10:%d", mainLoc, col)
+
+	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover owner-disambiguated field = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover owner-disambiguated field JSON: %v\n%s", err, out)
+	}
+	sym, ok := got["symbol"].(map[string]any)
+	if !ok || sym["kind"] != "field" || sym["name"] != "value" {
+		t.Fatalf("symbol = %#v, want field value (full response %#v)", got["symbol"], got)
+	}
+	def, ok := sym["definition"].(map[string]any)
+	if !ok {
+		t.Fatalf("field definition missing in %#v", sym)
+	}
+	if def["file"] != filepath.Join(dir, "dep", "dep.gom") {
+		t.Fatalf("field definition file = %#v, want implementation dep.gom despite the ambiguous field name", def)
+	}
+	start := def["start"].(map[string]any)
+	if start["line"] != float64(3) {
+		t.Fatalf("field definition start = %#v, want line 3 (KeyValueExpr, not MapType)", start)
+	}
+
+	ctorLine := `  dep.Box { value = v } -> v`
+	col = strings.Index(ctorLine, "value") + 1
+	loc = fmt.Sprintf("%s:6:%d", mainLoc, col)
+	code, out, errout = invoke("inspect", "hover", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover owner-disambiguated ctor payload = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover owner-disambiguated ctor payload JSON: %v\n%s", err, out)
+	}
+	sym, ok = got["symbol"].(map[string]any)
+	if !ok || sym["kind"] != "field" || sym["name"] != "value" {
+		t.Fatalf("ctor payload symbol = %#v, want field value (full response %#v)", got["symbol"], got)
+	}
+	def, ok = sym["definition"].(map[string]any)
+	if !ok || def["file"] != filepath.Join(dir, "dep", "dep.gom") {
+		t.Fatalf("ctor payload definition = %#v, want implementation dep.gom", sym)
 	}
 }

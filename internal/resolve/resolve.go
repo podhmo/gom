@@ -464,14 +464,14 @@ func (r *resolver) collect(f *syntax.File) {
 				if prev := pkg.defineTerm(v.Name.Name, cs); prev != nil {
 					r.dupDef(v.Name, prev)
 				}
-				r.ctorFields[cs] = r.bindFields(v.Params)
+				r.ctorFields[cs] = r.bindFields(v.Params, tsym)
 			}
 			if tsym != nil {
 				r.ctorsOf[tsym] = table
 			}
 		case *syntax.RecordBody:
 			if tsym != nil {
-				r.ctorFields[tsym] = r.bindFields(body.Fields)
+				r.ctorFields[tsym] = r.bindFields(body.Fields, tsym)
 			}
 		case *syntax.AliasBody, *syntax.AbstractBody:
 			// no constructors or fields to collect
@@ -610,7 +610,7 @@ func binderIdents(p syntax.Pat) []*syntax.Ident {
 // are reported at the second occurrence. Positional payload slots
 // (ParamName() == "") get no symbol — they are identified by position
 // (check.TField.Index).
-func (r *resolver) bindFields(fields []syntax.Field) map[string]*Symbol {
+func (r *resolver) bindFields(fields []syntax.Field, owner *Symbol) map[string]*Symbol {
 	var table map[string]*Symbol
 	seen := make(map[string]diag.Span)
 	for i := range fields {
@@ -619,7 +619,7 @@ func (r *resolver) bindFields(fields []syntax.Field) map[string]*Symbol {
 		if name == "" {
 			continue
 		}
-		sym := &Symbol{Name: name, Kind: KindField, Def: fld}
+		sym := &Symbol{Name: name, Kind: KindField, Def: fld, Owner: owner}
 		if fld.Name != nil {
 			r.defs[fld.Name] = sym
 		}
