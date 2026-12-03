@@ -47,6 +47,8 @@ func gomShowInit_Shape() {
 //line bench/bench.gom:10
 	_ = rt.RegisterShowVariant(rt.TypeOf[Shape_Empty](), "Empty")
 //line bench/bench.gom:10
+	_ = rt.RegisterADT(rt.TypeOf[Shape](), 0, rt.ADTVariantSchema{Name: "Circle", Type: rt.TypeOf[Shape_Circle](), Fields: []rt.ADTFieldSchema{{Name: "radius"}}, Construct: func(args ...any) any { return Shape_Circle{Radius: args[0].(float64)} }}, rt.ADTVariantSchema{Name: "Rect", Type: rt.TypeOf[Shape_Rect](), Fields: []rt.ADTFieldSchema{{Name: "w"}, {Name: "h"}}, Construct: func(args ...any) any { return Shape_Rect{W: args[0].(float64), H: args[1].(float64)} }}, rt.ADTVariantSchema{Name: "Empty", Type: rt.TypeOf[Shape_Empty](), Construct: func(args ...any) any { return Shape_Empty{} }})
+//line bench/bench.gom:10
 }
 
 //line bench/bench.gom:10
@@ -78,6 +80,8 @@ func gomShowInit_BenchNested() {
 //line bench/bench.gom:20
 	_ = rt.RegisterShowVariant(rt.TypeOf[BenchNested_Nest1](), "Nest1", "z")
 //line bench/bench.gom:20
+	_ = rt.RegisterADT(rt.TypeOf[BenchNested](), 0, rt.ADTVariantSchema{Name: "Nest0", Type: rt.TypeOf[BenchNested_Nest0](), Construct: func(args ...any) any { return BenchNested_Nest0{} }}, rt.ADTVariantSchema{Name: "Nest1", Type: rt.TypeOf[BenchNested_Nest1](), Fields: []rt.ADTFieldSchema{{Name: "z"}}, Construct: func(args ...any) any { return BenchNested_Nest1{Z: args[0].(int64)} }})
+//line bench/bench.gom:20
 }
 
 //line bench/bench.gom:20
@@ -104,6 +108,8 @@ func gomShowInit_F2P0() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P0_F2P0C0](), "F2P0C0")
 //line bench/bench.gom:26
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P0_F2P0C1](), "F2P0C1")
+//line bench/bench.gom:26
+	_ = rt.RegisterADT(rt.TypeOf[F2P0](), 0, rt.ADTVariantSchema{Name: "F2P0C0", Type: rt.TypeOf[F2P0_F2P0C0](), Construct: func(args ...any) any { return F2P0_F2P0C0{} }}, rt.ADTVariantSchema{Name: "F2P0C1", Type: rt.TypeOf[F2P0_F2P0C1](), Construct: func(args ...any) any { return F2P0_F2P0C1{} }})
 //line bench/bench.gom:26
 }
 
@@ -139,6 +145,8 @@ func gomShowInit_F2P1() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P1_F2P1C0](), "F2P1C0", "x")
 //line bench/bench.gom:35
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P1_F2P1C1](), "F2P1C1", "x")
+//line bench/bench.gom:35
+	_ = rt.RegisterADT(rt.TypeOf[F2P1](), 0, rt.ADTVariantSchema{Name: "F2P1C0", Type: rt.TypeOf[F2P1_F2P1C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F2P1_F2P1C0{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "F2P1C1", Type: rt.TypeOf[F2P1_F2P1C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F2P1_F2P1C1{X: args[0].(int64)} }})
 //line bench/bench.gom:35
 }
 
@@ -178,6 +186,8 @@ func gomShowInit_F2P2() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P2_F2P2C0](), "F2P2C0", "x", "y")
 //line bench/bench.gom:44
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P2_F2P2C1](), "F2P2C1", "x", "y")
+//line bench/bench.gom:44
+	_ = rt.RegisterADT(rt.TypeOf[F2P2](), 0, rt.ADTVariantSchema{Name: "F2P2C0", Type: rt.TypeOf[F2P2_F2P2C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F2P2_F2P2C0{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "F2P2C1", Type: rt.TypeOf[F2P2_F2P2C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F2P2_F2P2C1{X: args[0].(int64), Y: args[1].(int64)} }})
 //line bench/bench.gom:44
 }
 
@@ -221,6 +231,8 @@ func gomShowInit_F4P0() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P0_F4P0C2](), "F4P0C2")
 //line bench/bench.gom:55
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P0_F4P0C3](), "F4P0C3")
+//line bench/bench.gom:55
+	_ = rt.RegisterADT(rt.TypeOf[F4P0](), 0, rt.ADTVariantSchema{Name: "F4P0C0", Type: rt.TypeOf[F4P0_F4P0C0](), Construct: func(args ...any) any { return F4P0_F4P0C0{} }}, rt.ADTVariantSchema{Name: "F4P0C1", Type: rt.TypeOf[F4P0_F4P0C1](), Construct: func(args ...any) any { return F4P0_F4P0C1{} }}, rt.ADTVariantSchema{Name: "F4P0C2", Type: rt.TypeOf[F4P0_F4P0C2](), Construct: func(args ...any) any { return F4P0_F4P0C2{} }}, rt.ADTVariantSchema{Name: "F4P0C3", Type: rt.TypeOf[F4P0_F4P0C3](), Construct: func(args ...any) any { return F4P0_F4P0C3{} }})
 //line bench/bench.gom:55
 }
 
@@ -280,6 +292,8 @@ func gomShowInit_F4P1() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P1_F4P1C2](), "F4P1C2", "x")
 //line bench/bench.gom:68
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P1_F4P1C3](), "F4P1C3", "x")
+//line bench/bench.gom:68
+	_ = rt.RegisterADT(rt.TypeOf[F4P1](), 0, rt.ADTVariantSchema{Name: "F4P1C0", Type: rt.TypeOf[F4P1_F4P1C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F4P1_F4P1C0{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "F4P1C1", Type: rt.TypeOf[F4P1_F4P1C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F4P1_F4P1C1{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "F4P1C2", Type: rt.TypeOf[F4P1_F4P1C2](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F4P1_F4P1C2{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "F4P1C3", Type: rt.TypeOf[F4P1_F4P1C3](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F4P1_F4P1C3{X: args[0].(int64)} }})
 //line bench/bench.gom:68
 }
 
@@ -347,6 +361,8 @@ func gomShowInit_F4P2() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P2_F4P2C2](), "F4P2C2", "x", "y")
 //line bench/bench.gom:81
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P2_F4P2C3](), "F4P2C3", "x", "y")
+//line bench/bench.gom:81
+	_ = rt.RegisterADT(rt.TypeOf[F4P2](), 0, rt.ADTVariantSchema{Name: "F4P2C0", Type: rt.TypeOf[F4P2_F4P2C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F4P2_F4P2C0{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "F4P2C1", Type: rt.TypeOf[F4P2_F4P2C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F4P2_F4P2C1{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "F4P2C2", Type: rt.TypeOf[F4P2_F4P2C2](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F4P2_F4P2C2{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "F4P2C3", Type: rt.TypeOf[F4P2_F4P2C3](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F4P2_F4P2C3{X: args[0].(int64), Y: args[1].(int64)} }})
 //line bench/bench.gom:81
 }
 
@@ -422,6 +438,8 @@ func gomShowInit_F8P0() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C6](), "F8P0C6")
 //line bench/bench.gom:98
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C7](), "F8P0C7")
+//line bench/bench.gom:98
+	_ = rt.RegisterADT(rt.TypeOf[F8P0](), 0, rt.ADTVariantSchema{Name: "F8P0C0", Type: rt.TypeOf[F8P0_F8P0C0](), Construct: func(args ...any) any { return F8P0_F8P0C0{} }}, rt.ADTVariantSchema{Name: "F8P0C1", Type: rt.TypeOf[F8P0_F8P0C1](), Construct: func(args ...any) any { return F8P0_F8P0C1{} }}, rt.ADTVariantSchema{Name: "F8P0C2", Type: rt.TypeOf[F8P0_F8P0C2](), Construct: func(args ...any) any { return F8P0_F8P0C2{} }}, rt.ADTVariantSchema{Name: "F8P0C3", Type: rt.TypeOf[F8P0_F8P0C3](), Construct: func(args ...any) any { return F8P0_F8P0C3{} }}, rt.ADTVariantSchema{Name: "F8P0C4", Type: rt.TypeOf[F8P0_F8P0C4](), Construct: func(args ...any) any { return F8P0_F8P0C4{} }}, rt.ADTVariantSchema{Name: "F8P0C5", Type: rt.TypeOf[F8P0_F8P0C5](), Construct: func(args ...any) any { return F8P0_F8P0C5{} }}, rt.ADTVariantSchema{Name: "F8P0C6", Type: rt.TypeOf[F8P0_F8P0C6](), Construct: func(args ...any) any { return F8P0_F8P0C6{} }}, rt.ADTVariantSchema{Name: "F8P0C7", Type: rt.TypeOf[F8P0_F8P0C7](), Construct: func(args ...any) any { return F8P0_F8P0C7{} }})
 //line bench/bench.gom:98
 }
 
@@ -529,6 +547,8 @@ func gomShowInit_F8P1() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C6](), "F8P1C6", "x")
 //line bench/bench.gom:119
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C7](), "F8P1C7", "x")
+//line bench/bench.gom:119
+	_ = rt.RegisterADT(rt.TypeOf[F8P1](), 0, rt.ADTVariantSchema{Name: "F8P1C0", Type: rt.TypeOf[F8P1_F8P1C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F8P1_F8P1C0{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "F8P1C1", Type: rt.TypeOf[F8P1_F8P1C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F8P1_F8P1C1{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "F8P1C2", Type: rt.TypeOf[F8P1_F8P1C2](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F8P1_F8P1C2{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "F8P1C3", Type: rt.TypeOf[F8P1_F8P1C3](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F8P1_F8P1C3{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "F8P1C4", Type: rt.TypeOf[F8P1_F8P1C4](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F8P1_F8P1C4{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "F8P1C5", Type: rt.TypeOf[F8P1_F8P1C5](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F8P1_F8P1C5{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "F8P1C6", Type: rt.TypeOf[F8P1_F8P1C6](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F8P1_F8P1C6{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "F8P1C7", Type: rt.TypeOf[F8P1_F8P1C7](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return F8P1_F8P1C7{X: args[0].(int64)} }})
 //line bench/bench.gom:119
 }
 
@@ -653,6 +673,8 @@ func gomShowInit_F8P2() {
 //line bench/bench.gom:140
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C7](), "F8P2C7", "x", "y")
 //line bench/bench.gom:140
+	_ = rt.RegisterADT(rt.TypeOf[F8P2](), 0, rt.ADTVariantSchema{Name: "F8P2C0", Type: rt.TypeOf[F8P2_F8P2C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F8P2_F8P2C0{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "F8P2C1", Type: rt.TypeOf[F8P2_F8P2C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F8P2_F8P2C1{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "F8P2C2", Type: rt.TypeOf[F8P2_F8P2C2](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F8P2_F8P2C2{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "F8P2C3", Type: rt.TypeOf[F8P2_F8P2C3](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F8P2_F8P2C3{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "F8P2C4", Type: rt.TypeOf[F8P2_F8P2C4](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F8P2_F8P2C4{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "F8P2C5", Type: rt.TypeOf[F8P2_F8P2C5](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F8P2_F8P2C5{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "F8P2C6", Type: rt.TypeOf[F8P2_F8P2C6](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F8P2_F8P2C6{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "F8P2C7", Type: rt.TypeOf[F8P2_F8P2C7](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return F8P2_F8P2C7{X: args[0].(int64), Y: args[1].(int64)} }})
+//line bench/bench.gom:140
 }
 
 //line bench/bench.gom:140
@@ -679,6 +701,8 @@ func gomShowInit_N2P0() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P0_N2P0C0](), "N2P0C0")
 //line bench/bench.gom:155
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P0_N2P0C1](), "N2P0C1")
+//line bench/bench.gom:155
+	_ = rt.RegisterADT(rt.TypeOf[N2P0](), 0, rt.ADTVariantSchema{Name: "N2P0C0", Type: rt.TypeOf[N2P0_N2P0C0](), Construct: func(args ...any) any { return N2P0_N2P0C0{} }}, rt.ADTVariantSchema{Name: "N2P0C1", Type: rt.TypeOf[N2P0_N2P0C1](), Construct: func(args ...any) any { return N2P0_N2P0C1{} }})
 //line bench/bench.gom:155
 }
 
@@ -714,6 +738,8 @@ func gomShowInit_N2P1() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P1_N2P1C0](), "N2P1C0", "x")
 //line bench/bench.gom:169
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P1_N2P1C1](), "N2P1C1", "x")
+//line bench/bench.gom:169
+	_ = rt.RegisterADT(rt.TypeOf[N2P1](), 0, rt.ADTVariantSchema{Name: "N2P1C0", Type: rt.TypeOf[N2P1_N2P1C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N2P1_N2P1C0{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "N2P1C1", Type: rt.TypeOf[N2P1_N2P1C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N2P1_N2P1C1{X: args[0].(int64)} }})
 //line bench/bench.gom:169
 }
 
@@ -753,6 +779,8 @@ func gomShowInit_N2P2() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P2_N2P2C0](), "N2P2C0", "x", "y")
 //line bench/bench.gom:184
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P2_N2P2C1](), "N2P2C1", "x", "y")
+//line bench/bench.gom:184
+	_ = rt.RegisterADT(rt.TypeOf[N2P2](), 0, rt.ADTVariantSchema{Name: "N2P2C0", Type: rt.TypeOf[N2P2_N2P2C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N2P2_N2P2C0{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "N2P2C1", Type: rt.TypeOf[N2P2_N2P2C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N2P2_N2P2C1{X: args[0].(int64), Y: args[1].(int64)} }})
 //line bench/bench.gom:184
 }
 
@@ -796,6 +824,8 @@ func gomShowInit_N4P0() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P0_N4P0C2](), "N4P0C2")
 //line bench/bench.gom:202
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P0_N4P0C3](), "N4P0C3")
+//line bench/bench.gom:202
+	_ = rt.RegisterADT(rt.TypeOf[N4P0](), 0, rt.ADTVariantSchema{Name: "N4P0C0", Type: rt.TypeOf[N4P0_N4P0C0](), Construct: func(args ...any) any { return N4P0_N4P0C0{} }}, rt.ADTVariantSchema{Name: "N4P0C1", Type: rt.TypeOf[N4P0_N4P0C1](), Construct: func(args ...any) any { return N4P0_N4P0C1{} }}, rt.ADTVariantSchema{Name: "N4P0C2", Type: rt.TypeOf[N4P0_N4P0C2](), Construct: func(args ...any) any { return N4P0_N4P0C2{} }}, rt.ADTVariantSchema{Name: "N4P0C3", Type: rt.TypeOf[N4P0_N4P0C3](), Construct: func(args ...any) any { return N4P0_N4P0C3{} }})
 //line bench/bench.gom:202
 }
 
@@ -855,6 +885,8 @@ func gomShowInit_N4P1() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P1_N4P1C2](), "N4P1C2", "x")
 //line bench/bench.gom:220
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P1_N4P1C3](), "N4P1C3", "x")
+//line bench/bench.gom:220
+	_ = rt.RegisterADT(rt.TypeOf[N4P1](), 0, rt.ADTVariantSchema{Name: "N4P1C0", Type: rt.TypeOf[N4P1_N4P1C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N4P1_N4P1C0{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "N4P1C1", Type: rt.TypeOf[N4P1_N4P1C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N4P1_N4P1C1{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "N4P1C2", Type: rt.TypeOf[N4P1_N4P1C2](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N4P1_N4P1C2{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "N4P1C3", Type: rt.TypeOf[N4P1_N4P1C3](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N4P1_N4P1C3{X: args[0].(int64)} }})
 //line bench/bench.gom:220
 }
 
@@ -922,6 +954,8 @@ func gomShowInit_N4P2() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P2_N4P2C2](), "N4P2C2", "x", "y")
 //line bench/bench.gom:239
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P2_N4P2C3](), "N4P2C3", "x", "y")
+//line bench/bench.gom:239
+	_ = rt.RegisterADT(rt.TypeOf[N4P2](), 0, rt.ADTVariantSchema{Name: "N4P2C0", Type: rt.TypeOf[N4P2_N4P2C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N4P2_N4P2C0{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "N4P2C1", Type: rt.TypeOf[N4P2_N4P2C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N4P2_N4P2C1{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "N4P2C2", Type: rt.TypeOf[N4P2_N4P2C2](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N4P2_N4P2C2{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "N4P2C3", Type: rt.TypeOf[N4P2_N4P2C3](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N4P2_N4P2C3{X: args[0].(int64), Y: args[1].(int64)} }})
 //line bench/bench.gom:239
 }
 
@@ -997,6 +1031,8 @@ func gomShowInit_N8P0() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C6](), "N8P0C6")
 //line bench/bench.gom:263
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C7](), "N8P0C7")
+//line bench/bench.gom:263
+	_ = rt.RegisterADT(rt.TypeOf[N8P0](), 0, rt.ADTVariantSchema{Name: "N8P0C0", Type: rt.TypeOf[N8P0_N8P0C0](), Construct: func(args ...any) any { return N8P0_N8P0C0{} }}, rt.ADTVariantSchema{Name: "N8P0C1", Type: rt.TypeOf[N8P0_N8P0C1](), Construct: func(args ...any) any { return N8P0_N8P0C1{} }}, rt.ADTVariantSchema{Name: "N8P0C2", Type: rt.TypeOf[N8P0_N8P0C2](), Construct: func(args ...any) any { return N8P0_N8P0C2{} }}, rt.ADTVariantSchema{Name: "N8P0C3", Type: rt.TypeOf[N8P0_N8P0C3](), Construct: func(args ...any) any { return N8P0_N8P0C3{} }}, rt.ADTVariantSchema{Name: "N8P0C4", Type: rt.TypeOf[N8P0_N8P0C4](), Construct: func(args ...any) any { return N8P0_N8P0C4{} }}, rt.ADTVariantSchema{Name: "N8P0C5", Type: rt.TypeOf[N8P0_N8P0C5](), Construct: func(args ...any) any { return N8P0_N8P0C5{} }}, rt.ADTVariantSchema{Name: "N8P0C6", Type: rt.TypeOf[N8P0_N8P0C6](), Construct: func(args ...any) any { return N8P0_N8P0C6{} }}, rt.ADTVariantSchema{Name: "N8P0C7", Type: rt.TypeOf[N8P0_N8P0C7](), Construct: func(args ...any) any { return N8P0_N8P0C7{} }})
 //line bench/bench.gom:263
 }
 
@@ -1104,6 +1140,8 @@ func gomShowInit_N8P1() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C6](), "N8P1C6", "x")
 //line bench/bench.gom:289
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C7](), "N8P1C7", "x")
+//line bench/bench.gom:289
+	_ = rt.RegisterADT(rt.TypeOf[N8P1](), 0, rt.ADTVariantSchema{Name: "N8P1C0", Type: rt.TypeOf[N8P1_N8P1C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N8P1_N8P1C0{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "N8P1C1", Type: rt.TypeOf[N8P1_N8P1C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N8P1_N8P1C1{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "N8P1C2", Type: rt.TypeOf[N8P1_N8P1C2](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N8P1_N8P1C2{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "N8P1C3", Type: rt.TypeOf[N8P1_N8P1C3](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N8P1_N8P1C3{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "N8P1C4", Type: rt.TypeOf[N8P1_N8P1C4](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N8P1_N8P1C4{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "N8P1C5", Type: rt.TypeOf[N8P1_N8P1C5](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N8P1_N8P1C5{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "N8P1C6", Type: rt.TypeOf[N8P1_N8P1C6](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N8P1_N8P1C6{X: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "N8P1C7", Type: rt.TypeOf[N8P1_N8P1C7](), Fields: []rt.ADTFieldSchema{{Name: "x"}}, Construct: func(args ...any) any { return N8P1_N8P1C7{X: args[0].(int64)} }})
 //line bench/bench.gom:289
 }
 
@@ -1227,6 +1265,8 @@ func gomShowInit_N8P2() {
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C6](), "N8P2C6", "x", "y")
 //line bench/bench.gom:316
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C7](), "N8P2C7", "x", "y")
+//line bench/bench.gom:316
+	_ = rt.RegisterADT(rt.TypeOf[N8P2](), 0, rt.ADTVariantSchema{Name: "N8P2C0", Type: rt.TypeOf[N8P2_N8P2C0](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N8P2_N8P2C0{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "N8P2C1", Type: rt.TypeOf[N8P2_N8P2C1](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N8P2_N8P2C1{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "N8P2C2", Type: rt.TypeOf[N8P2_N8P2C2](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N8P2_N8P2C2{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "N8P2C3", Type: rt.TypeOf[N8P2_N8P2C3](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N8P2_N8P2C3{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "N8P2C4", Type: rt.TypeOf[N8P2_N8P2C4](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N8P2_N8P2C4{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "N8P2C5", Type: rt.TypeOf[N8P2_N8P2C5](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N8P2_N8P2C5{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "N8P2C6", Type: rt.TypeOf[N8P2_N8P2C6](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N8P2_N8P2C6{X: args[0].(int64), Y: args[1].(int64)} }}, rt.ADTVariantSchema{Name: "N8P2C7", Type: rt.TypeOf[N8P2_N8P2C7](), Fields: []rt.ADTFieldSchema{{Name: "x"}, {Name: "y"}}, Construct: func(args ...any) any { return N8P2_N8P2C7{X: args[0].(int64), Y: args[1].(int64)} }})
 //line bench/bench.gom:316
 }
 

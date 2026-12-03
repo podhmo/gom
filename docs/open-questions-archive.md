@@ -120,6 +120,8 @@
 
 ### 最適化
 
+- [x] generated-code performance suite を小さい pair benchmark から広げるか — close（2026-12-03、wave78 lane E3）。rotation/allocation中心の再測定では `n8p1rotate` 1.11x〜1.12xが再現したが約0.29ns/op・1.2x未満で、allocation workloadのB/op/allocs/op ratioは1.00x。大規模suite・memory profile・shape限定tuningは不採用、現行小さいpair benchmark維持（[decision](decisions/2026-12-03-generated-code-performance-suite-scope.md)、[検証](sketch/2026-12-03-wave78-lane-e3-bench-reevaluation-verify.md)）
+
 - [x] 生成コード特殊化ポリシー（curried HOF 側）: 呼出側 uncurry（flat fn params）を採択 — 宣言 >=2 本矢印パラメータを flat `func(T1',...,Tk') R'` にし、`Fold` の要素ごと確保を解消（~12×）。wave20 lane 2、[decision](decisions/2026-11-18-flat-fn-params.md)、[検証](sketch/2026-11-18-flat-fn-params-verify.md)。コピーしない共有スライス型（View）の案は [problems](problems/2026-11-04-shared-slice-view-type.md)
 
 - [x] `concat` の O(k) スタック: `@extern fn` で `Concat` を impl.go の buffer loop へ — 総長 prealloc の 1 回コピー、O(1) スタック・O(n)・1 alloc（k=512 で 1.51ms → 21µs、~72×）。wave19 lane 3、[sketch](sketch/2026-11-18-concat-buffer-impl.md)
