@@ -1,8 +1,6 @@
 ;; tree-sitter highlight query for Gom.
 ;;
-;; This is intentionally shared by editor integrations.  HTML output uses
-;; these standard capture names as CSS classes, while Emacs maps the same
-;; classes through its tree-sitter font-lock rules.
+;; HTML output uses the standard capture names below as CSS classes.
 
 ;; Comments and literals
 (comment) @comment
@@ -18,6 +16,7 @@
 (fn_sig name: (ident) @function)
 (extern_item name: (_) @function)
 (type_decl name: (uident) @type)
+(type_decl "alias" @keyword)
 (package_decl (ident) @module)
 (import_decl (ident) @module)
 (let_decl
@@ -40,7 +39,7 @@
 (app_arg "~" @variable.parameter (ident) @variable.parameter)
 (pat_arg "~" @variable.parameter (ident) @variable.parameter)
 (arrow_type "~" @variable.parameter (ident) @variable.parameter)
-(member_name) @property
+(member_name _ @property)
 
 ;; Operators and punctuation
 (pipe_op) @operator

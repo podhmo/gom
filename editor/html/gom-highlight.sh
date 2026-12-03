@@ -27,16 +27,33 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 grammar_dir=$root/tree-sitter-gom
 config=$root/editor/html/tree-sitter-config.json
 
+tree_sitter=${TREE_SITTER:-}
+case "$tree_sitter" in
+    /*) ;;
+    */*) tree_sitter=$(pwd)/$tree_sitter ;;
+esac
+
+# Stage the result so a failed highlighter still fails before writing HTML.
+TMPDIR=$(CDPATH= cd -- "${TMPDIR:-/tmp}" && pwd)
+export TMPDIR
+html=$(mktemp "$TMPDIR/gom-highlight.XXXXXX")
+trap 'rm -f -- "$html"' 0
+
 # tree-sitter 0.25 discovers stdin input's language from the current grammar
 # directory. Feeding the file on stdin is more reliable than filename-based
 # discovery, which requires the parser to be installed in a parser directory.
 cd "$grammar_dir"
 
-if [ -n "${TREE_SITTER:-}" ]; then
-    "$TREE_SITTER" highlight --html --css-classes \
-        --config-path "$config" < "$input"
+if [ -n "$tree_sitter" ]; then
+    "$tree_sitter" highlight --html --css-classes \
+        --config-path "$config" < "$input" > "$html"
 else
     npm exec --yes --package=tree-sitter-cli@0.25.10 -- tree-sitter \
         highlight --html --css-classes \
-        --config-path "$config" < "$input"
+        --config-path "$config" < "$input" > "$html"
 fi
+
+# The CLI emits UTF-8 but leaves the HTML encoding unspecified.
+sed '/^<head>$/a\
+  <meta charset="utf-8">
+' "$html"
