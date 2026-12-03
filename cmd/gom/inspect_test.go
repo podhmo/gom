@@ -463,3 +463,35 @@ fn main () -> Unit =
 		t.Fatalf("peek-def type-prefixed record lit = code %d stderr %q, want success; out=%s", code, errout, out)
 	}
 }
+
+func TestInspectHoverBuiltinOptionConstructorDefinition(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.gom")
+	line := `fn main () -> Unit = ignore (Some 1)`
+	src := "package main\n\n" + line + "\n"
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col := strings.Index(line, "Some") + 1
+	loc := fmt.Sprintf("%s:3:%d", path, col)
+
+	code, out, errout := invoke("inspect", "peek-def", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("peek-def Some = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("peek-def Some JSON: %v\n%s", err, out)
+	}
+	sym := got["symbol"].(map[string]any)
+	if sym["kind"] != "ctor" || sym["name"] != "Some" {
+		t.Fatalf("symbol = %#v", sym)
+	}
+	def := sym["definition"].(map[string]any)
+	if def["file"] != "stdlib/prelude.gom" {
+		t.Fatalf("Some definition file = %#v, want embedded stdlib/prelude.gom", def)
+	}
+	if got["doc"] == "" {
+		t.Fatalf("Some doc empty in %#v", got)
+	}
+}

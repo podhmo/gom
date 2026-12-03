@@ -1,0 +1,26 @@
+package prelude
+
+// This file is the compiler-owned logical declaration source of the
+// builtin Option/Result sums (spec sections 3.1-3.2). It is never
+// compiled as a package unit: the builtin types and constructors are
+// registered by the compiler itself, and this file gives those
+// symbols a source identity that inspection (`gom inspect`) can
+// present as their definition. The shapes documented here are
+// normative through spec section 3.2, not through this file.
+
+/// Option a is the builtin optional-value sum: `Some` holds a value,
+/// `None` is its absence. The payload is positional — write `Some x`,
+/// and match with `Some x ->` / `None ->`.
+type Option a =
+  /// Some x is the presence of the value x.
+  | Some a
+  /// None is the absence of a value.
+  | None
+
+/// Result a e is the builtin success/failure sum: `Ok` holds the
+/// success value, `Err` the error. Both payloads are positional.
+type Result a e =
+  /// Ok x is the success value x.
+  | Ok a
+  /// Err e is the failure value e.
+  | Err e
