@@ -62,15 +62,13 @@ func scanADTUses(f *core.File, localT map[string]bool) *adtUseScan {
 			if _, ok := s.owners[adtOwnerKeyOf(name, "")]; ok {
 				continue
 			}
-			sum := &core.TSum{Variants: make([]core.TVariant, len(variants))}
-			var tparams []*types.Var
-			for i, v := range variants {
-				sum.Variants[i] = core.TVariant{Sym: v.Sym, Fields: append([]core.TField(nil), v.Fields...)}
-				if tparams == nil {
-					tparams = v.TypeParams
-				}
+			s.owners[adtOwnerKeyOf(name, "")] = adtOwnerInfoOfVariants(variants)
+		}
+		for key, variants := range u.ForeignSums {
+			if _, ok := s.owners[key]; ok {
+				continue
 			}
-			s.owners[adtOwnerKeyOf(name, "")] = &adtOwnerInfo{typeParams: tparams, sum: sum}
+			s.owners[key] = adtOwnerInfoOfVariants(variants)
 		}
 	}
 	for _, d := range f.Decls {
@@ -94,6 +92,18 @@ func scanADTUses(f *core.File, localT map[string]bool) *adtUseScan {
 		}
 	}
 	return s
+}
+
+func adtOwnerInfoOfVariants(variants []core.UnitVariant) *adtOwnerInfo {
+	sum := &core.TSum{Variants: make([]core.TVariant, len(variants))}
+	var tparams []*types.Var
+	for i, v := range variants {
+		sum.Variants[i] = core.TVariant{Sym: v.Sym, Fields: append([]core.TField(nil), v.Fields...)}
+		if tparams == nil {
+			tparams = v.TypeParams
+		}
+	}
+	return &adtOwnerInfo{typeParams: tparams, sum: sum}
 }
 
 func adtOwnerKeyOf(name, qual string) string { return qual + "\x00" + name }
