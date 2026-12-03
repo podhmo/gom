@@ -505,11 +505,21 @@ func parseImplGomFiles(dir string) []*syntax.File {
 func matchImplDecl(d syntax.Decl, sym *resolve.Symbol) (*implJumpTarget, bool) {
 	switch sym.Kind {
 	case resolve.KindFunc:
-		fd, ok := d.(*syntax.FnDecl)
-		if !ok || fd.Name == nil || fd.Name.Name != sym.Name {
+		if fd, ok := d.(*syntax.FnDecl); ok {
+			if fd.Name == nil || fd.Name.Name != sym.Name {
+				return nil, false
+			}
+			return &implJumpTarget{file: fd.Name.Sp.File, sp: fd.Name.Sp, doc: implDocOf(fd.Doc)}, true
+		}
+		ld, ok := d.(*syntax.LetDecl)
+		if !ok {
 			return nil, false
 		}
-		return &implJumpTarget{file: fd.Name.Sp.File, sp: fd.Name.Sp, doc: implDocOf(fd.Doc)}, true
+		vp, ok := ld.Pat.(*syntax.VarPat)
+		if !ok || vp.Name == nil || vp.Name.Name != sym.Name {
+			return nil, false
+		}
+		return &implJumpTarget{file: vp.Name.Sp.File, sp: vp.Name.Sp, doc: implDocOf(ld.Doc)}, true
 	case resolve.KindVar:
 		ld, ok := d.(*syntax.LetDecl)
 		if !ok {

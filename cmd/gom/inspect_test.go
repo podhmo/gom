@@ -267,3 +267,53 @@ func TestInspectHoverBuiltinImplementationJumpIsCwdIndependent(t *testing.T) {
 		t.Fatalf("builtin definition start = %#v, want list.gom line 34 col 4", start)
 	}
 }
+
+func TestInspectHoverGeneralizedLetImplementationJump(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := writeFiles(t, map[string]string{
+		"dep/go.mod": "module example.com/dep\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"dep/dep.gomi": `package dep
+
+fn twice (f: a -> a) (x: a) -> a
+`,
+		"dep/dep.gom": `package dep
+
+/// Apply f twice.
+let twice = fn f x -> f (f x)
+`,
+		"app/go.mod": "module example.com/app\n\ngo 1.27\n\nrequire (\n\texample.com/dep v0.0.0\n\tgithub.com/podhmo/gom v0.0.0\n)\n\nreplace example.com/dep => ../dep\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"app/main.gom": `package main
+
+import dep "example.com/dep"
+
+fn main () -> Unit = ignore (dep.twice (fn n -> n + 1) 0)
+`,
+	})
+	mainLoc := filepath.Join(dir, "app", "main.gom")
+	line := `fn main () -> Unit = ignore (dep.twice (fn n -> n + 1) 0)`
+	col := strings.Index(line, "twice") + 1
+	loc := fmt.Sprintf("%s:5:%d", mainLoc, col)
+
+	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover generalized let = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover generalized let JSON: %v\n%s", err, out)
+	}
+	def := got["symbol"].(map[string]any)["definition"].(map[string]any)
+	if def["file"] != filepath.Join(dir, "dep", "dep.gom") {
+		t.Fatalf("generalized let definition file = %#v, want implementation dep.gom", def)
+	}
+	start := def["start"].(map[string]any)
+	if start["line"] != float64(4) || start["col"] != float64(5) {
+		t.Fatalf("generalized let definition start = %#v, want line 4 col 5", start)
+	}
+	if got["doc"] != "Apply f twice." {
+		t.Fatalf("generalized let doc = %#v", got["doc"])
+	}
+}
