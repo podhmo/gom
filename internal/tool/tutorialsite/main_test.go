@@ -122,14 +122,14 @@ func TestNavigationAcceptance(t *testing.T) {
 	}
 
 	css := readFile(t, filepath.Join(out, "tutorial", "style.css"))
-	for _, want := range []string{"@media (max-width: 680px)", "min-height: 48px", "grid-template-columns: 1fr", "pre.code:focus-visible", `html[data-code-theme="paper"] pre.code .line { padding-left: 46px; }`} {
+	for _, want := range []string{"@media (max-width: 680px)", "min-height: 48px", "grid-template-columns: 1fr", "pre.code:focus-visible", "white-space: pre-wrap", "overflow-wrap: anywhere", "padding-left: 8px", `html[data-code-theme="paper"] pre.code .line { padding-left: 46px; }`} {
 		if !strings.Contains(css, want) {
 			t.Errorf("mobile CSS missing %q", want)
 		}
 	}
 	media := css[strings.Index(css, "@media (max-width: 680px)"):]
 	for _, line := range strings.Split(media, "\n") {
-		if strings.HasPrefix(line, "  pre.code .line {") {
+		if strings.HasPrefix(line, "  pre.code .line {") && strings.Contains(line, "padding-left: 46px") {
 			t.Error("mobile mono code lines keep a line-number gutter")
 		}
 	}
