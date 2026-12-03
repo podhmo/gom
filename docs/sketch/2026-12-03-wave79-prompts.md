@@ -1,7 +1,7 @@
-# wave79 prompts（草案）
+# wave79 prompts
 
 - 日付: 2026-12-03
-- 状態: 草案（採否インタビュー未実施）
+- 状態: lane A/B/C/D 採択済み（2026-12-03、実行順 A → B → C → D）
 - 元wave: wave78
 
 ## 候補 lane
