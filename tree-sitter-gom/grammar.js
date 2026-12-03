@@ -95,7 +95,9 @@ module.exports = grammar({
     attribute: $ => seq(
       '@',
       $.member_name,
-      optional(seq('(', $.uident, ')')),
+      // Newlines are extras here. The compiler also skips explicit separators.
+      repeat(';'),
+      optional(seq('(', $.uident, ')', repeat(';'))),
     ),
 
     _sep: $ => repeat1(choice($._nl, ';')),

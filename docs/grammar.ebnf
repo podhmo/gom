@@ -80,7 +80,7 @@ interface-file = package-decl , { sep , iface-decl } , [ sep ] ;
 
 iface-decl     = import-decl
                | type-decl-iface
-               | [ attribute ] , fn-sig
+               | [ attribute , [ sep ] ] , fn-sig
                | let-sig ;
                (* the attribute position exists for @method, which a
                   .gomi carries so importers can reconstruct the method

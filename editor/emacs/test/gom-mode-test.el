@@ -164,6 +164,23 @@ always exercised (see `make test-regex')."
     (should (null (and (fboundp 'treesit-parser-list)
                        (treesit-parser-list))))))
 
+(ert-deftest gom-mode-receiver-first-and-alias-fallback ()
+  (with-temp-buffer
+    (insert "package m\n"
+            "type alias EventDto = Go.Map String Go.Any\n"
+            "@method(ServeHTTP)\n"
+            "fn (h: (Ptr Handler)) serve_http () -> Unit\n")
+    (let ((gom-use-tree-sitter nil))
+      (gom-mode))
+    (font-lock-ensure)
+    (goto-char (point-min))
+    (search-forward "serve_http")
+    (should (eq (get-text-property (1- (point)) 'face)
+                'font-lock-function-name-face))
+    (let ((index (funcall imenu-create-index-function)))
+      (should (assoc "serve_http" index))
+      (should (assoc "EventDto" (cdr (assoc "Type" index)))))))
+
 ;;; Flymake
 
 (ert-deftest gom-mode-flymake-diagnostics ()
