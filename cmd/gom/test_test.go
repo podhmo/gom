@@ -979,3 +979,26 @@ func TestSnapshotUpdateEnvPinsInheritedValue(t *testing.T) {
 		t.Fatalf("last env entry = %q", got)
 	}
 }
+
+func TestTestPreRunFailureTextIncludesOutputDetail(t *testing.T) {
+	t.Parallel()
+
+	haveGo(t)
+	dir := writeFiles(t, map[string]string{"m.gom": `package main
+
+test "x" {
+  assert_eq 1 1
+}
+`})
+	// No go.mod: go test exits before producing its event stream.
+
+	code, out, _ := invoke("test", "-format", "text", filepath.Join(dir, "m.gom"))
+	if code != 1 {
+		t.Fatalf("exit = %d, want 1; out=%q", code, out)
+	}
+	for _, part := range []string{"go test failed before running tests", "go test output:", "go.mod file not found"} {
+		if !strings.Contains(out, part) {
+			t.Errorf("text output lacks %q:\n%s", part, out)
+		}
+	}
+}

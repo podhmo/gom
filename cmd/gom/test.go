@@ -274,7 +274,9 @@ func runGoTests(inputs []input, results []*build.Result, failed map[*build.Resul
 				From(diag.SourceGo).
 				Set("tool", "go test")
 			if run.Stderr != "" {
-				dg = dg.Set("output", d.renderTrace(run.Stderr, quiet))
+				output := d.renderTrace(run.Stderr, quiet)
+				dg = dg.Set("output", output).
+					AddDetail("go test output", strings.Split(strings.TrimRight(output, "\n"), "\n")...)
 			}
 			rep.Diagnostics = append(rep.Diagnostics, dg)
 			continue
