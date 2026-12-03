@@ -171,6 +171,9 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 					resp.Doc = inspectDoc(sym.Def)
 				}
 			}
+			if resp.Doc == "" {
+				resp.Doc = inspectBuiltinTypeDoc(sym)
+			}
 			resp.Symbol = &is
 		}
 	}
@@ -416,6 +419,42 @@ func inspectTypeSymbolString(sym *resolve.Symbol) string {
 		return sym.Package + "." + sym.Name
 	}
 	return sym.Name
+}
+
+// inspectBuiltinTypeDoc is the hover text for builtin types that have
+// no declaration site. Option and Result do have compiler-owned prelude
+// declarations, so they normally never reach this table; local shadowing
+// is excluded by the nil-Def check.
+func inspectBuiltinTypeDoc(sym *resolve.Symbol) string {
+	if sym == nil || sym.Kind != resolve.KindType || sym.Def != nil || sym.Package != "" {
+		return ""
+	}
+	return builtinTypeDocs[sym.Name]
+}
+
+var builtinTypeDocs = map[string]string{
+	"Unit":     "Unit type; the only value is () (spec section 3.1).",
+	"Bool":     "Boolean truth value (spec section 3.1).",
+	"Int":      "64-bit signed integer (spec section 3.1).",
+	"Int32":    "32-bit signed integer (spec section 3.1).",
+	"Int64":    "64-bit signed integer with an explicit-width spelling (spec section 3.1).",
+	"Uint":     "64-bit unsigned integer (spec section 3.1).",
+	"Uint64":   "64-bit unsigned integer with an explicit-width spelling (spec section 3.1).",
+	"Float":    "64-bit IEEE 754 floating-point number (spec section 3.1).",
+	"Char":     "Unicode code point (spec section 3.1).",
+	"Byte":     "Go byte (uint8), used for byte-oriented I/O (spec section 3.1).",
+	"String":   "String type (spec section 3.1).",
+	"GoError":  "Go error value (spec section 3.1).",
+	"List":     "Immutable list (spec section 3.1).",
+	"Ref":      "Mutable reference cell (spec section 3.1).",
+	"Array":    "Mutable array (spec section 3.1).",
+	"Ptr":      "Go pointer type *T (spec section 3.1).",
+	"View":     "Read-only subview sharing immutable list backing (spec section 3.1).",
+	"Chan":     "Bidirectional channel (spec section 3.1).",
+	"RecvChan": "Receive-only channel (spec section 3.1).",
+	"SendChan": "Send-only channel (spec section 3.1).",
+	"Task":     "Awaitable goroutine result (spec section 3.1).",
+	"Scope":    "Structured concurrency scope (spec section 3.1).",
 }
 
 func inspectSymbolOf(e check.Expr) *resolve.Symbol {
