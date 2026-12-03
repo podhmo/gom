@@ -1,4 +1,4 @@
-# Goのexternal test package相当は採用せずblack-box testは別directory packageで書く
+# Goのexternal test package相当はwave82では実装せずblack-box testは別directory packageで書く
 
 - 状態: 採用（調査済み、検証: [sketch](../sketch/2026-12-03-wave82-lane-c-external-test-verify.md)）
 - 日付: 2026-12-03
@@ -10,7 +10,7 @@ Goでは同じdirectoryに `package foo_test` を置き、public APIだけを使
 
 ## Decision
 
-Goのexternal test package相当は採用しない。Gomのpackage groupingは「1 directory = 1 Gom package」のままとし、同じdirectory内で `package foo` と `package foo_test` を混在させない。black-box testが必要な場合は、consumer用の別directory packageを作り、通常の `import` と `.gomi` surface経由で書く。
+Goのexternal test package相当をwave82では実装しない。恒久的な言語境界として否定はしないが、現時点ではGomのpackage groupingは「1 directory = 1 Gom package」のままとし、同じdirectory内で `package foo` と `package foo_test` を混在させない。black-box testが必要な場合は、consumer用の別directory packageを作り、通常の `import` と `.gomi` surface経由で書く。
 
 ## 採らなかった案
 
@@ -19,16 +19,16 @@ Goのexternal test package相当は採用しない。Gomのpackage groupingは�
 現行のpackage unit、`.gomi`、generated Go所有、dependency/import解決を同時に変える必要がある。
 
 - **package grouping**: `compileInputs` とresolveはdirectory内 `.gom` を1 unitとしてcompileし、package clause conflictをE0605にする。external testだけ別unitにすると、同じdirectoryにtest-onlyの第2packageという例外状態が入る
-- **`.gomi`**: `foo_test` はlibraryではないのでinterfaceを持たせたくないが、現行のpackage contractは非main packageへ `<package>.gomi` を要求する。同じdirectoryには既に `foo.gomi` があるため、1 directory 1 interfaceの規則とも衝突する
+- **`.gomi`**: 初版調査では衝突を強く見積もりすぎた。test-only fileだけのpackageにはproduction surfaceがなく、現行のinterface passは既に `.gomi` を要求しないため、ここは主要な blocker ではない
 - **generated Go所有**: `foo_test.gom` が自然な `foo_test.go` を所有する構造はwave80で解決済みだが、package clauseだけをGo側で変えると、codegenが同じpackage前提で出すunqualified参照やtest helper共有と矛盾する
-- **dependency/import解決**: black-boxにするには `foo_test` から `foo` を普通のdependencyとしてimportする必要がある。しかし同じdirectoryのsourceを2 unitへ分けると、implementation import cycle検査、build cache、`.gomi` loaderのdirectory modelへ特例が広がる
+- **dependency/import解決**: black-boxにするには `foo_test` から `foo` を普通のdependencyとしてimportする必要がある。prototypeではpackage clause grouping自体は小さく入ったが、implementation import cycle検査がdirectory内 `.gom` をpackage無差別に辿るため `m -> m` のE0606になり、build cacheもdirectory key前提で既存testが壊れた。package-aware scan/cache/self-import ruleが必要
 - **test-only visibility**: `@test` helperや同じ `_test.gom` の宣言をどこまで共有するかが曖昧になる。共有すればblack-box性が弱まり、共有しなければ既存 `_test.gom` の便利さを損なう
 
-これらのcostに対し、black-box test自体は別directoryのconsumer packageで既に書ける。別directory方式はcompilerに特例を増やさず、import解決・`.gomi` visibility・generated Go ownershipを通常規則のまま検証できる。
+これらのintegration costに対し、black-box test自体は別directoryのconsumer packageで既に書ける。したがってwave82では実装を見送る。ただしprototypeで「groupingだけなら不可能ではない」ことも確認できたので、将来implementする場合はpackage-aware import scan、build cache key、任意package混在の拒否規則をセットで設計する。
 
 ## 影響
 
-- spec/designの現行規則「テストは外部テストパッケージではなく同じGo packageに入る」を維持する
+- spec/designの現行規則「テストは外部テストパッケージではなく同じGo packageに入る」をwave82では維持する
 - 同じdirectoryで `package foo_test` を書くと従来どおりE0605
 - public API検証は examples / integration test / 別directory consumer packageで行う。`_test.gom` は同package internal testの書き場所として使う
 

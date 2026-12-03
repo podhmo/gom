@@ -40,6 +40,12 @@ black-boxにするには `foo_test` から `foo` をimportする必要がある�
 
 black-box testは別directoryにconsumer packageを作れば現行機能で書ける。この場合、libraryの `.gomi` に出たdeclarationだけを通常のimport解決で使うため、compiler特例は要らない。API usabilityの検証はexamples / integration test / consumer fixtureに置ける。
 
+## package clause grouping prototype
+
+review指摘を受けてthrowaway prototypeを行った。`compileInputs`のgroup keyをdirectoryだけでなくpackage clause込みにする変更自体は小さく、既存compileの一部は通った。一方で外部test fixtureは `import "m"` がE0606 `m -> m` になった。原因はimplementation import cycle検査がdirectory内 `.gom` をpackage clause無関係に走査し、production fileと `lib_test` fileを同一implementation graphへ混ぜるためである。またdirectory前提のbuild cache keyを変えたprototypeではcache testが失敗した。
+
+`.gomi` 側は初版調査の見積もりより小さい。test-only fileだけのpackageは既に `.gomi` を要求されないため、`foo_test.gomi` の衝突は主要なblockerではない。残る実装costはpackage-aware cycle scan、build cache/dependency scheduling、自己import許可の境界、任意package混在を拒否するvalidationである。
+
 ## 結論
 
-導入costはpackage modelの根幹に及ぶ一方、black-box testの主な価値は別directory consumerで代替できる。Go external test package相当は採用せず、「1 directory = 1 Gom package」を維持する。詳細は [decision](../decisions/2026-12-03-external-test-package-boundary.md)。
+「単にpackage clauseでgroupingするだけ」で完了するほど小さくはないが、恒久的に不可能な領域でもない。wave82ではintegration costが残るため実装を見送り、現行では別directory consumerをblack-box testの書き場所にする。詳細は [decision](../decisions/2026-12-03-external-test-package-boundary.md)。
