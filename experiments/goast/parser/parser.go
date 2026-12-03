@@ -174,7 +174,25 @@ func gomShowInit_simpleStmtMode() {
 //line experiments/goast/parser/parser.gom:1691
 	_ = rt.RegisterShowVariant(rt.TypeOf[simpleStmtMode_SimpleRangeOk](), "SimpleRangeOk")
 //line experiments/goast/parser/parser.gom:1691
-	_ = rt.RegisterADT(rt.TypeOf[simpleStmtMode](), 0, rt.ADTVariantSchema{Name: "SimpleBasic", Type: rt.TypeOf[simpleStmtMode_SimpleBasic](), Construct: func(args ...any) any { return simpleStmtMode_SimpleBasic{} }}, rt.ADTVariantSchema{Name: "SimpleLabelOk", Type: rt.TypeOf[simpleStmtMode_SimpleLabelOk](), Construct: func(args ...any) any { return simpleStmtMode_SimpleLabelOk{} }}, rt.ADTVariantSchema{Name: "SimpleRangeOk", Type: rt.TypeOf[simpleStmtMode_SimpleRangeOk](), Construct: func(args ...any) any { return simpleStmtMode_SimpleRangeOk{} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[simpleStmtMode](),
+		0,
+		rt.ADTVariantSchema{
+			Name:      "SimpleBasic",
+			Type:      rt.TypeOf[simpleStmtMode_SimpleBasic](),
+			Construct: func(args ...any) any { return simpleStmtMode_SimpleBasic{} },
+		},
+		rt.ADTVariantSchema{
+			Name:      "SimpleLabelOk",
+			Type:      rt.TypeOf[simpleStmtMode_SimpleLabelOk](),
+			Construct: func(args ...any) any { return simpleStmtMode_SimpleLabelOk{} },
+		},
+		rt.ADTVariantSchema{
+			Name:      "SimpleRangeOk",
+			Type:      rt.TypeOf[simpleStmtMode_SimpleRangeOk](),
+			Construct: func(args ...any) any { return simpleStmtMode_SimpleRangeOk{} },
+		},
+	)
 //line experiments/goast/parser/parser.gom:1691
 }
 
@@ -211,7 +229,34 @@ func gomShowInit_simpleStmtResult() {
 //line experiments/goast/parser/parser.gom:1697
 	_ = rt.RegisterShowVariant(rt.TypeOf[simpleStmtResult_SimpleRange](), "SimpleRange", "")
 //line experiments/goast/parser/parser.gom:1697
-	_ = rt.RegisterADT(rt.TypeOf[simpleStmtResult](), 0, rt.ADTVariantSchema{Name: "SimplePlain", Type: rt.TypeOf[simpleStmtResult_SimplePlain](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return simpleStmtResult_SimplePlain{V0: args[0].(ast.Stmt)} }}, rt.ADTVariantSchema{Name: "SimpleRange", Type: rt.TypeOf[simpleStmtResult_SimpleRange](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return simpleStmtResult_SimpleRange{V0: args[0].(ast.Stmt)} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[simpleStmtResult](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "SimplePlain",
+			Type: rt.TypeOf[simpleStmtResult_SimplePlain](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return simpleStmtResult_SimplePlain{
+					V0: args[0].(ast.Stmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "SimpleRange",
+			Type: rt.TypeOf[simpleStmtResult_SimpleRange](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return simpleStmtResult_SimpleRange{
+					V0: args[0].(ast.Stmt),
+				}
+			},
+		},
+	)
 //line experiments/goast/parser/parser.gom:1697
 }
 
@@ -269,7 +314,34 @@ func gomShowInit_forHeader() {
 //line experiments/goast/parser/parser.gom:1959
 	_ = rt.RegisterShowVariant(rt.TypeOf[forHeader_ForRange](), "ForRange", "")
 //line experiments/goast/parser/parser.gom:1959
-	_ = rt.RegisterADT(rt.TypeOf[forHeader](), 0, rt.ADTVariantSchema{Name: "ForClassic", Type: rt.TypeOf[forHeader_ForClassic](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return forHeader_ForClassic{V0: args[0].(forClassicHeader)} }}, rt.ADTVariantSchema{Name: "ForRange", Type: rt.TypeOf[forHeader_ForRange](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return forHeader_ForRange{V0: args[0].(ast.Stmt)} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[forHeader](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "ForClassic",
+			Type: rt.TypeOf[forHeader_ForClassic](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return forHeader_ForClassic{
+					V0: args[0].(forClassicHeader),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ForRange",
+			Type: rt.TypeOf[forHeader_ForRange](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return forHeader_ForRange{
+					V0: args[0].(ast.Stmt),
+				}
+			},
+		},
+	)
 //line experiments/goast/parser/parser.gom:1959
 }
 
@@ -13566,18 +13638,3 @@ func ParseFile(file *token.File, src string, mode int64) ParseResult {
 	}
 //line experiments/goast/parser/parser.gom:2737
 }
-
-//line experiments/goast/parser/parser.gom:2737
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[*ast.CallExpr]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[*ast.CallExpr]](), Construct: func(args ...any) any { return option.Option_None[*ast.CallExpr]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[*ast.CallExpr]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[*ast.CallExpr]{V0: args[0].(*ast.CallExpr)} }})
-
-//line experiments/goast/parser/parser.gom:2737
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[*ast.CommentGroup]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[*ast.CommentGroup]](), Construct: func(args ...any) any { return option.Option_None[*ast.CommentGroup]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[*ast.CommentGroup]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[*ast.CommentGroup]{V0: args[0].(*ast.CommentGroup)} }})
-
-//line experiments/goast/parser/parser.gom:2737
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[*ast.Ident]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[*ast.Ident]](), Construct: func(args ...any) any { return option.Option_None[*ast.Ident]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[*ast.Ident]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[*ast.Ident]{V0: args[0].(*ast.Ident)} }})
-
-//line experiments/goast/parser/parser.gom:2737
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[ast.Expr]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[ast.Expr]](), Construct: func(args ...any) any { return option.Option_None[ast.Expr]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[ast.Expr]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[ast.Expr]{V0: args[0].(ast.Expr)} }})
-
-//line experiments/goast/parser/parser.gom:2737
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[ast.Stmt]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[ast.Stmt]](), Construct: func(args ...any) any { return option.Option_None[ast.Stmt]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[ast.Stmt]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[ast.Stmt]{V0: args[0].(ast.Stmt)} }})

@@ -320,7 +320,286 @@ func gomShowInit_Expr() {
 //line experiments/goast/ast/types.gom:38
 	_ = rt.RegisterShowVariant(rt.TypeOf[Expr_ExprChanType](), "ExprChanType", "")
 //line experiments/goast/ast/types.gom:38
-	_ = rt.RegisterADT(rt.TypeOf[Expr](), 0, rt.ADTVariantSchema{Name: "ExprBad", Type: rt.TypeOf[Expr_ExprBad](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprBad{V0: args[0].(*BadExpr)} }}, rt.ADTVariantSchema{Name: "ExprIdent", Type: rt.TypeOf[Expr_ExprIdent](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprIdent{V0: args[0].(*Ident)} }}, rt.ADTVariantSchema{Name: "ExprEllipsis", Type: rt.TypeOf[Expr_ExprEllipsis](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprEllipsis{V0: args[0].(*Ellipsis)} }}, rt.ADTVariantSchema{Name: "ExprBasicLit", Type: rt.TypeOf[Expr_ExprBasicLit](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprBasicLit{V0: args[0].(*BasicLit)} }}, rt.ADTVariantSchema{Name: "ExprFuncLit", Type: rt.TypeOf[Expr_ExprFuncLit](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprFuncLit{V0: args[0].(*FuncLit)} }}, rt.ADTVariantSchema{Name: "ExprCompositeLit", Type: rt.TypeOf[Expr_ExprCompositeLit](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprCompositeLit{V0: args[0].(*CompositeLit)} }}, rt.ADTVariantSchema{Name: "ExprParen", Type: rt.TypeOf[Expr_ExprParen](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprParen{V0: args[0].(*ParenExpr)} }}, rt.ADTVariantSchema{Name: "ExprSelector", Type: rt.TypeOf[Expr_ExprSelector](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprSelector{V0: args[0].(*SelectorExpr)} }}, rt.ADTVariantSchema{Name: "ExprIndex", Type: rt.TypeOf[Expr_ExprIndex](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprIndex{V0: args[0].(*IndexExpr)} }}, rt.ADTVariantSchema{Name: "ExprIndexList", Type: rt.TypeOf[Expr_ExprIndexList](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprIndexList{V0: args[0].(*IndexListExpr)} }}, rt.ADTVariantSchema{Name: "ExprSlice", Type: rt.TypeOf[Expr_ExprSlice](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprSlice{V0: args[0].(*SliceExpr)} }}, rt.ADTVariantSchema{Name: "ExprTypeAssert", Type: rt.TypeOf[Expr_ExprTypeAssert](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprTypeAssert{V0: args[0].(*TypeAssertExpr)} }}, rt.ADTVariantSchema{Name: "ExprCall", Type: rt.TypeOf[Expr_ExprCall](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprCall{V0: args[0].(*CallExpr)} }}, rt.ADTVariantSchema{Name: "ExprStar", Type: rt.TypeOf[Expr_ExprStar](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprStar{V0: args[0].(*StarExpr)} }}, rt.ADTVariantSchema{Name: "ExprUnary", Type: rt.TypeOf[Expr_ExprUnary](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprUnary{V0: args[0].(*UnaryExpr)} }}, rt.ADTVariantSchema{Name: "ExprBinary", Type: rt.TypeOf[Expr_ExprBinary](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprBinary{V0: args[0].(*BinaryExpr)} }}, rt.ADTVariantSchema{Name: "ExprKeyValue", Type: rt.TypeOf[Expr_ExprKeyValue](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprKeyValue{V0: args[0].(*KeyValueExpr)} }}, rt.ADTVariantSchema{Name: "ExprArrayType", Type: rt.TypeOf[Expr_ExprArrayType](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprArrayType{V0: args[0].(*ArrayType)} }}, rt.ADTVariantSchema{Name: "ExprStructType", Type: rt.TypeOf[Expr_ExprStructType](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprStructType{V0: args[0].(*StructType)} }}, rt.ADTVariantSchema{Name: "ExprFuncType", Type: rt.TypeOf[Expr_ExprFuncType](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprFuncType{V0: args[0].(*FuncType)} }}, rt.ADTVariantSchema{Name: "ExprInterfaceType", Type: rt.TypeOf[Expr_ExprInterfaceType](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprInterfaceType{V0: args[0].(*InterfaceType)} }}, rt.ADTVariantSchema{Name: "ExprMapType", Type: rt.TypeOf[Expr_ExprMapType](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprMapType{V0: args[0].(*MapType)} }}, rt.ADTVariantSchema{Name: "ExprChanType", Type: rt.TypeOf[Expr_ExprChanType](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Expr_ExprChanType{V0: args[0].(*ChanType)} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[Expr](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "ExprBad",
+			Type: rt.TypeOf[Expr_ExprBad](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprBad{
+					V0: args[0].(*BadExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprIdent",
+			Type: rt.TypeOf[Expr_ExprIdent](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprIdent{
+					V0: args[0].(*Ident),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprEllipsis",
+			Type: rt.TypeOf[Expr_ExprEllipsis](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprEllipsis{
+					V0: args[0].(*Ellipsis),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprBasicLit",
+			Type: rt.TypeOf[Expr_ExprBasicLit](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprBasicLit{
+					V0: args[0].(*BasicLit),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprFuncLit",
+			Type: rt.TypeOf[Expr_ExprFuncLit](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprFuncLit{
+					V0: args[0].(*FuncLit),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprCompositeLit",
+			Type: rt.TypeOf[Expr_ExprCompositeLit](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprCompositeLit{
+					V0: args[0].(*CompositeLit),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprParen",
+			Type: rt.TypeOf[Expr_ExprParen](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprParen{
+					V0: args[0].(*ParenExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprSelector",
+			Type: rt.TypeOf[Expr_ExprSelector](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprSelector{
+					V0: args[0].(*SelectorExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprIndex",
+			Type: rt.TypeOf[Expr_ExprIndex](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprIndex{
+					V0: args[0].(*IndexExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprIndexList",
+			Type: rt.TypeOf[Expr_ExprIndexList](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprIndexList{
+					V0: args[0].(*IndexListExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprSlice",
+			Type: rt.TypeOf[Expr_ExprSlice](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprSlice{
+					V0: args[0].(*SliceExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprTypeAssert",
+			Type: rt.TypeOf[Expr_ExprTypeAssert](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprTypeAssert{
+					V0: args[0].(*TypeAssertExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprCall",
+			Type: rt.TypeOf[Expr_ExprCall](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprCall{
+					V0: args[0].(*CallExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprStar",
+			Type: rt.TypeOf[Expr_ExprStar](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprStar{
+					V0: args[0].(*StarExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprUnary",
+			Type: rt.TypeOf[Expr_ExprUnary](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprUnary{
+					V0: args[0].(*UnaryExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprBinary",
+			Type: rt.TypeOf[Expr_ExprBinary](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprBinary{
+					V0: args[0].(*BinaryExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprKeyValue",
+			Type: rt.TypeOf[Expr_ExprKeyValue](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprKeyValue{
+					V0: args[0].(*KeyValueExpr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprArrayType",
+			Type: rt.TypeOf[Expr_ExprArrayType](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprArrayType{
+					V0: args[0].(*ArrayType),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprStructType",
+			Type: rt.TypeOf[Expr_ExprStructType](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprStructType{
+					V0: args[0].(*StructType),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprFuncType",
+			Type: rt.TypeOf[Expr_ExprFuncType](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprFuncType{
+					V0: args[0].(*FuncType),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprInterfaceType",
+			Type: rt.TypeOf[Expr_ExprInterfaceType](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprInterfaceType{
+					V0: args[0].(*InterfaceType),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprMapType",
+			Type: rt.TypeOf[Expr_ExprMapType](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprMapType{
+					V0: args[0].(*MapType),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ExprChanType",
+			Type: rt.TypeOf[Expr_ExprChanType](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Expr_ExprChanType{
+					V0: args[0].(*ChanType),
+				}
+			},
+		},
+	)
 //line experiments/goast/ast/types.gom:38
 }
 
@@ -585,7 +864,262 @@ func gomShowInit_Stmt() {
 //line experiments/goast/ast/types.gom:62
 	_ = rt.RegisterShowVariant(rt.TypeOf[Stmt_StmtRange](), "StmtRange", "")
 //line experiments/goast/ast/types.gom:62
-	_ = rt.RegisterADT(rt.TypeOf[Stmt](), 0, rt.ADTVariantSchema{Name: "StmtBad", Type: rt.TypeOf[Stmt_StmtBad](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtBad{V0: args[0].(*BadStmt)} }}, rt.ADTVariantSchema{Name: "StmtDeclStmt", Type: rt.TypeOf[Stmt_StmtDeclStmt](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtDeclStmt{V0: args[0].(*DeclStmt)} }}, rt.ADTVariantSchema{Name: "StmtEmpty", Type: rt.TypeOf[Stmt_StmtEmpty](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtEmpty{V0: args[0].(*EmptyStmt)} }}, rt.ADTVariantSchema{Name: "StmtLabeled", Type: rt.TypeOf[Stmt_StmtLabeled](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtLabeled{V0: args[0].(*LabeledStmt)} }}, rt.ADTVariantSchema{Name: "StmtExprStmt", Type: rt.TypeOf[Stmt_StmtExprStmt](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtExprStmt{V0: args[0].(*ExprStmt)} }}, rt.ADTVariantSchema{Name: "StmtSend", Type: rt.TypeOf[Stmt_StmtSend](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtSend{V0: args[0].(*SendStmt)} }}, rt.ADTVariantSchema{Name: "StmtIncDec", Type: rt.TypeOf[Stmt_StmtIncDec](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtIncDec{V0: args[0].(*IncDecStmt)} }}, rt.ADTVariantSchema{Name: "StmtAssign", Type: rt.TypeOf[Stmt_StmtAssign](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtAssign{V0: args[0].(*AssignStmt)} }}, rt.ADTVariantSchema{Name: "StmtGo", Type: rt.TypeOf[Stmt_StmtGo](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtGo{V0: args[0].(*GoStmt)} }}, rt.ADTVariantSchema{Name: "StmtDefer", Type: rt.TypeOf[Stmt_StmtDefer](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtDefer{V0: args[0].(*DeferStmt)} }}, rt.ADTVariantSchema{Name: "StmtReturn", Type: rt.TypeOf[Stmt_StmtReturn](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtReturn{V0: args[0].(*ReturnStmt)} }}, rt.ADTVariantSchema{Name: "StmtBranch", Type: rt.TypeOf[Stmt_StmtBranch](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtBranch{V0: args[0].(*BranchStmt)} }}, rt.ADTVariantSchema{Name: "StmtBlock", Type: rt.TypeOf[Stmt_StmtBlock](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtBlock{V0: args[0].(*BlockStmt)} }}, rt.ADTVariantSchema{Name: "StmtIf", Type: rt.TypeOf[Stmt_StmtIf](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtIf{V0: args[0].(*IfStmt)} }}, rt.ADTVariantSchema{Name: "StmtCaseClause", Type: rt.TypeOf[Stmt_StmtCaseClause](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtCaseClause{V0: args[0].(*CaseClause)} }}, rt.ADTVariantSchema{Name: "StmtSwitch", Type: rt.TypeOf[Stmt_StmtSwitch](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtSwitch{V0: args[0].(*SwitchStmt)} }}, rt.ADTVariantSchema{Name: "StmtTypeSwitch", Type: rt.TypeOf[Stmt_StmtTypeSwitch](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtTypeSwitch{V0: args[0].(*TypeSwitchStmt)} }}, rt.ADTVariantSchema{Name: "StmtCommClause", Type: rt.TypeOf[Stmt_StmtCommClause](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtCommClause{V0: args[0].(*CommClause)} }}, rt.ADTVariantSchema{Name: "StmtSelect", Type: rt.TypeOf[Stmt_StmtSelect](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtSelect{V0: args[0].(*SelectStmt)} }}, rt.ADTVariantSchema{Name: "StmtFor", Type: rt.TypeOf[Stmt_StmtFor](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtFor{V0: args[0].(*ForStmt)} }}, rt.ADTVariantSchema{Name: "StmtRange", Type: rt.TypeOf[Stmt_StmtRange](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Stmt_StmtRange{V0: args[0].(*RangeStmt)} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[Stmt](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "StmtBad",
+			Type: rt.TypeOf[Stmt_StmtBad](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtBad{
+					V0: args[0].(*BadStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtDeclStmt",
+			Type: rt.TypeOf[Stmt_StmtDeclStmt](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtDeclStmt{
+					V0: args[0].(*DeclStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtEmpty",
+			Type: rt.TypeOf[Stmt_StmtEmpty](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtEmpty{
+					V0: args[0].(*EmptyStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtLabeled",
+			Type: rt.TypeOf[Stmt_StmtLabeled](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtLabeled{
+					V0: args[0].(*LabeledStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtExprStmt",
+			Type: rt.TypeOf[Stmt_StmtExprStmt](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtExprStmt{
+					V0: args[0].(*ExprStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtSend",
+			Type: rt.TypeOf[Stmt_StmtSend](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtSend{
+					V0: args[0].(*SendStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtIncDec",
+			Type: rt.TypeOf[Stmt_StmtIncDec](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtIncDec{
+					V0: args[0].(*IncDecStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtAssign",
+			Type: rt.TypeOf[Stmt_StmtAssign](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtAssign{
+					V0: args[0].(*AssignStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtGo",
+			Type: rt.TypeOf[Stmt_StmtGo](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtGo{
+					V0: args[0].(*GoStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtDefer",
+			Type: rt.TypeOf[Stmt_StmtDefer](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtDefer{
+					V0: args[0].(*DeferStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtReturn",
+			Type: rt.TypeOf[Stmt_StmtReturn](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtReturn{
+					V0: args[0].(*ReturnStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtBranch",
+			Type: rt.TypeOf[Stmt_StmtBranch](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtBranch{
+					V0: args[0].(*BranchStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtBlock",
+			Type: rt.TypeOf[Stmt_StmtBlock](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtBlock{
+					V0: args[0].(*BlockStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtIf",
+			Type: rt.TypeOf[Stmt_StmtIf](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtIf{
+					V0: args[0].(*IfStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtCaseClause",
+			Type: rt.TypeOf[Stmt_StmtCaseClause](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtCaseClause{
+					V0: args[0].(*CaseClause),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtSwitch",
+			Type: rt.TypeOf[Stmt_StmtSwitch](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtSwitch{
+					V0: args[0].(*SwitchStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtTypeSwitch",
+			Type: rt.TypeOf[Stmt_StmtTypeSwitch](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtTypeSwitch{
+					V0: args[0].(*TypeSwitchStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtCommClause",
+			Type: rt.TypeOf[Stmt_StmtCommClause](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtCommClause{
+					V0: args[0].(*CommClause),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtSelect",
+			Type: rt.TypeOf[Stmt_StmtSelect](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtSelect{
+					V0: args[0].(*SelectStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtFor",
+			Type: rt.TypeOf[Stmt_StmtFor](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtFor{
+					V0: args[0].(*ForStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "StmtRange",
+			Type: rt.TypeOf[Stmt_StmtRange](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Stmt_StmtRange{
+					V0: args[0].(*RangeStmt),
+				}
+			},
+		},
+	)
 //line experiments/goast/ast/types.gom:62
 }
 
@@ -634,7 +1168,46 @@ func gomShowInit_Spec() {
 //line experiments/goast/ast/types.gom:68
 	_ = rt.RegisterShowVariant(rt.TypeOf[Spec_SpecType](), "SpecType", "")
 //line experiments/goast/ast/types.gom:68
-	_ = rt.RegisterADT(rt.TypeOf[Spec](), 0, rt.ADTVariantSchema{Name: "SpecImport", Type: rt.TypeOf[Spec_SpecImport](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Spec_SpecImport{V0: args[0].(*ImportSpec)} }}, rt.ADTVariantSchema{Name: "SpecValue", Type: rt.TypeOf[Spec_SpecValue](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Spec_SpecValue{V0: args[0].(*ValueSpec)} }}, rt.ADTVariantSchema{Name: "SpecType", Type: rt.TypeOf[Spec_SpecType](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Spec_SpecType{V0: args[0].(*TypeSpec)} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[Spec](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "SpecImport",
+			Type: rt.TypeOf[Spec_SpecImport](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Spec_SpecImport{
+					V0: args[0].(*ImportSpec),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "SpecValue",
+			Type: rt.TypeOf[Spec_SpecValue](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Spec_SpecValue{
+					V0: args[0].(*ValueSpec),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "SpecType",
+			Type: rt.TypeOf[Spec_SpecType](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Spec_SpecType{
+					V0: args[0].(*TypeSpec),
+				}
+			},
+		},
+	)
 //line experiments/goast/ast/types.gom:68
 }
 
@@ -683,7 +1256,46 @@ func gomShowInit_Decl() {
 //line experiments/goast/ast/types.gom:74
 	_ = rt.RegisterShowVariant(rt.TypeOf[Decl_DeclFunc](), "DeclFunc", "")
 //line experiments/goast/ast/types.gom:74
-	_ = rt.RegisterADT(rt.TypeOf[Decl](), 0, rt.ADTVariantSchema{Name: "DeclBad", Type: rt.TypeOf[Decl_DeclBad](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Decl_DeclBad{V0: args[0].(*BadDecl)} }}, rt.ADTVariantSchema{Name: "DeclGen", Type: rt.TypeOf[Decl_DeclGen](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Decl_DeclGen{V0: args[0].(*GenDecl)} }}, rt.ADTVariantSchema{Name: "DeclFunc", Type: rt.TypeOf[Decl_DeclFunc](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Decl_DeclFunc{V0: args[0].(*FuncDecl)} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[Decl](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "DeclBad",
+			Type: rt.TypeOf[Decl_DeclBad](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Decl_DeclBad{
+					V0: args[0].(*BadDecl),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "DeclGen",
+			Type: rt.TypeOf[Decl_DeclGen](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Decl_DeclGen{
+					V0: args[0].(*GenDecl),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "DeclFunc",
+			Type: rt.TypeOf[Decl_DeclFunc](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Decl_DeclFunc{
+					V0: args[0].(*FuncDecl),
+				}
+			},
+		},
+	)
 //line experiments/goast/ast/types.gom:74
 }
 
@@ -816,7 +1428,130 @@ func gomShowInit_Node() {
 //line experiments/goast/ast/types.gom:89
 	_ = rt.RegisterShowVariant(rt.TypeOf[Node_NodePackage](), "NodePackage", "")
 //line experiments/goast/ast/types.gom:89
-	_ = rt.RegisterADT(rt.TypeOf[Node](), 0, rt.ADTVariantSchema{Name: "NodeComment", Type: rt.TypeOf[Node_NodeComment](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Node_NodeComment{V0: args[0].(*Comment)} }}, rt.ADTVariantSchema{Name: "NodeCommentGroup", Type: rt.TypeOf[Node_NodeCommentGroup](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Node_NodeCommentGroup{V0: args[0].(*CommentGroup)} }}, rt.ADTVariantSchema{Name: "NodeField", Type: rt.TypeOf[Node_NodeField](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Node_NodeField{V0: args[0].(*Field)} }}, rt.ADTVariantSchema{Name: "NodeFieldList", Type: rt.TypeOf[Node_NodeFieldList](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Node_NodeFieldList{V0: args[0].(*FieldList)} }}, rt.ADTVariantSchema{Name: "NodeExpr", Type: rt.TypeOf[Node_NodeExpr](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Node_NodeExpr{V0: args[0].(Expr)} }}, rt.ADTVariantSchema{Name: "NodeStmt", Type: rt.TypeOf[Node_NodeStmt](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Node_NodeStmt{V0: args[0].(Stmt)} }}, rt.ADTVariantSchema{Name: "NodeSpec", Type: rt.TypeOf[Node_NodeSpec](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Node_NodeSpec{V0: args[0].(Spec)} }}, rt.ADTVariantSchema{Name: "NodeDecl", Type: rt.TypeOf[Node_NodeDecl](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Node_NodeDecl{V0: args[0].(Decl)} }}, rt.ADTVariantSchema{Name: "NodeFile", Type: rt.TypeOf[Node_NodeFile](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Node_NodeFile{V0: args[0].(*File)} }}, rt.ADTVariantSchema{Name: "NodePackage", Type: rt.TypeOf[Node_NodePackage](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return Node_NodePackage{V0: args[0].(*Package)} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[Node](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "NodeComment",
+			Type: rt.TypeOf[Node_NodeComment](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Node_NodeComment{
+					V0: args[0].(*Comment),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "NodeCommentGroup",
+			Type: rt.TypeOf[Node_NodeCommentGroup](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Node_NodeCommentGroup{
+					V0: args[0].(*CommentGroup),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "NodeField",
+			Type: rt.TypeOf[Node_NodeField](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Node_NodeField{
+					V0: args[0].(*Field),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "NodeFieldList",
+			Type: rt.TypeOf[Node_NodeFieldList](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Node_NodeFieldList{
+					V0: args[0].(*FieldList),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "NodeExpr",
+			Type: rt.TypeOf[Node_NodeExpr](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Node_NodeExpr{
+					V0: args[0].(Expr),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "NodeStmt",
+			Type: rt.TypeOf[Node_NodeStmt](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Node_NodeStmt{
+					V0: args[0].(Stmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "NodeSpec",
+			Type: rt.TypeOf[Node_NodeSpec](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Node_NodeSpec{
+					V0: args[0].(Spec),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "NodeDecl",
+			Type: rt.TypeOf[Node_NodeDecl](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Node_NodeDecl{
+					V0: args[0].(Decl),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "NodeFile",
+			Type: rt.TypeOf[Node_NodeFile](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Node_NodeFile{
+					V0: args[0].(*File),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "NodePackage",
+			Type: rt.TypeOf[Node_NodePackage](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return Node_NodePackage{
+					V0: args[0].(*Package),
+				}
+			},
+		},
+	)
 //line experiments/goast/ast/types.gom:89
 }
 
@@ -2192,7 +2927,106 @@ func gomShowInit_ObjectDecl() {
 //line experiments/goast/ast/types.gom:484
 	_ = rt.RegisterShowVariant(rt.TypeOf[ObjectDecl_ObjectDeclScope](), "ObjectDeclScope", "")
 //line experiments/goast/ast/types.gom:484
-	_ = rt.RegisterADT(rt.TypeOf[ObjectDecl](), 0, rt.ADTVariantSchema{Name: "ObjectDeclField", Type: rt.TypeOf[ObjectDecl_ObjectDeclField](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return ObjectDecl_ObjectDeclField{V0: args[0].(*Field)} }}, rt.ADTVariantSchema{Name: "ObjectDeclImport", Type: rt.TypeOf[ObjectDecl_ObjectDeclImport](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return ObjectDecl_ObjectDeclImport{V0: args[0].(*ImportSpec)} }}, rt.ADTVariantSchema{Name: "ObjectDeclValue", Type: rt.TypeOf[ObjectDecl_ObjectDeclValue](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return ObjectDecl_ObjectDeclValue{V0: args[0].(*ValueSpec)} }}, rt.ADTVariantSchema{Name: "ObjectDeclType", Type: rt.TypeOf[ObjectDecl_ObjectDeclType](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return ObjectDecl_ObjectDeclType{V0: args[0].(*TypeSpec)} }}, rt.ADTVariantSchema{Name: "ObjectDeclFunc", Type: rt.TypeOf[ObjectDecl_ObjectDeclFunc](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return ObjectDecl_ObjectDeclFunc{V0: args[0].(*FuncDecl)} }}, rt.ADTVariantSchema{Name: "ObjectDeclLabeled", Type: rt.TypeOf[ObjectDecl_ObjectDeclLabeled](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return ObjectDecl_ObjectDeclLabeled{V0: args[0].(*LabeledStmt)} }}, rt.ADTVariantSchema{Name: "ObjectDeclAssign", Type: rt.TypeOf[ObjectDecl_ObjectDeclAssign](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return ObjectDecl_ObjectDeclAssign{V0: args[0].(*AssignStmt)} }}, rt.ADTVariantSchema{Name: "ObjectDeclScope", Type: rt.TypeOf[ObjectDecl_ObjectDeclScope](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return ObjectDecl_ObjectDeclScope{V0: args[0].(*AstScope)} }})
+	_ = rt.RegisterADT(
+		rt.TypeOf[ObjectDecl](),
+		0,
+		rt.ADTVariantSchema{
+			Name: "ObjectDeclField",
+			Type: rt.TypeOf[ObjectDecl_ObjectDeclField](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return ObjectDecl_ObjectDeclField{
+					V0: args[0].(*Field),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ObjectDeclImport",
+			Type: rt.TypeOf[ObjectDecl_ObjectDeclImport](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return ObjectDecl_ObjectDeclImport{
+					V0: args[0].(*ImportSpec),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ObjectDeclValue",
+			Type: rt.TypeOf[ObjectDecl_ObjectDeclValue](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return ObjectDecl_ObjectDeclValue{
+					V0: args[0].(*ValueSpec),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ObjectDeclType",
+			Type: rt.TypeOf[ObjectDecl_ObjectDeclType](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return ObjectDecl_ObjectDeclType{
+					V0: args[0].(*TypeSpec),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ObjectDeclFunc",
+			Type: rt.TypeOf[ObjectDecl_ObjectDeclFunc](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return ObjectDecl_ObjectDeclFunc{
+					V0: args[0].(*FuncDecl),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ObjectDeclLabeled",
+			Type: rt.TypeOf[ObjectDecl_ObjectDeclLabeled](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return ObjectDecl_ObjectDeclLabeled{
+					V0: args[0].(*LabeledStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ObjectDeclAssign",
+			Type: rt.TypeOf[ObjectDecl_ObjectDeclAssign](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return ObjectDecl_ObjectDeclAssign{
+					V0: args[0].(*AssignStmt),
+				}
+			},
+		},
+		rt.ADTVariantSchema{
+			Name: "ObjectDeclScope",
+			Type: rt.TypeOf[ObjectDecl_ObjectDeclScope](),
+			Fields: []rt.ADTFieldSchema{
+				{},
+			},
+			Construct: func(args ...any) any {
+				return ObjectDecl_ObjectDeclScope{
+					V0: args[0].(*AstScope),
+				}
+			},
+		},
+	)
 //line experiments/goast/ast/types.gom:484
 }
 
@@ -2267,12 +3101,3 @@ func gomShowInit_DirectiveArg() {
 
 //line experiments/goast/ast/types.gom:502
 var _ = func() bool { gomShowInit_DirectiveArg(); return true }()
-
-//line experiments/goast/ast/types.gom:502
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[Expr]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[Expr]](), Construct: func(args ...any) any { return option.Option_None[Expr]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[Expr]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[Expr]{V0: args[0].(Expr)} }})
-
-//line experiments/goast/ast/types.gom:502
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[ObjectDecl]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[ObjectDecl]](), Construct: func(args ...any) any { return option.Option_None[ObjectDecl]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[ObjectDecl]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[ObjectDecl]{V0: args[0].(ObjectDecl)} }})
-
-//line experiments/goast/ast/types.gom:502
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[Stmt]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[Stmt]](), Construct: func(args ...any) any { return option.Option_None[Stmt]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[Stmt]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[Stmt]{V0: args[0].(Stmt)} }})

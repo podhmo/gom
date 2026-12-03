@@ -61,6 +61,17 @@ metadata rather than duplicating those shapes in handwritten tables. The
 Go-domain mapping in `structTargets` remains handwritten because it is not ADT
 shape information.
 
+The 2026-12-04 main refresh additionally regenerates the experiment with the
+wave80-83 toolchain. `basic_test.gom` now uses the native `_test.gom`
+test-only file semantics; generated artifacts and interfaces were refreshed,
+and the stale `basic_test_test.go` artifact was removed. Current `gom inspect`
+can jump through the goast codebase from type expressions, qualified record
+literals, constructors, unique record field names, and builtin `Option` /
+`Result` constructors. ADT constructor metadata overlays are unit-aggregated
+and multi-line formatted, so the earlier duplicate registration and huge-line
+readability issues are no longer present. Detailed fit notes are in
+`docs/sketch/ja/2026-12-04-goast-main-update-recheck.md`.
+
 ## Progress toward the full experiment
 
 | Area | State | Notes |

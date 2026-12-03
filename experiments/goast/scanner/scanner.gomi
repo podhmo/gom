@@ -2,30 +2,66 @@ package scanner
 
 import go "go/token"
 
+//gom:private fn add_error (sc: Ref ScannerState) (offs: Int) (msg: String) -> Unit
+//gom:private fn byte_at (s: String) (i: Int) -> Int
+//gom:private fn byte_is (s: String) (i: Int) (want: Int) -> Bool
+//gom:private fn digit_val (ch: Int32) -> Int
+//gom:private fn finish_scan (sc: Ref ScannerState) (pos: token.Pos) (tok: token.Token) (lit: String) (insert: Bool) -> ScanToken
+//gom:private fn invalid_sep (x: String) -> Int
+//gom:private fn invalid_sep_loop (x: String) (i: Int) (x1: Int32) (d0: Int32) -> Int
+//gom:private fn is_decimal (ch: Int32) -> Bool
+//gom:private fn is_digit (ch: Int32) -> Bool
+//gom:private fn is_hex (ch: Int32) -> Bool
+//gom:private fn is_letter (ch: Int32) -> Bool
+//gom:private fn last_index_byte (s: String) (b: Byte) -> Int
+//gom:private fn litname (prefix: Int32) -> String
+//gom:private fn lower (ch: Int32) -> Int32
+//gom:private fn next (sc: Ref ScannerState) -> Unit
+//gom:private fn parse_uint10 (s: String) -> (Int, Bool)
+//gom:private fn peek (sc: Ref ScannerState) -> Int
+//gom:private fn rune_string (ch: Int32) -> String
+//gom:private fn scan_after_first (sc: Ref ScannerState) (pos: token.Pos) (ch: Int32) (before: ScannerState) -> ScanToken
+//gom:private fn scan_block_comment_loop (sc: Ref ScannerState) (num_cr: Int) (nl_offset: Int) -> (Int, Int, Bool)
+//gom:private fn scan_comment (sc: Ref ScannerState) -> (String, Int)
+//gom:private fn scan_digits (sc: Ref ScannerState) (base: Int) (invalid: Int) (digsep: Int) -> (Int, Int)
+//gom:private fn scan_escape (sc: Ref ScannerState) (quote: Int32) -> Bool
+//gom:private fn scan_escape_digits (sc: Ref ScannerState) (n: Int) (base: Int) (x: Int) -> (Bool, Int)
+//gom:private fn scan_ident_loop (sc: Ref ScannerState) -> Unit
+//gom:private fn scan_ident_or_keyword (sc: Ref ScannerState) -> (token.Token, String, Bool)
+//gom:private fn scan_identifier (sc: Ref ScannerState) -> String
+//gom:private fn scan_line_comment_loop (sc: Ref ScannerState) (num_cr: Int) -> Int
+//gom:private fn scan_number (sc: Ref ScannerState) -> (token.Token, String)
+//gom:private fn scan_raw_string (sc: Ref ScannerState) -> String
+//gom:private fn scan_raw_string_loop (sc: Ref ScannerState) (offs: Int) (has_cr: Bool) -> Bool
+//gom:private fn scan_rune (sc: Ref ScannerState) -> String
+//gom:private fn scan_rune_loop (sc: Ref ScannerState) (offs: Int) (n: Int) (valid: Bool) -> (Int, Bool)
+//gom:private fn scan_slash (sc: Ref ScannerState) (pos: token.Pos) -> ScanToken
+//gom:private fn scan_string (sc: Ref ScannerState) -> String
+//gom:private fn scan_string_loop (sc: Ref ScannerState) (offs: Int) -> Unit
+//gom:private fn scanner_panic_size (file_size: Int) (src_size: Int) -> Unit
+//gom:private fn skip_whitespace (sc: Ref ScannerState) -> Unit
+//gom:private fn strip_cr (s: String) (comment: Bool) -> String
+//gom:private fn switch2 (sc: Ref ScannerState) (tok0: token.Token) (tok1: token.Token) -> token.Token
+//gom:private fn switch3 (sc: Ref ScannerState) (tok0: token.Token) (tok1: token.Token) (ch2: Int32) (tok2: token.Token) -> token.Token
+//gom:private fn switch4 (sc: Ref ScannerState) (tok0: token.Token) (tok1: token.Token) (ch2: Int32) (tok2: token.Token) (tok3: token.Token) -> token.Token
+//gom:private fn trailing_digits (text: String) -> (Int, Int, Bool)
+//gom:private fn update_line_info (sc: Ref ScannerState) (next_pos: Int) (offs: Int) (input: String) -> Unit
+
+type ScanOptions = { scan_comments: Bool, dont_insert_semis: Bool }
+
+type ScanError = { pos: token.Position, message: String }
+
+type ScanToken = { pos: token.Pos, tok: token.Token, lit: String }
+
+//gom:abstract ScannerState
 type ScannerState
 
-type ScanOptions = {
-  scan_comments: Bool,
-  dont_insert_semis: Bool,
-}
-
-type ScanError = {
-  pos: token.Position,
-  message: String,
-}
-
-type ScanToken = {
-  pos: token.Pos,
-  tok: token.Token,
-  lit: String,
-}
-
 fn init_scanner (file: Ptr token.File) (src: String) (options: ScanOptions) -> Ref ScannerState
-
-fn scan (sc: Ref ScannerState) -> ScanToken
 
 fn end (sc: Ref ScannerState) -> token.Pos
 
 fn error_count (sc: Ref ScannerState) -> Int
 
 fn errors (sc: Ref ScannerState) -> List ScanError
+
+fn scan (sc: Ref ScannerState) -> ScanToken

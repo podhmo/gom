@@ -232,7 +232,6 @@ import go "go/token"
 //gom:private fn object_lines (s: Ptr AstScope) -> List String
 //gom:private fn object_pos_impl (obj: Object) -> token.Pos
 //gom:private fn package_file (files: Go.Map String (Ptr File)) (name: String) -> Ptr File
-//gom:private fn package_test_file (pos: token.Pos) -> Ptr File
 //gom:private fn parse_args_rec (tool: String) (name: String) (input: String) (pos: token.Pos) (acc: List DirectiveArg) -> Result (List DirectiveArg) String
 //gom:private fn parse_directive_args (d: Ptr Directive) -> Result (List DirectiveArg) String
 //gom:private fn parse_directive_impl (pos: token.Pos) (c: String) -> Option Directive
@@ -254,12 +253,10 @@ import go "go/token"
 //gom:private fn stmt_option_children (x: Option Stmt) -> List Node
 //gom:private fn stmt_slice_children (xs: Go.Slice Stmt) -> List Node
 //gom:private fn strip_trailing_whitespace (s: String) -> String
-//gom:private fn test_pos (n: Int) -> token.Pos
 //gom:private fn trim_left_space (s: String) -> String
 //gom:private fn trim_right_space (s: String) -> String
 //gom:private fn unquote (s: String) -> String
 //gom:private fn unwrap_some_decls (xs: List (Option Decl)) (acc: List Decl) -> List Decl
-//gom:private fn walk_label (x: Node) -> String
 
 type alias FilterFn = String -> Bool
 

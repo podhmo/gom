@@ -2,6 +2,11 @@
 
 goast stack（#459〜#465）を `origin/main` へ rebase したあと、main で入った Go 相互運用まわりの更新を experiment 本体へ適用した記録。規範ではない。特に open-questions の Go 相互運用項目だった ADT constructor metadata、primitive surface、cyclic visitor type、`gom inspect` の実用性を見る。
 
+
+> 2026-12-04 時点の `origin/main`（wave80〜83）への再評価は
+> [2026-12-04-goast-main-update-recheck.md](2026-12-04-goast-main-update-recheck.md)。
+> 特に inspect hit model、`_test.gom`、ADT metadata overlay の評価はそちらが新しい。
+
 ## 適用した更新
 
 | 更新 | goastへの適用 | 結果 |

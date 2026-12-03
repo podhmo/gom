@@ -489,4 +489,199 @@ func (x *CommentGroup) Text() string {
 }
 
 //line experiments/goast/ast/comments.gom:98
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[string]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[string]](), Construct: func(args ...any) any { return option.Option_None[string]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[string]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[string]{V0: args[0].(string)} }})
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[*Ident]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[*Ident]](),
+		Construct: func(args ...any) any { return option.Option_None[*Ident]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[*Ident]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[*Ident]{
+				V0: args[0].(*Ident),
+			}
+		},
+	},
+)
+
+//line experiments/goast/ast/comments.gom:98
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[Decl]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[Decl]](),
+		Construct: func(args ...any) any { return option.Option_None[Decl]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[Decl]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[Decl]{
+				V0: args[0].(Decl),
+			}
+		},
+	},
+)
+
+//line experiments/goast/ast/comments.gom:98
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[Directive]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[Directive]](),
+		Construct: func(args ...any) any { return option.Option_None[Directive]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[Directive]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[Directive]{
+				V0: args[0].(Directive),
+			}
+		},
+	},
+)
+
+//line experiments/goast/ast/comments.gom:98
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[Expr]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[Expr]](),
+		Construct: func(args ...any) any { return option.Option_None[Expr]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[Expr]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[Expr]{
+				V0: args[0].(Expr),
+			}
+		},
+	},
+)
+
+//line experiments/goast/ast/comments.gom:98
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[Node]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[Node]](),
+		Construct: func(args ...any) any { return option.Option_None[Node]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[Node]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[Node]{
+				V0: args[0].(Node),
+			}
+		},
+	},
+)
+
+//line experiments/goast/ast/comments.gom:98
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[ObjectDecl]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[ObjectDecl]](),
+		Construct: func(args ...any) any { return option.Option_None[ObjectDecl]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[ObjectDecl]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[ObjectDecl]{
+				V0: args[0].(ObjectDecl),
+			}
+		},
+	},
+)
+
+//line experiments/goast/ast/comments.gom:98
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[Stmt]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[Stmt]](),
+		Construct: func(args ...any) any { return option.Option_None[Stmt]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[Stmt]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[Stmt]{
+				V0: args[0].(Stmt),
+			}
+		},
+	},
+)
+
+//line experiments/goast/ast/comments.gom:98
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[string]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[string]](),
+		Construct: func(args ...any) any { return option.Option_None[string]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[string]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[string]{
+				V0: args[0].(string),
+			}
+		},
+	},
+)
+
+//line experiments/goast/ast/comments.gom:98
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[Visitor]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[Visitor]](),
+		Construct: func(args ...any) any { return option.Option_None[Visitor]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[Visitor]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[Visitor]{
+				V0: args[0].(Visitor),
+			}
+		},
+	},
+)

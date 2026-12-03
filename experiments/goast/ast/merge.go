@@ -1311,6 +1311,3 @@ func MergePackageFiles(pkg *Package, options MergeOptions) *File {
 	return mergePackageFilesImpl(pkg, tmp183)
 //line experiments/goast/ast/merge.gom:248
 }
-
-//line experiments/goast/ast/merge.gom:248
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[Decl]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[Decl]](), Construct: func(args ...any) any { return option.Option_None[Decl]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[Decl]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[Decl]{V0: args[0].(Decl)} }})
