@@ -27,7 +27,6 @@
 
 - [ ] goimport の stdlib export data decode を process 内で共有できるか: module pool ごとの再 decode は大きな build で hotspot になりうるが、`importer.ForCompiler` の lookup は `*types.Package` ではなく export data reader を返す。decode 済み型 identity を保つ共有構成を prototype で確かめるまで実装不可（PR #256 P1、Devin Review 指摘、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 
-- [ ] generated-code performance suite を小さい pair benchmark から広げるか: wave74 lane Eでは constructor matrix measurement-only を測定し、wave75 lane E2では測定方法を noise-first で安定化した（2026-12-02、[lane E検証](sketch/2026-12-02-wave74-lane-e-match-constructor-matrix-bench-verify.md)、[lane E2検証](sketch/2026-12-02-wave75-lane-e2-bench-methodology-verify.md)、[decision](decisions/2026-12-02-generated-code-benchmark-methodology.md)）。fixed-input scalar matrixの小さい差は input case固定効果と測定spreadを分離できず、allocation込みworkloadでは構造的退行が見えないため tuningへは進まない。次は rotation/allocation workload中心で安定した差が出るかを見てから、大規模 suite・memory profile・shape限定tuningの採否を決める
 
 ### ツール
 
