@@ -185,6 +185,10 @@
 
 - [x] 公開docs siteを versioned documentation にするか: **latest-only**（wave74 lane Cとして採択、2026-12-02、[prompts](sketch/2026-12-01-wave74-prompts.md)）。公開Pagesは main由来 latest/unversioned入口に確定し、v0.1.0固定版やhybrid versioning基盤は作らない。版付きdocs基盤はv0.2以降の roadmap判断へ残す
 
+- [x] Go `context.Context` を全ユースケースでどこまでサポートするか: **専用言語機能を足さず Go interop / concurrency surface でサポートする**（wave81 lane A、2026-12-03、[decision](decisions/2026-12-03-context-support-boundary.md)、[検証](sketch/2026-12-03-wave81-lane-a-context-audit-verify.md)）。`Context` / cancellation / deadline / `Done` / `errgroup` / HTTP handlerは現行surfaceとguide/`@extern` recipeで足りると分類した
+
+- [x] `gom test` pre-run failureのtext出力をどう見せるか: **`go test output` detailとして出す**（wave81 lane E、2026-12-03、[検証](sketch/2026-12-03-wave81-lane-e-gomtest-prerun-output-verify.md)）。pre-run stderrを `--format text` で主spanのあとに表示する
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject

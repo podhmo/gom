@@ -78,6 +78,11 @@ Type-error clues added by the current checker:
   positions with `"source": "go"` (E0001) — almost always a compiler
   bug, not your bug.
 
+When `gom test` fails before any test binary runs (for example because
+`go test` cannot load the package), `-format text` includes the captured
+pre-run stderr as a `go test output:` detail block instead of showing only
+an otherwise empty error header.
+
 ## jq recipes
 
 ```sh
