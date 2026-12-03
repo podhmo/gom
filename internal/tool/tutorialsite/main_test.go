@@ -171,6 +171,26 @@ fn main () -> Unit = () // trailing stays in code
 	if blocks[3].Kind != "code" || !strings.Contains(blocks[3].Text, "// trailing stays in code") {
 		t.Errorf("trailing comment did not stay in code: %#v", blocks[3])
 	}
+	if blocks[1].Start != 4 || blocks[3].Start != 9 {
+		t.Errorf("code block starts = %d, %d; want 4, 9", blocks[1].Start, blocks[3].Start)
+	}
+}
+
+func TestRenderCodeBlockHighlightsAndPreservesSourceLineNumbers(t *testing.T) {
+	got := renderCodeBlock("package main\n\nfn main () -> Unit = () // trailing", "gom", 12)
+	for _, want := range []string{
+		`<pre class="code" tabindex="0"><code style="counter-reset: code-line 11">`,
+		`<span class="tok-keyword">package</span>`,
+		`<span class="tok-type">Unit</span>`,
+		`<span class="tok-comment">// trailing</span>`,
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("code block rendering missing %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, `<span class="tok-keyword">main</span>`) {
+		t.Error("ordinary identifiers are highlighted as keywords")
+	}
 }
 
 func TestRenderRepoMarkdownSubset(t *testing.T) {

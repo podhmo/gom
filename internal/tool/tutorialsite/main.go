@@ -27,8 +27,9 @@ type stepInfo struct {
 }
 
 type block struct {
-	Kind string // "prose" or "code"
-	Text string
+	Kind  string // "prose" or "code"
+	Text  string
+	Start int // 1-based source line; used for code line numbers
 }
 
 type sourceFile struct {
@@ -210,7 +211,7 @@ func readStepFiles(root, dir string) ([]sourceFile, error) {
 		if filepath.Ext(path) == ".gom" {
 			sf.Blocks = extractBlocks(string(b))
 		} else {
-			sf.Blocks = []block{{Kind: "code", Text: strings.TrimRight(string(b), "\n")}}
+			sf.Blocks = []block{{Kind: "code", Text: strings.TrimRight(string(b), "\n"), Start: 1}}
 		}
 		out = append(out, sf)
 	}
@@ -252,22 +253,27 @@ func relRank(base, path string) relRankT {
 func extractBlocks(src string) []block {
 	var out []block
 	var prose, code strings.Builder
+	proseStart, codeStart := 1, 1
 	flushProse := func() {
 		if strings.TrimSpace(prose.String()) != "" {
-			out = append(out, block{Kind: "prose", Text: strings.TrimSpace(prose.String())})
+			out = append(out, block{Kind: "prose", Text: strings.TrimSpace(prose.String()), Start: proseStart})
 		}
 		prose.Reset()
 	}
 	flushCode := func() {
 		if strings.TrimSpace(code.String()) != "" {
-			out = append(out, block{Kind: "code", Text: strings.TrimRight(code.String(), "\n")})
+			out = append(out, block{Kind: "code", Text: strings.TrimRight(code.String(), "\n"), Start: codeStart})
 		}
 		code.Reset()
 	}
-	for _, line := range strings.Split(strings.TrimRight(src, "\n"), "\n") {
+	for i, line := range strings.Split(strings.TrimRight(src, "\n"), "\n") {
+		lineNo := i + 1
 		trim := strings.TrimSpace(line)
 		if strings.HasPrefix(trim, "//") && !strings.HasPrefix(trim, "//gom:") {
 			flushCode()
+			if prose.Len() == 0 {
+				proseStart = lineNo
+			}
 			text := strings.TrimPrefix(trim, "//")
 			text = strings.TrimPrefix(text, " ")
 			prose.WriteString(text)
@@ -275,6 +281,9 @@ func extractBlocks(src string) []block {
 			continue
 		}
 		flushProse()
+		if code.Len() == 0 {
+			codeStart = lineNo
+		}
 		code.WriteString(line)
 		code.WriteByte('\n')
 	}
@@ -310,7 +319,9 @@ func renderLanding(why string) string {
 <p>This site is generated from <code>main</code> and is the latest-only, unversioned documentation entrypoint. The executable tutorial is rendered here; the normative spec, design notes, decisions, and repository guides remain linked in the repository. The project does not publish a v0.1.0-fixed or hybrid versioned documentation site; versioned documentation infrastructure is deferred to the post-v0.2 roadmap.</p>
 </section>
 </main>
-</body>
+`)
+	b.WriteString(codeThemeScript())
+	b.WriteString(`</body>
 </html>
 `)
 	return b.String()
@@ -335,6 +346,7 @@ func renderIndex(steps []stepInfo, intro string) string {
 		fmt.Fprintf(&b, "<li><a href=\"%s/\"><span class=\"stepnum\">%02d</span><span><strong>%s</strong><small>%s</small></span></a></li>\n", st.Dir, st.N, html.EscapeString(st.Dir), renderInline(st.Title))
 	}
 	b.WriteString("</ol></section>\n</main>\n")
+	b.WriteString(codeThemeScript())
 	b.WriteString(keyboardScript("", stepHref(steps, 0)))
 	b.WriteString("</body>\n</html>\n")
 	return b.String()
@@ -355,9 +367,7 @@ func renderStep(p pageData) string {
 				b.WriteString(renderMarkdown(bl.Text))
 				b.WriteString("</div>\n")
 			} else {
-				b.WriteString("<pre class=\"code\" tabindex=\"0\"><code>")
-				b.WriteString(html.EscapeString(bl.Text))
-				b.WriteString("</code></pre>\n")
+				b.WriteString(renderCodeBlock(bl.Text, codeLanguage(file.Rel), bl.Start))
 			}
 		}
 		b.WriteString("</section>\n")
@@ -371,6 +381,7 @@ func renderStep(p pageData) string {
 	if p.Next != nil {
 		next = "../" + p.Next.Dir + "/"
 	}
+	b.WriteString(codeThemeScript())
 	b.WriteString(keyboardScript(prev, next))
 	b.WriteString("</body>\n</html>\n")
 	return b.String()
@@ -434,6 +445,116 @@ document.addEventListener("keydown", (event) => {
 	return b.String()
 }
 
+func codeLanguage(rel string) string {
+	switch filepath.Ext(rel) {
+	case ".gom":
+		return "gom"
+	case ".gomi":
+		return "gomi"
+	case ".go":
+		return "go"
+	default:
+		if strings.HasPrefix(filepath.Base(rel), "expected") {
+			return "output"
+		}
+		return "text"
+	}
+}
+
+func renderCodeBlock(src, lang string, start int) string {
+	if start < 1 {
+		start = 1
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "<figure class=\"codewrap lang-%s\"><figcaption>%s</figcaption><pre class=\"code\" tabindex=\"0\"><code style=\"counter-reset: code-line %d\">", html.EscapeString(lang), html.EscapeString(strings.ToUpper(lang)), start-1)
+	for _, line := range strings.Split(src, "\n") {
+		b.WriteString(`<span class="line">`)
+		b.WriteString(highlightCodeLine(line, lang))
+		b.WriteString(`</span>`)
+	}
+	b.WriteString("</code></pre></figure>\n")
+	return b.String()
+}
+
+var codeTokenRE = regexp.MustCompile(`^(?:(//.*)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|([0-9]+(?:\.[0-9]+)?)|([A-Za-z_][A-Za-z0-9_]*)|(\s+)|(.))`)
+
+func highlightCodeLine(line, lang string) string {
+	if lang == "text" || lang == "output" {
+		return html.EscapeString(line)
+	}
+	highlightLang := lang
+	if lang == "gomi" {
+		highlightLang = "gom"
+	}
+	var b strings.Builder
+	for rest := line; rest != ""; {
+		m := codeTokenRE.FindStringSubmatch(rest)
+		if m == nil {
+			b.WriteString(html.EscapeString(rest))
+			break
+		}
+		tok := m[0]
+		class := ""
+		switch {
+		case m[1] != "":
+			class = "comment"
+		case m[2] != "" || m[3] != "":
+			class = "string"
+		case m[4] != "":
+			class = "number"
+		case m[5] != "":
+			word := m[5]
+			switch {
+			case isCodeKeyword(highlightLang, word):
+				class = "keyword"
+			case word == "Some" || word == "None" || word == "Ok" || word == "Err" || word == "true" || word == "false" || word == "nil":
+				class = "constant"
+			case word[0] >= 'A' && word[0] <= 'Z':
+				class = "type"
+			}
+		}
+		if class == "" {
+			b.WriteString(html.EscapeString(tok))
+		} else {
+			fmt.Fprintf(&b, `<span class="tok-%s">%s</span>`, class, html.EscapeString(tok))
+		}
+		rest = rest[len(tok):]
+	}
+	return b.String()
+}
+
+func isCodeKeyword(lang, word string) bool {
+	switch word {
+	case "package", "import", "if", "else", "for", "in", "go", "select", "default", "type", "return":
+		return true
+	}
+	if lang == "gom" {
+		switch word {
+		case "fn", "let", "match", "send":
+			return true
+		}
+	}
+	if lang == "go" {
+		switch word {
+		case "func", "var", "const", "struct", "interface", "range", "case", "defer":
+			return true
+		}
+	}
+	return false
+}
+
+func codeThemeScript() string {
+	return `<script>
+(() => {
+  const theme = new URLSearchParams(location.search).get("code-theme");
+  if (["editor", "terminal", "paper", "mono"].includes(theme)) {
+    document.documentElement.dataset.codeTheme = theme;
+  }
+})();
+</script>
+`
+}
+
 func renderMarkdown(src string) string {
 	return renderMarkdownBlocks(src, false)
 }
@@ -465,9 +586,7 @@ func renderMarkdownBlocks(src string, repoLinks bool) string {
 			if i < len(lines) {
 				i++
 			}
-			out.WriteString("<pre class=\"code\" tabindex=\"0\"><code>")
-			out.WriteString(html.EscapeString(strings.Join(code, "\n")))
-			out.WriteString("</code></pre>\n")
+			out.WriteString(renderCodeBlock(strings.Join(code, "\n"), "text", 1))
 			continue
 		}
 		if level, text, ok := markdownHeading(line); ok {
@@ -573,9 +692,7 @@ func renderMarkdownBlocks(src string, repoLinks bool) string {
 				}
 				i++
 			}
-			out.WriteString("<pre class=\"code\" tabindex=\"0\"><code>")
-			out.WriteString(html.EscapeString(strings.Join(code, "\n")))
-			out.WriteString("</code></pre>\n")
+			out.WriteString(renderCodeBlock(strings.Join(code, "\n"), "text", 1))
 			continue
 		}
 
@@ -788,16 +905,143 @@ main { min-width: 0; }
   color: var(--muted);
   font-size: 1rem;
 }
+.codewrap {
+  --code-bg: #090d13;
+  --code-chrome: #141b25;
+  --code-text: #dbe7f3;
+  --code-muted: #637083;
+  --code-border: #334155;
+  --code-accent: #79c0ff;
+  --tok-keyword: #d2a8ff;
+  --tok-string: #7ee787;
+  --tok-number: #ffa657;
+  --tok-constant: #ffca7a;
+  --tok-type: #79c0ff;
+  margin: 12px 0 22px;
+  overflow: hidden;
+  border: 1px solid var(--code-border);
+  border-radius: 12px;
+  background: var(--code-bg);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.24);
+}
+.codewrap figcaption {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 7px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--code-border) 76%, transparent);
+  color: var(--code-accent);
+  background: var(--code-chrome);
+  font: 700 0.69rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.14em;
+}
 pre.code {
   overflow-x: auto;
-  margin: 12px 0 20px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: #090c10;
-  color: #d6e2ee;
-  font: 13.5px/1.52 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  margin: 0;
+  padding: 10px 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font: 14px/1.55 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
   tab-size: 2;
+  counter-reset: code-line;
+}
+pre.code .line {
+  position: relative;
+  display: block;
+  min-height: 1.55em;
+  padding: 0 16px 0 58px;
+  white-space: pre;
+}
+pre.code .line::before {
+  position: absolute;
+  left: 0;
+  width: 42px;
+  padding-right: 10px;
+  color: var(--code-muted);
+  border-right: 1px solid color-mix(in srgb, var(--code-border) 62%, transparent);
+  content: counter(code-line);
+  counter-increment: code-line;
+  font-size: 0.78em;
+  text-align: right;
+  user-select: none;
+}
+pre.code .line:hover { background: rgb(255 255 255 / 0.025); }
+.tok-comment { color: #7d8590; font-style: italic; }
+.tok-string { color: var(--tok-string); }
+.tok-number { color: var(--tok-number); }
+.tok-constant { color: var(--tok-constant); }
+.tok-keyword { color: var(--tok-keyword); font-weight: 650; }
+.tok-type { color: var(--tok-type); }
+html[data-code-theme="terminal"] .codewrap {
+  --code-bg: #030705;
+  --code-chrome: #101713;
+  --code-text: #d8f3dc;
+  --code-muted: #55705f;
+  --code-border: #2f6f4e;
+  --code-accent: #7dffb2;
+  --tok-keyword: #80ed99;
+  --tok-string: #ffd166;
+  --tok-number: #f9844a;
+  --tok-constant: #90e0ef;
+  --tok-type: #57cc99;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgb(125 255 178 / 0.08), 0 18px 42px rgb(0 0 0 / 0.42);
+}
+html[data-code-theme="terminal"] .codewrap figcaption::before {
+  width: 10px;
+  height: 10px;
+  margin: 0 42px 0 4px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 16px 0 #febc2e, 32px 0 #28c840;
+  content: "";
+}
+html[data-code-theme="terminal"] pre.code { font-size: 13.5px; }
+html[data-code-theme="paper"] .codewrap {
+  --code-bg: #f8f5ed;
+  --code-chrome: #ece5d8;
+  --code-text: #1f2937;
+  --code-muted: #9a917f;
+  --code-border: #d8cfbd;
+  --code-accent: #8250df;
+  --tok-keyword: #8250df;
+  --tok-string: #116329;
+  --tok-number: #bc4c00;
+  --tok-constant: #9a6700;
+  --tok-type: #0550ae;
+  border-width: 2px;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.18);
+}
+html[data-code-theme="paper"] pre.code .line:hover { background: rgb(80 55 0 / 0.045); }
+html[data-code-theme="mono"] .codewrap {
+  --code-bg: #050608;
+  --code-chrome: #050608;
+  --code-text: #f4f7fb;
+  --code-muted: #f4f7fb;
+  --code-border: #f4f7fb;
+  --code-accent: #f4f7fb;
+  border-width: 0 0 0 6px;
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-code-theme="mono"] .codewrap figcaption {
+  min-height: 22px;
+  padding-top: 8px;
+  border-bottom: 0;
+}
+html[data-code-theme="mono"] pre.code {
+  padding-top: 0;
+  font-size: 15px;
+}
+html[data-code-theme="mono"] pre.code .line { padding-left: 16px; }
+html[data-code-theme="mono"] pre.code .line::before { content: none; }
+html[data-code-theme="mono"] pre.code [class^="tok-"],
+html[data-code-theme="mono"] pre.code [class*=" tok-"] {
+  color: inherit;
+  font-style: normal;
+  font-weight: inherit;
 }
 code { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
 p code, li code, h2 code { color: #a5d6ff; }
@@ -836,6 +1080,8 @@ p code, li code, h2 code { color: #a5d6ff; }
   .topnav .disabled:last-child { grid-column: 2; grid-row: 2; }
   .navhit { min-height: 48px; padding: 12px; }
   .stepindex { grid-template-columns: 1fr; }
-  pre.code { padding: 12px; font-size: 12.5px; }
+  pre.code { padding: 8px 0 10px; font-size: 12.5px; }
+  pre.code .line { padding-left: 46px; }
+  pre.code .line::before { width: 32px; padding-right: 8px; }
 }
 `
