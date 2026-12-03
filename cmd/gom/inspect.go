@@ -626,6 +626,8 @@ func matchImplField(d syntax.Decl, sym *resolve.Symbol) (*implJumpTarget, bool) 
 				}
 			}
 		}
+	case *syntax.AliasBody, *syntax.AbstractBody:
+		// Aliases and abstract types declare no fields.
 	}
 	return nil, false
 }
