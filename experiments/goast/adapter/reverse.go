@@ -106,7 +106,7 @@ func someOption(src reflect.Value, target reflect.Type) (reflect.Value, error) {
 		return reflect.Value{}, fmt.Errorf("no constructable Some variant for %s", target)
 	}
 	if len(variant.Fields) != 1 {
-		return reflect.Value{}, fmt.Errorf("Some variant for %s has %d fields", target, len(variant.Fields))
+		return reflect.Value{}, fmt.Errorf("option variant %s for %s has %d fields", variant.Name, target, len(variant.Fields))
 	}
 	v, err := convertFromGoValue(src, variant.Fields[0].Type)
 	if err != nil {
