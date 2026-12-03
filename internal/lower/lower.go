@@ -317,12 +317,13 @@ func (l *lowerer) unitScope(pkg string, siblings []check.Decl) *core.UnitScope {
 		return nil
 	}
 	u := &core.UnitScope{
-		Vars:      map[*resolve.Symbol]bool{},
-		Types:     map[string]bool{},
-		ShowTypes: map[string]bool{},
-		TParams:   map[*resolve.Symbol]int{},
-		Sums:      map[string][]core.UnitVariant{},
-		Tests:     map[string]bool{},
+		Vars:        map[*resolve.Symbol]bool{},
+		Types:       map[string]bool{},
+		ShowTypes:   map[string]bool{},
+		TParams:     map[*resolve.Symbol]int{},
+		Sums:        map[string][]core.UnitVariant{},
+		ForeignSums: map[string][]core.UnitVariant{},
+		Tests:       map[string]bool{},
 	}
 	for _, d := range siblings {
 		switch d := d.(type) {
@@ -351,8 +352,12 @@ func (l *lowerer) unitScope(pkg string, siblings []check.Decl) *core.UnitScope {
 				for _, v := range s.Variants {
 					if v.Sym != nil {
 						u.TParams[v.Sym] = len(d.TypeParams)
+						variant := core.UnitVariant{Sym: v.Sym, TypeParams: d.TypeParams, Fields: l.tfields(v.Fields)}
 						if local {
-							u.Sums[d.Sym.Name] = append(u.Sums[d.Sym.Name], core.UnitVariant{Sym: v.Sym, TypeParams: d.TypeParams, Fields: l.tfields(v.Fields)})
+							u.Sums[d.Sym.Name] = append(u.Sums[d.Sym.Name], variant)
+						} else if d.Sym != nil && d.Sym.Package != "" {
+							key := d.Sym.Package + "\x00" + d.Sym.Name
+							u.ForeignSums[key] = append(u.ForeignSums[key], variant)
 						}
 					}
 				}

@@ -321,6 +321,12 @@ type UnitScope struct {
 	// `isT` marker name into the shared package — codegen claims
 	// those so a collision surfaces instead of broken Go.
 	Sums map[string][]UnitVariant
+	// ForeignSums are the imported packages' exported sum type
+	// declarations, keyed as import path + "\x00" + type name so two
+	// imported packages can declare the same type name. Their variant
+	// shapes let constructor metadata cover a concrete instantiation
+	// that occurs only in a type expression, with no constructor use.
+	ForeignSums map[string][]UnitVariant
 	// Tests are the sibling files' emitted test-function base names
 	// (core.TestFuncBase of each `test "name"`). Two files of one
 	// package declaring the same test name would emit the same

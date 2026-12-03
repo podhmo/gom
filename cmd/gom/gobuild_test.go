@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -102,6 +103,39 @@ func TestBuildGoFlagOff(t *testing.T) {
 	for _, l := range jsonLines(t, out) {
 		if l["kind"] == "diagnostic" {
 			t.Fatalf("unexpected diagnostic without -go: %v", l)
+		}
+	}
+}
+
+// TestBuildImportedGenericADTTypeOnlyMetadata reproduces the imported
+// type-only instantiation case: app never applies a dep constructor,
+// but its record field fixes dep.Box Int, so the generated unit must
+// register constructable metadata for that concrete instantiation.
+func TestBuildImportedGenericADTTypeOnlyMetadata(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"dep/dep.gom":  "package dep\n\ntype Box a = | Boxed (v: a) | Nada\n",
+		"dep/dep.gomi": "package dep\n\ntype Box a = | Boxed (v: a) | Nada\n",
+		"app/main.gom": "package main\n\nimport \"m/dep\"\n\ntype Node = { box: dep.Box Int }\n\nfn main () -> Unit = ()\n",
+	})
+	testModule(t, dir)
+
+	code, out, errOut := invoke("build", filepath.Join(dir, "app", "main.gom"))
+	if code != 0 {
+		t.Fatalf("exit = %d, want 0; out=%q err=%q", code, out, errOut)
+	}
+	generated, err := os.ReadFile(filepath.Join(dir, "app", "main.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(generated)
+	if !strings.Contains(text, "RegisterADTConstructors(") || !strings.Contains(text, "TypeOf[dep.Box[int64]]()") {
+		t.Fatalf("type-only imported Box[Int] lacks constructor metadata:\n%s", text)
+	}
+	for _, want := range []string{"Boxed", "Nada"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("type-only imported Box[Int] metadata lacks %s:\n%s", want, text)
 		}
 	}
 }
