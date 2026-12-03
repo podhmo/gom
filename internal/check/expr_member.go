@@ -18,9 +18,13 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 		if msym := c.res.UseOf(id); msym != nil && msym.Kind == resolve.KindModule {
 			sel := c.useSym(e.Sel)
 			if sel == nil {
-				c.diags.Add(diag.Error("E0401",
-					fmt.Sprintf("module `%s` has no member `%s`", id.Name, nameOfSel(sel, e.Sel))).
-					At(e.Sel.Sp).Set("module", id.Name).Set("member", nameOfSel(sel, e.Sel)))
+				// Resolution already owns the missing member (or the failed
+				// import that made the member table unavailable). Continue
+				// with a quiet meta so independent declarations can still be
+				// checked without cascading a second diagnostic here.
+				recv := &Var{Base: baseOf(id.Sp, c.untypedMeta()), Sym: msym}
+				typ := c.quietMeta(e.Sp, fmt.Sprintf("the type of `%s.%s`", id.Name, nameOfSel(sel, e.Sel)))
+				return &MemberExpr{Base: baseOf(e.Sp, typ), Recv: recv, Sel: e.Sel, Sym: nil, Index: -1}
 			}
 			recv := &Var{Base: baseOf(id.Sp, c.untypedMeta()), Sym: msym}
 			var typ types.Type
@@ -181,6 +185,13 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 		if msym, typ, mtargs, ok := c.methodOf(recv.Type(), selName, e.Sel.Sp); ok {
 			return &MemberExpr{Base: baseOf(e.Sp, typ), Recv: recv, Sel: e.Sel, Sym: msym, Index: -1, TypeArgs: mtargs}
 		}
+	}
+	if sel == nil && namespaceRecv(recv) {
+		// A missing member of a namespace operation table (`Go.Map.nope`,
+		// `Shape.Circl` in expression position) is owned by resolution.
+		// The namespace receiver is not a value whose type can later
+		// solve, so deferral would only mint an unanswerable meta.
+		return &MemberExpr{Base: baseOf(e.Sp, c.quietMeta(e.Sp, fmt.Sprintf("the type of `.%s`", selName))), Recv: recv, Sel: e.Sel, Sym: sel, Index: -1}
 	}
 	if hasUnsolvedMeta(recv.Type()) {
 		// The receiver's type is still unknown — either a bare meta

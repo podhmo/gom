@@ -161,15 +161,28 @@ type tscope struct {
 	byName map[string]*types.Var
 	owned  map[*types.Var]bool
 	outer  *tscope
+	// closed rejects implicit same-name variables: a type declaration's
+	// parameter list is exhaustive, so an undeclared `a` is resolver-owned
+	// damage rather than an implicit quantification.
+	closed bool
 	c      *checker
 }
 
 func (c *checker) newTScope() *tscope {
+	return newTScopeMode(c, false)
+}
+
+func (c *checker) newClosedTScope() *tscope {
+	return newTScopeMode(c, true)
+}
+
+func newTScopeMode(c *checker, closed bool) *tscope {
 	return &tscope{
 		bySym:  map[*resolve.Symbol]*types.Var{},
 		byName: map[string]*types.Var{},
 		owned:  map[*types.Var]bool{},
 		outer:  c.curTScope,
+		closed: closed,
 		c:      c,
 	}
 }
@@ -209,11 +222,20 @@ func (s *tscope) named(name string) *types.Var {
 
 // lookup resolves a *syntax.TypeVar occurrence: first the symbol the
 // resolver bound, then the implicit same-name variable of the scope.
+// A closed scope returns nil for an undeclared variable instead of
+// repeating the implicit-signature fallback; the resolver's E0201 owns
+// that occurrence.
 func (s *tscope) lookup(tv *syntax.TypeVar) *types.Var {
 	if sym := s.c.res.UseOf(tv.Name); sym != nil {
 		if v, ok := s.bySym[sym]; ok {
 			return v
 		}
+	}
+	if s.closed {
+		if v := s.find(tv.Name.Name); v != nil {
+			return v
+		}
+		return nil
 	}
 	return s.named(tv.Name.Name)
 }
@@ -269,7 +291,7 @@ func (c *checker) registerTypeDecls(decls []syntax.Decl) {
 			sym = &resolve.Symbol{Name: td.Name.Name, Kind: resolve.KindType, Def: td.Name}
 		}
 		ti := &typeInfo{sym: sym, sp: td.Sp}
-		scope := c.newTScope()
+		scope := c.newClosedTScope()
 		params := make([]*types.Var, len(td.Params))
 		for i, p := range td.Params {
 			v := scope.named(p.Name)
@@ -524,7 +546,10 @@ var goTypeArity = map[string]int{
 func (c *checker) typeExpr(te syntax.TypeExpr, sc *tscope) types.Type {
 	switch te := te.(type) {
 	case *syntax.TypeVar:
-		return sc.lookup(te)
+		if v := sc.lookup(te); v != nil {
+			return v
+		}
+		return c.quietMeta(te.Sp, "an undefined type variable")
 	case *syntax.TypeName:
 		ctor := c.typeCtorOf(te)
 		t, _ := c.applyTypeCtor(ctor, nil, te.Sp)
@@ -633,9 +658,9 @@ func (c *checker) typeCtorOf(te syntax.TypeExpr) typeCtor {
 			}
 			return typeCtor{con: &types.Con{Qual: qual, Name: sym.Name}, arity: -1}
 		}
-		d := diag.Error("E0401",
-			fmt.Sprintf("unknown type `%s.%s`", tn.Qual.Name, tn.Name.Name)).At(tn.Sp)
-		c.diags.Add(d)
+		// Resolution owns the missing qualified member (or the failed
+		// import that made its table unavailable). Recover as an unknown
+		// type without adding a second, differently worded diagnostic.
 		return typeCtor{arity: -1}
 	}
 

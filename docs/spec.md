@@ -889,6 +889,8 @@ test "rendered items" {
 10. `--strict`（`gom check` / `gom build` / `gom test`）は warning 診断が残っていると終了コードを 1 にする（CI で warning 残置を禁じる用途）。`--strict=E0301,W0501` のようにコード列を付けると、そのコードの warning があるときだけ失敗する。warning の severity 自体は変わらない — 厳しくなるのは終了コードだけ
 11. `--format text` の表示では、error 診断のブロック群のあとにコードごと1行の誘導（For more information about this error, run gom explain E0301.）を出す — 詳細な説明（`explanation`）はバイナリ内蔵のコードテーブルが持ち、`gom explain` でいつでも引ける
 
+parse errorがある入力は後続phaseへ進めない。一方、resolve errorやtype errorがあっても、best-effortのresolved/typed ASTが得られる範囲ではpattern検査まで進み、損傷に依存しない宣言のtype/pattern診断も同じcompileで報告する。未解決名・constructor・field・type variableに依存する二次診断は一次診断が所有し、unknown constructor armは網羅性判定から除外する。constructor ownerがscrutinee typeと合わないarmや、shadowed `Unit`上で意味を持たないunit literal patternについて、usefulnessは判断を行わない。resolve/check/patternのいずれかにerrorがある限りlower/codegenへ進まず生成outputは出さない。複数phaseが同一のnamespace errorを報告した場合、code・severity・message・spanが完全に同じ重複は1件として表示する（[decision](decisions/2026-12-04-error-recovery-suppression-matrix.md)）。
+
 | コマンド | 出力するメッセージの `kind` |
 | --- | --- |
 | `gom build` | `diagnostic`、`summary`（生成した `.go` ファイルの一覧を含む） |

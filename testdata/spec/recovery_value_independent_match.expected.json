@@ -1,0 +1,82 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "undefined name `missing_name`",
+      "span": {
+        "file": "recovery_value_independent_match.gom",
+        "start": {
+          "line": 7,
+          "col": 23,
+          "offset": 72
+        },
+        "end": {
+          "line": 7,
+          "col": 35,
+          "offset": 84
+        }
+      },
+      "data": {
+        "name": "missing_name",
+        "namespace": "value"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0301",
+      "severity": "error",
+      "message": "non-exhaustive match on `Expr`",
+      "span": {
+        "file": "recovery_value_independent_match.gom",
+        "start": {
+          "line": 10,
+          "col": 3,
+          "offset": 115
+        },
+        "end": {
+          "line": 12,
+          "col": 4,
+          "offset": 143
+        }
+      },
+      "data": {
+        "missing_patterns": [
+          "Neg _"
+        ],
+        "scrutinee_type": "Expr"
+      },
+      "details": [
+        {
+          "label": "patterns not covered",
+          "lines": [
+            "Neg _"
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "title": "add the missing arms",
+          "applicability": "placeholder",
+          "edits": [
+            {
+              "file": "recovery_value_independent_match.gom",
+              "start": {
+                "line": 12,
+                "col": 3,
+                "offset": 142
+              },
+              "end": {
+                "line": 12,
+                "col": 3,
+                "offset": 142
+              },
+              "text": "  Neg _ -> todo ()\n  "
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

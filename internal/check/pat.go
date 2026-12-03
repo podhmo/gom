@@ -125,9 +125,10 @@ func (c *checker) checkCtorPat(p *syntax.CtorPat, want types.Type) Pat {
 	out := &CtorPat{Base: baseOf(p.Sp, want), Name: p.Ctor}
 	if vi == nil {
 		// Unresolved constructor (the resolver reported it); check
-		// the payload against Unit for recovery — a dangling meta
-		// would only add an unsolvable E0407 to the resolver's
-		// diagnostic (the same convention checkRecordPat uses).
+		// the payload against quiet metas. Unit would impose a bogus
+		// shape on binders and cascade mismatches into arm bodies,
+		// while a dangling meta would add an unsolvable E0407 to the
+		// resolver's diagnostic.
 		for _, a := range p.Args {
 			var label string
 			if a.Label != nil {
@@ -135,11 +136,11 @@ func (c *checker) checkCtorPat(p *syntax.CtorPat, want types.Type) Pat {
 			}
 			out.Args = append(out.Args, CtorArg{
 				Label: label,
-				Pat:   c.checkPat(a.Pat, types.Unit),
+				Pat:   c.checkPat(a.Pat, c.quietMeta(a.Sp, "the constructor argument's type")),
 			})
 		}
 		for _, f := range p.Fields {
-			out.Fields = append(out.Fields, c.fieldPatOf(f, types.Unit, nil, -1))
+			out.Fields = append(out.Fields, c.fieldPatOf(f, c.quietMeta(f.Sp, "the field's type"), nil, -1))
 		}
 		out.Rest = p.Rest
 		return out
@@ -257,11 +258,10 @@ func (c *checker) checkRecordPat(p *syntax.RecordPat, want types.Type) Pat {
 			}
 		}
 		if ft == nil {
-			// No record resolved this name — the inner pattern
-			// still needs a type. Bind it to Unit so the recovery
-			// does not dangle an unsolved variable on top of the
-			// E0401 already reported.
-			ft = types.Unit
+			// No record resolved this name — the E0401 already owns
+			// the failure. Keep the inner pattern quiet so binders do
+			// not cascade a bogus Unit shape into arm bodies.
+			ft = c.quietMeta(f.Sp, "the field's type")
 		}
 		var fsym *resolve.Symbol
 		idx := -1

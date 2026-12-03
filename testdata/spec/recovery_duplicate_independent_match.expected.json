@@ -1,0 +1,86 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0202",
+      "severity": "error",
+      "message": "duplicate definition of `x`",
+      "span": {
+        "file": "recovery_duplicate_independent_match.gom",
+        "start": {
+          "line": 4,
+          "col": 5,
+          "offset": 26
+        },
+        "end": {
+          "line": 4,
+          "col": 6,
+          "offset": 27
+        }
+      },
+      "data": {
+        "first_defined_at": {
+          "end": 17,
+          "file": "recovery_duplicate_independent_match.gom",
+          "start": 16
+        },
+        "name": "x"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0301",
+      "severity": "error",
+      "message": "non-exhaustive match on `Expr`",
+      "span": {
+        "file": "recovery_duplicate_independent_match.gom",
+        "start": {
+          "line": 11,
+          "col": 3,
+          "offset": 100
+        },
+        "end": {
+          "line": 13,
+          "col": 4,
+          "offset": 128
+        }
+      },
+      "data": {
+        "missing_patterns": [
+          "Neg _"
+        ],
+        "scrutinee_type": "Expr"
+      },
+      "details": [
+        {
+          "label": "patterns not covered",
+          "lines": [
+            "Neg _"
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "title": "add the missing arms",
+          "applicability": "placeholder",
+          "edits": [
+            {
+              "file": "recovery_duplicate_independent_match.gom",
+              "start": {
+                "line": 13,
+                "col": 3,
+                "offset": 127
+              },
+              "end": {
+                "line": 13,
+                "col": 3,
+                "offset": 127
+              },
+              "text": "  Neg _ -> todo ()\n  "
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

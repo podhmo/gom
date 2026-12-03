@@ -1,0 +1,78 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "no record type has fields [unknown]",
+      "span": {
+        "file": "recovery_record_independent_match.gom",
+        "start": {
+          "line": 10,
+          "col": 14,
+          "offset": 111
+        },
+        "end": {
+          "line": 10,
+          "col": 29,
+          "offset": 126
+        }
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0301",
+      "severity": "error",
+      "message": "non-exhaustive match on `Expr`",
+      "span": {
+        "file": "recovery_record_independent_match.gom",
+        "start": {
+          "line": 15,
+          "col": 3,
+          "offset": 166
+        },
+        "end": {
+          "line": 17,
+          "col": 4,
+          "offset": 194
+        }
+      },
+      "data": {
+        "missing_patterns": [
+          "Neg _"
+        ],
+        "scrutinee_type": "Expr"
+      },
+      "details": [
+        {
+          "label": "patterns not covered",
+          "lines": [
+            "Neg _"
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "title": "add the missing arms",
+          "applicability": "placeholder",
+          "edits": [
+            {
+              "file": "recovery_record_independent_match.gom",
+              "start": {
+                "line": 17,
+                "col": 3,
+                "offset": 193
+              },
+              "end": {
+                "line": 17,
+                "col": 3,
+                "offset": 193
+              },
+              "text": "  Neg _ -> todo ()\n  "
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "undefined constructor `Unknown`",
+      "span": {
+        "file": "recovery_ctor_unknown.gom",
+        "start": {
+          "line": 9,
+          "col": 5,
+          "offset": 79
+        },
+        "end": {
+          "line": 9,
+          "col": 12,
+          "offset": 86
+        }
+      },
+      "data": {
+        "name": "Unknown",
+        "namespace": "constructor"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Int, got String",
+      "span": {
+        "file": "recovery_ctor_unknown.gom",
+        "start": {
+          "line": 14,
+          "col": 28,
+          "offset": 154
+        },
+        "end": {
+          "line": 14,
+          "col": 31,
+          "offset": 157
+        }
+      },
+      "data": {
+        "actual": "String",
+        "expected": "Int"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "recovery_ctor_unknown.gom",
+            "start": {
+              "line": 14,
+              "col": 22,
+              "offset": 148
+            },
+            "end": {
+              "line": 14,
+              "col": 25,
+              "offset": 151
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ]
+    }
+  ]
+}

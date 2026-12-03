@@ -151,7 +151,11 @@ func checkInterfaces(inputs []input, results []*build.Result, rep *diag.Report, 
 				}
 			}
 			if gomiRes == nil {
-				rep.Diagnostics = append(rep.Diagnostics, missingInterface(g))
+				// A group whose implementation already failed is not a
+				// verifiable interface target; its own diagnostics explain.
+				if !g.errored {
+					rep.Diagnostics = append(rep.Diagnostics, missingInterface(g))
+				}
 				failGroup(failed, g)
 				continue
 			}

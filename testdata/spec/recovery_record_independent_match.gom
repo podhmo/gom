@@ -1,0 +1,17 @@
+package ex
+
+type Acc = { count: Int }
+
+type Expr =
+  | Num Int
+  | Neg Expr
+
+fn bad () -> Acc = {
+  let seed = { unknown = 0 }
+  seed
+}
+
+fn eval (e: Expr) -> Int =
+  match e {
+    Num n -> n
+  }
