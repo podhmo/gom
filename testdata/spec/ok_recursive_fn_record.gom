@@ -1,0 +1,16 @@
+package ex
+
+// A one-field record whose only field is a function may mention the
+// record itself in the result. This is already legal recursion through
+// a function field (spec section 3.2), and because the single-field
+// record erases to a Go defined type it emits the named function type
+// needed by self-recursive visitor/callback shapes.
+type Node = | N
+
+type Visitor = { visit: Option Node -> Option Visitor }
+
+fn make_inspector (f: Option Node -> Bool) -> Visitor =
+  { visit = fn node -> if f node { Some (make_inspector f) } else { None } }
+
+fn next (v: Visitor) (node: Node) -> Option Visitor =
+  v.visit (Some node)

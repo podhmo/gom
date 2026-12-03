@@ -135,7 +135,11 @@ record → `Name("x")`), including a decided partial application
 `Name`); typed `String`/`Int` variables stay E0401. A bare
 literal arm on such a scrutinee matches the wrapped value — `0`
 and `{ v = 0 }` cover the same domain for exhaustiveness and
-duplicate-arm checks.
+duplicate-arm checks. If the one field is a function type, the
+same rule can express a nominal recursive function type —
+`type Visitor = { visit: Option Node -> Option Visitor }` emits a
+Go defined function type; construct with `{ visit = ... }` and call
+`v.visit x` rather than erasing through `Go.Any`.
 
 # Gom Language Tour
 

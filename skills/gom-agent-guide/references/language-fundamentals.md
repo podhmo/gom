@@ -231,7 +231,26 @@ type alias Wrap a = List a       // forwards its parameters
   nested ctor applications in patterns.
 - Records are stored inline → a record cannot contain itself by
   value (E0413); recurse through variants, function fields,
-  `List`/`Ref`/`Ptr`/`Array`/`Chan`/`Go.*` instead.
+  `List`/`Ref`/`Ptr`/`Array`/`Chan`/`Go.*` instead. A one-field
+  record whose only field is a function is the idiomatic spelling for
+  a nominal recursive function type. It emits a Go defined function
+  type, while a recursive transparent `type alias` is still invalid:
+
+```gom
+type Node = | N
+
+type Visitor = { visit: Option Node -> Option Visitor }
+
+fn make_visitor (f: Option Node -> Bool) -> Visitor =
+  { visit = fn node -> if f node { Some (make_visitor f) } else { None } }
+
+fn step (v: Visitor) (node: Node) -> Option Visitor =
+  v.visit (Some node)
+```
+
+  Construct it as a record (`{ visit = ... }`) and call the field
+  (`v.visit x`). This is the spelling to use for self-recursive
+  visitor/callback shapes; do not erase the result through `Go.Any`.
 - `==`/`!=`/`assert_eq`: structural equality on function-free types
   (E0409): scalars, `Ref`/`Ptr`/channels by identity, `List`/tuples/
   records elementwise, ADTs by variant+payload, `GoError` by message
