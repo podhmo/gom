@@ -364,6 +364,7 @@
 | [builtin-inspect-implementation-embedding](2026-12-03-builtin-inspect-implementation-embedding.md) | builtin module の implementation jump は `.gom` implementation も toolchain binary に embed する | 採用（prototype 検証済み、検証: [sketch](../sketch/2026-12-03-wave81-lane-b-builtin-jump-verify.md)） |
 | [context-support-boundary](2026-12-03-context-support-boundary.md) | `context.Context` は専用言語機能を足さず Go interop / concurrency surface でサポートする | 採用（prototype 検証済み、検証: [sketch](../sketch/2026-12-03-wave81-lane-a-context-audit-verify.md)） |
 | [driver-gotool-diagnostic-positions](2026-12-03-driver-gotool-diagnostic-positions.md) | driver / Go tool 診断の位置と text 詳細表示 | 採用・実装済み（wave80 lane A1、検証: [sketch](../sketch/2026-12-03-wave80-lane-a1-pos-ux-eval-verify.md)） |
+| [error-recovery-phase-boundary](2026-12-03-error-recovery-phase-boundary.md) | resolve/type error後のcross-phase recoveryは広げずphase-local recoveryを維持する | 採用（調査済み、検証: [sketch](../sketch/2026-12-03-wave82-lane-d-error-recovery-verify.md)） |
 | [external-test-package-boundary](2026-12-03-external-test-package-boundary.md) | Goのexternal test package相当はwave82では実装せずblack-box testは別directory packageで書く | 採用（調査済み、検証: [sketch](../sketch/2026-12-03-wave82-lane-c-external-test-verify.md)） |
 | [generated-code-performance-suite-scope](2026-12-03-generated-code-performance-suite-scope.md) | generated-code performance suiteは現行の小さいpair benchmarkのまま維持する | 採用 |
 | [go-compatible-declaration-surface](2026-12-03-go-compatible-declaration-surface.md) | Go互換宣言面は `.gom` へ広げず adapter 層へ置く | 採用 |
