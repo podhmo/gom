@@ -36,6 +36,10 @@
 - [ ] 同一type内の複数variantが同名payload slotを持つとき、inspect implementation jumpにvariant identityを配線するか: wave84 lane Eではowner typeまでを配線し、owner内で曖昧な場合はwrong target回避のため`.gomi` fallbackを維持した。実害があればvariant単位のidentityを検討する（[lane E検証](sketch/2026-12-04-wave84-lane-e-field-owner-wiring.md)）
 - [ ] `Go.Slice` / `Go.Map` / `Go.Any` などqualified builtin typeにもinspect hover説明を出すか: wave84 lane Dではspec 3.1のunqualified builtin typeに限定した（[lane D検証](sketch/2026-12-04-wave84-lane-d-primitive-type-definition.md)）
 
+- [ ] `gom info` が透明aliasのspellingを公開面で保持できるか: goast再評価では `type alias Mode = Int` が `Int` へ展開され、`parse_file` / mode constants の意図が `.gomi` では薄れた。public APIのalias spellingを保持するか、現行の実体型表記を正とするか未決（[goast再評価](https://github.com/podhmo/gom/blob/152a2531d87a7cc53b0dcb0d4dd282bac6d61f1e/docs/sketch/ja/2026-12-04-goast-main-update-recheck.md)）
+- [ ] 大きなpackageの`.gomi` private type claimを軽くするか: goast再評価では internal type を隠す explicit `//gom:private type ...` と private helper claim が大きく、再生成diffのnoiseと手入れ負荷になった。対象範囲の縮小、grouping、運用ルールのどれで改善するか未決（[goast再評価](https://github.com/podhmo/gom/blob/152a2531d87a7cc53b0dcb0d4dd282bac6d61f1e/docs/sketch/ja/2026-12-04-goast-main-update-recheck.md)）
+- [ ] `_test.gom` 移行で残った古い `<base>_test_test.go` artifactを検出・除去できるか: 新旧生成物が両方あると同じ `Test*` のredeclarationになる。compiler/toolchainがwarningやcleanup候補を示すべきか未決（[goast再評価](https://github.com/podhmo/gom/blob/152a2531d87a7cc53b0dcb0d4dd282bac6d61f1e/docs/sketch/ja/2026-12-04-goast-main-update-recheck.md)）
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - 省略可能引数とデフォルト値 → defaults record + `{base with x = v}` パターンで代替する方針に収束（2026-11-19、[sketch](sketch/2026-11-19-labeled-args.md)）。record→ラベル引数の spread は wave29 lane C で実装済み（`f ~..opts`、[decision](decisions/2026-11-21-record-spread-arg.md)、spec 3 章）
