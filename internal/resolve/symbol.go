@@ -98,10 +98,13 @@ type Symbol struct {
 	Package string
 
 	// Owner, on a KindCtor symbol, is the symbol of the type the
-	// constructor produces. Resolution uses it to tell whether a bare
-	// constructor typo candidate's owning type is still visible at the
-	// reference position; constructors minted before this metadata
-	// (or by a test double) leave it nil and stay unfiltered.
+	// constructor produces. On a KindField symbol it is the record or
+	// sum type declaring the field. Resolution uses it to tell whether a
+	// bare constructor typo candidate's owning type is still visible at
+	// the reference position; inspection uses field owners to choose the
+	// implementation declaration among same-named fields. Symbols minted
+	// before this metadata (or by a test double) leave it nil and stay
+	// unfiltered.
 	Owner *Symbol
 
 	// Escapes is the per-parameter escape flags of a Gom function
