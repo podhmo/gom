@@ -270,10 +270,22 @@ func findInspectHit(f *check.File, path string, off int) check.Expr {
 						considerPat(ra.Bind)
 					}
 				}
+			case *check.RecordLit:
+				// The literal itself binds no names, but each written
+				// field name is a field occurrence: the smallest hit
+				// at that position is the field, not the literal.
+				// Punned fields carry no field-name occurrence —
+				// their position is the variable reference (NameSp
+				// stays zero).
+				for _, fld := range x.Fields {
+					if fld.Sym != nil && fld.NameSp.Valid() {
+						consider(&check.Var{Base: check.Base{Sp: fld.NameSp, Typ: fld.Value.Type()}, Sym: fld.Sym})
+					}
+				}
 			case *check.Lit, *check.Var, *check.Apply, *check.Hole, *check.MemberExpr,
 				*check.FieldAssign, *check.Unary, *check.Binary, *check.StrInterp,
 				*check.If, *check.Block, *check.Ignore, *check.Try, *check.GoExpr,
-				*check.ListLit, *check.Spread, *check.TupleLit, *check.RecordLit,
+				*check.ListLit, *check.Spread, *check.TupleLit,
 				*check.Ascribe:
 				// These nodes bind no names.
 			default:
@@ -336,6 +348,9 @@ func walkInspectPat(p check.Pat, fn func(*resolve.Symbol, diag.Span, types.Type)
 			walkInspectPat(a.Pat, fn)
 		}
 		for _, f := range p.Fields {
+			if f.Sym != nil && f.NameSp.Valid() {
+				fn(f.Sym, f.NameSp, f.Pat.Type())
+			}
 			walkInspectPat(f.Pat, fn)
 		}
 	case *check.TuplePat:
@@ -344,6 +359,9 @@ func walkInspectPat(p check.Pat, fn func(*resolve.Symbol, diag.Span, types.Type)
 		}
 	case *check.RecordPat:
 		for _, f := range p.Fields {
+			if f.Sym != nil && f.NameSp.Valid() {
+				fn(f.Sym, f.NameSp, f.Pat.Type())
+			}
 			walkInspectPat(f.Pat, fn)
 		}
 	case *check.ListPat:
@@ -455,6 +473,13 @@ func inspectDefSpan(resolver diag.Resolver, n syntax.Node) (*inspectSpan, bool) 
 	if d, ok := n.(*syntax.FnDecl); ok && d.Name != nil {
 		sp = d.Name.Sp
 	}
+	if f, ok := n.(*syntax.Field); ok {
+		if f.Name != nil {
+			sp = f.Name.Sp
+		} else if f.Label != nil {
+			sp = f.Label.Sp
+		}
+	}
 	li, err := resolver.LineIndex(sp.File)
 	if err != nil {
 		return nil, false
@@ -524,6 +549,32 @@ func jumpToImplementation(sym *resolve.Symbol, cache map[string][]*syntax.File) 
 		}
 		cache[dir] = files
 	}
+	if sym.Kind == resolve.KindField {
+		// A field belongs to its record type or variant, but the
+		// symbol does not carry the owner — a name match inside any
+		// one declaration of the package identifies the field only
+		// when it is unique across the whole package. An ambiguous
+		// name (`name`, `value`, ...) falls back to the `.gomi` span
+		// rather than jumping to the wrong record.
+		var hit *implJumpTarget
+		for _, f := range files {
+			if f == nil {
+				continue
+			}
+			for _, d := range f.Decls {
+				if t, ok := matchImplField(d, sym); ok {
+					if hit != nil {
+						return nil, false
+					}
+					hit = t
+				}
+			}
+		}
+		if hit != nil {
+			return hit, true
+		}
+		return nil, false
+	}
 	for _, f := range files {
 		if f == nil {
 			continue
@@ -531,6 +582,48 @@ func jumpToImplementation(sym *resolve.Symbol, cache map[string][]*syntax.File) 
 		for _, d := range f.Decls {
 			if t, ok := matchImplDecl(d, sym); ok {
 				return t, true
+			}
+		}
+	}
+	return nil, false
+}
+
+// matchImplField reports the implementation jump target when d — a
+// type declaration — carries a field or named payload slot of
+// sym's name. Record bodies and sum-variant payloads are both
+// scanned; positional slots carry no name and never match.
+func matchImplField(d syntax.Decl, sym *resolve.Symbol) (*implJumpTarget, bool) {
+	td, ok := d.(*syntax.TypeDecl)
+	if !ok {
+		return nil, false
+	}
+	match := func(f *syntax.Field) (*implJumpTarget, bool) {
+		if f.ParamName() != sym.Name {
+			return nil, false
+		}
+		sp := f.Span()
+		if f.Name != nil {
+			sp = f.Name.Sp
+		} else if f.Label != nil {
+			sp = f.Label.Sp
+		}
+		doc := implDocOf(td.Doc)
+		return &implJumpTarget{file: sp.File, sp: sp, doc: doc}, true
+	}
+	switch body := td.Body.(type) {
+	case *syntax.RecordBody:
+		for i := range body.Fields {
+			if t, ok := match(&body.Fields[i]); ok {
+				return t, true
+			}
+		}
+	case *syntax.SumBody:
+		for i := range body.Variants {
+			v := &body.Variants[i]
+			for j := range v.Params {
+				if t, ok := match(&v.Params[j]); ok {
+					return t, true
+				}
 			}
 		}
 	}

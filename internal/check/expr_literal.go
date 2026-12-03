@@ -201,11 +201,16 @@ func (c *checker) checkRecordLit(e *syntax.RecordLit, want types.Type) Expr {
 				At(f.Sp).Set("field", fname))
 		}
 		seen[fname] = true
+		var nameSp diag.Span
+		if f.Name != nil && !f.Punned {
+			nameSp = f.Name.Sp
+		}
 		out.Fields = append(out.Fields, FieldInit{
-			Sp:    f.Sp,
-			Name:  fname,
-			Sym:   fsym,
-			Value: c.checkExprAt(f.Value, ft, fieldFrom),
+			Sp:     f.Sp,
+			NameSp: nameSp,
+			Name:   fname,
+			Sym:    fsym,
+			Value:  c.checkExprAt(f.Value, ft, fieldFrom),
 		})
 	}
 

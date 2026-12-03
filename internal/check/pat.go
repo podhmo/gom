@@ -294,7 +294,11 @@ func (c *checker) fieldPatOf(f syntax.FieldPat, ft types.Type, fsym *resolve.Sym
 	} else {
 		inner = c.checkPat(f.Pat, ft)
 	}
-	return FieldPat{Sp: f.Sp, Name: name, Sym: fsym, Index: idx, Pat: inner}
+	var nameSp diag.Span
+	if f.Name != nil && !f.Punned() {
+		nameSp = f.Name.Sp
+	}
+	return FieldPat{Sp: f.Sp, NameSp: nameSp, Name: name, Sym: fsym, Index: idx, Pat: inner}
 }
 
 // ctorOf resolves a constructor expression (a bare `Name` or a

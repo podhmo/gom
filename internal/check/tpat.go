@@ -65,11 +65,15 @@ type CtorArg struct {
 // with the field resolved. Punned surface fields (`{ name }`) arrive
 // already expanded to `name = <var>`.
 type FieldPat struct {
-	Sp    diag.Span
-	Name  string
-	Sym   *resolve.Symbol // the field or labeled payload slot (KindField)
-	Index int             // field position in the record/variant; -1 when unknown
-	Pat   Pat
+	Sp diag.Span
+	// NameSp is the span of the written field-name occurrence, as in
+	// FieldInit — zero for a punned `{ name }` entry, whose
+	// occurrence is the binder itself.
+	NameSp diag.Span
+	Name   string
+	Sym    *resolve.Symbol // the field or labeled payload slot (KindField)
+	Index  int             // field position in the record/variant; -1 when unknown
+	Pat    Pat
 }
 
 // Span returns the field's source span.
