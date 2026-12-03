@@ -2614,6 +2614,36 @@ func TestInfoWriteFailureE0003(t *testing.T) {
 	}
 }
 
+func TestInfoDraftParenthesizesAppliedPositionalPayload(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Y = { value: Int }
+
+type X =
+  | A (Ptr Y)
+`,
+	})
+	pkg := filepath.Join(dir, "lib")
+	code, out, errout := invoke("info", "-o", "-", pkg)
+	if code != 0 {
+		t.Fatalf("gom info -o -: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(out, "| A (Ptr Y)") {
+		t.Fatalf("draft dropped positional payload parentheses:\n%s", out)
+	}
+	code, out, errout = invoke("info", pkg)
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	code, out, errout = invoke("check", pkg)
+	if code != 0 {
+		t.Fatalf("gom check after info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+}
+
 func TestInfoCarriesMutableDirective(t *testing.T) {
 	t.Parallel()
 
