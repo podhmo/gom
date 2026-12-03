@@ -26,3 +26,4 @@
 以下は 2026-11-03 の実装・実行検証で発見、または関連資料から確認したもの。
 未解消項目は網羅的な未実装機能一覧ではない。
 - [ ] **`gom inspect` で module qualifier 自体の hover type が `?a` になる（未確認・要分類）**: `examples/module-layout` で `textkit` の qualifier 位置へ hover すると module symbol の型が `?a` と表示される。spec は exact position の最小 typed expression/binder を返すとあり、module qualifier の扱いは明記がない。退行ではないが inspect UX として改善余地。観測は [wave78 lane I2検証](sketch/2026-12-03-wave78-lane-i2-inspect-dogfood-verify.md)
+- [ ] **`x_test.gom` は test-only の `x_test.go` を生成する filename conditional（未確認・要分類）**: wave79 lane Bで `_GOOS`/`_GOARCH` suffixはE0004拒否にしたが、`_test` suffixはGoではtest-only fileの意味を持ち、同じ構造の齟齬（gomは無条件にunitへ入れるが生成fileはtest onlyになりうる）が残る。decision scope外として分離。観測は [wave79 lane B検証](sketch/2026-12-03-wave79-lane-b-build-tag-reject-verify.md)

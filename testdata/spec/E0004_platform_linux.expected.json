@@ -1,0 +1,10 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0004",
+      "severity": "error",
+      "message": "platform-constrained file name `E0004_platform_linux.gom` — write the platform-specific implementation in Go backing an @extern declaration"
+    }
+  ]
+}
