@@ -26,3 +26,7 @@ tag/publishはpodhmoのrelease gateだが、wave laneとして残っているrel
 ### E. ADT metadata残り制限の再評価（中・調査）
 
 wave79 lane Dは実査として成立しなかったため、実施しなかった扱いで取り下げて本waveへ持ち越す。imported type-only generic ADT overlay、複数file重複emit、generated行readabilityの3件について、単に未着手を理由に見送らず、base branchと現在のorigin/mainをrebase/mergeした状態でgoast adapter適用を試し、観測結果をレポートする。Cのgoast adapter適用と依存関係あり。
+
+## 実行記録（closeout追記）
+
+A0/A/B/Dを実行した。C/Eは、goast stackへのmetadata適用が別エージェントで進められているというpodhmo報告を受け、wave80 laneとしては実行しない判断をcloseout前に確認した。lane Bで見つけたinspect implementation jump gapsはwave81候補へ送る。
