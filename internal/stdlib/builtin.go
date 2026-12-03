@@ -267,8 +267,8 @@ var ptrMembers = []builtinMember{
 // the *type* member rather than a builtin module, injected under
 // the qualified Modules key "Go.Map" that resolve's ctorTable
 // consults (decisions/2026-11-05-go-map-ops). `k` is `comparable`
-// because Go maps require it; `to_list` is the v1 iteration
-// surface — the []rt.Tuple2 result converts to a `List (k, v)`
+// because Go maps require it; `entries` is the iteration surface —
+// the []rt.Tuple2 result converts to a `List (k, v)`
 // through the ordinary Go-slice boundary conversion.
 var goMapMembers = []builtinMember{
 	{name: "make", goSym: "MapMake",
@@ -291,24 +291,23 @@ var goMapMembers = []builtinMember{
 		sig: genericMapSig(types.Fn(types.Int, types.P(types.GoMap(keyTVar, valTVar)))),
 		gosig: lower.GoSig{Arity: 1, Results: core.GoResultsOne,
 			TypeParams: []*types.Var{keyTVar, valTVar}}},
-	{name: "to_list", goSym: "MapToList",
+	{name: "entries", goSym: "MapToList",
 		sig: genericMapSig(types.Fn(types.List(types.Tup(keyTVar, valTVar)), types.P(types.GoMap(keyTVar, valTVar)))),
 		gosig: lower.GoSig{Arity: 1, Results: core.GoResultsOne,
 			ResTypes:   []types.Type{types.GoSlice(types.Tup(keyTVar, valTVar))},
 			TypeParams: []*types.Var{keyTVar, valTVar}}},
 }
 
-// goSliceMembers is `Go.Slice`'s read-only operation surface — a
+// goSliceMembers is `Go.Slice`'s operation surface — a
 // member table on the *type* member like `Go.Map`'s, injected under
 // the qualified Modules key "Go.Slice"
 // (decisions/2026-11-04-goconv-list-slice-copies — the copy-avoiding
 // read path `Go.conv`'s copy semantics call for; the surface itself
 // is decisions/2026-11-05-go-slice-ops). Every member is a read:
 // `get`/`to_list` mirror `Go.Map`'s vocabulary, `slice` is the
-// `s[lo:hi]` shared sub-view (panics like Go on bad bounds), and
-// `fold` iterates without copying. There are no write operations —
-// a `Go.Slice` stays Go's own mutable view to write through, Gom
-// only reads it.
+// `s[lo:hi]` shared sub-view (panics like Go on bad bounds), `append`
+// is Go's append with its backing-sharing rules, and `fold` iterates
+// without copying.
 var goSliceMembers = []builtinMember{
 	{name: "length", goSym: "SliceLen",
 		sig: genericSig(types.Fn(types.Int, types.P(types.GoSlice(elemTVar)))),
@@ -321,6 +320,10 @@ var goSliceMembers = []builtinMember{
 	{name: "slice", goSym: "SliceSub",
 		sig: genericSig(types.Fn(types.GoSlice(elemTVar), types.P(types.GoSlice(elemTVar)), types.P(types.Int), types.P(types.Int))),
 		gosig: lower.GoSig{Arity: 3, Results: core.GoResultsOne,
+			TypeParams: []*types.Var{elemTVar}}},
+	{name: "append", goSym: "SliceAppend",
+		sig: genericSig(types.Fn(types.GoSlice(elemTVar), types.P(types.GoSlice(elemTVar)), types.P(elemTVar))),
+		gosig: lower.GoSig{Arity: 2, Results: core.GoResultsOne,
 			TypeParams: []*types.Var{elemTVar}}},
 	{name: "fold", goSym: "SliceFold",
 		sig: genericPairSig(types.Fn(accTVar,

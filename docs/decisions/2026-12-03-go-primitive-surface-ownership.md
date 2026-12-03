@@ -27,3 +27,7 @@ goast 実コードでは `slice_of_list` が ast/parser に重複し、`slice_ap
 ## 検証
 
 [wave76 lane G2検証](../sketch/2026-12-03-wave76-lane-g2-primitive-surface-verify.md)
+
+## 補足（wave77 lane P3）
+
+実装時に `Go.Map.to_list` が同じ snapshot 意味を既に持つことが分かった。`entries` は alias として残さず、v0.1.0 が初リリースで release 前互換を守る必要がないため `to_list` を置き換える。反復面は `entries` だけとする。

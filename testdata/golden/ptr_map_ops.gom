@@ -31,4 +31,4 @@ fn mapOps () -> Int = {
 }
 
 fn pairs (m: Go.Map String Int) -> List (String, Int) =
-  Go.Map.to_list m
+  Go.Map.entries m

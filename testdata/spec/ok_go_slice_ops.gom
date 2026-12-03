@@ -27,3 +27,6 @@ fn missing (gs: Go.Slice Int) -> Bool =
 
 fn count (xs: List Int) -> Int =
   Go.Slice.fold (Go.conv xs : Go.Slice Int) (fn n _ -> n + 1) 0
+
+fn append_tail (xs: Go.Slice Int) (x: Int) -> Go.Slice Int =
+  Go.Slice.append xs x
