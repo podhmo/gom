@@ -2,6 +2,7 @@
 
 - 状態: draft（closeout reviewで採否を確定する）
 - 元wave: wave77
+- 前提: v0.1.0は初リリースであり、現時点で守るべき後方互換性は存在しない。互換alias/deprecationを残す設計を提案しない
 
 ## 候補
 
