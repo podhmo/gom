@@ -16,6 +16,8 @@
 
 ### 言語機能
 
+- [x] panic送出の最小surfaceを持つか — 需要不足のため非採用でclose（2026-12-03、wave77 lane C1）。goastでは`scanner_panic_size` 1箇所だけで、project-local `@extern`で足りる。`Panic.install` observer-only方針とrecover非採用は不変（[decision](decisions/2026-12-03-panic-raising-surface-not-adopted.md)、[検証](sketch/2026-12-03-wave77-lane-c1-panic-surface-verify.md)）
+
 - [x] ADT variant metadata / generated adapter supportをどの層へ置くか — 決着（2026-12-03、wave77 lane R2）: compiler-generated metadata layerを採用。typed adapter generationはdomain policy固定、runtime reflection support単体はgeneric instantiation不能のため不採用。実装は後続lane（[decision](decisions/2026-12-03-adt-adapter-metadata-layer.md)、[検証](sketch/2026-12-03-wave77-lane-r2-adt-metadata-verify.md)）
 
 - [x] cyclic function typeを自己参照的なvisitor/callbackのために許すか — 決着（2026-12-03、wave77 lane R1）: compiler changeなし。1フィールド関数 record `{ visit: Option Node -> Option Visitor }` が Go defined func typeへemitされる canonical spelling。transparent aliasの cyclic exceptionは不採用（[decision](decisions/2026-12-03-recursive-function-type-via-onefield-record.md)、[検証](sketch/2026-12-03-wave77-lane-r1-cyclic-fn-verify.md)）
