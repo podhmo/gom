@@ -46,7 +46,12 @@ This file explains which tool to reach for and where to put it.
    Go shape. `gom check` still checks the Gom-side signature, while
    `go build` and `go test` check the Go body. Keep these functions few
    and small. `gom test` compiles the package and runs `go test`, so it
-   exercises the Go backing.
+   exercises the Go backing. Platform-specific implementations are
+   also a canonical use: put one `@extern fn` signature in Gom and
+   write the bodies in hand-written `*_linux.go` / `*_windows.go`
+   files of the same package. Build constraints belong to the Go
+   files; the Go toolchain checks platform coverage at `go build`
+   time, and Gom never interprets them.
 4. `@method` on a record. Use this when a Go API wants your value
    as an interface. The receiver must be a record of the same package,
    generic records are unsupported, and `@extern` cannot be combined

@@ -83,6 +83,8 @@
 
 ### Go 相互運用
 
+- [x] `gom fix` の sibling `.gom` resolution は build tag や条件付き package 構成をどう扱うか — 決着（2026-12-03、wave78 lane T）: constraint 付き `.gom` ファイル名は unsupported として拒否する方向を採用。`gom fix` の write allowlist / name resolution scope は広げない。conditional compilation は platform dependent `.gomi` を含む別設計（[decision](decisions/2026-12-03-platform-constrained-gom-files.md)、[検証](sketch/2026-12-03-wave78-lane-t-build-tag-boundary-verify.md)）
+
 - [x] generic `(T, error)` の interface payload で落ちる `Option` 情報をどう復元するか: **復元せず拒否**（wave70 lane B、[decision](decisions/2026-12-01-go-func-generic-nilable-payload.md)）。`ProtectResult[T](func() (T,error))` に `Result (Option GoError) GoError` thunk を渡すと raw view では `T=GoError` に bind され、nil 成功値が `Ok None` ではなく nil を抱えた `Ok` に見える。instantiate 後の結果写像を再適用するか、raw 化で情報が落ちる推論を拒否するかを決める（wave69 lane A review で発見、[gap](implementation-gaps.md)。**wave70 lane B として採択**）
 
 - [x] declared Gom type target の type-test implementability oracle を作るか: **作る**（wave70 lane C、[decision](decisions/2026-12-01-type-test-gom-methodset-oracle.md)）。builtin / imported Go concrete target は E0307 を出せるが、declared Gom type は `@method` conformance を `Go.Slice Int` のような boundary spelling まで exact に評価できず unproven のまま。builtin `Result`/`Option`/user sum/record/pointer の method-set 表現を一か所に寄せる設計が要る（wave69 lane B review で発見、[gap](implementation-gaps.md)。**wave70 lane C として採択**）
