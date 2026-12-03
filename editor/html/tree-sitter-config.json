@@ -1,0 +1,23 @@
+{
+  "parser-directories": [".."],
+  "theme": {
+    "attribute": { "color": 166 },
+    "comment": { "color": 245 },
+    "embedded": { "color": 129 },
+    "function": { "color": 33 },
+    "function.builtin": { "color": 33 },
+    "keyword": { "color": 56 },
+    "module": { "color": 136 },
+    "number": { "color": 166 },
+    "operator": { "color": 240 },
+    "property": { "color": 31 },
+    "punctuation.bracket": { "color": 245 },
+    "punctuation.delimiter": { "color": 245 },
+    "string": { "color": 28 },
+    "string.escape": { "color": 94 },
+    "string.special": { "color": 28 },
+    "type": { "color": 23 },
+    "variable": { "color": 250 },
+    "variable.parameter": { "color": 31 }
+  }
+}

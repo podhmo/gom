@@ -15,7 +15,8 @@
       "file-types": [
         "gom",
         "gomi"
-      ]
+      ],
+      "highlights": "queries/highlights.scm"
     }
   ]
 }
