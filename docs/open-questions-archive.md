@@ -42,6 +42,10 @@
 
 - [x] generic higher-order pipe の lambda 内 record literal へ expected type をどこまで伝えるか: **wave53 lane A として採択・実装済み**（2026-11-27、[prompts](sketch/2026-11-27-wave53-prompts.md)、[decision](decisions/2026-11-27-callback-result-record-propagation.md)、[検証](sketch/2026-11-27-wave53-lane-a-callback-record-verify.md)）。callback 本体の結果位置にある無名 record literal へ前向き propagation する。二次 E0401 の一般抑制は backward inference 事例と混ざるため入れず、wave53 closeout で別の open question として登録
 
+### テスト / パッケージ構成
+
+- [x] Go の external test package（同じディレクトリに `package foo_test` を置く black-box test）へ対応するか: wave80 lane Aで `_test.gom` をfile-level test-only sourceとして受け入れたが、現行modelは「1 directory = 1 Gom package」のまま。Goの `foo_test` package相当を許すには package grouping、`.gomi`、generated Go、dependency/import解決の設計が必要。需要とblack-box testの価値を評価して採否を決める。wave82 lane Cで不採用と決定（PR #516 review、[wave82 lane C検証](sketch/2026-12-03-wave82-lane-c-external-test-verify.md)、[decision](decisions/2026-12-03-external-test-package-boundary.md)）
+
 ### 開発体験 / 診断
 
 - [x] UTF-16 diagnostic position helper の dead API を残すか — **削除で決着・実装済み**（2026-12-03、wave78 lane U）。production caller 0件、LSP 復帰 decision なし、internal package で互換制約もなく再実装 cost がほぼゼロのため残さない（[decision](decisions/2026-12-03-utf16-position-helper-removal.md)、[検証](sketch/2026-12-03-wave78-lane-u-utf16-helper-verify.md)）
@@ -72,6 +76,8 @@
 
 
 - [x] resolved open questions archive sweep の基準と形式を決めるか: **実施済み**（wave71 lane E、[decision](decisions/2026-12-01-open-questions-archive-sweep.md)、[検証](sketch/2026-12-01-wave71-lane-e-openq-archive-verify.md)）。`[x]` は archive へ移し、埋め込まれた残問だけ liveへ分離する
+
+- [x] resolve/type error 後のエラー回復をどこまで広げるか: 未定義名を error type として check に通す、pattern を宣言単位で走らせると 1 回の check で見える情報は増えるが、連鎖診断の抑止と fixture 設計が未決。wave82 lane Dでcross-phase recovery非採用と決定（PR #256 U5、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)、[wave82 lane D検証](sketch/2026-12-03-wave82-lane-d-error-recovery-verify.md)、[decision](decisions/2026-12-03-error-recovery-phase-boundary.md)）
 
 ### examples / 教材
 
@@ -122,6 +128,8 @@
 - [x] instantiated named Go type の method-set を type-test oracle へ載せるか: **載せる**（wave71 lane B、[decision](decisions/2026-12-01-instantiated-go-methodset-oracle.md)、[検証](sketch/2026-12-01-wave71-lane-b-methodset-oracle-verify.md)）。`types.Named.Origin()` + `types.Instantiate` で exact に判定し、不明と反証を分ける。公開 surface は generic named typeを隠す現行のまま変えない
 - [x] stack を持つ error 値生成を stdlib helperへ入れるか、project-local shim recipeに留めるか: **extern recipeを案内する**（wave71 lane C、[decision](decisions/2026-12-01-stack-error-ergonomics.md)、[検証](sketch/2026-12-01-wave71-lane-c-stack-error-verify.md)）。stdlib helperや compiler special caseは入れない
 
+- [x] imported Gom packageのgeneric ADTがtype-only useだけに現れる場合のconstructor metadata overlayを出せるようにするか: wave78 lane M1の残件。type declaration fieldにだけ現れconstructor useがない場合、unit内でowner variant payload shapeを再構成できずoverlayを出せない（schemaはdefining packageのregistrationから見える）。同じconcrete instantiationのproduction重複emitと長い1行registrationはwave81 lane Fで解消。goastではtype-only不足はconcrete `Option` instantiationが同unit内にあったため未観測（[goast適用結果](https://github.com/podhmo/gom/blob/bdcf03592d5f9202bb1c5d118bd6e86eea4a1767/docs/sketch/ja/2026-12-03-goast-main-update-fit.md)、[wave81 lane F検証](sketch/2026-12-03-wave81-lane-f-adt-metadata-emit-verify.md)）。wave82 lane Bで採用・実装済み（[wave82 lane B検証](sketch/2026-12-03-wave82-lane-b-imported-adt-overlay-verify.md)、[decision](decisions/2026-12-03-imported-adt-type-only-overlay.md)）
+
 ### 最適化
 
 - [x] generated-code performance suite を小さい pair benchmark から広げるか — close（2026-12-03、wave78 lane E3）。rotation/allocation中心の再測定では `n8p1rotate` 1.11x〜1.12xが再現したが約0.29ns/op・1.2x未満で、allocation workloadのB/op/allocs/op ratioは1.00x。大規模suite・memory profile・shape限定tuningは不採用、現行小さいpair benchmark維持（[decision](decisions/2026-12-03-generated-code-performance-suite-scope.md)、[検証](sketch/2026-12-03-wave78-lane-e3-bench-reevaluation-verify.md)）
@@ -133,6 +141,8 @@
 - [x] 独立 dir 並列コンパイルの実測ベンチ: wave21 lane3 で Kahn 層 + GOMAXPROCS ワーカー化済み（[decision](decisions/2026-11-18-parallel-dir-compile.md)）だが wall-clock の効果は未計測。複数 dir・dep 連鎖 fixture での計測は wave22 候補（prompts 草案 案4） → wave22 lane1 で実測: serial 比約 2.8 倍（単一プロセス化が支配的）、層内並列でさらに -22〜-32%（[sketch](sketch/2026-11-18-wave22-parallel-bench.md)）
 
 - [x] generated match の payload extraction 由来の inline cost をさらに下げるか: **wave67 lane A で調査・修正済み**（[検証](sketch/2026-11-30-wave67-lane-a-payload-inline-verify.md)）。narrowed subject copy と single-use payload projection の 2 段 copy emission を削り、`scoref2p1` inline cost 54→34、`scoref2p2` 80→50。handwritten との残差は payload extraction ではなく invalid variant fallback 側。CI benchmark / regression threshold は引き続きなし
+
+- [x] goimport の stdlib export data decode を process 内で共有できるか: module pool ごとの再 decode は大きな build で hotspot になりうるが、`importer.ForCompiler` の lookup は `*types.Package` ではなく export data reader を返す。decode 済み型 identity を保つ共有構成を prototype で確かめるまで実装不可。wave82 lane Eでprocess-wide共有は不採用と決定（PR #256 P1、Devin Review 指摘、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)、[wave82 lane E検証](sketch/2026-12-03-wave82-lane-e-goimport-decode-sharing-verify.md)、[decision](decisions/2026-12-03-goimport-decode-sharing.md)）
 
 ### ツール
 
@@ -188,6 +198,8 @@
 - [x] Go `context.Context` を全ユースケースでどこまでサポートするか: **専用言語機能を足さず Go interop / concurrency surface でサポートする**（wave81 lane A、2026-12-03、[decision](decisions/2026-12-03-context-support-boundary.md)、[検証](sketch/2026-12-03-wave81-lane-a-context-audit-verify.md)）。`Context` / cancellation / deadline / `Done` / `errgroup` / HTTP handlerは現行surfaceとguide/`@extern` recipeで足りると分類した
 
 - [x] `gom test` pre-run failureのtext出力をどう見せるか: **`go test output` detailとして出す**（wave81 lane E、2026-12-03、[検証](sketch/2026-12-03-wave81-lane-e-gomtest-prerun-output-verify.md)）。pre-run stderrを `--format text` で主spanのあとに表示する
+
+- [x] `gom inspect` を reference index / rename / workspace search / registry doc searchへ広げるか: dependency `.gomi` definitionはwave75 lane Iでproduction統合済み。cross-package implementation jumpはwave79 lane Aで実装済み。wave80 lane Bのdogfoodではforward navigationには有効だったが、reverse navigationの頻度は示せずreference indexの採否を変える材料は得られなかった。renameは前提不足、workspace fuzzy searchはripgrepへの優位が見えず、registry doc searchは基盤欠如のまま。implementation jumpの3 gap（builtin module cwd依存、generalized `let` fallback、type/pattern位置未到達）はwave81 lane B/C/Dで解消したので、次は修正後のinspectをdogfoodしてreference indexの採否を再評価する。wave82 lane Aで現行forward navigation scope維持と決定（[lane B検証](sketch/2026-12-03-wave80-lane-b-inspect-jump-dogfood-verify.md)、[wave82 lane A検証](sketch/2026-12-03-wave82-lane-a-inspect-dogfood-verify.md)、[decision](decisions/2026-12-03-gom-inspect-reference-index-boundary.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 

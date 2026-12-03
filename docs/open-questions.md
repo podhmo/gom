@@ -10,30 +10,27 @@
 - [ ] Option を Result へ畳む traverse 系 helper を追加するか: wave49 lane C では `Result.sequence` / `List.traverse_result` の採用が決まり、配置も `Result.sequence` を compiler-owned forwarding member にする方向へ絞った。Option 側 helper は需要と命名が弱く今回は見送り（[prompts](sketch/2026-11-27-wave49-prompts.md)）
 - [ ] match narrowing の残りの精度化をどこまで入れるか: same-scrutinee root constructor narrowing 以外に、guard 条件解析、literal/field path narrowing、複数 partial payload alternative の合成、interprocedural な絞り込み、alias 解釈を扱うか。contextual E0302 への移行時期・コード、進化検知を促す match スタイル支援も別 decision が要る（[lane D 検証](sketch/2026-11-27-wave50-lane-d-match-precision-verify.md)、[wave51 lane B 検証](sketch/2026-11-27-wave51-lane-b-match-narrowing-verify.md)）
 
-### テスト / パッケージ構成
-
-- [x] Go の external test package（同じディレクトリに `package foo_test` を置く black-box test）へ対応するか: wave80 lane Aで `_test.gom` をfile-level test-only sourceとして受け入れたが、現行modelは「1 directory = 1 Gom package」のまま。Goの `foo_test` package相当を許すには package grouping、`.gomi`、generated Go、dependency/import解決の設計が必要。需要とblack-box testの価値を評価して採否を決める。wave82 lane Cで不採用と決定（PR #516 review、[wave82 lane C検証](sketch/2026-12-03-wave82-lane-c-external-test-verify.md)、[decision](decisions/2026-12-03-external-test-package-boundary.md)）
 
 ### 開発体験 / 診断
 
-- [x] resolve/type error 後のエラー回復をどこまで広げるか: 未定義名を error type として check に通す、pattern を宣言単位で走らせると 1 回の check で見える情報は増えるが、連鎖診断の抑止と fixture 設計が未決。wave82 lane Dでcross-phase recovery非採用と決定（PR #256 U5、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)、[wave82 lane D検証](sketch/2026-12-03-wave82-lane-d-error-recovery-verify.md)、[decision](decisions/2026-12-03-error-recovery-phase-boundary.md)）
+- [ ] cross-phase error recoveryの suppression matrix と fixture規約を設計するか: wave82 lane Dではdriverだけの拡張で効果がなく、unresolved value/type/constructor/field、quiet meta、declaration dependency、pattern usefulness欠損の抑止設計が前提と分かった。matrix設計だけを行い実装はしない。wave83 lane Dとして採択済み（[wave82 lane D検証](sketch/2026-12-03-wave82-lane-d-error-recovery-verify.md)、[wave83 prompts](sketch/2026-12-03-wave83-prompts.md)）
 - [ ] `gom eval` / REPL を利用者へ公開するか: `internal/eval` は oracle としてあるが、Go interop や並行のカバー範囲が compiled より狭い。eval で返す式と compiled へ落とす式の境界、表示方法、REPL の需要が未決（PR #256 U9、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 
 - [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
 - [ ] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）
 
-### Go 相互運用
 
-- [x] imported Gom packageのgeneric ADTがtype-only useだけに現れる場合のconstructor metadata overlayを出せるようにするか: wave78 lane M1の残件。type declaration fieldにだけ現れconstructor useがない場合、unit内でowner variant payload shapeを再構成できずoverlayを出せない（schemaはdefining packageのregistrationから見える）。同じconcrete instantiationのproduction重複emitと長い1行registrationはwave81 lane Fで解消。goastではtype-only不足はconcrete `Option` instantiationが同unit内にあったため未観測（[goast適用結果](https://github.com/podhmo/gom/blob/bdcf03592d5f9202bb1c5d118bd6e86eea4a1767/docs/sketch/ja/2026-12-03-goast-main-update-fit.md)、[wave81 lane F検証](sketch/2026-12-03-wave81-lane-f-adt-metadata-emit-verify.md)）。wave82 lane Bで採用・実装済み（[wave82 lane B検証](sketch/2026-12-03-wave82-lane-b-imported-adt-overlay-verify.md)、[decision](decisions/2026-12-03-imported-adt-type-only-overlay.md)）
+
 
 ### 最適化
 
-- [x] goimport の stdlib export data decode を process 内で共有できるか: module pool ごとの再 decode は大きな build で hotspot になりうるが、`importer.ForCompiler` の lookup は `*types.Package` ではなく export data reader を返す。decode 済み型 identity を保つ共有構成を prototype で確かめるまで実装不可。wave82 lane Eでprocess-wide共有は不採用と決定（PR #256 P1、Devin Review 指摘、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)、[wave82 lane E検証](sketch/2026-12-03-wave82-lane-e-goimport-decode-sharing-verify.md)、[decision](decisions/2026-12-03-goimport-decode-sharing.md)）
+- [ ] multi-module buildでgoimport decode costを実測するか: process-wide decode共有はwave82 lane Eで不採用。再評価前に複数module contextを1 invocationでcompileする実規模fixtureでhotspotをprofileし、効果がなければ共有設計を再び見送る。wave83 lane Eとして採択済み（[wave82 lane E検証](sketch/2026-12-03-wave82-lane-e-goimport-decode-sharing-verify.md)、[wave83 prompts](sketch/2026-12-03-wave83-prompts.md)）
 
 
 ### ツール
 
-- [x] `gom inspect` を reference index / rename / workspace search / registry doc searchへ広げるか: dependency `.gomi` definitionはwave75 lane Iでproduction統合済み。cross-package implementation jumpはwave79 lane Aで実装済み。wave80 lane Bのdogfoodではforward navigationには有効だったが、reverse navigationの頻度は示せずreference indexの採否を変える材料は得られなかった。renameは前提不足、workspace fuzzy searchはripgrepへの優位が見えず、registry doc searchは基盤欠如のまま。implementation jumpの3 gap（builtin module cwd依存、generalized `let` fallback、type/pattern位置未到達）はwave81 lane B/C/Dで解消したので、次は修正後のinspectをdogfoodしてreference indexの採否を再評価する。wave82 lane Aで現行forward navigation scope維持と決定（[lane B検証](sketch/2026-12-03-wave80-lane-b-inspect-jump-dogfood-verify.md)、[wave82 lane A検証](sketch/2026-12-03-wave82-lane-a-inspect-dogfood-verify.md)、[decision](decisions/2026-12-03-gom-inspect-reference-index-boundary.md)）
+
+- [ ] record literal field名を `gom inspect` のforward hit modelへ入れるか: `{ scan_comments = true, ... }` のfield名はouter record型だけを返し、field symbol/definitionへ進めない。reference indexとは別にfield occurrenceのhit modelを決める。wave83 lane Cとして採択済み（[wave82 lane A検証](sketch/2026-12-03-wave82-lane-a-inspect-dogfood-verify.md)、[wave83 prompts](sketch/2026-12-03-wave83-prompts.md)）
 
 - [ ] `gom fix` でも `.gomi` 適合検査を走らせるか（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)）。2026-11-24 wave43 lane E で再確認 — 状況不変、保留を維持
 

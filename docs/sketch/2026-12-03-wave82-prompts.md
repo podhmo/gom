@@ -1,7 +1,7 @@
 # wave82 prompts 草案
 
 - 日付: 2026-12-03
-- 状態: lane A/B/C/D/E 採択済み、lane F 保留（2026-12-03、実行順 A → B → C → D → E）
+- 状態: lane A/B/C/D/E 実行済み、lane F 保留（2026-12-03、実行順 A → B → C → D → E）
 
 ## lane
 
