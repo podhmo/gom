@@ -384,4 +384,5 @@
 | [test-only-gom-file-semantics](2026-12-03-test-only-gom-file-semantics.md) | `_test.gom` は file-level test-only source とし、compiler-internal test half は `__internal_test.go` とする | 採用・実装済み（wave80 lane A review 修正、検証: [sketch](../sketch/2026-12-03-wave80-lane-a-test-gom-verify.md)） |
 | [utf16-position-helper-removal](2026-12-03-utf16-position-helper-removal.md) | UTF-16 diagnostic position helper は残さず削除する | 採用・実装済み（wave78 lane U） |
 | [builtin-ctor-definition-source](2026-12-04-builtin-ctor-definition-source.md) | builtin `Option` / `Result` の constructor・type symbol に compiler-owned logical declaration source を definition として持たせる | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave83-lane-b-option-ctor-def-verify.md)） |
+| [inspect-field-hit-model](2026-12-04-inspect-field-hit-model.md) | record literal・pattern の field名 occurrence を `gom inspect` の forward navigation hit に加える | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave83-lane-c-field-hit-verify.md)） |
 <!-- END GENERATED -->

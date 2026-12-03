@@ -385,10 +385,15 @@ func (*TupleLit) isExpr() {}
 // FieldInit is one `name = e` of a record literal or update, with the
 // field resolved.
 type FieldInit struct {
-	Sp    diag.Span
-	Name  string
-	Sym   *resolve.Symbol // the field (KindField)
-	Value Expr
+	Sp diag.Span
+	// NameSp is the span of the written field-name occurrence — the
+	// position inspect hits navigate from. It is the zero span for a
+	// punned field (`{x,}`), whose occurrence is a variable reference
+	// rather than a field-name occurrence.
+	NameSp diag.Span
+	Name   string
+	Sym    *resolve.Symbol // the field (KindField)
+	Value  Expr
 }
 
 // Span returns the field's source span.

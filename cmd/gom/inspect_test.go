@@ -495,3 +495,148 @@ func TestInspectHoverBuiltinOptionConstructorDefinition(t *testing.T) {
 		t.Fatalf("Some doc empty in %#v", got)
 	}
 }
+
+func TestInspectHoverRecordLitFieldName(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := writeFiles(t, map[string]string{
+		"dep/go.mod": "module example.com/dep\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"dep/dep.gomi": `package dep
+
+type ScanOptions = { scan_comments: Bool, count: Int }
+
+fn scan (opts: ScanOptions) -> Unit
+`,
+		"dep/dep.gom": `package dep
+
+// ScanOptions carries the scan configuration.
+type ScanOptions = { scan_comments: Bool, count: Int }
+
+fn scan (opts: ScanOptions) -> Unit = ()
+`,
+		"app/go.mod": "module example.com/app\n\ngo 1.27\n\nrequire (\n\texample.com/dep v0.0.0\n\tgithub.com/podhmo/gom v0.0.0\n)\n\nreplace example.com/dep => ../dep\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"app/main.gom": `package main
+
+import dep "example.com/dep"
+
+fn main () -> Unit =
+  dep.scan (dep.ScanOptions { scan_comments = true, count = 3 })
+`,
+	})
+	mainLoc := filepath.Join(dir, "app", "main.gom")
+	line := `  dep.scan (dep.ScanOptions { scan_comments = true, count = 3 })`
+	col := strings.Index(line, "scan_comments") + 1
+	loc := fmt.Sprintf("%s:6:%d", mainLoc, col)
+
+	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover field = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover field JSON: %v\n%s", err, out)
+	}
+	sym, ok := got["symbol"].(map[string]any)
+	if !ok || sym["kind"] != "field" || sym["name"] != "scan_comments" {
+		t.Fatalf("symbol = %#v, want field scan_comments (full response %#v)", got["symbol"], got)
+	}
+	if got["type"] != "Bool" {
+		t.Fatalf("field type = %#v, want Bool", got["type"])
+	}
+	span := got["span"].(map[string]any)
+	start := span["start"].(map[string]any)
+	if start["line"] != float64(6) || start["col"] != float64(col) {
+		t.Fatalf("hit span start = %#v, want the field name at line 6 col %d", start, col)
+	}
+	def, ok := sym["definition"].(map[string]any)
+	if !ok {
+		t.Fatalf("field definition missing in %#v", sym)
+	}
+	if def["file"] != filepath.Join(dir, "dep", "dep.gom") {
+		t.Fatalf("field definition file = %#v, want implementation dep.gom", def)
+	}
+	defStart := def["start"].(map[string]any)
+	if defStart["line"] != float64(4) {
+		t.Fatalf("field definition start = %#v, want line 4 (the ScanOptions decl in dep.gom)", defStart)
+	}
+
+	code, out, errout = invoke("inspect", "peek-def", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("peek-def field = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+}
+
+func TestInspectHoverRecordLitPunnedFieldStaysVariable(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.gom")
+	src := `package main
+
+type Config = { scan_comments: Bool }
+
+fn main () -> Unit = {
+  let scan_comments = true
+  ignore (Config { scan_comments, })
+}
+`
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// line 7: `  ignore (Config { scan_comments, })` — the pun is a
+	// variable reference, not a field-name occurrence.
+	col := strings.Index("  ignore (Config { scan_comments, })", "scan_comments") + 1
+	loc := fmt.Sprintf("%s:7:%d", path, col)
+
+	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover pun = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover pun JSON: %v\n%s", err, out)
+	}
+	sym, ok := got["symbol"].(map[string]any)
+	if !ok || sym["kind"] != "var" || sym["name"] != "scan_comments" {
+		t.Fatalf("symbol = %#v, want the local variable (full response %#v)", got["symbol"], got)
+	}
+}
+
+func TestInspectHoverRecordPatternFieldName(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.gom")
+	src := `package main
+
+type Config = { scan_comments: Bool, count: Int }
+
+fn describe (c: Config) -> Bool = match c {
+  { scan_comments = sc, .. } -> sc
+}
+`
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	col := strings.Index("  { scan_comments = sc, .. } -> sc", "scan_comments") + 1
+	loc := fmt.Sprintf("%s:6:%d", path, col)
+
+	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover pattern field = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover pattern field JSON: %v\n%s", err, out)
+	}
+	sym, ok := got["symbol"].(map[string]any)
+	if !ok || sym["kind"] != "field" || sym["name"] != "scan_comments" {
+		t.Fatalf("symbol = %#v, want field scan_comments (full response %#v)", got["symbol"], got)
+	}
+	def, ok := sym["definition"].(map[string]any)
+	if !ok {
+		t.Fatalf("field definition missing in %#v", sym)
+	}
+	start := def["start"].(map[string]any)
+	if start["line"] != float64(3) {
+		t.Fatalf("field definition start = %#v, want line 3 (the Config decl)", start)
+	}
+}
