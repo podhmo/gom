@@ -129,3 +129,77 @@ fn main () -> Unit = ignore (dep.add 1 2)
 		t.Fatalf("definition start = %#v", start)
 	}
 }
+func TestInspectHoverDependencyImplementationJump(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := writeFiles(t, map[string]string{
+		"dep/go.mod": "module example.com/dep\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"dep/dep.gomi": `package dep
+
+fn add (x: Int) (y: Int) -> Int
+
+type Shape =
+  | Circle (r: Float)
+  | Empty
+`,
+		"dep/dep.gom": `package dep
+
+/// Add two numbers.
+fn add (x: Int) (y: Int) -> Int = x + y
+
+type Shape =
+  | Circle (r: Float)
+  | Empty
+`,
+		"app/go.mod": "module example.com/app\n\ngo 1.27\n\nrequire (\n\texample.com/dep v0.0.0\n\tgithub.com/podhmo/gom v0.0.0\n)\n\nreplace example.com/dep => ../dep\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"app/main.gom": `package main
+
+import dep "example.com/dep"
+
+fn main () -> Unit = {
+  ignore (dep.add 1 2)
+  ignore dep.Circle
+}
+`,
+	})
+	depGom := filepath.Join(dir, "dep", "dep.gom")
+	mainLoc := filepath.Join(dir, "app", "main.gom")
+
+	code, out, errout := invoke("inspect", "hover", "--loc", mainLoc+":6:16", "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover fn = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover fn JSON: %v\n%s", err, out)
+	}
+	def := got["symbol"].(map[string]any)["definition"].(map[string]any)
+	if def["file"] != depGom {
+		t.Fatalf("fn definition file = %#v, want implementation %s", def, depGom)
+	}
+	start := def["start"].(map[string]any)
+	if start["line"] != float64(4) || start["col"] != float64(4) {
+		t.Fatalf("fn definition start = %#v", start)
+	}
+	if got["doc"] != "Add two numbers." {
+		t.Fatalf("fn doc = %#v", got["doc"])
+	}
+
+	code, out, errout = invoke("inspect", "hover", "--loc", mainLoc+":7:16", "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover ctor = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover ctor JSON: %v\n%s", err, out)
+	}
+	def = got["symbol"].(map[string]any)["definition"].(map[string]any)
+	if def["file"] != depGom {
+		t.Fatalf("ctor definition file = %#v, want implementation %s", def, depGom)
+	}
+	start = def["start"].(map[string]any)
+	if start["line"] != float64(7) {
+		t.Fatalf("ctor definition start = %#v (want line 7, the Circle variant in dep.gom)", start)
+	}
+}

@@ -1,6 +1,6 @@
 # `gom inspect` の次 vertical slice は cross-package implementation jump
 
-- 状態: 採用
+- 状態: 採用・実装済み（wave79 lane A）
 - 日付: 2026-12-03
 
 ## Problem
@@ -11,7 +11,7 @@ wave75 lane Iで `gom inspect` は dependency `.gomi` の definition spanを返�
 
 次の `gom inspect` vertical slice は **cross-package implementation jump** とする。dependency packageの `.gom` implementationが利用できるとき、imported symbolのdefinitionを `.gomi` ではなく対応する `.gom` declarationへ辿れるようにする。sourceがない・対応 declarationを特定できない場合は現行の `.gomi` definitionへfallbackする。
 
-このdecisionは方向の採択であり、wave78 lane I2では実装しない。実装laneでは少なくとも `fn` とtype/constructorを対象にし、references・rename・workspace searchはscope外とする。
+このdecisionは方向の採択であり、wave78 lane I2では実装しない。実装laneでは少なくとも `fn` とtype/constructorを対象にし、references・rename・workspace searchはscope外とする。wave79 lane Aで実装済み（[検証](../sketch/2026-12-03-wave79-lane-a-impl-jump-verify.md)）。
 
 ## 採らなかった候補
 
