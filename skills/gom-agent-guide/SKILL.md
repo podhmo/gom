@@ -65,7 +65,12 @@ CI; blocks marked `fail` are verified to produce a diagnostic.
    and executes it directly — child argv/exit codes pass through
    (signal kills report 128+signal). On success the program owns
    stdout/stderr; on compile or link failure gom emits the usual
-   JSON message stream.
+   JSON message stream. If the child crashes, gom rewrites
+   source-mapped `panic:`/`fatal error:` stack frames to `.gom`
+   `file:line:col` when unambiguous; ambiguous or unmapped frames
+   keep Go's `file:line`. `todo ()` also carries its exact `.gom`
+   position in the panic message. Directly executed binaries do not
+   get this rewrite.
 7. **Finish with `gom fmt -w`** — the canonical formatter has no
    configuration; whatever it prints is correct.
 
@@ -381,7 +386,7 @@ fn main () -> Unit = {
 
 Compile: `gom build shapes.gom` → `shapes.go` → `go run .`
 
-File names must not end in a Go build-constraint suffix (`_GOOS`, `_GOARCH`, or `_GOOS_GOARCH` — e.g. `value_linux.gom`): they are refused with E0004 because the generated `.go` would silently become platform-constrained while gom compiles every sibling unconditionally. Platform-specific implementations belong in Go — see `references/go-boundary.md` for the `@extern` backing pattern.
+File names must not end in a Go build-constraint suffix (`_GOOS`, `_GOARCH`, or `_GOOS_GOARCH` — e.g. `value_linux.gom`): they are refused with E0004 because the generated `.go` would silently become platform-constrained while gom compiles every sibling unconditionally. Platform-specific implementations belong in Go — see `references/go-boundary.md` for the `@extern` backing pattern. They also must not end in `_test` (for example `x_test.gom`): gom rejects those with E0005 because the generated `x_test.go` would be test-only in Go. Use ordinary `.gom` files for production code and `test` declarations or `@test` helpers for test-only code.
 
 ## try and |?>
 
@@ -1061,7 +1066,7 @@ prints the pointer and exits 2).
 | `gom info [-o OUT] FILE\|DIR...` | Draft `.gomi` interfaces from implementations; `-o -` prints to stdout. `gom info <stdlib-short-name>` instead prints that stdlib package's existing `.gomi` read-only — the canonical way to inspect current stdlib `.gomi` members. `gom info <CapitalizedName>` prints a synthetic compiler-registered member inspection (`Chan`, `Task`, `Ptr`, `Array`, `Go.Map`, ...); it is read-only and not a valid `.gomi` seed. Name forms apply only when no same-named file/dir exists in the working directory. |
 | `gom guide [-o DIR] [FILE]` | List or print the `gom-agent-guide` / `idiomatic-gom` files embedded in this exact binary, or copy them into DIR for an agent-specific installation. Works offline and matches the installed toolchain version. |
 | `gom explain [CODE]` | Error-code explanations; no argument lists them all. |
-| `gom inspect hover\|peek-def --loc FILE:LINE:COL --json` | Exact-position compiler-aware inspection as one JSON object (type/doc/hit span and a same-package or dependency `.gomi` definition span); references, rename, workspace search, and `.gom` implementation jump are out of scope. |
+| `gom inspect hover\|peek-def --loc FILE:LINE:COL --json` | Exact-position compiler-aware inspection as one JSON object (type/doc/hit span and a same-package or dependency definition span). Dependency definitions jump to a matching `.gom` implementation declaration when available and fall back to `.gomi`; references, rename, and workspace search are out of scope. |
 | `gom schema` | JSON Schema of the diagnostic stream. |
 | `gom list` | Print the current importable stdlib short names, one per line — query this rather than copying the list into notes. `-external` instead lists importable Gom packages of the working dir's module (main module + build list; walks the FS — module vendoring and workspace vendoring `go work vendor` both honored). |
 | `gom check -format text` | Human rendering instead of JSON Lines. |

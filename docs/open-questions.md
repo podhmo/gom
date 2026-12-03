@@ -24,7 +24,8 @@
 
 ### Go 相互運用
 
-- [ ] ADT constructor metadata overlayの残り制限をどこまで解消するか: wave78 lane M1の残件。(1) imported Gom packageのgeneric ADTがtype declaration fieldにだけ現れconstructor useがない場合、unit内でowner variant payload shapeを再構成できずoverlayを出せない（schemaはdefining packageのregistrationから見える）、(2) 同じconcrete instantiationの複数file重複emit、(3) metadata行が長い1行のgenerated expressionでreadabilityが低い。adapter適用が進んで実害が観測されたら対応を決める（[lane M1検証](sketch/2026-12-03-wave78-lane-m1-adt-metadata-verify.md)）。wave79 lane Dは実査として成立せず、実施しなかった扱いで取り下げ。wave80以降へ持ち越す（[wave80 prompts](sketch/2026-12-03-wave80-prompts.md)）
+- [ ] ADT constructor metadata overlayの残り制限をどこまで解消するか: wave78 lane M1の残件。(1) imported Gom packageのgeneric ADTがtype declaration fieldにだけ現れconstructor useがない場合、unit内でowner variant payload shapeを再構成できずoverlayを出せない（schemaはdefining packageのregistrationから見える）、(2) 同じconcrete instantiationの複数file重複emit、(3) metadata行が長い1行のgenerated expressionでreadabilityが低い。goast適用結果ではmetadata駆動reverse adapterが成立し55件の手書きvariant tableを消せた一方、(2) `Option Expr` / `Option ObjectDecl` の重複emitと(3) 最大約4.7k文字の1行registrationが実害として観測された。(1)はconcrete `Option` instantiationが同unit内にあったため未観測（[goast適用結果](https://github.com/podhmo/gom/blob/bdcf03592d5f9202bb1c5d118bd6e86eea4a1767/docs/sketch/ja/2026-12-03-goast-main-update-fit.md)）。wave81 lane Fとして採択済み（[wave81 prompts](sketch/2026-12-03-wave81-prompts.md)）
+- [ ] Go `context.Context` を全ユースケースでどこまでサポートするか: podhmo指定「goのcontext.Contextを全ユースケースでサポートするのが結構大切なんじゃないか」。`Context` / `CancelFunc` / deadline / cancellation / `Done` channel / `errgroup` / HTTP handlerなど、現行Go interopとconcurrency surfaceで書ける範囲、compiler/runtime/stdlib拡張が要る領域、guideと`@extern` recipeで足りる領域の分類が未決。wave81 lane Aとして採択済み（[wave81 prompts](sketch/2026-12-03-wave81-prompts.md)）
 
 
 ### 最適化
@@ -34,9 +35,9 @@
 
 ### ツール
 
-- [ ] 診断UXの位置表示の残件をどこまでやるか: wave80採否インタビューでpodhmo指定。(b) 位置を持たないdriver診断（E0001-E0004系）でもファイル位置表示、(c) `--format text` のsnippet/行番号表示の改善、(d) go buildエラーの `.gom` 位置変換の改善。実現しやすさと利便性を評価して採否を決める。主項目のruntime error file:line:col表示はRT-POS-UXとしてTODO登録済み
+- [ ] `gom test` pre-run failureのtext出力をどう見せるか: wave80 lane A1で診断UX位置表示残件(b)-(d)を評価し、E0004 file-head span、E0001/E0003のcause detail、Go compiler continuation line集約を採用。driver診断への一律spanと `//line` column付与は不採用。残るscope-outは、pre-run failure（`go test failed before running tests`）で `--format text` がraw outputを見せず、ほぼ空のerror headerになる点。`output` detailとして出すかの設計が未決。wave81 lane Eとして採択済み（[lane A1検証](sketch/2026-12-03-wave80-lane-a1-pos-ux-eval-verify.md)、[wave81 prompts](sketch/2026-12-03-wave81-prompts.md)）
 
-- [ ] `gom inspect` を reference index / rename / workspace search / registry doc searchへ広げるか: dependency `.gomi` definitionはwave75 lane Iでproduction統合済み。wave78 lane I2のdogfoodで、cross-package implementation jumpは次 vertical sliceとして採択した（[decision](decisions/2026-12-03-gom-inspect-next-vertical-slice.md)、[lane I2検証](sketch/2026-12-03-wave78-lane-i2-inspect-dogfood-verify.md)）。reference index、rename、workspace fuzzy search、registry doc searchの採否はimplementation jumpのdogfood後に再評価する。implementation jumpはwave79 lane Aで実装済み（[検証](sketch/2026-12-03-wave79-lane-a-impl-jump-verify.md)）
+- [ ] `gom inspect` を reference index / rename / workspace search / registry doc searchへ広げるか: dependency `.gomi` definitionはwave75 lane Iでproduction統合済み。cross-package implementation jumpはwave79 lane Aで実装済み。wave80 lane Bのdogfoodではforward navigationには有効だったが、reverse navigationの頻度は示せずreference indexの採否を変える材料は得られなかった。renameは前提不足、workspace fuzzy searchはripgrepへの優位が見えず、registry doc searchは基盤欠如のまま。まずimplementation jumpの3 gap（builtin module cwd依存、generalized `let` fallback、type/pattern位置未到達）を修正してから再評価する。gap側はwave81 lane B/C/Dとして採択済み（[lane B検証](sketch/2026-12-03-wave80-lane-b-inspect-jump-dogfood-verify.md)、[wave81 prompts](sketch/2026-12-03-wave81-prompts.md)）
 
 - [ ] `gom fix` でも `.gomi` 適合検査を走らせるか（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)）。2026-11-24 wave43 lane E で再確認 — 状況不変、保留を維持
 

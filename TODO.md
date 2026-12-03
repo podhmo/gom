@@ -24,9 +24,10 @@
 
 ### compiler
 
-- [ ] **RT-POS-UX runtime error / eval panic で `.gom` の file:line:col を表示する**: 以前どこかで見送られた診断UX件。runtime errorやeval panicの位置が生成Goやbyte offsetではなく `.gom` の file:line:col で表示されるようにする。位置対応の基盤は `//line` directiveとsource-location correspondenceにある。調査と実装費用の見積もりから（依存: なし）
-
-
+- [ ] **INSPECT-BUILTIN-JUMP builtin moduleのimplementation jumpをcwd非依存にする**: `List` / `Result` などbuiltin moduleで `stdlib/...` logical pathがprocess cwd依存になり、同じsource位置で `.gom` jumpと `.gomi` fallbackが分かれる。definition path解決をcompiler/toolchain root基準にするか、builtin moduleを対象外にするか決めて修正する（[wave81 prompts](docs/sketch/2026-12-03-wave81-prompts.md)、依存: なし）
+- [ ] **INSPECT-LET-JUMP function-valued / generalized `let` のimplementation jumpに対応する**: implementationに同名 `let` があるのにconsumer側symbolがfunction kindになり、matcherが `fn` declarationだけを探すため `.gomi` fallbackする。`let` declarationの値形状とconsumer symbol kindの対応規則を決める（[wave81 prompts](docs/sketch/2026-12-03-wave81-prompts.md)、依存: なし）
+- [ ] **GOMTEST-PRERUN-OUTPUT `gom test` pre-run failureのtext出力を改善する**: `go test failed before running tests` では `--format text` がraw outputを見せず、ほぼ空のerror headerになる。pre-run outputをdetailとして出すか決めて実装する（[wave81 prompts](docs/sketch/2026-12-03-wave81-prompts.md)、依存: なし）
+- [ ] **ADT-METADATA-EMIT ADT metadata overlayの重複emit/readabilityを改善する**: goast適用で `Option Expr` / `Option ObjectDecl` のconstructor registrationが複数fileへ重複emitされ、最大約4.7k文字の1行registrationが観測された。unit集約/重複排除と複数行formatをprototypeし、generated-code cost/readabilityを改善する（[wave81 prompts](docs/sketch/2026-12-03-wave81-prompts.md)、依存: なし）
 
 ### examples
 
