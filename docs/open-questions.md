@@ -13,6 +13,7 @@
 
 ### 開発体験 / 診断
 
+- [ ] cross-phase error recoveryの suppression matrix と fixture規約を設計するか: wave82 lane Dではdriverだけの拡張で効果がなく、unresolved value/type/constructor/field、quiet meta、declaration dependency、pattern usefulness欠損の抑止設計が前提と分かった。matrix設計だけを行い実装はしない。wave83 lane Dとして採択済み（[wave82 lane D検証](sketch/2026-12-03-wave82-lane-d-error-recovery-verify.md)、[wave83 prompts](sketch/2026-12-03-wave83-prompts.md)）
 - [ ] `gom eval` / REPL を利用者へ公開するか: `internal/eval` は oracle としてあるが、Go interop や並行のカバー範囲が compiled より狭い。eval で返す式と compiled へ落とす式の境界、表示方法、REPL の需要が未決（PR #256 U9、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 
 - [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
@@ -21,8 +22,15 @@
 
 
 
+### 最適化
+
+- [ ] multi-module buildでgoimport decode costを実測するか: process-wide decode共有はwave82 lane Eで不採用。再評価前に複数module contextを1 invocationでcompileする実規模fixtureでhotspotをprofileし、効果がなければ共有設計を再び見送る。wave83 lane Eとして採択済み（[wave82 lane E検証](sketch/2026-12-03-wave82-lane-e-goimport-decode-sharing-verify.md)、[wave83 prompts](sketch/2026-12-03-wave83-prompts.md)）
+
+
 ### ツール
 
+
+- [ ] record literal field名を `gom inspect` のforward hit modelへ入れるか: `{ scan_comments = true, ... }` のfield名はouter record型だけを返し、field symbol/definitionへ進めない。reference indexとは別にfield occurrenceのhit modelを決める。wave83 lane Cとして採択済み（[wave82 lane A検証](sketch/2026-12-03-wave82-lane-a-inspect-dogfood-verify.md)、[wave83 prompts](sketch/2026-12-03-wave83-prompts.md)）
 
 - [ ] `gom fix` でも `.gomi` 適合検査を走らせるか（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)）。2026-11-24 wave43 lane E で再確認 — 状況不変、保留を維持
 

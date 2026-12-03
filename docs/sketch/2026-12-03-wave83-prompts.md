@@ -1,6 +1,6 @@
 # wave83 prompts 草案
 
-- 状態: 草案（2026-12-03、採否インタビュー未実施）
+- 状態: lane A/B/C/D/E 採択済み、lane F 保留（2026-12-03、実行順 A → B → C → D → E）
 - 元: [wave82 round](2026-12-03-wave82-round.md)
 
 wave82は調査中心で、採用した大きな拡張はimported type-only generic ADT overlayだけだった。inspectには forward hit modelの残りgapが2件残った。wave83はまずそのgapを小さく潰し、大きい再評価（error recovery / multi-module goimport / REPL）は採否を分けて確認する。
@@ -29,7 +29,7 @@ process-wide decode共有を再検討する前に、複数module contextを1 inv
 
 ### F. `gom eval` / REPL公開の採否（中・調査、wave82から保留）
 
-`internal/eval` はoracleとしてあるが、Go interopや並行のカバー範囲がcompiledより狭い。evalで返す式とcompiledへ落とす式の境界、表示方法、REPL需要を整理し、公開採否をdecision化する。wave82では保留。
+`internal/eval` はoracleとしてあるが、Go interopや並行のカバー範囲がcompiledより狭い。evalで返す式とcompiledへ落とす式の境界、表示方法、REPL需要を整理し、公開採否をdecision化する。wave82/wave83では保留。
 
 ## 採否確認点
 
