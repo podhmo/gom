@@ -1,0 +1,31 @@
+package main
+
+import go "context"
+import go "errors"
+import go "fmt"
+import go "time"
+import go "golang.org/x/sync/errgroup"
+
+fn slow_work (ctx: context.Context) -> Result Unit GoError = select {
+  _ <- ctx.Done () -> ctx.Err ()
+  _ <- time.After (300 * time.Millisecond) -> Ok ()
+}
+
+fn failing_work () -> Result Unit GoError = {
+  time.Sleep (20 * time.Millisecond)
+  Err (errors.New "boom")
+}
+
+fn errgroup_probe () -> Unit = {
+  let (group, ctx) = errgroup.WithContext (context.Background ())
+  group.SetLimit 2
+  group.Go (Go.func0 failing_work)
+  group.Go (Go.func0 (fn () -> slow_work ctx))
+  let attempted = group.TryGo (Go.func0 (fn () -> slow_work ctx))
+  match group.Wait () {
+    Ok _ -> ignore (fmt.Println "errgroup:ok,trygo=${attempted}")
+    Err e -> ignore (fmt.Println "errgroup:${e.Error ()},trygo=${attempted}")
+  }
+  print_err_result "errgroup-ctx" (ctx.Err ())
+  ()
+}

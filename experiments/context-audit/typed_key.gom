@@ -1,0 +1,17 @@
+package main
+
+import go "context"
+import go "fmt"
+
+@extern
+fn with_user (ctx: context.Context) (value: String) -> context.Context
+
+@extern
+fn user_from (ctx: context.Context) -> (String, Bool)
+
+fn typed_key_probe () -> Unit = {
+  let ctx = with_user (context.Background ()) "user-1"
+  let (user, ok) = user_from ctx
+  ignore (fmt.Println "typed-key:${user},${ok}")
+  ()
+}

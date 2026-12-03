@@ -1,0 +1,91 @@
+package main
+
+import go "context"
+import go "fmt"
+import go "net"
+import go "net/http"
+import go "net/http/httptest"
+import go "time"
+
+type Handler = { prefix: String }
+
+@method(ServeHTTP)
+fn (h: Handler) serve_http (w: http.ResponseWriter) (r: Ptr http.Request) -> Unit = {
+  let ctx = r.Context ()
+  match ctx.Err () {
+    Ok _ -> ignore (fmt.Fprint (w, "${h.prefix}:ok"))
+    Err e -> ignore (fmt.Fprint (w, "${h.prefix}:${e.Error ()}"))
+  }
+}
+
+fn simple_handler (_w: http.ResponseWriter) (r: Ptr http.Request) -> Unit = {
+  let ctx = r.Context ()
+  match ctx.Err () {
+    Ok _ -> ()
+    Err _ -> ()
+  }
+}
+
+fn server_surface_probe () -> Unit = {
+  let server: Ptr http.Server = Ptr.new ()
+  server.Addr = "127.0.0.1:0"
+  server.BaseContext = Go.func1 (fn (_l: net.Listener) -> context.Background ())
+  server.ConnContext = Go.func2 (fn (ctx: context.Context) (_c: net.Conn) -> ctx)
+  ()
+}
+
+fn shutdown_probe () -> Result Unit GoError = {
+  let handler: http.Handler = Handler { prefix = "shutdown" }
+  let server: Ptr http.Server = Ptr.new ()
+  server.Handler = handler
+  let registered: Chan Unit = Chan.make 0
+  server.RegisterOnShutdown (Go.func0 (fn () -> Chan.close registered))
+  let listener = Option.get (try net.Listen ("tcp", "127.0.0.1:0"))
+  go { ignore server.Serve listener }
+  time.Sleep (20 * time.Millisecond)
+  let addr = listener.Addr ()
+  let addr_text = addr.String ()
+  let req = try http.NewRequest ("GET", "http://${addr_text}/", http.NoBody)
+  let resp = try http.DefaultClient.Do req
+  try resp.Body.Close ()
+  let (shutdown_ctx, shutdown_cancel) = context.WithTimeout (context.Background (), 200 * time.Millisecond)
+  let shutdown_result = server.Shutdown shutdown_ctx
+  (Go.fn0 shutdown_cancel) ()
+  let registered_seen = select {
+    _ <- registered -> true
+    _ <- time.After (100 * time.Millisecond) -> false
+  }
+  match shutdown_result {
+    Ok _ -> ignore (fmt.Println "http-shutdown:ok,status=${resp.StatusCode},registered=${registered_seen}")
+    Err e -> ignore (fmt.Println "http-shutdown:${e.Error ()},registered=${registered_seen}")
+  }
+  Ok ()
+}
+
+fn http_probe () -> Result Unit GoError = {
+  server_surface_probe ()
+  let hf: http.HandlerFunc = Go.conv (Go.func2 simple_handler) : http.HandlerFunc
+  let handler: http.Handler = hf
+  ignore handler
+  let record_handler: http.Handler = Handler { prefix = "record" }
+  let server = httptest.NewServer record_handler
+  let client = server.Client ()
+  let req = try http.NewRequestWithContext ((context.Background ()), "GET", server.URL, http.NoBody)
+  let resp = try client.Do req
+  ignore (fmt.Println "http-status:${resp.StatusCode}")
+  try resp.Body.Close ()
+
+  let (cancel_ctx, cancel) = context.WithCancel (context.Background ())
+  let req2 = try http.NewRequestWithContext (cancel_ctx, "GET", server.URL, http.NoBody)
+  (Go.fn0 cancel) ()
+  match client.Do req2 {
+    Ok r2 -> {
+      ignore (fmt.Println "http-cancel:unexpected-${r2.StatusCode}")
+      ignore r2.Body.Close ()
+    }
+    Err e -> ignore (fmt.Println "http-cancel:${e.Error ()}")
+  }
+  server.Close ()
+  try shutdown_probe ()
+  Ok ()
+}

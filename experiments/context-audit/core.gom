@@ -1,0 +1,96 @@
+package main
+
+import go "context"
+import go "errors"
+import go "fmt"
+import go "time"
+
+fn print_err_result (label: String) (r: Result Unit GoError) -> Unit = match r {
+  Ok _ -> ignore (fmt.Println "${label}:nil")
+  Err e -> ignore (fmt.Println "${label}:${e.Error ()}")
+}
+
+type RawValueKey = { id: Int }
+
+fn wait_done (ctx: context.Context) (timeout: time.Duration) -> Bool = select {
+  _ <- ctx.Done () -> true
+  _ <- time.After timeout -> false
+}
+
+fn core_probe () -> Unit = {
+  let parent = context.Background ()
+  let todo = context.TODO ()
+  print_err_result "todo-err" (todo.Err ())
+  let (ctx, cancel) = context.WithTimeout (parent, 20 * time.Millisecond)
+  let (deadline, has_deadline) = ctx.Deadline ()
+  ignore deadline
+  ignore (fmt.Println "deadline:${has_deadline}")
+  ignore (fmt.Println "before-done:${wait_done ctx (200 * time.Millisecond)}")
+  print_err_result "err-before" (ctx.Err ())
+  ignore (fmt.Println "after-done:${wait_done ctx (200 * time.Millisecond)}")
+  print_err_result "err-after" (ctx.Err ())
+  (Go.fn0 cancel) ()
+  ignore (fmt.Println "manual-cancel-done:${wait_done ctx (100 * time.Millisecond)}")
+
+  let now = time.Now ()
+  let deadline_at = now.Add (20 * time.Millisecond)
+  let (deadline_ctx, deadline_cancel) = context.WithDeadline (parent, deadline_at)
+  (Go.fn0 deadline_cancel) ()
+  print_err_result "with-deadline" (deadline_ctx.Err ())
+
+  let deadline_cause = errors.New "deadline cause"
+  let (deadline_cause_ctx, deadline_cause_cancel) = context.WithDeadlineCause (parent, deadline_at, deadline_cause)
+  ignore (wait_done deadline_cause_ctx (100 * time.Millisecond))
+  print_err_result "with-deadline-cause" (context.Cause deadline_cause_ctx)
+  (Go.fn0 deadline_cause_cancel) ()
+
+  let timeout_cause = errors.New "timeout cause"
+  let (timeout_cause_ctx, timeout_cause_cancel) = context.WithTimeoutCause (parent, (20 * time.Millisecond), timeout_cause)
+  ignore (wait_done timeout_cause_ctx (100 * time.Millisecond))
+  print_err_result "with-timeout-cause" (context.Cause timeout_cause_ctx)
+  (Go.fn0 timeout_cause_cancel) ()
+
+  let (cause_ctx, cause_cancel) = context.WithCancelCause parent
+  let cause = errors.New "stop requested"
+  (Go.fn1 cause_cancel) cause
+  print_err_result "cause" (context.Cause cause_ctx)
+  print_err_result "cause-err" (cause_ctx.Err ())
+
+  let detached = context.WithoutCancel ctx
+  ignore (fmt.Println "without-cancel-done:${wait_done detached (20 * time.Millisecond)}")
+  print_err_result "without-cancel-err" (detached.Err ())
+
+  let key = RawValueKey { id = 1 }
+  let valued = context.WithValue parent key "r-1"
+  let raw = valued.Value key
+  match (Go.try_as raw : Option String) {
+    Some s -> ignore (fmt.Println "value:${s}")
+    None -> ignore (fmt.Println "value:none")
+  }
+  ()
+}
+
+fn after_func_probe () -> Unit = {
+  let (ctx, cancel) = context.WithCancel (context.Background ())
+  let fired: Chan Unit = Chan.make 0
+  let stop = context.AfterFunc (ctx, Go.func0 (fn () -> Chan.close fired))
+  (Go.fn0 cancel) ()
+  let seen = select {
+    _ <- fired -> true
+    _ <- time.After (200 * time.Millisecond) -> false
+  }
+  let stopped = (Go.fn0 stop) ()
+  ignore (fmt.Println "afterfunc:fired=${seen},stopped=${stopped}")
+
+  let (ctx2, cancel2) = context.WithCancel (context.Background ())
+  let fired2: Chan Unit = Chan.make 0
+  let stop2 = context.AfterFunc (ctx2, Go.func0 (fn () -> Chan.close fired2))
+  let stopped_early = (Go.fn0 stop2) ()
+  let fired_after_stop = select {
+    _ <- fired2 -> true
+    _ <- time.After (30 * time.Millisecond) -> false
+  }
+  (Go.fn0 cancel2) ()
+  ignore (fmt.Println "afterfunc-stop:stopped=${stopped_early},fired=${fired_after_stop}")
+  ()
+}

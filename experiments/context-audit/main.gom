@@ -1,0 +1,15 @@
+package main
+
+import go "fmt"
+
+fn main () -> Unit = {
+  core_probe ()
+  after_func_probe ()
+  errgroup_probe ()
+  typed_key_probe ()
+  match http_probe () {
+    Ok _ -> ignore (fmt.Println "http:ok")
+    Err e -> ignore (fmt.Println "http:error:${e.Error ()}")
+  }
+  ()
+}
