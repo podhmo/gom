@@ -115,6 +115,9 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 	defResolver := newDiskFallbackResolver(diag.NewMapResolver(srcs), gomi)
 	implJumpCache := map[string][]*syntax.File{}
 	hit := findInspectHit(results[0].Typed, in.path, off)
+	if hit == nil {
+		hit = findInspectTypeHit(results[0].Resolved, in.path, off)
+	}
 	compileOK := true
 	for _, r := range results {
 		if r != nil && r.Diagnostics.HasError() {
@@ -130,6 +133,10 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 		if sym := inspectSymbolOf(hit); sym != nil && sym.Kind == resolve.KindModule {
 			// A module qualifier has no meaningful type — omit it rather
 			// than printing a dangling type variable like `?a`.
+		} else if hit.Type() == nil {
+			if sym := inspectSymbolOf(hit); sym != nil {
+				resp.Type = inspectTypeSymbolString(sym)
+			}
 		} else {
 			resp.Type = inspectTypeString(hit.Type())
 		}
@@ -312,6 +319,9 @@ func walkInspectPat(p check.Pat, fn func(*resolve.Symbol, diag.Span, types.Type)
 		bind(p.Sym, p.Span(), p.Type())
 		walkInspectPat(p.Pat, fn)
 	case *check.CtorPat:
+		if p.Ctor != nil && p.Name != nil {
+			fn(p.Ctor, p.Name.Span(), p.Type())
+		}
 		for _, a := range p.Args {
 			walkInspectPat(a.Pat, fn)
 		}
@@ -339,6 +349,45 @@ func walkInspectPat(p check.Pat, fn func(*resolve.Symbol, diag.Span, types.Type)
 	default:
 		panic("unreachable")
 	}
+}
+
+// findInspectTypeHit is the resolved-syntax overlay for positions that
+// carry no typed expression node: type annotations and other type-name
+// occurrences. The typed checker keeps the binder/expression types but
+// not every surface TypeExpr occurrence, so exact-position inspection
+// falls back to resolve's Uses table. Unlike a reference index this is
+// still a single-position hit — the smallest resolved type/typevar
+// identifier containing the offset.
+func findInspectTypeHit(res *resolve.Resolved, path string, off int) check.Expr {
+	if res == nil {
+		return nil
+	}
+	var best *syntax.Ident
+	var bestSym *resolve.Symbol
+	for id, sym := range res.Uses {
+		if sym == nil || (sym.Kind != resolve.KindType && sym.Kind != resolve.KindTypeVar) {
+			continue
+		}
+		sp := id.Span()
+		if sp.File != path || !sp.Contains(off) {
+			continue
+		}
+		if best == nil || sp.Len() < best.Span().Len() {
+			best = id
+			bestSym = sym
+		}
+	}
+	if best == nil {
+		return nil
+	}
+	return &check.Var{Base: check.Base{Sp: best.Span()}, Sym: bestSym}
+}
+
+func inspectTypeSymbolString(sym *resolve.Symbol) string {
+	if sym.Package != "" {
+		return sym.Package + "." + sym.Name
+	}
+	return sym.Name
 }
 
 func inspectSymbolOf(e check.Expr) *resolve.Symbol {
