@@ -1,39 +1,40 @@
-# 型クラス的なことがしたいとき（辞書渡し）
+# Typeclass-like behavior (dictionary passing)
 
-Gom に型クラスはない（採用しない — 2026-11-19 の決定）。
-「型ごとに振る舞いを差し替えたい」は **辞書渡し**: 操作を束ねた
-record 値を関数に渡す。言語機能の追加はなく、record と普通の引数
-だけで書ける。
+Gom does not have typeclasses (rejected in the 2026-11-19 decision).
+When you want to vary behavior by type, use **dictionary passing**:
+pass a record value bundling the operations to the function. No extra
+language feature is needed — records and ordinary arguments are enough.
 
-動作確認済みの実物は `experiments/w23/typeclass/dict/`。
+A verified working example lives in `experiments/w23/typeclass/dict/`.
 
-基本形は toolchain 同梱の `cmp` モジュールとして stdlib に収録済み
-（`import "cmp"`）: `cmp.Eq a` / `cmp.Ord a` の辞書型、スカラー型
-ごとのインスタンス（`cmp.int_ord` など、byte は eq のみ）、そして
-辞書を第 1 引数・コレクションを末尾に取る
-`cmp.sort` / `cmp.min` / `cmp.max` / `cmp.member`、辞書合成の
-`cmp.desc` / `cmp.eq_of`。`xs |> cmp.sort cmp.int_ord` の形で
-pipe に乗せられる。
+The basic form is already in the stdlib as the `cmp` module bundled
+with the toolchain (`import "cmp"`): the `cmp.Eq a` / `cmp.Ord a`
+dictionary types, per-scalar instances (`cmp.int_ord` and friends;
+byte has eq only), the collection operations `cmp.sort` / `cmp.min` /
+`cmp.max` / `cmp.member` that take the dictionary as the first argument
+and the collection last, and the dictionary composers `cmp.desc` /
+`cmp.eq_of`. They pipe nicely: `xs |> cmp.sort cmp.int_ord`.
 
-## 基本パターン
+## Basic pattern
 
 ```gom
-// 辞書型: 操作を束ねた record（型変数を残して多相にする）
+// Dictionary type: a record bundling the operations (kept polymorphic
+// with a type variable)
 type Ord a = { lt: a -> a -> Bool }
 
-// 内部補助は辞書ではなく部品の関数だけを受け取る
+// Internal helpers take only the component function, not the dictionary
 fn insert (lt: a -> a -> Bool) (x: a) (xs: List a) -> List a = match xs {
   [] -> [x]
   [y, ..rest] -> if lt x y { [x, ..xs] } else { [y, ..insert lt x rest] }
 }
 
-// 使う側は辞書を第 1 引数に取る
+// The caller-facing function takes the dictionary as its first argument
 fn sort (ord: Ord a) (xs: List a) -> List a = match xs {
   [] -> []
   [x, ..rest] -> insert ord.lt x (sort ord rest)
 }
 
-// 具体的な辞書は普通の let 値。同じ型に複数あってよい
+// Concrete dictionaries are ordinary let values; one type may have several
 let int_ord : Ord Int = { lt = fn a b -> a < b }
 let desc_ord : Ord Int = { lt = fn a b -> b < a }
 
@@ -43,23 +44,27 @@ test "sort by dictionary" {
 }
 ```
 
-- record の field アクセスで操作を取り出す（`ord.lt`）。必要な
-  操作だけを渡したい内部補助は、辞書ではなく生の関数を取る
-  （上の `insert (lt: a -> a -> Bool)`）
-- 辞書は型付きの普通の値なので、関数から返す・record に入れる・
-  別パッケージから import するのもそのままできる（公開は `.gomi`
-  に値として書くだけ）
+- Extract operations through record field access (`ord.lt`). Internal
+  helpers that need only some operations take the raw functions rather
+  than the dictionary (see `insert (lt: a -> a -> Bool)` above)
+- A dictionary is an ordinary typed value, so you can return it from a
+  function, store it in a record, or import it from another package
+  (exporting it is just writing it as a value in `.gomi`)
 
-## 複数の「instance」を持つ型
+## Types with multiple "instances"
 
-同じ型に辞書はいくつでも立てられる — これが型クラスの
-coherence（型ごとに instance 一意）との一番の違い。
+You can define as many dictionaries as you like for the same type —
+this is the biggest difference from typeclass coherence (one instance
+per type).
 
-- 順序: `int_ord` / `desc_ord` / 長さ順の `string_by_len` など
-- Monoid 相当: `type Monoid a = { empty: a, append: a -> a -> a }`
-  を `sum_monoid` / `product_monoid` / `list_monoid` のように
-  複数定義。newtype 包みは要らない
-- テスト用の差し替え実装も別名の辞書を定義して渡すだけ
+- Orderings: `int_ord` / `desc_ord` / a length-first `string_by_len`,
+  and so on
+- Monoid equivalents: define several instances of
+  `type Monoid a = { empty: a, append: a -> a -> a }` such as
+  `sum_monoid` / `product_monoid` / `list_monoid`. No newtype wrappers
+  are needed
+- Replacement implementations for tests are just another dictionary
+  defined under a different name and passed explicitly
 
 ```gom
 type Monoid a = { empty: a, append: a -> a -> a }
@@ -73,37 +78,40 @@ fn concat (m: Monoid a) (xs: List a) -> a =
   List.fold m.append m.empty xs
 ```
 
-## 命名と置き場所
+## Naming and placement
 
-- 辞書名は `<型>_<役割>`（`int_ord`, `string_ord`）または役割名
-  （`desc_ord`）で揃える。推奨の「デフォルト辞書」があれば
-  `<型>_<抽象名>`（`int_ord`）をその名にする
-- その型の標準的な辞書は**型と同じパッケージ**に置く。用途別の
-  辞書は使う側のパッケージで定義してよい
-- 関数は辞書を第 1 引数に取る（`sort ord xs`）— カリー化で
-  `let sort_int = sort int_ord` のような部分適用済み API が
-  作れる
+- Name dictionaries `<type>_<role>` (`int_ord`, `string_ord`) or by
+  role (`desc_ord`). If there is a recommended "default dictionary",
+  use `<type>_<abstraction>` (`int_ord`) for it
+- Put the standard dictionary for a type **in the same package as the
+  type**. Use-case-specific dictionaries may be defined in the
+  consuming package
+- Functions take the dictionary as the first argument (`sort ord xs`) —
+  currying then gives partially applied APIs such as
+  `let sort_int = sort int_ord`
 
-## 書けないこと・注意点
+## Limitations and caveats
 
-- **呼び出し側が毎回辞書を指名する**。暗黙解決はないので、
-  深く入れ子になったジェネリック関数は辞書をずっと運ぶ必要がある
-  （`sort` 内の `insert` も `lt` を受け取る例のように、途中で
-  record から部品だけ取り出して運ぶと浅く保てる）
-- 辞書の中身は呼び出し側が自由に作れるので「この型の正しい辞書」
-  の保証はない。規約（`int_ord` は `<`）はコードレビューと
-  テストで守る
-- `==`/`assert_eq` の構造的等価は型変数には使えない（E0409）。
-  等価が要る抽象は `Eq a = { eq: a -> a -> Bool }` 辞書として
-  引数に取る
+- **The caller names the dictionary every time**. There is no implicit
+  resolution, so deeply nested generic functions must carry dictionaries
+  all the way down (as in the example where `insert` inside `sort`
+  receives `lt`; extracting just the component from the record partway
+  through keeps the threading shallow)
+- Since callers can build a dictionary freely, there is no guarantee
+  that a dictionary is "the correct one" for its type. Conventions
+  (`int_ord` is `<`) are enforced through code review and tests
+- Structural equality via `==`/`assert_eq` cannot be used on type
+  variables (E0409). Abstractions that need equality take it as an
+  `Eq a = { eq: a -> a -> Bool }` dictionary argument
 
-## deriving がほしいとき
+## When you want deriving
 
-等価・表示はコンパイラが型ごとに生成コードを mint する
-（`gomEqualN`/`gomShowN`）のでユーザが書く必要はない。辞書の
-自動生成（deriving 相当）はまだない — 複合 record の辞書を
-手で合成する場合は、部品の辞書を引数に取るコンストラクタ関数に
-するとネストが浅い:
+Equality and display are minted by the compiler per type
+(`gomEqualN`/`gomShowN`), so users do not write them. Automatic
+dictionary generation (deriving equivalents) does not exist yet — when
+composing a dictionary for a compound record by hand, a constructor
+function taking the component dictionaries as arguments keeps nesting
+shallow:
 
 ```gom
 type Ord a = { lt: a -> a -> Bool }
@@ -117,18 +125,19 @@ fn pair_ord (o1: Ord a) (o2: Ord b) -> Ord (a, b) =
     } }
 ```
 
-## 辞書→辞書の合成（stdlib/cmp の composers）
+## Dictionary-to-dictionary composition (stdlib/cmp composers)
 
-多相フィールドを持つ辞書の手作業は、`cmp` の合成関数で
-Option/List/tuple/Result について消せる。どれも部品の辞書を
-引数に取り完成形の辞書を返す:
+For Option/List/tuple/Result, `cmp`'s composition functions eliminate
+the manual work of building dictionaries with polymorphic fields. Each
+takes component dictionaries as arguments and returns the finished
+dictionary:
 
-| 合成関数 | 結果の辞書 | 規約 |
+| Composer | Resulting dictionary | Convention |
 | --- | --- | --- |
 | `option_eq` / `option_ord` | `Eq (Option a)` / `Ord (Option a)` | None < Some |
-| `list_eq` / `list_ord` | `Eq (List a)` / `Ord (List a)` | 辞書順（短い方が先） |
-| `pair_eq` / `pair_ord` | `Eq (a, b)` / `Ord (a, b)` | 第 1 成分→第 2 成分の辞書順 |
-| `result_eq` / `result_ord` | `Eq (Result a e)` / `Ord (Result a e)` | Ok < Err、同 constructor は payload 順 |
+| `list_eq` / `list_ord` | `Eq (List a)` / `Ord (List a)` | lexicographic (shorter first) |
+| `pair_eq` / `pair_ord` | `Eq (a, b)` / `Ord (a, b)` | lexicographic by first then second component |
+| `result_eq` / `result_ord` | `Eq (Result a e)` / `Ord (Result a e)` | Ok < Err; same constructor orders by payload |
 
 ```gom noexec
 import "cmp"
@@ -140,6 +149,7 @@ fn sort_tasks (xs: List (Int, List String)) -> List (Int, List String) =
   cmp.sort task_ord xs
 ```
 
-合成した辞書も普通の値なので `sort`/`min`/`member` にそのまま
-渡せる。中間補助は辞書でなく `lt`/`eq` 関数だけを運ぶと浅い
-（`cmp.list_eq_loop` の形）。
+Composed dictionaries are ordinary values too, so pass them directly
+to `sort`/`min`/`member`. Intermediate helpers stay shallow when they
+carry only the `lt`/`eq` functions rather than the dictionary (the
+`cmp.list_eq_loop` shape).

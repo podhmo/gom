@@ -39,8 +39,8 @@ From the body, collect:
   string (e.g. `"package a\nfn a()->A={0(().A)}"`). This is the
   raw reproducer, quoted — including `\\`, `\"`, `\n`, `\xNN`
   escapes.
-- `## 失敗出力` → the failure block; you pick `Match` substrings
-  from it in step 5.
+- the failure-output section emitted by `scripts/file-fuzz-issues.sh`
+  → the failure block; you pick `Match` substrings from it in step 5.
 
 ## 3. Recreate the corpus file
 
@@ -130,7 +130,7 @@ Append `- [ ]` under `## Bugs`:
 
 ```markdown
 - [ ] **[bug] <title>**: <1–3 sentences: symptom, repro shape,
-  suspected area>. fuzz 検出（issue #N、corpus `<corpus path>`）
+  suspected area>. fuzz detection (issue #N, corpus `<corpus path>`)
 ```
 
 `TODO` in the registry entry = a substring of THIS line (the
@@ -150,7 +150,7 @@ make check                            # full suite green
 ```sh
 git add <corpus> <pkg>/fuzz_test.go TODO.md
 git commit -m "test: register fuzz finding #<N> (<target> — <sig>)"
-gh issue comment <N> --body "knownBugs/TODO.md に登録しました（<commit sha>)。以降の正はレジストリ側です"
+gh issue comment <N> --body "Registered in knownBugs/TODO.md (<commit sha>). The registry is the source of truth going forward."
 gh issue close <N>
 ```
 
