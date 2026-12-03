@@ -333,9 +333,12 @@ func (c *checker) convOK(from, to types.Type) bool {
 	// that shares backing and lets mutation reach a value Gom treats
 	// as immutable (decisions/2026-11-05-goconv-slice-list-element-
 	// mismatch). Reject mismatched element pairs here, at either
-	// nesting depth of the elements' own spelling.
-	if fe, te, ok := c.sliceListPair(from, to); ok && !types.Equal(fe, te) {
-		return false
+	// nesting depth of the elements' own spelling. Equal elements
+	// pass unchanged through the shallow copy, so declared Gom
+	// element types must not fall into the declaration rejection
+	// below.
+	if fe, te, ok := c.sliceListPair(from, to); ok {
+		return types.Equal(fe, te)
 	}
 	// A Gom-side declaration is invisible to the oracle, and it can
 	// hide at any depth: boundaryType and gomOnly judge a Con by
