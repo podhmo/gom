@@ -30,7 +30,7 @@
 
 ### ツール
 
-- [ ] `gom inspect` vertical sliceを cross-package navigationやreferencesへ広げるか: wave73では v0.1.0 readiness優先のため見送り、wave74 lane Fでは需要調査と `experiments/` 相当の小さい実験・レポートを行い、unit外 definition（dependency `.gomi` へのdefinition表示 / peek-def）を次waveの最有力vertical sliceとして提案した（2026-12-02、[prompts](sketch/2026-12-01-wave74-prompts.md)、[lane F検証](sketch/2026-12-02-wave74-lane-f-gom-ide-boundary-verify.md)）。wave75 lane Iでproduction統合済み。cross-package implementation jump、reference index、rename、workspace fuzzy search、registry doc searchの採否はこのsliceのdogfood観測後に決める（[lane B検証](sketch/2026-12-01-wave72-lane-b-gom-ide-verify.md)）
+- [ ] `gom inspect` を reference index / rename / workspace search / registry doc searchへ広げるか: dependency `.gomi` definitionはwave75 lane Iでproduction統合済み。wave78 lane I2のdogfoodで、cross-package implementation jumpは次 vertical sliceとして採択した（[decision](decisions/2026-12-03-gom-inspect-next-vertical-slice.md)、[lane I2検証](sketch/2026-12-03-wave78-lane-i2-inspect-dogfood-verify.md)）。reference index、rename、workspace fuzzy search、registry doc searchの採否はimplementation jumpのdogfood後に再評価する
 
 - [ ] `gom fix` でも `.gomi` 適合検査を走らせるか（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)）。2026-11-24 wave43 lane E で再確認 — 状況不変、保留を維持
 
