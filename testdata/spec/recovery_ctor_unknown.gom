@@ -1,0 +1,14 @@
+package ex
+
+type T =
+  | Known
+  | Other
+
+fn f (s: T) -> Int =
+  match s {
+    Unknown -> 0
+    Known -> 1
+    Other -> 2
+  }
+
+fn independent () -> Int = "x"

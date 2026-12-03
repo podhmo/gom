@@ -157,6 +157,7 @@ func Compile(in Input, opts *Options) (*Result, error) {
 		o = *opts
 	}
 	r := &Result{Interface: in.Interface || IsInterfaceFile(in.Path)}
+	defer func() { r.Diagnostics = dedupDiagnostics(r.Diagnostics) }()
 
 	// Reject control characters and invalid UTF-8 in the path before
 	// anything consumes it: Path is written verbatim into //line
@@ -206,18 +207,17 @@ func Compile(in Input, opts *Options) (*Result, error) {
 	r.Resolved = res
 	diags = diag.DemoteAllowed(diags, allows)
 	r.Diagnostics = append(r.Diagnostics, diags...)
-	if diags.HasError() {
-		return r, nil
-	}
+	upstreamFailed := diags.HasError()
 
 	tf, diags := check.Check(res, o.Sigs)
 	r.Typed = tf
 	diags = diag.DemoteAllowed(diags, allows)
 	r.Diagnostics = append(r.Diagnostics, diags...)
+	upstreamFailed = upstreamFailed || diags.HasError()
 	// Interface files declare signatures without bodies, so the
 	// phases below — which all analyze expressions — do not run on
 	// them; checking the declarations is where they stop.
-	if diags.HasError() || r.Interface {
+	if r.Interface {
 		return r, nil
 	}
 
@@ -239,7 +239,7 @@ func Compile(in Input, opts *Options) (*Result, error) {
 	diags = pattern.CheckFile(tf, po)
 	diags = diag.DemoteAllowed(diags, allows)
 	r.Diagnostics = append(r.Diagnostics, diags...)
-	if diags.HasError() || o.CheckOnly {
+	if diags.HasError() || o.CheckOnly || upstreamFailed {
 		return r, nil
 	}
 	testsMode := o.Lower != nil && o.Lower.Tests
@@ -450,6 +450,30 @@ var knownGOARCH = map[string]bool{
 	"s390x": true, "sparc": true, "sparc64": true, "wasm": true,
 }
 
+// dedupDiagnostics drops exact repeats of the same diagnostic. With
+// cross-phase recovery a later phase can re-report a namespace error
+// the resolver already owns (check keeps those paths total for
+// hand-built inputs); the repeated object carries no new information.
+func dedupDiagnostics(ds []diag.Diagnostic) []diag.Diagnostic {
+	type key struct {
+		code    diag.Code
+		sev     diag.Severity
+		message string
+		span    diag.Span
+	}
+	seen := make(map[key]bool, len(ds))
+	out := ds[:0]
+	for _, d := range ds {
+		k := key{code: d.Code, sev: d.Severity, message: d.Message, span: d.Span}
+		if seen[k] {
+			continue
+		}
+		seen[k] = true
+		out = append(out, d)
+	}
+	return out
+}
+
 // spread attributes each diagnostic to the result whose path its
 // span names; a diagnostic with no matching — or no — span attaches
 // to first. Unit-level diagnostics carry the span of the file they
@@ -476,13 +500,13 @@ func spread(first *Result, byPath map[string]*Result, ds diag.List) {
 // visible in the others, a duplicate across files is E0202, and
 // conflicting package clauses are E0605.
 //
-// The unit boundary covers the phases whose state is shared:
-// parse → resolve → check run for the batch only when the batch is
-// clean so far (a file whose sibling failed to parse sees no
-// cascaded diagnostics). From pattern on the phases are per-file
-// again — each file's env is the shared one plus the unit's other
-// declarations — so a pattern or lowering error stops just that
-// file.
+// The unit boundary covers the phases whose state is shared. Parse
+// errors still gate the batch (a failed sibling would leave the package
+// scope incomplete), while resolve/check continue on their best-effort
+// trees so independent diagnostics survive. From pattern on the phases
+// are per-file again — each file's env is the shared one plus the
+// unit's other declarations — but any upstream error still withholds
+// lowering and output for the whole unit.
 func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 	if len(ins) == 0 {
 		return nil, nil
@@ -492,6 +516,13 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 		o = *opts
 	}
 	results := make([]*Result, len(ins))
+	defer func() {
+		for _, r := range results {
+			if r != nil {
+				r.Diagnostics = dedupDiagnostics(r.Diagnostics)
+			}
+		}
+	}()
 
 	// Partition: interface files compile singly.
 	var impl []int
@@ -580,9 +611,7 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 	}
 	diags = diag.DemoteAllowed(diags, allows)
 	spread(results[impl[0]], byPath, diags)
-	if diags.HasError() {
-		return results, nil
-	}
+	upstreamFailed := diags.HasError()
 
 	tfs, diags := check.Files(ress, o.Sigs)
 	for i, tf := range tfs {
@@ -590,9 +619,7 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 	}
 	diags = diag.DemoteAllowed(diags, allows)
 	spread(results[impl[0]], byPath, diags)
-	if diags.HasError() {
-		return results, nil
-	}
+	upstreamFailed = upstreamFailed || diags.HasError()
 
 	// The unit's declaration universe, for the per-file envs below:
 	// every file's typed declarations, plus the requalified type
@@ -646,8 +673,8 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 		pdiags := pattern.CheckFile(tf, po)
 		pdiags = diag.DemoteAllowed(pdiags, allows)
 		r.Diagnostics = append(r.Diagnostics, pdiags...)
-		if diag.List(pdiags).HasError() || o.CheckOnly {
-			unitFailed = unitFailed || diag.List(pdiags).HasError()
+		if diag.List(pdiags).HasError() || o.CheckOnly || upstreamFailed {
+			unitFailed = unitFailed || diag.List(pdiags).HasError() || upstreamFailed
 			continue
 		}
 		testsMode := o.Lower != nil && o.Lower.Tests

@@ -1,0 +1,13 @@
+package ex
+
+let x = 1
+let x = 2
+
+type Expr =
+  | Num Int
+  | Neg Expr
+
+fn eval (e: Expr) -> Int =
+  match e {
+    Num n -> n
+  }

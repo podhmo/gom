@@ -1,0 +1,14 @@
+package ex
+
+type Bad = { value: a }
+
+type Expr =
+  | Num Int
+  | Neg Expr
+
+fn eval (e: Expr) -> Int =
+  match e {
+    Num n -> n
+  }
+
+fn make_bad () -> Bad = { value = 1 }

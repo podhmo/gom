@@ -1,0 +1,12 @@
+package ex
+
+type Expr =
+  | Num Int
+  | Neg Expr
+
+fn broken () -> Int = missing_name
+
+fn eval (e: Expr) -> Int =
+  match e {
+    Num n -> n
+  }

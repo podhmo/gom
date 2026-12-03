@@ -7,6 +7,7 @@ import (
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/diag"
 	"github.com/podhmo/gom/internal/resolve"
+	"github.com/podhmo/gom/internal/syntax"
 	"github.com/podhmo/gom/internal/types"
 )
 
@@ -113,11 +114,22 @@ func (c *checker) checkMatch(m *check.Match) []diag.Diagnostic {
 	cover := matrix{}
 	var guarded bool
 	rows := make([][][]*cell, len(m.Arms))
+	damaged := make([]bool, len(m.Arms))
+	var anyDamaged bool
 	for i := range m.Arms {
 		arm := &m.Arms[i]
 		diags = append(diags, c.orPatDiags(arm.Pat)...)
 		if arm.Guard != nil {
 			guarded = true
+			continue
+		}
+		if c.damagedPat(arm.Pat) {
+			// Resolution/check already diagnosed this arm's unknown or
+			// mistyped constructor. Exclude it from the matrix rather
+			// than letting a shape that cannot match invent coverage or
+			// redundancy facts.
+			damaged[i] = true
+			anyDamaged = true
 			continue
 		}
 		for _, alt := range c.cv.alts(arm.Pat) {
@@ -138,7 +150,7 @@ func (c *checker) checkMatch(m *check.Match) []diag.Diagnostic {
 					break
 				}
 			}
-			if !reachable {
+			if !reachable && !damaged[i] {
 				diags = append(diags,
 					diag.Error("E0302", "unreachable match arm").
 						At(arm.Sp).
@@ -160,7 +172,14 @@ func (c *checker) checkMatch(m *check.Match) []diag.Diagnostic {
 			rootSig = c.filteredSignature(subjTy, domain)
 		}
 	}
-	miss := c.missingAtRoot(cover, []types.Type{subjTy}, c.max, rootSig)
+	var miss [][]*cell
+	if !(anyDamaged && len(cover.rows) == 0) {
+		// With no reliable rows left, absence-of-judgment is safer than
+		// reporting every value as missing on top of the arm's primary
+		// diagnostic. Once at least one undamaged row remains, the matrix
+		// can still judge what that row covers.
+		miss = c.missingAtRoot(cover, []types.Type{subjTy}, c.max, rootSig)
+	}
 	if len(miss) > 0 {
 		pats := make([]string, len(miss))
 		for i, w := range miss {
@@ -232,7 +251,10 @@ func (c *checker) checkPattern(p check.Pat, ctx Context) []diag.Diagnostic {
 	for _, alt := range c.cv.alts(p) {
 		rows = append(rows, []*cell{alt})
 	}
-	miss := c.missing(matrix{rows: rows}, []types.Type{p.Type()}, c.max)
+	var miss [][]*cell
+	if !c.damagedPat(p) {
+		miss = c.missing(matrix{rows: rows}, []types.Type{p.Type()}, c.max)
+	}
 	if len(miss) > 0 {
 		ty := p.Type()
 		pats := make([]string, len(miss))
@@ -262,6 +284,80 @@ func ctxName(c Context) string {
 	default:
 		return "irrefutable"
 	}
+}
+
+// damagedPat reports whether a pattern's coverage input is already
+// owned by an upstream diagnostic: an unresolved constructor, a
+// constructor whose owner cannot produce the pattern type, or a unit
+// literal evaluated under a locally shadowed Unit. Such an arm is
+// absent judgment, not coverage and not non-coverage.
+func (c *checker) damagedPat(p check.Pat) bool {
+	switch p := p.(type) {
+	case *check.WildPat, *check.VarPat, *check.TypePat:
+		return false
+	case *check.LitPat:
+		if p.Kind != syntax.LitUnit {
+			return false
+		}
+		tk, ok := keyOf(p.Type())
+		if !ok || tk.qual != "" || tk.name != "Unit" {
+			return false
+		}
+		_, shadowed := c.env.types[tk]
+		return shadowed
+	case *check.AsPat:
+		return c.damagedPat(p.Pat)
+	case *check.CtorPat:
+		if p.Ctor == nil {
+			return true
+		}
+		if owner := p.Ctor.Owner; owner != nil {
+			tk, ok := keyOf(p.Type())
+			if !ok || owner.Name != tk.name || owner.Package != tk.qual {
+				return true
+			}
+		}
+		for _, a := range p.Args {
+			if c.damagedPat(a.Pat) {
+				return true
+			}
+		}
+		for _, f := range p.Fields {
+			if c.damagedPat(f.Pat) {
+				return true
+			}
+		}
+	case *check.TuplePat:
+		for _, e := range p.Elems {
+			if c.damagedPat(e) {
+				return true
+			}
+		}
+	case *check.RecordPat:
+		for _, f := range p.Fields {
+			if c.damagedPat(f.Pat) {
+				return true
+			}
+		}
+	case *check.ListPat:
+		for _, e := range p.Elems {
+			if c.damagedPat(e) {
+				return true
+			}
+		}
+		if p.Rest != nil && c.damagedPat(p.Rest) {
+			return true
+		}
+	case *check.OrPat:
+		for _, a := range p.Alts {
+			if c.damagedPat(a) {
+				return true
+			}
+		}
+	default:
+		panic("unreachable")
+	}
+	return false
 }
 
 // orPatDiags emits E0304 for every or-pattern inside p whose

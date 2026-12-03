@@ -151,7 +151,7 @@ func TestParseErrorStopsBeforeResolve(t *testing.T) {
 	}
 }
 
-func TestResolveErrorStopsBeforeCheck(t *testing.T) {
+func TestResolveErrorContinuesThroughPatternButStopsBeforeLower(t *testing.T) {
 	r := compile(t, "package m\n\nfn f () -> Int = y\n", nil)
 	found := false
 	for _, c := range codes(r) {
@@ -162,12 +162,16 @@ func TestResolveErrorStopsBeforeCheck(t *testing.T) {
 	if !found {
 		t.Fatalf("want E0201, got %v", codes(r))
 	}
-	// resolve still returns its best-effort tree; everything below is nil.
+	// resolve and check both return best-effort trees so independent
+	// pattern diagnostics remain visible; codegen input is still gated.
 	if r.Resolved == nil {
 		t.Error("resolved artifact should be present")
 	}
-	if r.Typed != nil || r.Core != nil || r.Output != nil {
-		t.Errorf("downstream artifacts must be nil: %+v", r)
+	if r.Typed == nil {
+		t.Error("typed artifact should be present (best-effort)")
+	}
+	if r.Core != nil || r.Output != nil {
+		t.Errorf("lower/codegen artifacts must be nil: %+v", r)
 	}
 }
 
