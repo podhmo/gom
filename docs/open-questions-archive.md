@@ -44,6 +44,8 @@
 
 ### 開発体験 / 診断
 
+- [x] UTF-16 diagnostic position helper の dead API を残すか — **削除で決着・実装済み**（2026-12-03、wave78 lane U）。production caller 0件、LSP 復帰 decision なし、internal package で互換制約もなく再実装 cost がほぼゼロのため残さない（[decision](decisions/2026-12-03-utf16-position-helper-removal.md)、[検証](sketch/2026-12-03-wave78-lane-u-utf16-helper-verify.md)）
+
 - [x] 継続行らしき字下げ行の誤パースを専用診断に畳み込むか: **wave54 lane F として採択・調査済み**（2026-11-27、[prompts](sketch/2026-11-27-wave54-prompts.md)、[decision](decisions/2026-11-27-continuation-line-diagnostics.md)、[検証](sketch/2026-11-27-wave54-lane-f-continuation-diag-verify.md)）。専用診断への畳込みは見送り、先頭の E0402 が関数型かつ後続行が深い字下げのときだけ pipe/parens の note を付ける方針。実装済み（[検証](sketch/2026-11-28-wave55-lane-b-continuation-hint-verify.md)）
 
 - [x] `diag.Diagnostic` に汎用 `labels` / `details` を足すか: wave49 lane D では E0301 の `missing_patterns` を text 出力へ出す限定修正を先に行った。汎用 wire shape は **wave50 lane C で実装**（2026-11-27、[decision](decisions/2026-11-27-diagnostic-labels-details.md)）。代表利用は E0401 の let/return 注釈由来を示す副 span まで。if/match 腕や呼出し引数への伝播、typo 候補と error recovery は対象外（[problem](problems/2026-11-02-text-format-detail-block.md)）
