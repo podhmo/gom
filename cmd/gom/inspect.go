@@ -13,6 +13,7 @@ import (
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/diag"
 	"github.com/podhmo/gom/internal/resolve"
+	gomstd "github.com/podhmo/gom/internal/stdlib"
 	"github.com/podhmo/gom/internal/syntax"
 	"github.com/podhmo/gom/internal/types"
 )
@@ -450,7 +451,14 @@ func jumpToImplementation(sym *resolve.Symbol, cache map[string][]*syntax.File) 
 	dir := filepath.Dir(gomiFile)
 	files, ok := cache[dir]
 	if !ok {
-		files = parseImplGomFiles(dir)
+		if implPath, src, embedded := gomstd.EmbeddedImplementationForGomi(gomiFile); embedded {
+			f, _ := syntax.Parse(src, implPath)
+			if f != nil {
+				files = []*syntax.File{f}
+			}
+		} else {
+			files = parseImplGomFiles(dir)
+		}
 		cache[dir] = files
 	}
 	for _, f := range files {

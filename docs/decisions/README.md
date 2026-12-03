@@ -360,6 +360,7 @@
 | [w0501-refset-precision](2026-12-02-w0501-refset-precision.md) | W0501 `Ref.set` precision | 採用 |
 | [adt-adapter-metadata-layer](2026-12-03-adt-adapter-metadata-layer.md) | ADT adapter support は compiler-generated metadata layer に置く | 採用（wave78 lane M1で実装） |
 | [adt-constructor-metadata-overlay](2026-12-03-adt-constructor-metadata-overlay.md) | ADT constructor metadata は schema registration と concrete-use overlay に分ける | 採用（wave78 lane M1で実装） |
+| [builtin-inspect-implementation-embedding](2026-12-03-builtin-inspect-implementation-embedding.md) | builtin module の implementation jump は `.gom` implementation も toolchain binary に embed する | 採用（prototype 検証済み、検証: [sketch](../sketch/2026-12-03-wave81-lane-b-builtin-jump-verify.md)） |
 | [context-support-boundary](2026-12-03-context-support-boundary.md) | `context.Context` は専用言語機能を足さず Go interop / concurrency surface でサポートする | 採用（prototype 検証済み、検証: [sketch](../sketch/2026-12-03-wave81-lane-a-context-audit-verify.md)） |
 | [driver-gotool-diagnostic-positions](2026-12-03-driver-gotool-diagnostic-positions.md) | driver / Go tool 診断の位置と text 詳細表示 | 採用・実装済み（wave80 lane A1、検証: [sketch](../sketch/2026-12-03-wave80-lane-a1-pos-ux-eval-verify.md)） |
 | [generated-code-performance-suite-scope](2026-12-03-generated-code-performance-suite-scope.md) | generated-code performance suiteは現行の小さいpair benchmarkのまま維持する | 採用 |
