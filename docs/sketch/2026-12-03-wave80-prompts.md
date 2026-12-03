@@ -22,3 +22,7 @@ M2 scratch prototypeの結果をgoast adapter本体へ適用する作業。gom r
 ### D. v0.1.0 release準備の残件確認（小・調査）
 
 tag/publishはpodhmoのrelease gateだが、wave laneとして残っているrelease-blocking項目（changelog/導線/spec整合）の棚卸しだけは可能。未観測なら見送り。
+
+### E. ADT metadata残り制限の再評価（中・調査）
+
+wave79 lane Dは実査として成立しなかったため、実施しなかった扱いで取り下げて本waveへ持ち越す。imported type-only generic ADT overlay、複数file重複emit、generated行readabilityの3件について、単に未着手を理由に見送らず、base branchと現在のorigin/mainをrebase/mergeした状態でgoast adapter適用を試し、観測結果をレポートする。Cのgoast adapter適用と依存関係あり。

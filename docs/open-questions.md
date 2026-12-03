@@ -20,7 +20,7 @@
 
 ### Go 相互運用
 
-- [ ] ADT constructor metadata overlayの残り制限をどこまで解消するか: wave78 lane M1の残件。(1) imported Gom packageのgeneric ADTがtype declaration fieldにだけ現れconstructor useがない場合、unit内でowner variant payload shapeを再構成できずoverlayを出せない（schemaはdefining packageのregistrationから見える）、(2) 同じconcrete instantiationの複数file重複emit、(3) metadata行が長い1行のgenerated expressionでreadabilityが低い。adapter適用が進んで実害が観測されたら対応を決める（[lane M1検証](sketch/2026-12-03-wave78-lane-m1-adt-metadata-verify.md)）。wave79 lane Dで再評価: goast側適用が未着手のため需要未観測、3件とも見送り。adapter適用後に再評価する（[再評価](sketch/2026-12-03-wave79-lane-d-adt-meta-reeval.md)）
+- [ ] ADT constructor metadata overlayの残り制限をどこまで解消するか: wave78 lane M1の残件。(1) imported Gom packageのgeneric ADTがtype declaration fieldにだけ現れconstructor useがない場合、unit内でowner variant payload shapeを再構成できずoverlayを出せない（schemaはdefining packageのregistrationから見える）、(2) 同じconcrete instantiationの複数file重複emit、(3) metadata行が長い1行のgenerated expressionでreadabilityが低い。adapter適用が進んで実害が観測されたら対応を決める（[lane M1検証](sketch/2026-12-03-wave78-lane-m1-adt-metadata-verify.md)）。wave79 lane Dは実査として成立せず、実施しなかった扱いで取り下げ。wave80以降へ持ち越す（[wave80 prompts](sketch/2026-12-03-wave80-prompts.md)）
 
 
 ### 最適化
