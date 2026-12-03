@@ -12,7 +12,7 @@
 
 ### テスト / パッケージ構成
 
-- [ ] Go の external test package（同じディレクトリに `package foo_test` を置く black-box test）へ対応するか: wave80 lane Aで `_test.gom` をfile-level test-only sourceとして受け入れたが、現行modelは「1 directory = 1 Gom package」のまま。Goの `foo_test` package相当を許すには package grouping、`.gomi`、generated Go、dependency/import解決の設計が必要。需要とblack-box testの価値を評価して採否を決める。wave82 lane Cとして採択済み（PR #516 review、[wave82 prompts](sketch/2026-12-03-wave82-prompts.md)）
+- [x] Go の external test package（同じディレクトリに `package foo_test` を置く black-box test）へ対応するか: wave80 lane Aで `_test.gom` をfile-level test-only sourceとして受け入れたが、現行modelは「1 directory = 1 Gom package」のまま。Goの `foo_test` package相当を許すには package grouping、`.gomi`、generated Go、dependency/import解決の設計が必要。需要とblack-box testの価値を評価して採否を決める。wave82 lane Cで不採用と決定（PR #516 review、[wave82 lane C検証](sketch/2026-12-03-wave82-lane-c-external-test-verify.md)、[decision](decisions/2026-12-03-external-test-package-boundary.md)）
 
 ### 開発体験 / 診断
 
