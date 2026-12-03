@@ -3,15 +3,28 @@
 package parser
 
 import (
+	rt "github.com/podhmo/gom/rt"
 	list "github.com/podhmo/gom/stdlib/list"
 )
 
-//line parser/externs.gom:4
-func gomExternWitnessSliceOfList[A any]() {
-//line parser/externs.gom:4
-	var _ func(list.List[A]) []A = sliceOfList
-//line parser/externs.gom:4
+//line experiments/goast/parser/externs.gom:3
+func sliceOfList[A any](xs list.List[A]) []A {
+//line experiments/goast/parser/externs.gom:3
+	tmp1 := list.IsEmpty[A](xs)
+//line experiments/goast/parser/externs.gom:3
+	if tmp1 {
+//line experiments/goast/parser/externs.gom:4
+		z := rt.Nil[[]A]()
+//line experiments/goast/parser/externs.gom:5
+		return z
+//line experiments/goast/parser/externs.gom:3
+	} else {
+//line experiments/goast/parser/externs.gom:6
+		return xs.ToSlice()
+//line experiments/goast/parser/externs.gom:3
+	}
+//line experiments/goast/parser/externs.gom:3
 }
 
-//line parser/externs.gom:7
+//line experiments/goast/parser/externs.gom:9
 var _ func(string) string = goBuildVersion

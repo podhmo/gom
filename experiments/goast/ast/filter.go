@@ -8,1714 +8,1717 @@ import (
 	option "github.com/podhmo/gom/stdlib/option"
 )
 
-//line ast/filter.gom:3
+//line experiments/goast/ast/filter.gom:3
 type FilterFn = func(string) bool
 
-//line ast/filter.gom:5
+//line experiments/goast/ast/filter.gom:5
 func exportFilter(name string) bool {
-//line ast/filter.gom:5
+//line experiments/goast/ast/filter.gom:5
 	return isExported(name)
-//line ast/filter.gom:5
+//line experiments/goast/ast/filter.gom:5
 }
 
-//line ast/filter.gom:7
+//line experiments/goast/ast/filter.gom:7
 func sliceFilter[A any](f func(A) bool, xs []A) []A {
-//line ast/filter.gom:8
+//line experiments/goast/ast/filter.gom:8
 	tmp3 := func(tmp1 []A) list.List[A] {
-//line ast/filter.gom:8
+//line experiments/goast/ast/filter.gom:8
 		tmp2 := rt.SliceToList[A](tmp1)
-//line ast/filter.gom:8
+//line experiments/goast/ast/filter.gom:8
 		return list.FromSlice(tmp2)
-//line ast/filter.gom:8
+//line experiments/goast/ast/filter.gom:8
 	}
-//line ast/filter.gom:8
+//line experiments/goast/ast/filter.gom:8
 	tmp4 := tmp3(xs)
-//line ast/filter.gom:8
+//line experiments/goast/ast/filter.gom:8
 	tmp5 := list.Filter[A](f, tmp4)
-//line ast/filter.gom:8
+//line experiments/goast/ast/filter.gom:8
 	return sliceOfList[A](tmp5)
-//line ast/filter.gom:7
+//line experiments/goast/ast/filter.gom:7
 }
 
-//line ast/filter.gom:10
+//line experiments/goast/ast/filter.gom:10
 func filterIdentList(xs []*Ident, f func(string) bool) []*Ident {
-//line ast/filter.gom:11
+//line experiments/goast/ast/filter.gom:11
 	tmp7 := func(x *Ident) bool {
-//line ast/filter.gom:11
+//line experiments/goast/ast/filter.gom:11
 		tmp6 := rt.PtrGet[Ident](x)
-//line ast/filter.gom:11
+//line experiments/goast/ast/filter.gom:11
 		return f(tmp6.Name)
-//line ast/filter.gom:11
+//line experiments/goast/ast/filter.gom:11
 	}
-//line ast/filter.gom:11
+//line experiments/goast/ast/filter.gom:11
 	return sliceFilter[*Ident](tmp7, xs)
-//line ast/filter.gom:10
+//line experiments/goast/ast/filter.gom:10
 }
 
-//line ast/filter.gom:13
+//line experiments/goast/ast/filter.gom:13
 func fieldName(x Expr) *Ident {
-//line ast/filter.gom:13
+//line experiments/goast/ast/filter.gom:13
 	for {
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		switch v := x.(type) {
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprBad:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprIdent:
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 			return v.V0
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprEllipsis:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprBasicLit:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprFuncLit:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprCompositeLit:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprParen:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprSelector:
-//line ast/filter.gom:15
+//line experiments/goast/ast/filter.gom:15
 			tmp11 := v.V0
-//line ast/filter.gom:15
+//line experiments/goast/ast/filter.gom:15
 			tmp12 := rt.PtrGet[SelectorExpr](tmp11)
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			switch tmp12.X.(type) {
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprBad:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprIdent:
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 				tmp14 := rt.PtrGet[SelectorExpr](tmp11)
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 				return tmp14.Sel
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprEllipsis:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprBasicLit:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprFuncLit:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprCompositeLit:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprParen:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprSelector:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprIndex:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprIndexList:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprSlice:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprTypeAssert:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprCall:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprStar:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprUnary:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprBinary:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprKeyValue:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprArrayType:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprStructType:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprFuncType:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprInterfaceType:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprMapType:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			case Expr_ExprChanType:
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 				return rt.Nil[*Ident]()
-//line ast/filter.gom:17
+//line experiments/goast/ast/filter.gom:17
 			default:
-//line ast/filter.gom:15
+//line experiments/goast/ast/filter.gom:15
 				panic(rt.InvalidVariant("Expr", tmp12.X))
-//line ast/filter.gom:16
+//line experiments/goast/ast/filter.gom:16
 			}
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprIndex:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprIndexList:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprSlice:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprTypeAssert:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprCall:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprStar:
-//line ast/filter.gom:19
+//line experiments/goast/ast/filter.gom:19
 			tmp17 := rt.PtrGet[StarExpr](v.V0)
-//line ast/filter.gom:19
+//line experiments/goast/ast/filter.gom:19
 			x = tmp17.X
-//line ast/filter.gom:19
+//line experiments/goast/ast/filter.gom:19
 			continue
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprUnary:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprBinary:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprKeyValue:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprArrayType:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprStructType:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprFuncType:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprInterfaceType:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprMapType:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		case Expr_ExprChanType:
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 			return rt.Nil[*Ident]()
-//line ast/filter.gom:20
+//line experiments/goast/ast/filter.gom:20
 		default:
-//line ast/filter.gom:13
+//line experiments/goast/ast/filter.gom:13
 			panic(rt.InvalidVariant("Expr", x))
-//line ast/filter.gom:14
+//line experiments/goast/ast/filter.gom:14
 		}
-//line ast/filter.gom:13
+//line experiments/goast/ast/filter.gom:13
 	}
-//line ast/filter.gom:13
+//line experiments/goast/ast/filter.gom:13
 }
 
-//line ast/filter.gom:23
+//line experiments/goast/ast/filter.gom:23
 func filterTypeWhenExport(typ Expr, f func(string) bool, export bool) Expr {
-//line ast/filter.gom:23
+//line experiments/goast/ast/filter.gom:23
 	if export {
-//line ast/filter.gom:24
+//line experiments/goast/ast/filter.gom:24
 		tmp18 := filterType(typ, f, export)
-//line ast/filter.gom:24
+//line experiments/goast/ast/filter.gom:24
 		filtered := tmp18.V0
-//line ast/filter.gom:24
+//line experiments/goast/ast/filter.gom:24
 		_ = tmp18.V1
-//line ast/filter.gom:25
+//line experiments/goast/ast/filter.gom:25
 		return filtered
-//line ast/filter.gom:23
+//line experiments/goast/ast/filter.gom:23
 	} else {
-//line ast/filter.gom:26
+//line experiments/goast/ast/filter.gom:26
 		return typ
-//line ast/filter.gom:23
+//line experiments/goast/ast/filter.gom:23
 	}
-//line ast/filter.gom:23
+//line experiments/goast/ast/filter.gom:23
 }
 
-//line ast/filter.gom:28
+//line experiments/goast/ast/filter.gom:28
 func filterFieldListItems(items list.List[*Field], filter func(string) bool, export bool) rt.Tuple2[list.List[*Field], bool] {
-//line ast/filter.gom:32
+//line experiments/goast/ast/filter.gom:32
 	switch {
-//line ast/filter.gom:32
+//line experiments/goast/ast/filter.gom:32
 	case len(items) == 0:
-//line ast/filter.gom:32
+//line experiments/goast/ast/filter.gom:32
 		tmp19 := list.List[*Field]{}
-//line ast/filter.gom:32
+//line experiments/goast/ast/filter.gom:32
 		return rt.Tuple2[list.List[*Field], bool]{V0: tmp19, V1: false}
-//line ast/filter.gom:32
+//line experiments/goast/ast/filter.gom:32
 	case len(items) != 0:
-//line ast/filter.gom:32
+//line experiments/goast/ast/filter.gom:32
 		tmp20 := items[0]
-//line ast/filter.gom:32
+//line experiments/goast/ast/filter.gom:32
 		tmp21 := items[1:]
-//line ast/filter.gom:32
+//line experiments/goast/ast/filter.gom:32
 		tmp22 := tmp20
-//line ast/filter.gom:32
+//line experiments/goast/ast/filter.gom:32
 		tmp23 := tmp21
-//line ast/filter.gom:34
+//line experiments/goast/ast/filter.gom:34
 		tmp24 := filterFieldListItems(tmp23, filter, export)
-//line ast/filter.gom:34
+//line experiments/goast/ast/filter.gom:34
 		restFields := tmp24.V0
-//line ast/filter.gom:34
+//line experiments/goast/ast/filter.gom:34
 		restRemoved := tmp24.V1
-//line ast/filter.gom:35
+//line experiments/goast/ast/filter.gom:35
 		x := rt.PtrGet[Field](tmp22)
-//line ast/filter.gom:36
+//line experiments/goast/ast/filter.gom:36
 		tmp33 := rt.SliceLen[*Ident](x.Names)
-//line ast/filter.gom:36
+//line experiments/goast/ast/filter.gom:36
 		tmp34 := tmp33 == 0
-//line ast/filter.gom:36
+//line experiments/goast/ast/filter.gom:36
 		if tmp34 {
-//line ast/filter.gom:37
+//line experiments/goast/ast/filter.gom:37
 			name := fieldName(x.Type)
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 			tmp35 := rt.PtrIsNil[Ident](name)
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 			tmp36 := !tmp35
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 			var tmp38 bool
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 			if tmp36 {
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 				tmp37 := rt.PtrGet[Ident](name)
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 				tmp38 = filter(tmp37.Name)
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 			} else {
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 				tmp38 = false
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 			}
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 			if tmp38 {
-//line ast/filter.gom:39
+//line experiments/goast/ast/filter.gom:39
 				filteredType := filterTypeWhenExport(x.Type, filter, export)
-//line ast/filter.gom:40
+//line experiments/goast/ast/filter.gom:40
 				var tmp39 Field
-//line ast/filter.gom:40
+//line experiments/goast/ast/filter.gom:40
 				u := x
-//line ast/filter.gom:40
+//line experiments/goast/ast/filter.gom:40
 				u.Type = filteredType
-//line ast/filter.gom:40
+//line experiments/goast/ast/filter.gom:40
 				tmp39 = u
-//line ast/filter.gom:40
+//line experiments/goast/ast/filter.gom:40
 				tmp40 := rt.PtrMake[Field](tmp39)
-//line ast/filter.gom:40
+//line experiments/goast/ast/filter.gom:40
 				tmp41 := list.Cons[*Field](tmp40, restFields)
-//line ast/filter.gom:40
+//line experiments/goast/ast/filter.gom:40
 				return rt.Tuple2[list.List[*Field], bool]{V0: tmp41, V1: restRemoved}
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 			} else {
-//line ast/filter.gom:41
+//line experiments/goast/ast/filter.gom:41
 				return rt.Tuple2[list.List[*Field], bool]{V0: restFields, V1: true}
-//line ast/filter.gom:38
+//line experiments/goast/ast/filter.gom:38
 			}
-//line ast/filter.gom:36
+//line experiments/goast/ast/filter.gom:36
 		} else {
-//line ast/filter.gom:43
+//line experiments/goast/ast/filter.gom:43
 			names := filterIdentList(x.Names, filter)
-//line ast/filter.gom:44
+//line experiments/goast/ast/filter.gom:44
 			tmp25 := rt.SliceLen[*Ident](names)
-//line ast/filter.gom:44
+//line experiments/goast/ast/filter.gom:44
 			tmp26 := rt.SliceLen[*Ident](x.Names)
-//line ast/filter.gom:44
+//line experiments/goast/ast/filter.gom:44
 			removedNames := tmp25 < tmp26
-//line ast/filter.gom:45
+//line experiments/goast/ast/filter.gom:45
 			tmp27 := rt.SliceLen[*Ident](names)
-//line ast/filter.gom:45
+//line experiments/goast/ast/filter.gom:45
 			tmp28 := tmp27 > 0
-//line ast/filter.gom:45
+//line experiments/goast/ast/filter.gom:45
 			if tmp28 {
-//line ast/filter.gom:46
+//line experiments/goast/ast/filter.gom:46
 				filteredType1 := filterTypeWhenExport(x.Type, filter, export)
-//line ast/filter.gom:48
+//line experiments/goast/ast/filter.gom:48
 				var tmp29 Field
-//line ast/filter.gom:48
+//line experiments/goast/ast/filter.gom:48
 				u1 := x
-//line ast/filter.gom:48
+//line experiments/goast/ast/filter.gom:48
 				u1.Names = names
-//line ast/filter.gom:48
+//line experiments/goast/ast/filter.gom:48
 				u1.Type = filteredType1
-//line ast/filter.gom:48
+//line experiments/goast/ast/filter.gom:48
 				tmp29 = u1
-//line ast/filter.gom:48
+//line experiments/goast/ast/filter.gom:48
 				tmp30 := rt.PtrMake[Field](tmp29)
-//line ast/filter.gom:48
+//line experiments/goast/ast/filter.gom:48
 				tmp31 := list.Cons[*Field](tmp30, restFields)
-//line ast/filter.gom:49
+//line experiments/goast/ast/filter.gom:49
 				tmp32 := restRemoved || removedNames
-//line ast/filter.gom:47
+//line experiments/goast/ast/filter.gom:47
 				return rt.Tuple2[list.List[*Field], bool]{V0: tmp31, V1: tmp32}
-//line ast/filter.gom:45
+//line experiments/goast/ast/filter.gom:45
 			} else {
-//line ast/filter.gom:51
+//line experiments/goast/ast/filter.gom:51
 				return rt.Tuple2[list.List[*Field], bool]{V0: restFields, V1: true}
-//line ast/filter.gom:45
+//line experiments/goast/ast/filter.gom:45
 			}
-//line ast/filter.gom:36
+//line experiments/goast/ast/filter.gom:36
 		}
-//line ast/filter.gom:36
+//line experiments/goast/ast/filter.gom:36
 	default:
-//line ast/filter.gom:31
+//line experiments/goast/ast/filter.gom:31
 		panic(rt.InvalidVariant("List", items))
-//line ast/filter.gom:32
+//line experiments/goast/ast/filter.gom:32
 	}
-//line ast/filter.gom:28
+//line experiments/goast/ast/filter.gom:28
 }
 
-//line ast/filter.gom:56
+//line experiments/goast/ast/filter.gom:56
 func filterFieldList(fields *FieldList, filter func(string) bool, export bool) rt.Tuple2[*FieldList, bool] {
-//line ast/filter.gom:59
+//line experiments/goast/ast/filter.gom:59
 	tmp48 := rt.PtrIsNil[FieldList](fields)
-//line ast/filter.gom:59
+//line experiments/goast/ast/filter.gom:59
 	if tmp48 {
-//line ast/filter.gom:59
+//line experiments/goast/ast/filter.gom:59
 		return rt.Tuple2[*FieldList, bool]{V0: fields, V1: false}
-//line ast/filter.gom:59
+//line experiments/goast/ast/filter.gom:59
 	} else {
-//line ast/filter.gom:60
+//line experiments/goast/ast/filter.gom:60
 		fv := rt.PtrGet[FieldList](fields)
-//line ast/filter.gom:61
+//line experiments/goast/ast/filter.gom:61
 		tmp42 := rt.SliceToList[*Field](fv.List)
-//line ast/filter.gom:61
+//line experiments/goast/ast/filter.gom:61
 		tmp43 := list.FromSlice(tmp42)
-//line ast/filter.gom:61
+//line experiments/goast/ast/filter.gom:61
 		tmp44 := filterFieldListItems(tmp43, filter, export)
-//line ast/filter.gom:61
+//line experiments/goast/ast/filter.gom:61
 		items := tmp44.V0
-//line ast/filter.gom:61
+//line experiments/goast/ast/filter.gom:61
 		removed := tmp44.V1
-//line ast/filter.gom:62
+//line experiments/goast/ast/filter.gom:62
 		tmp45 := sliceOfList[*Field](items)
-//line ast/filter.gom:62
+//line experiments/goast/ast/filter.gom:62
 		var tmp46 FieldList
-//line ast/filter.gom:62
+//line experiments/goast/ast/filter.gom:62
 		u2 := fv
-//line ast/filter.gom:62
+//line experiments/goast/ast/filter.gom:62
 		u2.List = tmp45
-//line ast/filter.gom:62
+//line experiments/goast/ast/filter.gom:62
 		tmp46 = u2
-//line ast/filter.gom:62
+//line experiments/goast/ast/filter.gom:62
 		tmp47 := rt.PtrMake[FieldList](tmp46)
-//line ast/filter.gom:62
+//line experiments/goast/ast/filter.gom:62
 		return rt.Tuple2[*FieldList, bool]{V0: tmp47, V1: removed}
-//line ast/filter.gom:59
+//line experiments/goast/ast/filter.gom:59
 	}
-//line ast/filter.gom:56
+//line experiments/goast/ast/filter.gom:56
 }
 
-//line ast/filter.gom:65
+//line experiments/goast/ast/filter.gom:65
 func filterCompositeLit(lit *CompositeLit, filter func(string) bool, export bool) *CompositeLit {
-//line ast/filter.gom:66
+//line experiments/goast/ast/filter.gom:66
 	x := rt.PtrGet[CompositeLit](lit)
-//line ast/filter.gom:67
+//line experiments/goast/ast/filter.gom:67
 	n := rt.SliceLen[Expr](x.Elts)
-//line ast/filter.gom:68
+//line experiments/goast/ast/filter.gom:68
 	elts := filterExprList(x.Elts, filter, export)
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 	var tmp50 bool
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 	if x.Incomplete {
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 		tmp50 = true
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 	} else {
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 		tmp49 := rt.SliceLen[Expr](elts)
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 		tmp50 = tmp49 < n
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 	}
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 	var tmp51 CompositeLit
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 	u3 := x
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 	u3.Elts = elts
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 	u3.Incomplete = tmp50
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 	tmp51 = u3
-//line ast/filter.gom:69
+//line experiments/goast/ast/filter.gom:69
 	return rt.PtrMake[CompositeLit](tmp51)
-//line ast/filter.gom:65
+//line experiments/goast/ast/filter.gom:65
 }
 
-//line ast/filter.gom:72
+//line experiments/goast/ast/filter.gom:72
 func filterExprItem(exp Expr, filter func(string) bool, export bool) option.Option[Expr] {
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	switch v1 := exp.(type) {
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprBad:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprIdent:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprEllipsis:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprBasicLit:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprFuncLit:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprCompositeLit:
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 		tmp54 := filterCompositeLit(v1.V0, filter, export)
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 		tmp55 := Expr(Expr_ExprCompositeLit{V0: tmp54})
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 		return option.Option_Some[Expr]{V0: tmp55}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprParen:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprSelector:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprIndex:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprIndexList:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprSlice:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprTypeAssert:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprCall:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprStar:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprUnary:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprBinary:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprKeyValue:
-//line ast/filter.gom:75
+//line experiments/goast/ast/filter.gom:75
 		xv := rt.PtrGet[KeyValueExpr](v1.V0)
-//line ast/filter.gom:76
+//line experiments/goast/ast/filter.gom:76
 		var keyOk bool
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		switch v2 := xv.Key.(type) {
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprBad:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprIdent:
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 			tmp60 := rt.PtrGet[Ident](v2.V0)
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 			keyOk = filter(tmp60.Name)
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprEllipsis:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprBasicLit:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprFuncLit:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprCompositeLit:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprParen:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprSelector:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprIndex:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprIndexList:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprSlice:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprTypeAssert:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprCall:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprStar:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprUnary:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprBinary:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprKeyValue:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprArrayType:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprStructType:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprFuncType:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprInterfaceType:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprMapType:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		case Expr_ExprChanType:
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 			keyOk = true
-//line ast/filter.gom:78
+//line experiments/goast/ast/filter.gom:78
 		default:
-//line ast/filter.gom:76
+//line experiments/goast/ast/filter.gom:76
 			panic(rt.InvalidVariant("Expr", xv.Key))
-//line ast/filter.gom:77
+//line experiments/goast/ast/filter.gom:77
 		}
-//line ast/filter.gom:80
+//line experiments/goast/ast/filter.gom:80
 		tmp67 := !keyOk
-//line ast/filter.gom:80
+//line experiments/goast/ast/filter.gom:80
 		if tmp67 {
-//line ast/filter.gom:80
+//line experiments/goast/ast/filter.gom:80
 			return option.Option_None[Expr]{}
-//line ast/filter.gom:80
+//line experiments/goast/ast/filter.gom:80
 		} else {
-//line ast/filter.gom:81
+//line experiments/goast/ast/filter.gom:81
 			var value Expr
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			switch v3 := xv.Value.(type) {
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprBad:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprIdent:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprEllipsis:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprBasicLit:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprFuncLit:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprCompositeLit:
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 				tmp63 := filterCompositeLit(v3.V0, filter, export)
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 				value = Expr_ExprCompositeLit{V0: tmp63}
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprParen:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprSelector:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprIndex:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprIndexList:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprSlice:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprTypeAssert:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprCall:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprStar:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprUnary:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprBinary:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprKeyValue:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprArrayType:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprStructType:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprFuncType:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprInterfaceType:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprMapType:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			case Expr_ExprChanType:
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 				value = xv.Value
-//line ast/filter.gom:83
+//line experiments/goast/ast/filter.gom:83
 			default:
-//line ast/filter.gom:81
+//line experiments/goast/ast/filter.gom:81
 				panic(rt.InvalidVariant("Expr", xv.Value))
-//line ast/filter.gom:82
+//line experiments/goast/ast/filter.gom:82
 			}
-//line ast/filter.gom:85
+//line experiments/goast/ast/filter.gom:85
 			var tmp64 KeyValueExpr
-//line ast/filter.gom:85
+//line experiments/goast/ast/filter.gom:85
 			u4 := xv
-//line ast/filter.gom:85
+//line experiments/goast/ast/filter.gom:85
 			u4.Value = value
-//line ast/filter.gom:85
+//line experiments/goast/ast/filter.gom:85
 			tmp64 = u4
-//line ast/filter.gom:85
+//line experiments/goast/ast/filter.gom:85
 			tmp65 := rt.PtrMake[KeyValueExpr](tmp64)
-//line ast/filter.gom:85
+//line experiments/goast/ast/filter.gom:85
 			tmp66 := Expr(Expr_ExprKeyValue{V0: tmp65})
-//line ast/filter.gom:85
+//line experiments/goast/ast/filter.gom:85
 			return option.Option_Some[Expr]{V0: tmp66}
-//line ast/filter.gom:80
+//line experiments/goast/ast/filter.gom:80
 		}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprArrayType:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprStructType:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprFuncType:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprInterfaceType:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprMapType:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	case Expr_ExprChanType:
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 		return option.Option_Some[Expr]{V0: exp}
-//line ast/filter.gom:88
+//line experiments/goast/ast/filter.gom:88
 	default:
-//line ast/filter.gom:72
+//line experiments/goast/ast/filter.gom:72
 		panic(rt.InvalidVariant("Expr", exp))
-//line ast/filter.gom:73
+//line experiments/goast/ast/filter.gom:73
 	}
-//line ast/filter.gom:72
+//line experiments/goast/ast/filter.gom:72
 }
 
-//line ast/filter.gom:91
+//line experiments/goast/ast/filter.gom:91
 func filterExprList(xs []Expr, filter func(string) bool, export bool) []Expr {
-//line ast/filter.gom:93
+//line experiments/goast/ast/filter.gom:93
 	tmp70 := func(tmp68 []Expr) list.List[Expr] {
-//line ast/filter.gom:93
+//line experiments/goast/ast/filter.gom:93
 		tmp69 := rt.SliceToList[Expr](tmp68)
-//line ast/filter.gom:93
+//line experiments/goast/ast/filter.gom:93
 		return list.FromSlice(tmp69)
-//line ast/filter.gom:93
+//line experiments/goast/ast/filter.gom:93
 	}
-//line ast/filter.gom:93
+//line experiments/goast/ast/filter.gom:93
 	tmp71 := tmp70(xs)
-//line ast/filter.gom:94
+//line experiments/goast/ast/filter.gom:94
 	tmp72 := func(exp Expr) option.Option[Expr] {
-//line ast/filter.gom:94
+//line experiments/goast/ast/filter.gom:94
 		return filterExprItem(exp, filter, export)
-//line ast/filter.gom:94
+//line experiments/goast/ast/filter.gom:94
 	}
-//line ast/filter.gom:94
+//line experiments/goast/ast/filter.gom:94
 	tmp73 := list.FilterMap[Expr, Expr](tmp72, tmp71)
-//line ast/filter.gom:95
+//line experiments/goast/ast/filter.gom:95
 	return sliceOfList[Expr](tmp73)
-//line ast/filter.gom:91
+//line experiments/goast/ast/filter.gom:91
 }
 
-//line ast/filter.gom:97
+//line experiments/goast/ast/filter.gom:97
 func filterParamListItems(items list.List[*Field], filter func(string) bool, export bool) rt.Tuple2[list.List[*Field], bool] {
-//line ast/filter.gom:101
+//line experiments/goast/ast/filter.gom:101
 	switch {
-//line ast/filter.gom:101
+//line experiments/goast/ast/filter.gom:101
 	case len(items) == 0:
-//line ast/filter.gom:101
+//line experiments/goast/ast/filter.gom:101
 		tmp74 := list.List[*Field]{}
-//line ast/filter.gom:101
+//line experiments/goast/ast/filter.gom:101
 		return rt.Tuple2[list.List[*Field], bool]{V0: tmp74, V1: false}
-//line ast/filter.gom:101
+//line experiments/goast/ast/filter.gom:101
 	case len(items) != 0:
-//line ast/filter.gom:101
+//line experiments/goast/ast/filter.gom:101
 		tmp75 := items[0]
-//line ast/filter.gom:101
+//line experiments/goast/ast/filter.gom:101
 		tmp76 := items[1:]
-//line ast/filter.gom:101
+//line experiments/goast/ast/filter.gom:101
 		tmp77 := tmp75
-//line ast/filter.gom:101
+//line experiments/goast/ast/filter.gom:101
 		tmp78 := tmp76
-//line ast/filter.gom:103
+//line experiments/goast/ast/filter.gom:103
 		tmp79 := filterParamListItems(tmp78, filter, export)
-//line ast/filter.gom:103
+//line experiments/goast/ast/filter.gom:103
 		restFields := tmp79.V0
-//line ast/filter.gom:103
+//line experiments/goast/ast/filter.gom:103
 		restHasMatch := tmp79.V1
-//line ast/filter.gom:104
+//line experiments/goast/ast/filter.gom:104
 		x := rt.PtrGet[Field](tmp77)
-//line ast/filter.gom:105
+//line experiments/goast/ast/filter.gom:105
 		tmp80 := filterType(x.Type, filter, export)
-//line ast/filter.gom:105
+//line experiments/goast/ast/filter.gom:105
 		filteredType := tmp80.V0
-//line ast/filter.gom:105
+//line experiments/goast/ast/filter.gom:105
 		hasMatch := tmp80.V1
-//line ast/filter.gom:106
+//line experiments/goast/ast/filter.gom:106
 		var tmp81 Field
-//line ast/filter.gom:106
+//line experiments/goast/ast/filter.gom:106
 		u5 := x
-//line ast/filter.gom:106
+//line experiments/goast/ast/filter.gom:106
 		u5.Type = filteredType
-//line ast/filter.gom:106
+//line experiments/goast/ast/filter.gom:106
 		tmp81 = u5
-//line ast/filter.gom:106
+//line experiments/goast/ast/filter.gom:106
 		tmp82 := rt.PtrMake[Field](tmp81)
-//line ast/filter.gom:106
+//line experiments/goast/ast/filter.gom:106
 		tmp83 := list.Cons[*Field](tmp82, restFields)
-//line ast/filter.gom:106
+//line experiments/goast/ast/filter.gom:106
 		tmp84 := hasMatch || restHasMatch
-//line ast/filter.gom:106
+//line experiments/goast/ast/filter.gom:106
 		return rt.Tuple2[list.List[*Field], bool]{V0: tmp83, V1: tmp84}
-//line ast/filter.gom:106
+//line experiments/goast/ast/filter.gom:106
 	default:
-//line ast/filter.gom:100
+//line experiments/goast/ast/filter.gom:100
 		panic(rt.InvalidVariant("List", items))
-//line ast/filter.gom:101
+//line experiments/goast/ast/filter.gom:101
 	}
-//line ast/filter.gom:97
+//line experiments/goast/ast/filter.gom:97
 }
 
-//line ast/filter.gom:110
+//line experiments/goast/ast/filter.gom:110
 func filterParamList(fields *FieldList, filter func(string) bool, export bool) rt.Tuple2[*FieldList, bool] {
-//line ast/filter.gom:113
+//line experiments/goast/ast/filter.gom:113
 	tmp91 := rt.PtrIsNil[FieldList](fields)
-//line ast/filter.gom:113
+//line experiments/goast/ast/filter.gom:113
 	if tmp91 {
-//line ast/filter.gom:113
+//line experiments/goast/ast/filter.gom:113
 		return rt.Tuple2[*FieldList, bool]{V0: fields, V1: false}
-//line ast/filter.gom:113
+//line experiments/goast/ast/filter.gom:113
 	} else {
-//line ast/filter.gom:114
+//line experiments/goast/ast/filter.gom:114
 		fv := rt.PtrGet[FieldList](fields)
-//line ast/filter.gom:115
+//line experiments/goast/ast/filter.gom:115
 		tmp85 := rt.SliceToList[*Field](fv.List)
-//line ast/filter.gom:115
+//line experiments/goast/ast/filter.gom:115
 		tmp86 := list.FromSlice(tmp85)
-//line ast/filter.gom:115
+//line experiments/goast/ast/filter.gom:115
 		tmp87 := filterParamListItems(tmp86, filter, export)
-//line ast/filter.gom:115
+//line experiments/goast/ast/filter.gom:115
 		items := tmp87.V0
-//line ast/filter.gom:115
+//line experiments/goast/ast/filter.gom:115
 		hasMatch := tmp87.V1
-//line ast/filter.gom:116
+//line experiments/goast/ast/filter.gom:116
 		tmp88 := sliceOfList[*Field](items)
-//line ast/filter.gom:116
+//line experiments/goast/ast/filter.gom:116
 		var tmp89 FieldList
-//line ast/filter.gom:116
+//line experiments/goast/ast/filter.gom:116
 		u6 := fv
-//line ast/filter.gom:116
+//line experiments/goast/ast/filter.gom:116
 		u6.List = tmp88
-//line ast/filter.gom:116
+//line experiments/goast/ast/filter.gom:116
 		tmp89 = u6
-//line ast/filter.gom:116
+//line experiments/goast/ast/filter.gom:116
 		tmp90 := rt.PtrMake[FieldList](tmp89)
-//line ast/filter.gom:116
+//line experiments/goast/ast/filter.gom:116
 		return rt.Tuple2[*FieldList, bool]{V0: tmp90, V1: hasMatch}
-//line ast/filter.gom:113
+//line experiments/goast/ast/filter.gom:113
 	}
-//line ast/filter.gom:110
+//line experiments/goast/ast/filter.gom:110
 }
 
-//line ast/filter.gom:119
+//line experiments/goast/ast/filter.gom:119
 func fieldListHasFields(fields *FieldList) bool {
-//line ast/filter.gom:120
+//line experiments/goast/ast/filter.gom:120
 	tmp92 := rt.PtrIsNil[FieldList](fields)
-//line ast/filter.gom:120
+//line experiments/goast/ast/filter.gom:120
 	tmp93 := !tmp92
-//line ast/filter.gom:120
+//line experiments/goast/ast/filter.gom:120
 	if tmp93 {
-//line ast/filter.gom:120
+//line experiments/goast/ast/filter.gom:120
 		tmp94 := rt.PtrGet[FieldList](fields)
-//line ast/filter.gom:120
+//line experiments/goast/ast/filter.gom:120
 		tmp95 := rt.SliceLen[*Field](tmp94.List)
-//line ast/filter.gom:120
+//line experiments/goast/ast/filter.gom:120
 		return tmp95 > 0
-//line ast/filter.gom:120
+//line experiments/goast/ast/filter.gom:120
 	} else {
-//line ast/filter.gom:120
+//line experiments/goast/ast/filter.gom:120
 		return false
-//line ast/filter.gom:120
+//line experiments/goast/ast/filter.gom:120
 	}
-//line ast/filter.gom:119
+//line experiments/goast/ast/filter.gom:119
 }
 
-//line ast/filter.gom:122
+//line experiments/goast/ast/filter.gom:122
 func filterType(typ Expr, f func(string) bool, export bool) rt.Tuple2[Expr, bool] {
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	switch v4 := typ.(type) {
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprBad:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprIdent:
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 		tmp98 := rt.PtrGet[Ident](v4.V0)
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 		tmp99 := f(tmp98.Name)
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: tmp99}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprEllipsis:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprBasicLit:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprFuncLit:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprCompositeLit:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprParen:
-//line ast/filter.gom:125
+//line experiments/goast/ast/filter.gom:125
 		tv := rt.PtrGet[ParenExpr](v4.V0)
-//line ast/filter.gom:126
+//line experiments/goast/ast/filter.gom:126
 		tmp102 := filterType(tv.X, f, export)
-//line ast/filter.gom:126
+//line experiments/goast/ast/filter.gom:126
 		x := tmp102.V0
-//line ast/filter.gom:126
+//line experiments/goast/ast/filter.gom:126
 		hasMatch := tmp102.V1
-//line ast/filter.gom:127
+//line experiments/goast/ast/filter.gom:127
 		var tmp103 ParenExpr
-//line ast/filter.gom:127
+//line experiments/goast/ast/filter.gom:127
 		u7 := tv
-//line ast/filter.gom:127
+//line experiments/goast/ast/filter.gom:127
 		u7.X = x
-//line ast/filter.gom:127
+//line experiments/goast/ast/filter.gom:127
 		tmp103 = u7
-//line ast/filter.gom:127
+//line experiments/goast/ast/filter.gom:127
 		tmp104 := rt.PtrMake[ParenExpr](tmp103)
-//line ast/filter.gom:127
+//line experiments/goast/ast/filter.gom:127
 		tmp105 := Expr(Expr_ExprParen{V0: tmp104})
-//line ast/filter.gom:127
+//line experiments/goast/ast/filter.gom:127
 		return rt.Tuple2[Expr, bool]{V0: tmp105, V1: hasMatch}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprSelector:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprIndex:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprIndexList:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprSlice:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprTypeAssert:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprCall:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprStar:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprUnary:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprBinary:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprKeyValue:
-//line ast/filter.gom:172
+//line experiments/goast/ast/filter.gom:172
 		return rt.Tuple2[Expr, bool]{V0: typ, V1: false}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprArrayType:
-//line ast/filter.gom:130
+//line experiments/goast/ast/filter.gom:130
 		tv1 := rt.PtrGet[ArrayType](v4.V0)
-//line ast/filter.gom:131
+//line experiments/goast/ast/filter.gom:131
 		tmp108 := filterType(tv1.Elt, f, export)
-//line ast/filter.gom:131
+//line experiments/goast/ast/filter.gom:131
 		elt := tmp108.V0
-//line ast/filter.gom:131
+//line experiments/goast/ast/filter.gom:131
 		hasMatch1 := tmp108.V1
-//line ast/filter.gom:132
+//line experiments/goast/ast/filter.gom:132
 		var tmp109 ArrayType
-//line ast/filter.gom:132
+//line experiments/goast/ast/filter.gom:132
 		u8 := tv1
-//line ast/filter.gom:132
+//line experiments/goast/ast/filter.gom:132
 		u8.Elt = elt
-//line ast/filter.gom:132
+//line experiments/goast/ast/filter.gom:132
 		tmp109 = u8
-//line ast/filter.gom:132
+//line experiments/goast/ast/filter.gom:132
 		tmp110 := rt.PtrMake[ArrayType](tmp109)
-//line ast/filter.gom:132
+//line experiments/goast/ast/filter.gom:132
 		tmp111 := Expr(Expr_ExprArrayType{V0: tmp110})
-//line ast/filter.gom:132
+//line experiments/goast/ast/filter.gom:132
 		return rt.Tuple2[Expr, bool]{V0: tmp111, V1: hasMatch1}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprStructType:
-//line ast/filter.gom:135
+//line experiments/goast/ast/filter.gom:135
 		tv2 := rt.PtrGet[StructType](v4.V0)
-//line ast/filter.gom:136
+//line experiments/goast/ast/filter.gom:136
 		tmp114 := filterFieldList(tv2.Fields, f, export)
-//line ast/filter.gom:136
+//line experiments/goast/ast/filter.gom:136
 		fields := tmp114.V0
-//line ast/filter.gom:136
+//line experiments/goast/ast/filter.gom:136
 		removed := tmp114.V1
-//line ast/filter.gom:137
+//line experiments/goast/ast/filter.gom:137
 		incomplete := tv2.Incomplete || removed
-//line ast/filter.gom:139
+//line experiments/goast/ast/filter.gom:139
 		var tmp115 StructType
-//line ast/filter.gom:139
+//line experiments/goast/ast/filter.gom:139
 		u9 := tv2
-//line ast/filter.gom:139
+//line experiments/goast/ast/filter.gom:139
 		u9.Fields = fields
-//line ast/filter.gom:139
+//line experiments/goast/ast/filter.gom:139
 		u9.Incomplete = incomplete
-//line ast/filter.gom:139
+//line experiments/goast/ast/filter.gom:139
 		tmp115 = u9
-//line ast/filter.gom:139
+//line experiments/goast/ast/filter.gom:139
 		tmp116 := rt.PtrMake[StructType](tmp115)
-//line ast/filter.gom:139
+//line experiments/goast/ast/filter.gom:139
 		tmp117 := Expr(Expr_ExprStructType{V0: tmp116})
-//line ast/filter.gom:140
+//line experiments/goast/ast/filter.gom:140
 		tmp118 := fieldListHasFields(fields)
-//line ast/filter.gom:138
+//line experiments/goast/ast/filter.gom:138
 		return rt.Tuple2[Expr, bool]{V0: tmp117, V1: tmp118}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprFuncType:
-//line ast/filter.gom:144
+//line experiments/goast/ast/filter.gom:144
 		tv3 := rt.PtrGet[FuncType](v4.V0)
-//line ast/filter.gom:145
+//line experiments/goast/ast/filter.gom:145
 		tmp121 := filterParamList(tv3.Params, f, export)
-//line ast/filter.gom:145
+//line experiments/goast/ast/filter.gom:145
 		params := tmp121.V0
-//line ast/filter.gom:145
+//line experiments/goast/ast/filter.gom:145
 		hasParamMatch := tmp121.V1
-//line ast/filter.gom:146
+//line experiments/goast/ast/filter.gom:146
 		tmp122 := filterParamList(tv3.Results, f, export)
-//line ast/filter.gom:146
+//line experiments/goast/ast/filter.gom:146
 		results := tmp122.V0
-//line ast/filter.gom:146
+//line experiments/goast/ast/filter.gom:146
 		hasResultMatch := tmp122.V1
-//line ast/filter.gom:148
+//line experiments/goast/ast/filter.gom:148
 		var tmp123 FuncType
-//line ast/filter.gom:148
+//line experiments/goast/ast/filter.gom:148
 		u10 := tv3
-//line ast/filter.gom:148
+//line experiments/goast/ast/filter.gom:148
 		u10.Params = params
-//line ast/filter.gom:148
+//line experiments/goast/ast/filter.gom:148
 		u10.Results = results
-//line ast/filter.gom:148
+//line experiments/goast/ast/filter.gom:148
 		tmp123 = u10
-//line ast/filter.gom:148
+//line experiments/goast/ast/filter.gom:148
 		tmp124 := rt.PtrMake[FuncType](tmp123)
-//line ast/filter.gom:148
+//line experiments/goast/ast/filter.gom:148
 		tmp125 := Expr(Expr_ExprFuncType{V0: tmp124})
-//line ast/filter.gom:149
+//line experiments/goast/ast/filter.gom:149
 		tmp126 := hasParamMatch || hasResultMatch
-//line ast/filter.gom:147
+//line experiments/goast/ast/filter.gom:147
 		return rt.Tuple2[Expr, bool]{V0: tmp125, V1: tmp126}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprInterfaceType:
-//line ast/filter.gom:153
+//line experiments/goast/ast/filter.gom:153
 		tv4 := rt.PtrGet[InterfaceType](v4.V0)
-//line ast/filter.gom:154
+//line experiments/goast/ast/filter.gom:154
 		tmp129 := filterFieldList(tv4.Methods, f, export)
-//line ast/filter.gom:154
+//line experiments/goast/ast/filter.gom:154
 		methods := tmp129.V0
-//line ast/filter.gom:154
+//line experiments/goast/ast/filter.gom:154
 		removed1 := tmp129.V1
-//line ast/filter.gom:155
+//line experiments/goast/ast/filter.gom:155
 		incomplete1 := tv4.Incomplete || removed1
-//line ast/filter.gom:157
+//line experiments/goast/ast/filter.gom:157
 		var tmp130 InterfaceType
-//line ast/filter.gom:157
+//line experiments/goast/ast/filter.gom:157
 		u11 := tv4
-//line ast/filter.gom:157
+//line experiments/goast/ast/filter.gom:157
 		u11.Methods = methods
-//line ast/filter.gom:157
+//line experiments/goast/ast/filter.gom:157
 		u11.Incomplete = incomplete1
-//line ast/filter.gom:157
+//line experiments/goast/ast/filter.gom:157
 		tmp130 = u11
-//line ast/filter.gom:157
+//line experiments/goast/ast/filter.gom:157
 		tmp131 := rt.PtrMake[InterfaceType](tmp130)
-//line ast/filter.gom:157
+//line experiments/goast/ast/filter.gom:157
 		tmp132 := Expr(Expr_ExprInterfaceType{V0: tmp131})
-//line ast/filter.gom:158
+//line experiments/goast/ast/filter.gom:158
 		tmp133 := fieldListHasFields(methods)
-//line ast/filter.gom:156
+//line experiments/goast/ast/filter.gom:156
 		return rt.Tuple2[Expr, bool]{V0: tmp132, V1: tmp133}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprMapType:
-//line ast/filter.gom:162
+//line experiments/goast/ast/filter.gom:162
 		tv5 := rt.PtrGet[MapType](v4.V0)
-//line ast/filter.gom:163
+//line experiments/goast/ast/filter.gom:163
 		tmp136 := filterType(tv5.Key, f, export)
-//line ast/filter.gom:163
+//line experiments/goast/ast/filter.gom:163
 		key := tmp136.V0
-//line ast/filter.gom:163
+//line experiments/goast/ast/filter.gom:163
 		hasKeyMatch := tmp136.V1
-//line ast/filter.gom:164
+//line experiments/goast/ast/filter.gom:164
 		tmp137 := filterType(tv5.Value, f, export)
-//line ast/filter.gom:164
+//line experiments/goast/ast/filter.gom:164
 		value := tmp137.V0
-//line ast/filter.gom:164
+//line experiments/goast/ast/filter.gom:164
 		hasValueMatch := tmp137.V1
-//line ast/filter.gom:165
+//line experiments/goast/ast/filter.gom:165
 		var tmp138 MapType
-//line ast/filter.gom:165
+//line experiments/goast/ast/filter.gom:165
 		u12 := tv5
-//line ast/filter.gom:165
+//line experiments/goast/ast/filter.gom:165
 		u12.Key = key
-//line ast/filter.gom:165
+//line experiments/goast/ast/filter.gom:165
 		u12.Value = value
-//line ast/filter.gom:165
+//line experiments/goast/ast/filter.gom:165
 		tmp138 = u12
-//line ast/filter.gom:165
+//line experiments/goast/ast/filter.gom:165
 		tmp139 := rt.PtrMake[MapType](tmp138)
-//line ast/filter.gom:165
+//line experiments/goast/ast/filter.gom:165
 		tmp140 := Expr(Expr_ExprMapType{V0: tmp139})
-//line ast/filter.gom:165
+//line experiments/goast/ast/filter.gom:165
 		tmp141 := hasKeyMatch || hasValueMatch
-//line ast/filter.gom:165
+//line experiments/goast/ast/filter.gom:165
 		return rt.Tuple2[Expr, bool]{V0: tmp140, V1: tmp141}
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	case Expr_ExprChanType:
-//line ast/filter.gom:168
+//line experiments/goast/ast/filter.gom:168
 		tv6 := rt.PtrGet[ChanType](v4.V0)
-//line ast/filter.gom:169
+//line experiments/goast/ast/filter.gom:169
 		tmp144 := filterType(tv6.Value, f, export)
-//line ast/filter.gom:169
+//line experiments/goast/ast/filter.gom:169
 		value1 := tmp144.V0
-//line ast/filter.gom:169
+//line experiments/goast/ast/filter.gom:169
 		hasMatch2 := tmp144.V1
-//line ast/filter.gom:170
+//line experiments/goast/ast/filter.gom:170
 		var tmp145 ChanType
-//line ast/filter.gom:170
+//line experiments/goast/ast/filter.gom:170
 		u13 := tv6
-//line ast/filter.gom:170
+//line experiments/goast/ast/filter.gom:170
 		u13.Value = value1
-//line ast/filter.gom:170
+//line experiments/goast/ast/filter.gom:170
 		tmp145 = u13
-//line ast/filter.gom:170
+//line experiments/goast/ast/filter.gom:170
 		tmp146 := rt.PtrMake[ChanType](tmp145)
-//line ast/filter.gom:170
+//line experiments/goast/ast/filter.gom:170
 		tmp147 := Expr(Expr_ExprChanType{V0: tmp146})
-//line ast/filter.gom:170
+//line experiments/goast/ast/filter.gom:170
 		return rt.Tuple2[Expr, bool]{V0: tmp147, V1: hasMatch2}
-//line ast/filter.gom:170
+//line experiments/goast/ast/filter.gom:170
 	default:
-//line ast/filter.gom:122
+//line experiments/goast/ast/filter.gom:122
 		panic(rt.InvalidVariant("Expr", typ))
-//line ast/filter.gom:123
+//line experiments/goast/ast/filter.gom:123
 	}
-//line ast/filter.gom:122
+//line experiments/goast/ast/filter.gom:122
 }
 
-//line ast/filter.gom:175
+//line experiments/goast/ast/filter.gom:175
 func filterTypeOption(typ option.Option[Expr], f func(string) bool, export bool) rt.Tuple2[option.Option[Expr], bool] {
-//line ast/filter.gom:176
+//line experiments/goast/ast/filter.gom:176
 	switch v5 := typ.(type) {
-//line ast/filter.gom:176
+//line experiments/goast/ast/filter.gom:176
 	case option.Option_Some[Expr]:
-//line ast/filter.gom:176
+//line experiments/goast/ast/filter.gom:176
 		tmp150 := filterType(v5.V0, f, export)
-//line ast/filter.gom:176
+//line experiments/goast/ast/filter.gom:176
 		filtered := tmp150.V0
-//line ast/filter.gom:176
+//line experiments/goast/ast/filter.gom:176
 		hasMatch := tmp150.V1
-//line ast/filter.gom:176
+//line experiments/goast/ast/filter.gom:176
 		tmp151 := option.Option[Expr](option.Option_Some[Expr]{V0: filtered})
-//line ast/filter.gom:176
+//line experiments/goast/ast/filter.gom:176
 		return rt.Tuple2[option.Option[Expr], bool]{V0: tmp151, V1: hasMatch}
-//line ast/filter.gom:176
+//line experiments/goast/ast/filter.gom:176
 	case option.Option_None[Expr]:
-//line ast/filter.gom:177
+//line experiments/goast/ast/filter.gom:177
 		tmp152 := option.Option[Expr](option.Option_None[Expr]{})
-//line ast/filter.gom:177
+//line experiments/goast/ast/filter.gom:177
 		return rt.Tuple2[option.Option[Expr], bool]{V0: tmp152, V1: false}
-//line ast/filter.gom:177
+//line experiments/goast/ast/filter.gom:177
 	default:
-//line ast/filter.gom:175
+//line experiments/goast/ast/filter.gom:175
 		panic(rt.InvalidVariant("Option", typ))
-//line ast/filter.gom:176
+//line experiments/goast/ast/filter.gom:176
 	}
-//line ast/filter.gom:175
+//line experiments/goast/ast/filter.gom:175
 }
 
-//line ast/filter.gom:180
+//line experiments/goast/ast/filter.gom:180
 func filterSpec(spec Spec, f func(string) bool, export bool) rt.Tuple2[Spec, bool] {
-//line ast/filter.gom:181
+//line experiments/goast/ast/filter.gom:181
 	switch v6 := spec.(type) {
-//line ast/filter.gom:181
+//line experiments/goast/ast/filter.gom:181
 	case Spec_SpecImport:
-//line ast/filter.gom:207
+//line experiments/goast/ast/filter.gom:207
 		return rt.Tuple2[Spec, bool]{V0: spec, V1: false}
-//line ast/filter.gom:181
+//line experiments/goast/ast/filter.gom:181
 	case Spec_SpecValue:
-//line ast/filter.gom:182
+//line experiments/goast/ast/filter.gom:182
 		sv := rt.PtrGet[ValueSpec](v6.V0)
-//line ast/filter.gom:183
+//line experiments/goast/ast/filter.gom:183
 		names := filterIdentList(sv.Names, f)
-//line ast/filter.gom:184
+//line experiments/goast/ast/filter.gom:184
 		values := filterExprList(sv.Values, f, export)
-//line ast/filter.gom:185
+//line experiments/goast/ast/filter.gom:185
 		tmp155 := rt.SliceLen[*Ident](names)
-//line ast/filter.gom:185
+//line experiments/goast/ast/filter.gom:185
 		tmp156 := tmp155 > 0
-//line ast/filter.gom:185
+//line experiments/goast/ast/filter.gom:185
 		if tmp156 {
-//line ast/filter.gom:186
+//line experiments/goast/ast/filter.gom:186
 			var typ option.Option[Expr]
-//line ast/filter.gom:186
+//line experiments/goast/ast/filter.gom:186
 			if export {
-//line ast/filter.gom:187
+//line experiments/goast/ast/filter.gom:187
 				tmp157 := filterTypeOption(sv.Type, f, export)
-//line ast/filter.gom:187
+//line experiments/goast/ast/filter.gom:187
 				filtered := tmp157.V0
-//line ast/filter.gom:187
+//line experiments/goast/ast/filter.gom:187
 				_ = tmp157.V1
-//line ast/filter.gom:188
+//line experiments/goast/ast/filter.gom:188
 				typ = filtered
-//line ast/filter.gom:186
+//line experiments/goast/ast/filter.gom:186
 			} else {
-//line ast/filter.gom:189
+//line experiments/goast/ast/filter.gom:189
 				typ = sv.Type
-//line ast/filter.gom:186
+//line experiments/goast/ast/filter.gom:186
 			}
-//line ast/filter.gom:190
+//line experiments/goast/ast/filter.gom:190
 			var tmp158 ValueSpec
-//line ast/filter.gom:190
+//line experiments/goast/ast/filter.gom:190
 			u14 := sv
-//line ast/filter.gom:190
+//line experiments/goast/ast/filter.gom:190
 			u14.Names = names
-//line ast/filter.gom:190
+//line experiments/goast/ast/filter.gom:190
 			u14.Type = typ
-//line ast/filter.gom:190
+//line experiments/goast/ast/filter.gom:190
 			u14.Values = values
-//line ast/filter.gom:190
+//line experiments/goast/ast/filter.gom:190
 			tmp158 = u14
-//line ast/filter.gom:190
+//line experiments/goast/ast/filter.gom:190
 			tmp159 := rt.PtrMake[ValueSpec](tmp158)
-//line ast/filter.gom:190
+//line experiments/goast/ast/filter.gom:190
 			tmp160 := Spec(Spec_SpecValue{V0: tmp159})
-//line ast/filter.gom:190
+//line experiments/goast/ast/filter.gom:190
 			return rt.Tuple2[Spec, bool]{V0: tmp160, V1: true}
-//line ast/filter.gom:185
+//line experiments/goast/ast/filter.gom:185
 		} else {
-//line ast/filter.gom:191
+//line experiments/goast/ast/filter.gom:191
 			return rt.Tuple2[Spec, bool]{V0: spec, V1: false}
-//line ast/filter.gom:185
+//line experiments/goast/ast/filter.gom:185
 		}
-//line ast/filter.gom:181
+//line experiments/goast/ast/filter.gom:181
 	case Spec_SpecType:
-//line ast/filter.gom:194
+//line experiments/goast/ast/filter.gom:194
 		sv1 := rt.PtrGet[TypeSpec](v6.V0)
-//line ast/filter.gom:195
+//line experiments/goast/ast/filter.gom:195
 		tmp168 := rt.PtrGet[Ident](sv1.Name)
-//line ast/filter.gom:195
+//line experiments/goast/ast/filter.gom:195
 		tmp169 := f(tmp168.Name)
-//line ast/filter.gom:195
+//line experiments/goast/ast/filter.gom:195
 		if tmp169 {
-//line ast/filter.gom:196
+//line experiments/goast/ast/filter.gom:196
 			if export {
-//line ast/filter.gom:197
+//line experiments/goast/ast/filter.gom:197
 				tmp170 := filterType(sv1.Type, f, export)
-//line ast/filter.gom:197
+//line experiments/goast/ast/filter.gom:197
 				typ1 := tmp170.V0
-//line ast/filter.gom:197
+//line experiments/goast/ast/filter.gom:197
 				_ = tmp170.V1
-//line ast/filter.gom:198
+//line experiments/goast/ast/filter.gom:198
 				var tmp171 TypeSpec
-//line ast/filter.gom:198
+//line experiments/goast/ast/filter.gom:198
 				u15 := sv1
-//line ast/filter.gom:198
+//line experiments/goast/ast/filter.gom:198
 				u15.Type = typ1
-//line ast/filter.gom:198
+//line experiments/goast/ast/filter.gom:198
 				tmp171 = u15
-//line ast/filter.gom:198
+//line experiments/goast/ast/filter.gom:198
 				tmp172 := rt.PtrMake[TypeSpec](tmp171)
-//line ast/filter.gom:198
+//line experiments/goast/ast/filter.gom:198
 				tmp173 := Spec(Spec_SpecType{V0: tmp172})
-//line ast/filter.gom:198
+//line experiments/goast/ast/filter.gom:198
 				return rt.Tuple2[Spec, bool]{V0: tmp173, V1: true}
-//line ast/filter.gom:196
+//line experiments/goast/ast/filter.gom:196
 			} else {
-//line ast/filter.gom:199
+//line experiments/goast/ast/filter.gom:199
 				return rt.Tuple2[Spec, bool]{V0: spec, V1: true}
-//line ast/filter.gom:196
+//line experiments/goast/ast/filter.gom:196
 			}
-//line ast/filter.gom:195
+//line experiments/goast/ast/filter.gom:195
 		} else {
-//line ast/filter.gom:201
+//line experiments/goast/ast/filter.gom:201
 			tmp163 := !export
-//line ast/filter.gom:201
+//line experiments/goast/ast/filter.gom:201
 			if tmp163 {
-//line ast/filter.gom:202
+//line experiments/goast/ast/filter.gom:202
 				tmp164 := filterType(sv1.Type, f, export)
-//line ast/filter.gom:202
+//line experiments/goast/ast/filter.gom:202
 				typ2 := tmp164.V0
-//line ast/filter.gom:202
+//line experiments/goast/ast/filter.gom:202
 				hasMatch := tmp164.V1
-//line ast/filter.gom:203
+//line experiments/goast/ast/filter.gom:203
 				var tmp165 TypeSpec
-//line ast/filter.gom:203
+//line experiments/goast/ast/filter.gom:203
 				u16 := sv1
-//line ast/filter.gom:203
+//line experiments/goast/ast/filter.gom:203
 				u16.Type = typ2
-//line ast/filter.gom:203
+//line experiments/goast/ast/filter.gom:203
 				tmp165 = u16
-//line ast/filter.gom:203
+//line experiments/goast/ast/filter.gom:203
 				tmp166 := rt.PtrMake[TypeSpec](tmp165)
-//line ast/filter.gom:203
+//line experiments/goast/ast/filter.gom:203
 				tmp167 := Spec(Spec_SpecType{V0: tmp166})
-//line ast/filter.gom:203
+//line experiments/goast/ast/filter.gom:203
 				return rt.Tuple2[Spec, bool]{V0: tmp167, V1: hasMatch}
-//line ast/filter.gom:201
+//line experiments/goast/ast/filter.gom:201
 			} else {
-//line ast/filter.gom:204
+//line experiments/goast/ast/filter.gom:204
 				return rt.Tuple2[Spec, bool]{V0: spec, V1: false}
-//line ast/filter.gom:201
+//line experiments/goast/ast/filter.gom:201
 			}
-//line ast/filter.gom:195
+//line experiments/goast/ast/filter.gom:195
 		}
-//line ast/filter.gom:195
+//line experiments/goast/ast/filter.gom:195
 	default:
-//line ast/filter.gom:180
+//line experiments/goast/ast/filter.gom:180
 		panic(rt.InvalidVariant("Spec", spec))
-//line ast/filter.gom:181
+//line experiments/goast/ast/filter.gom:181
 	}
-//line ast/filter.gom:180
+//line experiments/goast/ast/filter.gom:180
 }
 
-//line ast/filter.gom:210
+//line experiments/goast/ast/filter.gom:210
 func filterSpecListItems(items list.List[Spec], f func(string) bool, export bool) list.List[Spec] {
-//line ast/filter.gom:211
+//line experiments/goast/ast/filter.gom:211
 	switch {
-//line ast/filter.gom:211
+//line experiments/goast/ast/filter.gom:211
 	case len(items) == 0:
-//line ast/filter.gom:211
+//line experiments/goast/ast/filter.gom:211
 		return list.List[Spec]{}
-//line ast/filter.gom:211
+//line experiments/goast/ast/filter.gom:211
 	case len(items) != 0:
-//line ast/filter.gom:211
+//line experiments/goast/ast/filter.gom:211
 		tmp174 := items[0]
-//line ast/filter.gom:211
+//line experiments/goast/ast/filter.gom:211
 		tmp175 := items[1:]
-//line ast/filter.gom:211
+//line experiments/goast/ast/filter.gom:211
 		tmp176 := tmp174
-//line ast/filter.gom:211
+//line experiments/goast/ast/filter.gom:211
 		tmp177 := tmp175
-//line ast/filter.gom:213
+//line experiments/goast/ast/filter.gom:213
 		tmp178 := filterSpec(tmp176, f, export)
-//line ast/filter.gom:213
+//line experiments/goast/ast/filter.gom:213
 		filtered := tmp178.V0
-//line ast/filter.gom:213
+//line experiments/goast/ast/filter.gom:213
 		keep := tmp178.V1
-//line ast/filter.gom:214
+//line experiments/goast/ast/filter.gom:214
 		restFiltered := filterSpecListItems(tmp177, f, export)
-//line ast/filter.gom:215
+//line experiments/goast/ast/filter.gom:215
 		if keep {
-//line ast/filter.gom:215
+//line experiments/goast/ast/filter.gom:215
 			return list.Cons[Spec](filtered, restFiltered)
-//line ast/filter.gom:215
+//line experiments/goast/ast/filter.gom:215
 		} else {
-//line ast/filter.gom:215
+//line experiments/goast/ast/filter.gom:215
 			return restFiltered
-//line ast/filter.gom:215
+//line experiments/goast/ast/filter.gom:215
 		}
-//line ast/filter.gom:215
+//line experiments/goast/ast/filter.gom:215
 	default:
-//line ast/filter.gom:210
+//line experiments/goast/ast/filter.gom:210
 		panic(rt.InvalidVariant("List", items))
-//line ast/filter.gom:211
+//line experiments/goast/ast/filter.gom:211
 	}
-//line ast/filter.gom:210
+//line experiments/goast/ast/filter.gom:210
 }
 
-//line ast/filter.gom:219
+//line experiments/goast/ast/filter.gom:219
 func filterSpecList(xs []Spec, f func(string) bool, export bool) []Spec {
-//line ast/filter.gom:220
+//line experiments/goast/ast/filter.gom:220
 	tmp179 := rt.SliceToList[Spec](xs)
-//line ast/filter.gom:220
+//line experiments/goast/ast/filter.gom:220
 	tmp180 := list.FromSlice(tmp179)
-//line ast/filter.gom:220
+//line experiments/goast/ast/filter.gom:220
 	tmp181 := filterSpecListItems(tmp180, f, export)
-//line ast/filter.gom:220
+//line experiments/goast/ast/filter.gom:220
 	return sliceOfList[Spec](tmp181)
-//line ast/filter.gom:219
+//line experiments/goast/ast/filter.gom:219
 }
 
-//line ast/filter.gom:222
+//line experiments/goast/ast/filter.gom:222
 func FilterDecl(decl Decl, f func(string) bool, export bool) rt.Tuple2[Decl, bool] {
-//line ast/filter.gom:223
+//line experiments/goast/ast/filter.gom:223
 	switch v7 := decl.(type) {
-//line ast/filter.gom:223
+//line experiments/goast/ast/filter.gom:223
 	case Decl_DeclBad:
-//line ast/filter.gom:229
+//line experiments/goast/ast/filter.gom:229
 		return rt.Tuple2[Decl, bool]{V0: decl, V1: false}
-//line ast/filter.gom:223
+//line experiments/goast/ast/filter.gom:223
 	case Decl_DeclGen:
-//line ast/filter.gom:224
+//line experiments/goast/ast/filter.gom:224
 		dv := rt.PtrGet[GenDecl](v7.V0)
-//line ast/filter.gom:225
+//line experiments/goast/ast/filter.gom:225
 		specs := filterSpecList(dv.Specs, f, export)
-//line ast/filter.gom:226
+//line experiments/goast/ast/filter.gom:226
 		var tmp184 GenDecl
-//line ast/filter.gom:226
+//line experiments/goast/ast/filter.gom:226
 		u17 := dv
-//line ast/filter.gom:226
+//line experiments/goast/ast/filter.gom:226
 		u17.Specs = specs
-//line ast/filter.gom:226
+//line experiments/goast/ast/filter.gom:226
 		tmp184 = u17
-//line ast/filter.gom:226
+//line experiments/goast/ast/filter.gom:226
 		tmp185 := rt.PtrMake[GenDecl](tmp184)
-//line ast/filter.gom:226
+//line experiments/goast/ast/filter.gom:226
 		tmp186 := Decl(Decl_DeclGen{V0: tmp185})
-//line ast/filter.gom:226
+//line experiments/goast/ast/filter.gom:226
 		tmp187 := rt.SliceLen[Spec](specs)
-//line ast/filter.gom:226
+//line experiments/goast/ast/filter.gom:226
 		tmp188 := tmp187 > 0
-//line ast/filter.gom:226
+//line experiments/goast/ast/filter.gom:226
 		return rt.Tuple2[Decl, bool]{V0: tmp186, V1: tmp188}
-//line ast/filter.gom:223
+//line experiments/goast/ast/filter.gom:223
 	case Decl_DeclFunc:
-//line ast/filter.gom:228
+//line experiments/goast/ast/filter.gom:228
 		dv1 := rt.PtrGet[FuncDecl](v7.V0)
-//line ast/filter.gom:228
+//line experiments/goast/ast/filter.gom:228
 		name := rt.PtrGet[Ident](dv1.Name)
-//line ast/filter.gom:228
+//line experiments/goast/ast/filter.gom:228
 		tmp191 := f(name.Name)
-//line ast/filter.gom:228
+//line experiments/goast/ast/filter.gom:228
 		return rt.Tuple2[Decl, bool]{V0: decl, V1: tmp191}
-//line ast/filter.gom:228
+//line experiments/goast/ast/filter.gom:228
 	default:
-//line ast/filter.gom:222
+//line experiments/goast/ast/filter.gom:222
 		panic(rt.InvalidVariant("Decl", decl))
-//line ast/filter.gom:223
+//line experiments/goast/ast/filter.gom:223
 	}
-//line ast/filter.gom:222
+//line experiments/goast/ast/filter.gom:222
 }
 
-//line ast/filter.gom:232
+//line experiments/goast/ast/filter.gom:232
 func filterDeclItems(items list.List[Decl], f func(string) bool, export bool) list.List[Decl] {
-//line ast/filter.gom:233
+//line experiments/goast/ast/filter.gom:233
 	switch {
-//line ast/filter.gom:233
+//line experiments/goast/ast/filter.gom:233
 	case len(items) == 0:
-//line ast/filter.gom:233
+//line experiments/goast/ast/filter.gom:233
 		return list.List[Decl]{}
-//line ast/filter.gom:233
+//line experiments/goast/ast/filter.gom:233
 	case len(items) != 0:
-//line ast/filter.gom:233
+//line experiments/goast/ast/filter.gom:233
 		tmp192 := items[0]
-//line ast/filter.gom:233
+//line experiments/goast/ast/filter.gom:233
 		tmp193 := items[1:]
-//line ast/filter.gom:233
+//line experiments/goast/ast/filter.gom:233
 		tmp194 := tmp192
-//line ast/filter.gom:233
+//line experiments/goast/ast/filter.gom:233
 		tmp195 := tmp193
-//line ast/filter.gom:235
+//line experiments/goast/ast/filter.gom:235
 		tmp196 := FilterDecl(tmp194, f, export)
-//line ast/filter.gom:235
+//line experiments/goast/ast/filter.gom:235
 		filtered := tmp196.V0
-//line ast/filter.gom:235
+//line experiments/goast/ast/filter.gom:235
 		keep := tmp196.V1
-//line ast/filter.gom:236
+//line experiments/goast/ast/filter.gom:236
 		restFiltered := filterDeclItems(tmp195, f, export)
-//line ast/filter.gom:237
+//line experiments/goast/ast/filter.gom:237
 		if keep {
-//line ast/filter.gom:237
+//line experiments/goast/ast/filter.gom:237
 			return list.Cons[Decl](filtered, restFiltered)
-//line ast/filter.gom:237
+//line experiments/goast/ast/filter.gom:237
 		} else {
-//line ast/filter.gom:237
+//line experiments/goast/ast/filter.gom:237
 			return restFiltered
-//line ast/filter.gom:237
+//line experiments/goast/ast/filter.gom:237
 		}
-//line ast/filter.gom:237
+//line experiments/goast/ast/filter.gom:237
 	default:
-//line ast/filter.gom:232
+//line experiments/goast/ast/filter.gom:232
 		panic(rt.InvalidVariant("List", items))
-//line ast/filter.gom:233
+//line experiments/goast/ast/filter.gom:233
 	}
-//line ast/filter.gom:232
+//line experiments/goast/ast/filter.gom:232
 }
 
-//line ast/filter.gom:241
+//line experiments/goast/ast/filter.gom:241
 func FilterFile(src *File, f func(string) bool, export bool) rt.Tuple2[*File, bool] {
-//line ast/filter.gom:242
+//line experiments/goast/ast/filter.gom:242
 	sv := rt.PtrGet[File](src)
-//line ast/filter.gom:243
+//line experiments/goast/ast/filter.gom:243
 	tmp197 := rt.SliceToList[Decl](sv.Decls)
-//line ast/filter.gom:243
+//line experiments/goast/ast/filter.gom:243
 	tmp198 := list.FromSlice(tmp197)
-//line ast/filter.gom:243
+//line experiments/goast/ast/filter.gom:243
 	tmp199 := filterDeclItems(tmp198, f, export)
-//line ast/filter.gom:243
+//line experiments/goast/ast/filter.gom:243
 	decls := sliceOfList[Decl](tmp199)
-//line ast/filter.gom:244
+//line experiments/goast/ast/filter.gom:244
 	var tmp200 File
-//line ast/filter.gom:244
+//line experiments/goast/ast/filter.gom:244
 	u18 := sv
-//line ast/filter.gom:244
+//line experiments/goast/ast/filter.gom:244
 	u18.Decls = decls
-//line ast/filter.gom:244
+//line experiments/goast/ast/filter.gom:244
 	tmp200 = u18
-//line ast/filter.gom:244
+//line experiments/goast/ast/filter.gom:244
 	tmp201 := rt.PtrMake[File](tmp200)
-//line ast/filter.gom:244
+//line experiments/goast/ast/filter.gom:244
 	tmp202 := rt.SliceLen[Decl](decls)
-//line ast/filter.gom:244
+//line experiments/goast/ast/filter.gom:244
 	tmp203 := tmp202 > 0
-//line ast/filter.gom:244
+//line experiments/goast/ast/filter.gom:244
 	return rt.Tuple2[*File, bool]{V0: tmp201, V1: tmp203}
-//line ast/filter.gom:241
+//line experiments/goast/ast/filter.gom:241
 }
 
-//line ast/filter.gom:247
+//line experiments/goast/ast/filter.gom:247
 func FilterFileExported(src *File) rt.Tuple2[*File, bool] {
-//line ast/filter.gom:247
+//line experiments/goast/ast/filter.gom:247
 	return FilterFile(src, exportFilter, true)
-//line ast/filter.gom:247
+//line experiments/goast/ast/filter.gom:247
 }
 
-//line ast/filter.gom:249
+//line experiments/goast/ast/filter.gom:249
 func FilterFileGeneral(src *File, f func(string) bool) rt.Tuple2[*File, bool] {
-//line ast/filter.gom:249
+//line experiments/goast/ast/filter.gom:249
 	return FilterFile(src, f, false)
-//line ast/filter.gom:249
+//line experiments/goast/ast/filter.gom:249
 }
 
-//line ast/filter.gom:251
+//line experiments/goast/ast/filter.gom:251
 func FilterDeclGeneral(decl Decl, f func(string) bool) rt.Tuple2[Decl, bool] {
-//line ast/filter.gom:251
+//line experiments/goast/ast/filter.gom:251
 	return FilterDecl(decl, f, false)
-//line ast/filter.gom:251
+//line experiments/goast/ast/filter.gom:251
 }
 
-//line ast/filter.gom:253
+//line experiments/goast/ast/filter.gom:253
 func filterPackage(pkg *Package, f func(string) bool, export bool) rt.Tuple2[*Package, bool] {
-//line ast/filter.gom:254
+//line experiments/goast/ast/filter.gom:254
 	pv := rt.PtrGet[Package](pkg)
-//line ast/filter.gom:255
+//line experiments/goast/ast/filter.gom:255
 	files := rt.MapMake[string, *File]()
-//line ast/filter.gom:256
+//line experiments/goast/ast/filter.gom:256
 	hasDecls := rt.RefNew[bool](false)
-//line ast/filter.gom:257
+//line experiments/goast/ast/filter.gom:257
 	tmp204 := mapStringEntries[*File](pv.Files)
-//line ast/filter.gom:257
+//line experiments/goast/ast/filter.gom:257
 	for _, entry := range tmp204 {
-//line ast/filter.gom:258
+//line experiments/goast/ast/filter.gom:258
 		name := entry.V0
-//line ast/filter.gom:258
+//line experiments/goast/ast/filter.gom:258
 		file := entry.V1
-//line ast/filter.gom:259
+//line experiments/goast/ast/filter.gom:259
 		tmp205 := FilterFile(file, f, export)
-//line ast/filter.gom:259
+//line experiments/goast/ast/filter.gom:259
 		filteredFile := tmp205.V0
-//line ast/filter.gom:259
+//line experiments/goast/ast/filter.gom:259
 		fileHasDecls := tmp205.V1
-//line ast/filter.gom:260
+//line experiments/goast/ast/filter.gom:260
 		rt.MapSet[string, *File](files, name, filteredFile)
-//line ast/filter.gom:261
+//line experiments/goast/ast/filter.gom:261
 		if fileHasDecls {
-//line ast/filter.gom:261
+//line experiments/goast/ast/filter.gom:261
 			rt.RefSet[bool](hasDecls, true)
-//line ast/filter.gom:261
+//line experiments/goast/ast/filter.gom:261
 			_ = struct{}{}
-//line ast/filter.gom:261
+//line experiments/goast/ast/filter.gom:261
 		} else {
-//line ast/filter.gom:261
+//line experiments/goast/ast/filter.gom:261
 			_ = struct{}{}
-//line ast/filter.gom:261
+//line experiments/goast/ast/filter.gom:261
 		}
-//line ast/filter.gom:257
+//line experiments/goast/ast/filter.gom:257
 	}
-//line ast/filter.gom:263
+//line experiments/goast/ast/filter.gom:263
 	var tmp206 Package
-//line ast/filter.gom:263
+//line experiments/goast/ast/filter.gom:263
 	u19 := pv
-//line ast/filter.gom:263
+//line experiments/goast/ast/filter.gom:263
 	u19.Files = files
-//line ast/filter.gom:263
+//line experiments/goast/ast/filter.gom:263
 	tmp206 = u19
-//line ast/filter.gom:263
+//line experiments/goast/ast/filter.gom:263
 	tmp207 := rt.PtrMake[Package](tmp206)
-//line ast/filter.gom:263
+//line experiments/goast/ast/filter.gom:263
 	tmp208 := rt.RefGet[bool](hasDecls)
-//line ast/filter.gom:263
+//line experiments/goast/ast/filter.gom:263
 	return rt.Tuple2[*Package, bool]{V0: tmp207, V1: tmp208}
-//line ast/filter.gom:253
+//line experiments/goast/ast/filter.gom:253
 }
 
-//line ast/filter.gom:266
+//line experiments/goast/ast/filter.gom:266
 func filterPackageExported(pkg *Package) rt.Tuple2[*Package, bool] {
-//line ast/filter.gom:267
+//line experiments/goast/ast/filter.gom:267
 	return filterPackage(pkg, exportFilter, true)
-//line ast/filter.gom:266
+//line experiments/goast/ast/filter.gom:266
 }
 
-//line ast/filter.gom:269
+//line experiments/goast/ast/filter.gom:269
 func filterPackageGeneral(pkg *Package, f func(string) bool) rt.Tuple2[*Package, bool] {
-//line ast/filter.gom:270
+//line experiments/goast/ast/filter.gom:270
 	return filterPackage(pkg, f, false)
-//line ast/filter.gom:269
+//line experiments/goast/ast/filter.gom:269
 }
+
+//line experiments/goast/ast/filter.gom:269
+var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[Expr]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[Expr]](), Construct: func(args ...any) any { return option.Option_None[Expr]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[Expr]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[Expr]{V0: args[0].(Expr)} }})

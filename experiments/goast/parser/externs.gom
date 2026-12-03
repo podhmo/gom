@@ -1,7 +1,9 @@
 package parser
 
-@extern
-fn slice_of_list (xs: List a) -> Go.Slice a
+fn slice_of_list (xs: List a) -> Go.Slice a = if List.is_empty xs {
+  let z: Go.Slice a = Go.nil ()
+  z
+} else { Go.conv xs : Go.Slice a }
 
 @extern
 fn go_build_version (lit: String) -> String

@@ -9,313 +9,313 @@ import (
 	strings "strings"
 )
 
-//line ast/helpers.gom:5
+//line experiments/goast/ast/helpers.gom:5
 func sortedFilenames(files map[string]*File) list.List[string] {
-//line ast/helpers.gom:6
+//line experiments/goast/ast/helpers.gom:6
 	tmp1 := mapStringEntries[*File](files)
-//line ast/helpers.gom:7
+//line experiments/goast/ast/helpers.gom:7
 	tmp2 := func(entry rt.Tuple2[string, *File]) string {
-//line ast/helpers.gom:7
+//line experiments/goast/ast/helpers.gom:7
 		name := entry.V0
-//line ast/helpers.gom:7
+//line experiments/goast/ast/helpers.gom:7
 		_ = entry.V1
-//line ast/helpers.gom:7
+//line experiments/goast/ast/helpers.gom:7
 		return name
-//line ast/helpers.gom:7
+//line experiments/goast/ast/helpers.gom:7
 	}
-//line ast/helpers.gom:7
+//line experiments/goast/ast/helpers.gom:7
 	tmp3 := list.Map[rt.Tuple2[string, *File], string](tmp2, tmp1)
-//line ast/helpers.gom:8
+//line experiments/goast/ast/helpers.gom:8
 	tmp4 := func(a, b string) bool {
-//line ast/helpers.gom:8
+//line experiments/goast/ast/helpers.gom:8
 		return a < b
-//line ast/helpers.gom:8
+//line experiments/goast/ast/helpers.gom:8
 	}
-//line ast/helpers.gom:8
+//line experiments/goast/ast/helpers.gom:8
 	return list.SortBy[string](tmp4, tmp3)
-//line ast/helpers.gom:5
+//line experiments/goast/ast/helpers.gom:5
 }
 
-//line ast/helpers.gom:10
+//line experiments/goast/ast/helpers.gom:10
 func packageFile(files map[string]*File, name string) *File {
-//line ast/helpers.gom:10
+//line experiments/goast/ast/helpers.gom:10
 	var tmp5 option.Option[*File]
-//line ast/helpers.gom:10
+//line experiments/goast/ast/helpers.gom:10
 	v, ok1 := rt.MapGet[string, *File](files, name)
-//line ast/helpers.gom:10
+//line experiments/goast/ast/helpers.gom:10
 	tmp5 = option.FromGo(v, ok1)
-//line ast/helpers.gom:13
+//line experiments/goast/ast/helpers.gom:13
 	switch v1 := tmp5.(type) {
-//line ast/helpers.gom:13
+//line experiments/goast/ast/helpers.gom:13
 	case option.Option_Some[*File]:
-//line ast/helpers.gom:13
+//line experiments/goast/ast/helpers.gom:13
 		return v1.V0
-//line ast/helpers.gom:13
+//line experiments/goast/ast/helpers.gom:13
 	case option.Option_None[*File]:
-//line ast/helpers.gom:14
+//line experiments/goast/ast/helpers.gom:14
 		return rt.Nil[*File]()
-//line ast/helpers.gom:14
+//line experiments/goast/ast/helpers.gom:14
 	default:
-//line ast/helpers.gom:10
+//line experiments/goast/ast/helpers.gom:10
 		panic(rt.InvalidVariant("Option", tmp5))
-//line ast/helpers.gom:13
+//line experiments/goast/ast/helpers.gom:13
 	}
-//line ast/helpers.gom:10
+//line experiments/goast/ast/helpers.gom:10
 }
 
-//line ast/helpers.gom:17
+//line experiments/goast/ast/helpers.gom:17
 func generatedLineHasMarker(line string) bool {
-//line ast/helpers.gom:18
+//line experiments/goast/ast/helpers.gom:18
 	var tmp8 rt.Tuple2[string, bool]
-//line ast/helpers.gom:18
+//line experiments/goast/ast/helpers.gom:18
 	a1, b1 := strings.CutPrefix(line, "// Code generated ")
-//line ast/helpers.gom:18
+//line experiments/goast/ast/helpers.gom:18
 	tmp8 = rt.Tuple2[string, bool]{V0: a1, V1: b1}
-//line ast/helpers.gom:18
+//line experiments/goast/ast/helpers.gom:18
 	rest := tmp8.V0
-//line ast/helpers.gom:18
+//line experiments/goast/ast/helpers.gom:18
 	ok := tmp8.V1
-//line ast/helpers.gom:19
+//line experiments/goast/ast/helpers.gom:19
 	if ok {
-//line ast/helpers.gom:19
+//line experiments/goast/ast/helpers.gom:19
 		var tmp9 rt.Tuple2[string, bool]
-//line ast/helpers.gom:19
+//line experiments/goast/ast/helpers.gom:19
 		a2, b2 := strings.CutSuffix(rest, " DO NOT EDIT.")
-//line ast/helpers.gom:19
+//line experiments/goast/ast/helpers.gom:19
 		tmp9 = rt.Tuple2[string, bool]{V0: a2, V1: b2}
-//line ast/helpers.gom:19
+//line experiments/goast/ast/helpers.gom:19
 		_ = tmp9.V0
-//line ast/helpers.gom:19
+//line experiments/goast/ast/helpers.gom:19
 		ok2 := tmp9.V1
-//line ast/helpers.gom:19
+//line experiments/goast/ast/helpers.gom:19
 		return ok2
-//line ast/helpers.gom:19
+//line experiments/goast/ast/helpers.gom:19
 	} else {
-//line ast/helpers.gom:19
+//line experiments/goast/ast/helpers.gom:19
 		return false
-//line ast/helpers.gom:19
+//line experiments/goast/ast/helpers.gom:19
 	}
-//line ast/helpers.gom:17
+//line experiments/goast/ast/helpers.gom:17
 }
 
-//line ast/helpers.gom:22
+//line experiments/goast/ast/helpers.gom:22
 func commentHasGeneratedMarker(text string) bool {
-//line ast/helpers.gom:23
+//line experiments/goast/ast/helpers.gom:23
 	tmp10 := strings.Split(text, "\n")
-//line ast/helpers.gom:23
+//line experiments/goast/ast/helpers.gom:23
 	lines := list.FromSlice(tmp10)
-//line ast/helpers.gom:24
+//line experiments/goast/ast/helpers.gom:24
 	tmp11 := func(acc bool, line string) bool {
-//line ast/helpers.gom:24
+//line experiments/goast/ast/helpers.gom:24
 		if acc {
-//line ast/helpers.gom:24
+//line experiments/goast/ast/helpers.gom:24
 			return true
-//line ast/helpers.gom:24
+//line experiments/goast/ast/helpers.gom:24
 		} else {
-//line ast/helpers.gom:24
+//line experiments/goast/ast/helpers.gom:24
 			return generatedLineHasMarker(line)
-//line ast/helpers.gom:24
+//line experiments/goast/ast/helpers.gom:24
 		}
-//line ast/helpers.gom:24
+//line experiments/goast/ast/helpers.gom:24
 	}
-//line ast/helpers.gom:24
+//line experiments/goast/ast/helpers.gom:24
 	return list.Fold[bool, string](tmp11, false, lines)
-//line ast/helpers.gom:22
+//line experiments/goast/ast/helpers.gom:22
 }
 
-//line ast/helpers.gom:27
+//line experiments/goast/ast/helpers.gom:27
 func isGeneratedFile(file File) bool {
-//line ast/helpers.gom:29
+//line experiments/goast/ast/helpers.gom:29
 	tmp19 := func(found bool, group *CommentGroup) bool {
-//line ast/helpers.gom:30
+//line experiments/goast/ast/helpers.gom:30
 		if found {
-//line ast/helpers.gom:30
+//line experiments/goast/ast/helpers.gom:30
 			return true
-//line ast/helpers.gom:30
+//line experiments/goast/ast/helpers.gom:30
 		} else {
-//line ast/helpers.gom:32
+//line experiments/goast/ast/helpers.gom:32
 			tmp12 := rt.PtrGet[CommentGroup](group)
-//line ast/helpers.gom:33
+//line experiments/goast/ast/helpers.gom:33
 			tmp18 := func(inner bool, comment *Comment) bool {
-//line ast/helpers.gom:34
+//line experiments/goast/ast/helpers.gom:34
 				var tmp17 bool
-//line ast/helpers.gom:34
+//line experiments/goast/ast/helpers.gom:34
 				if inner {
-//line ast/helpers.gom:34
+//line experiments/goast/ast/helpers.gom:34
 					tmp17 = true
-//line ast/helpers.gom:34
+//line experiments/goast/ast/helpers.gom:34
 				} else {
-//line ast/helpers.gom:34
+//line experiments/goast/ast/helpers.gom:34
 					tmp16 := commentPos(comment, struct{}{})
-//line ast/helpers.gom:34
+//line experiments/goast/ast/helpers.gom:34
 					tmp17 = tmp16 > file.Package
-//line ast/helpers.gom:34
+//line experiments/goast/ast/helpers.gom:34
 				}
-//line ast/helpers.gom:34
+//line experiments/goast/ast/helpers.gom:34
 				if tmp17 {
-//line ast/helpers.gom:34
+//line experiments/goast/ast/helpers.gom:34
 					return inner
-//line ast/helpers.gom:34
+//line experiments/goast/ast/helpers.gom:34
 				} else {
-//line ast/helpers.gom:35
+//line experiments/goast/ast/helpers.gom:35
 					tmp13 := rt.PtrGet[Comment](comment)
-//line ast/helpers.gom:35
+//line experiments/goast/ast/helpers.gom:35
 					tmp14 := strings.Contains(tmp13.Text, "// Code generated ")
-//line ast/helpers.gom:35
+//line experiments/goast/ast/helpers.gom:35
 					if tmp14 {
-//line ast/helpers.gom:36
+//line experiments/goast/ast/helpers.gom:36
 						tmp15 := rt.PtrGet[Comment](comment)
-//line ast/helpers.gom:36
+//line experiments/goast/ast/helpers.gom:36
 						return commentHasGeneratedMarker(tmp15.Text)
-//line ast/helpers.gom:35
+//line experiments/goast/ast/helpers.gom:35
 					} else {
-//line ast/helpers.gom:35
+//line experiments/goast/ast/helpers.gom:35
 						return false
-//line ast/helpers.gom:35
+//line experiments/goast/ast/helpers.gom:35
 					}
-//line ast/helpers.gom:34
+//line experiments/goast/ast/helpers.gom:34
 				}
-//line ast/helpers.gom:33
+//line experiments/goast/ast/helpers.gom:33
 			}
-//line ast/helpers.gom:31
+//line experiments/goast/ast/helpers.gom:31
 			return rt.SliceFold[*Comment, bool](tmp12.List, tmp18, false)
-//line ast/helpers.gom:30
+//line experiments/goast/ast/helpers.gom:30
 		}
-//line ast/helpers.gom:29
+//line experiments/goast/ast/helpers.gom:29
 	}
-//line ast/helpers.gom:27
+//line experiments/goast/ast/helpers.gom:27
 	return rt.SliceFold[*CommentGroup, bool](file.Comments, tmp19, false)
-//line ast/helpers.gom:27
+//line experiments/goast/ast/helpers.gom:27
 }
 
-//line ast/helpers.gom:42
+//line experiments/goast/ast/helpers.gom:42
 func isGenerated(file *File) bool {
-//line ast/helpers.gom:42
+//line experiments/goast/ast/helpers.gom:42
 	tmp21 := rt.PtrIsNil[File](file)
-//line ast/helpers.gom:42
+//line experiments/goast/ast/helpers.gom:42
 	if tmp21 {
-//line ast/helpers.gom:42
+//line experiments/goast/ast/helpers.gom:42
 		return false
-//line ast/helpers.gom:42
+//line experiments/goast/ast/helpers.gom:42
 	} else {
-//line ast/helpers.gom:43
+//line experiments/goast/ast/helpers.gom:43
 		tmp20 := rt.PtrGet[File](file)
-//line ast/helpers.gom:43
+//line experiments/goast/ast/helpers.gom:43
 		return isGeneratedFile(tmp20)
-//line ast/helpers.gom:42
+//line experiments/goast/ast/helpers.gom:42
 	}
-//line ast/helpers.gom:42
+//line experiments/goast/ast/helpers.gom:42
 }
 
-//line ast/helpers.gom:46
+//line experiments/goast/ast/helpers.gom:46
 func Unparen(e Expr) Expr {
-//line ast/helpers.gom:46
+//line experiments/goast/ast/helpers.gom:46
 	for {
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		switch v2 := e.(type) {
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprBad:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprIdent:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprEllipsis:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprBasicLit:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprFuncLit:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprCompositeLit:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprParen:
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 			tmp24 := rt.PtrGet[ParenExpr](v2.V0)
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 			e = tmp24.X
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 			continue
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprSelector:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprIndex:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprIndexList:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprSlice:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprTypeAssert:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprCall:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprStar:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprUnary:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprBinary:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprKeyValue:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprArrayType:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprStructType:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprFuncType:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprInterfaceType:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprMapType:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		case Expr_ExprChanType:
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 			return e
-//line ast/helpers.gom:48
+//line experiments/goast/ast/helpers.gom:48
 		default:
-//line ast/helpers.gom:46
+//line experiments/goast/ast/helpers.gom:46
 			panic(rt.InvalidVariant("Expr", e))
-//line ast/helpers.gom:47
+//line experiments/goast/ast/helpers.gom:47
 		}
-//line ast/helpers.gom:46
+//line experiments/goast/ast/helpers.gom:46
 	}
-//line ast/helpers.gom:46
+//line experiments/goast/ast/helpers.gom:46
 }
