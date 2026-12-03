@@ -2064,3 +2064,5 @@
 
 - [x] **design の codegen 中間表現と現行実装がずれている**: design は phase 7 を `Core IR → go/ast`、出力を `go/printer` と説明するが、現行 `internal/codegen/gen.go` は文構造・インデント・`//gomsrc` sentinel を `bytes.Buffer` へ直接書き、`go/ast`/`go/printer` を主に式と型の fragment rendering に使う hybrid emission になっている。[文書](design.md)、[実装](../internal/codegen/gen.go)（podhmo指摘、2026-12-01。解消方向は codegen を go/ast 全体へ戻すのではなく、design/spec 側を現行 hybrid emission に合わせる予定）
   - 解消: design 側を現行 hybrid emission に合わせた。spec には対象となる内部 emission 記述がないことを確認。[検証](sketch/2026-12-02-wave74-lane-b-codegen-emission-doc-verify.md)
+
+- [x] **`gom info` の sum variant payload rendering が compile 不可能な `.gomi` を作る**: `(Ptr T)` payload を `Ptr T` へ落とし、出力自体が E0401 になる。wave76 lane G1で current branch 上の最小例で再現。[監査](sketch/2026-12-03-wave76-lane-g1-goast-audit.md)、[実装](../internal/iface/draft.go)。positional payloadをtype argument相当のprecedenceでrenderするよう修正し、生成した `.gomi` の `gom check` round-tripを確認（[wave77 lane B1検証](sketch/2026-12-03-wave77-lane-b1-gomi-ptr-payload-verify.md)）
