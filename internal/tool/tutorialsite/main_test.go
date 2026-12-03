@@ -100,6 +100,9 @@ func TestNavigationAcceptance(t *testing.T) {
 	if !strings.Contains(first, `event.key === "ArrowRight"`) {
 		t.Error("first step keyboard next navigation missing")
 	}
+	if !strings.Contains(first, `active.matches("pre.code")`) {
+		t.Error("keyboard navigation does not yield to focused code blocks")
+	}
 	if strings.Contains(first, `event.key === "ArrowLeft"`) {
 		t.Error("first step must not emit a keyboard previous navigation")
 	}
@@ -119,9 +122,15 @@ func TestNavigationAcceptance(t *testing.T) {
 	}
 
 	css := readFile(t, filepath.Join(out, "tutorial", "style.css"))
-	for _, want := range []string{"@media (max-width: 680px)", "min-height: 48px", "grid-template-columns: 1fr", "pre.code:focus-visible"} {
+	for _, want := range []string{"@media (max-width: 680px)", "min-height: 48px", "grid-template-columns: 1fr", "pre.code:focus-visible", `html[data-code-theme="paper"] pre.code .line { padding-left: 46px; }`} {
 		if !strings.Contains(css, want) {
 			t.Errorf("mobile CSS missing %q", want)
+		}
+	}
+	media := css[strings.Index(css, "@media (max-width: 680px)"):]
+	for _, line := range strings.Split(media, "\n") {
+		if strings.HasPrefix(line, "  pre.code .line {") {
+			t.Error("mobile mono code lines keep a line-number gutter")
 		}
 	}
 }

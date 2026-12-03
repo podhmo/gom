@@ -430,8 +430,10 @@ func keyboardScript(prev, next string) string {
 	b.WriteString(`<script>
 document.addEventListener("keydown", (event) => {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-  const tag = document.activeElement && document.activeElement.tagName;
+  const active = document.activeElement;
+  const tag = active && active.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (active && active.matches("pre.code")) return;
 `)
 	if prev != "" {
 		fmt.Fprintf(&b, "  if (event.key === \"ArrowLeft\") location.href = %s;\n", strconv.Quote(prev))
@@ -958,7 +960,7 @@ p code, li code, h2 code { color: #a5d6ff; }
   .navhit { min-height: 48px; padding: 12px; }
   .stepindex { grid-template-columns: 1fr; }
   pre.code { padding: 8px 0 10px; font-size: 12.5px; }
-  pre.code .line { padding-left: 46px; }
-  pre.code .line::before { width: 32px; padding-right: 8px; }
+  html[data-code-theme="paper"] pre.code .line { padding-left: 46px; }
+  html[data-code-theme="paper"] pre.code .line::before { width: 32px; padding-right: 8px; }
 }
 `
