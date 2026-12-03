@@ -20,6 +20,8 @@
 
 ### Go 相互運用
 
+- [ ] ADT constructor metadata overlayの残り制限をどこまで解消するか: wave78 lane M1の残件。(1) imported Gom packageのgeneric ADTがtype declaration fieldにだけ現れconstructor useがない場合、unit内でowner variant payload shapeを再構成できずoverlayを出せない（schemaはdefining packageのregistrationから見える）、(2) 同じconcrete instantiationの複数file重複emit、(3) metadata行が長い1行のgenerated expressionでreadabilityが低い。adapter適用が進んで実害が観測されたら対応を決める（[lane M1検証](sketch/2026-12-03-wave78-lane-m1-adt-metadata-verify.md)）
+
 
 ### 最適化
 
