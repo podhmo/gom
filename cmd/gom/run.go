@@ -4,7 +4,9 @@ package main
 // docs/decisions/2026-11-18-gom-run.md): compile and write like
 // `gom build`, link the single main package to a temp binary, then
 // exec it. Built on `go build` rather than `go run` so the child's
-// exit code and output pass through untouched.
+// exit code passes through exactly; ordinary output streams untouched,
+// while crash output gains source-map positions (decision
+// 2026-12-03-runtime-panic-position-display).
 
 import (
 	"flag"
@@ -245,15 +247,19 @@ Flags:`)
 	}
 	// The program inherits the caller's working directory — the same
 	// place `go run ./pkg` would run it — and its stdio and exit
-	// code pass through unadorned.
+	// code pass through. Panic stderr is the one exception: it is
+	// re-rendered with source-map columns after the child exits (normal
+	// stderr still streams unchanged).
 	cmd := exec.Command(bin, progArgs...)
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = stdout
-	cmd.Stderr = stderr
+	panicErr := newPanicTraceWriter(stderr, pos.RenderStackInPlace)
+	cmd.Stderr = panicErr
 	if err := cmd.Start(); err != nil {
 		fmt.Fprintf(stderr, "gom run: cannot run %s: %v\n", bin, err)
 		return diag.ExitInternal
 	}
+	defer panicErr.finish()
 	// Forward process signals to the child like `go run` does —
 	// without this a Ctrl-C kills `gom run` but leaves the program
 	// running detached. Registering the signals also stops the

@@ -401,10 +401,11 @@ func (g *gen) callBuiltin(c *core.CallBuiltin) ast.Expr {
 		return &ast.CallExpr{Fun: ast.NewIdent(g.pkgQual(testutilPath) + "Snapshot"),
 			Args: []ast.Expr{ast.NewIdent("t"), strLit(g.testDeclName), g.atom(c.Args[1]), g.showExpr(c.Show, g.atom(c.Args[0]))}}
 	case "todo":
-		// rt.Todo[T]() panics at the hole.
+		// rt.Todo[T](pos) panics at the hole; pos keeps the exact
+		// .gom column even when the runtime's traceback cannot carry one.
 		fun := &ast.IndexExpr{X: ast.NewIdent(g.pkgQual(rtPath) + "Todo"),
 			Index: g.goType(c.Type())}
-		return &ast.CallExpr{Fun: fun}
+		return &ast.CallExpr{Fun: fun, Args: []ast.Expr{strLit(sourcePosString(g.li, c.Sp))}}
 	case "nil":
 		// `Go.nil ()` — rt.Nil[T]() yields the nil value of the
 		// nil-able type the checker proved (decision

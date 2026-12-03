@@ -316,3 +316,13 @@ func TestPanicReportJSONL(t *testing.T) {
 		t.Errorf("unexpected JSONL: %q", got)
 	}
 }
+
+func TestTodoPanicCarriesGomPosition(t *testing.T) {
+	defer func() {
+		r := recover()
+		if r != "gom: todo at main.gom:3:5" {
+			t.Fatalf("panic = %#v, want positioned todo", r)
+		}
+	}()
+	rt.Todo[int]("main.gom:3:5")
+}

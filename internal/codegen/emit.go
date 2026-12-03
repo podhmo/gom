@@ -970,6 +970,15 @@ func (g *gen) selArm(a core.SelArm, d dest) {
 	}
 }
 
+// sourcePosString renders a span head in the file:line:col form carried
+// by generated panic/reporting payloads. The span file is the .gom
+// identity the user gave the compiler; line/column come from the same
+// LineIndex behind diagnostics.
+func sourcePosString(li *diag.LineIndex, sp diag.Span) string {
+	pos := li.Resolve(sp)
+	return fmt.Sprintf("%s:%d:%d", sp.File, pos.Start.Line, pos.Start.Col)
+}
+
 // spawnExpr emits `go func() { ... }()` — the spawned body's result
 // is discarded inside (validator: its type is Unit).
 func (g *gen) spawnExpr(e *core.Spawn, d dest) {
@@ -979,8 +988,7 @@ func (g *gen) spawnExpr(e *core.Spawn, d dest) {
 	rt := g.pkgQual(rtPath)
 	g.raw("if " + rt + "PanicPolicyInstalled()")
 	g.open()
-	pos := g.li.Resolve(e.Sp)
-	spawn := fmt.Sprintf("%s:%d:%d", e.Sp.File, pos.Start.Line, pos.Start.Col)
+	spawn := sourcePosString(g.li, e.Sp)
 	g.raw("defer " + rt + "ObservePanic(" + strconv.Quote(spawn) + ")")
 	g.close()
 	g.nl()

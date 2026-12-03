@@ -30,8 +30,14 @@ func (e invalidVariantError) Error() string {
 }
 
 // Todo is the body of the `todo` builtin: a hole that panics when
-// reached. The type parameter lets it stand at any result type.
-func Todo[T any]() T {
+// reached. The type parameter lets it stand at any result type. The
+// optional position is the hole's .gom file:line:col, supplied by
+// generated code; keeping it variadic lets already-generated outputs
+// and hand-written runtime probes keep compiling.
+func Todo[T any](pos ...string) T {
+	if len(pos) > 0 && pos[0] != "" {
+		panic("gom: todo at " + pos[0])
+	}
 	panic("gom: todo")
 }
 

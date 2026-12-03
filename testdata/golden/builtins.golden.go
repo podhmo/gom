@@ -73,7 +73,7 @@ func notNeg(b bool) bool {
 //line builtins.gom:5
 func pending(_ struct{}) int64 {
 //line builtins.gom:5
-	return rt.Todo[int64]()
+	return rt.Todo[int64]("builtins.gom:5:24")
 //line builtins.gom:5
 }
 
