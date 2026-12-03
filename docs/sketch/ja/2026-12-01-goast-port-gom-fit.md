@@ -317,3 +317,8 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - inline `match` を `&&` の左辺や if 条件へ直接置くと改行の解釈に引っかかる。small scalar dispatch は helper function に出すか、`(match ...)` と明示的に括る必要がある。見た目の refactor ではここが noise になるので、boolean 化 helper を用意したほうが読みやすい可能性がある。
 - comment の lead/line は parser 内部では absence/presence なので `Option` が合う。一方 AST node の field は Go interop 形状で nullable pointer を要求するため、境界に `comment_group_ptr` のような小さな downgrade helper が必要だった。nil を domain state へ使わない方向は idiomatic skill と一致するが、Go-shaped AST をそのまま使う限り変換点は残る。
 - for header は `init/cond/post` の 3 slot と `is_range` bool が独立に見えて、実際には classic/range の排他だった。sum type へ移すと local `Ref` を消せ、statement を parse する順序も残せた。ただし Go parser が一旦 range を unary expr 入り assignment として作り後で分解する歴史的表現は残っている。ここを直接 `RangeClause` の部品として parse するには broad rewrite が必要で、stage 3 の材料。
+
+## 2026-12-03 追記
+
+`origin/main` の Go 相互運用更新を goast stack に適用した結果は [2026-12-03-goast-main-update-fit.md](2026-12-03-goast-main-update-fit.md) に分けた。cyclic visitor type、ADT metadata reverse adapter、slice/map surface、`gom inspect` の実用性を再評価している。
+

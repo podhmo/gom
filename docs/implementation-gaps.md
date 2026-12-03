@@ -25,3 +25,4 @@
 
 以下は 2026-11-03 の実装・実行検証で発見、または関連資料から確認したもの。
 未解消項目は網羅的な未実装機能一覧ではない。
+- [ ] **spec の `List` ↔ `Go.Slice` declared element 制約記述が wave77 lane P2 の実装とずれている**: [spec](spec.md) §8.6 は「要素が Gom 宣言型の場合は一致していても現行制約として E0507」と残っているが、[go-primitive-surface-ownership](decisions/2026-12-03-go-primitive-surface-ownership.md) と `testdata/golden/go_conv_slice_decl_elem.gom` では同じ Gom 宣言要素型の両方向変換を許可している。goast main-update 作業中に発見。

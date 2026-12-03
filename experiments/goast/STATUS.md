@@ -46,7 +46,20 @@ Known temporary regressions in this layer:
 
 - `NewPackage` and exact drop-in interface adapters are intentionally rejected in this layer; `Print`/`Fprint`, `CommentMap`, and `SortImports` exist as conversion-oriented adapter APIs. Adapter `SortImports` copies the sorted syntax tree back into the input file and does not preserve interior node identity
 - broad object `Data`/`Type` remain `Go.Any` because `go/ast` defines them as open-ended extension points
-- visitor return remains `Go.Any` because Gom currently rejects the cyclic function type required for a fully typed visitor
+
+## Main Go-interop update
+
+The layer has been updated against the current `origin/main` Go interop
+surface. `Go.Slice.append`, `Go.Map.entries`, and declared-element
+`List`/`Go.Slice` conversion removed three handwritten generic extern shims;
+the remaining empty-list-to-nil-slice normalization is still explicit in the
+`.gom` boundary helper. `walk` now uses the typed one-field function record
+`type Visitor = { visit: Option Node -> Option Visitor }`, so visitor control
+no longer passes through `Go.Any`. The reverse adapter derives Go struct to
+Gom variant mappings and `Option` constructors from compiler-generated ADT
+metadata rather than duplicating those shapes in handwritten tables. The
+Go-domain mapping in `structTargets` remains handwritten because it is not ADT
+shape information.
 
 ## Progress toward the full experiment
 
