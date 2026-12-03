@@ -1,6 +1,6 @@
 # ADT adapter support は compiler-generated metadata layer に置く
 
-- 状態: 採用（実装は後続 lane）
+- 状態: 採用（wave78 lane M1で実装）
 - 日付: 2026-12-03
 
 ## Problem
@@ -41,4 +41,4 @@ runtime reflection support 単体では足りない。Go reflection は type 列
 
 ## Verification
 
-wave77 lane R2 の調査として、goast reverse adapter の table規模、既存 show metadata、Go reflection capabilityを確認した。詳細は [検証レポート](../sketch/2026-12-03-wave77-lane-r2-adt-metadata-verify.md)。
+wave77 lane R2 の調査として、goast reverse adapter の table規模、既存 show metadata、Go reflection capabilityを確認した。詳細は [検証レポート](../sketch/2026-12-03-wave77-lane-r2-adt-metadata-verify.md)。wave78 lane M1で runtime schema / concrete constructor overlay として実装し、[M1検証レポート](../sketch/2026-12-03-wave78-lane-m1-adt-metadata-verify.md)で確認した。

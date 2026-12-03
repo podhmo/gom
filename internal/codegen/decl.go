@@ -753,6 +753,82 @@ func (g *gen) showVariantRegistrationExpr(d *core.TypeDecl, v *core.TVariant) st
 	return g.pkgQual(rtPath) + "RegisterShowVariant(" + g.pkgQual(rtPath) + "TypeOf[" + typeExpr + "](), " + strconv.Quote(v.Sym.Name) + args + ")"
 }
 
+// adtFieldSchema renders the compiler-facing payload shape of one
+// variant slot. Positional slots are the zero struct literal.
+func adtFieldSchema(f *core.TField) string {
+	if f.Name != "" {
+		return "{Name: " + strconv.Quote(f.Name) + "}"
+	}
+	if f.Label != "" {
+		return "{Label: " + strconv.Quote(f.Label) + "}"
+	}
+	return "{}"
+}
+
+// adtConstructorClosure renders the concrete construction closure for
+// a monomorphic variant. Generic schema registrations leave Construct
+// nil; instantiations are registered separately from use sites.
+func (g *gen) adtConstructorClosure(v *core.TVariant, vtype string) string {
+	var b strings.Builder
+	b.WriteString("func(args ...any) any { return ")
+	b.WriteString(vtype)
+	b.WriteString("{")
+	for i := range v.Fields {
+		f := &v.Fields[i]
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		b.WriteString(g.tfieldName(f))
+		b.WriteString(": args[")
+		b.WriteString(itoa(i))
+		b.WriteString("].(")
+		b.WriteString(g.exprString(g.goType(f.Type)))
+		b.WriteString(")")
+	}
+	b.WriteString("} }")
+	return b.String()
+}
+
+// adtSchemaRegistrationExpr renders runtime ADT metadata registration
+// for one sum type. The `[any]` instantiation of a generic type is a
+// schema only: Go reflection cannot instantiate unknown type arguments,
+// so constructor closures for generics arrive per concrete use.
+func (g *gen) adtSchemaRegistrationExpr(d *core.TypeDecl, b *core.TSum) string {
+	ownerExpr := showTypeInstantiation(g.typeName(d.Sym), d.TypeParams)
+	variants := make([]string, 0, len(b.Variants))
+	for i := range b.Variants {
+		v := &b.Variants[i]
+		if v.Sym == nil {
+			continue
+		}
+		vname := g.variantNames[v.Sym]
+		if vname == "" {
+			vname = g.typeName(d.Sym) + "_" + exportName(v.Sym.Name)
+		}
+		typeExpr := showTypeInstantiation(vname, d.TypeParams)
+		var sb strings.Builder
+		sb.WriteString(g.pkgQual(rtPath) + "ADTVariantSchema{Name: " + strconv.Quote(v.Sym.Name))
+		sb.WriteString(", Type: " + g.pkgQual(rtPath) + "TypeOf[" + typeExpr + "]()")
+		if len(v.Fields) > 0 {
+			fields := make([]string, len(v.Fields))
+			for j := range v.Fields {
+				fields[j] = adtFieldSchema(&v.Fields[j])
+			}
+			sb.WriteString(", Fields: []" + g.pkgQual(rtPath) + "ADTFieldSchema{" + strings.Join(fields, ", ") + "}")
+		}
+		if len(d.TypeParams) == 0 {
+			sb.WriteString(", Construct: " + g.adtConstructorClosure(v, typeExpr))
+		}
+		sb.WriteString("}")
+		variants = append(variants, sb.String())
+	}
+	out := g.pkgQual(rtPath) + "RegisterADT(" + g.pkgQual(rtPath) + "TypeOf[" + ownerExpr + "](), " + itoa(len(d.TypeParams))
+	if len(variants) > 0 {
+		out += ", " + strings.Join(variants, ", ")
+	}
+	return out + ")"
+}
+
 // showInit emits one runtime registration function per type. A generic
 // display helper calls the unit's functions before rendering. The
 // function references no package-level variable, so the call adds no
@@ -869,6 +945,7 @@ func (g *gen) tsum(d *core.TypeDecl, b *core.TSum) {
 			exprs = append(exprs, g.showVariantRegistrationExpr(d, &b.Variants[i]))
 		}
 	}
+	exprs = append(exprs, g.adtSchemaRegistrationExpr(d, b))
 	g.showInit(d, exprs)
 }
 

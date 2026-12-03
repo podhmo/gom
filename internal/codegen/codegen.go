@@ -96,6 +96,7 @@ func File(f *core.File, src []byte) (*Output, error) {
 			test.showDecl(d)
 		}
 	}
+	main.adtConstructorRegistrations(main.scanADTUses(f))
 
 	source, sm, err := render(f.Package, main)
 	if err != nil {

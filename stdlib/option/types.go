@@ -14,6 +14,8 @@
 // public surface declared by option.gomi.
 package option
 
+import "github.com/podhmo/gom/rt"
+
 // Option is Gom's `Option a`: `Some a | None`.
 //
 //sumtype:decl
@@ -27,6 +29,15 @@ type Option_None[A any] struct{}
 
 func (o Option_Some[A]) isOption() A { return o.V0 }
 func (Option_None[A]) isOption() A   { var zero A; return zero }
+
+// The builtin ADT is hand-written, so its schema registration is
+// hand-written beside the representation. User-defined ADTs emit the
+// same shape from codegen. Constructors stay schema-only here: concrete
+// Option[T] construction metadata is emitted by the compilation unit
+// that knows T.
+var _ = rt.RegisterADT(rt.TypeOf[Option[any]](), 1,
+	rt.ADTVariantSchema{Name: "Some", Type: rt.TypeOf[Option_Some[any]](), Fields: []rt.ADTFieldSchema{{}}},
+	rt.ADTVariantSchema{Name: "None", Type: rt.TypeOf[Option_None[any]]()})
 
 // FromGo materializes an Option T from the value and ok flag of a
 // comma-ok Go call — or from a channel receive in a select arm.

@@ -43,6 +43,8 @@ func gomShowInit_box() {
 //line aggregate_function_alias.gom:14
 	_ = rt.RegisterShowVariant(rt.TypeOf[box_Box](), "Box", "")
 //line aggregate_function_alias.gom:14
+	_ = rt.RegisterADT(rt.TypeOf[box](), 0, rt.ADTVariantSchema{Name: "Box", Type: rt.TypeOf[box_Box](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return box_Box{V0: args[0].(func(int64) int64)} }})
+//line aggregate_function_alias.gom:14
 }
 
 //line aggregate_function_alias.gom:14

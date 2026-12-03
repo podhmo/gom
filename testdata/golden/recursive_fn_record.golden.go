@@ -21,6 +21,8 @@ func gomShowInit_node() {
 //line recursive_fn_record.gom:8
 	_ = rt.RegisterShowVariant(rt.TypeOf[node_N](), "N")
 //line recursive_fn_record.gom:8
+	_ = rt.RegisterADT(rt.TypeOf[node](), 0, rt.ADTVariantSchema{Name: "N", Type: rt.TypeOf[node_N](), Construct: func(args ...any) any { return node_N{} }})
+//line recursive_fn_record.gom:8
 }
 
 //line recursive_fn_record.gom:8
@@ -74,3 +76,9 @@ func next(v visitor, node1 node) option.Option[visitor] {
 	return (func(option.Option[node]) option.Option[visitor])(v)(tmp4)
 //line recursive_fn_record.gom:15
 }
+
+//line recursive_fn_record.gom:15
+var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[node]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[node]](), Construct: func(args ...any) any { return option.Option_None[node]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[node]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[node]{V0: args[0].(node)} }})
+
+//line recursive_fn_record.gom:15
+var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[visitor]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[visitor]](), Construct: func(args ...any) any { return option.Option_None[visitor]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[visitor]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[visitor]{V0: args[0].(visitor)} }})

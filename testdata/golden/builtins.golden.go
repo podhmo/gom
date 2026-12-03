@@ -56,6 +56,8 @@ func gomShowInit_shape() {
 //line builtins.gom:9
 	_ = rt.RegisterShowVariant(rt.TypeOf[shape_Square](), "Square", "")
 //line builtins.gom:9
+	_ = rt.RegisterADT(rt.TypeOf[shape](), 0, rt.ADTVariantSchema{Name: "Circle", Type: rt.TypeOf[shape_Circle](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return shape_Circle{V0: args[0].(int64)} }}, rt.ADTVariantSchema{Name: "Square", Type: rt.TypeOf[shape_Square](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return shape_Square{V0: args[0].(list.List[int64])} }})
+//line builtins.gom:9
 }
 
 //line builtins.gom:9
