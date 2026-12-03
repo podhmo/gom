@@ -67,6 +67,39 @@ func TestInspectHoverAndPeekDef(t *testing.T) {
 	}
 }
 
+func TestInspectHoverModuleQualifierOmitsType(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.gom")
+	src := `package main
+
+import go "fmt"
+
+fn main () -> Unit = ignore fmt.Println "hi"
+`
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// line 5: `fn main () -> Unit = ignore fmt.Println "hi"` — `fmt` starts at col 31
+	code, out, errout := invoke("inspect", "hover", "--loc", path+":5:30", "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover module qualifier = code %d stderr %q; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover module qualifier JSON: %v\n%s", err, out)
+	}
+	if got["found"] != true {
+		t.Fatalf("found = %#v", got)
+	}
+	if typ, ok := got["type"]; ok {
+		t.Fatalf("module qualifier hover must omit type, got %v", typ)
+	}
+	sym, ok := got["symbol"].(map[string]any)
+	if !ok || sym["kind"] != "module" || sym["name"] != "fmt" {
+		t.Fatalf("symbol = %#v", got["symbol"])
+	}
+}
+
 func TestInspectHoverDefinitionPosition(t *testing.T) {
 	path := writeInspectProbe(t)
 	helper := filepath.Join(filepath.Dir(path), "helper.gom")

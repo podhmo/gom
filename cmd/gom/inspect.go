@@ -126,7 +126,12 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 		resp.Found = true
 		sp := inspectSpanOf(lineIndexes[in.path], in.path, hit.Span())
 		resp.Span = &sp
-		resp.Type = inspectTypeString(hit.Type())
+		if sym := inspectSymbolOf(hit); sym != nil && sym.Kind == resolve.KindModule {
+			// A module qualifier has no meaningful type — omit it rather
+			// than printing a dangling type variable like `?a`.
+		} else {
+			resp.Type = inspectTypeString(hit.Type())
+		}
 		if sym := inspectSymbolOf(hit); sym != nil {
 			is := inspectSymbol{Name: sym.Name, Kind: sym.Kind.String()}
 			if sym.Def != nil {
