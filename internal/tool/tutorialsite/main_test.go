@@ -176,20 +176,19 @@ fn main () -> Unit = () // trailing stays in code
 	}
 }
 
-func TestRenderCodeBlockHighlightsAndPreservesSourceLineNumbers(t *testing.T) {
+func TestRenderCodeBlockPreservesSourceLineNumbers(t *testing.T) {
 	got := renderCodeBlock("package main\n\nfn main () -> Unit = () // trailing", "gom", 12)
 	for _, want := range []string{
 		`<pre class="code" tabindex="0"><code style="counter-reset: code-line 11">`,
-		`<span class="tok-keyword">package</span>`,
-		`<span class="tok-type">Unit</span>`,
-		`<span class="tok-comment">// trailing</span>`,
+		`<span class="line">package main</span>`,
+		`fn main () -&gt; Unit = () // trailing`,
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("code block rendering missing %q:\n%s", want, got)
 		}
 	}
-	if strings.Contains(got, `<span class="tok-keyword">main</span>`) {
-		t.Error("ordinary identifiers are highlighted as keywords")
+	if strings.Contains(got, "tok-") {
+		t.Error("code block renderer emits ad-hoc syntax highlighting tokens")
 	}
 }
 
