@@ -358,6 +358,7 @@
 | [public-docs-latest-only](2026-12-02-public-docs-latest-only.md) | 公開 documentation site は latest-only とする | 採用 |
 | [v010-project-template-and-module-layout](2026-12-02-v010-project-template-and-module-layout.md) | v0.1.0では `gom init` を project template の正とし module-layout は参照例とする | 採用 |
 | [w0501-refset-precision](2026-12-02-w0501-refset-precision.md) | W0501 `Ref.set` precision | 採用 |
+| [adt-adapter-metadata-layer](2026-12-03-adt-adapter-metadata-layer.md) | ADT adapter support は compiler-generated metadata layer に置く | 採用（実装は後続 lane） |
 | [go-compatible-declaration-surface](2026-12-03-go-compatible-declaration-surface.md) | Go互換宣言面は `.gom` へ広げず adapter 層へ置く | 採用 |
 | [go-primitive-surface-ownership](2026-12-03-go-primitive-surface-ownership.md) | Go primitive surface は compiler-owned boundary と adapter に分ける | 採用 |
 | [goast-mutation-control-runtime-split](2026-12-03-goast-mutation-control-runtime-split.md) | goast mutation/control/runtime論点は個別化し、record field mutationは採用しない | 採用 |
