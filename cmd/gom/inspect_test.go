@@ -640,3 +640,78 @@ fn describe (c: Config) -> Bool = match c {
 		t.Fatalf("field definition start = %#v, want line 3 (the Config decl)", start)
 	}
 }
+
+func TestInspectHoverBuiltinTypeDoc(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.gom")
+	src := `package main
+
+fn f (x: Int) -> List Int = [x]
+
+fn main () -> Unit = ignore (f 1)
+`
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	line := `fn f (x: Int) -> List Int = [x]`
+
+	hover := func(token string, wantDoc string) {
+		t.Helper()
+		col := strings.Index(line, token) + 1
+		loc := fmt.Sprintf("%s:3:%d", path, col)
+		code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+		if code != 0 || errout != "" {
+			t.Fatalf("hover %s = code %d stderr %q, want success; out=%s", token, code, errout, out)
+		}
+		var got map[string]any
+		if err := json.Unmarshal([]byte(out), &got); err != nil {
+			t.Fatalf("hover %s JSON: %v\n%s", token, err, out)
+		}
+		doc, _ := got["doc"].(string)
+		if !strings.Contains(doc, wantDoc) {
+			t.Fatalf("%s doc = %q, want substring %q (full response %#v)", token, doc, wantDoc, got)
+		}
+		if sym, ok := got["symbol"].(map[string]any); !ok || sym["kind"] != "type" {
+			t.Fatalf("%s symbol = %#v, want type hit", token, got["symbol"])
+		}
+	}
+	hover("Int", "64-bit signed integer")
+	hover("List", "Immutable list")
+
+	col := strings.Index(line, "Int") + 1
+	loc := fmt.Sprintf("%s:3:%d", path, col)
+	code, _, _ := invoke("inspect", "peek-def", "--loc", loc, "--json")
+	if code == 0 {
+		t.Fatalf("peek-def Int succeeded; builtin types have no declaration target")
+	}
+}
+
+func TestInspectHoverShadowedBuiltinTypeHasNoBuiltinDoc(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.gom")
+	src := `package main
+
+type Int = | IntC
+
+fn f (x: Int) -> Int = x
+`
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	loc := fmt.Sprintf("%s:5:10", path)
+	code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("hover shadowed Int = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	var got map[string]any
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("hover shadowed Int JSON: %v\n%s", err, out)
+	}
+	if doc, _ := got["doc"].(string); strings.Contains(doc, "64-bit signed integer") {
+		t.Fatalf("shadowed Int got builtin doc %q (full response %#v)", doc, got)
+	}
+	sym, ok := got["symbol"].(map[string]any)
+	if !ok || sym["definition"] == nil {
+		t.Fatalf("shadowed Int should keep its local definition: %#v", got["symbol"])
+	}
+}
