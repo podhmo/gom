@@ -44,7 +44,7 @@ mypkg/
 | `gom info [-o OUT] FILE\|DIR ...` | draft/update `.gomi`; lowercase `gom info list` prints the existing stdlib `.gomi`, capitalized `gom info Chan` / `gom info Go.Map` prints synthetic compiler-registered members (not a `.gomi` seed). |
 | `gom guide [-o DIR] [FILE]` | embedded `gom-agent-guide` / `idiomatic-gom` snapshot: list, print, or copy it offline. |
 | `gom explain [CODE]` | error-code explanation(s). |
-| `gom inspect hover\|peek-def --loc FILE:LINE:COL --json` | exact-position inspection as one JSON object: type/doc/hit span and a same-package or dependency definition span. Dependency definitions jump to a matching `.gom` implementation declaration when available and fall back to `.gomi`; references, rename, and workspace search are out of scope. |
+| `gom inspect hover\|peek-def --loc FILE:LINE:COL --json` | exact-position inspection as one JSON object: type/doc/hit span and a same-package or dependency definition span. Hits include value expressions/binders, type annotations, and the written constructor name in constructor patterns. Dependency definitions jump to a matching `.gom` implementation declaration (including function-valued `let`) when available and fall back to `.gomi`; references, rename, and workspace search are out of scope. |
 | `gom schema` | JSON Schema of the message stream. |
 | `-format text` | human diagnostics instead of JSON on all the above. |
 
