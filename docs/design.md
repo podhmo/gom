@@ -80,7 +80,7 @@
 | Core IR | 6 脱糖 | 糖衣なし・ANF 風。match は決定木、適用は arity 情報付き |
 | 生成 Go ソース | 7 コード生成 / 8 出力 | 文構造は直接書かれたテキスト、式・型は `go/ast` fragment から rendering されたテキスト。`//line` 対応付き |
 
-各フェーズは純粋関数として実装し、フェーズごとにゴールデンテストを置く。エラーはフェーズ 4 と 5 で集めて一括表示し、以降のフェーズはエラーのない入力だけを受け取る。
+各フェーズは純粋関数として実装し、フェーズごとにゴールデンテストを置く。エラーは各フェーズ内で集め、フェーズ 4 と 5 で一括表示する。errorのあるphaseの出力は後続phaseへ渡さず、resolve errorからcheck/pattern、type errorからpatternというcross-phase recoveryは行わない。checker内部のquiet recovery metaは既報告の失敗を二重報告しないための局所機構で、cross-phase入力contractではない（[decision](decisions/2026-12-03-error-recovery-phase-boundary.md)）。
 
 DMMF 型のドメイン境界（JSON DTO、bounded context visibility、金額表現）の利用者向け運用ルールは [DMMF boundary guide](ja/dmmf-boundary-guide.md) にまとめる。これはコンパイラ規則ではなく、言語機能を組み合わせるときの標準パターンである。
 
