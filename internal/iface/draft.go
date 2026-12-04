@@ -47,6 +47,15 @@ type Source struct {
 // unchanged: bodies of ordinary declarations are re-inferred, and
 // a rewritten extern signature invalidates the old positional claim.
 func Draft(srcs []Source, prior []byte) []byte {
+	return DraftWithPriorSurface(srcs, prior, nil)
+}
+
+// DraftWithPriorSurface is Draft with the prior interface's typed
+// surface when the caller can compile it. The typed surface lets
+// regeneration tell whether an author-edited spelling denotes the same
+// expanded signature; prior bytes alone only preserve directives and
+// exact canonical declarations.
+func DraftWithPriorSurface(srcs []Source, prior []byte, priorSurface *Package) []byte {
 	d := &drafter{
 		vars:     map[*types.Var]string{},
 		imports:  map[importKey]imp{},
@@ -63,6 +72,8 @@ func Draft(srcs []Source, prior []byte) []byte {
 	d.priorSigs, d.priorPkg = priorSigTexts(prior)
 	d.unknownTop, d.unknownMember = scanUnknownDirectives(prior)
 	d.priorMembers = priorMemberNames(prior)
+	d.priorDecls = priorPublicDeclTexts(prior)
+	d.priorSurface = priorSurface
 	d.private = scanPrivate(prior)
 	d.abstract = scanAbstract(prior)
 	d.priorAbstract = priorAbstractTypes(prior)
@@ -96,6 +107,8 @@ func Draft(srcs []Source, prior []byte) []byte {
 		d.unknownTop = nil
 		d.unknownMember = nil
 		d.priorMembers = nil
+		d.priorDecls = nil
+		d.priorSurface = nil
 		d.private = nil
 		d.abstract = nil
 		d.priorAbstract = nil
@@ -104,6 +117,15 @@ func Draft(srcs []Source, prior []byte) []byte {
 		d.usedAlias = nil
 	}
 	fmt.Fprintf(&out, "package %s\n", pkg)
+
+	d.implMembers = map[string]*Member{}
+	for _, s := range srcs {
+		for name, m := range Surface(s.Typed).Members {
+			if _, exists := d.implMembers[name]; !exists {
+				d.implMembers[name] = m
+			}
+		}
+	}
 
 	var body strings.Builder
 	for _, s := range srcs {
@@ -220,24 +242,27 @@ type imp struct {
 type drafter struct {
 	vars           map[*types.Var]string // var → display name, reset per decl
 	varCount       int
-	imports        map[importKey]imp       // import kind+path → import
-	usedAlias      map[string]importKey    // alias → import (collision detection)
-	preferredAlias map[importKey]string    // import → alias carried from the prior interface
-	priorAliases   map[string]importKey    // prior alias → import, for claim rewriting
-	reservedAlias  map[string]bool         // member names an import alias must not rebind
-	mutable        map[string]bool         // carried `//gom:mutable` names
-	noescape       map[string][]int        // prior `//gom:noescape` indices by member
-	notaint        map[string][]int        // prior `//gom:result-notaint` indices by member
-	priorSigs      map[string]string       // canonical prior member signatures
-	priorMembers   map[string]bool         // members explicitly present in the prior interface
-	priorPkg       string                  // package clause of the prior interface
-	private        map[string]privateClaim // file-level private claims by member
-	privateLines   []string                // claims carried into this draft
-	abstract       map[string]bool         // attached abstract claims by type
-	priorAbstract  map[string]int          // prior abstract type parameter counts
-	unknownTop     []string                // unattached unknown directives carried verbatim
-	unknownMember  map[string][]string     // unknown directives carried before a member
-	unknownUsed    map[string]bool         // member names whose unknown directives were emitted
+	imports        map[importKey]imp        // import kind+path → import
+	usedAlias      map[string]importKey     // alias → import (collision detection)
+	preferredAlias map[importKey]string     // import → alias carried from the prior interface
+	priorAliases   map[string]importKey     // prior alias → import, for claim rewriting
+	reservedAlias  map[string]bool          // member names an import alias must not rebind
+	mutable        map[string]bool          // carried `//gom:mutable` names
+	noescape       map[string][]int         // prior `//gom:noescape` indices by member
+	notaint        map[string][]int         // prior `//gom:result-notaint` indices by member
+	priorSigs      map[string]string        // canonical prior member signatures
+	priorMembers   map[string]bool          // members explicitly present in the prior interface
+	priorDecls     map[string]priorDeclText // reusable prior declaration text
+	priorSurface   *Package                 // typed prior surface when available
+	implMembers    map[string]*Member       // implementation surface by member name
+	priorPkg       string                   // package clause of the prior interface
+	private        map[string]privateClaim  // file-level private claims by member
+	privateLines   []string                 // claims carried into this draft
+	abstract       map[string]bool          // attached abstract claims by type
+	priorAbstract  map[string]int           // prior abstract type parameter counts
+	unknownTop     []string                 // unattached unknown directives carried verbatim
+	unknownMember  map[string][]string      // unknown directives carried before a member
+	unknownUsed    map[string]bool          // member names whose unknown directives were emitted
 }
 
 // file renders one source's declarations into w, in surface order.
@@ -303,6 +328,7 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 		if len(lines) == 0 {
 			continue
 		}
+		lines = d.carriedPriorSpelling(memberName, lines)
 		// An explicit public declaration wins over a contradictory stale
 		// private claim. Hidden members keep the imports they render with:
 		// the private directive quotes those qualifiers, and the next scan
@@ -337,6 +363,40 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 	}
 }
 
+// carriedPriorSpelling reuses a prior public declaration when its
+// typed surface still denotes the same contract. Transparent aliases
+// are chased away in the implementation's inferred signature, so the
+// typed comparison — not the rendered text — is what lets an author's
+// `Mode` spelling survive regeneration as documentation without giving
+// that spelling conformance meaning.
+func (d *drafter) carriedPriorSpelling(name string, lines []string) []string {
+	if name == "" || d.priorSurface == nil {
+		return lines
+	}
+	decl, ok := d.priorDecls[name]
+	if !ok || len(decl.carryAliases) == 0 {
+		return lines
+	}
+	for alias := range decl.carryAliases {
+		priorAlias := d.priorSurface.Members[alias]
+		implAlias := d.implMembers[alias]
+		if priorAlias == nil || implAlias == nil || priorAlias.Kind != MemberType || implAlias.Kind != MemberType ||
+			priorAlias.TParams != implAlias.TParams || !typeBodiesEqual(priorAlias.Body, implAlias.Body) {
+			return lines
+		}
+	}
+	if !priorSpellingMatches(d.priorSurface.Members[name], d.implMembers[name]) {
+		return lines
+	}
+	var out []string
+	for _, line := range lines {
+		if strings.HasPrefix(line, "//gom:") {
+			out = append(out, line)
+		}
+	}
+	return append(out, d.rewritePriorQualifiers(decl.text))
+}
+
 func (d *drafter) currentAliases() map[string]string {
 	out := map[string]string{}
 	for key, im := range d.imports {
@@ -355,6 +415,12 @@ func (d *drafter) currentAliases() map[string]string {
 // forces an import to a fresh name; without them the next regeneration
 // cannot canonicalize the carried claim through the new import table.
 func (d *drafter) rewrittenPrivateClaim(text string) string {
+	return d.rewritePriorQualifiers(text)
+}
+
+// rewritePriorQualifiers moves qualifier prefixes in prior interface
+// text to the aliases used by this draft.
+func (d *drafter) rewritePriorQualifiers(text string) string {
 	replacements := map[string]string{}
 	for alias, key := range d.priorAliases {
 		if im, ok := d.imports[key]; ok {

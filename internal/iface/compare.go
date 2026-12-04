@@ -273,7 +273,12 @@ func checkTypeMember(m, w *Member) diag.List {
 			return diag.List{kindMismatch(m, w)}
 		}
 		if !alphaEqual(b.Type, ib.Type) {
-			diags.Add(typeMismatch(m, w))
+			diags.Add(diag.Error("E0603",
+				fmt.Sprintf("type `%s` aliases `%s` in the implementation but the interface declares `%s`", m.Name, ib.Type, b.Type)).
+				At(w.Sp).
+				Set("member", m.Name).
+				Set("interface_type", b.Type.String()).
+				Set("implementation_type", ib.Type.String()))
 		}
 		return diags
 	case nil:

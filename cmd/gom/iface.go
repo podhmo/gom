@@ -610,6 +610,7 @@ Flags:`)
 			}
 		}
 		var prior []byte
+		var priorSurface *iface.Package
 		if b, err := os.ReadFile(priorPath); err == nil {
 			prior = b
 			// The seed itself is a main-module interface artifact even
@@ -618,8 +619,11 @@ Flags:`)
 			// compile to be noticed.
 			rep.Diagnostics = append(rep.Diagnostics, diag.ScanUnknownGomDirectives(prior, priorPath)...)
 			srcs[priorPath] = prior
+			if r := compileInput(input{path: priorPath, src: prior, iface: true}, nil, gomi); r != nil && r.Typed != nil && !r.Diagnostics.HasError() {
+				priorSurface = iface.Surface(r.Typed)
+			}
 		}
-		draft := iface.Draft(g.srcs, prior)
+		draft := iface.DraftWithPriorSurface(g.srcs, prior, priorSurface)
 		if *out == "-" {
 			if _, err := stdout.Write(draft); err != nil {
 				writeErrs = append(writeErrs, fmt.Errorf("stdout: %w", err))
