@@ -48,6 +48,9 @@
 
 ### 開発体験 / 診断
 
+- [x] cross-phase error recoveryの suppression matrix と fixture規約を設計するか — wave83 lane Dで設計完了、damage分類・suppression matrix・fixture規約を作成（[設計](sketch/2026-12-04-wave83-lane-d-suppression-matrix-design.md)）
+- [x] error recovery suppression matrix（phase横断の回復とcascade抑制）を採用するか — wave84 lane Aで採用。resolve/check→patternまでの診断回復に限定し、lower/codegenはerror時gate維持（[decision](decisions/2026-12-04-error-recovery-suppression-matrix.md)、[検証](sketch/2026-12-04-wave84-lane-a-error-recovery-verify.md)）
+
 - [x] UTF-16 diagnostic position helper の dead API を残すか — **削除で決着・実装済み**（2026-12-03、wave78 lane U）。production caller 0件、LSP 復帰 decision なし、internal package で互換制約もなく再実装 cost がほぼゼロのため残さない（[decision](decisions/2026-12-03-utf16-position-helper-removal.md)、[検証](sketch/2026-12-03-wave78-lane-u-utf16-helper-verify.md)）
 
 - [x] 継続行らしき字下げ行の誤パースを専用診断に畳み込むか: **wave54 lane F として採択・調査済み**（2026-11-27、[prompts](sketch/2026-11-27-wave54-prompts.md)、[decision](decisions/2026-11-27-continuation-line-diagnostics.md)、[検証](sketch/2026-11-27-wave54-lane-f-continuation-diag-verify.md)）。専用診断への畳込みは見送り、先頭の E0402 が関数型かつ後続行が深い字下げのときだけ pipe/parens の note を付ける方針。実装済み（[検証](sketch/2026-11-28-wave55-lane-b-continuation-hint-verify.md)）
@@ -131,6 +134,8 @@
 - [x] imported Gom packageのgeneric ADTがtype-only useだけに現れる場合のconstructor metadata overlayを出せるようにするか: wave78 lane M1の残件。type declaration fieldにだけ現れconstructor useがない場合、unit内でowner variant payload shapeを再構成できずoverlayを出せない（schemaはdefining packageのregistrationから見える）。同じconcrete instantiationのproduction重複emitと長い1行registrationはwave81 lane Fで解消。goastではtype-only不足はconcrete `Option` instantiationが同unit内にあったため未観測（[goast適用結果](https://github.com/podhmo/gom/blob/bdcf03592d5f9202bb1c5d118bd6e86eea4a1767/docs/sketch/ja/2026-12-03-goast-main-update-fit.md)、[wave81 lane F検証](sketch/2026-12-03-wave81-lane-f-adt-metadata-emit-verify.md)）。wave82 lane Bで採用・実装済み（[wave82 lane B検証](sketch/2026-12-03-wave82-lane-b-imported-adt-overlay-verify.md)、[decision](decisions/2026-12-03-imported-adt-type-only-overlay.md)）
 
 ### 最適化
+
+- [x] multi-module buildでgoimport decode costを実測するか — wave83 lane Eで実測完了。8 module fixtureでmoduleあたり数ms・線形でhotspotなし、process-wide共有は見送り維持（[検証](sketch/2026-12-04-wave83-lane-e-decode-profile-verify.md)）
 
 - [x] generated-code performance suite を小さい pair benchmark から広げるか — close（2026-12-03、wave78 lane E3）。rotation/allocation中心の再測定では `n8p1rotate` 1.11x〜1.12xが再現したが約0.29ns/op・1.2x未満で、allocation workloadのB/op/allocs/op ratioは1.00x。大規模suite・memory profile・shape限定tuningは不採用、現行小さいpair benchmark維持（[decision](decisions/2026-12-03-generated-code-performance-suite-scope.md)、[検証](sketch/2026-12-03-wave78-lane-e3-bench-reevaluation-verify.md)）
 

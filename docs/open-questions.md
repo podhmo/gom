@@ -13,7 +13,6 @@
 
 ### 開発体験 / 診断
 
-- [ ] cross-phase error recoveryの suppression matrix と fixture規約を設計するか: wave82 lane Dではdriverだけの拡張で効果がなく、unresolved value/type/constructor/field、quiet meta、declaration dependency、pattern usefulness欠損の抑止設計が前提と分かった。matrix設計だけを行い実装はしない。wave83 lane Dとして採択済み（[wave82 lane D検証](sketch/2026-12-03-wave82-lane-d-error-recovery-verify.md)、[wave83 prompts](sketch/2026-12-03-wave83-prompts.md)）
 - [ ] `gom eval` / REPL を利用者へ公開するか: `internal/eval` は oracle としてあるが、Go interop や並行のカバー範囲が compiled より狭い。eval で返す式と compiled へ落とす式の境界、表示方法、REPL の需要が未決（PR #256 U9、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 
 - [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
@@ -24,7 +23,6 @@
 
 ### 最適化
 
-- [ ] multi-module buildでgoimport decode costを実測するか: process-wide decode共有はwave82 lane Eで不採用。再評価前に複数module contextを1 invocationでcompileする実規模fixtureでhotspotをprofileし、効果がなければ共有設計を再び見送る。wave83 lane Eとして採択済み（[wave82 lane E検証](sketch/2026-12-03-wave82-lane-e-goimport-decode-sharing-verify.md)、[wave83 prompts](sketch/2026-12-03-wave83-prompts.md)）
 
 
 ### ツール
@@ -34,7 +32,13 @@
 - [ ] `gom fix` でも `.gomi` 適合検査を走らせるか（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)）。2026-11-24 wave43 lane E で再確認 — 状況不変、保留を維持
 
 
-- [ ] error recovery suppression matrix（phase横断の回復とcascade抑制）を採用するか: wave83 lane Dで設計材料（damage分類・suppression matrix・fixture規約）を作成済み。採否は未決で、2〜3件のprototype fixtureで独立性原則が観測可能か確かめる再評価laneが前提（[設計](sketch/2026-12-04-wave83-lane-d-suppression-matrix-design.md)）
+- [ ] errorを含むunitで独立した宣言だけlower/codegenへ進めるか: **wave85 lane Aとして採択済み**。 wave84 lane Aではresolve/check→patternまでの診断回復を採用し、lowerはerror typed ASTがCore IR contractを満たさずE0901になるためgate維持とした。宣言依存graphで損傷宣言だけ除外する設計が必要（[lane A検証](sketch/2026-12-04-wave84-lane-a-error-recovery-verify.md)）
+- [ ] 同一type内の複数variantが同名payload slotを持つとき、inspect implementation jumpにvariant identityを配線するか: **wave85 lane Cとして採択済み**。 wave84 lane Eではowner typeまでを配線し、owner内で曖昧な場合はwrong target回避のため`.gomi` fallbackを維持した。実害があればvariant単位のidentityを検討する（[lane E検証](sketch/2026-12-04-wave84-lane-e-field-owner-wiring.md)）
+- [ ] `Go.Slice` / `Go.Map` / `Go.Any` などqualified builtin typeにもinspect hover説明を出すか: **wave85 lane Dとして採択済み**。 wave84 lane Dではspec 3.1のunqualified builtin typeに限定した（[lane D検証](sketch/2026-12-04-wave84-lane-d-primitive-type-definition.md)）
+
+- [ ] `gom info` が透明aliasのspellingを公開面で保持できるか: **wave85 lane Fの調査対象として採択済み**。 goast再評価では `type alias Mode = Int` が `Int` へ展開され、`parse_file` / mode constants の意図が `.gomi` では薄れた。public APIのalias spellingを保持するか、現行の実体型表記を正とするか未決（[goast再評価](https://github.com/podhmo/gom/blob/152a2531d87a7cc53b0dcb0d4dd282bac6d61f1e/docs/sketch/ja/2026-12-04-goast-main-update-recheck.md)）
+- [ ] 大きなpackageの`.gomi` private type claimを軽くするか: **wave85 lane Fの調査対象として採択済み**。 goast再評価では internal type を隠す explicit `//gom:private type ...` と private helper claim が大きく、再生成diffのnoiseと手入れ負荷になった。対象範囲の縮小、grouping、運用ルールのどれで改善するか未決（[goast再評価](https://github.com/podhmo/gom/blob/152a2531d87a7cc53b0dcb0d4dd282bac6d61f1e/docs/sketch/ja/2026-12-04-goast-main-update-recheck.md)）
+- [ ] `_test.gom` 移行で残った古い `<base>_test_test.go` artifactを検出・除去できるか: **wave85 lane Gとして採択済み**。 新旧生成物が両方あると同じ `Test*` のredeclarationになる。compiler/toolchainがwarningやcleanup候補を示すべきか未決（[goast再評価](https://github.com/podhmo/gom/blob/152a2531d87a7cc53b0dcb0d4dd282bac6d61f1e/docs/sketch/ja/2026-12-04-goast-main-update-recheck.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 
