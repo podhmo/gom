@@ -1,8 +1,10 @@
 # wave89 prompts
 
 - 日付: 2026-12-04
-- 状態: 草案（採否インタビュー未実施）
+- 状態: 採択済み（2026-12-05、podhmoインタビュー）
 - 入力: [wave88 round](2026-12-04-wave88-round.md)、TODO、open-questions
+
+実行順: A → B → C → D（podhmo確定）。wave88 closeoutが未mergeなら従来どおりchainする。
 
 ## lanes候補
 
