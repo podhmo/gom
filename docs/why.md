@@ -14,12 +14,21 @@ making explicit.
 | adding a state requires remembering every `switch` | exhaustive `match` reports the missing decision sites |
 | nil can mean absence, zero value, or an implementation leak | `Option` is the domain meaning; nil is quarantined at Go boundaries |
 | validation is repeated because nothing proves it happened | a narrower type can carry proof when construction is controlled |
+| positional arguments or omitted struct fields rely on convention | required labeled arguments and total record construction make intent part of the checked interface |
 | expected failure is hidden behind sentinel values or panics | expected failure is explicit `Result` data flow |
 
 These are design constraints, not merely syntax. They work best when the
 program can move domain facts into types, validate once at a boundary, and
 let exhaustive `match` expose every place affected by a later design
 change.
+
+Go cannot make a positional parameter explain its role at the call site,
+and a struct literal can omit a field that the surrounding design actually
+requires. Gom's `~name` parameters make important roles visible and
+mandatory at every call, while record construction must supply every
+declared field. The point is not verbosity for its own sake: names and
+totality are checked interface facts, so a later API change fails at the
+call site whose meaning must be revisited.
 
 ## Good fit
 
