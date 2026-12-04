@@ -148,6 +148,7 @@ import go "go/token"
 //gom:private fn parse_select_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn parse_simple_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn parse_simple_nonassign (p: Ref ParserState) (xs: ExprList1) (mode: SimpleStmtMode) -> ast.Stmt
+//gom:private fn parse_simple_start (p: Ref ParserState) -> SimpleStmtStart
 //gom:private fn parse_simple_stmt_mode (p: Ref ParserState) (mode: SimpleStmtMode) -> ast.Stmt
 //gom:private fn parse_slice_tail (p: Ref ParserState) (x: ast.Expr) (lbrack: token.Pos) (low: Option ast.Expr) -> ast.Expr
 //gom:private fn parse_stmt (p: Ref ParserState) -> ast.Stmt
@@ -223,6 +224,7 @@ import go "go/token"
 //gom:private type RangeLhs = | RangeKey ast.Expr | RangeKeyValue ast.Expr ast.Expr | RangeExcess RangeExcessLhs
 //gom:private type RangeOrSimple = | ParsedRangeClause RangeClause | ParsedSimpleStmt ast.Stmt
 //gom:private type SimpleStmtMode = | SimpleBasic | SimpleLabelOk
+//gom:private type SimpleStmtStart = | SimpleAssignStart ExprList1 token.Pos token.Token | SimpleNonassignStart ExprList1
 //gom:private type SwitchGuard = | SwitchExprGuard (Option ast.Stmt) | SwitchTypeGuard ast.Stmt
 //gom:private type SwitchHeader = { init: Option ast.Stmt, guard: Option ast.Stmt }
 //gom:private type TypeSpecParts = { type_params: Option (Ptr ast.FieldList), assign: Option token.Pos, typ: ast.Expr, }

@@ -1798,6 +1798,10 @@ type RangeOrSimple =
   | ParsedRangeClause RangeClause
   | ParsedSimpleStmt ast.Stmt
 
+type SimpleStmtStart =
+  | SimpleAssignStart ExprList1 token.Pos token.Token
+  | SimpleNonassignStart ExprList1
+
 fn expr_ident_opt (x: ast.Expr) -> Option (Ptr ast.Ident) = match x {
   ast.ExprIdent ident -> Some ident
   _ -> None
@@ -1863,24 +1867,25 @@ fn parse_simple_nonassign (p: Ref ParserState) (xs: ExprList1) (mode: SimpleStmt
   }
 }
 
-fn parse_simple_stmt_mode (p: Ref ParserState) (mode: SimpleStmtMode) -> ast.Stmt = {
+fn parse_simple_start (p: Ref ParserState) -> SimpleStmtStart = {
   let xs = parse_expr_list1 p
   let s0 = Ref.get p
   if is_assign_op s0.tok {
     let tok_pos = s0.pos
     let tok = s0.tok
     next p
-    parse_plain_assign_rhs p (expr_list1_to_list xs) tok_pos tok
-  } else { parse_simple_nonassign p xs mode }
+    SimpleAssignStart xs tok_pos tok
+  } else { SimpleNonassignStart xs }
 }
 
-fn parse_range_or_simple (p: Ref ParserState) -> RangeOrSimple = {
-  let xs = parse_expr_list1 p
-  let s0 = Ref.get p
-  if is_assign_op s0.tok {
-    let tok_pos = s0.pos
-    let tok = s0.tok
-    next p
+fn parse_simple_stmt_mode (p: Ref ParserState) (mode: SimpleStmtMode) -> ast.Stmt = match (parse_simple_start
+  p) {
+  SimpleAssignStart xs tok_pos tok -> parse_plain_assign_rhs p (expr_list1_to_list xs) tok_pos tok
+  SimpleNonassignStart xs -> parse_simple_nonassign p xs mode
+}
+
+fn parse_range_or_simple (p: Ref ParserState) -> RangeOrSimple = match parse_simple_start p {
+  SimpleAssignStart xs tok_pos tok -> {
     let sr = Ref.get p
     match range_assign_op_opt tok {
       Some op -> if sr.tok == token.RANGE {
@@ -1897,7 +1902,8 @@ fn parse_range_or_simple (p: Ref ParserState) -> RangeOrSimple = {
       } else { ParsedSimpleStmt (parse_plain_assign_rhs p (expr_list1_to_list xs) tok_pos tok) }
       None -> ParsedSimpleStmt (parse_plain_assign_rhs p (expr_list1_to_list xs) tok_pos tok)
     }
-  } else { ParsedSimpleStmt (parse_simple_nonassign p xs SimpleBasic) }
+  }
+  SimpleNonassignStart xs -> ParsedSimpleStmt (parse_simple_nonassign p xs SimpleBasic)
 }
 
 fn parse_simple_stmt (p: Ref ParserState) -> ast.Stmt = parse_simple_stmt_mode p SimpleBasic
