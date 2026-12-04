@@ -208,6 +208,8 @@
 
 - [x] 同一type内の複数variantが同名payload slotを持つとき、inspect implementation jumpにvariant identityを配線するか: **wave85 lane Cで配線を採用・実装**。実害例ではfallbackではなくwrong targetだったため、named variant payload slotへdeclaring constructor identityを載せ、implementation jumpはそのvariantだけを走査する（[decision](decisions/2026-12-04-variant-payload-ctor-identity.md)、[検証](sketch/2026-12-04-wave85-lane-c-variant-payload-ctor-identity.md)）
 
+- [x] `Go.Slice` / `Go.Map` / `Go.Any` などqualified builtin typeにもinspect hover説明を出すか: **wave85 lane Dで採用・実装**。definitionは捏造せず、`Go.Slice` / `Go.Map` / `Go.Any` はspec 8.3、`Go.FuncN` はspec 8.8への短いポインタをhover `doc` へ出す（[decision](decisions/2026-12-04-qualified-builtin-type-inspect-doc.md)、[検証](sketch/2026-12-04-wave85-lane-d-qualified-builtin-hover-verify.md)）
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject

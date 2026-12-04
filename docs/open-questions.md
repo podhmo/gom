@@ -33,8 +33,6 @@
 
 
 - [ ] errorを含むunitで独立した宣言だけlower/codegenへ進めるか: **wave85 lane Aとして採択済み**。 wave84 lane Aではresolve/check→patternまでの診断回復を採用し、lowerはerror typed ASTがCore IR contractを満たさずE0901になるためgate維持とした。宣言依存graphで損傷宣言だけ除外する設計が必要（[lane A検証](sketch/2026-12-04-wave84-lane-a-error-recovery-verify.md)）
-- [ ] `Go.Slice` / `Go.Map` / `Go.Any` などqualified builtin typeにもinspect hover説明を出すか: **wave85 lane Dとして採択済み**。 wave84 lane Dではspec 3.1のunqualified builtin typeに限定した（[lane D検証](sketch/2026-12-04-wave84-lane-d-primitive-type-definition.md)）
-
 - [ ] `gom info` が透明aliasのspellingを公開面で保持できるか: **wave85 lane Fの調査対象として採択済み**。 goast再評価では `type alias Mode = Int` が `Int` へ展開され、`parse_file` / mode constants の意図が `.gomi` では薄れた。public APIのalias spellingを保持するか、現行の実体型表記を正とするか未決（[goast再評価](https://github.com/podhmo/gom/blob/152a2531d87a7cc53b0dcb0d4dd282bac6d61f1e/docs/sketch/ja/2026-12-04-goast-main-update-recheck.md)）
 - [ ] 大きなpackageの`.gomi` private type claimを軽くするか: **wave85 lane Fの調査対象として採択済み**。 goast再評価では internal type を隠す explicit `//gom:private type ...` と private helper claim が大きく、再生成diffのnoiseと手入れ負荷になった。対象範囲の縮小、grouping、運用ルールのどれで改善するか未決（[goast再評価](https://github.com/podhmo/gom/blob/152a2531d87a7cc53b0dcb0d4dd282bac6d61f1e/docs/sketch/ja/2026-12-04-goast-main-update-recheck.md)）
 - [ ] `_test.gom` 移行で残った古い `<base>_test_test.go` artifactを検出・除去できるか: **wave85 lane Gとして採択済み**。 新旧生成物が両方あると同じ `Test*` のredeclarationになる。compiler/toolchainがwarningやcleanup候補を示すべきか未決（[goast再評価](https://github.com/podhmo/gom/blob/152a2531d87a7cc53b0dcb0d4dd282bac6d61f1e/docs/sketch/ja/2026-12-04-goast-main-update-recheck.md)）
