@@ -903,8 +903,11 @@ fn parse_type_instance (p: Ref ParserState) (typ: ast.Expr) -> ast.Expr = {
   } else { pack_index_expr typ lbrack args rbrack }
 }
 
-fn parse_qualified_ident (p: Ref ParserState) (ident0: Ptr ast.Ident) -> ast.Expr = {
-  let ident = if Ptr.is_nil ident0 { parse_ident p } else { ident0 }
+fn parse_qualified_ident (p: Ref ParserState) (ident0: Option (Ptr ast.Ident)) -> ast.Expr = {
+  let ident = match ident0 {
+    Some existing -> existing
+    None -> parse_ident p
+  }
   let s = Ref.get p
   let typ = if s.tok == token.PERIOD {
     next p
@@ -915,7 +918,7 @@ fn parse_qualified_ident (p: Ref ParserState) (ident0: Ptr ast.Ident) -> ast.Exp
   if s1.tok == token.LBRACK { parse_type_instance p typ } else { typ }
 }
 
-fn parse_type_name (p: Ref ParserState) -> ast.Expr = parse_qualified_ident p (Go.nil ())
+fn parse_type_name (p: Ref ParserState) -> ast.Expr = parse_qualified_ident p None
 
 fn finish_array_type (p: Ref ParserState) (lbrack: token.Pos) (len: Option ast.Expr) -> ast.Expr = {
   let _rbrack = expect p token.RBRACK
@@ -1468,11 +1471,11 @@ fn parse_struct_field_decl (p: Ref ParserState) -> Ptr ast.Field = {
       let base = if s1.tok == token.LPAREN {
         add_error p s1.pos "cannot parenthesize embedded type"
         next p
-        let typ = parse_qualified_ident p (Go.nil ())
+        let typ = parse_qualified_ident p None
         let s2 = Ref.get p
         if s2.tok == token.RPAREN { next p } else { () }
         typ
-      } else { parse_qualified_ident p (Go.nil ()) }
+      } else { parse_qualified_ident p None }
       (finish_struct_field
         p
         doc
@@ -1486,11 +1489,8 @@ fn parse_struct_field_decl (p: Ref ParserState) -> Ptr ast.Field = {
         let typ = if s1.tok == token.MUL {
           let star = s1.pos
           next p
-          ast.ExprStar (Ptr.make (ast.StarExpr {
-            star = star,
-            x = parse_qualified_ident p (Go.nil ()),
-          }))
-        } else { parse_qualified_ident p (Go.nil ()) }
+          ast.ExprStar (Ptr.make (ast.StarExpr { star = star, x = parse_qualified_ident p None }))
+        } else { parse_qualified_ident p None }
         let s2 = Ref.get p
         if s2.tok == token.RPAREN { next p } else { () }
         finish_struct_field p doc [] typ

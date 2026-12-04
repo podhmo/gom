@@ -138,7 +138,7 @@ import go "go/token"
 //gom:private fn parse_primary_expr (p: Ref ParserState) -> ast.Expr
 //gom:private fn parse_primary_tail (p: Ref ParserState) (x0: ast.Expr) -> ast.Expr
 //gom:private fn parse_primary_tail_count (p: Ref ParserState) (x0: ast.Expr) (n: Int) -> ast.Expr
-//gom:private fn parse_qualified_ident (p: Ref ParserState) (ident0: Ptr ast.Ident) -> ast.Expr
+//gom:private fn parse_qualified_ident (p: Ref ParserState) (ident0: Option (Ptr ast.Ident)) -> ast.Expr
 //gom:private fn parse_return_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn parse_select_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn parse_simple_stmt (p: Ref ParserState) -> ast.Stmt
