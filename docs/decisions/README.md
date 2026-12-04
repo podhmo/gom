@@ -385,6 +385,7 @@
 | [utf16-position-helper-removal](2026-12-03-utf16-position-helper-removal.md) | UTF-16 diagnostic position helper は残さず削除する | 採用・実装済み（wave78 lane U） |
 | [builtin-ctor-definition-source](2026-12-04-builtin-ctor-definition-source.md) | builtin `Option` / `Result` の constructor・type symbol に compiler-owned logical declaration source を definition として持たせる | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave83-lane-b-option-ctor-def-verify.md)） |
 | [builtin-type-inspect-doc](2026-12-04-builtin-type-inspect-doc.md) | declarationを持たないbuiltin typeにはinspect hoverの説明だけを出す | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave84-lane-d-primitive-type-definition.md)） |
+| [debugger-profiler-source-map-usefulness](2026-12-04-debugger-profiler-source-map-usefulness.md) | generated Go↔Gom source対応のdebugger/profilerでの有用性 | 採用（現行の`//line`対応は有用と確認。追加実装は見送り） |
 | [error-recovery-suppression-matrix](2026-12-04-error-recovery-suppression-matrix.md) | error recovery suppression matrixを採用しresolve/checkからpatternまで回復する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave84-lane-a-error-recovery-verify.md)） |
 | [error-unit-independent-lower](2026-12-04-error-unit-independent-lower.md) | errorを含むunitでは宣言単位のlower/codegenを行わない | 不採用（調査済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-a-independent-lower-verify.md)） |
 | [eval-repl-not-public-v1](2026-12-04-eval-repl-not-public-v1.md) | v1 では `gom eval` / REPL を公開しない | 採用（wave86 lane C の調査で決定、検証: [sketch](../sketch/2026-12-04-wave86-lane-c-eval-repl-investigation.md)） |
