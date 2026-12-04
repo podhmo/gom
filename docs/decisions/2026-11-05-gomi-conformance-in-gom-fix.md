@@ -1,6 +1,6 @@
 # `gom fix` で `.gomi` 適合検査を走らせる（見送り）
 
-- 状態: 不採用（未決に戻した — 価値が具体化した時点で再検討）
+- 状態: 不採用（定期再評価は終了 — interface診断へのsafe fix追加時のみ再検討）
 - 日付: 2026-11-05
 
 ## Context
@@ -24,3 +24,9 @@ E0601/E0604（`cmd/gom/iface.go` の missingInterface/strayInterface）は
 依然 safe fix を持たず、コンパイラの safe fix は E0402 の `ignore (...)`
 のみ — 適合検査を fix 候補プールに足しても観測差はゼロのまま。
 採用トリガー（interface 診断への safe fix 追加）は未到来。
+
+## 再確認（2026-12-04, wave87 lane C）
+
+状況不変。productionのsafe fixはE0402の`ignore (...)`とE0201のstdlib import挿入だが、E0601/E0603/E0604およびinterface compile診断は依然safe fixを持たない。`checkInterfaces`を`gom fix`の診断プールへ足しても`planFixes`で落ちるため観測差はゼロのままである。
+
+したがって定期再評価は終了する。再検討するのは、interface診断自体にsafe fixを追加する変更が入るときだけとする。採用時の形は従来どおり、診断を`planFixes`へだけ供給し、`gom fix`のstreamへdiagnosticsを出さず、壊れたcontractでapplyをgateしない。
