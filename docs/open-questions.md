@@ -17,6 +17,7 @@
 - [ ] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）
 - [ ] generated GoとGom source位置の対応をdebugger/profilerへ活かすか: `//line`とcompiler internal SourceMapは診断・panic位置へ使っているが、delveなどのdebuggerやGo profilerでの実用上の見え方は未検証。wave86 lane C reviewで、eval/REPLよりこちらが開発体験上の有望な方向と指摘された（[lane C検証](sketch/2026-12-04-wave86-lane-c-eval-repl-investigation.md)）
 - [ ] `gom inspect` の利用を `gom explain` や compile error messageから案内できるか: exact-position型確認は `gom inspect hover --loc FILE:LINE:COL --json` にあるが、利用者が存在に気づきにくい。どのerror code / explain entry / message detailに案内を載せるとnoiseなく発見できるかを決める（podhmo、2026-12-04）
+- [ ] compiler reportの人間向け表示を環境変数で既定化できるか: 現状は各commandの `-format text` だけでenv切替はない。`format` は既存flag/specの用語、`style` より適切。対象は生成artifactではなくcompiler reportなので `output` より `report` が正確。`GOM_REPORT_FORMAT=text` を第一候補に、`-format` との優先順位・不正値の扱い・対象commandを決める（podhmo、2026-12-04）
 
 
 
