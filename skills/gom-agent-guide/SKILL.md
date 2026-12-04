@@ -220,7 +220,10 @@ Go defined function type; construct with `{ visit = ... }` and call
 - **`match` is exhaustive** — a missing case is E0301 with concrete
   counterexamples; an unreachable arm is E0302. Nested constructor
   matches on the same stable local scrutinee narrow the constructors
-  used for E0301 in arm bodies and later arms. A guarded arm does not
+  used for E0301 in arm bodies and later arms. A plain root variable and
+  a root `pat as name` alias (both names in `x as y`) are aliases of the
+  scrutinee for this narrowing; payload and or-pattern-internal binders are
+  not. A guarded arm does not
   narrow later arms, though its body can use the positive fact that
   its pattern matched. Independently of narrowing, a guarded arm never
   counts as covering its own `match`. This narrowing affects only E0301 —
@@ -1066,7 +1069,7 @@ prints the pointer and exits 2).
 | `gom fix FILE...` | Apply the `safe` fixes diagnostics carry, including canonical insertion of a missing stdlib short-name import when the compiler proves that edit safe. |
 | `gom info [-o OUT] FILE\|DIR...` | Draft `.gomi` interfaces from implementations; `-o -` prints to stdout. `gom info <stdlib-short-name>` instead prints that stdlib package's existing `.gomi` read-only — the canonical way to inspect current stdlib `.gomi` members. `gom info <CapitalizedName>` prints a synthetic compiler-registered member inspection (`Chan`, `Task`, `Ptr`, `Array`, `Go.Map`, ...); it is read-only and not a valid `.gomi` seed. Name forms apply only when no same-named file/dir exists in the working directory. |
 | `gom guide [-o DIR] [FILE]` | List or print the `gom-agent-guide` / `idiomatic-gom` files embedded in this exact binary, or copy them into DIR for an agent-specific installation. Works offline and matches the installed toolchain version. |
-| `gom explain [CODE]` | Error-code explanations; no argument lists them all. |
+| `gom explain [CODE]` | Error-code explanations; no argument lists them all. `--concepts` lists the concept index, `--concept NAME` prints one concept card, and `--search QUERY` searches concepts by keyword/alias/related code. |
 | `gom inspect hover\|peek-def --loc FILE:LINE:COL --json` | Exact-position compiler-aware inspection as one JSON object (type/doc/hit span and a same-package or dependency definition span). Hits include value expressions/binders, type annotations, the written constructor name in constructor patterns, and non-punned field names in record literals/patterns (jumping to the field definition; imported fields jump through their owner type when the name is unique inside that owner; named variant payload slots also use their declaring constructor so same-named slots of sibling variants jump to the exact variant, falling back to `.gomi` when ambiguous). Builtin `Option`/`Result` constructors resolve to the compiler-owned `stdlib/prelude.gom` logical declarations; declarationless builtin types such as `Int`/`List` show a short spec 3.1 hover doc but no definition, and qualified builtin types `Go.Slice`/`Go.Map`/`Go.Any`/`Go.FuncN` show short spec 8.3/8.8 hover docs but no definition. Dependency definitions jump to a matching `.gom` implementation declaration (including function-valued `let`) when available and fall back to `.gomi`; references, rename, and workspace search are out of scope. |
 | `gom schema` | JSON Schema of the diagnostic stream. |
 | `gom list` | Print the current importable stdlib short names, one per line — query this rather than copying the list into notes. `-external` instead lists importable Gom packages of the working dir's module (main module + build list; walks the FS — module vendoring and workspace vendoring `go work vendor` both honored). |

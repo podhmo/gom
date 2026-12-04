@@ -43,7 +43,7 @@ mypkg/
 | `gom fix FILE...` | applies the fixes diagnostics mark `safe`. |
 | `gom info [-o OUT] FILE\|DIR ...` | draft/update `.gomi`; lowercase `gom info list` prints the existing stdlib `.gomi`, capitalized `gom info Chan` / `gom info Go.Map` prints synthetic compiler-registered members (not a `.gomi` seed). |
 | `gom guide [-o DIR] [FILE]` | embedded `gom-agent-guide` / `idiomatic-gom` snapshot: list, print, or copy it offline. |
-| `gom explain [CODE]` | error-code explanation(s). |
+| `gom explain [CODE]` | error-code explanation(s); `--concepts` / `--concept NAME` / `--search QUERY` inspect the concept catalog. |
 | `gom inspect hover\|peek-def --loc FILE:LINE:COL --json` | exact-position inspection as one JSON object: type/doc/hit span and a same-package or dependency definition span. Hits include value expressions/binders, type annotations, constructor names in constructor patterns, and non-punned field names in record literals/patterns. Dependency definitions jump to a matching `.gom` implementation declaration when available; field jumps use the owner type, named variant payload slots also use their declaring constructor, and ambiguous cases fall back to `.gomi`. Declarationless builtin types show a short hover doc but no definition — unqualified builtins point to spec 3.1, while `Go.Slice`/`Go.Map`/`Go.Any`/`Go.FuncN` point to spec 8.3/8.8. References, rename, and workspace search are out of scope. |
 | `gom schema` | JSON Schema of the message stream. |
 | `-format text` | human diagnostics instead of JSON on all the above. `GOM_REPORT_FORMAT=json|text` changes the default when `-format` is absent; explicit `-format` wins, invalid env warns and falls back to JSON. |
