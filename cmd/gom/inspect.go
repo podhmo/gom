@@ -628,9 +628,11 @@ func jumpToImplementation(sym *resolve.Symbol, cache map[string][]*syntax.File) 
 }
 
 // matchImplField reports the implementation jump target when d — a
-// type declaration — carries a field or named payload slot of
-// sym's name. Record bodies and sum-variant payloads are both
-// scanned; positional slots carry no name and never match.
+// type declaration — carries exactly one matching field or named
+// payload slot of sym. Record bodies and sum-variant payloads are both
+// scanned; positional slots carry no name and never match. A payload
+// slot carrying OwnerCtor is searched only in that variant: owner type
+// alone cannot distinguish same-named slots of sibling variants.
 func matchImplField(d syntax.Decl, sym *resolve.Symbol) (*implJumpTarget, bool) {
 	td, ok := d.(*syntax.TypeDecl)
 	if !ok {
@@ -639,9 +641,11 @@ func matchImplField(d syntax.Decl, sym *resolve.Symbol) (*implJumpTarget, bool) 
 	if sym.Owner != nil && (td.Name == nil || td.Name.Name != sym.Owner.Name) {
 		return nil, false
 	}
-	match := func(f *syntax.Field) (*implJumpTarget, bool) {
+	var hit *implJumpTarget
+	matches := 0
+	match := func(f *syntax.Field) {
 		if f.ParamName() != sym.Name {
-			return nil, false
+			return
 		}
 		sp := f.Span()
 		if f.Name != nil {
@@ -650,28 +654,33 @@ func matchImplField(d syntax.Decl, sym *resolve.Symbol) (*implJumpTarget, bool) 
 			sp = f.Label.Sp
 		}
 		doc := implDocOf(td.Doc)
-		return &implJumpTarget{file: sp.File, sp: sp, doc: doc}, true
+		matches++
+		if hit == nil {
+			hit = &implJumpTarget{file: sp.File, sp: sp, doc: doc}
+		}
 	}
 	switch body := td.Body.(type) {
 	case *syntax.RecordBody:
 		for i := range body.Fields {
-			if t, ok := match(&body.Fields[i]); ok {
-				return t, true
-			}
+			match(&body.Fields[i])
 		}
 	case *syntax.SumBody:
 		for i := range body.Variants {
 			v := &body.Variants[i]
+			if sym.OwnerCtor != nil && (v.Name == nil || v.Name.Name != sym.OwnerCtor.Name) {
+				continue
+			}
 			for j := range v.Params {
-				if t, ok := match(&v.Params[j]); ok {
-					return t, true
-				}
+				match(&v.Params[j])
 			}
 		}
 	case *syntax.AliasBody, *syntax.AbstractBody:
 		// Aliases and abstract types declare no fields.
 	}
-	return nil, false
+	if matches != 1 {
+		return nil, false
+	}
+	return hit, true
 }
 
 func parseImplGomFiles(dir string) []*syntax.File {

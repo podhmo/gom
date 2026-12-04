@@ -206,6 +206,8 @@
 
 - [x] `gom inspect` を reference index / rename / workspace search / registry doc searchへ広げるか: dependency `.gomi` definitionはwave75 lane Iでproduction統合済み。cross-package implementation jumpはwave79 lane Aで実装済み。wave80 lane Bのdogfoodではforward navigationには有効だったが、reverse navigationの頻度は示せずreference indexの採否を変える材料は得られなかった。renameは前提不足、workspace fuzzy searchはripgrepへの優位が見えず、registry doc searchは基盤欠如のまま。implementation jumpの3 gap（builtin module cwd依存、generalized `let` fallback、type/pattern位置未到達）はwave81 lane B/C/Dで解消したので、次は修正後のinspectをdogfoodしてreference indexの採否を再評価する。wave82 lane Aで現行forward navigation scope維持と決定（[lane B検証](sketch/2026-12-03-wave80-lane-b-inspect-jump-dogfood-verify.md)、[wave82 lane A検証](sketch/2026-12-03-wave82-lane-a-inspect-dogfood-verify.md)、[decision](decisions/2026-12-03-gom-inspect-reference-index-boundary.md)）
 
+- [x] 同一type内の複数variantが同名payload slotを持つとき、inspect implementation jumpにvariant identityを配線するか: **wave85 lane Cで配線を採用・実装**。実害例ではfallbackではなくwrong targetだったため、named variant payload slotへdeclaring constructor identityを載せ、implementation jumpはそのvariantだけを走査する（[decision](decisions/2026-12-04-variant-payload-ctor-identity.md)、[検証](sketch/2026-12-04-wave85-lane-c-variant-payload-ctor-identity.md)）
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject

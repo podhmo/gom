@@ -48,7 +48,7 @@ func (r *resolver) typeExprCtx(e syntax.TypeExpr, sc *scope, tv *tvScope, extern
 			r.typeExprCtx(e, sc, tv, extern)
 		}
 	case *syntax.TypeRecord:
-		r.bindFields(n.Fields, nil)
+		r.bindFields(n.Fields, nil, nil)
 		for i := range n.Fields {
 			r.typeExprCtx(n.Fields[i].Type, sc, tv, extern)
 		}

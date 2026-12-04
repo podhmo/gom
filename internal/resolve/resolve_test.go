@@ -256,6 +256,9 @@ func TestCtorResolution(t *testing.T) {
 	if rSym.Kind != KindField {
 		t.Fatalf("payload field kind = %v, want field", rSym.Kind)
 	}
+	if rSym.OwnerCtor != circleSym {
+		t.Fatalf("payload field owner ctor = %p, want Circle %p", rSym.OwnerCtor, circleSym)
+	}
 }
 
 func TestCtorPatternFieldNames(t *testing.T) {

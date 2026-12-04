@@ -808,3 +808,71 @@ fn main () -> Unit =
 		t.Fatalf("ctor payload definition = %#v, want implementation dep.gom", sym)
 	}
 }
+
+func TestInspectHoverImportedVariantPayloadUsesCtorIdentityForImplementationJump(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := writeFiles(t, map[string]string{
+		"dep/go.mod": "module example.com/dep\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"dep/dep.gomi": `package dep
+
+type Expr =
+  | Binary (x: Expr) (op: String) (y: Expr)
+  | Unary (x: Expr) (op: String)
+`,
+		"dep/dep.gom": `package dep
+
+type Expr =
+  | Binary (x: Expr) (op: String) (y: Expr)
+  | Unary (x: Expr) (op: String)
+`,
+		"app/go.mod": "module example.com/app\n\ngo 1.27\n\nrequire (\n\texample.com/dep v0.0.0\n\tgithub.com/podhmo/gom v0.0.0\n)\n\nreplace example.com/dep => ../dep\n\nreplace github.com/podhmo/gom => " + root + "\n",
+		"app/main.gom": `package main
+
+import dep "example.com/dep"
+
+fn leftmost (e: dep.Expr) -> dep.Expr = match e {
+  dep.Binary { x = left } -> left
+  dep.Unary { x = inner } -> inner
+}
+
+fn main () -> Unit = ()
+`,
+	})
+	mainLoc := filepath.Join(dir, "app", "main.gom")
+	depGom := filepath.Join(dir, "dep", "dep.gom")
+
+	hoverField := func(lineText string, line int) map[string]any {
+		t.Helper()
+		col := strings.Index(lineText, "x") + 1
+		loc := fmt.Sprintf("%s:%d:%d", mainLoc, line, col)
+		code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+		if code != 0 || errout != "" {
+			t.Fatalf("hover %s = code %d stderr %q, want success; out=%s", loc, code, errout, out)
+		}
+		var got map[string]any
+		if err := json.Unmarshal([]byte(out), &got); err != nil {
+			t.Fatalf("hover %s JSON: %v\n%s", loc, err, out)
+		}
+		sym, ok := got["symbol"].(map[string]any)
+		if !ok || sym["kind"] != "field" || sym["name"] != "x" {
+			t.Fatalf("symbol = %#v, want field x (full response %#v)", got["symbol"], got)
+		}
+		def, ok := sym["definition"].(map[string]any)
+		if !ok || def["file"] != depGom {
+			t.Fatalf("definition = %#v, want implementation dep.gom (full response %#v)", sym, got)
+		}
+		return def
+	}
+
+	binaryDef := hoverField(`  dep.Binary { x = left } -> left`, 6)
+	if start := binaryDef["start"].(map[string]any); start["line"] != float64(4) {
+		t.Fatalf("Binary x definition start = %#v, want line 4", start)
+	}
+	unaryDef := hoverField(`  dep.Unary { x = inner } -> inner`, 7)
+	if start := unaryDef["start"].(map[string]any); start["line"] != float64(5) {
+		t.Fatalf("Unary x definition start = %#v, want line 5 (not Binary's same-named payload)", start)
+	}
+}

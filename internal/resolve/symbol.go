@@ -107,6 +107,13 @@ type Symbol struct {
 	// unfiltered.
 	Owner *Symbol
 
+	// OwnerCtor, on a KindField symbol for a named variant payload slot,
+	// is the constructor declaring that slot. Owner alone cannot tell
+	// same-named payload slots of sibling variants apart; inspection uses
+	// the constructor identity to jump to the exact implementation field.
+	// Record fields and symbols minted before this metadata leave it nil.
+	OwnerCtor *Symbol
+
 	// Escapes is the per-parameter escape flags of a Gom function
 	// (spec 6.1, SC-2): Escapes[i] is true when the i-th flattened
 	// parameter may retain its argument. check's escape analysis
