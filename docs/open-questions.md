@@ -15,6 +15,7 @@
 
 - [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
 - [ ] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）
+- [ ] generated GoとGom source位置の対応をdebugger/profilerへ活かすか: `//line`とcompiler internal SourceMapは診断・panic位置へ使っているが、delveなどのdebuggerやGo profilerでの実用上の見え方は未検証。wave86 lane C reviewで、eval/REPLよりこちらが開発体験上の有望な方向と指摘された（[lane C検証](sketch/2026-12-04-wave86-lane-c-eval-repl-investigation.md)）
 
 
 
