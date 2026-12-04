@@ -1,9 +1,9 @@
-# wave86 prompts（草案・採否未確定）
+# wave86 prompts（採択済み）
 
 - 日付: 2026-12-04
 - 入力: [wave85 round](2026-12-04-wave85-round.md)、TODO、open-questions、implementation-gaps
 
-実行順案: A → B → C。採否はpodhmo確認後に確定する。
+実行順: A → B → C（podhmo確定）。A/B/Cすべて採用。
 
 ## lanes
 
@@ -18,7 +18,6 @@
 - lane Bでauto-generated exact claimの規則を変えること
 - lane Aでalias spellingを conformance 上の意味へ格上げすること
 
-## 採否インタビュー用の確認点
+## 採択記録
 
-1. lane A/Bは両方採用するか、どちらかだけに絞るか
-2. lane C（eval/REPL）は今回採用するか、再び繰り越すか
+2026-12-04、podhmoによりA/B/Cすべて採用。実行順はA → B → C。lane Cのeval/REPL公開は採否調査として実施し、公開を約束するものではない。

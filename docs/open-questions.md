@@ -13,7 +13,7 @@
 
 ### 開発体験 / 診断
 
-- [ ] `gom eval` / REPL を利用者へ公開するか: `internal/eval` は oracle としてあるが、Go interop や並行のカバー範囲が compiled より狭い。eval で返す式と compiled へ落とす式の境界、表示方法、REPL の需要が未決（PR #256 U9、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
+- [ ] `gom eval` / REPL を利用者へ公開するか: **wave86 lane Cとして採択済み**。`internal/eval` は oracle としてあるが、Go interop や並行のカバー範囲が compiled より狭い。eval で返す式と compiled へ落とす式の境界、表示方法、REPL の需要が未決（PR #256 U9、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)、[wave86 prompts](sketch/2026-12-04-wave86-prompts.md)）
 
 - [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
 - [ ] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）
@@ -32,8 +32,8 @@
 - [ ] `gom fix` でも `.gomi` 適合検査を走らせるか（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)）。2026-11-24 wave43 lane E で再確認 — 状況不変、保留を維持
 
 
-- [ ] `gom info` がprior `.gomi` の透明alias spellingを公開面で保持できるか: wave85 lane Fで調査済み。compiler coreへalias provenanceを残すのは過大なので、次は同packageのarity-0 transparent aliasに限定し、expanded signatureが変わらない範囲でprior公開宣言のspellingをcarryするprototypeを検討する（[lane F調査](sketch/2026-12-04-wave85-lane-f-gomi-regeneration-load.md)）
-- [ ] durableな短いprivate-name claimを導入するか: wave85 lane Fで調査済み。`//gom:private type T` をauthor-writtenなdurable claimとして解釈するprototypeを先に検討し、`fn` / `let` のname-only形は別decisionへ分ける。auto-generated exact claimは現行維持の方向（[lane F調査](sketch/2026-12-04-wave85-lane-f-gomi-regeneration-load.md)）
+- [ ] `gom info` がprior `.gomi` の透明alias spellingを公開面で保持できるか: **wave86 lane Aとして採択済み**。wave85 lane Fで調査済み。compiler coreへalias provenanceを残すのは過大なので、同packageのarity-0 transparent aliasに限定し、expanded signatureが変わらない範囲でprior公開宣言のspellingをcarryするprototypeを検討する（[lane F調査](sketch/2026-12-04-wave85-lane-f-gomi-regeneration-load.md)、[wave86 prompts](sketch/2026-12-04-wave86-prompts.md)）
+- [ ] durableな短いprivate-name claimを導入するか: **wave86 lane Bとして採択済み**。wave85 lane Fで調査済み。`//gom:private type T` をauthor-writtenなdurable claimとして解釈するprototypeを先に検討し、`fn` / `let` のname-only形は別decisionへ分ける。auto-generated exact claimは現行維持の方向（[lane F調査](sketch/2026-12-04-wave85-lane-f-gomi-regeneration-load.md)、[wave86 prompts](sketch/2026-12-04-wave86-prompts.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 
