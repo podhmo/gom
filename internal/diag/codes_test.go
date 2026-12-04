@@ -130,6 +130,43 @@ func TestWellFormed(t *testing.T) {
 	}
 }
 
+// TestInspectGuidanceEntries pins the curated set whose explanations
+// point at exact-position inspection. The guidance is deliberately
+// limited to codes where type inspection helps the next action and the
+// useful inspect target can be described precisely.
+func TestInspectGuidanceEntries(t *testing.T) {
+	withGuidance := []diag.Code{
+		"E0304", "E0306", "E0307", "E0308", "E0309",
+		"E0401", "E0404", "E0406", "E0408", "E0409", "E0410", "E0411", "E0418",
+		"E0502", "E0507", "E0508", "E0509", "E0510", "E0511", "E0514",
+	}
+	for _, code := range withGuidance {
+		info, ok := diag.LookupCode(code)
+		if !ok {
+			t.Errorf("%s not registered", code)
+			continue
+		}
+		if !strings.Contains(info.Explanation, "gom inspect hover --loc FILE:LINE:COL --json") {
+			t.Errorf("%s explanation lacks the inspect command", code)
+		}
+		if !strings.Contains(info.Explanation, "compile_ok") {
+			t.Errorf("%s explanation lacks the best-effort compile_ok caveat", code)
+		}
+	}
+
+	withoutGuidance := []diag.Code{"E0301", "E0402", "E0403", "E0407", "E0513"}
+	for _, code := range withoutGuidance {
+		info, ok := diag.LookupCode(code)
+		if !ok {
+			t.Errorf("%s not registered", code)
+			continue
+		}
+		if strings.Contains(info.Explanation, "gom inspect hover") {
+			t.Errorf("%s explanation should not carry inspect guidance", code)
+		}
+	}
+}
+
 // TestErrorCodesDocInSync keeps docs/error-codes.md identical to the
 // rendered table. Regenerate with:
 //
