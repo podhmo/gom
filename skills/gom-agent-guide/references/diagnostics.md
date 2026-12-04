@@ -18,7 +18,10 @@ JSON object per line:
   `1` error diagnostics, `2` usage error / internal failure /
   unreadable input.
 - `-format text` renders the same diagnostics for humans
-  (`error[E0301]: ...` with source snippets and notes). That rendering
+  (`error[E0301]: ...` with source snippets and notes). On commands with
+  `-format`, `GOM_REPORT_FORMAT=json|text` changes the default when the flag
+  is absent; an explicit `-format` wins, and an invalid env value warns on
+  stderr and falls back to JSON. The text rendering
   sanitizes human-facing free text and source snippets against terminal
   controls: C0 controls become visible control pictures (newline in note/
   fix free text becomes `␊`), DEL becomes `␡`, C1 becomes `�`, and tabs

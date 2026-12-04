@@ -400,11 +400,12 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 Flags:`)
 		fs.PrintDefaults()
 	}
-	format := fs.String("format", "json", "diagnostic format: json or text")
+	format := reportFormatFlag(fs)
 	out := fs.String("o", "", "output file (single package) or directory; \"-\" for stdout")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
+	warnInvalidReportFormatEnv(fs, stderr, fs.Name())
 	if err := checkFormat(*format); err != nil {
 		fmt.Fprintf(stderr, "gom info: %v\n", err)
 		return diag.ExitInternal

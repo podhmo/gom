@@ -830,7 +830,7 @@ test "rendered items" {
 
 ## 12. コンパイラのメッセージ形式
 
-コンパイラが出すメッセージ（エラー・警告・注記・ビルド結果の集計）は、既定で JSON Lines（1 行に 1 つの JSON オブジェクト）として標準出力に書く。人間向けの表示は `--format text` で切り替える。生成される `.go` ファイルには関係しない。
+コンパイラが出すメッセージ（エラー・警告・注記・ビルド結果の集計）は、既定で JSON Lines（1 行に 1 つの JSON オブジェクト）として標準出力に書く。人間向けの表示は `--format text` で切り替える。生成される `.go` ファイルには関係しない。`-format` を持つ compiler report command では、環境変数 `GOM_REPORT_FORMAT=json|text` が `-format` 未指定時の既定を変える。明示した `-format` が常に優先する。`GOM_REPORT_FORMAT` が `json` / `text` 以外の値なら、その command は stderr へ warning を出して JSON Lines へ fallback する（`-format` 明示時は env を使わず warning も出さない）。値の大小文字は正規化しない。
 
 ```json
 {

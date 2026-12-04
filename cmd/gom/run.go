@@ -64,10 +64,11 @@ func runGomRunWithHooks(args []string, stdout, stderr io.Writer, hooks *runChild
 Flags:`)
 		fs.PrintDefaults()
 	}
-	format := fs.String("format", "json", "diagnostic format: json or text")
+	format := reportFormatFlag(fs)
 	if err := fs.Parse(gomArgs); err != nil {
 		return flagError(err)
 	}
+	warnInvalidReportFormatEnv(fs, stderr, fs.Name())
 	if err := checkFormat(*format); err != nil {
 		fmt.Fprintf(stderr, "gom run: %v\n", err)
 		return diag.ExitInternal

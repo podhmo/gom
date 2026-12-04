@@ -46,7 +46,7 @@ mypkg/
 | `gom explain [CODE]` | error-code explanation(s). |
 | `gom inspect hover\|peek-def --loc FILE:LINE:COL --json` | exact-position inspection as one JSON object: type/doc/hit span and a same-package or dependency definition span. Hits include value expressions/binders, type annotations, constructor names in constructor patterns, and non-punned field names in record literals/patterns. Dependency definitions jump to a matching `.gom` implementation declaration when available; field jumps use the owner type, named variant payload slots also use their declaring constructor, and ambiguous cases fall back to `.gomi`. Declarationless builtin types show a short hover doc but no definition — unqualified builtins point to spec 3.1, while `Go.Slice`/`Go.Map`/`Go.Any`/`Go.FuncN` point to spec 8.3/8.8. References, rename, and workspace search are out of scope. |
 | `gom schema` | JSON Schema of the message stream. |
-| `-format text` | human diagnostics instead of JSON on all the above. |
+| `-format text` | human diagnostics instead of JSON on all the above. `GOM_REPORT_FORMAT=json|text` changes the default when `-format` is absent; explicit `-format` wins, invalid env warns and falls back to JSON. |
 
 `gomi` was renamed `info` — `gom gomi` prints the pointer and exits
 2. Everything in the table above is implemented.
