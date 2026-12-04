@@ -212,9 +212,13 @@ increments replace primitive encodings with domain alternatives: simple
 statement parsing modes/results are sum types rather than integer modes plus a
 boolean, parser comment slots use `Option` internally rather than nil comment
 sentinels, and for headers distinguish classic three-part headers from range
-headers as a sum type. Each increment is oracle-checked at 259 tests passing /
-1 skipped. Broader control-flow tree restructuring is intentionally left for
-the modernization layer.
+headers as a sum type. The continuation structures switch headers as explicit
+initializer/guard values with a closed expression-vs-type-switch guard
+classification, and splits raw parameter-declaration alternatives from the
+narrowed named-parameter form used after type distribution. Each increment is
+oracle-checked at 259 tests passing / 1 skipped. Broader control-flow tree
+restructuring, including the unary-`range` assignment encoding, is
+intentionally left for the modernization layer.
 
 ## TODO before calling the experiment complete
 

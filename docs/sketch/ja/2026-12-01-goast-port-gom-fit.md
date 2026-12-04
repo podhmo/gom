@@ -322,3 +322,12 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 
 `origin/main` の Go 相互運用更新を goast stack に適用した結果は [2026-12-03-goast-main-update-fit.md](2026-12-03-goast-main-update-fit.md) に分けた。cyclic visitor type、ADT metadata reverse adapter、slice/map surface、`gom inspect` の実用性を再評価している。
 
+## 追記: parser idiomatic refactor の継続で見えたこと (2026-12-04)
+
+- switch header は `init` と `guard` の independent な optional slot として `SwitchHeader` にまとめ、guard の意味判定は `SwitchGuard` の closed sum に分けた。これにより Go 側の `s1` / `s2` を入れ替える local `Ref` と、type switch 判定 boolean の横に statement を持つ表現を消せた。`expected ':=', found '='` の診断は分類時に一度だけ出す形を保て、oracle は変わらなかった。
+- `ParamPart` は `Option name` / `Option type` の相関 record ではなく、parse 直後の raw alternative (`ParamNamed` / `ParamNameOnly` / `ParamTypeOnly`) にすると自然だった。さらに右から左へ type を配布した後は `NamedParam` へ narrowing でき、empty field 判定や `None` 用の dummy `_` fallback を消せた。複数引数の variant constructor は curried type として inspect にも出るので、この粒度の ADT 化は compiler / tooling の両方で扱いやすい。
+- 型を分けたことで、type parameter 宣言側に残っていた旧 record literal (`{ name = Some ..., typ = Some ... }`) が E0401 として露出した。closed sum への置き換えは exhaustive match だけでなく、record shape が変わったことで残存 construction site も見つけやすい。
+- `gom inspect` は新しく足した multi-arg constructor (`ParamNamed`) の使用位置から variant definition へ jump できた。`SwitchHeader` の type occurrence から record definition への jump も効いた。大きな parser file の中で局所 refactor を追う用途では、forward navigation の不足感はかなり小さい。
+- `.gomi` の `//gom:private` claim は宣言名だけでなく signature/representation まで含むため、internal function や type の形を変えると古い claim が効かなくなり、`gom info` の draft では public API 側へ出てくる。今回も `parse_param_decl` / `distribute_param_types_loop` / `ParamPart` 周辺を手で追従させた。内部 refactor を重ねる実験では、private claim を名前だけで carry するか、signature 変更時に warning を出す仕組みがないと運用負荷になる。
+- generated `.go` を `experiments/goast` 内から `gom test parser` で再生成すると `//line` が `parser/parser.gom` 系へ変わり、repo root から生成した artifact と無関係な大差分になる。repo root から `gom test experiments/goast/parser` で再生成すればよいが、invocation directory で出力が変わるのは生成物を commit する workflow では noise になる。
+
