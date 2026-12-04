@@ -209,8 +209,10 @@ func rootAliases(p check.Pat) []*resolve.Symbol {
 			syms = append(syms, v.Sym)
 		}
 		return syms
-	default:
+	case *check.WildPat, *check.LitPat, *check.CtorPat, *check.TuplePat, *check.RecordPat, *check.ListPat, *check.OrPat, *check.TypePat:
 		return nil
+	default:
+		panic("unreachable")
 	}
 }
 
