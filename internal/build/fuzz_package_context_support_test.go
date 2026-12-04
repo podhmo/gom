@@ -75,12 +75,7 @@ fn use_box () -> Int = {
 }
 `)
 	case 1:
-		return []byte(`package m
-
-import "example.com/fuzzctx/dep"
-
-fn use () -> Int = dep.bump (dep.answer ())
-`)
+		return []byte("package m\n\nimport \"" + packageContextDependencyPath + "\"\n\nfn use () -> Int = dep.bump (dep.answer ())\n")
 	default:
 		return []byte(`package m
 
