@@ -116,7 +116,12 @@ Flags:`)
 		if syntax.IsTestOnlyFile(in.path) {
 			// A `_test.gom` source owns the natural `_test.go` output
 			// name. Every declaration already lives in Output.TestSource;
-			// there is no production half to write under gom test.
+			// there is no production half to write under gom test. The
+			// pre-file-level-test layout emitted `<base>_test_test.go` for
+			// the same source; remove that compiler-generated artifact so
+			// old and new outputs cannot redeclare the same Test functions.
+			legacy := strings.TrimSuffix(dst, ".go") + "_test.go"
+			removeStaleGenerated(legacy, &writeErrs)
 			switch {
 			case r.Output.TestSource != nil:
 				if err := writeGenerated(dst, r.Output.TestSource); err != nil {

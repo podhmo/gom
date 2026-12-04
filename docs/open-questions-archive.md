@@ -210,6 +210,8 @@
 
 - [x] `Go.Slice` / `Go.Map` / `Go.Any` などqualified builtin typeにもinspect hover説明を出すか: **wave85 lane Dで採用・実装**。definitionは捏造せず、`Go.Slice` / `Go.Map` / `Go.Any` はspec 8.3、`Go.FuncN` はspec 8.8への短いポインタをhover `doc` へ出す（[decision](decisions/2026-12-04-qualified-builtin-type-inspect-doc.md)、[検証](sketch/2026-12-04-wave85-lane-d-qualified-builtin-hover-verify.md)）
 
+- [x] `_test.gom` 移行で残った古い `<base>_test_test.go` artifactを検出・除去できるか: **wave85 lane Gで自動削除を採用・実装**。gom generated markerを持つ旧layout artifactは `gom test` が削除し、markerのない手書きfileは触れない（[decision](decisions/2026-12-04-stale-test-gom-artifact-cleanup.md)、[検証](sketch/2026-12-04-wave85-lane-g-stale-test-artifact-verify.md)）
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject
