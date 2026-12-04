@@ -1200,48 +1200,70 @@ fn distribute_param_types_loop (p: Ref ParserState) (rev_parts: List ParamPart) 
   }
 }
 
-fn sanitize_ellipsis_type (p: Ref ParserState) (typ: ast.Expr) (index: Int) (count: Int) (dddok: Bool) (reported: Bool) -> (
+type EllipsisPolicy =
+  | EllipsisPermitted
+  | EllipsisRejected
+
+type EllipsisDiagnosticState =
+  | EllipsisUnreported
+  | EllipsisReported
+
+fn ellipsis_permitted (policy: EllipsisPolicy) -> Bool = match policy {
+  EllipsisPermitted -> true
+  EllipsisRejected -> false
+}
+
+fn sanitize_ellipsis_type (p: Ref ParserState) (typ: ast.Expr) (index: Int) (count: Int) (policy: EllipsisPolicy) (reported: EllipsisDiagnosticState) -> (
   ast.Expr,
-  Bool,
+  EllipsisDiagnosticState,
 ) = match typ {
-  ast.ExprEllipsis ell -> if not dddok || index + 1 < count {
-    if not reported {
-      let msg = if dddok { "can only use ... with final parameter" } else { "invalid use of ..." }
-      add_error p ((Ptr.get ell).ellipsis) msg
-    } else { () }
-    (ast.ExprBad (Ptr.make (ast.BadExpr { from = ast.expr_pos typ, to = ast.expr_end typ })), true)
+  ast.ExprEllipsis ell -> if not (ellipsis_permitted policy) || index + 1 < count {
+    match reported {
+      EllipsisUnreported -> {
+        let msg = match policy {
+          EllipsisPermitted -> "can only use ... with final parameter"
+          EllipsisRejected -> "invalid use of ..."
+        }
+        add_error p ((Ptr.get ell).ellipsis) msg
+      }
+      EllipsisReported -> ()
+    }
+    (
+      ast.ExprBad (Ptr.make (ast.BadExpr { from = ast.expr_pos typ, to = ast.expr_end typ })),
+      EllipsisReported,
+    )
   } else { (typ, reported) }
   _ -> (typ, reported)
 }
 
-fn sanitize_ellipsis_loop (p: Ref ParserState) (parts: List ParamPart) (index: Int) (count: Int) (dddok: Bool) (reported: Bool) (acc: List ParamPart) -> List ParamPart = match parts {
+fn sanitize_ellipsis_loop (p: Ref ParserState) (parts: List ParamPart) (index: Int) (count: Int) (policy: EllipsisPolicy) (reported: EllipsisDiagnosticState) (acc: List ParamPart) -> List ParamPart = match parts {
   [] -> List.rev acc
   [part, ..rest] -> {
     let (part2, reported2) = match part {
       ParamNamed name typ -> {
-        let (typ2, reported1) = sanitize_ellipsis_type p typ index count dddok reported
+        let (typ2, reported1) = sanitize_ellipsis_type p typ index count policy reported
         (ParamNamed name typ2, reported1)
       }
       ParamTypeOnly typ -> {
-        let (typ2, reported1) = sanitize_ellipsis_type p typ index count dddok reported
+        let (typ2, reported1) = sanitize_ellipsis_type p typ index count policy reported
         (ParamTypeOnly typ2, reported1)
       }
       ParamNameOnly _ -> (part, reported)
     }
-    sanitize_ellipsis_loop p rest (index + 1) count dddok reported2 [part2, ..acc]
+    sanitize_ellipsis_loop p rest (index + 1) count policy reported2 [part2, ..acc]
   }
 }
 
-fn sanitize_named_ellipsis_loop (p: Ref ParserState) (parts: List NamedParam) (index: Int) (count: Int) (dddok: Bool) (reported: Bool) (acc: List NamedParam) -> List NamedParam = match parts {
+fn sanitize_named_ellipsis_loop (p: Ref ParserState) (parts: List NamedParam) (index: Int) (count: Int) (policy: EllipsisPolicy) (reported: EllipsisDiagnosticState) (acc: List NamedParam) -> List NamedParam = match parts {
   [] -> List.rev acc
   [part, ..rest] -> {
-    let (typ2, reported2) = sanitize_ellipsis_type p part.typ index count dddok reported
+    let (typ2, reported2) = sanitize_ellipsis_type p part.typ index count policy reported
     (sanitize_named_ellipsis_loop
       p
       rest
       (index + 1)
       count
-      dddok
+      policy
       reported2
       [{ part with typ = typ2 }, ..acc])
   }
@@ -1288,7 +1310,7 @@ fn group_named_params_loop (parts: List NamedParam) (acc: List (Ptr ast.Field)) 
   }
 }
 
-fn params_to_fields (p: Ref ParserState) (closing: token.Token) (dddok: Bool) (pos0: token.Pos) (parts: List ParamPart) -> List (Ptr ast.Field) = {
+fn params_to_fields (p: Ref ParserState) (closing: token.Token) (policy: EllipsisPolicy) (pos0: token.Pos) (parts: List ParamPart) -> List (Ptr ast.Field) = {
   let count = List.length parts
   let tparams = closing == token.RBRACK
   let (named, typed) = count_param_parts_loop parts 0 0
@@ -1318,17 +1340,17 @@ fn params_to_fields (p: Ref ParserState) (closing: token.Token) (dddok: Bool) (p
     } else { () }
   }
   if named == 0 {
-    let parts2 = sanitize_ellipsis_loop p parts 0 count dddok false []
+    let parts2 = sanitize_ellipsis_loop p parts 0 count policy EllipsisUnreported []
     unnamed_param_fields_loop parts2 []
   } else {
-    let parts2 = sanitize_named_ellipsis_loop p named_parts 0 count dddok false []
+    let parts2 = sanitize_named_ellipsis_loop p named_parts 0 count policy EllipsisUnreported []
     group_named_params_loop parts2 []
   }
 }
 
-fn parse_parameter_list (p: Ref ParserState) (closing: token.Token) (dddok: Bool) -> List (Ptr ast.Field) = {
+fn parse_parameter_list (p: Ref ParserState) (closing: token.Token) (policy: EllipsisPolicy) -> List (Ptr ast.Field) = {
   let pos0 = (Ref.get p).pos
-  params_to_fields p closing dddok pos0 (parse_param_parts_loop p closing [])
+  params_to_fields p closing policy pos0 (parse_param_parts_loop p closing [])
 }
 
 fn parse_param_parts_after_first_loop (p: Ref ParserState) (closing: token.Token) (acc: List ParamPart) -> List ParamPart = {
@@ -1349,7 +1371,9 @@ fn parse_param_parts_after_first_loop (p: Ref ParserState) (closing: token.Token
 fn parse_type_parameters (p: Ref ParserState) -> Ptr ast.FieldList = {
   let lbrack = expect p token.LBRACK
   let s = Ref.get p
-  let fields = if s.tok == token.RBRACK { [] } else { parse_parameter_list p token.RBRACK false }
+  let fields = if s.tok == token.RBRACK { [] } else {
+    parse_parameter_list p token.RBRACK EllipsisRejected
+  }
   let rbrack = expect p token.RBRACK
   Ptr.make (ast.FieldList { opening = lbrack, list = slice_of_list fields, closing = rbrack })
 }
@@ -1357,7 +1381,7 @@ fn parse_type_parameters (p: Ref ParserState) -> Ptr ast.FieldList = {
 fn parse_type_parameters_after_first (p: Ref ParserState) (lbrack: token.Pos) (first: Ptr ast.Ident) -> Ptr ast.FieldList = {
   let first_part = parse_type_param_after_name p first
   let parts = parse_param_parts_after_first_loop p token.RBRACK [first_part]
-  let fields = params_to_fields p token.RBRACK false ((Ptr.get first).name_pos) parts
+  let fields = params_to_fields p token.RBRACK EllipsisRejected ((Ptr.get first).name_pos) parts
   let rbrack = expect p token.RBRACK
   Ptr.make (ast.FieldList { opening = lbrack, list = slice_of_list fields, closing = rbrack })
 }
@@ -1368,7 +1392,10 @@ fn parse_parameters (p: Ref ParserState) (result: Bool) -> Ptr ast.FieldList = {
     let lparen = expect p token.LPAREN
     let s1 = Ref.get p
     let fields = if s1.tok == token.RPAREN { [] } else {
-      parse_parameter_list p token.RPAREN (not result)
+      (parse_parameter_list
+        p
+        token.RPAREN
+        (if result { EllipsisRejected } else { EllipsisPermitted }))
     }
     let rparen = expect p token.RPAREN
     Ptr.make (ast.FieldList { opening = lparen, list = slice_of_list fields, closing = rparen })
@@ -2620,7 +2647,8 @@ fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> TypeSpecPa
       match first_part_opt {
         Some first_part -> {
           let parts = parse_param_parts_after_first_loop p token.RBRACK [first_part]
-          let fields = params_to_fields p token.RBRACK false ((Ptr.get first).name_pos) parts
+          let fields =
+            params_to_fields p token.RBRACK EllipsisRejected ((Ptr.get first).name_pos) parts
           let rbrack = expect p token.RBRACK
           let type_params =
             Ptr.make (ast.FieldList {
