@@ -217,6 +217,14 @@
 
 - [x] errorを含むunitで独立した宣言だけlower/codegenへ進めるか: **wave85 lane Aで不採用**。宣言依存graphとfiltered lower/codegen unitの設計費用に対し、`.gomi` output withholdingとpackage main artifact価値の薄さから現行unit gateを維持する（[decision](decisions/2026-12-04-error-unit-independent-lower.md)、[検証](sketch/2026-12-04-wave85-lane-a-independent-lower-verify.md)）
 
+- [x] prior `.gomi` alias spelling carryを parameterized/imported alias や attribute 付き宣言へ広げるか: **same-package parameterized aliasと`@method` carryは採用、imported alias carryは見送り**（wave87 lane A、2026-12-04、[decision](decisions/2026-12-04-gomi-alias-carry-parameterized-method.md)、[検証](sketch/2026-12-04-wave87-lane-a-alias-carry-extension-verify.md)）。`@extern`は`.gomi`では無効なのでcarry対象になり得ない
+
+- [x] `fn` / `let` にname-only durable private claimを導入するか: **導入しない**（wave87 lane B、2026-12-04、[decision](decisions/2026-12-04-gomi-value-durable-private-claim-deferred.md)、[調査](sketch/2026-12-04-wave87-lane-b-value-durable-private-claim-investigation.md)）。exact canonical claimを維持し、drift noiseと明確なkind semanticsが観測されたら再検討する
+
+- [x] `gom fix` でも `.gomi` 適合検査を走らせるか: **走らせない現行を維持し、定期再評価を終了**（wave87 lane C、2026-12-04、[decision](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)、[調査](sketch/2026-12-04-wave87-lane-c-fix-gomi-conformance-recheck.md)）。interface診断にsafe fixが入ったときだけ再検討する
+
+- [x] generated GoとGom source位置の対応をdebugger/profilerへ活かすか: **現行の`//line`対応は有用と確認し、追加実装は見送り**（wave87 lane D、2026-12-04、[decision](decisions/2026-12-04-debugger-profiler-source-map-usefulness.md)、[probe](sketch/2026-12-04-wave87-lane-d-sourcemap-debug-profiler-probe.md)）。Delveのbreakpoint/source/stepping/局所変数とpprofの`.gom`行帰属を確認した
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject

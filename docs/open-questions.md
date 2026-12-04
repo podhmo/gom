@@ -8,32 +8,18 @@
 
 - [ ] stdlib `str` の最小面を超える文字列操作を広げるか: wave48 lane E で byte length/index/range と `runes` は stdlib package `str` に決着したが、`fold_chars` 相当の中間 List を作らない走査、panic しない slice、Unicode 一般処理は未提供。PR #256 F1 の組み込み `String` module 案自体は採用済み decision と競合するため戻さない（[decision](decisions/2026-11-26-string-byte-surface.md)、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)）
 - [ ] Option を Result へ畳む traverse 系 helper を追加するか: wave49 lane C では `Result.sequence` / `List.traverse_result` の採用が決まり、配置も `Result.sequence` を compiler-owned forwarding member にする方向へ絞った。Option 側 helper は需要と命名が弱く今回は見送り（[prompts](sketch/2026-11-27-wave49-prompts.md)）
-- [ ] match narrowing の残りの精度化をどこまで入れるか: same-scrutinee root constructor narrowing 以外に、guard 条件解析、literal/field path narrowing、複数 partial payload alternative の合成、interprocedural な絞り込み、alias 解釈を扱うか。contextual E0302 への移行時期・コード、進化検知を促す match スタイル支援も別 decision が要る（[lane D 検証](sketch/2026-11-27-wave50-lane-d-match-precision-verify.md)、[wave51 lane B 検証](sketch/2026-11-27-wave51-lane-b-match-narrowing-verify.md)）
+- [ ] match narrowing の残りの精度化をどこまで入れるか: same-scrutinee root constructor narrowing 以外に、guard 条件解析、literal/field path narrowing、複数 partial payload alternative の合成、interprocedural な絞り込み、alias 解釈を扱うか。contextual E0302 への移行時期・コード、進化検知を促す match スタイル支援も別 decision が要る（[lane D 検証](sketch/2026-11-27-wave50-lane-d-match-precision-verify.md)、[wave51 lane B 検証](sketch/2026-11-27-wave51-lane-b-match-narrowing-verify.md)）。wave88 lane Cとして採択し、特定候補へ先入観を置かず実害例と実装費用の証拠優先で調査する（[prompts](sketch/2026-12-04-wave88-prompts.md)）
 
 
 ### 開発体験 / 診断
 
-- [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
-- [ ] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）
-- [ ] generated GoとGom source位置の対応をdebugger/profilerへ活かすか: **wave87 lane Dとして採択済み**。`//line`とcompiler internal SourceMapは診断・panic位置へ使っているが、delveなどのdebuggerやGo profilerでの実用上の見え方は未検証。wave86 lane C reviewで、eval/REPLよりこちらが開発体験上の有望な方向と指摘された（[lane C検証](sketch/2026-12-04-wave86-lane-c-eval-repl-investigation.md)、[wave87 prompts](sketch/2026-12-04-wave87-prompts.md)）
-- [ ] `gom inspect` の利用を `gom explain` や compile error messageから案内できるか: exact-position型確認は `gom inspect hover --loc FILE:LINE:COL --json` にあるが、利用者が存在に気づきにくい。どのerror code / explain entry / message detailに案内を載せるとnoiseなく発見できるかを決める（podhmo、2026-12-04。wave87では不採用、次以降へ送る）
-
-
-
+- [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）。wave88 lane Dとして採択し、multi-file同一package、dependency emit/import関係、extern backing/Go interopを再評価する（[prompts](sketch/2026-12-04-wave88-prompts.md)）
+- [ ] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）。wave88 lane Bとして採択し、LLM/agentが構文概念を正確に引く機械可読な導線を優先して調査する（[prompts](sketch/2026-12-04-wave88-prompts.md)）
+- [ ] `gom inspect` の利用を `gom explain` や compile error messageから案内できるか: exact-position型確認は `gom inspect hover --loc FILE:LINE:COL --json` にあるが、利用者が存在に気づきにくい。どのerror code / explain entry / message detailに案内を載せるとnoiseなく発見できるかを決める（podhmo、2026-12-04。wave87では不採用、wave88 lane Aとして採択）。scopeは監査と候補error codeの`gom explain` entryへのcurated案内prototypeまでに固定し、compile error textへの直接案内やexact `--loc`自動提示は行わない（[prompts](sketch/2026-12-04-wave88-prompts.md)）
 
 ### 最適化
 
-
-
 ### ツール
-
-
-
-- [ ] `gom fix` でも `.gomi` 適合検査を走らせるか: **wave87 lane Cとして採択済み**（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)、[wave87 prompts](sketch/2026-12-04-wave87-prompts.md)）
-
-
-- [ ] prior `.gomi` alias spelling carryを parameterized/imported alias や attribute 付き宣言へ広げるか: **wave87 lane Aとして採択済み**。wave86 lane Aでは同packageのarity-0 transparent aliasだけをcarry対象にした。`@method`/`@extern`付きfnはattributeがsyntax span外でcarryしない。需要とimport qualifier正規化の安全性を見て拡張判断する（[lane A検証](sketch/2026-12-04-wave86-lane-a-alias-spelling-carry-verify.md)、[wave87 prompts](sketch/2026-12-04-wave87-prompts.md)）
-- [ ] `fn` / `let` にname-only durable private claimを導入するか: **wave87 lane Bとして採択済み**。wave86 lane Bでは `//gom:private type T` だけを採用した。`fn`/`let` はinterface declarationとして成立せずdirective専用parserが要るため、type claimの運用効果を見て別decisionとする（[lane B検証](sketch/2026-12-04-wave86-lane-b-durable-private-type-verify.md)、[wave87 prompts](sketch/2026-12-04-wave87-prompts.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 
