@@ -223,8 +223,25 @@ as `Option` until the Go-shaped AST boundary. Later increments close type-name
 extraction alternatives, use `Option` for call ellipses and parameter error
 positions, and replace ellipsis/parameter-list mode booleans with small sum
 types. Each increment is oracle-checked at 259 tests passing / 1 skipped.
-Broader control-flow tree restructuring, including the unary-`range` assignment
-encoding, is intentionally left for the modernization layer.
+
+## Parser modernization (stage 3)
+
+The first broad control-flow rewrite removes the unary-`range` assignment
+encoding. Range clauses are now parser-internal syntax: `RangeClause` carries a
+closed `RangeBinding`, the range position, and the target expression directly;
+`RangeAssignment` separates assign from define; key/value/excess LHS shapes are
+closed alternatives; and the bare-range `token.NoPos` / `token.ILLEGAL` pair is
+created only at the Go-shaped `ast.RangeStmt` boundary. Simple statement parsing
+now exposes the shared consumed prefix as `SimpleStmtStart`, so ordinary simple
+statements and range-or-simple parsing no longer duplicate the assignment-start
+branch. `ExprList1` also makes the parser's nonempty expression-list invariant
+available where range LHS arity is classified.
+
+Behavior and diagnostics are intended to be unchanged. The oracle remains 259
+run / 0 failed / 1 skipped, including the invalid `for a, b, c := range xs`
+recovery case. Follow-up cleanup split temporary simple-statement result
+variables and made complex `match` scrutinees read as named locals in separate
+appearance-only commits.
 
 ## TODO before calling the experiment complete
 
