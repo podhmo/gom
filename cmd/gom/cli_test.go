@@ -2883,7 +2883,7 @@ fn parse (mode: Mode) -> Int
 	}
 }
 
-func TestInfoDoesNotCarryParameterizedAliasSpelling(t *testing.T) {
+func TestInfoCarriesParameterizedAliasSpelling(t *testing.T) {
 	t.Parallel()
 
 	dir := writeFiles(t, map[string]string{
@@ -2909,11 +2909,109 @@ fn unbox (x: Box Int) -> Int
 		t.Fatal(err)
 	}
 	text := string(gomi)
-	if strings.Contains(text, "fn unbox (x: Box Int) -> Int") {
-		t.Fatalf("parameterized alias spelling was carried outside the prototype scope:\n%s", text)
+	if !strings.Contains(text, "fn unbox (x: Box Int) -> Int") {
+		t.Fatalf("regenerated draft dropped parameterized alias spelling:\n%s", text)
 	}
-	if !strings.Contains(text, "fn unbox (x: Int) -> Int") {
-		t.Fatalf("expanded parameterized alias signature missing:\n%s", text)
+
+	changed := `package lib
+
+type alias Box a = List a
+
+fn unbox (x: Int) -> Int = x
+`
+	if err := os.WriteFile(filepath.Join(dir, "lib", "lib.gom"), []byte(changed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout = invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info after alias change: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err = os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text = string(gomi)
+	if strings.Contains(text, "fn unbox (x: Box Int) -> Int") {
+		t.Fatalf("parameterized alias spelling carried even though the alias target drifted:\n%s", text)
+	}
+	if !strings.Contains(text, "type alias Box a = List a") || !strings.Contains(text, "fn unbox (x: Int) -> Int") {
+		t.Fatalf("expanded parameterized alias signature missing after alias target drift:\n%s", text)
+	}
+}
+
+func TestInfoCarriesPriorAliasSpellingInMethodDecl(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type alias Mode = Int
+
+type Handler = { tag: String }
+
+@method(ServeHTTP)
+fn (h: Handler) serve_http (mode: Mode) -> Unit = ()
+`,
+		"lib/lib.gomi": `package lib
+
+type alias Mode = Int
+
+type Handler = { tag: String }
+
+@method(ServeHTTP)
+fn (h: Handler) serve_http (mode: Mode) -> Unit
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "@method(ServeHTTP)\nfn (h: Handler) serve_http (mode: Mode) -> Unit") {
+		t.Fatalf("regenerated draft dropped method attribute or alias spelling:\n%s", text)
+	}
+}
+
+func TestInfoCarriedMethodDeclDoesNotDuplicateInterveningUnknownDirective(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type alias Mode = Int
+type Handler = { tag: String }
+
+@method(ServeHTTP)
+fn (h: Handler) serve_http (mode: Mode) -> Unit = ()
+`,
+		"lib/lib.gomi": `package lib
+
+type alias Mode = Int
+type Handler = { tag: String }
+
+@method(ServeHTTP)
+//gom:future serve
+fn (h: Handler) serve_http (mode: Mode) -> Unit
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if n := strings.Count(text, "//gom:future serve"); n != 1 {
+		t.Fatalf("unknown directive count = %d, want 1:\n%s", n, text)
+	}
+	if !strings.Contains(text, "@method(ServeHTTP)\nfn (h: Handler) serve_http (mode: Mode) -> Unit") {
+		t.Fatalf("regenerated draft dropped method attribute or alias spelling:\n%s", text)
 	}
 }
 
