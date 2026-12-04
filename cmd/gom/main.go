@@ -36,15 +36,15 @@ The commands are:
 	guide     print or copy the embedded language guides
 	init      initialize go.mod and main.gom templates
 	list      print the importable stdlib package names
-	explain   explain an error code
+	explain   explain error codes and language concepts
 	schema    print the JSON Schema of the message format
 	inspect   inspect one exact source position (hover/peek-def)
 
 Run "gom <command> -h" for command-specific help.
 
 Discover the toolchain with the binary itself: "gom explain" lists every
-error code with example programs, "gom list" prints the importable stdlib
-package names, "gom info <name>" prints a package's interface, and
+error code with example programs and searches language concept cards,
+"gom list" prints the importable stdlib package names, "gom info <name>" prints a package's interface, and
 "gom inspect" reports the type and definition at one exact source position.
 "gom guide" prints or copies the embedded language guides.
 `

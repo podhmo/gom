@@ -1,0 +1,72 @@
+package diag_test
+
+import (
+	"bytes"
+	"strings"
+	"testing"
+
+	"github.com/podhmo/gom/internal/diag"
+)
+
+func TestConceptTableShape(t *testing.T) {
+	seen := map[string]bool{}
+	categories := map[string]bool{
+		"syntax": true, "types": true, "go-interop": true, "packages": true, "tooling": true,
+	}
+	for _, c := range diag.ConceptTable() {
+		if seen[c.ID] {
+			t.Errorf("duplicate concept id %q", c.ID)
+		}
+		seen[c.ID] = true
+		if c.ID != strings.ToLower(c.ID) || strings.Contains(c.ID, " ") {
+			t.Errorf("%q is not a kebab-case id", c.ID)
+		}
+		if !categories[c.Category] {
+			t.Errorf("%s: unknown category %q", c.ID, c.Category)
+		}
+		if c.Title == "" || c.Summary == "" {
+			t.Errorf("%s: missing title/summary", c.ID)
+		}
+		for _, code := range c.RelatedCodes {
+			if _, ok := diag.LookupCode(code); !ok {
+				t.Errorf("%s: unknown related code %s", c.ID, code)
+			}
+		}
+	}
+	if n := len(diag.ConceptTable()); n < 10 || n > 20 {
+		t.Errorf("seed catalog size = %d, want roughly ten entries", n)
+	}
+}
+
+func TestLookupAndSearchConcepts(t *testing.T) {
+	if c, ok := diag.LookupConcept("type prefixed literal"); !ok || c.ID != "type-prefixed-record-literal" {
+		t.Errorf("alias lookup = %v, %v", c.ID, ok)
+	}
+	got := diag.SearchConcepts("CURRIED")
+	if len(got) == 0 || got[0].ID != "curried-application" {
+		t.Errorf("search results = %#v", got)
+	}
+}
+
+func TestWriteConcepts(t *testing.T) {
+	c, ok := diag.LookupConcept("type-prefixed-record-literal")
+	if !ok {
+		t.Fatal("seed concept missing")
+	}
+	var jbuf bytes.Buffer
+	if err := diag.WriteConcepts(&jbuf, "json", []diag.Concept{c}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"kind":"concept"`, `"id":"type-prefixed-record-literal"`, `"related_codes":["E0407"]`} {
+		if !strings.Contains(jbuf.String(), want) {
+			t.Errorf("json concept missing %s: %s", want, jbuf.String())
+		}
+	}
+	var tbuf bytes.Buffer
+	if err := diag.WriteConcepts(&tbuf, "text", []diag.Concept{c}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(tbuf.String(), "concept[type-prefixed-record-literal]: type-prefixed record literal") {
+		t.Errorf("text concept = %q", tbuf.String())
+	}
+}

@@ -900,7 +900,7 @@ parse errorがある入力は後続phaseへ進めない。一方、resolve error
 | `gom init` | メッセージストリームではなく、作成/保持したファイル名を行として stdout に出す |
 | `gom fmt --check` | `unformatted`（整形が必要なファイルと差分）、`summary` |
 | `gom fix` | `applied`（適用した編集）、`summary` |
-| `gom explain <code>` | `explanation`（エラーコードの説明・例・修正例） |
+| `gom explain <code>` | `explanation`（エラーコードの説明・例・修正例）。`--concept` / `--search` / `--concepts` では `concept`（言語・tooling concept card） |
 | `gom inspect hover/peek-def` | メッセージストリームではなく単一JSON object。`--loc FILE:LINE:COL --json` が必須で、exact positionの型・hit span・unit内またはdependency `.gomi` のsymbol/definition span・doc commentを返す |
 | `gom schema` | メッセージ形式の JSON Schema |
 | `gom guide` | toolchain binary に embed した `gom-agent-guide` / `idiomatic-gom` の SKILL.md と references を操作対象にする。引数なしは file 一覧、file 引数はその本文を stdout に書く。`-o DIR` は全 file、`-o DIR FILE` は指定 file を directory structure 付きで copy する。copy 先が異なる内容で既存なら上書きせず usage/internal error 側で失敗する。offline で toolchain version と一致する read-only snapshot であり、module や project 生成物には依存しない |
@@ -920,6 +920,12 @@ parse errorがある入力は後続phaseへ進めない。一方、resolve error
 
 ```json
 {"kind": "explanation", "code": "E0301", "severity": "error", "title": "non-exhaustive match", "phase": "pattern", "spec": "4", "explanation": "...", "example": "..."}
+```
+
+`concept` オブジェクトは `gom explain` の小さい concept catalog の 1 件を運ぶ。`id`・`title`・`category`・`summary` は必須で、`spec`・`guide`・`related_codes`・`keywords`・`aliases`・`example` は catalog が持つときだけ付く。`category` は `syntax` / `types` / `go-interop` / `packages` / `tooling` の controlled vocabulary とする。concept card は canonical な spec/guide/error code への pointer と最小例を持ち、長文の guide 本文を複製しない。`gom explain --concept CONCEPT` は id、title、alias の exact lookup（大小文字を区別しない）、`--search QUERY` は id/title/aliases/summary/keywords への case-insensitive substring search を catalog 順で返し、`--concepts` は全 concept を返す（`--format text` では id/title の一覧）。positional code と concept flag の同時指定、および複数の concept mode の同時指定は usage error とする。
+
+```json
+{"kind": "concept", "id": "type-prefixed-record-literal", "title": "type-prefixed record literal", "category": "syntax", "summary": "...", "spec": ["3"], "guide": ["references/language-fundamentals.md"], "related_codes": ["E0407"], "keywords": ["record literal"], "aliases": ["type prefixed literal"], "example": "TypeName { field = value }"}
 ```
 
 `test` オブジェクトは `gom test` が `go test -json` から変換した 1 テストの結果で、`diagnostic` の後、`summary` の前に出る。`name` は `test "name"` の名前（Gom が生成していないテストは Go の関数名）、`func` は生成された Go のテスト関数名（`go test -run` のセレクタに使える）、`ok` は成否、`elapsed` は `go test` が報告した秒数。`skipped` はスキップ時だけ `true` で付く（スキップは `ok: true`）。`span` はテスト宣言の名前の位置で、Gom が生成していないテストでは付かない。`output` はそのテストが出した出力 — 失敗時は `assert_eq` の両方の値と、生成 `//line` 経由で `.gom` に戻した位置を含む。panic や goroutine dump が出たとき `output` は 2 部構成になる — 先にフレームを `.gom` の位置に戻したトレース（source map が 1 construct に解決したフレームは `file:line:col`、ambiguous または `.gom` に解決できないフレームは生の `file:line` のまま残る）、続いて生の Go スタックトレースをそのまま出す。ただし `.gom` の位置に解決できるフレームが 1 つもない出力（ツールチェーンや手書き Go だけのスタック）は、書き換えの対象がないため変換せずそのまま返す — 再現しないバグの情報を落とさないため生の内容を必ず残す（design.md 4.8 節）。`gom test -q` / `--quiet` は生のトレース側を抑制する（`.gom` 位置付きのトレースは残る — 1 行も解決できなければ出力は変わらない）。`init` や `TestMain` のようなパッケージレベルの panic を運ぶ E0001 diagnostic の `output` も同じ規則に従う。

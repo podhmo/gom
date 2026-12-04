@@ -19,7 +19,8 @@ const messageSchema = `{
     { "$ref": "#/$defs/test" },
     { "$ref": "#/$defs/unformatted" },
     { "$ref": "#/$defs/applied" },
-    { "$ref": "#/$defs/explanation" }
+    { "$ref": "#/$defs/explanation" },
+    { "$ref": "#/$defs/concept" }
   ],
   "$defs": {
     "pos": {
@@ -234,6 +235,24 @@ const messageSchema = `{
         "explanation": { "type": "string", "description": "Long-form Markdown prose: the rule, why it fires, how to fix the code." },
         "example": { "type": "string", "description": "A .gom fragment that triggers the diagnostic." },
         "retired": { "type": "boolean", "description": "True for codes no longer emitted; their numbers stay reserved." }
+      }
+    },
+    "concept": {
+      "type": "object",
+      "description": "A language or tooling concept card (gom explain --concept/--search/--concepts). Cards point to canonical documentation instead of copying it.",
+      "required": ["kind", "id", "title", "category", "summary"],
+      "properties": {
+        "kind": { "const": "concept" },
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "title": { "type": "string" },
+        "category": { "enum": ["syntax", "types", "go-interop", "packages", "tooling"] },
+        "summary": { "type": "string" },
+        "spec": { "type": "array", "items": { "type": "string" }, "description": "spec.md sections defining the concept." },
+        "guide": { "type": "array", "items": { "type": "string" }, "description": "gom-agent-guide reference files for long-form detail." },
+        "related_codes": { "type": "array", "items": { "type": "string", "pattern": "^[EWN][0-9]{4}$" } },
+        "keywords": { "type": "array", "items": { "type": "string" } },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "example": { "type": "string" }
       }
     }
   }
