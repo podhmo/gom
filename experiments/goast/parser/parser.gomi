@@ -38,7 +38,7 @@ import go "go/token"
 //gom:private fn expr_level_dec (p: Ref ParserState) -> Unit
 //gom:private fn expr_level_inc (p: Ref ParserState) -> Unit
 //gom:private fn expr_level_set (p: Ref ParserState) (level: Int) -> Unit
-//gom:private fn extract_name (x: ast.Expr) (force: Bool) -> (Option (Ptr ast.Ident), Option ast.Expr)
+//gom:private fn extract_name (x: ast.Expr) (force: Bool) -> TypeNameExtraction
 //gom:private fn finish_array_type (p: Ref ParserState) (lbrack: token.Pos) (len: Option ast.Expr) -> ast.Expr
 //gom:private fn finish_struct_field (p: Ref ParserState) (doc: Ptr ast.CommentGroup) (names: List (Ptr ast.Ident)) (typ: ast.Expr) -> Ptr ast.Field
 //gom:private fn first_expr (xs: List ast.Expr) -> ast.Expr
@@ -212,6 +212,7 @@ import go "go/token"
 //gom:private type SwitchGuard = | SwitchExprGuard (Option ast.Stmt) | SwitchTypeGuard ast.Stmt
 //gom:private type SwitchHeader = { init: Option ast.Stmt, guard: Option ast.Stmt }
 //gom:private type TypeSpecParts = { type_params: Option (Ptr ast.FieldList), assign: Option token.Pos, typ: ast.Expr, }
+//gom:private type TypeNameExtraction = | ExtractedNamedType (Ptr ast.Ident) ast.Expr | ExtractedNameOnly (Ptr ast.Ident) | ExtractedTypeExpr ast.Expr
 
 type ParseError = { pos: token.Position, message: String }
 

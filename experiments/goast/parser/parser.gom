@@ -2532,28 +2532,32 @@ fn is_type_elem (x: ast.Expr) -> Bool = match x {
   _ -> false
 }
 
-fn extract_name (x: ast.Expr) (force: Bool) -> (Option (Ptr ast.Ident), Option ast.Expr) = match x {
-  ast.ExprIdent name -> (Some name, None)
+type TypeNameExtraction =
+  | ExtractedNamedType (Ptr ast.Ident) ast.Expr
+  | ExtractedNameOnly (Ptr ast.Ident)
+  | ExtractedTypeExpr ast.Expr
+
+fn extract_name (x: ast.Expr) (force: Bool) -> TypeNameExtraction = match x {
+  ast.ExprIdent name -> ExtractedNameOnly name
   ast.ExprBinary b -> {
     let bx = Ptr.get b
     if bx.op == token.MUL {
       match bx.x {
         ast.ExprIdent name -> if force || is_type_elem bx.y {
-          (Some name, Some (ast.ExprStar (Ptr.make (ast.StarExpr { star = bx.op_pos, x = bx.y }))))
-        } else { (None, Some x) }
-        _ -> (None, Some x)
+          (ExtractedNamedType
+            name
+            (ast.ExprStar (Ptr.make (ast.StarExpr { star = bx.op_pos, x = bx.y }))))
+        } else { ExtractedTypeExpr x }
+        _ -> ExtractedTypeExpr x
       }
     } else {
       if bx.op == token.OR {
-        let (name, lhs) = extract_name bx.x (force || is_type_elem bx.y)
-        match name {
-          Some n -> match lhs {
-            Some l -> (Some n, Some (ast.ExprBinary (Ptr.make { bx with x = l })))
-            None -> (None, Some x)
-          }
-          None -> (None, Some x)
+        match extract_name bx.x (force || is_type_elem bx.y) {
+          ExtractedNamedType name lhs ->
+            ExtractedNamedType name (ast.ExprBinary (Ptr.make { bx with x = lhs }))
+          _ -> ExtractedTypeExpr x
         }
-      } else { (None, Some x) }
+      } else { ExtractedTypeExpr x }
     }
   }
   ast.ExprCall c -> {
@@ -2562,22 +2566,21 @@ fn extract_name (x: ast.Expr) (force: Bool) -> (Option (Ptr ast.Ident), Option a
       ast.ExprIdent name -> if cx.ellipsis == token.NoPos {
         match Go.Slice.to_list cx.args {
           [arg] -> if force || is_type_elem arg {
-            (
-              Some name,
-              Some (ast.ExprParen (Ptr.make (ast.ParenExpr {
+            (ExtractedNamedType
+              name
+              (ast.ExprParen (Ptr.make (ast.ParenExpr {
                 lparen = cx.lparen,
                 x = arg,
                 rparen = cx.rparen,
-              }))),
-            )
-          } else { (None, Some x) }
-          _ -> (None, Some x)
+              }))))
+          } else { ExtractedTypeExpr x }
+          _ -> ExtractedTypeExpr x
         }
-      } else { (None, Some x) }
-      _ -> (None, Some x)
+      } else { ExtractedTypeExpr x }
+      _ -> ExtractedTypeExpr x
     }
   }
-  _ -> (None, Some x)
+  _ -> ExtractedTypeExpr x
 }
 
 // TypeSpecParts keeps parser-internal absence explicit. The Go-shaped AST
@@ -2601,41 +2604,36 @@ fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> TypeSpecPa
         parse_array_len_after_ident p first
       }
       let s3 = Ref.get p
-      let (pname, ptype) = extract_name x (s3.tok == token.COMMA)
-      let is_generic = match pname {
-        Some _ -> match ptype {
-          Some _ -> true
-          None -> s3.tok != token.RBRACK
-        }
-        None -> false
+      let first_part_opt = match extract_name x (s3.tok == token.COMMA) {
+        ExtractedNamedType name typ -> Some (ParamNamed name typ)
+        ExtractedNameOnly name -> if s3.tok != token.RBRACK {
+          Some (parse_type_param_after_name p name)
+        } else { None }
+        ExtractedTypeExpr _ -> None
       }
-      if is_generic {
-        let name0 = match pname {
-          Some n -> n
-          None -> first
+      match first_part_opt {
+        Some first_part -> {
+          let parts = parse_param_parts_after_first_loop p token.RBRACK [first_part]
+          let fields = params_to_fields p token.RBRACK false ((Ptr.get first).name_pos) parts
+          let rbrack = expect p token.RBRACK
+          let type_params =
+            Ptr.make (ast.FieldList {
+              opening = lbrack,
+              list = slice_of_list fields,
+              closing = rbrack,
+            })
+          let s4 = Ref.get p
+          let assign = if s4.tok == token.ASSIGN { let pos = s4.pos; next p; Some pos } else {
+            None
+          }
+          TypeSpecParts { type_params = Some type_params, assign = assign, typ = parse_type p }
         }
-        let first_part = match ptype {
-          Some typ -> ParamNamed name0 typ
-          None -> parse_type_param_after_name p name0
-        }
-        let parts = parse_param_parts_after_first_loop p token.RBRACK [first_part]
-        let fields = params_to_fields p token.RBRACK false ((Ptr.get first).name_pos) parts
-        let rbrack = expect p token.RBRACK
-        let type_params =
-          Ptr.make (ast.FieldList {
-            opening = lbrack,
-            list = slice_of_list fields,
-            closing = rbrack,
-          })
-        let s4 = Ref.get p
-        let assign = if s4.tok == token.ASSIGN { let pos = s4.pos; next p; Some pos } else { None }
-        TypeSpecParts { type_params = Some type_params, assign = assign, typ = parse_type p }
-      } else {
-        TypeSpecParts {
-          type_params = None,
-          assign = None,
-          typ = finish_array_type p lbrack (Some x),
-        }
+        None ->
+          TypeSpecParts {
+            type_params = None,
+            assign = None,
+            typ = finish_array_type p lbrack (Some x),
+          }
       }
     } else {
       TypeSpecParts {
