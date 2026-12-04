@@ -11,9 +11,10 @@ import (
 // prior interface. The declaration is stored as written; its
 // canonical form is compared against regenerated candidates.
 type privateClaim struct {
-	name  string
-	canon string
-	text  string
+	name        string
+	canon       string
+	text        string
+	durableType bool // `//gom:private type T` — hide by type name, not exact declaration shape
 }
 
 // scanPrivate reads file-level private claims. Unlike member
@@ -59,7 +60,12 @@ func scanPrivate(src []byte) map[string]privateClaim {
 		if name == "" {
 			continue
 		}
-		out[name] = privateClaim{name: name, canon: canonicalPrivateText(text, importAliases(src)), text: text}
+		durableType := false
+		if d, ok := f.Decls[0].(*syntax.TypeDecl); ok {
+			_, abstract := d.Body.(*syntax.AbstractBody)
+			durableType = abstract && len(d.Params) == 0
+		}
+		out[name] = privateClaim{name: name, canon: canonicalPrivateText(text, importAliases(src)), text: text, durableType: durableType}
 	}
 	return out
 }

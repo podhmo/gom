@@ -3080,6 +3080,81 @@ fn public () -> Int = helper 1
 	}
 }
 
+func TestInfoDurablePrivateTypeClaimSurvivesShapeChange(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Secret = { x: Int }
+
+fn public () -> Int = 1
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private type Secret
+
+fn public () -> Int
+`,
+	})
+	info := func() string {
+		t.Helper()
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+		if err != nil {
+			t.Fatalf("lib.gomi not written: %v", err)
+		}
+		return string(gomi)
+	}
+
+	text := info()
+	if !strings.Contains(text, "//gom:private type Secret") {
+		t.Fatalf("durable private type claim was not carried:\n%s", text)
+	}
+	if strings.Contains(text, "\ntype Secret =") {
+		t.Fatalf("durable private type became public:\n%s", text)
+	}
+
+	changed := `package lib
+
+type Secret =
+  | Token String
+  | Missing
+
+fn public () -> Int = 1
+`
+	if err := os.WriteFile(filepath.Join(dir, "lib", "lib.gom"), []byte(changed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	text = info()
+	if !strings.Contains(text, "//gom:private type Secret") {
+		t.Fatalf("durable private type claim did not survive a shape change:\n%s", text)
+	}
+	if strings.Contains(text, "\ntype Secret =") || strings.Contains(text, "| Token String") {
+		t.Fatalf("changed private type shape became public:\n%s", text)
+	}
+
+	parameterized := `package lib
+
+type Secret a = { x: a }
+
+fn public () -> Int = 1
+`
+	if err := os.WriteFile(filepath.Join(dir, "lib", "lib.gom"), []byte(parameterized), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	text = info()
+	if !strings.Contains(text, "//gom:private type Secret") {
+		t.Fatalf("durable private type claim did not survive a parameter-count change:\n%s", text)
+	}
+	if strings.Contains(text, "\ntype Secret a =") {
+		t.Fatalf("parameterized private type became public:\n%s", text)
+	}
+}
+
 func TestInfoRegenerationHidesNewMembers(t *testing.T) {
 	t.Parallel()
 
