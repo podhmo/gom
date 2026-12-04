@@ -41,6 +41,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime/debug"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -258,18 +259,47 @@ func checkCompile(src []byte, opts *build.Options, imp types.Importer) (failures
 	if len(r.Output.TestSource) != 0 {
 		files["gen_test.go"] = r.Output.TestSource
 	}
+	return append(failures, checkGeneratedFiles(files, nil, imp, r.Output.Source)...)
+}
+
+// checkGeneratedFiles runs the output half of the compile oracle over
+// one Go package: parse, go/types typecheck through imp when available,
+// then the vet-equivalent passes. files are generated outputs; extraFiles
+// are immutable handwritten Go context files needed for typechecking
+// (extern backing). exhibit is the mutable caller source included in
+// failure text.
+func checkGeneratedFiles(files, extraFiles map[string][]byte, imp types.Importer, exhibit []byte) (failures []string) {
 	fset := token.NewFileSet()
 	var parsed []*ast.File
+	var generated []*ast.File
 	var pkgName string
+	all := make(map[string][]byte, len(files)+len(extraFiles))
 	for name, code := range files {
+		all[name] = code
+	}
+	for name, code := range extraFiles {
+		all[name] = code
+	}
+	var names []string
+	for name := range all {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		code := all[name]
 		gf, err := goparser.ParseFile(fset, name, code, 0)
 		if err != nil {
 			failures = append(failures, fmt.Sprintf(
 				"generated Go fails to parse (%s): %v\n---\n%s", name, err, code))
 			continue
 		}
-		pkgName = gf.Name.Name
+		if pkgName == "" {
+			pkgName = gf.Name.Name
+		}
 		parsed = append(parsed, gf)
+		if _, generatedFile := files[name]; generatedFile {
+			generated = append(generated, gf)
+		}
 	}
 	if len(parsed) == 0 {
 		return failures
@@ -277,7 +307,7 @@ func checkCompile(src []byte, opts *build.Options, imp types.Importer) (failures
 	if imp == nil {
 		// No toolchain: the vet-equivalent checks still get their
 		// AST-only subset (unreachable, shadow).
-		return append(failures, vetFailures(fset, parsed, nil, r.Output.Source)...)
+		return append(failures, vetFailures(fset, generated, nil, exhibit)...)
 	}
 	var typeErrs []string
 	info := &types.Info{
@@ -296,10 +326,10 @@ func checkCompile(src []byte, opts *build.Options, imp types.Importer) (failures
 		}
 		failures = append(failures, fmt.Sprintf(
 			"generated Go fails to typecheck:%s\n---\n%s",
-			sb.String(), r.Output.Source))
+			sb.String(), exhibit))
 		return failures
 	}
-	return append(failures, vetFailures(fset, parsed, info, r.Output.Source)...)
+	return append(failures, vetFailures(fset, generated, info, exhibit)...)
 }
 
 // vetFailures runs the vet-equivalent analysis over generated files
