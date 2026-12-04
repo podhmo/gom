@@ -71,6 +71,7 @@ if [ "$DRY_RUN" != 1 ]; then
 fi
 
 for f in "$OUT"/*.rec; do
+	reg=""
 	target=$(sed -n 's/^TARGET //p' "$f" | head -1)
 	msg=$(sed -n 's/^ *[^ ]*_test\.go:[0-9][0-9]*: //p' "$f" | head -1)
 	[ -n "$msg" ] || msg="(no failure line captured)"
@@ -118,9 +119,14 @@ for f in "$OUT"/*.rec; do
 
 	# The knownBugs registry is a per-package map named after the
 	# fuzz target family, not the package: FuzzParse→knownParseBugs,
-	# FuzzCompile→knownCompileBugs, FuzzFormat*→knownFormatBugs.
+	# FuzzCompile→knownCompileBugs,
+	# FuzzCompilePackageContext→knownPackageContextBugs,
+	# FuzzFormat*→knownFormatBugs.
+	case $target in
+	FuzzCompilePackageContext) reg=knownPackageContextBugs ;;
+	esac
 	case $pkg in
-	internal/build) reg=knownCompileBugs ;;
+	internal/build) [ -n "$reg" ] || reg=knownCompileBugs ;;
 	internal/format) reg=knownFormatBugs ;;
 	internal/syntax) reg=knownParseBugs ;;
 	*) reg='known*Bugs' ;;

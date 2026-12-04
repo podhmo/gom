@@ -1,6 +1,6 @@
 # compile fuzzにimmutable package-context targetを追加する
 
-- 状態: 採用（調査済み。実装は次wave以降 — [検証](../sketch/2026-12-04-wave88-lane-d-fuzz-package-context-investigation.md)）
+- 状態: 採用（実装済み — [検証](../sketch/2026-12-05-wave89-lane-c-fuzz-package-context-verify.md)）
 - 日付: 2026-12-04
 - 関連: [compile-fuzz-oracle-boundary](2026-11-29-compile-fuzz-oracle-boundary.md)
 
@@ -48,4 +48,4 @@ immutable contextにすると、wave62で不採用にした可変file framing、
 
 ## Verification
 
-wave88 lane Dとして、wave62 decision/調査、現行`FuzzCompile` oracle、`CompileFiles` deterministic coverage、fixed dependency/extern境界を調査した。実装は行っていない。詳細は[調査レポート](../sketch/2026-12-04-wave88-lane-d-fuzz-package-context-investigation.md)。
+wave88 lane Dとして、wave62 decision/調査、現行`FuzzCompile` oracle、`CompileFiles` deterministic coverage、fixed dependency/extern境界を調査した。詳細は[調査レポート](../sketch/2026-12-04-wave88-lane-d-fuzz-package-context-investigation.md)。wave89 lane Cで3 modeとも実装し、seed・不変条件・bounded fuzz smokeを確認した。詳細は[検証](../sketch/2026-12-05-wave89-lane-c-fuzz-package-context-verify.md)。

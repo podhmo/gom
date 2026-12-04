@@ -62,6 +62,7 @@ check-fuzz:
 	$(GO) clean -fuzzcache
 	GOMEMLIMIT=2GiB $(GO) test ./internal/syntax -run='^$$' -fuzz='^FuzzParse$$' -fuzztime=$(FUZZTIME) -parallel=$(FUZZPARALLEL)
 	GOMEMLIMIT=2GiB $(GO) test ./internal/build -run='^$$' -fuzz='^FuzzCompile$$' -fuzztime=$(FUZZTIME) -parallel=$(FUZZPARALLEL)
+	GOMEMLIMIT=2GiB $(GO) test ./internal/build -run='^$$' -fuzz='^FuzzCompilePackageContext$$' -fuzztime=$(FUZZTIME) -parallel=$(FUZZPARALLEL)
 	# -fuzz takes one regex and errors when it matches multiple
 	# fuzz targets, so each format fuzzer is anchored explicitly;
 	# each gets its own FUZZTIME window.
