@@ -2767,6 +2767,234 @@ fn make () -> UserId
 	}
 }
 
+func TestInfoCarriesPriorAliasSpelling(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type alias Mode = Int
+
+fn parse (mode: Mode) -> Int = mode
+`,
+		"lib/lib.gomi": `package lib
+
+type alias Mode = Int
+
+fn parse (mode: Mode) -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "fn parse (mode: Mode) -> Int") {
+		t.Fatalf("regenerated draft dropped prior alias spelling:\n%s", text)
+	}
+
+	changed := `package lib
+
+type alias Mode = String
+
+fn parse (mode: Mode) -> String = mode
+`
+	if err := os.WriteFile(filepath.Join(dir, "lib", "lib.gom"), []byte(changed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout = invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info after alias change: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err = os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not reread: %v", err)
+	}
+	text = string(gomi)
+	if !strings.Contains(text, "type alias Mode = String") || !strings.Contains(text, "fn parse (mode: String) -> String") {
+		t.Fatalf("stale alias spelling survived an expanded signature change:\n%s", text)
+	}
+	if strings.Contains(text, "fn parse (mode: Mode) -> String") {
+		t.Fatalf("alias spelling carried across an expanded signature change:\n%s", text)
+	}
+}
+
+func TestCheckReportsAliasTargetMismatchWithoutPanic(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type alias Mode = String
+
+fn parse (mode: Mode) -> String = mode
+`,
+		"lib/lib.gomi": `package lib
+
+type alias Mode = Int
+
+fn parse (mode: Mode) -> Int
+`,
+	})
+	code, out, errout := invoke("check", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom check alias mismatch: exit %d, want 1; stdout=%q stderr=%q", code, out, errout)
+	}
+	if !strings.Contains(out, "E0603") {
+		t.Fatalf("alias mismatch did not produce E0603:\n%s", out)
+	}
+}
+
+func TestInfoDoesNotCarryAliasSpellingWhenAliasTargetDrifts(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type alias Mode = String
+
+fn parse (mode: Int) -> Int = mode
+`,
+		"lib/lib.gomi": `package lib
+
+type alias Mode = Int
+
+fn parse (mode: Mode) -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if strings.Contains(text, "fn parse (mode: Mode) -> Int") {
+		t.Fatalf("alias spelling carried even though the alias target drifted:\n%s", text)
+	}
+	if !strings.Contains(text, "type alias Mode = String") || !strings.Contains(text, "fn parse (mode: Int) -> Int") {
+		t.Fatalf("expanded signature missing after alias target drift:\n%s", text)
+	}
+}
+
+func TestInfoDoesNotCarryParameterizedAliasSpelling(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type alias Box a = a
+
+fn unbox (x: Box Int) -> Int = x
+`,
+		"lib/lib.gomi": `package lib
+
+type alias Box a = a
+
+fn unbox (x: Box Int) -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if strings.Contains(text, "fn unbox (x: Box Int) -> Int") {
+		t.Fatalf("parameterized alias spelling was carried outside the prototype scope:\n%s", text)
+	}
+	if !strings.Contains(text, "fn unbox (x: Int) -> Int") {
+		t.Fatalf("expanded parameterized alias signature missing:\n%s", text)
+	}
+}
+
+func TestInfoCarriesPriorAliasSpellingInTypeBody(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type alias Mode = Int
+
+type Config = { mode: Mode }
+`,
+		"lib/lib.gomi": `package lib
+
+type alias Mode = Int
+
+type Config = { mode: Mode }
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "type Config = { mode: Mode }") {
+		t.Fatalf("regenerated draft dropped alias spelling in type body:\n%s", text)
+	}
+}
+
+func TestInfoCarriedAliasSpellingFollowsChangedImportAlias(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go tm "time"
+
+type alias Mode = tm.Duration
+
+let time : Int = 1
+
+fn parse (mode: Mode) (at: tm.Duration) -> tm.Duration = at
+`,
+		"lib/lib.gomi": `package lib
+
+import go "time"
+
+type alias Mode = time.Duration
+
+fn parse (mode: Mode) (at: time.Duration) -> time.Duration
+`,
+	})
+	info := func() string {
+		t.Helper()
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(gomi)
+	}
+	text := info()
+	if !strings.Contains(text, `import go time2 "time"`) {
+		t.Fatalf("draft did not avoid the member-name import collision:\n%s", text)
+	}
+	if !strings.Contains(text, "fn parse (mode: Mode) (at: time2.Duration) -> time2.Duration") {
+		t.Fatalf("carried alias spelling did not follow the rewritten import alias:\n%s", text)
+	}
+	if again := info(); again != text {
+		t.Fatalf("carried alias spelling was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
+	}
+}
+
 func TestInfoCarriesPrivateClaims(t *testing.T) {
 	t.Parallel()
 
