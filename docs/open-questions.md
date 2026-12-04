@@ -13,8 +13,6 @@
 
 ### 開発体験 / 診断
 
-- [ ] `gom eval` / REPL を利用者へ公開するか: **wave86 lane Cとして採択済み**。`internal/eval` は oracle としてあるが、Go interop や並行のカバー範囲が compiled より狭い。eval で返す式と compiled へ落とす式の境界、表示方法、REPL の需要が未決（PR #256 U9、[audit](sketch/2026-11-26-wave48-lane-g-owner-ideas-audit.md)、[wave86 prompts](sketch/2026-12-04-wave86-prompts.md)）
-
 - [ ] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）
 - [ ] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）
 
@@ -36,6 +34,8 @@
 - [ ] durableな短いprivate-name claimを導入するか: **wave86 lane Bとして採択済み**。wave85 lane Fで調査済み。`//gom:private type T` をauthor-writtenなdurable claimとして解釈するprototypeを先に検討し、`fn` / `let` のname-only形は別decisionへ分ける。auto-generated exact claimは現行維持の方向（[lane F調査](sketch/2026-12-04-wave85-lane-f-gomi-regeneration-load.md)、[wave86 prompts](sketch/2026-12-04-wave86-prompts.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
+
+- `gom eval` / REPL の公開 — v1では公開しない（wave86 lane C、[decision](decisions/2026-12-04-eval-repl-not-public-v1.md)）。再検討するときは、学習用pure expression・debug用式評価・documentation example runnerなどの具体的需要と、Go interop/並行の境界、REPLならsession semantics/incremental front-endの設計を一緒に提示する
 
 - 省略可能引数とデフォルト値 → defaults record + `{base with x = v}` パターンで代替する方針に収束（2026-11-19、[sketch](sketch/2026-11-19-labeled-args.md)）。record→ラベル引数の spread は wave29 lane C で実装済み（`f ~..opts`、[decision](decisions/2026-11-21-record-spread-arg.md)、spec 3 章）
 - `|?>` の自動ラップの文言を設定可能にする — 案 C（現状維持 + 回避経路の文書化）を採択（2026-11-23、[decision](decisions/2026-11-23-pipe-try-wording.md)）。文言を変えたい消費側は `*rt.StepError.Step` の読み出し・`rt.StepErr` + `Result.map_err`・`try`+`match` で足りる（spec 9.2 節）。書式指定やステップごとの構文（案 A/B）は需要が出た時点で再検討

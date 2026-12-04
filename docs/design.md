@@ -237,7 +237,7 @@ gom/
 │   ├── codegen/      Core IR → 生成 Go ソース（宛先渡し、sum type、_test.go の出力。文構造は直接 emission、式・型は go/ast fragment）
 │   ├── diag/         診断の型、JSON / text 出力、エラーコード表、JSON Schema
 │   ├── build/        パッケージグラフ、インクリメンタルビルド、キャッシュ、go build / go vet / go test の呼び出し
-│   ├── eval/         意味論オラクルの tree-walking 評価器（生成コードとの比較検証用。7 節）
+│   ├── eval/         意味論オラクルの tree-walking 評価器（生成コードとの比較検証用。7 節。v1では `gom eval` / REPL として公開しない — [decision](decisions/2026-12-04-eval-repl-not-public-v1.md)）
 │   ├── gomtest/      testdata 配下のファイルベーステストのハーネス（spec・golden・dump 等）
 │   ├── gomgen/       grammar.ebnf からのランダム .gom 生成器（fuzz シード・プロパティテスト用）
 │   ├── fuzzutil/     Go fuzz ターゲットの共通部品（シード・watchdog・knownBugs）
