@@ -202,6 +202,8 @@ import go "go/token"
 //gom:private type Bailout = | BailoutNone | BailoutNesting | BailoutErrorCap
 //gom:private type ForClassicHeader = { init: Option ast.Stmt, cond: Option ast.Stmt, post: Option ast.Stmt }
 //gom:private type ForHeader = | ForClassic ForClassicHeader | ForRange ast.Stmt
+//gom:private type IfHeaderParts = { init: Option ast.Stmt, cond_stmt: Option ast.Stmt, semicolon: Option IfSemicolon, }
+//gom:private type IfSemicolon = { pos: token.Pos, lit: String }
 //gom:private type NamedParam = { name: Ptr ast.Ident, typ: ast.Expr }
 //gom:private type ParamPart = | ParamNamed (Ptr ast.Ident) ast.Expr | ParamNameOnly (Ptr ast.Ident) | ParamTypeOnly ast.Expr
 //gom:private type ParserState = { file: Ptr token.File, sc: Ref scanner.ScannerState, mode: Int, scan_error_count: Int, pos: token.Pos, tok: token.Token, lit: String, expr_lev: Int, nest_lev: Int, bailout: Bailout, errors_rev: List ParseError, imports_rev: List (Ptr ast.ImportSpec), comments_rev: List (Ptr ast.CommentGroup), lead_comment: Option (Ptr ast.CommentGroup), line_comment: Option (Ptr ast.CommentGroup), sync_pos: token.Pos, sync_cnt: Int, top: Bool, go_version: String, }

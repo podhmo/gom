@@ -1852,6 +1852,18 @@ fn make_expr (p: Ref ParserState) (stmt_opt: Option ast.Stmt) (want: String) -> 
   }
 }
 
+// IfSemicolon keeps the explicit-or-inserted semicolon token together with
+// its spelling. The parser needs both only when a missing condition has to be
+// diagnosed, so absence is represented as Option instead of NoPos/empty-string
+// sentinels.
+type IfSemicolon = { pos: token.Pos, lit: String }
+
+type IfHeaderParts = {
+  init: Option ast.Stmt,
+  cond_stmt: Option ast.Stmt,
+  semicolon: Option IfSemicolon,
+}
+
 fn parse_if_header (p: Ref ParserState) -> (Option ast.Stmt, ast.Expr) = {
   let s_initial = Ref.get p
   if s_initial.tok == token.LBRACE {
@@ -1871,29 +1883,30 @@ fn parse_if_header (p: Ref ParserState) -> (Option ast.Stmt, ast.Expr) = {
       Some (simple_result_stmt simple_result)
     } else { None }
     let s1 = Ref.get p
-    let (init, cond_stmt, semi_pos, semi_lit) = if s1.tok != token.LBRACE {
-      let (semi_pos, semi_lit) = if s1.tok == token.SEMICOLON { next p; (s1.pos, s1.lit) } else {
-        ignore expect p token.SEMICOLON
-        (token.NoPos, "")
-      }
+    let parts = if s1.tok != token.LBRACE {
+      let semicolon = if s1.tok == token.SEMICOLON {
+        next p
+        Some (IfSemicolon { pos = s1.pos, lit = s1.lit })
+      } else { ignore expect p token.SEMICOLON; None }
       let s2 = Ref.get p
       let cond = if s2.tok != token.LBRACE {
         let simple_result = parse_simple_stmt_mode p SimpleBasic
         Some (simple_result_stmt simple_result)
       } else { None }
-      (init0, cond, semi_pos, semi_lit)
-    } else { (None, init0, token.NoPos, "") }
+      IfHeaderParts { init = init0, cond_stmt = cond, semicolon = semicolon }
+    } else { IfHeaderParts { init = None, cond_stmt = init0, semicolon = None } }
     expr_level_set p prev_level
-    match make_expr p cond_stmt "boolean expression" {
-      Some cond -> (init, cond)
+    match make_expr p parts.cond_stmt "boolean expression" {
+      Some cond -> (parts.init, cond)
       None -> {
-        if semi_pos != token.NoPos {
-          if semi_lit == "\n" {
-            add_error p semi_pos "unexpected newline, expecting { after if clause"
-          } else { add_error p semi_pos "missing condition in if statement" }
-        } else { () }
+        match parts.semicolon {
+          Some semi -> if semi.lit == "\n" {
+            add_error p semi.pos "unexpected newline, expecting { after if clause"
+          } else { add_error p semi.pos "missing condition in if statement" }
+          None -> ()
+        }
         let s = Ref.get p
-        (init, ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s.pos })))
+        (parts.init, ast.ExprBad (Ptr.make (ast.BadExpr { from = s.pos, to = s.pos })))
       }
     }
   }
