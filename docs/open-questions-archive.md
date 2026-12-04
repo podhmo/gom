@@ -8,6 +8,16 @@
 
 ## 未決事項
 
+### 言語機能 / 開発体験
+
+- [x] match narrowing の残りの精度化をどこまで入れるか: same-scrutinee root constructor narrowing 以外に、guard 条件解析、literal/field path narrowing、複数 partial payload alternative の合成、interprocedural な絞り込み、alias 解釈を扱うか。contextual E0302 への移行時期・コード、進化検知を促す match スタイル支援も別 decision が要る（[lane D 検証](sketch/2026-11-27-wave50-lane-d-match-precision-verify.md)、[wave51 lane B 検証](sketch/2026-11-27-wave51-lane-b-match-narrowing-verify.md)）。wave88 lane Cとして採択し、特定候補へ先入観を置かず実害例と実装費用の証拠優先で調査する（[prompts](sketch/2026-12-04-wave88-prompts.md)）
+
+
+### 開発体験 / 診断 — **決着**: root-level `as` aliasだけを次対象に選び、他候補は不採用（wave88 lane C、[decision](decisions/2026-12-04-match-narrowing-next-target-root-as-alias.md)）
+- [x] compile fuzz の mutation coverage を structured package-context target で増やすか: wave62 lane B では `FuzzCompile` を single-file oracle のまま維持し、multi-file/dependency emit/extern backing を deterministic integration/spec/tutorial test の責務と決めた。それ以上の mutation coverage が必要になった場合、immutable package context を持つ別 fuzz target を設計する（[lane B 検証](sketch/2026-11-29-wave62-lane-b-fuzz-oracle-boundary-verify.md)）。wave88 lane Dとして採択し、multi-file同一package、dependency emit/import関係、extern backing/Go interopを再評価する（[prompts](sketch/2026-12-04-wave88-prompts.md)） — **決着**: immutable context + mutable callerの別target追加方向で決着（wave88 lane D、[decision](decisions/2026-12-04-compile-fuzz-package-context-target.md)
+- [x] `gom explain` に concept catalog / concept search を広げるか: wave69 lane D では曖昧 record literal の当事者が見る E0407 へ type-prefixed literal の note を足し、error code catalog の範囲で閉じた。構文 concept 自体を検索できる面はない。需要が出たら concept entry の分類と error code catalog との関係を決める（[lane D 検証](sketch/2026-11-30-wave69-lane-d-record-literal-discovery-verify.md)）。wave88 lane Bとして採択し、LLM/agentが構文概念を正確に引く機械可読な導線を優先して調査する（[prompts](sketch/2026-12-04-wave88-prompts.md)） — **決着**: 小さいconcept card catalogを`gom explain`へ additive に足す方向で決着（wave88 lane B、[decision](decisions/2026-12-04-explain-concept-catalog-design.md)
+- [x] `gom inspect` の利用を `gom explain` や compile error messageから案内できるか: exact-position型確認は `gom inspect hover --loc FILE:LINE:COL --json` にあるが、利用者が存在に気づきにくい。どのerror code / explain entry / message detailに案内を載せるとnoiseなく発見できるかを決める（podhmo、2026-12-04。wave87では不採用、wave88 lane Aとして採択）。scopeは監査と候補error codeの`gom explain` entryへのcurated案内prototypeまでに固定し、compile error textへの直接案内やexact `--loc`自動提示は行わない（[prompts](sketch/2026-12-04-wave88-prompts.md)） — **決着**: 候補error codeの`gom explain` entryへのcurated案内として実装（wave88 lane A、[decision](decisions/2026-12-04-inspect-discoverability-explain-guidance.md)
+
 ### 型システム
 
 - [x] 実装の型がインターフェースより一般的な場合（実装が多相、`.gomi` が単相）を許すか — 許さない（厳格一致維持、案 B 採択・2026-11-23）。狭めたい場合は明示的な単相ラッパを書く（[decision](decisions/2026-11-23-gomi-monomorphic.md)）
