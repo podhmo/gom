@@ -167,6 +167,74 @@ func TestCheckDiagnosticsText(t *testing.T) {
 	}
 }
 
+func TestCheckReportFormatEnvDefaultsToText(t *testing.T) {
+	t.Setenv(reportFormatEnv, "text")
+
+	dir := writeFiles(t, map[string]string{"bad.gom": badGom})
+	code, out, errout := invoke("check", filepath.Join(dir, "bad.gom"))
+
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, out, errout)
+	}
+	if !strings.Contains(out, "error[E0201]") || !strings.Contains(out, "undefined name `y`") {
+		t.Errorf("env default did not select text output: %q", out)
+	}
+	if errout != "" {
+		t.Errorf("stderr = %q, want empty", errout)
+	}
+}
+
+func TestCheckFormatFlagOverridesReportFormatEnv(t *testing.T) {
+	t.Setenv(reportFormatEnv, "text")
+
+	dir := writeFiles(t, map[string]string{"bad.gom": badGom})
+	code, out, errout := invoke("check", "-format", "json", filepath.Join(dir, "bad.gom"))
+
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, out, errout)
+	}
+	lines := jsonLines(t, out)
+	if len(lines) != 2 || lines[0]["code"] != "E0201" {
+		t.Errorf("explicit -format json did not win over env: %v", lines)
+	}
+}
+
+func TestCheckInvalidReportFormatEnvWarnsAndFallsBack(t *testing.T) {
+	t.Setenv(reportFormatEnv, "yaml")
+
+	dir := writeFiles(t, map[string]string{"bad.gom": badGom})
+	code, out, errout := invoke("check", filepath.Join(dir, "bad.gom"))
+
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, out, errout)
+	}
+	lines := jsonLines(t, out)
+	if len(lines) != 2 || lines[0]["code"] != "E0201" {
+		t.Errorf("invalid env did not fall back to json: %v", lines)
+	}
+	want := `gom check: warning: invalid GOM_REPORT_FORMAT "yaml" (want json or text); falling back to json`
+	if !strings.Contains(errout, want) {
+		t.Errorf("stderr = %q, want warning containing %q", errout, want)
+	}
+}
+
+func TestCheckInvalidReportFormatEnvDoesNotWarnWhenFlagWins(t *testing.T) {
+	t.Setenv(reportFormatEnv, "yaml")
+
+	dir := writeFiles(t, map[string]string{"bad.gom": badGom})
+	code, out, errout := invoke("check", "-format", "text", filepath.Join(dir, "bad.gom"))
+
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1; stdout=%q stderr=%q", code, out, errout)
+	}
+	if !strings.Contains(out, "error[E0201]") {
+		t.Errorf("explicit -format text did not win over invalid env: %q", out)
+	}
+	if errout != "" {
+		t.Errorf("stderr = %q, want no env warning when -format is explicit", errout)
+	}
+}
+
 func TestCheckE0201MemberTypoText(t *testing.T) {
 	t.Parallel()
 

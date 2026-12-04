@@ -749,12 +749,13 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 Flags:`)
 		fs.PrintDefaults()
 	}
-	format := fs.String("format", "json", "diagnostic format: json or text")
+	format := reportFormatFlag(fs)
 	strict := &strictFlag{}
 	fs.Var(strict, "strict", "exit non-zero on warnings; -strict=CODES limits to the listed codes")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
+	warnInvalidReportFormatEnv(fs, stderr, fs.Name())
 	if err := checkFormat(*format); err != nil {
 		fmt.Fprintf(stderr, "gom check: %v\n", err)
 		return diag.ExitInternal
@@ -813,7 +814,7 @@ func runBuild(args []string, stdout, stderr io.Writer) int {
 Flags:`)
 		fs.PrintDefaults()
 	}
-	format := fs.String("format", "json", "diagnostic format: json or text")
+	format := reportFormatFlag(fs)
 	out := fs.String("o", "", "output file (single input) or directory")
 	goBuild := fs.Bool("go", false, "run `go build` on written packages and fold its diagnostics")
 	goVet := fs.Bool("vet", false, "run `go vet` on written packages and fold its diagnostics")
@@ -822,6 +823,7 @@ Flags:`)
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
+	warnInvalidReportFormatEnv(fs, stderr, fs.Name())
 	if err := checkFormat(*format); err != nil {
 		fmt.Fprintf(stderr, "gom build: %v\n", err)
 		return diag.ExitInternal
@@ -1012,10 +1014,11 @@ Flags:`)
 		fs.PrintDefaults()
 	}
 	phase := fs.String("phase", "", "phase to dump: syntax, resolve, check, core, or emit")
-	format := fs.String("format", "json", "diagnostic format: json or text")
+	format := reportFormatFlag(fs)
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
+	warnInvalidReportFormatEnv(fs, stderr, fs.Name())
 	if err := checkFormat(*format); err != nil {
 		fmt.Fprintf(stderr, "gom dump: %v\n", err)
 		return diag.ExitInternal
@@ -1185,10 +1188,11 @@ Flags:`)
 	d := fs.Bool("d", false, "display diffs instead of rewriting files")
 	l := fs.Bool("l", false, "list files whose formatting differs from gom fmt's")
 	check := fs.Bool("check", false, "report files needing formatting as unformatted messages and fail")
-	fmtFormat := fs.String("format", "json", "diagnostic format: json or text")
+	fmtFormat := reportFormatFlag(fs)
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
+	warnInvalidReportFormatEnv(fs, stderr, fs.Name())
 	if err := checkFormat(*fmtFormat); err != nil {
 		fmt.Fprintf(stderr, "gom fmt: %v\n", err)
 		return diag.ExitInternal
@@ -1461,6 +1465,38 @@ func writeGenerated(path string, src []byte) error {
 		}
 	}
 	return writeFile(path, src)
+}
+
+const reportFormatEnv = "GOM_REPORT_FORMAT"
+
+// reportFormatFlag defines -format with GOM_REPORT_FORMAT as its default.
+// The environment is only a default: an explicit -format always wins.
+func reportFormatFlag(fs *flag.FlagSet) *string {
+	def := "json"
+	switch os.Getenv(reportFormatEnv) {
+	case "json", "text":
+		def = os.Getenv(reportFormatEnv)
+	}
+	return fs.String("format", def, "diagnostic format: json or text")
+}
+
+// warnInvalidReportFormatEnv reports a malformed environment default once
+// flag parsing has established whether -format was explicitly supplied.
+func warnInvalidReportFormatEnv(fs *flag.FlagSet, stderr io.Writer, command string) {
+	env := os.Getenv(reportFormatEnv)
+	if env == "" || env == "json" || env == "text" {
+		return
+	}
+	explicit := false
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == "format" {
+			explicit = true
+		}
+	})
+	if explicit {
+		return
+	}
+	fmt.Fprintf(stderr, "gom %s: warning: invalid %s %q (want json or text); falling back to json\n", command, reportFormatEnv, env)
 }
 
 // checkFormat validates -format up front so a typo does not surface

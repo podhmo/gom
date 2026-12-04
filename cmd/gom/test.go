@@ -46,7 +46,7 @@ func runTest(args []string, stdout, stderr io.Writer) int {
 Flags:`)
 		fs.PrintDefaults()
 	}
-	format := fs.String("format", "json", "diagnostic format: json or text")
+	format := reportFormatFlag(fs)
 	quiet := fs.Bool("q", false, "suppress the raw Go stack trace in panic output")
 	fs.BoolVar(quiet, "quiet", false, "suppress the raw Go stack trace in panic output")
 	update := fs.Bool("update", false, "update snapshot files")
@@ -56,6 +56,7 @@ Flags:`)
 	if err := fs.Parse(gomArgs); err != nil {
 		return flagError(err)
 	}
+	warnInvalidReportFormatEnv(fs, stderr, fs.Name())
 	if err := checkFormat(*format); err != nil {
 		fmt.Fprintf(stderr, "gom test: %v\n", err)
 		return diag.ExitInternal

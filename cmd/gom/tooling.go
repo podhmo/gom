@@ -53,10 +53,11 @@ func runFix(args []string, stdout, stderr io.Writer) int {
 Flags:`)
 		fs.PrintDefaults()
 	}
-	format := fs.String("format", "json", "diagnostic format: json or text")
+	format := reportFormatFlag(fs)
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
+	warnInvalidReportFormatEnv(fs, stderr, fs.Name())
 	if err := checkFormat(*format); err != nil {
 		fmt.Fprintf(stderr, "gom fix: %v\n", err)
 		return diag.ExitInternal
@@ -446,10 +447,11 @@ func runExplain(args []string, stdout, stderr io.Writer) int {
 Flags:`)
 		fs.PrintDefaults()
 	}
-	format := fs.String("format", "json", "diagnostic format: json or text")
+	format := reportFormatFlag(fs)
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
+	warnInvalidReportFormatEnv(fs, stderr, fs.Name())
 	if err := checkFormat(*format); err != nil {
 		fmt.Fprintf(stderr, "gom explain: %v\n", err)
 		return diag.ExitInternal
