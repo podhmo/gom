@@ -24,8 +24,6 @@
 
 ### compiler
 
-- [ ] **REPORT-FORMAT-ENV `GOM_REPORT_FORMAT` でcompiler reportの既定formatを切り替える**（wave87 lane Eとして採択、[prompts](docs/sketch/2026-12-04-wave87-prompts.md)）: `-format` を最優先、envは既定値、不正なenv値はwarningを出してjsonへfallbackする。compiler reportを持つcommandへ適用し、spec/guide/testを更新する（依存: なし）
-
 ### examples
 
 
