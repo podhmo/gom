@@ -851,14 +851,26 @@ fn parse_operand (p: Ref ParserState) -> ast.Expr = {
   }
 }
 
-fn parse_expr_list_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr = {
-  let x = parse_expr_node p
-  let acc2 = [x, ..acc]
+type ExprList1 = { first: ast.Expr, rest: List ast.Expr }
+
+fn parse_expr_list_tail_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr = {
   let s = Ref.get p
-  if s.tok == token.COMMA { next p; parse_expr_list_loop p acc2 } else { List.rev acc2 }
+  if s.tok == token.COMMA {
+    next p
+    let x = parse_expr_node p
+    parse_expr_list_tail_loop p [x, ..acc]
+  } else { List.rev acc }
 }
 
-fn parse_expr_list (p: Ref ParserState) -> List ast.Expr = parse_expr_list_loop p []
+fn parse_expr_list1 (p: Ref ParserState) -> ExprList1 = {
+  let first = parse_expr_node p
+  let rest = parse_expr_list_tail_loop p []
+  { first = first, rest = rest }
+}
+
+fn expr_list1_to_list (xs: ExprList1) -> List ast.Expr = [xs.first, ..xs.rest]
+
+fn parse_expr_list (p: Ref ParserState) -> List ast.Expr = expr_list1_to_list (parse_expr_list1 p)
 
 fn parse_ident_list_loop (p: Ref ParserState) (acc: List (Ptr ast.Ident)) -> List (Ptr ast.Ident) = {
   let x = parse_ident p
@@ -1772,7 +1784,6 @@ type RangeAssignment = { tok_pos: token.Pos, op: RangeAssignOp }
 type RangeExcessLhs = { key: ast.Expr, value: ast.Expr, third: ast.Expr, rest: List ast.Expr }
 
 type RangeLhs =
-  | RangeNoKey
   | RangeKey ast.Expr
   | RangeKeyValue ast.Expr ast.Expr
   | RangeExcess RangeExcessLhs
@@ -1805,20 +1816,20 @@ fn parse_plain_assign_rhs (p: Ref ParserState) (xs: List ast.Expr) (tok_pos: tok
   assign_stmt xs tok_pos tok ys
 }
 
-fn classify_range_lhs (xs: List ast.Expr) -> RangeLhs = match xs {
-  [] -> RangeNoKey
-  [key] -> RangeKey key
-  [key, value] -> RangeKeyValue key value
-  [key, value, third, ..rest] ->
-    RangeExcess { key = key, value = value, third = third, rest = rest }
+fn classify_range_lhs (xs: ExprList1) -> RangeLhs = match xs.rest {
+  [] -> RangeKey xs.first
+  [value] -> RangeKeyValue xs.first value
+  [value, third, ..rest] ->
+    RangeExcess { key = xs.first, value = value, third = third, rest = rest }
 }
 
 fn range_assign_op_opt (tok: token.Token) -> Option RangeAssignOp = if tok == token.DEFINE {
   Some RangeOpDefine
 } else { if tok == token.ASSIGN { Some RangeOpAssign } else { None } }
 
-fn parse_simple_nonassign (p: Ref ParserState) (xs: List ast.Expr) (mode: SimpleStmtMode) -> ast.Stmt = {
-  let x = first_expr_report p xs
+fn parse_simple_nonassign (p: Ref ParserState) (xs: ExprList1) (mode: SimpleStmtMode) -> ast.Stmt = {
+  let x = xs.first
+  if List.length xs.rest > 0 { error_expected p (ast.expr_pos x) "1 expression" } else { () }
   let s1 = Ref.get p
   if s1.tok == token.COLON {
     let colon = s1.pos
@@ -1853,18 +1864,18 @@ fn parse_simple_nonassign (p: Ref ParserState) (xs: List ast.Expr) (mode: Simple
 }
 
 fn parse_simple_stmt_mode (p: Ref ParserState) (mode: SimpleStmtMode) -> ast.Stmt = {
-  let xs = parse_expr_list p
+  let xs = parse_expr_list1 p
   let s0 = Ref.get p
   if is_assign_op s0.tok {
     let tok_pos = s0.pos
     let tok = s0.tok
     next p
-    parse_plain_assign_rhs p xs tok_pos tok
+    parse_plain_assign_rhs p (expr_list1_to_list xs) tok_pos tok
   } else { parse_simple_nonassign p xs mode }
 }
 
 fn parse_range_or_simple (p: Ref ParserState) -> RangeOrSimple = {
-  let xs = parse_expr_list p
+  let xs = parse_expr_list1 p
   let s0 = Ref.get p
   if is_assign_op s0.tok {
     let tok_pos = s0.pos
@@ -1883,8 +1894,8 @@ fn parse_range_or_simple (p: Ref ParserState) -> RangeOrSimple = {
           range_pos = range_pos,
           x = x,
         })
-      } else { ParsedSimpleStmt (parse_plain_assign_rhs p xs tok_pos tok) }
-      None -> ParsedSimpleStmt (parse_plain_assign_rhs p xs tok_pos tok)
+      } else { ParsedSimpleStmt (parse_plain_assign_rhs p (expr_list1_to_list xs) tok_pos tok) }
+      None -> ParsedSimpleStmt (parse_plain_assign_rhs p (expr_list1_to_list xs) tok_pos tok)
     }
   } else { ParsedSimpleStmt (parse_simple_nonassign p xs SimpleBasic) }
 }
@@ -2021,7 +2032,6 @@ type RangeBindingCheck =
 fn validate_range_binding (binding: RangeBinding) -> RangeBindingCheck = match binding {
   RangeBare -> RangeBindingValid { key = None, value = None, assignment = None }
   RangeAssigned assignment lhs -> match lhs {
-    RangeNoKey -> RangeBindingValid { key = None, value = None, assignment = Some assignment }
     RangeKey key -> RangeBindingValid { key = Some key, value = None, assignment = Some assignment }
     RangeKeyValue key value ->
       RangeBindingValid { key = Some key, value = Some value, assignment = Some assignment }
