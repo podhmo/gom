@@ -219,10 +219,12 @@ narrowed named-parameter form used after type distribution. Follow-up
 increments distinguish parser bailout causes as a sum type, keep if-header
 semicolon position/spelling as an optional record, remove nil-as-absence from
 qualified-ident parsing, and keep type-spec type parameters/assignment positions
-as `Option` until the Go-shaped AST boundary. Each increment is oracle-checked
-at 259 tests passing / 1 skipped. Broader control-flow tree restructuring,
-including the unary-`range` assignment encoding, is intentionally left for the
-modernization layer.
+as `Option` until the Go-shaped AST boundary. Later increments close type-name
+extraction alternatives, use `Option` for call ellipses and parameter error
+positions, and replace ellipsis/parameter-list mode booleans with small sum
+types. Each increment is oracle-checked at 259 tests passing / 1 skipped.
+Broader control-flow tree restructuring, including the unary-`range` assignment
+encoding, is intentionally left for the modernization layer.
 
 ## TODO before calling the experiment complete
 

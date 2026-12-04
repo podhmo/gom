@@ -335,4 +335,8 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `parse_qualified_ident` は nil pointer を「ident 未供給」として使っていたが、`Option (Ptr ast.Ident)` に変えても複雑さは増えなかった。Go-shaped AST の外側では nil を domain state に使わない方針を parser 内部にも適用できる。
 - type spec の parse 結果は nil `FieldList` と `token.NoPos` を内部表現に使っていたが、`TypeSpecParts` では `Option` にし、AST 構築直前でだけ nil/NoPos へ downgrade する形にできた。comment absence と同じ境界パターンで、Go-shaped AST を最終成果物にしつつ parser 内部は idiomatic に保てる。
 - これらの refactor でも `.gomi` private claim の手追従が毎回必要だった。内部的な型付けを進めるほど compiler warning がないと public surface へ漏れやすい点が繰り返し確認できた。
+- type parameter 名の抽出は `(Option name, Option type)` ではなく `TypeNameExtraction` (`ExtractedNamedType` / `ExtractedNameOnly` / `ExtractedTypeExpr`) にできた。`ParamPart` と同じく、解析直後の曖昧さは mutually dependent な `Option` pair ではなく closed alternatives で表すのが自然だった。型を変えたことで type parameter 宣言側の implicit boolean (`is_generic`) も消せた。
+- call argument の ellipsis、parameter type 配布の error position も、内部では `Option token.Pos` にして AST 構築・診断利用時にだけ `token.NoPos` 相当へ落とせた。位置情報の sentinel はかなり一律にこのパターンへ寄せられる。
+- ellipsis 診断の `dddok` / `reported` boolean は `EllipsisPolicy` と `EllipsisDiagnosticState` に分けられた。boolean 2 個の組み合わせより語彙が増えるが、call site の `false` が何を意味するか分からない問題は確実に減る。
+- `parse_parameters` の `result` boolean も `ParameterListRole` にできた。parser 内部で残った明示 boolean parameter は `extract_name` の `force` くらいで、これは状態の種類というより上下文中の論理条件なので、無理に enum 化しない方が読みやすい。
 
