@@ -23,7 +23,7 @@ import go "go/token"
 //gom:private fn consume_comment_group_loop (p: Ref ParserState) (n: Int) (endline: Int) (acc: List (Ptr ast.Comment)) -> ( List (Ptr ast.Comment), Int, )
 //gom:private fn consume_successor_comments_loop (p: Ref ParserState) (endline: Int) (comment: Option (Ptr ast.CommentGroup)) -> ( Option (Ptr ast.CommentGroup), Int, )
 //gom:private fn count_param_parts_loop (parts: List ParamPart) (named: Int) (typed: Int) -> (Int, Int)
-//gom:private fn distribute_param_types_loop (p: Ref ParserState) (rev_parts: List ParamPart) (current: Option ast.Expr) (err_pos: token.Pos) (acc: List NamedParam) -> ( List NamedParam, token.Pos, )
+//gom:private fn distribute_param_types_loop (p: Ref ParserState) (rev_parts: List ParamPart) (current: Option ast.Expr) (err_pos: Option token.Pos) (acc: List NamedParam) -> ( List NamedParam, Option token.Pos, )
 //gom:private fn drain_scan_errors (p: Ref ParserState) -> Unit
 //gom:private fn drain_scan_errors_loop (xs: List scanner.ScanError) (acc: List ParseError) -> List ParseError
 //gom:private fn empty_file (file: Ptr token.File) -> Ptr ast.File
