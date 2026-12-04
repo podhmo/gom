@@ -391,5 +391,6 @@
 | [inspect-field-hit-model](2026-12-04-inspect-field-hit-model.md) | record literal・pattern の field名 occurrence を `gom inspect` の forward navigation hit に加える（一部を [field-owner-wiring](2026-12-04-field-owner-wiring.md) で置き換え） | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave83-lane-c-field-hit-verify.md)） |
 | [qualified-builtin-type-inspect-doc](2026-12-04-qualified-builtin-type-inspect-doc.md) | qualified builtin typeのinspect hover説明を出す | 採用（検証: [sketch](../sketch/2026-12-04-wave85-lane-d-qualified-builtin-hover-verify.md)） |
 | [required-labeled-args-why-doc](2026-12-04-required-labeled-args-why-doc.md) | required labeled argumentsの言語価値はdocs/why.mdへ書く | 採用（doc反映済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-e-required-labeled-args-docs.md)） |
+| [stale-test-gom-artifact-cleanup](2026-12-04-stale-test-gom-artifact-cleanup.md) | `_test.gom` 移行のstale generated artifactはgom testが削除する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-g-stale-test-artifact-verify.md)） |
 | [variant-payload-ctor-identity](2026-12-04-variant-payload-ctor-identity.md) | named variant payload slotにconstructor identityを配線する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-c-variant-payload-ctor-identity.md)） |
 <!-- END GENERATED -->

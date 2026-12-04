@@ -35,7 +35,6 @@
 - [ ] errorを含むunitで独立した宣言だけlower/codegenへ進めるか: **wave85 lane Aとして採択済み**。 wave84 lane Aではresolve/check→patternまでの診断回復を採用し、lowerはerror typed ASTがCore IR contractを満たさずE0901になるためgate維持とした。宣言依存graphで損傷宣言だけ除外する設計が必要（[lane A検証](sketch/2026-12-04-wave84-lane-a-error-recovery-verify.md)）
 - [ ] `gom info` がprior `.gomi` の透明alias spellingを公開面で保持できるか: wave85 lane Fで調査済み。compiler coreへalias provenanceを残すのは過大なので、次は同packageのarity-0 transparent aliasに限定し、expanded signatureが変わらない範囲でprior公開宣言のspellingをcarryするprototypeを検討する（[lane F調査](sketch/2026-12-04-wave85-lane-f-gomi-regeneration-load.md)）
 - [ ] durableな短いprivate-name claimを導入するか: wave85 lane Fで調査済み。`//gom:private type T` をauthor-writtenなdurable claimとして解釈するprototypeを先に検討し、`fn` / `let` のname-only形は別decisionへ分ける。auto-generated exact claimは現行維持の方向（[lane F調査](sketch/2026-12-04-wave85-lane-f-gomi-regeneration-load.md)）
-- [ ] `_test.gom` 移行で残った古い `<base>_test_test.go` artifactを検出・除去できるか: **wave85 lane Gとして採択済み**。 新旧生成物が両方あると同じ `Test*` のredeclarationになる。compiler/toolchainがwarningやcleanup候補を示すべきか未決（[goast再評価](https://github.com/podhmo/gom/blob/152a2531d87a7cc53b0dcb0d4dd282bac6d61f1e/docs/sketch/ja/2026-12-04-goast-main-update-recheck.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 
