@@ -1,6 +1,6 @@
 # match narrowingの次対象はroot-level `as` aliasだけに絞る
 
-- 状態: 採用（調査済み。実装は次wave以降 — [検証](../sketch/2026-12-04-wave88-lane-c-match-narrowing-investigation.md)）
+- 状態: 採用（wave89 lane Bで実装 — [検証](../sketch/2026-12-05-wave89-lane-b-root-as-narrowing-verify.md)）
 - 日付: 2026-12-04
 - 関連: [match-nested-narrowing](2026-11-27-match-nested-narrowing.md)
 
@@ -10,7 +10,7 @@ same-scrutinee root constructor narrowingはwave51で入り、plainなroot varia
 
 ## Decision
 
-次の精度化対象は、root patternそのものが`pat as name`のときのalias解釈だけに絞る。実装は次wave以降とし、wave88では行わない。
+次の精度化対象は、root patternそのものが`pat as name`のときのalias解釈だけに絞る。wave89 lane Bで実装した。
 
 実装時のscopeは次に限定する。
 

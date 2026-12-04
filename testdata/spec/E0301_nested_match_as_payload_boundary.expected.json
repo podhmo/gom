@@ -1,0 +1,61 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0301",
+      "severity": "error",
+      "message": "non-exhaustive match on `Expr`",
+      "span": {
+        "file": "E0301_nested_match_as_payload_boundary.gom",
+        "start": {
+          "line": 9,
+          "col": 33,
+          "offset": 166
+        },
+        "end": {
+          "line": 11,
+          "col": 4,
+          "offset": 196
+        }
+      },
+      "data": {
+        "missing_patterns": [
+          "Add _",
+          "Remove _"
+        ],
+        "scrutinee_type": "Expr"
+      },
+      "details": [
+        {
+          "label": "patterns not covered",
+          "lines": [
+            "Add _",
+            "Remove _"
+          ]
+        }
+      ],
+      "fixes": [
+        {
+          "title": "add the missing arms",
+          "applicability": "placeholder",
+          "edits": [
+            {
+              "file": "E0301_nested_match_as_payload_boundary.gom",
+              "start": {
+                "line": 11,
+                "col": 3,
+                "offset": 195
+              },
+              "end": {
+                "line": 11,
+                "col": 3,
+                "offset": 195
+              },
+              "text": "  Add _ -> todo ()\n    Remove _ -> todo ()\n  "
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
