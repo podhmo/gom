@@ -8,6 +8,7 @@ import go "go/token"
 //gom:private fn advance (p: Ref ParserState) (pred: token.Token -> Bool) -> Unit
 //gom:private fn advance_loop (p: Ref ParserState) (pred: token.Token -> Bool) -> Unit
 //gom:private fn at_comma (p: Ref ParserState) (context: String) (follow: token.Token) -> Bool
+//gom:private fn bailout_active (bailout: Bailout) -> Bool
 //gom:private fn bailout_expr (p: Ref ParserState) -> ast.Expr
 //gom:private fn bailout_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn bare_range_assign (range_pos: token.Pos) (x: ast.Expr) -> ast.Stmt
@@ -198,11 +199,12 @@ import go "go/token"
 //gom:private fn unnamed_param_fields_loop (parts: List ParamPart) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field)
 //gom:private fn with_field_doc_comment (field: Ptr ast.Field) (doc: Ptr ast.CommentGroup) (comment: Ptr ast.CommentGroup) -> Ptr ast.Field
 //gom:private let max_nest_lev: Int
+//gom:private type Bailout = | BailoutNone | BailoutNesting | BailoutErrorCap
 //gom:private type ForClassicHeader = { init: Option ast.Stmt, cond: Option ast.Stmt, post: Option ast.Stmt }
 //gom:private type ForHeader = | ForClassic ForClassicHeader | ForRange ast.Stmt
 //gom:private type NamedParam = { name: Ptr ast.Ident, typ: ast.Expr }
 //gom:private type ParamPart = | ParamNamed (Ptr ast.Ident) ast.Expr | ParamNameOnly (Ptr ast.Ident) | ParamTypeOnly ast.Expr
-//gom:private type ParserState = { file: Ptr token.File, sc: Ref scanner.ScannerState, mode: Int, scan_error_count: Int, pos: token.Pos, tok: token.Token, lit: String, expr_lev: Int, nest_lev: Int, nest_bailed: Bool, errors_rev: List ParseError, imports_rev: List (Ptr ast.ImportSpec), comments_rev: List (Ptr ast.CommentGroup), lead_comment: Option (Ptr ast.CommentGroup), line_comment: Option (Ptr ast.CommentGroup), sync_pos: token.Pos, sync_cnt: Int, top: Bool, go_version: String, }
+//gom:private type ParserState = { file: Ptr token.File, sc: Ref scanner.ScannerState, mode: Int, scan_error_count: Int, pos: token.Pos, tok: token.Token, lit: String, expr_lev: Int, nest_lev: Int, bailout: Bailout, errors_rev: List ParseError, imports_rev: List (Ptr ast.ImportSpec), comments_rev: List (Ptr ast.CommentGroup), lead_comment: Option (Ptr ast.CommentGroup), line_comment: Option (Ptr ast.CommentGroup), sync_pos: token.Pos, sync_cnt: Int, top: Bool, go_version: String, }
 //gom:private type SimpleStmtMode = | SimpleBasic | SimpleLabelOk | SimpleRangeOk
 //gom:private type SimpleStmtResult = | SimplePlain ast.Stmt | SimpleRange ast.Stmt
 //gom:private type SwitchGuard = | SwitchExprGuard (Option ast.Stmt) | SwitchTypeGuard ast.Stmt

@@ -28,6 +28,17 @@ let all_errors: Mode = 32
 
 fn mode_has (mode: Mode) (bit: Mode) -> Bool = mode &&& bit != 0
 
+type Bailout =
+  | BailoutNone
+  | BailoutNesting
+  | BailoutErrorCap
+
+fn bailout_active (bailout: Bailout) -> Bool = match bailout {
+  BailoutNone -> false
+  BailoutNesting -> true
+  BailoutErrorCap -> true
+}
+
 type ParserState = {
   file: Ptr token.File,
   sc: Ref scanner.ScannerState,
@@ -38,7 +49,7 @@ type ParserState = {
   lit: String,
   expr_lev: Int,
   nest_lev: Int,
-  nest_bailed: Bool,
+  bailout: Bailout,
   errors_rev: List ParseError,
   imports_rev: List (Ptr ast.ImportSpec),
   comments_rev: List (Ptr ast.CommentGroup),
@@ -56,12 +67,12 @@ let max_nest_lev = 100000
 
 fn nest_enter (p: Ref ParserState) -> Bool = {
   let s = Ref.get p
-  if s.nest_bailed { false } else {
+  if bailout_active s.bailout { false } else {
     let lev = s.nest_lev + 1
     if lev > max_nest_lev {
       add_error p s.pos "exceeded max nesting depth"
       let s2 = Ref.get p
-      Ref.set p { s2 with nest_lev = lev, nest_bailed = true }
+      Ref.set p { s2 with nest_lev = lev, bailout = BailoutNesting }
       false
     } else { Ref.set p { s with nest_lev = lev }; true }
   }
@@ -104,7 +115,7 @@ fn expr_level_set (p: Ref ParserState) (level: Int) -> Unit = {
 
 fn add_error (p: Ref ParserState) (pos: token.Pos) (message: String) -> Unit = {
   let s = Ref.get p
-  if s.nest_bailed { () } else {
+  if bailout_active s.bailout { () } else {
     let epos = s.file.Position pos
     if mode_has s.mode all_errors {
       Ref.set p { s with errors_rev = [{ pos = epos, message = message }, ..s.errors_rev] }
@@ -114,7 +125,7 @@ fn add_error (p: Ref ParserState) (pos: token.Pos) (message: String) -> Unit = {
         [] -> false
       }
       if same_line { () } else {
-        if List.length s.errors_rev > 10 { Ref.set p { s with nest_bailed = true } } else {
+        if List.length s.errors_rev > 10 { Ref.set p { s with bailout = BailoutErrorCap } } else {
           Ref.set p { s with errors_rev = [{ pos = epos, message = message }, ..s.errors_rev] }
         }
       }
@@ -233,7 +244,7 @@ fn comment_group_ptr (comment: Option (Ptr ast.CommentGroup)) -> Ptr ast.Comment
 
 fn next (p: Ref ParserState) -> Unit = {
   let s0 = Ref.get p
-  if s0.nest_bailed {
+  if bailout_active s0.bailout {
     Ref.set p { s0 with tok = token.EOF, lit = "", lead_comment = None, line_comment = None }
   } else {
     let prev = s0.pos
@@ -270,7 +281,7 @@ fn init_parser (file: Ptr token.File) (src: String) (mode: Mode) -> Ref ParserSt
       lit = "",
       expr_lev = 0,
       nest_lev = 0,
-      nest_bailed = false,
+      bailout = BailoutNone,
       errors_rev = [],
       imports_rev = [],
       comments_rev = [],
@@ -2739,7 +2750,7 @@ fn parse_expr (file: Ptr token.File) (src: String) (mode: Mode) -> ParseExprResu
   if s0.tok == token.SEMICOLON && s0.lit == "\n" { next p } else { () }
   ignore expect p token.EOF
   let s = Ref.get p
-  let result_expr = if s.nest_bailed { None } else { Some expr }
+  let result_expr = if bailout_active s.bailout { None } else { Some expr }
   { expr = result_expr, errors = parser_errors s }
 }
 
@@ -2784,7 +2795,7 @@ fn parse_file (file: Ptr token.File) (src: String) (mode: Mode) -> ParseResult =
       }
       let s = Ref.get p
       let errors = parser_errors s
-      let result_file = if s.nest_bailed { empty_file file } else {
+      let result_file = if bailout_active s.bailout { empty_file file } else {
         Ptr.make (ast.File {
           doc = doc,
           package_ = package_pos,
