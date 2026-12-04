@@ -2580,11 +2580,15 @@ fn extract_name (x: ast.Expr) (force: Bool) -> (Option (Ptr ast.Ident), Option a
   _ -> (None, Some x)
 }
 
-fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> (
-  Ptr ast.FieldList,
-  token.Pos,
-  ast.Expr,
-) = {
+// TypeSpecParts keeps parser-internal absence explicit. The Go-shaped AST
+// boundary still uses a nil FieldList pointer and token.NoPos.
+type TypeSpecParts = {
+  type_params: Option (Ptr ast.FieldList),
+  assign: Option token.Pos,
+  typ: ast.Expr,
+}
+
+fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> TypeSpecParts = {
   let s0 = Ref.get p
   if s0.tok == token.LBRACK {
     let lbrack = s0.pos
@@ -2624,28 +2628,46 @@ fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> (
             closing = rbrack,
           })
         let s4 = Ref.get p
-        let assign = if s4.tok == token.ASSIGN { let pos = s4.pos; next p; pos } else {
-          token.NoPos
+        let assign = if s4.tok == token.ASSIGN { let pos = s4.pos; next p; Some pos } else { None }
+        TypeSpecParts { type_params = Some type_params, assign = assign, typ = parse_type p }
+      } else {
+        TypeSpecParts {
+          type_params = None,
+          assign = None,
+          typ = finish_array_type p lbrack (Some x),
         }
-        (type_params, assign, parse_type p)
-      } else { let typ = finish_array_type p lbrack (Some x); (Go.nil (), token.NoPos, typ) }
-    } else { let typ = parse_array_type_after_open p lbrack; (Go.nil (), token.NoPos, typ) }
+      }
+    } else {
+      TypeSpecParts {
+        type_params = None,
+        assign = None,
+        typ = parse_array_type_after_open p lbrack,
+      }
+    }
   } else {
-    let assign = if s0.tok == token.ASSIGN { let pos = s0.pos; next p; pos } else { token.NoPos }
-    (Go.nil (), assign, parse_type p)
+    let assign = if s0.tok == token.ASSIGN { let pos = s0.pos; next p; Some pos } else { None }
+    TypeSpecParts { type_params = None, assign = assign, typ = parse_type p }
   }
 }
 
 fn parse_type_spec (p: Ref ParserState) (doc: Ptr ast.CommentGroup) -> ast.Spec = {
   let name = parse_ident p
-  let (type_params, assign, typ) = parse_type_spec_body p name
+  let parts = parse_type_spec_body p name
   let comment = expect_semi p
+  let type_params = match parts.type_params {
+    Some params -> params
+    None -> Go.nil ()
+  }
+  let assign = match parts.assign {
+    Some pos -> pos
+    None -> token.NoPos
+  }
   ast.SpecType (Ptr.make (ast.TypeSpec {
     doc = doc,
     name = name,
     type_params = type_params,
     assign = assign,
-    type_ = typ,
+    type_ = parts.typ,
     comment = comment,
   }))
 }

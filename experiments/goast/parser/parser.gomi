@@ -163,7 +163,7 @@ import go "go/token"
 //gom:private fn parse_type_parameters (p: Ref ParserState) -> Ptr ast.FieldList
 //gom:private fn parse_type_parameters_after_first (p: Ref ParserState) (lbrack: token.Pos) (first: Ptr ast.Ident) -> Ptr ast.FieldList
 //gom:private fn parse_type_spec (p: Ref ParserState) (doc: Ptr ast.CommentGroup) -> ast.Spec
-//gom:private fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> ( Ptr ast.FieldList, token.Pos, ast.Expr, )
+//gom:private fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> TypeSpecParts
 //gom:private fn parse_type_spec_list_loop (p: Ref ParserState) (acc: List ast.Spec) -> List ast.Spec
 //gom:private fn parse_unary_expr (p: Ref ParserState) -> ast.Expr
 //gom:private fn parse_unary_expr_body (p: Ref ParserState) -> ast.Expr
@@ -211,6 +211,7 @@ import go "go/token"
 //gom:private type SimpleStmtResult = | SimplePlain ast.Stmt | SimpleRange ast.Stmt
 //gom:private type SwitchGuard = | SwitchExprGuard (Option ast.Stmt) | SwitchTypeGuard ast.Stmt
 //gom:private type SwitchHeader = { init: Option ast.Stmt, guard: Option ast.Stmt }
+//gom:private type TypeSpecParts = { type_params: Option (Ptr ast.FieldList), assign: Option token.Pos, typ: ast.Expr, }
 
 type ParseError = { pos: token.Position, message: String }
 
