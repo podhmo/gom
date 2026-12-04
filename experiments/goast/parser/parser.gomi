@@ -22,7 +22,7 @@ import go "go/token"
 //gom:private fn consume_comment_group_loop (p: Ref ParserState) (n: Int) (endline: Int) (acc: List (Ptr ast.Comment)) -> ( List (Ptr ast.Comment), Int, )
 //gom:private fn consume_successor_comments_loop (p: Ref ParserState) (endline: Int) (comment: Option (Ptr ast.CommentGroup)) -> ( Option (Ptr ast.CommentGroup), Int, )
 //gom:private fn count_param_parts_loop (parts: List ParamPart) (named: Int) (typed: Int) -> (Int, Int)
-//gom:private fn distribute_param_types_loop (p: Ref ParserState) (rev_parts: List ParamPart) (current: Option ast.Expr) (err_pos: token.Pos) (acc: List ParamPart) -> ( List ParamPart, token.Pos, )
+//gom:private fn distribute_param_types_loop (p: Ref ParserState) (rev_parts: List ParamPart) (current: Option ast.Expr) (err_pos: token.Pos) (acc: List NamedParam) -> ( List NamedParam, token.Pos, )
 //gom:private fn drain_scan_errors (p: Ref ParserState) -> Unit
 //gom:private fn drain_scan_errors_loop (xs: List scanner.ScanError) (acc: List ParseError) -> List ParseError
 //gom:private fn empty_file (file: Ptr token.File) -> Ptr ast.File
@@ -44,7 +44,7 @@ import go "go/token"
 //gom:private fn first_expr_report (p: Ref ParserState) (xs: List ast.Expr) -> ast.Expr
 //gom:private fn first_two_exprs_report (p: Ref ParserState) (xs: List ast.Expr) -> List ast.Expr
 //gom:private fn go_build_version (lit: String) -> String
-//gom:private fn group_named_params_loop (parts: List ParamPart) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field)
+//gom:private fn group_named_params_loop (parts: List NamedParam) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field)
 //gom:private fn init_parser (file: Ptr token.File) (src: String) (mode: Int) -> Ref ParserState
 //gom:private fn is_assign_op (tok: token.Token) -> Bool
 //gom:private fn is_decl_start (tok: token.Token) -> Bool
@@ -65,8 +65,6 @@ import go "go/token"
 //gom:private fn next (p: Ref ParserState) -> Unit
 //gom:private fn next0 (p: Ref ParserState) -> Unit
 //gom:private fn pack_index_expr (x: ast.Expr) (lbrack: token.Pos) (args: List ast.Expr) (rbrack: token.Pos) -> ast.Expr
-//gom:private fn param_part_empty (part: ParamPart) -> Bool
-//gom:private fn param_part_name (part: ParamPart) -> Ptr ast.Ident
 //gom:private fn param_part_type (part: ParamPart) -> ast.Expr
 //gom:private fn params_to_fields (p: Ref ParserState) (closing: token.Token) (dddok: Bool) (pos0: token.Pos) (parts: List ParamPart) -> List (Ptr ast.Field)
 //gom:private fn parse_array_field_args_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr
@@ -130,7 +128,7 @@ import go "go/token"
 //gom:private fn parse_map_type (p: Ref ParserState) -> ast.Expr
 //gom:private fn parse_method_spec (p: Ref ParserState) -> Ptr ast.Field
 //gom:private fn parse_operand (p: Ref ParserState) -> ast.Expr
-//gom:private fn parse_param_decl (p: Ref ParserState) -> ParamPart
+//gom:private fn parse_param_decl (p: Ref ParserState) -> Option ParamPart
 //gom:private fn parse_param_parts_after_first_loop (p: Ref ParserState) (closing: token.Token) (acc: List ParamPart) -> List ParamPart
 //gom:private fn parse_param_parts_loop (p: Ref ParserState) (closing: token.Token) (acc: List ParamPart) -> List ParamPart
 //gom:private fn parse_parameter_list (p: Ref ParserState) (closing: token.Token) (dddok: Bool) -> List (Ptr ast.Field)
@@ -181,6 +179,8 @@ import go "go/token"
 //gom:private fn reassoc_chan_node (p: Ref ParserState) (typ: ast.ChanType) (arrow: token.Pos) -> ( ast.ChanType, Int, token.Pos, )
 //gom:private fn same_type (x: ast.Expr) (y: ast.Expr) -> Bool
 //gom:private fn sanitize_ellipsis_loop (p: Ref ParserState) (parts: List ParamPart) (index: Int) (count: Int) (dddok: Bool) (reported: Bool) (acc: List ParamPart) -> List ParamPart
+//gom:private fn sanitize_ellipsis_type (p: Ref ParserState) (typ: ast.Expr) (index: Int) (count: Int) (dddok: Bool) (reported: Bool) -> ( ast.Expr, Bool, )
+//gom:private fn sanitize_named_ellipsis_loop (p: Ref ParserState) (parts: List NamedParam) (index: Int) (count: Int) (dddok: Bool) (reported: Bool) (acc: List NamedParam) -> List NamedParam
 //gom:private fn scan_non_comment (p: Ref ParserState) -> scanner.ScanToken
 //gom:private fn scan_options () -> scanner.ScanOptions
 //gom:private fn simple_mode_allows_label (mode: SimpleStmtMode) -> Bool
@@ -191,7 +191,7 @@ import go "go/token"
 //gom:private fn slice_of_list (xs: List a) -> Go.Slice a
 //gom:private fn stmt_found_name (stmt: ast.Stmt) -> String
 //gom:private fn stmt_is_labeled (stmt: ast.Stmt) -> Bool
-//gom:private fn take_same_type_params (parts: List ParamPart) (typ: ast.Expr) (names_rev: List (Ptr ast.Ident)) -> ( List (Ptr ast.Ident), List ParamPart, )
+//gom:private fn take_same_type_params (parts: List NamedParam) (typ: ast.Expr) (names_rev: List (Ptr ast.Ident)) -> ( List (Ptr ast.Ident), List NamedParam, )
 //gom:private fn try_ident_or_type (p: Ref ParserState) -> Option ast.Expr
 //gom:private fn try_ident_or_type_body (p: Ref ParserState) -> Option ast.Expr
 //gom:private fn type_param_suffix_start (tok: token.Token) -> Bool
@@ -200,7 +200,8 @@ import go "go/token"
 //gom:private let max_nest_lev: Int
 //gom:private type ForClassicHeader = { init: Option ast.Stmt, cond: Option ast.Stmt, post: Option ast.Stmt }
 //gom:private type ForHeader = | ForClassic ForClassicHeader | ForRange ast.Stmt
-//gom:private type ParamPart = { name: Option (Ptr ast.Ident), typ: Option ast.Expr }
+//gom:private type NamedParam = { name: Ptr ast.Ident, typ: ast.Expr }
+//gom:private type ParamPart = | ParamNamed (Ptr ast.Ident) ast.Expr | ParamNameOnly (Ptr ast.Ident) | ParamTypeOnly ast.Expr
 //gom:private type ParserState = { file: Ptr token.File, sc: Ref scanner.ScannerState, mode: Int, scan_error_count: Int, pos: token.Pos, tok: token.Token, lit: String, expr_lev: Int, nest_lev: Int, nest_bailed: Bool, errors_rev: List ParseError, imports_rev: List (Ptr ast.ImportSpec), comments_rev: List (Ptr ast.CommentGroup), lead_comment: Option (Ptr ast.CommentGroup), line_comment: Option (Ptr ast.CommentGroup), sync_pos: token.Pos, sync_cnt: Int, top: Bool, go_version: String, }
 //gom:private type SimpleStmtMode = | SimpleBasic | SimpleLabelOk | SimpleRangeOk
 //gom:private type SimpleStmtResult = | SimplePlain ast.Stmt | SimpleRange ast.Stmt

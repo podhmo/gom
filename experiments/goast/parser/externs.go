@@ -99,6 +99,28 @@ var _ = rt.RegisterADTConstructors(
 
 //line experiments/goast/parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[paramPart]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[paramPart]](),
+		Construct: func(args ...any) any { return option.Option_None[paramPart]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[paramPart]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[paramPart]{
+				V0: args[0].(paramPart),
+			}
+		},
+	},
+)
+
+//line experiments/goast/parser/externs.gom:9
+var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[ast.Expr]](),
 	rt.ADTConstructor{
 		Name:      "None",
