@@ -1769,12 +1769,7 @@ type RangeAssignOp =
 
 type RangeAssignment = { tok_pos: token.Pos, op: RangeAssignOp }
 
-type RangeExcessLhs = {
-  key: ast.Expr,
-  value: ast.Expr,
-  third: ast.Expr,
-  rest: List ast.Expr,
-}
+type RangeExcessLhs = { key: ast.Expr, value: ast.Expr, third: ast.Expr, rest: List ast.Expr }
 
 type RangeLhs =
   | RangeNoKey
@@ -1786,11 +1781,7 @@ type RangeBinding =
   | RangeBare
   | RangeAssigned RangeAssignment RangeLhs
 
-type RangeClause = {
-  binding: RangeBinding,
-  range_pos: token.Pos,
-  x: ast.Expr,
-}
+type RangeClause = { binding: RangeBinding, range_pos: token.Pos, x: ast.Expr }
 
 type RangeOrSimple =
   | ParsedRangeClause RangeClause
@@ -1818,13 +1809,13 @@ fn classify_range_lhs (xs: List ast.Expr) -> RangeLhs = match xs {
   [] -> RangeNoKey
   [key] -> RangeKey key
   [key, value] -> RangeKeyValue key value
-  [key, value, third, ..rest] -> RangeExcess { key = key, value = value, third = third, rest = rest }
+  [key, value, third, ..rest] ->
+    RangeExcess { key = key, value = value, third = third, rest = rest }
 }
 
-fn range_assign_op_opt (tok: token.Token) -> Option RangeAssignOp =
-  if tok == token.DEFINE { Some RangeOpDefine } else {
-    if tok == token.ASSIGN { Some RangeOpAssign } else { None }
-  }
+fn range_assign_op_opt (tok: token.Token) -> Option RangeAssignOp = if tok == token.DEFINE {
+  Some RangeOpDefine
+} else { if tok == token.ASSIGN { Some RangeOpAssign } else { None } }
 
 fn parse_simple_nonassign (p: Ref ParserState) (xs: List ast.Expr) (mode: SimpleStmtMode) -> ast.Stmt = {
   let x = first_expr_report p xs
@@ -1835,11 +1826,7 @@ fn parse_simple_nonassign (p: Ref ParserState) (xs: List ast.Expr) (mode: Simple
     match expr_ident_opt x {
       Some label -> if simple_mode_allows_label mode {
         let stmt = parse_stmt p
-        ast.StmtLabeled (Ptr.make (ast.LabeledStmt {
-          label = label,
-          colon = colon,
-          stmt = stmt,
-        }))
+        ast.StmtLabeled (Ptr.make (ast.LabeledStmt { label = label, colon = colon, stmt = stmt }))
       } else {
         add_error p colon "illegal label declaration"
         ast.StmtBad (Ptr.make (ast.BadStmt { from = ast.expr_pos x, to = colon + 1 }))
@@ -1853,24 +1840,14 @@ fn parse_simple_nonassign (p: Ref ParserState) (xs: List ast.Expr) (mode: Simple
     if s1.tok == token.ARROW {
       let arrow = s1.pos
       next p
-      ast.StmtSend (Ptr.make (ast.SendStmt {
-        chan = x,
-        arrow = arrow,
-        value = parse_expr_node p,
-      }))
+      ast.StmtSend (Ptr.make (ast.SendStmt { chan = x, arrow = arrow, value = parse_expr_node p }))
     } else {
       if s1.tok == token.INC || s1.tok == token.DEC {
         let tok_pos = s1.pos
         let tok = s1.tok
         next p
-        ast.StmtIncDec (Ptr.make (ast.IncDecStmt {
-          x = x,
-          tok_pos = tok_pos,
-          tok = tok,
-        }))
-      } else {
-        ast.StmtExprStmt (Ptr.make (ast.ExprStmt { x = x, gom_node = false }))
-      }
+        ast.StmtIncDec (Ptr.make (ast.IncDecStmt { x = x, tok_pos = tok_pos, tok = tok }))
+      } else { ast.StmtExprStmt (Ptr.make (ast.ExprStmt { x = x, gom_node = false })) }
     }
   }
 }
@@ -1900,7 +1877,9 @@ fn parse_range_or_simple (p: Ref ParserState) -> RangeOrSimple = {
         next p
         let x = parse_expr_node p
         ParsedRangeClause (RangeClause {
-          binding = RangeAssigned (RangeAssignment { tok_pos = tok_pos, op = op }) (classify_range_lhs xs),
+          binding = (RangeAssigned
+            (RangeAssignment { tok_pos = tok_pos, op = op })
+            (classify_range_lhs xs)),
           range_pos = range_pos,
           x = x,
         })
@@ -1910,8 +1889,7 @@ fn parse_range_or_simple (p: Ref ParserState) -> RangeOrSimple = {
   } else { ParsedSimpleStmt (parse_simple_nonassign p xs SimpleBasic) }
 }
 
-fn parse_simple_stmt (p: Ref ParserState) -> ast.Stmt =
-  parse_simple_stmt_mode p SimpleBasic
+fn parse_simple_stmt (p: Ref ParserState) -> ast.Stmt = parse_simple_stmt_mode p SimpleBasic
 
 fn stmt_is_labeled (stmt: ast.Stmt) -> Bool = match stmt {
   ast.StmtLabeled _ -> true
@@ -1966,8 +1944,7 @@ fn parse_if_header (p: Ref ParserState) -> (Option ast.Stmt, ast.Expr) = {
         let after_var = Ref.get p
         add_error p after_var.pos "var declaration not allowed in if initializer"
       } else { () }
-      let simple_result = parse_simple_stmt_mode p SimpleBasic
-      Some simple_result
+      Some (parse_simple_stmt_mode p SimpleBasic)
     } else { None }
     let s1 = Ref.get p
     let parts = if s1.tok != token.LBRACE {
@@ -1976,10 +1953,9 @@ fn parse_if_header (p: Ref ParserState) -> (Option ast.Stmt, ast.Expr) = {
         Some (IfSemicolon { pos = s1.pos, lit = s1.lit })
       } else { ignore expect p token.SEMICOLON; None }
       let s2 = Ref.get p
-      let cond = if s2.tok != token.LBRACE {
-        let simple_result = parse_simple_stmt_mode p SimpleBasic
-        Some simple_result
-      } else { None }
+      let cond = if s2.tok != token.LBRACE { Some (parse_simple_stmt_mode p SimpleBasic) } else {
+        None
+      }
       IfHeaderParts { init = init0, cond_stmt = cond, semicolon = semicolon }
     } else { IfHeaderParts { init = None, cond_stmt = init0, semicolon = None } }
     expr_level_set p prev_level
@@ -2043,13 +2019,10 @@ type RangeBindingCheck =
   | RangeBindingExcess RangeExcessLhs
 
 fn validate_range_binding (binding: RangeBinding) -> RangeBindingCheck = match binding {
-  RangeBare ->
-    RangeBindingValid { key = None, value = None, assignment = None }
+  RangeBare -> RangeBindingValid { key = None, value = None, assignment = None }
   RangeAssigned assignment lhs -> match lhs {
-    RangeNoKey ->
-      RangeBindingValid { key = None, value = None, assignment = Some assignment }
-    RangeKey key ->
-      RangeBindingValid { key = Some key, value = None, assignment = Some assignment }
+    RangeNoKey -> RangeBindingValid { key = None, value = None, assignment = Some assignment }
+    RangeKey key -> RangeBindingValid { key = Some key, value = None, assignment = Some assignment }
     RangeKeyValue key value ->
       RangeBindingValid { key = Some key, value = Some value, assignment = Some assignment }
     RangeExcess excess -> RangeBindingExcess excess
@@ -2085,16 +2058,14 @@ fn parse_classic_for_tail (p: Ref ParserState) (first: Option ast.Stmt) -> ForCl
   if s.tok == token.SEMICOLON {
     next p
     let s_cond = Ref.get p
-    let cond = if s_cond.tok != token.SEMICOLON {
-      let simple_result = parse_simple_stmt_mode p SimpleBasic
-      Some simple_result
-    } else { None }
+    let cond = if s_cond.tok != token.SEMICOLON { Some (parse_simple_stmt_mode p SimpleBasic) } else {
+      None
+    }
     ignore expect_semi p
     let s_post = Ref.get p
-    let post = if s_post.tok != token.LBRACE {
-      let simple_result = parse_simple_stmt_mode p SimpleBasic
-      Some simple_result
-    } else { None }
+    let post = if s_post.tok != token.LBRACE { Some (parse_simple_stmt_mode p SimpleBasic) } else {
+      None
+    }
     { init = first, cond = cond, post = post }
   } else { { init = None, cond = first, post = None } }
 }
@@ -2239,18 +2210,16 @@ fn parse_switch_header (p: Ref ParserState) -> SwitchHeader = {
     let prev_level = s0.expr_lev
     expr_level_set p (0 - 1)
     let sh0 = Ref.get p
-    let first = if sh0.tok != token.SEMICOLON {
-      let simple_result = parse_simple_stmt_mode p SimpleBasic
-      Some simple_result
-    } else { None }
+    let first = if sh0.tok != token.SEMICOLON { Some (parse_simple_stmt_mode p SimpleBasic) } else {
+      None
+    }
     let sh1 = Ref.get p
     let header = if sh1.tok == token.SEMICOLON {
       next p
       let sh2 = Ref.get p
-      let guard = if sh2.tok != token.LBRACE {
-        let simple_result = parse_simple_stmt_mode p SimpleBasic
-        Some simple_result
-      } else { None }
+      let guard = if sh2.tok != token.LBRACE { Some (parse_simple_stmt_mode p SimpleBasic) } else {
+        None
+      }
       SwitchHeader { init = first, guard = guard }
     } else { SwitchHeader { init = None, guard = first } }
     expr_level_set p prev_level
@@ -2432,8 +2401,7 @@ fn parse_stmt_body (p: Ref ParserState) -> ast.Stmt = {
     }
     _ -> {
       if may_start_expr s.tok {
-        let simple_result = parse_simple_stmt_mode p SimpleLabelOk
-        let stmt = simple_result
+        let stmt = parse_simple_stmt_mode p SimpleLabelOk
         if not (stmt_is_labeled stmt) { ignore expect_semi p } else { () }
         stmt
       } else {
