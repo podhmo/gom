@@ -386,6 +386,7 @@
 | [builtin-ctor-definition-source](2026-12-04-builtin-ctor-definition-source.md) | builtin `Option` / `Result` の constructor・type symbol に compiler-owned logical declaration source を definition として持たせる | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave83-lane-b-option-ctor-def-verify.md)） |
 | [builtin-type-inspect-doc](2026-12-04-builtin-type-inspect-doc.md) | declarationを持たないbuiltin typeにはinspect hoverの説明だけを出す | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave84-lane-d-primitive-type-definition.md)） |
 | [error-recovery-suppression-matrix](2026-12-04-error-recovery-suppression-matrix.md) | error recovery suppression matrixを採用しresolve/checkからpatternまで回復する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave84-lane-a-error-recovery-verify.md)） |
+| [error-unit-independent-lower](2026-12-04-error-unit-independent-lower.md) | errorを含むunitでは宣言単位のlower/codegenを行わない | 不採用（調査済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-a-independent-lower-verify.md)） |
 | [field-owner-wiring](2026-12-04-field-owner-wiring.md) | field symbolにowner typeを配線しimplementation jumpを曖昧性から復元する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave84-lane-e-field-owner-wiring.md)） |
 | [inspect-field-hit-model](2026-12-04-inspect-field-hit-model.md) | record literal・pattern の field名 occurrence を `gom inspect` の forward navigation hit に加える（一部を [field-owner-wiring](2026-12-04-field-owner-wiring.md) で置き換え） | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave83-lane-c-field-hit-verify.md)） |
 <!-- END GENERATED -->
