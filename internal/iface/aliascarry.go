@@ -13,14 +13,14 @@ import (
 // this is only a documentation-spelling carry inside gom info.
 type priorDeclText struct {
 	text         string
-	carryAliases map[string]bool // same-package arity-0 transparent aliases used by the declaration
+	carryAliases map[string]bool // same-package transparent aliases used by the declaration
 }
 
 // priorPublicDeclTexts indexes reusable declaration text by member
-// name. Attribute-carrying fn declarations are excluded because their
-// syntax span starts after the attribute; carrying the span alone would
-// silently drop the attribute. Multi-binding lets are excluded because
-// regeneration renders one interface member per bound name.
+// name. Attribute-carrying fn declarations start at their attribute so
+// the carried text cannot drop the attribute. Multi-binding lets are
+// excluded because regeneration renders one interface member per bound
+// name.
 func priorPublicDeclTexts(src []byte) map[string]priorDeclText {
 	if len(src) == 0 {
 		return nil
@@ -40,10 +40,11 @@ func priorPublicDeclTexts(src []byte) map[string]priorDeclText {
 		}
 		switch d := decl.(type) {
 		case *syntax.FnDecl:
-			if d.Name == nil || d.Method || d.Extern || d.AttrSp.End != 0 {
+			if d.Name == nil {
 				continue
 			}
-			if text := declText(src, d.Sp.Start, d.Sp.End); text != "" {
+			text := fnDeclText(src, d)
+			if text != "" {
 				out[d.Name.Name] = priorDeclText{text: text, carryAliases: carryAliases}
 			}
 		case *syntax.LetDecl:
@@ -72,15 +73,15 @@ func priorPublicDeclTexts(src []byte) map[string]priorDeclText {
 	return out
 }
 
-// priorTransparentAliases returns the same-package arity-0 transparent
-// aliases declared publicly by the prior interface. Those are the only
-// spellings wave86 lane A attempts to carry; parameterized aliases and
-// imported aliases remain outside the prototype.
+// priorTransparentAliases returns the same-package transparent aliases
+// declared publicly by the prior interface. Imported aliases remain
+// outside the carry mechanism: regeneration does not otherwise guarantee
+// that their spelling-only import stays present.
 func priorTransparentAliases(f *syntax.File) map[string]bool {
 	out := map[string]bool{}
 	for _, decl := range f.Decls {
 		d, ok := decl.(*syntax.TypeDecl)
-		if !ok || d.Name == nil || len(d.Params) != 0 {
+		if !ok || d.Name == nil {
 			continue
 		}
 		if _, ok := d.Body.(*syntax.AliasBody); ok {
@@ -181,6 +182,81 @@ func declText(src []byte, start, end int) string {
 		return ""
 	}
 	return strings.TrimSpace(string(src[start:end]))
+}
+
+// fnDeclText returns the reusable text of one prior fn declaration.
+// FnDecl.Sp starts at the fn keyword, so an attribute is joined back
+// explicitly rather than by byte-slicing through the gap: comments or
+// directives in that gap belong to the regeneration machinery or are
+// ordinary noise, not to the declaration text itself.
+func fnDeclText(src []byte, d *syntax.FnDecl) string {
+	decl := declText(src, d.Sp.Start, d.Sp.End)
+	if decl == "" || d.AttrSp.End == 0 {
+		return decl
+	}
+	end := scanAttributeEnd(src, d.AttrSp.Start, d.Sp.Start)
+	if end == 0 {
+		return ""
+	}
+	attr := strings.TrimSpace(string(src[d.AttrSp.Start:end]))
+	return attr + "\n" + decl
+}
+
+// scanAttributeEnd finds the end of the simple attribute grammar —
+// `@name` with an optional parenthesized argument — before fnStart.
+// Interface files accept only `@method`; malformed input returns 0 and
+// simply opts out of spelling carry.
+func scanAttributeEnd(src []byte, start, fnStart int) int {
+	if start < 0 || start >= fnStart || fnStart > len(src) || src[start] != '@' {
+		return 0
+	}
+	i := start + 1
+	i = skipAttributeSpace(src, i, fnStart)
+	nameStart := i
+	for i < fnStart && isIdentByte(src[i]) {
+		i++
+	}
+	if i == nameStart {
+		return 0
+	}
+	end := i
+	i = skipAttributeSpace(src, i, fnStart)
+	if i < fnStart && src[i] == '(' {
+		i++
+		for i < fnStart && src[i] != ')' {
+			i++
+		}
+		if i == fnStart {
+			return 0
+		}
+		end = i + 1
+	}
+	return end
+}
+
+func skipAttributeSpace(src []byte, i, end int) int {
+	for i < end {
+		if src[i] == ' ' || src[i] == '\t' || src[i] == '\r' || src[i] == '\n' {
+			i++
+			continue
+		}
+		if i+1 < end && src[i] == '/' && src[i+1] == '/' {
+			for i < end && src[i] != '\n' {
+				i++
+			}
+			continue
+		}
+		if i+1 < end && src[i] == '/' && src[i+1] == '*' {
+			close := strings.Index(string(src[i+2:end]), "*/")
+			if close < 0 {
+				return end
+			}
+			i += close + 4
+			continue
+		}
+		break
+	}
+	return i
 }
 
 // priorSpellingMatches reports whether the prior public member and the

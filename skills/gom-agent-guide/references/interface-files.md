@@ -110,8 +110,12 @@ Rules:
   `fn` keeps the record→Go-interface method set.
 - Drafting command: `gom info FILE|DIR...` (`moon info`-style)
   writes or updates the `.gomi` draft in the same canonical formatting as `gom fmt`; `-o -` prints it. When the prior
-  interface uses a same-package arity-0 transparent alias in a public declaration and the expanded meaning is unchanged,
-  regeneration carries that alias spelling forward as documentation; it is not part of conformance. A stdlib
+  interface uses a same-package transparent alias — including a
+  parameterized alias — in a public declaration and the expanded meaning
+  is unchanged, regeneration carries that alias spelling forward as
+  documentation; it is not part of conformance. A `@method` declaration
+  keeps its attribute line. Imported aliases are outside this carry.
+  A stdlib
   short name (for example `gom info list`) prints the existing
   interface read-only when no same-named file/dir exists. `gom
   gomi` is a rename stub — it prints the pointer and exits 2.
