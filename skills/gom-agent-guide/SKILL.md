@@ -48,8 +48,9 @@ CI; blocks marked `fail` are verified to produce a diagnostic.
    `let` absent from the prior public surface and private claims is
    written as a `//gom:private` claim rather than published; make a
    member public by moving its declaration into the `.gomi` surface.
-   Do not rely on memorized or copied member inventories — they go
-   stale first.
+   To hide an implementation type durably, write `//gom:private type T`
+   rather than copying its whole type declaration. Do not rely on
+   memorized or copied member inventories — they go stale first.
 3. **Read before writing.** New syntax? Check the matching
    `references/` file here and copy a working pattern from the
    verified examples in this guide. Never improvise surface syntax.

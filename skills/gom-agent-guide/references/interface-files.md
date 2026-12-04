@@ -102,12 +102,16 @@ Rules:
   same package directory. `//gom:abstract Name` attached to a bare
   `type Name` keeps the implementation body hidden on regeneration;
   file-level `//gom:private <declaration>` omits the unchanged member.
-  Member directives count only in the contiguous comment run directly
+  `//gom:private type T` is a durable name-only claim for an
+  implementation type: it keeps hiding the same-named type even when
+  its body shape or type parameter count changes. Member directives count only in the contiguous comment run directly
   above their declaration (or its attribute line); blank lines detach
   them. An `@method` line before an
   `fn` keeps the record→Go-interface method set.
 - Drafting command: `gom info FILE|DIR...` (`moon info`-style)
-  writes or updates the `.gomi` draft in the same canonical formatting as `gom fmt`; `-o -` prints it. A stdlib
+  writes or updates the `.gomi` draft in the same canonical formatting as `gom fmt`; `-o -` prints it. When the prior
+  interface uses a same-package arity-0 transparent alias in a public declaration and the expanded meaning is unchanged,
+  regeneration carries that alias spelling forward as documentation; it is not part of conformance. A stdlib
   short name (for example `gom info list`) prints the existing
   interface read-only when no same-named file/dir exists. `gom
   gomi` is a rename stub — it prints the pointer and exits 2.

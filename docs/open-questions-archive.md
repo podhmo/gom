@@ -151,6 +151,9 @@
 
 ### ツール
 
+- [x] `gom info` がprior `.gomi` の透明alias spellingを公開面で保持できるか — wave86 lane Aで採用・実装（[decision](decisions/2026-12-04-gomi-prior-alias-spelling-carry.md)、[検証](sketch/2026-12-04-wave86-lane-a-alias-spelling-carry-verify.md)）。同packageのarity-0 transparent aliasに限定し、expanded signature/type bodyが変わらない範囲でcarryする。parameterized/imported aliasとattribute付き宣言は別open question
+- [x] durableな短いprivate-name claimを導入するか — wave86 lane Bで `//gom:private type T` を採用・実装（[decision](decisions/2026-12-04-gomi-durable-private-type-claim.md)、[検証](sketch/2026-12-04-wave86-lane-b-durable-private-type-verify.md)）。`fn`/`let` name-only形は別open question、auto-generated exact claimは現行維持
+
 - [x] `--strict` / 診断フィルタ → 採用・実装済み（[decisions/strict-mode](decisions/2026-11-22-strict-mode.md)）: リラックスは `//gom:allow CODE` ディレクティブで relaxable コードのみ（初期 E0301/E0302）、厳格方向は warnings→errors の exit code（`-strict` / `-strict=CODES`、wave32 PR #129）
 
 - [x] `gom init` が workspace で解決した依存の checksum をどう扱うか: **wave52 lane B として standalone checksum 必須を採択**（2026-11-27、[prompts](sketch/2026-11-27-wave52-prompts.md)）。init 先の module だけで解決できない依存を成功扱いにしない。wave52 lane B で実装済み（[decision](decisions/2026-11-27-init-standalone-checksum.md)、[検証](sketch/2026-11-27-wave52-lane-b-init-checksum-verify.md)、[gap](implementation-gaps.md)）
