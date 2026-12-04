@@ -763,15 +763,17 @@ fn parse_index_or_slice (p: Ref ParserState) (x: ast.Expr) -> ast.Expr = {
   }
 }
 
-fn parse_call_args_loop (p: Ref ParserState) (acc: List ast.Expr) (ellipsis: token.Pos) -> (
+fn parse_call_args_loop (p: Ref ParserState) (acc: List ast.Expr) (ellipsis: Option token.Pos) -> (
   List ast.Expr,
-  token.Pos,
+  Option token.Pos,
 ) = {
   let s0 = Ref.get p
   if s0.tok == token.RPAREN || s0.tok == token.EOF { (List.rev acc, ellipsis) } else {
     let arg = parse_expr_node p
     let s1 = Ref.get p
-    let ellipsis1 = if s1.tok == token.ELLIPSIS { let pos = s1.pos; next p; pos } else { ellipsis }
+    let ellipsis1 = if s1.tok == token.ELLIPSIS { let pos = s1.pos; next p; Some pos } else {
+      ellipsis
+    }
     if at_comma p "argument list" token.RPAREN {
       next p
       parse_call_args_loop p [arg, ..acc] ellipsis1
@@ -782,9 +784,13 @@ fn parse_call_args_loop (p: Ref ParserState) (acc: List ast.Expr) (ellipsis: tok
 fn parse_call_or_conversion (p: Ref ParserState) (fun: ast.Expr) -> ast.Expr = {
   let lparen = expect p token.LPAREN
   expr_level_inc p
-  let (args, ellipsis) = parse_call_args_loop p [] token.NoPos
+  let (args, ellipsis0) = parse_call_args_loop p [] None
   expr_level_dec p
   let rparen = expect p token.RPAREN
+  let ellipsis = match ellipsis0 {
+    Some pos -> pos
+    None -> token.NoPos
+  }
   ast.ExprCall (Ptr.make (ast.CallExpr {
     fun = fun,
     lparen = lparen,

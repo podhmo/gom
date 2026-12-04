@@ -79,7 +79,7 @@ import go "go/token"
 //gom:private fn parse_body (p: Ref ParserState) -> Ptr ast.BlockStmt
 //gom:private fn parse_body_decls_loop (p: Ref ParserState) (prev: token.Token) (acc: List ast.Decl) -> List ast.Decl
 //gom:private fn parse_branch_stmt (p: Ref ParserState) -> ast.Stmt
-//gom:private fn parse_call_args_loop (p: Ref ParserState) (acc: List ast.Expr) (ellipsis: token.Pos) -> ( List ast.Expr, token.Pos, )
+//gom:private fn parse_call_args_loop (p: Ref ParserState) (acc: List ast.Expr) (ellipsis: Option token.Pos) -> ( List ast.Expr, Option token.Pos, )
 //gom:private fn parse_call_or_conversion (p: Ref ParserState) (fun: ast.Expr) -> ast.Expr
 //gom:private fn parse_call_stmt (p: Ref ParserState) (keyword: token.Token) -> ast.Stmt
 //gom:private fn parse_case_clause (p: Ref ParserState) -> ast.Stmt
