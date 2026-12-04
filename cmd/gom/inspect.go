@@ -424,9 +424,16 @@ func inspectTypeSymbolString(sym *resolve.Symbol) string {
 // inspectBuiltinTypeDoc is the hover text for builtin types that have
 // no declaration site. Option and Result do have compiler-owned prelude
 // declarations, so they normally never reach this table; local shadowing
-// is excluded by the nil-Def check.
+// is excluded by the nil-Def check. The compiler-owned Go namespace has
+// qualified builtin types with no declaration site as well.
 func inspectBuiltinTypeDoc(sym *resolve.Symbol) string {
-	if sym == nil || sym.Kind != resolve.KindType || sym.Def != nil || sym.Package != "" {
+	if sym == nil || sym.Kind != resolve.KindType || sym.Def != nil {
+		return ""
+	}
+	if sym.Package == "Go" {
+		return builtinGoTypeDocs[sym.Name]
+	}
+	if sym.Package != "" {
 		return ""
 	}
 	return builtinTypeDocs[sym.Name]
@@ -455,6 +462,16 @@ var builtinTypeDocs = map[string]string{
 	"SendChan": "Send-only channel (spec section 3.1).",
 	"Task":     "Awaitable goroutine result (spec section 3.1).",
 	"Scope":    "Structured concurrency scope (spec section 3.1).",
+}
+
+var builtinGoTypeDocs = map[string]string{
+	"Slice": "Go slice view; operations such as length/get/append are Go.Slice type members (spec section 8.3).",
+	"Map":   "opaque Go map; keys are Go-comparable and operations are Go.Map type members (spec section 8.3).",
+	"Any":   "Go any (interface{}); extraction uses Go.try_as rather than Go.conv (spec section 8.3).",
+	"Func0": "raw Go function value; convert with Go.fn0/Go.func0 before Gom/Go application (spec section 8.8).",
+	"Func1": "raw Go function value; convert with Go.fn1/Go.func1 before Gom/Go application (spec section 8.8).",
+	"Func2": "raw Go function value; convert with Go.fn2/Go.func2 before Gom/Go application (spec section 8.8).",
+	"Func3": "raw Go function value; convert with Go.fn3/Go.func3 before Gom/Go application (spec section 8.8).",
 }
 
 func inspectSymbolOf(e check.Expr) *resolve.Symbol {

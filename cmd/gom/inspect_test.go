@@ -686,6 +686,43 @@ fn main () -> Unit = ignore (f 1)
 	}
 }
 
+func TestInspectHoverQualifiedBuiltinTypeDoc(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.gom")
+	src := `package main
+
+fn use (s: Go.Slice Int) (m: Go.Map String Int) (a: Go.Any) (f: Go.Func1 Int Int) -> Int = 0
+
+fn main () -> Unit = ()
+`
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	line := `fn use (s: Go.Slice Int) (m: Go.Map String Int) (a: Go.Any) (f: Go.Func1 Int Int) -> Int = 0`
+
+	hover := func(token string, wantDoc string) {
+		t.Helper()
+		col := strings.Index(line, token) + len("Go.") + 1
+		loc := fmt.Sprintf("%s:3:%d", path, col)
+		code, out, errout := invoke("inspect", "hover", "--loc", loc, "--json")
+		if code != 0 || errout != "" {
+			t.Fatalf("hover %s = code %d stderr %q, want success; out=%s", token, code, errout, out)
+		}
+		var got map[string]any
+		if err := json.Unmarshal([]byte(out), &got); err != nil {
+			t.Fatalf("hover %s JSON: %v\n%s", token, err, out)
+		}
+		doc, _ := got["doc"].(string)
+		if !strings.Contains(doc, wantDoc) {
+			t.Fatalf("%s doc = %q, want substring %q (full response %#v)", token, doc, wantDoc, got)
+		}
+	}
+	hover("Go.Slice", "Go slice view")
+	hover("Go.Map", "opaque Go map")
+	hover("Go.Any", "Go any")
+	hover("Go.Func1", "raw Go function value")
+}
+
 func TestInspectHoverShadowedBuiltinTypeHasNoBuiltinDoc(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "main.gom")

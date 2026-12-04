@@ -389,5 +389,6 @@
 | [error-unit-independent-lower](2026-12-04-error-unit-independent-lower.md) | errorを含むunitでは宣言単位のlower/codegenを行わない | 不採用（調査済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-a-independent-lower-verify.md)） |
 | [field-owner-wiring](2026-12-04-field-owner-wiring.md) | field symbolにowner typeを配線しimplementation jumpを曖昧性から復元する（一部を [variant-payload-ctor-identity](2026-12-04-variant-payload-ctor-identity.md) で置き換え） | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave84-lane-e-field-owner-wiring.md)） |
 | [inspect-field-hit-model](2026-12-04-inspect-field-hit-model.md) | record literal・pattern の field名 occurrence を `gom inspect` の forward navigation hit に加える（一部を [field-owner-wiring](2026-12-04-field-owner-wiring.md) で置き換え） | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave83-lane-c-field-hit-verify.md)） |
+| [qualified-builtin-type-inspect-doc](2026-12-04-qualified-builtin-type-inspect-doc.md) | qualified builtin typeのinspect hover説明を出す | 採用（検証: [sketch](../sketch/2026-12-04-wave85-lane-d-qualified-builtin-hover-verify.md)） |
 | [variant-payload-ctor-identity](2026-12-04-variant-payload-ctor-identity.md) | named variant payload slotにconstructor identityを配線する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-c-variant-payload-ctor-identity.md)） |
 <!-- END GENERATED -->
