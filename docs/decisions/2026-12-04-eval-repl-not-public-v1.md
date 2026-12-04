@@ -15,6 +15,10 @@ v1 では `gom eval` コマンドも REPL も公開しない。`internal/eval` �
 
 ## 理由
 
+### Go系言語としてREPLの素地が薄く、需要も弱い
+
+Go自体はfirst-classなREPLを持たず、外部のGo REPLも実用上まともに動くものが少ない。Gomの通常実行はGoへの翻訳とGo runtimeによる実行なので、利用者が期待する「書いた式をそのまま試す」体験も最終的にはGo側のruntime/interopへ依存する。compiler内部のtree-walking evaluatorを公開しても、そのギャップを埋められず、得られる嬉しさは小さい。
+
 ### Go interopを一般には実行できない
 
 evaluator は Go 関数そのものを解釈しない。`CallGo` / method / module member は、harness が `Env.Bind` で host function を差し込んだ場合だけ評価できる。これは comparison test では強みだが、user-facing CLI には同じ stub 供給経路がない。import した Go API を持つ普通の Gom program が、compiled では動き eval では E9001 になる。
@@ -51,4 +55,6 @@ REPL は式を1回評価するだけでなく、宣言の蓄積、再定義、sh
 
 ## 影響
 
-CLI の公開面は変わらない。`internal/eval` の既存責務（生成コードとの deterministic comparison oracle）も変わらない。将来需要が出た場合の再検討条件は、特定の利用場面（学習用のpure expression、debug用の式評価、documentation example runnerなど）と、Go interop/並行をどう扱うかの境界を一緒に提示することとする。
+CLI の公開面は変わらない。`internal/eval` の既存責務（生成コードとの deterministic comparison oracle）も変わらない。開発体験へ投資するなら、eval/REPLより生成GoとGom source位置をdebugger/profilerへ対応づけるsource map方向のほうが有望だが、これは別のopen questionとして扱う。
+
+将来需要が出た場合の再検討条件は、特定の利用場面（学習用のpure expression、debug用の式評価、documentation example runnerなど）と、Go interop/並行をどう扱うかの境界を一緒に提示することとする。

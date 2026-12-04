@@ -34,7 +34,7 @@ CLI側には `gom eval` / REPL はない。`cmd/gom/main.go` の公開commandは
 
 ### 需要
 
-wave84では「価値を感じにくいかも。優先度下げる」、wave85では不採用で繰り越し。wave86でも採否調査であり、具体的な利用場面は追加されていない。決定は「永遠に作らない」ではなく、v1では公開しないこと。将来は学習用pure expression、debug用式評価、documentation example runnerなどの具体的需要とGo interop/並行の境界を一緒に再検討する。
+wave84では「価値を感じにくいかも。優先度下げる」、wave85では不採用で繰り越し。wave86のreviewでpodhmoから、Go自体にfirst-classなREPLがなく外部Go REPLも実用上まともに動くものが少ないこと、Gom実行はGo翻訳後のGo runtimeを必要とするためeval/REPLの嬉しさが薄いことが補足された。決定は「永遠に作らない」ではなく、v1では公開しないこと。将来は学習用pure expression、debug用式評価、documentation example runnerなどの具体的需要とGo interop/並行の境界を一緒に再検討する。開発体験側の次候補としては、eval/REPLより生成GoとGom source位置をdebugger/profilerへ対応づけるsource mapが有力とし、別open questionで追う。
 
 ## Red fixture
 
