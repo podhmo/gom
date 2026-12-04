@@ -501,7 +501,11 @@ must be matched with "match" instead.`,
 		Explanation: `Every alternative of an or-pattern ("p | q") must bind the same
 set of variables with the same types, so the arm body sees identical
 bindings whichever alternative matched. Give the differing variables
-the same name and type, or split the arm.`,
+the same name and type, or split the arm.
+
+To compare the bindings, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the same-named variable binding in each alternative. A result from a
+failed compile is best-effort ("compile_ok" is false).`,
 		Example: `match s {
   Circle r | Rect w h -> ...   // r vs w, h: different bindings
 }`,
@@ -530,7 +534,11 @@ which concrete type the value inside an interface actually carries.
 That only means something when the scrutinee is an interface —
 "Go.Any" (the empty interface) or a named Go interface type. On an
 ordinary type the answer is already known at compile time, so the
-arm is either redundant or a mistake.`,
+arm is either redundant or a mistake.
+
+To inspect the subject type, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the match scrutinee rather than an arm binder. A result from a failed
+compile is best-effort ("compile_ok" is false).`,
 		Example: `match n {   // n : Int — already known
   s : String -> s
   _ -> "?"
@@ -549,7 +557,11 @@ plain variable) as the last arm. Literal, constructor and composite
 patterns cannot appear, the catch-all must come last, a concrete
 target must be able to implement the subject interface, and guards
 ("if cond") are not supported on type-test matches yet — a Go type
-switch cannot fall through to a later case.`,
+switch cannot fall through to a later case.
+
+To inspect the interface or tested type, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the scrutinee or at the type occurrence in an arm. A result from a
+failed compile is best-effort ("compile_ok" is false).`,
 		Example: `match x {   // x : Go.Any
   s : String -> s
   Some _ -> "ctor"   // mixed patterns are not allowed
@@ -565,7 +577,11 @@ switch cannot fall through to a later case.`,
 		Explanation: `The scrutinee can hold any Go value, so the type-test arms can
 never cover every possibility — including a nil interface. A
 catch-all arm ("_" or a plain variable) must come last; it also
-decides what nil does.`,
+decides what nil does.
+
+To inspect the interface type that makes coverage impossible, run
+"gom inspect hover --loc FILE:LINE:COL --json" at the scrutinee. A result
+from a failed compile is best-effort ("compile_ok" is false).`,
 		Example: `match x {   // x : Go.Any
   s : String -> s
   // missing: _ -> ...
@@ -581,7 +597,11 @@ decides what nil does.`,
 		Explanation: `Two arms test the same emitted Go type — the second can never
 match. Types are compared by their Go representation, not their
 Gom spelling: "Char" and "Int32" are the same "case int32", and
-"rune" and "byte" spellings are their aliases.`,
+"rune" and "byte" spellings are their aliases.
+
+To compare the duplicate tests, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the type occurrence in each arm. A result from a failed compile is
+best-effort ("compile_ok" is false).`,
 		Example: `match x {   // x : Go.Any
   c : Char -> "char"
   i : Int32 -> "i32"   // int32 again
@@ -608,7 +628,12 @@ expected type through if/match arms, including block tail expressions on
 that path; independent mismatches inside an arm (for example an operator
 constraint) do not receive it. Numeric-literal constraint failures such as
 "expected a numeric type, got String" do not receive it either, because the
-annotation or field declaration is not the constraint source.`,
+annotation or field declaration is not the constraint source.
+
+To inspect the inferred type at the mismatch, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the operand, argument, or subexpression rather than the enclosing
+expression. A result from a failed compile is best-effort ("compile_ok"
+is false).`,
 		Example: `let x = 1 + "a"`,
 	},
 	{
@@ -659,7 +684,12 @@ Because a partially applied Gom call is a legal function value,
 E0404 currently fires only for Go callees — a Go call never curries,
 so every declared labeled parameter must be supplied (see
 docs/problems/2026-11-02-gom-missing-label-is-partial.md for the
-Gom-side wording question).`,
+Gom-side wording question).
+
+To see the callee's full labeled signature, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the callee member name (for example "Copy" in "io.Copy"), not the
+module qualifier. A result from a failed compile is best-effort
+("compile_ok" is false).`,
 		Example: `extern go "io" {
   fn Copy (~dst: Writer) (~src: Reader) -> Result Int64 GoError
 }
@@ -683,7 +713,11 @@ io.Copy ~src: f   // ~dst: is missing — a Go call cannot be partial`,
 		Spec:     "2",
 		Explanation: `The call passes a "~name:" argument that the callee does not
 declare. Check the spelling against the function's signature (or the
-.gomi entry for imported functions).`,
+.gomi entry for imported functions).
+
+To see the labels the callee accepts, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the callee member or callee expression. A result from a failed
+compile is best-effort ("compile_ok" is false).`,
 		Example: `transfer alice ~to: bob ~amont: 100   // ~amont is not declared`,
 	},
 	{
@@ -715,7 +749,12 @@ TypeName { field = ... }.`,
 		Explanation: `A call that uses labels requires the callee's type to be known
 at the call site (spec section 2.1), because labels are part of the
 function type. When the callee's type is still a type variable, add a
-type annotation.`,
+type annotation.
+
+To confirm what is known about the callee, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the callee expression. An unresolved type variable confirms that an
+annotation is needed; a result from a failed compile is best-effort
+("compile_ok" is false).`,
 		Example: `fn apply f = f ~to: 1   // the type of f is unknown here`,
 	},
 	{
@@ -727,7 +766,12 @@ type annotation.`,
 		Explanation: `"==" is structural equality and can only be used on types that
 contain no function (spec section 3.3); equality of type variables is
 not allowed in v1. The same restriction applies to assert_eq in
-tests (spec section 11.4).`,
+tests (spec section 11.4).
+
+To inspect the operand type that contains a function or type variable,
+run "gom inspect hover --loc FILE:LINE:COL --json" at either operand of
+"==". A result from a failed compile is best-effort ("compile_ok" is
+false).`,
 		Example: `(fn x -> x) == (fn x -> x)`,
 	},
 	{
@@ -739,7 +783,12 @@ tests (spec section 11.4).`,
 		Explanation: `"try e" escapes to the innermost enclosing function (fn
 definition, lambda, or test block) by returning the error from it, so
 that function's return type must be "Result _ e" (spec section 6.2).
-"go { ... }" is not a function boundary — see E0702.`,
+"go { ... }" is not a function boundary — see E0702.
+
+To inspect the full Result type, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the callee or declaration that produces the Result, not at the "try"
+expression itself. A result from a failed compile is best-effort
+("compile_ok" is false).`,
 		Example: `fn parse (s: String) -> Int =
   try strconv.Atoi(s)   // parse must return Result Int GoError`,
 	},
@@ -752,7 +801,12 @@ that function's return type must be "Result _ e" (spec section 6.2).
 		Explanation: `The error type of the tried Result must equal the error type of
 the enclosing function's return type (spec section 6.2): a function
 returning "Result a GoError" cannot try a "Result b MyError" without
-converting the error first.`,
+converting the error first.
+
+To compare the error types, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the callee or declaration that produces the Result, not at the "try"
+expression itself. A result from a failed compile is best-effort
+("compile_ok" is false).`,
 		Example: `fn f () -> Result Unit MyError = {
   try strconv.Atoi(s)   // GoError is not MyError
   Ok ()
@@ -880,7 +934,11 @@ integer-valued and in range ("int32(1.5)" is rejected while
 		Spec:     "2",
 		Explanation: `A "~.." argument spreads a record's fields across the callee's
 labeled parameters by name, so its value must be a record. Lists,
-tuples, and other values have no named fields to spread.`,
+tuples, and other values have no named fields to spread.
+
+To inspect the value being spread, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the expression after "~..". A result from a failed compile is
+best-effort ("compile_ok" is false).`,
 		Example: `move ~..[1, 2]   // a list has no fields — pass a record`,
 	},
 
@@ -950,7 +1008,12 @@ let p = unsafe.Pointer(x)   // unsafe.Pointer is not a Gom type`,
 		Spec:     "8.1",
 		Explanation: `Go-style method calls "x.M(args)" are only valid on values of Go
 types (spec section 8.1.3); Gom types have no methods. Call the
-corresponding Gom function instead.`,
+corresponding Gom function instead.
+
+To inspect whether the receiver is a Go type or a Gom type, run
+"gom inspect hover --loc FILE:LINE:COL --json" at the receiver expression
+before the method selector. A result from a failed compile is best-effort
+("compile_ok" is false).`,
 		Example: `shape.Area()   // write: area shape`,
 	},
 	{
@@ -1016,7 +1079,11 @@ binding or a Go helper.`,
 		Explanation: `"Go.conv e : T" is checked against Go's conversion rules (spec
 section 8.4): it works for converting between a named type and its
 underlying type or between numeric types, but not for conversions Go
-itself would reject.`,
+itself would reject.
+
+To inspect the conversion boundary, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the conversion operand or the target type occurrence. A result from a
+failed compile is best-effort ("compile_ok" is false).`,
 		Example: `Go.conv "abc" : Int   // String is not convertible to Int`,
 	},
 	{
@@ -1031,7 +1098,11 @@ representation is comparable (spec section 8.5). Lists, arrays, maps,
 slices, functions, and Gom type variables (which instantiate as "any")
 are not comparable; records and tuples are comparable only when every
 field is. Wrap the call behind an extern binding or a Go helper, or
-choose a type argument that is comparable.`,
+choose a type argument that is comparable.
+
+To inspect the type that failed the constraint, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the offending argument or explicit type argument. A result from a
+failed compile is best-effort ("compile_ok" is false).`,
 		Example: `cmp.Or [1, 2] [3]   // List Int is not comparable`,
 	},
 	{
@@ -1054,7 +1125,11 @@ a tuple over any other two-result shape
 (spec section 8.4). The compiler's standard bindings — errors.New and
 fmt.Errorf as GoError, errors.Join and errors.Unwrap as Option
 GoError — apply through this same admission, so an extern can also
-redeclare them back to their type-derived default.`,
+redeclare them back to their type-derived default.
+
+To inspect the declared extern view, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the extern entry's parameter or result type occurrence. A result from
+a failed compile is best-effort ("compile_ok" is false).`,
 		Example: `extern go "flag" {
   fn Lookup (name: Int) -> Option (Ptr Flag)   // error: name is String
 }`,
@@ -1063,7 +1138,7 @@ redeclare them back to their type-derived default.`,
 	{
 		Code:     "E0510",
 		Severity: SeverityError,
-		Title:    "`Go.funcN` argument is not an admissible function",
+		Title:    "Go.funcN argument is not an admissible function",
 		Phase:    PhaseCheck,
 		Spec:     "8.8",
 		Explanation: `The explicit Gom fn → Go func adapter "Go.funcN" takes
@@ -1081,7 +1156,12 @@ direct element of a plain multi-result tuple, or a direct payload inside a
 trailing-error "Result" — whether that type argument is still being inferred
 or was bound earlier. The instantiated
 unwrapped payload cannot recover the "Option" wrap a concrete
-interface-payload boundary would carry.`,
+interface-payload boundary would carry.
+
+To inspect the callback's arity and parameter/result types, run
+"gom inspect hover --loc FILE:LINE:COL --json" at the function argument
+passed to "Go.funcN". A result from a failed compile is best-effort
+("compile_ok" is false).`,
 		Example: `let h = Go.func2 (fn w r -> ())
 // E0510 if a param/result is a Gom-only type or the arity ≠ 2`,
 	},
@@ -1098,7 +1178,12 @@ exported field of a "Ptr T" handle where T is a named Go struct
 other shape is rejected: a bare variable, a record or Ref field, an
 unexported Go field, a package member, or a field reached through a
 non-pointer receiver — a write to a value copy would silently drop
-the effect.`,
+the effect.
+
+To inspect the receiver type, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the receiver prefix before ".Field" (the "ptr" in "ptr.Field"), not
+the assignment statement as a whole. A result from a failed compile is
+best-effort ("compile_ok" is false).`,
 		Example: `let b : Ptr SliceBox = Ptr.new ()
 b.N = 5   // ok — N is an exported field of SliceBox
 b = other // E0511 — the target must be ptr.Field`,
@@ -1151,7 +1236,11 @@ and unsolved metavariables are refused as T.
 
     Go.try_as x : Option Int   // ok — comma-ok assertion
     Go.try_as x : Option Go.Any // E0514 — T must be concrete
-    Go.try_as i : Option Int   // E0514 — i is not Go.Any`,
+    Go.try_as i : Option Int   // E0514 — i is not Go.Any
+
+To inspect both sides of the extraction, run "gom inspect hover --loc FILE:LINE:COL --json"
+at the operand and at the ascription target type. A result from a failed
+compile is best-effort ("compile_ok" is false).`,
 	},
 
 	{
