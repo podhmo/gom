@@ -133,7 +133,7 @@ import go "go/token"
 //gom:private fn parse_param_parts_after_first_loop (p: Ref ParserState) (closing: token.Token) (acc: List ParamPart) -> List ParamPart
 //gom:private fn parse_param_parts_loop (p: Ref ParserState) (closing: token.Token) (acc: List ParamPart) -> List ParamPart
 //gom:private fn parse_parameter_list (p: Ref ParserState) (closing: token.Token) (policy: EllipsisPolicy) -> List (Ptr ast.Field)
-//gom:private fn parse_parameters (p: Ref ParserState) (result: Bool) -> Ptr ast.FieldList
+//gom:private fn parse_parameters (p: Ref ParserState) (role: ParameterListRole) -> Ptr ast.FieldList
 //gom:private fn parse_pointer_type (p: Ref ParserState) -> ast.Expr
 //gom:private fn parse_primary_expr (p: Ref ParserState) -> ast.Expr
 //gom:private fn parse_primary_tail (p: Ref ParserState) (x0: ast.Expr) -> ast.Expr
@@ -215,6 +215,7 @@ import go "go/token"
 //gom:private type TypeNameExtraction = | ExtractedNamedType (Ptr ast.Ident) ast.Expr | ExtractedNameOnly (Ptr ast.Ident) | ExtractedTypeExpr ast.Expr
 //gom:private type EllipsisPolicy = | EllipsisPermitted | EllipsisRejected
 //gom:private type EllipsisDiagnosticState = | EllipsisUnreported | EllipsisReported
+//gom:private type ParameterListRole = | ParameterListParams | ParameterListResults
 //gom:private fn ellipsis_permitted (policy: EllipsisPolicy) -> Bool
 
 type ParseError = { pos: token.Position, message: String }

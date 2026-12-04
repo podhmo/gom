@@ -1386,16 +1386,23 @@ fn parse_type_parameters_after_first (p: Ref ParserState) (lbrack: token.Pos) (f
   Ptr.make (ast.FieldList { opening = lbrack, list = slice_of_list fields, closing = rbrack })
 }
 
-fn parse_parameters (p: Ref ParserState) (result: Bool) -> Ptr ast.FieldList = {
+type ParameterListRole =
+  | ParameterListParams
+  | ParameterListResults
+
+fn parse_parameters (p: Ref ParserState) (role: ParameterListRole) -> Ptr ast.FieldList = {
   let s0 = Ref.get p
-  if not result || s0.tok == token.LPAREN {
+  if role == ParameterListParams || s0.tok == token.LPAREN {
     let lparen = expect p token.LPAREN
     let s1 = Ref.get p
     let fields = if s1.tok == token.RPAREN { [] } else {
       (parse_parameter_list
         p
         token.RPAREN
-        (if result { EllipsisRejected } else { EllipsisPermitted }))
+        (match role {
+          ParameterListParams -> EllipsisPermitted
+          ParameterListResults -> EllipsisRejected
+        }))
     }
     let rparen = expect p token.RPAREN
     Ptr.make (ast.FieldList { opening = lparen, list = slice_of_list fields, closing = rparen })
@@ -1412,8 +1419,8 @@ fn parse_parameters (p: Ref ParserState) (result: Bool) -> Ptr ast.FieldList = {
 }
 
 fn parse_func_type_after_keyword (p: Ref ParserState) (pos: token.Pos) -> Ptr ast.FuncType = {
-  let params = parse_parameters p false
-  let results = parse_parameters p true
+  let params = parse_parameters p ParameterListParams
+  let results = parse_parameters p ParameterListResults
   Ptr.make (ast.FuncType { func = pos, type_params = Go.nil (), params = params, results = results })
 }
 
@@ -1568,8 +1575,8 @@ fn parse_method_spec (p: Ref ParserState) -> Ptr ast.Field = {
   let ident = parse_ident p
   let s0 = Ref.get p
   if s0.tok == token.LPAREN {
-    let params = parse_parameters p false
-    let results = parse_parameters p true
+    let params = parse_parameters p ParameterListParams
+    let results = parse_parameters p ParameterListResults
     let typ =
       ast.ExprFuncType (Ptr.make (ast.FuncType {
         func = token.NoPos,
@@ -2746,7 +2753,7 @@ fn parse_func_decl (p: Ref ParserState) -> ast.Decl = {
   let doc = comment_group_ptr ((Ref.get p).lead_comment)
   let pos = expect p token.FUNC
   let s0 = Ref.get p
-  let recv = if s0.tok == token.LPAREN { parse_parameters p false } else { Go.nil () }
+  let recv = if s0.tok == token.LPAREN { parse_parameters p ParameterListParams } else { Go.nil () }
   let name = parse_ident p
   let s_tp = Ref.get p
   let type_params = if s_tp.tok == token.LBRACK { parse_type_parameters p } else { Go.nil () }
