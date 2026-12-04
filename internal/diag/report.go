@@ -25,6 +25,8 @@ const (
 	KindApplied Kind = "applied"
 	// KindExplanation carries an error-code explanation (gom explain).
 	KindExplanation Kind = "explanation"
+	// KindConcept carries a language/tooling concept card (gom explain).
+	KindConcept Kind = "concept"
 )
 
 // Process exit codes of the gom commands (docs/spec.md section 12,

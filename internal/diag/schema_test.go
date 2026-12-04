@@ -60,6 +60,7 @@ func TestSchemaCoversAllKinds(t *testing.T) {
 		diag.KindUnformatted: false,
 		diag.KindApplied:     false,
 		diag.KindExplanation: false,
+		diag.KindConcept:     false,
 	}
 	oneOf, ok := doc["oneOf"].([]any)
 	if !ok {
@@ -121,6 +122,7 @@ func TestSchemaRequiredFields(t *testing.T) {
 		{"applied", []string{"kind", "code", "title", "edits"}},
 		{"unformatted", []string{"kind", "file", "diff"}},
 		{"explanation", []string{"kind", "code", "severity", "title", "phase", "explanation"}},
+		{"concept", []string{"kind", "id", "title", "category", "summary"}},
 		{"pos", []string{"line", "col", "offset"}},
 		{"span", []string{"file", "start", "end"}},
 		{"edit", []string{"file", "start", "end", "text"}},

@@ -2302,6 +2302,103 @@ func TestExplainList(t *testing.T) {
 	}
 }
 
+// TestExplainConcept: --concept looks up a concept card by id or
+// alias without changing the positional error-code surface.
+func TestExplainConcept(t *testing.T) {
+	t.Parallel()
+
+	code, out, errout := invoke("explain", "--concept", "type-prefixed-record-literal")
+	if code != 0 {
+		t.Fatalf("gom explain --concept: exit %d; stderr=%q", code, errout)
+	}
+	lines := jsonLines(t, out)
+	if len(lines) != 2 {
+		t.Fatalf("want concept + summary, got %v", lines)
+	}
+	c := lines[0]
+	if c["kind"] != "concept" || c["id"] != "type-prefixed-record-literal" ||
+		c["category"] != "syntax" {
+		t.Errorf("unexpected concept: %v", c)
+	}
+	for _, k := range []string{"title", "summary", "spec", "guide", "related_codes", "example"} {
+		if _, ok := c[k]; !ok {
+			t.Errorf("concept missing %q: %v", k, c)
+		}
+	}
+
+	code, out, errout = invoke("explain", "--concept", "type prefixed literal")
+	if code != 0 {
+		t.Fatalf("gom explain --concept alias: exit %d; stderr=%q", code, errout)
+	}
+	if got := jsonLines(t, out)[0]["id"]; got != "type-prefixed-record-literal" {
+		t.Errorf("alias lookup id = %v", got)
+	}
+}
+
+// TestExplainConceptSearchAndIndex: --search is deterministic
+// case-insensitive substring matching; --concepts is the catalog index.
+func TestExplainConceptSearchAndIndex(t *testing.T) {
+	t.Parallel()
+
+	code, out, errout := invoke("explain", "--search", "CURRIED")
+	if code != 0 {
+		t.Fatalf("gom explain --search: exit %d; stderr=%q", code, errout)
+	}
+	lines := jsonLines(t, out)
+	if len(lines) < 2 || lines[0]["kind"] != "concept" || lines[0]["id"] != "curried-application" {
+		t.Fatalf("search stream = %v", lines)
+	}
+	if sum := lastSummary(t, out); sum["ok"] != true {
+		t.Errorf("summary = %v", sum)
+	}
+
+	code, out, errout = invoke("explain", "--concepts")
+	if code != 0 {
+		t.Fatalf("gom explain --concepts: exit %d; stderr=%q", code, errout)
+	}
+	lines = jsonLines(t, out)
+	if len(lines) < 10 {
+		t.Fatalf("concept index too small: %d lines", len(lines))
+	}
+	for _, c := range lines[:len(lines)-1] {
+		if c["kind"] != "concept" {
+			t.Fatalf("non-concept line in --concepts stream: %v", c)
+		}
+	}
+
+	code, out, errout = invoke("explain", "--concepts", "-format", "text")
+	if code != 0 {
+		t.Fatalf("gom explain --concepts text: exit %d; stderr=%q", code, errout)
+	}
+	if !strings.Contains(out, "type-prefixed-record-literal  type-prefixed record literal\n") {
+		t.Errorf("text concept index missing entry: %q", out)
+	}
+}
+
+// TestExplainConceptErrors: concept lookup failures and mixed input
+// modes are usage errors.
+func TestExplainConceptErrors(t *testing.T) {
+	t.Parallel()
+
+	for _, tt := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"--concept", "no-such-concept"}, "no concept"},
+		{[]string{"--concept", "curried-application", "E0301"}, "cannot combine"},
+		{[]string{"--search", "match", "E0301"}, "cannot combine"},
+		{[]string{"--concepts", "E0301"}, "cannot combine"},
+	} {
+		code, out, errout := invoke(append([]string{"explain"}, tt.args...)...)
+		if code != 2 || !strings.Contains(errout, tt.want) {
+			t.Errorf("explain %v: exit %d stderr %q; want 2 and %q", tt.args, code, errout, tt.want)
+		}
+		if out != "" {
+			t.Errorf("explain %v: stdout = %q, want empty", tt.args, out)
+		}
+	}
+}
+
 // TestSchema emits the message format's JSON Schema on stdout: a
 // versioned document covering every kind of the spec section 12
 // vocabulary.

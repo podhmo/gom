@@ -428,6 +428,14 @@ func emitFixStream(w io.Writer, format string, rep diag.Report, applied []diag.A
 	return err
 }
 
+type repeatedStrings []string
+
+func (r *repeatedStrings) String() string { return strings.Join(*r, ",") }
+func (r *repeatedStrings) Set(v string) error {
+	*r = append(*r, v)
+	return nil
+}
+
 // runExplain implements `gom explain [-format F] [CODE ...]` (spec
 // section 12): each code's error-code-table entry rendered as an
 // "explanation" object (json) or a rustc-style block (text). With
@@ -448,6 +456,11 @@ Flags:`)
 		fs.PrintDefaults()
 	}
 	format := reportFormatFlag(fs)
+	var concepts repeatedStrings
+	var searches repeatedStrings
+	fs.Var(&concepts, "concept", "show a concept card by exact id or alias (repeatable)")
+	fs.Var(&searches, "search", "search concept cards case-insensitively (repeatable)")
+	listConcepts := fs.Bool("concepts", false, "list every concept card")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
@@ -455,6 +468,69 @@ Flags:`)
 	if err := checkFormat(*format); err != nil {
 		fmt.Fprintf(stderr, "gom explain: %v\n", err)
 		return diag.ExitInternal
+	}
+
+	conceptModes := 0
+	if len(concepts) > 0 {
+		conceptModes++
+	}
+	if len(searches) > 0 {
+		conceptModes++
+	}
+	if *listConcepts {
+		conceptModes++
+	}
+	if conceptModes > 0 && fs.NArg() > 0 {
+		fmt.Fprintln(stderr, "gom explain: cannot combine concept flags with positional diagnostic codes")
+		return diag.ExitInternal
+	}
+	if conceptModes > 1 {
+		fmt.Fprintln(stderr, "gom explain: cannot combine --concept, --search, and --concepts")
+		return diag.ExitInternal
+	}
+	if conceptModes == 1 {
+		var cs []diag.Concept
+		switch {
+		case len(concepts) > 0:
+			for _, name := range concepts {
+				c, ok := diag.LookupConcept(name)
+				if !ok {
+					fmt.Fprintf(stderr, "gom explain: no concept %q is registered\n", name)
+					return diag.ExitInternal
+				}
+				cs = append(cs, c)
+			}
+		case len(searches) > 0:
+			seen := map[string]bool{}
+			for _, q := range searches {
+				for _, c := range diag.SearchConcepts(q) {
+					if !seen[c.ID] {
+						seen[c.ID] = true
+						cs = append(cs, c)
+					}
+				}
+			}
+		case *listConcepts:
+			cs = diag.ConceptTable()
+		}
+		if *format == "text" {
+			var err error
+			if *listConcepts {
+				err = diag.WriteConceptIndex(stdout, cs)
+			} else {
+				err = diag.WriteConcepts(stdout, *format, cs)
+			}
+			if err != nil {
+				fmt.Fprintf(stderr, "gom explain: %v\n", err)
+				return diag.ExitInternal
+			}
+			return diag.ExitSuccess
+		}
+		if err := diag.WriteConcepts(stdout, *format, cs); err != nil {
+			fmt.Fprintf(stderr, "gom explain: %v\n", err)
+			return diag.ExitInternal
+		}
+		return writeSummaryLine(stdout)
 	}
 
 	if fs.NArg() == 0 {

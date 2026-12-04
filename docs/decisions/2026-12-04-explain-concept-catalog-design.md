@@ -1,6 +1,6 @@
 # `gom explain` に小さい concept catalog/search を追加する
 
-- 状態: 採用（調査済み。実装は次wave以降 — [検証](../sketch/2026-12-04-wave88-lane-b-explain-concept-search-investigation.md)）
+- 状態: 採用（wave89 lane Aで実装 — [検証](../sketch/2026-12-05-wave89-lane-a-explain-concepts-verify.md)）
 - 日付: 2026-12-04
 
 ## Context
@@ -45,7 +45,7 @@
 
 ## 影響
 
-実装は次wave以降である。実装時には`docs/spec.md`の`gom explain`説明とmessage schema、`gom schema`、必要ならgenerated concept doc/indexを同期する。`gom guide`の責務は変えず、長文referenceを残す。`gom inspect`のexact-position inspectionとは独立に保つ。
+wave89 lane Aで実装した。実装では`docs/spec.md`の`gom explain`説明とmessage schema、`gom schema`、必要ならgenerated concept doc/indexを同期する。`gom guide`の責務は変えず、長文referenceを残す。`gom inspect`のexact-position inspectionとは独立に保つ。
 
 ## Verification
 
