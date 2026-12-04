@@ -330,4 +330,9 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `gom inspect` は新しく足した multi-arg constructor (`ParamNamed`) の使用位置から variant definition へ jump できた。`SwitchHeader` の type occurrence から record definition への jump も効いた。大きな parser file の中で局所 refactor を追う用途では、forward navigation の不足感はかなり小さい。
 - `.gomi` の `//gom:private` claim は宣言名だけでなく signature/representation まで含むため、internal function や type の形を変えると古い claim が効かなくなり、`gom info` の draft では public API 側へ出てくる。今回も `parse_param_decl` / `distribute_param_types_loop` / `ParamPart` 周辺を手で追従させた。内部 refactor を重ねる実験では、private claim を名前だけで carry するか、signature 変更時に warning を出す仕組みがないと運用負荷になる。
 - generated `.go` を `experiments/goast` 内から `gom test parser` で再生成すると `//line` が `parser/parser.gom` 系へ変わり、repo root から生成した artifact と無関係な大差分になる。repo root から `gom test experiments/goast/parser` で再生成すればよいが、invocation directory で出力が変わるのは生成物を commit する workflow では noise になる。
+- parser bailout は `nest_bailed` bool ではなく `Bailout` (`BailoutNone` / `BailoutNesting` / `BailoutErrorCap`) にできた。現状の利用は active/inactive 判定だけだが、nesting limit と error cap を同じ boolean へ潰さずに済む。Go の panic/recover を写す箇所では、非局所脱出の reason を enum として残す表現が合う。
+- if header の semicolon は `token.NoPos` と空文字を対にした sentinel だったが、`IfSemicolon` record を `Option` で持つ形にできた。pos/lit は必ず同時に意味を持つ値なので、小さな record + `Option` はこの種の correlated optional state にちょうどよい。
+- `parse_qualified_ident` は nil pointer を「ident 未供給」として使っていたが、`Option (Ptr ast.Ident)` に変えても複雑さは増えなかった。Go-shaped AST の外側では nil を domain state に使わない方針を parser 内部にも適用できる。
+- type spec の parse 結果は nil `FieldList` と `token.NoPos` を内部表現に使っていたが、`TypeSpecParts` では `Option` にし、AST 構築直前でだけ nil/NoPos へ downgrade する形にできた。comment absence と同じ境界パターンで、Go-shaped AST を最終成果物にしつつ parser 内部は idiomatic に保てる。
+- これらの refactor でも `.gomi` private claim の手追従が毎回必要だった。内部的な型付けを進めるほど compiler warning がないと public surface へ漏れやすい点が繰り返し確認できた。
 
