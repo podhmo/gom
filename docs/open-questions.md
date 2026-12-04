@@ -30,8 +30,8 @@
 - [ ] `gom fix` でも `.gomi` 適合検査を走らせるか（`gom check`/`build`/`test` は走らせると決定済み — [decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)。`info`/`dump` は対象外）。2026-11-05 に検討して見送り: 適合診断は fix 候補プールに加わるだけ・ゲート無し・診断非表示という形が妥当だが、現状 E0601/E0603/E0604 に safe fix がなく観測差ゼロのため先送り。interface 診断に safe fix が付くなど価値が具体化した時点で再検討する（[検討の記録](decisions/2026-11-05-gomi-conformance-in-gom-fix.md)）。2026-11-24 wave43 lane E で再確認 — 状況不変、保留を維持
 
 
-- [ ] `gom info` がprior `.gomi` の透明alias spellingを公開面で保持できるか: **wave86 lane Aとして採択済み**。wave85 lane Fで調査済み。compiler coreへalias provenanceを残すのは過大なので、同packageのarity-0 transparent aliasに限定し、expanded signatureが変わらない範囲でprior公開宣言のspellingをcarryするprototypeを検討する（[lane F調査](sketch/2026-12-04-wave85-lane-f-gomi-regeneration-load.md)、[wave86 prompts](sketch/2026-12-04-wave86-prompts.md)）
-- [ ] durableな短いprivate-name claimを導入するか: **wave86 lane Bとして採択済み**。wave85 lane Fで調査済み。`//gom:private type T` をauthor-writtenなdurable claimとして解釈するprototypeを先に検討し、`fn` / `let` のname-only形は別decisionへ分ける。auto-generated exact claimは現行維持の方向（[lane F調査](sketch/2026-12-04-wave85-lane-f-gomi-regeneration-load.md)、[wave86 prompts](sketch/2026-12-04-wave86-prompts.md)）
+- [ ] prior `.gomi` alias spelling carryを parameterized/imported alias や attribute 付き宣言へ広げるか: wave86 lane Aでは同packageのarity-0 transparent aliasだけをcarry対象にした。`@method`/`@extern`付きfnはattributeがsyntax span外でcarryしない。需要とimport qualifier正規化の安全性を見て拡張判断する（[lane A検証](sketch/2026-12-04-wave86-lane-a-alias-spelling-carry-verify.md)）
+- [ ] `fn` / `let` にname-only durable private claimを導入するか: wave86 lane Bでは `//gom:private type T` だけを採用した。`fn`/`let` はinterface declarationとして成立せずdirective専用parserが要るため、type claimの運用効果を見て別decisionとする（[lane B検証](sketch/2026-12-04-wave86-lane-b-durable-private-type-verify.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 
