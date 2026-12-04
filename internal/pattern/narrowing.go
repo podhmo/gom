@@ -194,14 +194,24 @@ func emptyDomain() *rootDomain {
 	return &rootDomain{keys: map[string]bool{}}
 }
 
-// rootAlias returns the symbol bound by a root plain variable
-// pattern. `as` and variables inside or-patterns are deliberately not
-// aliases in the first stage.
-func rootAlias(p check.Pat) *resolve.Symbol {
-	if v, ok := p.(*check.VarPat); ok {
-		return v.Sym
+// rootAliases returns the symbols a root pattern binds to the whole
+// scrutinee. A root `pat as name` always binds name to the root value;
+// when pat itself is a plain variable (`x as y`) both spellings are
+// aliases. Variables inside or-pattern alternatives and constructor
+// payloads are deliberately not root aliases.
+func rootAliases(p check.Pat) []*resolve.Symbol {
+	switch p := p.(type) {
+	case *check.VarPat:
+		return []*resolve.Symbol{p.Sym}
+	case *check.AsPat:
+		syms := []*resolve.Symbol{p.Sym}
+		if v, ok := p.Pat.(*check.VarPat); ok {
+			syms = append(syms, v.Sym)
+		}
+		return syms
+	default:
+		return nil
 	}
-	return nil
 }
 
 type narrowingSave struct {

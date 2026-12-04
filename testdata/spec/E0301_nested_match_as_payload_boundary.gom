@@ -1,0 +1,13 @@
+package main
+
+type Expr =
+  | Add Expr
+  | Remove Expr
+  | Archive
+
+fn payload_or_var_not_narrowed (expr: Expr) -> Int = match expr {
+  (Add x | Remove x) as root -> match x {
+    Archive -> 0
+  }
+  Archive -> 0
+}

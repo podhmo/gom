@@ -1,0 +1,30 @@
+package main
+
+type Action =
+  | Add Int
+  | Remove Int
+  | Archive
+
+fn apply_root_as (action: Action) -> Int = match action {
+  Add n -> n
+  rest as x -> match x {
+    Remove n -> n
+    Archive -> 0
+  }
+}
+
+fn apply_root_as_inner_var (action: Action) -> Int = match action {
+  Add n -> n
+  rest as x -> match rest {
+    Remove n -> n
+    Archive -> 0
+  }
+}
+
+fn apply_or_root_as (action: Action) -> Int = match action {
+  Archive -> 0
+  Add n | Remove n as both -> match both {
+    Add m -> m
+    Remove m -> m
+  }
+}

@@ -562,9 +562,7 @@ func (c *checker) walkExpr(e check.Expr, diags *diag.List) {
 					domain = intersectDomain(domain, positive)
 				}
 				syms := []*resolve.Symbol{subjSym}
-				if alias := rootAlias(arm.Pat); alias != nil {
-					syms = append(syms, alias)
-				}
+				syms = append(syms, rootAliases(arm.Pat)...)
 				saved := c.pushNarrowing(syms, domain)
 				c.walkExpr(arm.Body, diags)
 				c.popNarrowing(saved)
