@@ -1,6 +1,6 @@
 # go/ast / scanner 移植から見えた Gom の充足・不足 (2026-12-01)
 
-go/ast と go/scanner を Gom へ移植する試行の記録。規範ではない。個別の移植方針やその場の判断自体を残すことが目的ではなく、実際の移植を通じて見えた Gom 言語・compiler・stdlib・Go interop の充足している点と不足している点を洗い出すことが目的。
+go/ast と go/scanner を Gom へ移植する試行の記録。規範ではない。個別の移植方針やその場の判断自体を残すことが目的ではなく、実際の移植を通じて見えた Gom 言語・compiler・stdlib・Go interop で「うまくできる場所」「できない場所」「機能不足」「bug」を洗い出すことが目的。
 
 ## 機能面の要約
 
@@ -341,6 +341,8 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `parse_parameters` の `result` boolean も `ParameterListRole` にできた。parser 内部で残った明示 boolean parameter は `extract_name` の `force` くらいで、これは状態の種類というより上下文中の論理条件なので、無理に enum 化しない方が読みやすい。
 
 ## 追記: range clause の broad tree rewrite (2026-12-05)
+
+迂回・手動対応した箇所の再現セットは [2026-12-05-goast-parser-stage3-repros.md](./2026-12-05-goast-parser-stage3-repros.md) に分けた。ここには分類と設計上の観測だけを残す。
 
 - unary-`RANGE` assignment encoding は、parser 内部の `RangeClause` / `RangeBinding` / `RangeLhs` / `RangeAssignment` へ直接分解できた。`RangeAssignment` の operator は `RangeOpAssign` / `RangeOpDefine` の closed sum なので、compound assignment が range binding へ混入する余地が型上ない。bare range の `token.NoPos` / `token.ILLEGAL` は `range_assignment_boundary` で Go-shaped AST を作る時だけ復元する形にでき、parser 内部の domain state から sentinel を外せた。
 - `for x := range xs` と classic for header は先頭の expression list と assignment operator まで同じ入力を読む。ここを `SimpleStmtStart` (`SimpleAssignStart` / `SimpleNonassignStart`) として切り出すと、普通の simple statement と range-or-simple の両方が同じ parse 済み prefix を消費する木になる。副作用のある token 消費を 2 つの解釈で重複して書かずに済むので、broad rewrite では closed sum より先に「どこまでが共通 prefix か」を型へ出すのが有効だった。
