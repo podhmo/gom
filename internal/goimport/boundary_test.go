@@ -160,8 +160,9 @@ func TestInterfaceAssignmentAndFieldsBothDirections(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command("go", "test", "./...")
+	cmd := exec.Command("go", "test", "-count=1", "./...")
 	cmd.Dir = dir
+	cmd.Env = trimpathEnv()
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated bridge: %v\n%s\n%s", err, out, gen)
 	}

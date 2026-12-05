@@ -169,9 +169,14 @@ func FuzzFormat(f *testing.F) {
 	for _, seed := range seeds {
 		f.Add(seed)
 	}
-	sb := fuzzutil.NewSandbox("TestFuzzFormatSandbox", fmtSandboxTimeout, 2<<20)
-	defer sb.Close()
+	sb := fuzzutil.NewSandboxPool(func() *fuzzutil.Sandbox {
+		return fuzzutil.NewSandbox("TestFuzzFormatSandbox", fmtSandboxTimeout, 2<<20)
+	})
+	// Cleanup, not defer: parallel seed inputs resume only after
+	// this function returns.
+	f.Cleanup(sb.Close)
 	f.Fuzz(func(t *testing.T, src []byte) {
+		t.Parallel() // seed replay only; no effect while fuzzing
 		if bug, ok := fuzzutil.SkipInput(src, knownFormatBugs); ok {
 			t.Logf("input pinned as unsafe-to-run known bug %q — skipped", bug.Desc)
 			return

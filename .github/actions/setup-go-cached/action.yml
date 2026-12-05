@@ -1,0 +1,61 @@
+name: setup-go with a persistent build cache
+description: >
+  actions/setup-go plus a rolling GOCACHE / GOMODCACHE / staticcheck
+  cache. setup-go's own cache is keyed on go.sum alone, so once saved it
+  is never refreshed and every run compiled the repo from scratch
+  (docs/sketch/ja/2026-12-05-ci-test-bottlenecks.md, H1). Here the key
+  carries the commit, restore-keys pick up the newest earlier entry, and
+  the job saves a new entry with the save step below (push to main only,
+  so pull requests read main's warm cache without filling the quota; a
+  run that restored nothing at all also saves, to bootstrap).
+
+inputs:
+  name:
+    description: Cache family; one per job kind (test, lint, ...).
+    required: true
+
+outputs:
+  key:
+    description: Key to pass to actions/cache/save.
+    value: ${{ steps.key.outputs.key }}
+  paths:
+    description: Paths to pass to actions/cache/save.
+    value: ${{ steps.key.outputs.paths }}
+  hit:
+    description: "'true' when the exact key was restored."
+    value: ${{ steps.restore.outputs.cache-hit }}
+  matched:
+    description: The key actually restored; empty when nothing matched.
+    value: ${{ steps.restore.outputs.cache-matched-key }}
+
+runs:
+  using: composite
+  steps:
+    # go.mod declares `go 1.27`; setup-go resolves the version file to
+    # the latest 1.27.x patch release.
+    - id: go
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+        cache: false
+
+    - id: key
+      shell: bash
+      run: |
+        prefix="gocache-${{ inputs.name }}-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go-version }}-"
+        echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
+        echo "key=${prefix}${{ github.sha }}" >> "$GITHUB_OUTPUT"
+        {
+          echo "paths<<EOF"
+          echo "$(go env GOCACHE)"
+          echo "$(go env GOMODCACHE)"
+          echo "$HOME/.cache/staticcheck"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+
+    - id: restore
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ steps.key.outputs.paths }}
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ${{ steps.key.outputs.prefix }}

@@ -122,7 +122,7 @@ func TestEndToEnd_GoCallsGom(t *testing.T) {
 	// generated boundary, and the hand-written helper/box/consumer
 	// packages — then runs the boundary assertions from the Go side.
 	goCmd(t, gobin, dir, "build", "./...")
-	out := goCmd(t, gobin, dir, "test", "./...")
+	out := goCmd(t, gobin, dir, "test", "-count=1", "./...")
 	for _, pkg := range []string{"example.com/gocall/geom", "example.com/gocall/boundary", "example.com/gocall/iterdefer", "example.com/gocall/assets", "example.com/gocall/blankemb", "example.com/gocall/nilable", "example.com/gocall/declslice", "example.com/gocall/arrconv", "example.com/gocall/tryas", "example.com/gocall/typetest", "example.com/gocall/deftilde", "example.com/gocall/cmpsum", "example.com/gocall/deflit", "example.com/gocall/mureq", "example.com/gocall/tuple9", "example.com/gocall/methodres"} {
 		if !strings.Contains(out, "ok  \t"+pkg) && !strings.Contains(out, "ok  	"+pkg) {
 			t.Fatalf("go test ./...: expected %s to pass, got:\n%s", pkg, out)

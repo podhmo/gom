@@ -132,3 +132,13 @@ main 側の2失敗は本計測に影響しない既知のもの: `TestPanicStack
 - compile-only の検証を子プロセス `go build` から `go/types` の in-process 型検査へ移す案。golden や「生成 Go がコンパイルできる」だけの検査ではリンクと実行が不要なので有力だが、importer の型 identity と依存再現性は P1（goimport の stdlib decode 共有）と同じ前提確認が要る
 - `TestEvalCompiledDiff` へ bundled runner 方式を広げ、N プログラムを 1 バイナリへ同居させて `os.Args[1]` で選ぶ案。既存 bundled runner が効いた固定ケースと違い seed stream 型なので、生成パッケージ名の衝突回避と失敗時の切り分けを先に prototype する
 - `go test -json` の時間集計を CI で残し、上位テストを定期的に見る案。測定基盤がないと削減対象を毎回推測し直すため
+
+## 2026-12-05: CI 側のボトルネックと子プロセスのキャッシュ再利用
+
+[sketch](../sketch/ja/2026-12-05-ci-test-bottlenecks.md) に計測と実施結果を記録した。要点:
+
+- CI の setup-go キャッシュは `go.sum` だけが key で更新されず、毎回ほぼ cold build だった。rolling key の永続キャッシュ + job 分割 + test の 2 shard で、CI 全体は 4m35s から 1 分台へ
+- race 検出器は終了時に 1 秒眠る（`GORACE=atexit_sleep_ms=0` で解消）
+- 毎回新しい TempDir で `go build/test/run` する E2E は、パスが action ID に入るため GOCACHE を一切再利用していなかった（`-trimpath` で解消）
+- TestEvalCompiledDiff の約 7 割は非停止 seed 1 件の 4s timeout × 2 回だった
+- fuzz target の seed 再生は直列の末尾時間だった（sandbox pool で並列化）

@@ -360,6 +360,11 @@ func TestBuildCache_FailedWriteCommitsNoManifest(t *testing.T) {
 	if testing.Short() {
 		t.Skip("invokes the go tool")
 	}
+	if os.Geteuid() == 0 {
+		// root writes through the read-only bit, so the failure this
+		// test provokes never happens (e.g. in a root container).
+		t.Skip("running as root: file permissions do not refuse writes")
+	}
 	dir, shapesDir, _ := setupCacheFixture(t)
 	outDir := filepath.Join(dir, "out")
 	outFlag := outDir + string(filepath.Separator)

@@ -8,8 +8,31 @@ import (
 	"go/token"
 	"go/types"
 	"strings"
+	"sync"
 	"testing"
 )
+
+// snippetImporter type-checks imported standard-library packages from
+// source once per test binary. A fresh importer.ForCompiler per snippet
+// re-checked fmt and its whole dependency tree for every case, which
+// cost ~20s under -race (docs/sketch/ja/2026-12-05-ci-test-bottlenecks.md).
+// The source importer keeps an unsynchronized package map, so calls are
+// serialized; it parses into its own FileSet, which only positions
+// imported objects — findings are positioned in the snippet's FileSet.
+var snippetImporter = sync.OnceValue(func() types.Importer {
+	return &lockedImporter{imp: importer.ForCompiler(token.NewFileSet(), "source", nil)}
+})
+
+type lockedImporter struct {
+	mu  sync.Mutex
+	imp types.Importer
+}
+
+func (l *lockedImporter) Import(path string) (*types.Package, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.imp.Import(path)
+}
 
 // vetSnippet parses one generated-style Go file, optionally typechecks
 // it (a nil *types.Info exercises the AST-only degradation path), and
@@ -29,7 +52,7 @@ func vetSnippet(t *testing.T, src string, withTypes bool) []string {
 			Uses:       map[*ast.Ident]types.Object{},
 			Selections: map[*ast.SelectorExpr]*types.Selection{},
 		}
-		conf := types.Config{Importer: importer.ForCompiler(fset, "source", nil)}
+		conf := types.Config{Importer: snippetImporter()}
 		if _, err := conf.Check(f.Name.Name, fset, []*ast.File{f}, info); err != nil {
 			t.Fatalf("typecheck: %v\n%s", err, src)
 		}

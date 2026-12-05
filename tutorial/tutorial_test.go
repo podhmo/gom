@@ -350,7 +350,9 @@ func runStep(t *testing.T, gom, gobin, root, dir string) {
 
 	cmd := exec.Command(gobin, "run", ".")
 	cmd.Dir = mod
-	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
+	// -trimpath keeps the scratch TempDir out of the action IDs, so an
+	// unchanged step reuses go run's cached executable across runs.
+	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod -trimpath")
 	trackGoInputs(t, gobin, mod, cmd.Env, ".")
 	var stdout bytes.Buffer
 	cmd.Stdout = &stdout

@@ -3130,6 +3130,9 @@ func TestEvalMatchesCompiled(t *testing.T) {
 	if testing.Short() {
 		t.Skipf("long test: %.2fs on last run, skipping in short mode", 5.37)
 	}
+	// Parallel at the top level: the loader below is private to this
+	// test, and the prepare subtests stay serial within it.
+	t.Parallel()
 	gobin, err := lookupGo(t)
 	if err != nil {
 		t.Skip("no go toolchain on PATH")

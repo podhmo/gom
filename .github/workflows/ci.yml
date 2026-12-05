@@ -16,9 +16,71 @@ concurrency:
   cancel-in-progress: true
 
 # `make check` runs the same checks locally.
+#
+# The checks are independent, so each kind runs as its own job and the
+# wall time is the slowest job (go test) instead of the sum. Every job
+# restores a rolling build cache (.github/actions/setup-go-cached) and
+# pushes to main save a fresh one; see
+# docs/sketch/ja/2026-12-05-ci-test-bottlenecks.md for the numbers.
+#
+# GORACE=atexit_sleep_ms=0: the race runtime otherwise sleeps 1s when
+# every race-enabled process exits (test binaries and the helper
+# processes tests re-exec). `go test` waits for the process anyway, so
+# reports are not lost; exit status 66 on a race is unchanged.
+env:
+  GORACE: atexit_sleep_ms=0
+
 jobs:
-  check:
-    name: check
+  # A warm `go test -race ./...` is CPU-bound on one 4-vCPU runner,
+  # so the root module's packages are split over runners
+  # (scripts/test-shard.sh assigns every package to exactly one shard).
+  # Bump `count` and the shard list together.
+  test:
+    name: go test -race (shard ${{ matrix.shard }}/2)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: classify changed paths
+        id: changes
+        run: echo "docs_only=$(sh scripts/ci-docs-only.sh "${{ github.event_name }}" "${{ github.event.pull_request.base.sha }}")" >> "$GITHUB_OUTPUT"
+
+      - id: go
+        uses: ./.github/actions/setup-go-cached
+        with:
+          name: test-${{ matrix.shard }}
+
+      - name: generated docs sync tests (docs-only)
+        if: steps.changes.outputs.docs_only == 'true' && matrix.shard == 0
+        run: |
+          go test ./internal/diag -run TestErrorCodesDocInSync
+          go test ./internal/tool/decisionsdoc -run TestDecisionsReadmeInSync
+
+      # -vet=off: the lint job runs the full `go vet ./...`, a superset
+      # of the checks `go test` would repeat per package.
+      # -count=1: with a warm GOCACHE `go test` would replay cached
+      # results, but several tests read inputs only through child
+      # processes (gom / go build) that the test cache does not track.
+      # Result caching is an open question (docs/open-questions.md).
+      - name: go test -race (root module, this shard)
+        if: steps.changes.outputs.docs_only != 'true'
+        run: go test -race -count=1 -vet=off $(sh scripts/test-shard.sh ${{ matrix.shard }} 2)
+
+      - name: save build cache
+        if: (github.event_name == 'push' || steps.go.outputs.matched == '') && steps.go.outputs.hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.go.outputs.paths }}
+          key: ${{ steps.go.outputs.key }}
+
+  lint:
+    name: gofmt + vet + sumtype + staticcheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -29,17 +91,11 @@ jobs:
         id: changes
         run: echo "docs_only=$(sh scripts/ci-docs-only.sh "${{ github.event_name }}" "${{ github.event.pull_request.base.sha }}")" >> "$GITHUB_OUTPUT"
 
-      # go.mod declares `go 1.27`; setup-go resolves the version file to
-      # the latest 1.27.x patch release.
-      - uses: actions/setup-go@v7
+      - id: go
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: ./.github/actions/setup-go-cached
         with:
-          go-version-file: go.mod
-
-      - name: generated docs sync tests (docs-only)
-        if: steps.changes.outputs.docs_only == 'true'
-        run: |
-          go test ./internal/diag -run TestErrorCodesDocInSync
-          go test ./internal/tool/decisionsdoc -run TestDecisionsReadmeInSync
+          name: lint
 
       # gofmt is module-agnostic: one pass covers the root module and
       # the nested modules under experiments/.
@@ -59,10 +115,6 @@ jobs:
         if: steps.changes.outputs.docs_only != 'true'
         run: go vet ./...
 
-      - name: go test -race ./... (root module)
-        if: steps.changes.outputs.docs_only != 'true'
-        run: go test -race ./...
-
       # Type-switch exhaustiveness on the //sumtype:decl sealed
       # interfaces (docs/design.md section 2.4). The shared script also
       # asserts the tool still detects the deliberate missing variant
@@ -77,10 +129,35 @@ jobs:
         if: steps.changes.outputs.docs_only != 'true'
         run: sh scripts/check-staticcheck.sh
 
-      # experiments/ hold nested Go modules that `./...` never reaches.
-      # Vet and test each module anyway so the verification code does
-      # not silently rot. Revisit here — not the root checks — if an
-      # experiment ever turns flaky or slow.
+      - name: save build cache
+        if: (github.event_name == 'push' || steps.go.outputs.matched == '') && steps.changes.outputs.docs_only != 'true' && steps.go.outputs.hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.go.outputs.paths }}
+          key: ${{ steps.go.outputs.key }}
+
+  # experiments/ hold nested Go modules that `./...` never reaches.
+  # Vet and test each module anyway so the verification code does
+  # not silently rot. Revisit here — not the root checks — if an
+  # experiment ever turns flaky or slow.
+  experiments:
+    name: experiments modules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: classify changed paths
+        id: changes
+        run: echo "docs_only=$(sh scripts/ci-docs-only.sh "${{ github.event_name }}" "${{ github.event.pull_request.base.sha }}")" >> "$GITHUB_OUTPUT"
+
+      - id: go
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: ./.github/actions/setup-go-cached
+        with:
+          name: experiments
+
       - name: go vet + go test (experiments modules)
         if: steps.changes.outputs.docs_only != 'true'
         run: |
@@ -89,8 +166,15 @@ jobs:
             dir=$(dirname "$mod")
             echo "== $dir"
             go -C "$dir" vet ./...
-            go -C "$dir" test -race ./...
+            go -C "$dir" test -race -count=1 ./...
           done
+
+      - name: save build cache
+        if: (github.event_name == 'push' || steps.go.outputs.matched == '') && steps.changes.outputs.docs_only != 'true' && steps.go.outputs.hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.go.outputs.paths }}
+          key: ${{ steps.go.outputs.key }}
 
   # Bounded fuzz run (make check-fuzz). Advisory, not a gate: the
   # targets suppress bug classes already registered in knownBugs,
@@ -104,10 +188,25 @@ jobs:
   # signature (duplicates get a recurrence comment) so findings
   # can't sit unnoticed in a skipped-over advisory log — see
   # docs/decisions/2026-11-04-fuzz-failures-file-issues.md.
+  #
+  # One runner per fuzz target (the same list as `make check-fuzz`):
+  # each target keeps its full FUZZTIME window and CPU, and the job no
+  # longer runs five windows back to back (~2.5 min, the longest job
+  # in the workflow). A failing target no longer hides the targets
+  # after it either.
   fuzz:
-    name: fuzz (advisory)
+    name: fuzz ${{ matrix.fn }} (advisory)
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { pkg: internal/syntax, fn: FuzzParse }
+          - { pkg: internal/build, fn: FuzzCompile }
+          - { pkg: internal/build, fn: FuzzCompilePackageContext }
+          - { pkg: internal/format, fn: FuzzFormat }
+          - { pkg: internal/format, fn: FuzzFormatGen }
     permissions:
       contents: read
       issues: write # the failure step files fuzz-finding issues
@@ -120,17 +219,27 @@ jobs:
         id: changes
         run: echo "docs_only=$(sh scripts/ci-docs-only.sh "${{ github.event_name }}" "${{ github.event.pull_request.base.sha }}")" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-go@v7
+      - id: go
         if: steps.changes.outputs.docs_only != 'true'
+        uses: ./.github/actions/setup-go-cached
         with:
-          go-version-file: go.mod
+          name: fuzz-${{ matrix.fn }}
 
       # tee keeps the output parseable for the issue-filing step;
       # the default -eo pipefail shell still propagates a make
       # failure into the step result.
-      - name: make check-fuzz
+      - name: make fuzz-one
         if: steps.changes.outputs.docs_only != 'true'
-        run: make check-fuzz 2>&1 | tee check-fuzz.log
+        run: |
+          go clean -fuzzcache
+          make fuzz-one FUZZ_PKG=${{ matrix.pkg }} FUZZ_FN=${{ matrix.fn }} 2>&1 | tee check-fuzz.log
+
+      - name: save build cache
+        if: (github.event_name == 'push' || steps.go.outputs.matched == '') && steps.changes.outputs.docs_only != 'true' && steps.go.outputs.hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.go.outputs.paths }}
+          key: ${{ steps.go.outputs.key }}
 
       # main pushes only: pull_request tokens are read-only, and
       # one filing channel keeps dedup simple. Non-fatal itself —

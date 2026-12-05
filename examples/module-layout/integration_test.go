@@ -78,6 +78,6 @@ func TestModuleLayout(t *testing.T) {
 	if out != "hello-gom-modules\n" {
 		t.Fatalf("gom consumer stdout = %q", out)
 	}
-	run(t, filepath.Join(example, "go-app"), "go", "test", "./...")
-	run(t, textkit, "go", "test", "./...")
+	run(t, filepath.Join(example, "go-app"), "go", "test", "-count=1", "./...")
+	run(t, textkit, "go", "test", "-count=1", "./...")
 }

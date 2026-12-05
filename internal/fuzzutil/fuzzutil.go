@@ -12,11 +12,13 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
+	"flag"
 	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -544,6 +546,60 @@ func (s *Sandbox) errText() string {
 
 // Close kills the child if one is running.
 func (s *Sandbox) Close() { s.kill() }
+
+// SandboxPool lends out several Sandboxes so a fuzz target's seed
+// corpus can replay in parallel when it runs as a normal test: the
+// inputs then call t.Parallel and each borrows its own child (one
+// Sandbox speaks a sequential stdin/stdout protocol). Fuzz targets
+// run after every regular test of the package, so a serial replay
+// was pure tail time (FuzzCompile: ~5s for ~700 seeds under -race;
+// docs/sketch/ja/2026-12-05-ci-test-bottlenecks.md).
+//
+// While fuzzing, t.Parallel has no effect and the pool holds a single
+// Sandbox, keeping one child per fuzz worker (the Makefile's memory
+// budget for check-fuzz assumes that).
+type SandboxPool struct {
+	ch  chan *Sandbox
+	all []*Sandbox
+}
+
+// NewSandboxPool builds the pool with mk, which configures one
+// Sandbox (NewSandbox + SetPhaseTimeout). Children spawn lazily.
+func NewSandboxPool(mk func() *Sandbox) *SandboxPool {
+	n := 1
+	if !Fuzzing() {
+		n = min(4, runtime.GOMAXPROCS(0))
+	}
+	p := &SandboxPool{ch: make(chan *Sandbox, n)}
+	for range n {
+		sb := mk()
+		p.all = append(p.all, sb)
+		p.ch <- sb
+	}
+	return p
+}
+
+// RunCapped borrows a Sandbox for one input; see Sandbox.RunCapped.
+func (p *SandboxPool) RunCapped(t *testing.T, src []byte, caps map[string]time.Duration) []string {
+	t.Helper()
+	sb := <-p.ch
+	defer func() { p.ch <- sb }()
+	return sb.RunCapped(t, src, caps)
+}
+
+// Close kills every child.
+func (p *SandboxPool) Close() {
+	for _, sb := range p.all {
+		sb.Close()
+	}
+}
+
+// Fuzzing reports whether this test binary was started with -test.fuzz
+// (as opposed to replaying seed corpora as normal tests).
+func Fuzzing() bool {
+	f := flag.Lookup("test.fuzz")
+	return f != nil && f.Value.String() != ""
+}
 
 // truncWriter writes at most max bytes to itself, discarding the
 // rest — for bounding captured stderr (a fatal exit prints a full
