@@ -131,7 +131,7 @@ Flags:`)
 	rep := diag.Report{Files: inputNames(inputs)}
 	srcs := map[string][]byte{}
 	for _, in := range inputs {
-		srcs[in.path] = in.src
+		noteInputSource(srcs, in)
 	}
 	// No incremental cache: the link step needs the compiled output
 	// and a hit supplies none, matching runBuild's -go/-vet opt-out.
@@ -199,11 +199,16 @@ Flags:`)
 	if err != nil {
 		abs = runDir
 	}
-	pos := build.NewGoPosIndex(abs, srcs)
+	posSrcs := make(map[string][]byte, len(inputs))
+	for _, in := range inputs {
+		posSrcs[in.path] = in.src
+	}
+	pos := build.NewGoPosIndex(abs, posSrcs)
 	for i, r := range results {
 		if r == nil || r.Output == nil {
 			continue
 		}
+		pos.AddLineAlias(generatedLinePath(inputs[i].path), inputs[i].path)
 		pos.AddSourceMap(inputs[i].path, r.Output.Source, r.Output.SourceMap)
 	}
 	bin, run, err := build.RunGoRunBin("", abs)

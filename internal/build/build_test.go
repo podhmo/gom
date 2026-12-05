@@ -47,6 +47,55 @@ fn f (x: Int) -> Int = x + 1
 	}
 }
 
+func TestCompileLinePathRetargetsGeneratedSourceAndMap(t *testing.T) {
+	r, err := build.Compile(build.Input{
+		Path:     "pkg/../pkg/main.gom",
+		LinePath: "pkg/main.gom",
+		Src:      []byte("package main\n\nfn main () -> Unit = ()\n"),
+	}, nil)
+	if err != nil {
+		t.Fatalf("Compile: %v", err)
+	}
+	if len(r.Diagnostics) != 0 {
+		t.Fatalf("diagnostics = %v", r.Diagnostics)
+	}
+	if r.Output == nil {
+		t.Fatal("no generated output")
+	}
+	src := string(r.Output.Source)
+	if !strings.Contains(src, "//line pkg/main.gom:") {
+		t.Fatalf("generated source does not use LinePath:\n%s", src)
+	}
+	if strings.Contains(src, "//line pkg/../pkg/main.gom:") {
+		t.Fatalf("generated source keeps the input spelling:\n%s", src)
+	}
+	if r.Output.SourceMap == nil || len(r.Output.SourceMap.Anchors) == 0 {
+		t.Fatal("generated source map is missing anchors")
+	}
+	for _, a := range r.Output.SourceMap.Anchors {
+		if a.Span.File != "pkg/../pkg/main.gom" {
+			t.Fatalf("anchor file = %q, want the diagnostic source path", a.Span.File)
+		}
+	}
+}
+
+func TestCompileRejectsControlCharLinePath(t *testing.T) {
+	r, err := build.Compile(build.Input{
+		Path:     "main.gom",
+		LinePath: "evil\nline.gom",
+		Src:      []byte("package main\n"),
+	}, nil)
+	if err != nil {
+		t.Fatalf("Compile: %v", err)
+	}
+	if len(r.Diagnostics) != 1 || r.Diagnostics[0].Code != "E0002" {
+		t.Fatalf("diagnostics = %v, want one E0002", r.Diagnostics)
+	}
+	if r.Output != nil {
+		t.Fatal("output produced past the LinePath guard")
+	}
+}
+
 // TestCompileRejectsControlCharPath: the input path is written
 // verbatim into //line operands (gen.line writes sp.File into a
 // //gomsrc sentinel) — a control character in it would split an

@@ -332,7 +332,7 @@
 | [local-toolchain-bootstrap](2026-11-30-local-toolchain-bootstrap.md) | local development binary の toolchain bootstrap は source checkout replace にする | 採用（prototype 検証済み） |
 | [metadata-attribute-directive-boundary](2026-11-30-metadata-attribute-directive-boundary.md) | `@`-attribute と `//gom:` directive の選択基準 | 採用 |
 | [module-layout-example-placement](2026-11-30-module-layout-example-placement.md) | module boundary example は examples に project-template 型で置く（一部を [v010-project-template-and-module-layout](2026-12-02-v010-project-template-and-module-layout.md) で置き換え） | 採用 |
-| [module-publish-workflow-boundary](2026-11-30-module-publish-workflow-boundary.md) | module publish workflow は Go module proxy 前提の versioned dependency にする | 採用 |
+| [module-publish-workflow-boundary](2026-11-30-module-publish-workflow-boundary.md) | module publish workflow は Go module proxy 前提の versioned dependency にする（[generated-line-path-stability](2026-12-05-generated-line-path-stability.md) で置き換え） | 採用 |
 | [panic-capture-boundary-adapter](2026-11-30-panic-capture-boundary-adapter.md) | panic capture boundary adapter は project-local `@extern` を正とし、`Go.funcN` は広げない | 採用 |
 | [toolchain-release-preparation](2026-11-30-toolchain-release-preparation.md) | 初回 toolchain release は手動 runbook + 既存 CI freshness gate で行う | 採用 |
 | [tutorial-pages-deployment](2026-11-30-tutorial-pages-deployment.md) | tutorial HTML は GitHub Pages artifact deploy で公開する（一部を [tutorial-pages-nested-url](2026-11-30-tutorial-pages-nested-url.md) で置き換え） | 採用 |
@@ -404,5 +404,6 @@
 | [required-labeled-args-why-doc](2026-12-04-required-labeled-args-why-doc.md) | required labeled argumentsの言語価値はdocs/why.mdへ書く | 採用（doc反映済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-e-required-labeled-args-docs.md)） |
 | [stale-test-gom-artifact-cleanup](2026-12-04-stale-test-gom-artifact-cleanup.md) | `_test.gom` 移行のstale generated artifactはgom testが削除する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-g-stale-test-artifact-verify.md)） |
 | [variant-payload-ctor-identity](2026-12-04-variant-payload-ctor-identity.md) | named variant payload slotにconstructor identityを配線する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-c-variant-payload-ctor-identity.md)） |
+| [generated-line-path-stability](2026-12-05-generated-line-path-stability.md) | generated Go の `//line` path を module root 基準で安定化する | 採用 |
 | [stdlib-str-surface-expansion-deferred](2026-12-05-stdlib-str-surface-expansion-deferred.md) | stdlib `str` の走査/fold系と安全なrange操作の拡張は現時点で追加しない | 不採用（調査済み。需要が集まったら再検討 — [調査](../sketch/2026-12-05-wave89-lane-d-str-surface-investigation.md)） |
 <!-- END GENERATED -->

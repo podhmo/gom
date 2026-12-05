@@ -1973,6 +1973,45 @@ let result : Box = { length = 3 }
 	}
 }
 
+func TestBuildLinePathsAreModuleRelativeAcrossCwd(t *testing.T) {
+	t.Setenv("GOM_BUILD_NOCACHE", "1")
+	dir := writeFiles(t, map[string]string{
+		"go.mod": "module example.com/m\n\ngo 1.27\n",
+		"sub/pkg/main.gom": `package main
+
+fn main () -> Unit = ()
+`,
+	})
+	outPath := filepath.Join(dir, "sub", "pkg", "main.go")
+
+	t.Chdir(dir)
+	code, out, errout := invoke("build", filepath.Join("sub", "pkg"))
+	if code != 0 {
+		t.Fatalf("gom build from module root: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	fromRoot, err := os.ReadFile(outPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Chdir(filepath.Join(dir, "sub"))
+	code, out, errout = invoke("build", "pkg")
+	if code != 0 {
+		t.Fatalf("gom build from subdirectory: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	fromSubdir, err := os.ReadFile(outPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if string(fromRoot) != string(fromSubdir) {
+		t.Fatalf("generated output depends on invocation cwd\nroot:\n%s\nsubdir:\n%s", fromRoot, fromSubdir)
+	}
+	if !strings.Contains(string(fromSubdir), "//line sub/pkg/main.gom:") {
+		t.Fatalf("generated output does not use the module-relative source path:\n%s", fromSubdir)
+	}
+}
+
 func TestPhysicalInputKeyResolvesSymlinkBeforeDotDot(t *testing.T) {
 	t.Parallel()
 

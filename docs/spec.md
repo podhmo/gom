@@ -612,7 +612,7 @@ extern のエントリは `fn` の関数シグネチャだけを持ち、ブロ�
 
 ### 8.7 Go から Gom を呼ぶ
 
-生成コードは普通の Go パッケージなので直接 import できる。生成コードは「読めて、デバッグでき、Go から自然に使える成果物」であり、人が直接書き換えて保守するソースではない。sum type は sealed interface として公開され、Go 側では type switch で分解する（網羅性は Go 側では保証されない）。ただし `Result a e` は例外で、非公開タグ付きの struct として公開し、`Ok` / `Err` のコンストラクタ関数と `Tag()` / `Unwrap()` で扱う。
+生成コードは普通の Go パッケージなので直接 import できる。生成コードは「読めて、デバッグでき、Go から自然に使える成果物」であり、人が直接書き換えて保守するソースではない。sum type は sealed interface として公開され、Go 側では type switch で分解する（網羅性は Go 側では保証されない）。ただし `Result a e` は例外で、非公開タグ付きの struct として公開し、`Ok` / `Err` のコンストラクタ関数と `Tag()` / `Unwrap()` で扱う。生成ファイルの `//line` file operand は invocation cwd と入力 path spelling に依存しない — Go module 内の source では最寄り `go.mod` の root からの slash-separated relative path、module 外では absolute path を使う（[decision](decisions/2026-12-05-generated-line-path-stability.md)）。
 
 この面では 8.5 節のコピーは置かれず、値は Gom の型の Go 表現（8.3 節）そのままで受け渡される — `List` の引数・戻り値は `list.List[A]`（`[]A` の名前付き型）のバッキングを共有し、record やバリアントの `List` ペイロードも同じである。`.gomi` で公開した `let`（7 章の定数）は Go の package 変数として公開される（型変数を含む宣言は niladic のジェネリック関数）— Go には読み取り専用の exported 変数がないので、不変の束縛は `var` の形で見える。
 

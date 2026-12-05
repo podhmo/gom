@@ -6,28 +6,28 @@ import (
 	rt "github.com/podhmo/gom/rt"
 )
 
-//line examples/module-layout/textkit/textkit.gom:4
+//line textkit.gom:4
 type CaseStyle interface{ isCaseStyle() }
 
-//line examples/module-layout/textkit/textkit.gom:5
+//line textkit.gom:5
 type CaseStyle_Lower struct{}
 
-//line examples/module-layout/textkit/textkit.gom:5
+//line textkit.gom:5
 func (CaseStyle_Lower) isCaseStyle() {}
 
-//line examples/module-layout/textkit/textkit.gom:6
+//line textkit.gom:6
 type CaseStyle_Upper struct{}
 
-//line examples/module-layout/textkit/textkit.gom:6
+//line textkit.gom:6
 func (CaseStyle_Upper) isCaseStyle() {}
 
-//line examples/module-layout/textkit/textkit.gom:6
+//line textkit.gom:6
 func gomShowInit_CaseStyle() {
-//line examples/module-layout/textkit/textkit.gom:6
+//line textkit.gom:6
 	_ = rt.RegisterShowVariant(rt.TypeOf[CaseStyle_Lower](), "Lower")
-//line examples/module-layout/textkit/textkit.gom:6
+//line textkit.gom:6
 	_ = rt.RegisterShowVariant(rt.TypeOf[CaseStyle_Upper](), "Upper")
-//line examples/module-layout/textkit/textkit.gom:6
+//line textkit.gom:6
 	_ = rt.RegisterADT(
 		rt.TypeOf[CaseStyle](),
 		0,
@@ -42,42 +42,42 @@ func gomShowInit_CaseStyle() {
 			Construct: func(args ...any) any { return CaseStyle_Upper{} },
 		},
 	)
-//line examples/module-layout/textkit/textkit.gom:6
+//line textkit.gom:6
 }
 
-//line examples/module-layout/textkit/textkit.gom:6
+//line textkit.gom:6
 var _ = func() bool { gomShowInit_CaseStyle(); return true }()
 
-//line examples/module-layout/textkit/textkit.gom:10
+//line textkit.gom:10
 type Slug string
 
-//line examples/module-layout/textkit/textkit.gom:10
+//line textkit.gom:10
 func gomShowInit_Slug() {
-//line examples/module-layout/textkit/textkit.gom:10
+//line textkit.gom:10
 	_ = rt.RegisterShowRecord(rt.TypeOf[Slug](), true, "value")
-//line examples/module-layout/textkit/textkit.gom:10
+//line textkit.gom:10
 	_ = rt.RegisterShowUnwrap(rt.TypeOf[Slug](), rt.TypeOf[string]())
-//line examples/module-layout/textkit/textkit.gom:10
+//line textkit.gom:10
 }
 
-//line examples/module-layout/textkit/textkit.gom:10
+//line textkit.gom:10
 var _ = func() bool { gomShowInit_Slug(); return true }()
 
-//line examples/module-layout/textkit/textkit.gom:13
+//line textkit.gom:13
 var _ func(CaseStyle, string) string = normalize
 
-//line examples/module-layout/textkit/textkit.gom:15
+//line textkit.gom:15
 func MakeSlug(style CaseStyle, text string) Slug {
-//line examples/module-layout/textkit/textkit.gom:15
+//line textkit.gom:15
 	tmp1 := normalize(style, text)
-//line examples/module-layout/textkit/textkit.gom:15
+//line textkit.gom:15
 	return Slug(tmp1)
-//line examples/module-layout/textkit/textkit.gom:15
+//line textkit.gom:15
 }
 
-//line examples/module-layout/textkit/textkit.gom:17
+//line textkit.gom:17
 func SlugText(slug Slug) string {
-//line examples/module-layout/textkit/textkit.gom:17
+//line textkit.gom:17
 	return string(slug)
-//line examples/module-layout/textkit/textkit.gom:17
+//line textkit.gom:17
 }

@@ -44,6 +44,39 @@ type input struct {
 	groupDir string
 }
 
+// generatedLinePath is the artifact-facing source name for path. A
+// source inside a Go module is named relative to that module's root, so
+// the same generated file is byte-identical whether the tool is invoked
+// from the module root or a subdirectory. Outside a module there is no
+// stable root to relativize against; the absolute path is the only
+// cwd-independent spelling.
+func generatedLinePath(path string) string {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return filepath.ToSlash(filepath.Clean(path))
+	}
+	if resolved, ok := resolveInputPath(abs); ok {
+		abs = resolved
+	}
+	if _, modDir, ok := moduleOf(filepath.Dir(abs)); ok {
+		if rel, err := filepath.Rel(modDir, abs); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			return filepath.ToSlash(rel)
+		}
+	}
+	return filepath.ToSlash(abs)
+}
+
+// noteInputSource registers in-memory source bytes under both the
+// user's spelling and the artifact-facing line path. Compiler diagnostics
+// use the former; go-tool positions folded through generated //line use
+// the latter.
+func noteInputSource(srcs map[string][]byte, in input) {
+	srcs[in.path] = in.src
+	if linePath := generatedLinePath(in.path); linePath != in.path {
+		srcs[linePath] = in.src
+	}
+}
+
 // compileOptions builds the driver options for one input: a
 // goimport.Loader behind the gomimport composite answers both
 // `import go` and `import` — the resolve loader, signature oracle,
@@ -130,7 +163,7 @@ func compileInputs(inputs []input, checkOnly bool, bc *buildCache, outFlag strin
 				}
 				gl.Prefetch(goImports)
 			}
-			r, err := build.Compile(build.Input{Path: in.path, Src: in.src, Interface: true},
+			r, err := build.Compile(build.Input{Path: in.path, LinePath: generatedLinePath(in.path), Src: in.src, Interface: true},
 				compileOptions(in, checkOnly, seen, gl, gomi))
 			if err != nil {
 				return nil, gomi, fmt.Errorf("%s: %w", in.path, err)
@@ -302,7 +335,7 @@ func compileInputs(inputs []input, checkOnly bool, bc *buildCache, outFlag strin
 		idxs := groups[dir]
 		ins := make([]build.Input, len(idxs))
 		for j, i := range idxs {
-			ins[j] = build.Input{Path: inputs[i].path, Src: inputs[i].src}
+			ins[j] = build.Input{Path: inputs[i].path, LinePath: generatedLinePath(inputs[i].path), Src: inputs[i].src}
 		}
 		if bc != nil {
 			if _, ok := bc.Hit(dir, dirCacheOut(inputs, idxs, outFlag), ins); ok {
@@ -774,7 +807,7 @@ Flags:`)
 	rep := diag.Report{Files: inputNames(inputs)}
 	srcs := map[string][]byte{}
 	for _, in := range inputs {
-		srcs[in.path] = in.src
+		noteInputSource(srcs, in)
 	}
 	results, gomi, err := compileInputs(inputs, true, nil, "", nil)
 	if err != nil {
@@ -865,7 +898,7 @@ Flags:`)
 	rep := diag.Report{Files: inputNames(inputs)}
 	srcs := map[string][]byte{}
 	for _, in := range inputs {
-		srcs[in.path] = in.src
+		noteInputSource(srcs, in)
 	}
 	// The incremental cache is off under -go/-vet/--strict: a hit
 	// produces no compiled output to hand the go tool check and no

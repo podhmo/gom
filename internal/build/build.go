@@ -1,6 +1,7 @@
 package build
 
 import (
+	"bytes"
 	"path/filepath"
 	"strings"
 	"unicode"
@@ -18,9 +19,14 @@ import (
 
 // Input is one source file handed to Compile.
 type Input struct {
-	// Path is the name diagnostics and `//line` directives attach to —
-	// a slash-separated path as the user refers to the file.
+	// Path is the name diagnostics attach to — a slash-separated path
+	// as the user refers to the file.
 	Path string
+	// LinePath is the source name written to generated Go `//line`
+	// directives. Empty means Path. Keeping it separate from Path lets
+	// diagnostics preserve the user's spelling while committed generated
+	// artifacts carry an invocation-independent module-relative name.
+	LinePath string
 	// Src is the file's contents.
 	Src []byte
 	// Interface marks the input as a .gomi interface file — parsed
@@ -171,6 +177,12 @@ func Compile(in Input, opts *Options) (*Result, error) {
 		r.Diagnostics = append(r.Diagnostics, ds...)
 		return r, nil
 	}
+	if in.LinePath != "" && in.LinePath != in.Path {
+		if ds := pathDiags(in.LinePath); len(ds) > 0 {
+			r.Diagnostics = append(r.Diagnostics, ds...)
+			return r, nil
+		}
+	}
 	if d := platformFileDiag(in.Path); d != nil {
 		r.Diagnostics = append(r.Diagnostics, *d)
 		return r, nil
@@ -280,6 +292,7 @@ func Compile(in Input, opts *Options) (*Result, error) {
 	if err != nil {
 		return r, err
 	}
+	retargetOutputLines(out, in.Path, in.LinePath)
 	// Emitted-name collision diagnostics attach to the output, not
 	// the pipeline's error path — but a verbatim double-claim
 	// (E0608) means the generated package cannot compile, so an
@@ -293,6 +306,48 @@ func Compile(in Input, opts *Options) (*Result, error) {
 		r.Output = out
 	}
 	return r, nil
+}
+
+// retargetOutputLines rewrites the artifact-facing source name in a
+// generated output. Diagnostics and typed-AST spans keep Input.Path; the
+// line directives use LinePath; anchor spans keep Input.Path, and the CLI
+// registers LinePath as an alias when folding Go tool positions back.
+func retargetOutputLines(out *codegen.Output, from, to string) {
+	if out == nil || to == "" || to == from {
+		return
+	}
+	out.Source = rewriteLineFile(out.Source, from, to)
+	if out.TestSource != nil {
+		out.TestSource = rewriteLineFile(out.TestSource, from, to)
+	}
+}
+
+func rewriteLineFile(src []byte, from, to string) []byte {
+	prefix := []byte("//line " + from + ":")
+	if !bytes.Contains(src, prefix) {
+		return src
+	}
+	var out bytes.Buffer
+	out.Grow(len(src))
+	for len(src) > 0 {
+		var line []byte
+		nl := bytes.IndexByte(src, '\n')
+		if nl >= 0 {
+			line, src = src[:nl], src[nl+1:]
+		} else {
+			line, src = src, nil
+		}
+		if bytes.HasPrefix(line, prefix) {
+			out.WriteString("//line " + to + ":")
+			out.Write(line[len(prefix):])
+		} else {
+			out.Write(line)
+		}
+		if nl >= 0 {
+			out.WriteByte('\n')
+		}
+	}
+	return out.Bytes()
 }
 
 // applyInterfaceSurface wires the input package's .gomi visibility
@@ -582,6 +637,13 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 			failed = true
 			continue
 		}
+		if in.LinePath != "" && in.LinePath != in.Path {
+			if ds := pathDiags(in.LinePath); len(ds) > 0 {
+				r.Diagnostics = append(r.Diagnostics, ds...)
+				failed = true
+				continue
+			}
+		}
 		if d := platformFileDiag(in.Path); d != nil {
 			r.Diagnostics = append(r.Diagnostics, *d)
 			failed = true
@@ -736,6 +798,7 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 		if err != nil {
 			return nil, err
 		}
+		retargetOutputLines(out, m.in.Path, m.in.LinePath)
 		// Emit diagnostics are unit-level: every member file's codegen
 		// claims the same package-scope names, so a sibling decl's
 		// eviction is reported identically by each member — keep

@@ -77,7 +77,7 @@ Flags:`)
 	rep := diag.Report{Files: inputNames(inputs), Tests: []diag.TestResult{}}
 	srcs := map[string][]byte{}
 	for _, in := range inputs {
-		srcs[in.path] = in.src
+		noteInputSource(srcs, in)
 	}
 	// The .gom files of one directory compile as one package unit,
 	// like gom build — a test file sees its siblings' declarations,
@@ -252,6 +252,7 @@ func runGoTests(inputs []input, results []*build.Result, failed map[*build.Resul
 			if out == nil {
 				continue
 			}
+			d.pos.AddLineAlias(generatedLinePath(in.path), in.path)
 			d.pos.AddSourceMap(in.path, out.Source, out.SourceMap)
 			if out.TestSourceMap != nil {
 				d.pos.AddSourceMap(in.path, out.TestSource, out.TestSourceMap)
