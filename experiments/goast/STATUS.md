@@ -79,6 +79,12 @@ regeneration, and owner-aware field inspection reaches the correct implementatio
 declaration in the goast AST. Detailed fit notes are in
 `docs/sketch/ja/2026-12-05-goast-main91-recheck.md`.
 
+The type-switch guard modernization represents switch guards as a
+parser-internal tree before lowering them to Go-shaped `SwitchStmt` /
+`TypeSwitchStmt` boundaries. Bare and assigned type-switch guards no longer
+need fake statement decoding in the switch control flow. Detailed fit notes are
+in `docs/sketch/ja/2026-12-05-goast-type-switch-modernization.md`.
+
 ## Progress toward the full experiment
 
 | Area | State | Notes |
