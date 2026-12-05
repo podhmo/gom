@@ -20,6 +20,10 @@ wave93 lane Bでchild process input trackingとmeta-testが入り、PR CIではo
 
 compileだけを確認するE2Eはchild process `go build`を起動しており、linkや実行が不要な検査ではprocess起動とfilesystem出力が重い。generated Goを`go/types`で直接検査できる範囲、export data/importer境界、`rt`/`stdlib`扱い、diagnostic fidelityを調査する。対象testを絞ったprototypeが有効ならdecision化し、無効なら不採用理由を記録する。test cache input trackingやCI cache化は別lane前提とし、このlaneではworkflowを変えない。
 
+### E. lambda返り値のscope escape panicを修正する（小〜中・bugfix）
+
+wave93 closeout検証中のlocal fuzzで、`fn a()->A=(fn()->Scope.defer A)`形が`check.escape`の`escWalk` nil pointer panicを起こす新規bugを検出した。corpusとknownBugs/TODO登録は済み。compilerはinvalid inputでもpanicせずdiagnosticを返す必要があるため、red fixtureで再現を固定し、escape解析のnil扱いを修正する。修正後はknownBugs entryを外し、corpusをlive regression seedとして残す。
+
 ### D. fuzz advisoryの実行頻度を決める（小・調査）
 
 1 target 1 runner化でwall timeは約25s + setupになったが、5 runner分のCPU時間はPRごとに消費する。advisoryでissue起票はmain pushだけなので、PRごと・main push・定期実行のどこで何を回すかを決める。最近のfailure/findings頻度、PRでの早期発見価値、runner costを確認し、現行維持または頻度削減をdecisionへ記録する。fuzz targetのbug修正は行わない。
@@ -28,6 +32,7 @@ compileだけを確認するE2Eはchild process `go build`を起動しており�
 
 - lane Aはwave93 lane B残件としてTODO登録済み。採択されても重複登録しない
 - lane B/C/Dは調査または設計判断を含むため、採択時もTODOへは実装確定分だけを登録する
+- lane Eのbugはwave93 closeoutでTODO登録済み。採択されても重複登録しない
 - lane Aを採択しない場合はTODOの残件をopen questionへ戻すか、明示的な見送りとして記録する
 
 ## 明示的な見送り候補
