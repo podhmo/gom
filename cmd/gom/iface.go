@@ -624,13 +624,19 @@ Flags:`)
 				priorSurface = iface.Surface(r.Typed)
 			}
 		}
-		draft, stalePrivate := iface.DraftWithPriorSurfaceDetailed(g.srcs, prior, priorSurface)
-		for _, stale := range stalePrivate {
-			d := diag.Warning("W0005", "stale private claim for `"+stale.Name+"` — the implementation declaration changed, so the member returned to the draft public surface").
-				At(diag.Point(priorPath, stale.Offset)).
-				Set("member", stale.Name).
-				Set("claim", stale.Text).
-				Set("declaration", stale.Declaration)
+		draft, droppedPrivate := iface.DraftWithPriorSurfaceDetailed(g.srcs, prior, priorSurface)
+		for _, dropped := range droppedPrivate {
+			code := diag.Code("W0005")
+			message := "stale private claim for `" + dropped.Name + "` — the implementation declaration changed, so the member returned to the draft public surface"
+			if dropped.ContradictsPublic {
+				code = "W0006"
+				message = "contradictory private claim for `" + dropped.Name + "` — the explicit public declaration won, so the claim was dropped"
+			}
+			d := diag.Warning(code, message).
+				At(diag.Point(priorPath, dropped.Offset)).
+				Set("member", dropped.Name).
+				Set("claim", dropped.Text).
+				Set("declaration", dropped.Declaration)
 			rep.Diagnostics = append(rep.Diagnostics, d)
 		}
 		if *out == "-" {

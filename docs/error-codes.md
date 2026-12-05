@@ -175,6 +175,25 @@ name-only form "//gom:private type T" for an implementation type.
 fn helper (x: Int) (trace: Bool) -> Int = x
 ```
 
+### W0006 — private claim contradicts a public declaration
+
+**Severity:** warning · **Phase:** driver · **Spec:** §7
+
+The prior interface contains both an explicit public declaration
+and a "//gom:private <declaration>" claim for the same member. The public
+declaration is the author's visible API intent, so regeneration keeps the
+member public and drops the contradictory claim. This warning makes that drop
+visible because otherwise an accidental public block can silently erase the
+privacy intent. Remove either the public declaration or the private claim;
+when the member should stay private, delete the public declaration and keep
+or update the claim.
+
+```gom
+//gom:private fn helper (x: Int) -> Int
+
+fn helper (x: Int) -> Int
+```
+
 ## 01xx — Syntax
 
 ### E0101 — syntax error

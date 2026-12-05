@@ -1773,6 +1773,25 @@ fn helper (x: Int) (trace: Bool) -> Int = x`,
 	},
 
 	{
+		Code:     "W0006",
+		Severity: SeverityWarning,
+		Title:    "private claim contradicts a public declaration",
+		Phase:    PhaseDriver,
+		Spec:     "7",
+		Explanation: `The prior interface contains both an explicit public declaration
+and a "//gom:private <declaration>" claim for the same member. The public
+declaration is the author's visible API intent, so regeneration keeps the
+member public and drops the contradictory claim. This warning makes that drop
+visible because otherwise an accidental public block can silently erase the
+privacy intent. Remove either the public declaration or the private claim;
+when the member should stay private, delete the public declaration and keep
+or update the claim.`,
+		Example: `//gom:private fn helper (x: Int) -> Int
+
+fn helper (x: Int) -> Int`,
+	},
+
+	{
 		Code:     "W0501",
 		Severity: SeverityWarning,
 		Title:    "Go call receives a copied List where mutation may be expected",

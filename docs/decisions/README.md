@@ -410,7 +410,9 @@
 | [diagnostic-concept-auto-guidance](2026-12-05-diagnostic-concept-auto-guidance.md) | compile error textからconcept自動提示は行わず `gom explain` のcurated説明に留める | 採用（wave91 lane C調査 — 実装なし、[検証](../sketch/2026-12-05-wave91-lane-c-concept-auto-guidance-verify.md)） |
 | [generated-line-path-stability](2026-12-05-generated-line-path-stability.md) | generated Go の `//line` path を module root 基準で安定化する | 採用 |
 | [gom-install-v1-scope](2026-12-05-gom-install-v1-scope.md) | v1では`gom install`を公開せず`go install`向けartifact契約を優先する | 採用（wave92 lane C調査 — 実装なし、[検証](../sketch/2026-12-05-wave92-lane-c-gom-install-verify.md)） |
-| [gomi-stale-private-claim-warning](2026-12-05-gomi-stale-private-claim-warning.md) | stale exact private claim は `gom info` が W0005 で報告する | 採用 |
+| [gomi-contradictory-private-claim-warning](2026-12-05-gomi-contradictory-private-claim-warning.md) | contradictory private claim は `gom info` が W0006 で報告する | 採用 |
+| [gomi-private-claim-repair-boundary](2026-12-05-gomi-private-claim-repair-boundary.md) | exact private claim repairはstructured diagnosticと`gom info -o -`の境界に置く | 採用 |
+| [gomi-stale-private-claim-warning](2026-12-05-gomi-stale-private-claim-warning.md) | stale exact private claim は `gom info` が W0005 で報告する（一部を [gomi-contradictory-private-claim-warning](2026-12-05-gomi-contradictory-private-claim-warning.md) で置き換え） | 採用 |
 | [inspect-coverage-minimal-guide](2026-12-05-inspect-coverage-minimal-guide.md) | gom inspect紹介はconcept/guideの最小補強で足りる | 採用 |
 | [nonempty-list-local-record](2026-12-05-nonempty-list-local-record.md) | nonempty list invariantはproject-local recordで表す | 採用（調査済み、検証: [sketch](../sketch/2026-12-05-wave90-lane-b-nonempty-list-verify.md)） |
 | [option-traverse-result](2026-12-05-option-traverse-result.md) | Option.traverse_result を stdlib に追加する | 採用 |

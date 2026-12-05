@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **contradictory private claim落下時にwarningを出す** — `.gomi`でpublic宣言と矛盾する`//gom:private` claimが現在はwarningなしで落ちる。accidental public blockが先に生成された状態へ後からclaimを足すと、memberはpublicのままなのにprivateだと思い込み、依存側で`undefined type`連鎖まで進みうる。W0005の兄弟として新しいwarning（またはW0005範囲拡張）+ spec/`gom info`の挙動注記。根拠: [goparser struct-field再現](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-05-goparser-struct-field-modernization.md)
+- [x] **contradictory private claim落下時にwarningを出す** — `.gomi`でpublic宣言と矛盾する`//gom:private` claimが現在はwarningなしで落ちる。accidental public blockが先に生成された状態へ後からclaimを足すと、memberはpublicのままなのにprivateだと思い込み、依存側で`undefined type`連鎖まで進みうる。W0005の兄弟として新しいwarning（またはW0005範囲拡張）+ spec/`gom info`の挙動注記。根拠: [goparser struct-field再現](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-05-goparser-struct-field-modernization.md)
 
 ### examples
 
