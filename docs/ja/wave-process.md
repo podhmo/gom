@@ -74,6 +74,12 @@ Gom の開発は「wave」という単位で回す。1 wave = 複数 lane（細�
   採択時点の scope は prompts に記録し、実装中の技術決定は通常どおり
   lane の中で decision 化する。prompts の `状態` 更新だけでは各台帳が
   stale のまま残る。
+- 採否インタビュー完了時は、セッションのコンテキスト逼迫具合
+  （context summary発生の有無、長大なlane debugやcloseout差分の有無）
+  を報告し、次waveを同じセッションで継続するか新規セッションを
+  推奨するかを明示する。summary済み、またはこれから実装laneを積む
+  高負荷状態なら新規セッションを推奨する。セッションをまたぐ場合は、
+  promptsと台帳の同期を先にcommit/pushしておく。
 - 実装中の細かい設計決定は decision (draft) → prototype 検証 →
   状態更新、の通常手順で記録する。これは分岐ではなく記録手順。
 - decision と round は結論から始めず、対象となる問題・前提を先に書く。

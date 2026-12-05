@@ -235,6 +235,8 @@
 
 - [x] generated GoとGom source位置の対応をdebugger/profilerへ活かすか: **現行の`//line`対応は有用と確認し、追加実装は見送り**（wave87 lane D、2026-12-04、[decision](decisions/2026-12-04-debugger-profiler-source-map-usefulness.md)、[probe](sketch/2026-12-04-wave87-lane-d-sourcemap-debug-profiler-probe.md)）。Delveのbreakpoint/source/stepping/局所変数とpprofの`.gom`行帰属を確認した
 
+- [x] stdlib `str` の最小面を超える文字列操作を広げるか: **現時点では広げない**（wave89 lane D、2026-12-05、[decision](decisions/2026-12-05-stdlib-str-surface-expansion-deferred.md)、[調査](sketch/2026-12-05-wave89-lane-d-str-surface-investigation.md)）。走査/fold系・panicしないslice/range操作ともに repo内需要と計測根拠がなく、`length/get/slice/runes`の最小面を維持する。Unicode一般処理は従来どおり対象外
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject

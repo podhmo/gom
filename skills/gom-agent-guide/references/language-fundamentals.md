@@ -288,7 +288,7 @@ Pattern forms (spec 4.1):
 | tuple / record | `(a, b)`, `{ x = a, y = 0 }` | records: single ctor; bare names pun (`{ x, y }` binds `x`/`y`) |
 | list | `[]`, `[x]`, `[x, ..rest]` | Nil/Cons 2-ctor view |
 | or | `Circle _ \| Empty` | same binds, same types |
-| as | `Add _ _ as whole` | |
+| as | `Add _ _ as whole` | root `as` aliases the whole scrutinee for nested-match narrowing; payload/or-internal binders do not |
 | guard | `p if cond` | never counts for coverage |
 
 - Exhaustive required: E0301 lists up to 5 counterexamples and
