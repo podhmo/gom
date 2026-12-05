@@ -33,6 +33,7 @@ concurrency は既存 guide章が独立しているため controlled categoryへ
 ## 結果
 
 - `go test ./internal/diag ./cmd/gom -run 'TestConcept|TestExplainConcept' -count=1`: pass
+- spec §12 の concept category controlled vocabulary に `concurrency` を同期
 - `gom explain --concepts -format text` で20件がstable orderで一覧されることを確認
 
 ## 残件
