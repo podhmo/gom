@@ -5,88 +5,53 @@ import (
 	"reflect"
 
 	gomast "github.com/podhmo/gom/experiments/goast/ast"
+	"github.com/podhmo/gom/rt"
 	"github.com/podhmo/gom/stdlib/option"
 	stdast "go/ast"
 )
-
-var goExprVariants = map[reflect.Type]reflect.Type{
-	reflect.TypeOf((*stdast.BadExpr)(nil)):        reflect.TypeOf(gomast.Expr_ExprBad{}),
-	reflect.TypeOf((*stdast.Ident)(nil)):          reflect.TypeOf(gomast.Expr_ExprIdent{}),
-	reflect.TypeOf((*stdast.Ellipsis)(nil)):       reflect.TypeOf(gomast.Expr_ExprEllipsis{}),
-	reflect.TypeOf((*stdast.BasicLit)(nil)):       reflect.TypeOf(gomast.Expr_ExprBasicLit{}),
-	reflect.TypeOf((*stdast.FuncLit)(nil)):        reflect.TypeOf(gomast.Expr_ExprFuncLit{}),
-	reflect.TypeOf((*stdast.CompositeLit)(nil)):   reflect.TypeOf(gomast.Expr_ExprCompositeLit{}),
-	reflect.TypeOf((*stdast.ParenExpr)(nil)):      reflect.TypeOf(gomast.Expr_ExprParen{}),
-	reflect.TypeOf((*stdast.SelectorExpr)(nil)):   reflect.TypeOf(gomast.Expr_ExprSelector{}),
-	reflect.TypeOf((*stdast.IndexExpr)(nil)):      reflect.TypeOf(gomast.Expr_ExprIndex{}),
-	reflect.TypeOf((*stdast.IndexListExpr)(nil)):  reflect.TypeOf(gomast.Expr_ExprIndexList{}),
-	reflect.TypeOf((*stdast.SliceExpr)(nil)):      reflect.TypeOf(gomast.Expr_ExprSlice{}),
-	reflect.TypeOf((*stdast.TypeAssertExpr)(nil)): reflect.TypeOf(gomast.Expr_ExprTypeAssert{}),
-	reflect.TypeOf((*stdast.CallExpr)(nil)):       reflect.TypeOf(gomast.Expr_ExprCall{}),
-	reflect.TypeOf((*stdast.StarExpr)(nil)):       reflect.TypeOf(gomast.Expr_ExprStar{}),
-	reflect.TypeOf((*stdast.UnaryExpr)(nil)):      reflect.TypeOf(gomast.Expr_ExprUnary{}),
-	reflect.TypeOf((*stdast.BinaryExpr)(nil)):     reflect.TypeOf(gomast.Expr_ExprBinary{}),
-	reflect.TypeOf((*stdast.KeyValueExpr)(nil)):   reflect.TypeOf(gomast.Expr_ExprKeyValue{}),
-	reflect.TypeOf((*stdast.ArrayType)(nil)):      reflect.TypeOf(gomast.Expr_ExprArrayType{}),
-	reflect.TypeOf((*stdast.StructType)(nil)):     reflect.TypeOf(gomast.Expr_ExprStructType{}),
-	reflect.TypeOf((*stdast.FuncType)(nil)):       reflect.TypeOf(gomast.Expr_ExprFuncType{}),
-	reflect.TypeOf((*stdast.InterfaceType)(nil)):  reflect.TypeOf(gomast.Expr_ExprInterfaceType{}),
-	reflect.TypeOf((*stdast.MapType)(nil)):        reflect.TypeOf(gomast.Expr_ExprMapType{}),
-	reflect.TypeOf((*stdast.ChanType)(nil)):       reflect.TypeOf(gomast.Expr_ExprChanType{}),
-}
-
-var goStmtVariants = map[reflect.Type]reflect.Type{
-	reflect.TypeOf((*stdast.BadStmt)(nil)):        reflect.TypeOf(gomast.Stmt_StmtBad{}),
-	reflect.TypeOf((*stdast.DeclStmt)(nil)):       reflect.TypeOf(gomast.Stmt_StmtDeclStmt{}),
-	reflect.TypeOf((*stdast.EmptyStmt)(nil)):      reflect.TypeOf(gomast.Stmt_StmtEmpty{}),
-	reflect.TypeOf((*stdast.LabeledStmt)(nil)):    reflect.TypeOf(gomast.Stmt_StmtLabeled{}),
-	reflect.TypeOf((*stdast.ExprStmt)(nil)):       reflect.TypeOf(gomast.Stmt_StmtExprStmt{}),
-	reflect.TypeOf((*stdast.SendStmt)(nil)):       reflect.TypeOf(gomast.Stmt_StmtSend{}),
-	reflect.TypeOf((*stdast.IncDecStmt)(nil)):     reflect.TypeOf(gomast.Stmt_StmtIncDec{}),
-	reflect.TypeOf((*stdast.AssignStmt)(nil)):     reflect.TypeOf(gomast.Stmt_StmtAssign{}),
-	reflect.TypeOf((*stdast.GoStmt)(nil)):         reflect.TypeOf(gomast.Stmt_StmtGo{}),
-	reflect.TypeOf((*stdast.DeferStmt)(nil)):      reflect.TypeOf(gomast.Stmt_StmtDefer{}),
-	reflect.TypeOf((*stdast.ReturnStmt)(nil)):     reflect.TypeOf(gomast.Stmt_StmtReturn{}),
-	reflect.TypeOf((*stdast.BranchStmt)(nil)):     reflect.TypeOf(gomast.Stmt_StmtBranch{}),
-	reflect.TypeOf((*stdast.BlockStmt)(nil)):      reflect.TypeOf(gomast.Stmt_StmtBlock{}),
-	reflect.TypeOf((*stdast.IfStmt)(nil)):         reflect.TypeOf(gomast.Stmt_StmtIf{}),
-	reflect.TypeOf((*stdast.CaseClause)(nil)):     reflect.TypeOf(gomast.Stmt_StmtCaseClause{}),
-	reflect.TypeOf((*stdast.SwitchStmt)(nil)):     reflect.TypeOf(gomast.Stmt_StmtSwitch{}),
-	reflect.TypeOf((*stdast.TypeSwitchStmt)(nil)): reflect.TypeOf(gomast.Stmt_StmtTypeSwitch{}),
-	reflect.TypeOf((*stdast.CommClause)(nil)):     reflect.TypeOf(gomast.Stmt_StmtCommClause{}),
-	reflect.TypeOf((*stdast.SelectStmt)(nil)):     reflect.TypeOf(gomast.Stmt_StmtSelect{}),
-	reflect.TypeOf((*stdast.ForStmt)(nil)):        reflect.TypeOf(gomast.Stmt_StmtFor{}),
-	reflect.TypeOf((*stdast.RangeStmt)(nil)):      reflect.TypeOf(gomast.Stmt_StmtRange{}),
-}
-
-var goSpecVariants = map[reflect.Type]reflect.Type{
-	reflect.TypeOf((*stdast.ImportSpec)(nil)): reflect.TypeOf(gomast.Spec_SpecImport{}),
-	reflect.TypeOf((*stdast.ValueSpec)(nil)):  reflect.TypeOf(gomast.Spec_SpecValue{}),
-	reflect.TypeOf((*stdast.TypeSpec)(nil)):   reflect.TypeOf(gomast.Spec_SpecType{}),
-}
-
-var goDeclVariants = map[reflect.Type]reflect.Type{
-	reflect.TypeOf((*stdast.BadDecl)(nil)):  reflect.TypeOf(gomast.Decl_DeclBad{}),
-	reflect.TypeOf((*stdast.GenDecl)(nil)):  reflect.TypeOf(gomast.Decl_DeclGen{}),
-	reflect.TypeOf((*stdast.FuncDecl)(nil)): reflect.TypeOf(gomast.Decl_DeclFunc{}),
-}
-
-var goDirectNodeVariants = map[reflect.Type]reflect.Type{
-	reflect.TypeOf((*stdast.Comment)(nil)):      reflect.TypeOf(gomast.Node_NodeComment{}),
-	reflect.TypeOf((*stdast.CommentGroup)(nil)): reflect.TypeOf(gomast.Node_NodeCommentGroup{}),
-	reflect.TypeOf((*stdast.Field)(nil)):        reflect.TypeOf(gomast.Node_NodeField{}),
-	reflect.TypeOf((*stdast.FieldList)(nil)):    reflect.TypeOf(gomast.Node_NodeFieldList{}),
-	reflect.TypeOf((*stdast.File)(nil)):         reflect.TypeOf(gomast.Node_NodeFile{}),
-}
 
 var (
 	gomExprType    = reflect.TypeOf((*gomast.Expr)(nil)).Elem()
 	gomStmtType    = reflect.TypeOf((*gomast.Stmt)(nil)).Elem()
 	gomSpecType    = reflect.TypeOf((*gomast.Spec)(nil)).Elem()
 	gomDeclType    = reflect.TypeOf((*gomast.Decl)(nil)).Elem()
+	gomNodeType    = reflect.TypeOf((*gomast.Node)(nil)).Elem()
 	optionExprType = reflect.TypeOf((*option.Option[gomast.Expr])(nil)).Elem()
 	optionStmtType = reflect.TypeOf((*option.Option[gomast.Stmt])(nil)).Elem()
+
+	goExprVariants       = reverseVariantsFor(gomExprType)
+	goStmtVariants       = reverseVariantsFor(gomStmtType)
+	goSpecVariants       = reverseVariantsFor(gomSpecType)
+	goDeclVariants       = reverseVariantsFor(gomDeclType)
+	goDirectNodeVariants = reverseVariantsFor(gomNodeType)
 )
+
+// reverseVariantsFor derives the Go concrete struct -> Gom variant mapping
+// from compiler-generated ADT metadata and structTargets. structTargets stays
+// handwritten because it is the domain mapping between Gom node structs and
+// go/ast node structs; the variant enumeration itself is compiler-owned data.
+func reverseVariantsFor(owner reflect.Type) map[reflect.Type]rt.ADTVariant {
+	meta, ok := rt.LookupADT(owner)
+	if !ok {
+		return nil
+	}
+	out := map[reflect.Type]rt.ADTVariant{}
+	for _, variant := range meta.Variants {
+		if variant.Construct == nil || len(variant.Fields) != 1 {
+			continue
+		}
+		payloadType := variant.Fields[0].Type
+		if payloadType.Kind() != reflect.Pointer {
+			continue
+		}
+		goStruct, ok := structTargets[payloadType.Elem()]
+		if !ok {
+			continue
+		}
+		out[reflect.PointerTo(goStruct)] = variant
+	}
+	return out
+}
 
 func nilLike(v reflect.Value) bool {
 	if !v.IsValid() {
@@ -110,43 +75,53 @@ func unwrapInterface(v reflect.Value) reflect.Value {
 	return v
 }
 
-func noneOption(target reflect.Type) reflect.Value {
-	switch target {
-	case optionExprType:
-		return reflect.ValueOf(option.Option_None[gomast.Expr]{})
-	case optionStmtType:
-		return reflect.ValueOf(option.Option_None[gomast.Stmt]{})
-	default:
-		return reflect.Zero(target)
+func optionConstructor(target reflect.Type, name string) (rt.ADTVariant, bool) {
+	meta, ok := rt.LookupADT(target)
+	if !ok {
+		return rt.ADTVariant{}, false
 	}
+	for _, variant := range meta.Variants {
+		if variant.Name == name {
+			return variant, variant.Construct != nil
+		}
+	}
+	return rt.ADTVariant{}, false
+}
+
+func constructOption(target reflect.Type, name string, args ...any) (reflect.Value, error) {
+	variant, ok := optionConstructor(target, name)
+	if !ok {
+		return reflect.Value{}, fmt.Errorf("no constructable %s variant for %s", name, target)
+	}
+	return reflect.ValueOf(variant.Construct(args...)), nil
+}
+
+func noneOption(target reflect.Type) (reflect.Value, error) {
+	return constructOption(target, "None")
 }
 
 func someOption(src reflect.Value, target reflect.Type) (reflect.Value, error) {
-	switch target {
-	case optionExprType:
-		v, err := convertFromGoValue(src, gomExprType)
-		if err != nil {
-			return reflect.Value{}, err
-		}
-		return reflect.ValueOf(option.Option_Some[gomast.Expr]{V0: v.Interface().(gomast.Expr)}), nil
-	case optionStmtType:
-		v, err := convertFromGoValue(src, gomStmtType)
-		if err != nil {
-			return reflect.Value{}, err
-		}
-		return reflect.ValueOf(option.Option_Some[gomast.Stmt]{V0: v.Interface().(gomast.Stmt)}), nil
-	default:
-		return reflect.Value{}, fmt.Errorf("not an option type: %s", target)
+	variant, ok := optionConstructor(target, "Some")
+	if !ok {
+		return reflect.Value{}, fmt.Errorf("no constructable Some variant for %s", target)
 	}
+	if len(variant.Fields) != 1 {
+		return reflect.Value{}, fmt.Errorf("option variant %s for %s has %d fields", variant.Name, target, len(variant.Fields))
+	}
+	v, err := convertFromGoValue(src, variant.Fields[0].Type)
+	if err != nil {
+		return reflect.Value{}, err
+	}
+	return reflect.ValueOf(variant.Construct(v.Interface())), nil
 }
 
-func variantFor(src reflect.Value, target reflect.Type) (reflect.Type, bool) {
+func variantFor(src reflect.Value, target reflect.Type) (rt.ADTVariant, bool) {
 	if nilLike(src) {
-		return nil, false
+		return rt.ADTVariant{}, false
 	}
 	u := unwrapInterface(src)
 	if !u.IsValid() {
-		return nil, false
+		return rt.ADTVariant{}, false
 	}
 	switch target {
 	case gomExprType:
@@ -162,29 +137,37 @@ func variantFor(src reflect.Value, target reflect.Type) (reflect.Type, bool) {
 		t, ok := goDeclVariants[u.Type()]
 		return t, ok
 	default:
-		return nil, false
+		return rt.ADTVariant{}, false
 	}
+}
+
+func constructVariant(variant rt.ADTVariant, payload reflect.Value) (reflect.Value, error) {
+	if variant.Construct == nil {
+		return reflect.Value{}, fmt.Errorf("gom AST variant %s has no constructor metadata", variant.Name)
+	}
+	return reflect.ValueOf(variant.Construct(payload.Interface())), nil
 }
 
 func convertInterface(src reflect.Value, target reflect.Type) (reflect.Value, error) {
 	u := unwrapInterface(src)
-	wrapperType, ok := variantFor(src, target)
+	variant, ok := variantFor(src, target)
 	if !ok {
 		return reflect.Value{}, fmt.Errorf("no gom AST variant for %s as %s", u.Type(), target)
 	}
-	payload, err := convertFromGoValue(u, wrapperType.Field(0).Type)
+	if len(variant.Fields) != 1 {
+		return reflect.Value{}, fmt.Errorf("gom AST variant %s has %d fields", variant.Name, len(variant.Fields))
+	}
+	payload, err := convertFromGoValue(u, variant.Fields[0].Type)
 	if err != nil {
 		return reflect.Value{}, err
 	}
-	wrapper := reflect.New(wrapperType).Elem()
-	wrapper.Field(0).Set(payload)
-	return wrapper, nil
+	return constructVariant(variant, payload)
 }
 
 func convertFromGoValue(src reflect.Value, target reflect.Type) (reflect.Value, error) {
 	if target == optionExprType || target == optionStmtType {
 		if nilLike(src) {
-			return noneOption(target), nil
+			return noneOption(target)
 		}
 		return someOption(src, target)
 	}
@@ -257,17 +240,19 @@ func copyGoStruct(src, dst reflect.Value) error {
 
 func convertDirectNode(src reflect.Value) (reflect.Value, bool, error) {
 	u := unwrapInterface(src)
-	wrapperType, ok := goDirectNodeVariants[u.Type()]
+	variant, ok := goDirectNodeVariants[u.Type()]
 	if !ok {
 		return reflect.Value{}, false, nil
 	}
-	payload, err := convertFromGoValue(u, wrapperType.Field(0).Type)
+	if len(variant.Fields) != 1 {
+		return reflect.Value{}, true, fmt.Errorf("gom AST variant %s has %d fields", variant.Name, len(variant.Fields))
+	}
+	payload, err := convertFromGoValue(u, variant.Fields[0].Type)
 	if err != nil {
 		return reflect.Value{}, true, err
 	}
-	wrapper := reflect.New(wrapperType).Elem()
-	wrapper.Field(0).Set(payload)
-	return wrapper, true, nil
+	wrapper, err := constructVariant(variant, payload)
+	return wrapper, true, err
 }
 
 // FromGoNode converts a go/ast syntax node into the corresponding core node.

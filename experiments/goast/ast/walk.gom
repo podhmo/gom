@@ -1,25 +1,22 @@
 package ast
 
-// VisitorFn receives Some node for Enter events and None for the Go-compatible
-// post-order nil event. Traversal is parameterized by children_list, the
-// single tree-shaped description of direct child edges. The return type stays Go.Any because Gom currently
-// rejects the recursive function type needed for a fully typed visitor.
-type alias VisitorFn = Option Node -> Go.Any
+// Visitor is the self-recursive visitor shape used by Walk. A one-field
+// function record emits a Go defined function type, avoiding the cyclic
+// transparent-alias restriction while keeping the traversal fully typed.
+type Visitor = { visit: Option Node -> Option Visitor }
 
-fn next_visitor (v: VisitorFn) (node: Node) -> Option VisitorFn = {
-  let w = v (Some node)
-  if any_is_nil w { None } else { Go.try_as w : Option VisitorFn }
-}
+fn next_visitor (v: Visitor) (node: Node) -> Option Visitor =
+  v.visit (Some node)
 
-fn finish_visit (v: VisitorFn) -> Unit = { ignore v None; () }
+fn finish_visit (v: Visitor) -> Unit = { ignore v.visit None; () }
 
-fn walk_expr (v: VisitorFn) (x: Expr) -> Unit = walk v (NodeExpr x)
+fn walk_expr (v: Visitor) (x: Expr) -> Unit = walk v (NodeExpr x)
 
-fn walk_stmt (v: VisitorFn) (x: Stmt) -> Unit = walk v (NodeStmt x)
+fn walk_stmt (v: Visitor) (x: Stmt) -> Unit = walk v (NodeStmt x)
 
-fn walk_spec (v: VisitorFn) (x: Spec) -> Unit = walk v (NodeSpec x)
+fn walk_spec (v: Visitor) (x: Spec) -> Unit = walk v (NodeSpec x)
 
-fn walk_decl (v: VisitorFn) (x: Decl) -> Unit = walk v (NodeDecl x)
+fn walk_decl (v: Visitor) (x: Decl) -> Unit = walk v (NodeDecl x)
 
 fn node_of_comment (x: Ptr Comment) -> Node = NodeComment x
 
@@ -297,17 +294,16 @@ fn children_list (node: Node) -> List Node = match node {
   }
 }
 
-fn walk (v: VisitorFn) (node: Node) -> Unit = match next_visitor v node {
+fn walk (v: Visitor) (node: Node) -> Unit = match next_visitor v node {
   None -> ()
   Some w -> { for child in children_list node { walk w child }; finish_visit w }
 }
 
-fn inspect_visit (f: Option Node -> Bool) (node: Option Node) -> Go.Any = if f node {
-  let r: Go.Any = make_inspector f
-  r
-} else { let z: Go.Any = Go.nil (); z }
+fn inspect_visit (f: Option Node -> Bool) (node: Option Node) -> Option Visitor = if f node {
+  Some (make_inspector f)
+} else { None }
 
-fn make_inspector (f: Option Node -> Bool) -> VisitorFn = fn node -> inspect_visit f node
+fn make_inspector (f: Option Node -> Bool) -> Visitor = { visit = fn node -> inspect_visit f node }
 
 fn inspect (node: Node) (f: Option Node -> Bool) -> Unit = walk (make_inspector f) node
 

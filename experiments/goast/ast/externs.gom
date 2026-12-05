@@ -1,19 +1,16 @@
 package ast
 
-// Small Go-boundary helpers for operations Gom does not currently expose.
+// Small Go-boundary helpers for operations that stay project-local adapters.
 // They intentionally carry no AST logic; the port's behavior lives in .gom.
 
-@extern
-fn any_is_nil (x: Go.Any) -> Bool
+fn slice_of_list (xs: List a) -> Go.Slice a = if List.is_empty xs {
+  let z: Go.Slice a = Go.nil ()
+  z
+} else { Go.conv xs : Go.Slice a }
 
-@extern
-fn slice_of_list (xs: List a) -> Go.Slice a
+fn slice_append (xs: Go.Slice a) (x: a) -> Go.Slice a = Go.Slice.append xs x
 
-@extern
-fn slice_append (xs: Go.Slice a) (x: a) -> Go.Slice a
-
-@extern
-fn map_string_entries (m: Go.Map String a) -> List (String, a)
+fn map_string_entries (m: Go.Map String a) -> List (String, a) = Go.Map.entries m
 
 @extern
 fn trim_left_space (s: String) -> String
