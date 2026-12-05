@@ -75,6 +75,13 @@ fn to_result (err: e) (o: Option a) -> Result a e = match o {
   None -> Err err
 }
 
+/// traverse_result f o applies f inside Some and lifts the result back
+/// into Option: None stays Ok None, while Err from f stops the traversal.
+fn traverse_result (f: a -> Result b e) (o: Option a) -> Result (Option b) e = match o {
+  Some x -> f x |> Result.map Some
+  None -> Ok None
+}
+
 test "is_some / is_none" {
   let none_i: Option Int = None
   assert (is_some (Some 1))
@@ -103,6 +110,13 @@ test "or_else / filter / flatten" {
   assert_eq (filter (fn x -> x > 9) (Some 2)) none_i
   assert_eq (flatten (Some (Some 1))) (Some 1)
   assert_eq (flatten (Some none_i)) none_i
+}
+
+test "traverse_result" {
+  let positive = fn x -> if x > 0 { Ok x } else { Err "non-positive" }
+  assert_eq (traverse_result positive (Some 1)) (Ok (Some 1))
+  assert_eq (traverse_result positive None) (Ok None)
+  assert_eq (traverse_result positive (Some 0)) (Err "non-positive")
 }
 
 test "to_result" {

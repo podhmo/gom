@@ -251,3 +251,32 @@ func ToResult[E, A any](err E, o Option[A]) result.Result[A, E] {
 	}
 //line stdlib/option/option.gom:73
 }
+
+//line stdlib/option/option.gom:80
+func TraverseResult[A, B, E any](f func(A) result.Result[B, E], o Option[A]) result.Result[Option[B], E] {
+//line stdlib/option/option.gom:81
+	switch v8 := o.(type) {
+//line stdlib/option/option.gom:81
+	case Option_Some[A]:
+//line stdlib/option/option.gom:81
+		tmp24 := f(v8.V0)
+//line stdlib/option/option.gom:81
+		return result.Map[B, Option[B], E](func(v0 B) Option[B] {
+//line stdlib/option/option.gom:81
+			return Option_Some[B]{V0: v0}
+//line stdlib/option/option.gom:81
+		}, tmp24)
+//line stdlib/option/option.gom:81
+	case Option_None[A]:
+//line stdlib/option/option.gom:82
+		tmp25 := Option[B](Option_None[B]{})
+//line stdlib/option/option.gom:82
+		return result.Ok[Option[B], E](tmp25)
+//line stdlib/option/option.gom:82
+	default:
+//line stdlib/option/option.gom:80
+		panic(rt.InvalidVariant("Option", o))
+//line stdlib/option/option.gom:81
+	}
+//line stdlib/option/option.gom:80
+}
