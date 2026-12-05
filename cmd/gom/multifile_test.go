@@ -51,7 +51,12 @@ func goCmd(t *testing.T, gobin, dir string, args ...string) string {
 	t.Helper()
 	cmd := exec.Command(gobin, args...)
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	// -trimpath keeps the fixture's scratch directory out of the
+	// build: every run copies the fixture to a fresh t.TempDir, and
+	// with the path in the action IDs no compile, link or test result
+	// was ever reused across runs. Identical generated sources now
+	// hit GOCACHE like any other build.
+	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod -trimpath", "GOTOOLCHAIN=local")
 	b, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("go %s in %s: %v\n%s", strings.Join(args, " "), dir, err, b)

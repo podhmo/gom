@@ -139,14 +139,20 @@ func TestEndToEnd_RealWorldPrograms(t *testing.T) {
 	// accepts it — errwalk's `fmt.Errorf("ctx: %w", base)` pins the
 	// unboxed `any` argument emission (a boxed `any(e)` temp fails
 	// vet's printf analysis).
-	goCmd(t, gobin, dir, "build", "./...")
+	// One `go build -o bin/ ./...` compiles every package and links
+	// every program in a single go invocation (links run in parallel)
+	// instead of a check-only build followed by one sequential
+	// `go build -o` per program.
+	bin := filepath.Join(dir, "bin")
+	goCmd(t, gobin, dir, "build", "-o", bin+string(filepath.Separator), "./...")
 	goCmd(t, gobin, dir, "vet", "./...")
 
-	bin := filepath.Join(dir, "bin")
 	buildOne := func(pkg string) string {
 		t.Helper()
 		out := filepath.Join(bin, pkg)
-		goCmd(t, gobin, dir, "build", "-o", out, "./"+pkg)
+		if _, err := os.Stat(out); err != nil {
+			t.Fatalf("go build -o bin/ ./... did not produce %s: %v", pkg, err)
+		}
 		return out
 	}
 

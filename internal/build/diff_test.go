@@ -72,9 +72,18 @@ const diffEvalFuel = 3_000_000
 // diffRunTimeout bounds one compiled binary run; diffBuildTimeout
 // bounds the `go build` of the scratch module (the first build pays
 // for compiling gom's rt into the shared cache).
+//
+// diffNontermRunTimeout is the bound when the evaluator already
+// exhausted its fuel: the expected compiled verdict is a timeout too,
+// and waiting the full diffRunTimeout (twice, before the single-run
+// rule below) cost 8s of a ~11s session for one seed. A legit
+// generated program finishes in well under 100ms natively, and one
+// that runs longer than this still lands in the same dNonterm class
+// the evaluator reported.
 const (
-	diffRunTimeout   = 4 * time.Second
-	diffBuildTimeout = 90 * time.Second
+	diffRunTimeout        = 4 * time.Second
+	diffNontermRunTimeout = 1 * time.Second
+	diffBuildTimeout      = 90 * time.Second
 )
 
 // diffSeedsEnv/diffBudgetEnv size the bounded session. The committed
@@ -321,7 +330,7 @@ func runDiffMode(t *testing.T, g *gomgen.Grammar, sb *fuzzutil.Sandbox, opts *bu
 		go func(code []byte) {
 			defer running.Done()
 			defer func() { <-workers }()
-			co, nondeterministic, err := compiledDiffInDir(gobin, root, dir, code)
+			co, nondeterministic, err := compiledDiffInDir(gobin, root, dir, code, runTimeoutFor(eo))
 			result <- nativeResult{co, nondeterministic, err}
 		}(r.Output.Source)
 		jobs = append(jobs, nativeJob{seed, src, eo, result})
@@ -1512,17 +1521,29 @@ func goBadArgs(name string, args []eval.Value) (eval.Value, error) {
 // compiledDiff drops the generated file into the same scratch-module
 // shape as runCompiled, `go build`s it once, then runs the binary
 // twice under a wall-clock timeout — the second run is the
-// determinism check the Deterministic subset promises. A nonempty
-// buildErr means the toolchain rejected or failed to build the
-// generated file — a contract-side finding, not a divergence.
+// determinism check the Deterministic subset promises. A first run
+// that times out is not repeated: a timeout's capture is never
+// compared, so the second run could only re-confirm the class at the
+// cost of another full timeout. A nonempty buildErr means the
+// toolchain rejected or failed to build the generated file — a
+// contract-side finding, not a divergence.
 func compiledDiff(t *testing.T, gobin, root string, src []byte) (out diffOutcome, nondeterministic bool, buildErr string) {
 	t.Helper()
-	return compiledDiffInDir(gobin, root, t.TempDir(), src)
+	return compiledDiffInDir(gobin, root, t.TempDir(), src, diffRunTimeout)
+}
+
+// runTimeoutFor picks the compiled run bound from the eval verdict
+// (see diffNontermRunTimeout).
+func runTimeoutFor(eval diffOutcome) time.Duration {
+	if eval.class == dNonterm {
+		return diffNontermRunTimeout
+	}
+	return diffRunTimeout
 }
 
 // compiledDiffInDir does not use testing.T, so bounded workers can run it
 // without sharing compiler state or calling FailNow from a child goroutine.
-func compiledDiffInDir(gobin, root, dir string, src []byte) (out diffOutcome, nondeterministic bool, buildErr string) {
+func compiledDiffInDir(gobin, root, dir string, src []byte, runTimeout time.Duration) (out diffOutcome, nondeterministic bool, buildErr string) {
 	gomod := "module e2e\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o644); err != nil {
 		return diffOutcome{}, false, fmt.Sprintf("writing generated fixture: %v", err)
@@ -1547,8 +1568,11 @@ func compiledDiffInDir(gobin, root, dir string, src []byte) (out diffOutcome, no
 			berr, bout, src)
 	}
 	prog := binary.Path
-	r1 := runOnce(dir, env, prog)
-	r2 := runOnce(dir, env, prog)
+	r1 := runOnce(dir, env, prog, runTimeout)
+	if r1.class == dNonterm {
+		return r1, false, ""
+	}
+	r2 := runOnce(dir, env, prog, runTimeout)
 	// Determinism check: every fully-observed output must be
 	// byte-identical between the two runs — a dPanic run's stdout is
 	// as much program output as a clean run's, so it is compared
@@ -1563,13 +1587,13 @@ func compiledDiffInDir(gobin, root, dir string, src []byte) (out diffOutcome, no
 	return r1, false, ""
 }
 
-// runOnce executes the compiled binary under diffRunTimeout and
+// runOnce executes the compiled binary under timeout and
 // classifies the run: clean exit, nonzero exit (panic class), or
 // wall-clock timeout. stdout is captured separately from stderr so a
 // print-then-panic program still reports the stdout it produced —
 // the evaluator's side mirrors the same split.
-func runOnce(dir string, env []string, prog string) diffOutcome {
-	ctx, cancel := context.WithTimeout(context.Background(), diffRunTimeout)
+func runOnce(dir string, env []string, prog string, timeout time.Duration) diffOutcome {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	cmd := testbin.CommandContext(ctx, prog)
 	cmd.Dir = dir
@@ -1579,7 +1603,7 @@ func runOnce(dir string, env []string, prog string) diffOutcome {
 	cmd.Stderr = &stderr
 	err := cmd.Run()
 	if ctx.Err() == context.DeadlineExceeded {
-		return diffOutcome{class: dNonterm, detail: "binary exceeded " + diffRunTimeout.String()}
+		return diffOutcome{class: dNonterm, detail: "binary exceeded " + timeout.String()}
 	}
 	if err != nil {
 		return diffOutcome{class: dPanic, stdout: stdout.String(),
