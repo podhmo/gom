@@ -14,6 +14,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/podhmo/gom/internal/testbin"
 )
 
 // copyFixture copies the testdata/multifile tree into dir, skipping
@@ -49,18 +51,19 @@ func copyFixture(t *testing.T, src, dst string) {
 
 func goCmd(t *testing.T, gobin, dir string, args ...string) string {
 	t.Helper()
-	cmd := exec.Command(gobin, args...)
-	cmd.Dir = dir
 	// -trimpath keeps the fixture's scratch directory out of the
 	// build: every run copies the fixture to a fresh t.TempDir, and
 	// with the path in the action IDs no compile, link or test result
 	// was ever reused across runs. Identical generated sources now
 	// hit GOCACHE like any other build. Callers running `go test`
-	// still pass -count=1: only build outputs are reused, never a
-	// cached test verdict (a stale cached pass on unchanged-looking
-	// inputs is the failure mode -count=1 guards against; see
-	// docs/sketch/2026-12-03-wave81-round.md).
-	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod -trimpath", "GOTOOLCHAIN=local")
+	// still pass -count=1 while the test-result-cache migration is
+	// being validated.
+	env := append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod -trimpath", "GOTOOLCHAIN=local")
+	pattern := "./..."
+	if len(args) > 0 && !strings.HasPrefix(args[len(args)-1], "-") {
+		pattern = args[len(args)-1]
+	}
+	cmd := testbin.GoCommand(t, gobin, dir, env, pattern, args...)
 	b, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("go %s in %s: %v\n%s", strings.Join(args, " "), dir, err, b)

@@ -85,9 +85,7 @@ func TestPanicStackResolvesToGom(t *testing.T) {
 
 	env := append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
 	prog := filepath.Join(dir, "prog")
-	buildCmd := exec.Command(gobin, "build", "-o", prog, ".")
-	buildCmd.Dir = dir
-	buildCmd.Env = env
+	buildCmd := testbin.GoCommand(t, gobin, dir, env, ".", "build", "-o", prog, ".")
 	if out, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("go build: %v\n%s", err, out)
 	}

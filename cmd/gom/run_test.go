@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/podhmo/gom/internal/testbin"
 )
 
 const runMainGom = `package main
@@ -423,8 +425,7 @@ func TestLocalDevelopmentBinaryRunAndInitOffline(t *testing.T) {
 	haveGo(t)
 	root := mustRepoRoot(t)
 	bin := filepath.Join(t.TempDir(), "gom")
-	build := exec.Command("go", "build", "-o", bin, "./cmd/gom")
-	build.Dir = root
+	build := testbin.GoCommand(t, "go", root, nil, "./cmd/gom", "build", "-o", bin, "./cmd/gom")
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build local gom binary: %v\n%s", err, out)
 	}
@@ -446,7 +447,7 @@ fn main () -> Unit = {
 }
 `,
 	})
-	runCmd := exec.Command(bin, "run", filepath.Join(dir, "m.gom"))
+	runCmd := testbin.Command(bin, "run", filepath.Join(dir, "m.gom"))
 	runCmd.Dir = dir
 	runCmd.Env = env
 	if out, err := runCmd.CombinedOutput(); err != nil {
@@ -459,7 +460,7 @@ fn main () -> Unit = {
 	}
 
 	initDir := filepath.Join(t.TempDir(), "hello")
-	initCmd := exec.Command(bin, "init", "-dir", initDir, "example.com/hello")
+	initCmd := testbin.Command(bin, "init", "-dir", initDir, "example.com/hello")
 	initCmd.Env = env
 	if out, err := initCmd.CombinedOutput(); err != nil {
 		t.Fatalf("offline gom init: %v\n%s", err, out)

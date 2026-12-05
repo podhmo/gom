@@ -70,64 +70,11 @@ func repoRoot(t *testing.T) string {
 	return root
 }
 
-// trackGoInputs registers the actual module inputs of a subprocess build
-// with Go's test cache. Compiler dependencies alone omit packages imported
-// only by generated Go (notably rt and stdlib).
-func trackGoInputs(t *testing.T, gobin, dir string, env []string, pattern string) {
-	t.Helper()
-	// -f avoids the full -json package dump: emitting and decoding a
-	// struct per dependency dominated this helper's runtime.
-	const listFields = `{{.Dir}}|{{join .GoFiles " "}}|{{join .CgoFiles " "}}|{{join .SFiles " "}}|{{join .HFiles " "}}|{{join .SysoFiles " "}}|{{join .EmbedFiles " "}}|{{if .Module}}{{.Module.GoMod}}|{{.Module.Dir}}{{end}}`
-	cmd := exec.Command(gobin, "list", "-deps", "-f", listFields, pattern)
-	cmd.Dir = dir
-	cmd.Env = env
-	output, err := cmd.Output()
-	if err != nil {
-		if exit, ok := err.(*exec.ExitError); ok {
-			t.Fatalf("listing Go dependencies: %v\n%s", err, exit.Stderr)
-		}
-		t.Fatalf("listing Go dependencies: %v", err)
-	}
-	seen := map[string]bool{}
-	read := func(path string, optional bool) {
-		if path == "" || seen[path] {
-			return
-		}
-		seen[path] = true
-		if _, err := os.ReadFile(path); err != nil && !(optional && os.IsNotExist(err)) {
-			t.Fatalf("reading Go build input %s: %v", path, err)
-		}
-	}
-	for _, line := range strings.Split(strings.TrimSpace(string(output)), "\n") {
-		fields := strings.Split(line, "|")
-		if len(fields) < 9 || fields[7] == "" {
-			continue // Standard-library inputs are tied to the test's Go toolchain.
-		}
-		pkgDir := fields[0]
-		// Track the directory as well as existing files, so adding a source
-		// to an already-used package cannot leave a cached success intact.
-		if _, err := os.ReadDir(pkgDir); err != nil {
-			t.Fatal(err)
-		}
-		for _, files := range fields[1:7] {
-			for _, file := range strings.Fields(files) {
-				read(filepath.Join(pkgDir, file), false)
-			}
-		}
-		read(fields[7], false)
-		if fields[8] != "" {
-			read(filepath.Join(fields[8], "go.sum"), true)
-		}
-	}
-}
-
 // buildGom compiles cmd/gom into dir and returns the binary path.
 func buildGom(t *testing.T, gobin, root, dir string) string {
 	t.Helper()
-	trackGoInputs(t, gobin, root, nil, "./cmd/gom")
 	bin := filepath.Join(dir, "gom")
-	cmd := exec.Command(gobin, "build", "-o", bin, "./cmd/gom")
-	cmd.Dir = root
+	cmd := testbin.GoCommand(t, gobin, root, nil, "./cmd/gom", "build", "-o", bin, "./cmd/gom")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("building gom: %v\n%s", err, out)
 	}
@@ -348,12 +295,10 @@ func runStep(t *testing.T, gom, gobin, root, dir string) {
 		t.Fatal(err)
 	}
 
-	cmd := exec.Command(gobin, "run", ".")
-	cmd.Dir = mod
 	// -trimpath keeps the scratch TempDir out of the action IDs, so an
 	// unchanged step reuses go run's cached executable across runs.
-	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod -trimpath")
-	trackGoInputs(t, gobin, mod, cmd.Env, ".")
+	env := append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod -trimpath")
+	cmd := testbin.GoCommand(t, gobin, mod, env, ".", "run", ".")
 	var stdout bytes.Buffer
 	cmd.Stdout = &stdout
 	var stderr bytes.Buffer

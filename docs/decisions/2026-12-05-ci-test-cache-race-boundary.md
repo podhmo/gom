@@ -1,6 +1,6 @@
 # CI test cache導入を先に設計し race対象分割は保守的な機械判定まで保留する
 
-- 状態: 採用（wave92 lane B調査 — CI変更なし、[検証](../sketch/2026-12-05-wave92-lane-b-ci-cache-race-verify.md)）
+- 状態: 採用（wave92 lane B調査 + wave93 lane B input tracking実装 — CI変更なし、[wave92検証](../sketch/2026-12-05-wave92-lane-b-ci-cache-race-verify.md)、[wave93検証](../sketch/2026-12-05-wave93-lane-b-test-cache-inputs-verify.md)）
 - 日付: 2026-12-05
 
 ## Context
@@ -15,9 +15,17 @@ test result cache自体は小さいpackageで期待どおり動く。`go test -v
 
 race対象の機械判定も単純ではない。`cmd/gom`のparallel compile、`internal/goimport`のloader、`internal/fuzzutil`のsandbox、`rt`のchan/task/panic、`internal/build`のtest-side workerには同期primitiveやgoroutineがある。一方、`internal/codegen`や`testdata/golden`の`go func`文字列は生成されるGo sourceの表現であり、test binary自身の並行性ではない。また、`go test -race`はtest binaryを計装するが、testが別途`go build`/`go run`するchild binaryまで自動では計装しない。
 
+## wave93 lane B再評価
+
+wave93で最小契約1〜4を実装した。`internal/testbin.TrackGoInputs`が`go list -deps`のmodule input（Go/source file、embed file、package directory、go.mod、go.sum）を親test processから読み、`GoCommand`と`testbin.Build`がchild process起動前に登録する。`gom` CLIをin-processまたはchild binaryとして実行し、その先で`go test`/`go run`が孫processとして動く`cmd/gom`と`tutorial`は、TestMainで`rt/...`と`stdlib/...`を登録する。directな`exec.Command`とtest-local runnerは`internal/testbin`のmeta-testが走査し、module inputを持たない3件だけをallowlistする。
+
+2026-12-05のlocal確認では、`go test ./internal/goimport -vet=off`の2回目が`(cached)`になり、`rt/doc.go`へのcomment追加probeでは再実行になった。`go test -race ./internal/goimport -vet=off`でも2回目は`(cached)`だった。したがって、**PR CIではouter `go test`の`-count=1`を外せる**。ただしrace検出はschedule依存のため、main push側はauditとして`-count=1`を残す運用が必要である。つまりworkflowを変えるときはPRとmain pushでtest commandを分ける必要がある。このlaneはCI変更をscope外とするため、workflow自体はまだ変えていない。
+
+なお、`trackGoInputs`の移送ではembed file名に空白を含むpackageでfile listを誤読する既存bugが見つかった。共有helperでは`go list` template側でfile名をquoteし、親側でunquoteする形へ修正した。
+
 ## Decision
 
-`go test` result cacheは価値が大きいが、現状のまま`-count=1`を外さない。先に中央化されたinput trackingと機械的な漏れ検出を実装し、その後でPR側の`-count=1`削除を再評価する。実装するときの最小契約は次とする。
+wave92時点では、`go test` result cacheは価値が大きい一方、input trackingがないまま`-count=1`を外せないと判断した。先に中央化されたinput trackingと機械的な漏れ検出を実装し、その後でPR側の`-count=1`削除を再評価する。実装するときの最小契約は次とする。wave93 lane Bの再評価では、これらが入ったあとのPR側削除は可と判断した（上記）。
 
 1. tutorialの`trackGoInputs`相当を共有helperへ抽出し、`go list -deps`でchild processが使うmodule inputを親processから読む
 2. fileだけでなくpackage directoryも読み、既存packageへのsource追加でcacheが残らないようにする

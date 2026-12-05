@@ -8,7 +8,6 @@ package build_test
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -16,6 +15,7 @@ import (
 	"github.com/podhmo/gom/internal/build"
 	"github.com/podhmo/gom/internal/diag"
 	"github.com/podhmo/gom/internal/lower"
+	"github.com/podhmo/gom/internal/testbin"
 )
 
 func compileFiles(t *testing.T, srcs map[string]string) []*build.Result {
@@ -208,9 +208,8 @@ func TestCompileFilesTmpVarsDontCollide(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command(gobin, "build", ".")
-	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	env := append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	cmd := testbin.GoCommand(t, gobin, dir, env, ".", "build", ".")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated package failed: %v\noutput: %s", err, out)
 	}
