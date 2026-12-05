@@ -7,6 +7,7 @@ import (
 	rt "github.com/podhmo/gom/rt"
 	list "github.com/podhmo/gom/stdlib/list"
 	option "github.com/podhmo/gom/stdlib/option"
+	token "go/token"
 )
 
 //line experiments/goast/parser/externs.gom:3
@@ -77,6 +78,28 @@ var _ = rt.RegisterADTConstructors(
 
 //line experiments/goast/parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[*ast.FieldList]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[*ast.FieldList]](),
+		Construct: func(args ...any) any { return option.Option_None[*ast.FieldList]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[*ast.FieldList]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[*ast.FieldList]{
+				V0: args[0].(*ast.FieldList),
+			}
+		},
+	},
+)
+
+//line experiments/goast/parser/externs.gom:9
+var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[*ast.Ident]](),
 	rt.ADTConstructor{
 		Name:      "None",
@@ -92,6 +115,50 @@ var _ = rt.RegisterADTConstructors(
 		Construct: func(args ...any) any {
 			return option.Option_Some[*ast.Ident]{
 				V0: args[0].(*ast.Ident),
+			}
+		},
+	},
+)
+
+//line experiments/goast/parser/externs.gom:9
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[ifSemicolon]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[ifSemicolon]](),
+		Construct: func(args ...any) any { return option.Option_None[ifSemicolon]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[ifSemicolon]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[ifSemicolon]{
+				V0: args[0].(ifSemicolon),
+			}
+		},
+	},
+)
+
+//line experiments/goast/parser/externs.gom:9
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[paramPart]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[paramPart]](),
+		Construct: func(args ...any) any { return option.Option_None[paramPart]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[paramPart]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[paramPart]{
+				V0: args[0].(paramPart),
 			}
 		},
 	},
@@ -136,6 +203,28 @@ var _ = rt.RegisterADTConstructors(
 		Construct: func(args ...any) any {
 			return option.Option_Some[ast.Stmt]{
 				V0: args[0].(ast.Stmt),
+			}
+		},
+	},
+)
+
+//line experiments/goast/parser/externs.gom:9
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[token.Pos]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[token.Pos]](),
+		Construct: func(args ...any) any { return option.Option_None[token.Pos]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[token.Pos]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[token.Pos]{
+				V0: args[0].(token.Pos),
 			}
 		},
 	},
