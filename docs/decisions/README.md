@@ -414,7 +414,7 @@
 | [generated-line-path-stability](2026-12-05-generated-line-path-stability.md) | generated Go の `//line` path を module root 基準で安定化する | 採用 |
 | [gom-install-v1-scope](2026-12-05-gom-install-v1-scope.md) | v1では`gom install`を公開せず`go install`向けartifact契約を優先する | 採用（wave92 lane C調査 — 実装なし、[検証](../sketch/2026-12-05-wave92-lane-c-gom-install-verify.md)） |
 | [gomi-contradictory-private-claim-warning](2026-12-05-gomi-contradictory-private-claim-warning.md) | contradictory private claim は `gom info` が W0006 で報告する | 採用 |
-| [gomi-private-claim-repair-boundary](2026-12-05-gomi-private-claim-repair-boundary.md) | exact private claim repairはstructured diagnosticと`gom info -o -`の境界に置く | 採用 |
+| [gomi-private-claim-repair-boundary](2026-12-05-gomi-private-claim-repair-boundary.md) | exact private claim repairはstructured diagnosticと`gom info -o -`の境界に置く（[gomi-private-claim-repair-assistant](2026-12-06-gomi-private-claim-repair-assistant.md) で置き換え） | 採用 |
 | [gomi-stale-private-claim-warning](2026-12-05-gomi-stale-private-claim-warning.md) | stale exact private claim は `gom info` が W0005 で報告する（一部を [gomi-contradictory-private-claim-warning](2026-12-05-gomi-contradictory-private-claim-warning.md) で置き換え） | 採用 |
 | [inspect-coverage-minimal-guide](2026-12-05-inspect-coverage-minimal-guide.md) | gom inspect紹介はconcept/guideの最小補強で足りる | 採用 |
 | [nonempty-list-local-record](2026-12-05-nonempty-list-local-record.md) | nonempty list invariantはproject-local recordで表す | 採用（調査済み、検証: [sketch](../sketch/2026-12-05-wave90-lane-b-nonempty-list-verify.md)） |
@@ -422,4 +422,6 @@
 | [race-target-ast-registry](2026-12-05-race-target-ast-registry.md) | race対象判定はAST signal registryで完全性を保つ | 採用（wave94 lane B prototype、[検証](../sketch/2026-12-05-wave94-lane-b-race-target-ast-verify.md)） |
 | [stdlib-str-surface-expansion-deferred](2026-12-05-stdlib-str-surface-expansion-deferred.md) | stdlib `str` の走査/fold系と安全なrange操作の拡張は現時点で追加しない | 不採用（調査済み。需要が集まったら再検討 — [調査](../sketch/2026-12-05-wave89-lane-d-str-surface-investigation.md)） |
 | [build-cache-line-layout-fingerprint](2026-12-06-build-cache-line-layout-fingerprint.md) | build cache line-layout fingerprint | 採用（wave95 lane B、[検証](../sketch/2026-12-06-wave95-lane-b-cache-line-layout-verify.md)） |
+| [gomi-private-claim-repair-assistant](2026-12-06-gomi-private-claim-repair-assistant.md) | exact private claim repairはexplicit flag付きassistantで行う | 採用（wave95 lane G調査 — 実装なし、[検証](../sketch/2026-12-06-wave95-lane-g-private-support-verify.md)） |
+| [gomi-private-reference-draft-suppression](2026-12-06-gomi-private-reference-draft-suppression.md) | private memberを参照するpublic draftは出力せずwarningで明示修復させる | 採用（wave95 lane G調査 — 実装なし、[検証](../sketch/2026-12-06-wave95-lane-g-private-support-verify.md)） |
 <!-- END GENERATED -->

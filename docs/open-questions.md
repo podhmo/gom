@@ -11,8 +11,6 @@
 
 ### ツール
 
-- [ ] internal typeの`.gomi` private化をdraft生成時に支援するか — internal sum type追加時に先にdurable `//gom:private type T`を置かないと、private payloadを参照するpublic type declarationが生成され、public block除去→`gom info`再実行の事故が再発している。public draftがprivate memberを参照するときにwarning/抑止/auto-private候補のどれがよいか（gom-usecases [PR #30](https://github.com/podhmo/gom-usecases/pull/30)、[expr-root-witness](https://github.com/podhmo/gom-usecases/blob/devin/1796480400-expr-root-witness/docs/sketch/ja/2026-12-05-goparser-expr-root-witness.md)）
-- [ ] exact private claimの半自動repair toolingを再検討する — wave94 lane Fではstructured diagnosticと`gom info -o -`の境界に置いたが、PR #30でもsignature driftごとにcanonical replacementの写しとpublic block除去が必要だった。繰り返し需要が具体化したので、author intentを残すconfirm付きrepair assistantの可否を再検討する（[decision](decisions/2026-12-05-gomi-private-claim-repair-boundary.md)、[eager-expr-boundary](https://github.com/podhmo/gom-usecases/blob/devin/1796480400-expr-root-witness/docs/sketch/ja/2026-12-05-goparser-eager-expr-boundary.md)）
 
 
 ### 開発基盤（CI / テスト）

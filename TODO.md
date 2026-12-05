@@ -57,3 +57,5 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 （見つけたバグはここに `- [ ]` で足す）
 
 - [x] **[bug] incremental cacheがposition-only editでgenerated `//line`を更新しない** — comment/blank追加だけではcanonical token hashが変わらずcache hitするため、generated artifactの`//line file:N`とdebug位置がsemantic regenerationまで古いままになる。cache keyへposition-relevant inputを載せるか、position-only regeneration境界をdecisionして修正する（wave95 lane B、[gap](docs/implementation-gaps.md)、[検証](docs/sketch/2026-12-05-wave94-lane-h-artifact-review-noise-verify.md)）
+- [ ] **private memberを参照するpublic draftの抑止を実装する** — `gom info`が同packageのprivate/未公開typeを参照する新規public type declarationを出すとき、invalidな`.gomi`を書かずwarningして明示修復を要求する。typed surfaceで参照を判定し、warning code・structured data・specを整備する（wave95 lane G調査、[decision](docs/decisions/2026-12-06-gomi-private-reference-draft-suppression.md)）
+- [ ] **exact private claimの`--repair-private` assistantを実装する** — explicit flag付き`gom info`だけ、prior exact claimをcanonical replacementへ更新してpublic draft復帰を抑える。W0006・新規member・durable claimには触れず、repairをreportする。CLI/report/spec surfaceから整備する（wave95 lane G調査、[decision](docs/decisions/2026-12-06-gomi-private-claim-repair-assistant.md)）
