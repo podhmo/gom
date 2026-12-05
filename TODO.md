@@ -40,6 +40,7 @@
 
 ### 開発基盤
 
+- [ ] **PR test result cache populationをPR branch cacheで成立させる** — PR runでsaveを許可し、同じPRの後続runでcache hit率を観測する。GitHub Actions cacheのbranch scopeとquota影響を確認し、cross-PR/main seed policyには広げない（wave96 lane C採択、[prompts](docs/sketch/2026-12-06-wave96-prompts.md)）
 
 ### P0 Go 出力の実現可能性の検証
 
