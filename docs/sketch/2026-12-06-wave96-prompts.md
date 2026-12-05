@@ -20,7 +20,7 @@ wave95 lane Dで実hit率0を観測。mainの`-count=1` auditはcache entryを�
 
 ### D. fuzz advisoryのmain push/schedule実挙動を観測する（小・観測）
 
-wave95 lane Aのmerge後、PRでfuzz matrixが出ないこと、main pushと週次scheduleでfuzz matrixだけが走ることを確認する。workflow条件の不整合があれば修正する。`FUZZTIME=25s`とissue起票条件は変えない。
+wave95 lane Aのmerge後、PRではfuzz jobがskipされ、main pushではfuzz matrix 5 jobが走ることを確認済み。残る週次scheduleで非fuzz jobがskipされfuzz matrixだけが走ること、schedule failure時のissue起票条件を確認する。workflow条件の不整合があれば修正する。`FUZZTIME=25s`は変えない。
 
 ## 明示的な見送り候補
 
