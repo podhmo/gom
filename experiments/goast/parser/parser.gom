@@ -2176,53 +2176,132 @@ fn parse_case_clause_list_loop (p: Ref ParserState) (acc: List ast.Stmt) -> List
   } else { List.rev acc }
 }
 
-fn is_type_switch_assert (x: ast.Expr) -> Bool = match x {
-  ast.ExprTypeAssert assert_expr -> match (Ptr.get assert_expr).type_ {
-    None -> true
-    Some _ -> false
-  }
-  _ -> false
-}
+// TypeSwitchAssertion is the parser-internal shape of `x.(type)`. The Go AST
+// boundary still represents the keyword type argument as TypeAssertExpr.type_
+// = None, but switch parsing does not use that absence as its guard state.
+type TypeSwitchAssertion = { x: ast.Expr, lparen: token.Pos, rparen: token.Pos }
 
-fn single_expr (xs: Go.Slice ast.Expr) -> Option ast.Expr = match Go.Slice.to_list xs {
-  [x] -> Some x
+fn type_switch_assertion_opt (x: ast.Expr) -> Option TypeSwitchAssertion = match x {
+  ast.ExprTypeAssert assert_expr -> {
+    let av = Ptr.get assert_expr
+    match av.type_ {
+      None -> Some { x = av.x, lparen = av.lparen, rparen = av.rparen }
+      Some _ -> None
+    }
+  }
   _ -> None
 }
 
-// A switch header has independent initializer and guard positions. The guard
-// is later classified as either an expression switch tag or a type-switch
-// assignment; keeping that classification in a sum avoids carrying a boolean
-// next to the statement it describes.
-type SwitchHeader = { init: Option ast.Stmt, guard: Option ast.Stmt }
+fn type_switch_assertion_expr (assertion: TypeSwitchAssertion) -> ast.Expr =
+  ast.ExprTypeAssert (Ptr.make (ast.TypeAssertExpr {
+    x = assertion.x,
+    lparen = assertion.lparen,
+    type_ = None,
+    rparen = assertion.rparen,
+  }))
 
-type SwitchGuard =
-  | SwitchExprGuard (Option ast.Stmt)
-  | SwitchTypeGuard ast.Stmt
+type SwitchAssignOp =
+  | SwitchOpAssign
+  | SwitchOpDefine
 
-fn classify_switch_guard (p: Ref ParserState) (stmt_opt: Option ast.Stmt) -> SwitchGuard = match stmt_opt {
-  Some stmt -> match stmt {
-    ast.StmtExprStmt expr_stmt -> if is_type_switch_assert ((Ptr.get expr_stmt).x) {
-      SwitchTypeGuard stmt
-    } else { SwitchExprGuard stmt_opt }
-    ast.StmtAssign assign -> {
-      let av = Ptr.get assign
-      let lhs_ok = Go.Slice.length av.lhs == 1
-      let rhs_ok = match single_expr av.rhs {
-        Some rhs -> is_type_switch_assert rhs
-        None -> false
-      }
-      if lhs_ok && rhs_ok && av.tok == token.ASSIGN {
-        add_error p av.tok_pos "expected ':=', found '='"
-        SwitchTypeGuard stmt
-      } else {
-        if lhs_ok && rhs_ok && av.tok == token.DEFINE { SwitchTypeGuard stmt } else {
-          SwitchExprGuard stmt_opt
+fn switch_assign_op_opt (tok: token.Token) -> Option SwitchAssignOp = if tok == token.ASSIGN {
+  Some SwitchOpAssign
+} else { if tok == token.DEFINE { Some SwitchOpDefine } else { None } }
+
+fn switch_assign_op_token (op: SwitchAssignOp) -> token.Token = match op {
+  SwitchOpAssign -> token.ASSIGN
+  SwitchOpDefine -> token.DEFINE
+}
+
+type TypeSwitchAssignment = {
+  lhs: ast.Expr,
+  tok_pos: token.Pos,
+  op: SwitchAssignOp,
+  assertion: TypeSwitchAssertion,
+}
+
+type TypeSwitchGuard =
+  | TypeSwitchBare TypeSwitchAssertion
+  | TypeSwitchAssigned TypeSwitchAssignment
+
+// SwitchSimple keeps the type-switch guard tree distinct from ordinary simple
+// statements while the header is being parsed. If a semicolon later proves the
+// first clause to be an initializer, the boundary conversion degrades it to
+// the same Go-shaped statement the old parser produced.
+type SwitchSimple =
+  | SwitchPlainStmt ast.Stmt
+  | SwitchTypeGuardStmt TypeSwitchGuard
+
+type SwitchHeader = { init: Option ast.Stmt, guard: Option SwitchSimple }
+
+fn type_switch_assignment_stmt (assignment: TypeSwitchAssignment) -> ast.Stmt =
+  ast.StmtAssign (Ptr.make (ast.AssignStmt {
+    lhs = slice_of_list [assignment.lhs],
+    tok_pos = assignment.tok_pos,
+    tok = switch_assign_op_token assignment.op,
+    rhs = slice_of_list [type_switch_assertion_expr assignment.assertion],
+  }))
+
+fn type_switch_guard_stmt (guard: TypeSwitchGuard) -> ast.Stmt = match guard {
+  TypeSwitchBare assertion ->
+    ast.StmtExprStmt (Ptr.make (ast.ExprStmt {
+      x = type_switch_assertion_expr assertion,
+      gom_node = false,
+    }))
+  TypeSwitchAssigned assignment -> type_switch_assignment_stmt assignment
+}
+
+fn switch_simple_stmt (simple: SwitchSimple) -> ast.Stmt = match simple {
+  SwitchPlainStmt stmt -> stmt
+  SwitchTypeGuardStmt guard -> type_switch_guard_stmt guard
+}
+
+fn parse_switch_assign_rhs (p: Ref ParserState) (xs: ExprList1) (tok_pos: token.Pos) (tok: token.Token) -> SwitchSimple = {
+  let ys = parse_expr_list p
+  match ys {
+    [rhs] -> match xs.rest {
+      [] -> match switch_assign_op_opt tok {
+        Some op -> match type_switch_assertion_opt rhs {
+          Some assertion -> {
+            match op {
+              SwitchOpAssign -> add_error p tok_pos "expected ':=', found '='"
+              SwitchOpDefine -> ()
+            }
+            SwitchTypeGuardStmt (TypeSwitchAssigned {
+              lhs = xs.first,
+              tok_pos = tok_pos,
+              op = op,
+              assertion = assertion,
+            })
+          }
+          None -> SwitchPlainStmt (assign_stmt (expr_list1_to_list xs) tok_pos tok ys)
         }
+        None -> SwitchPlainStmt (assign_stmt (expr_list1_to_list xs) tok_pos tok ys)
       }
+      _ -> SwitchPlainStmt (assign_stmt (expr_list1_to_list xs) tok_pos tok ys)
     }
-    _ -> SwitchExprGuard stmt_opt
+    _ -> SwitchPlainStmt (assign_stmt (expr_list1_to_list xs) tok_pos tok ys)
   }
-  None -> SwitchExprGuard None
+}
+
+fn parse_switch_nonassign (p: Ref ParserState) (xs: ExprList1) -> SwitchSimple = {
+  let s1 = Ref.get p
+  let plain_suffix =
+    s1.tok == token.COLON || s1.tok == token.ARROW || s1.tok == token.INC || s1.tok == token.DEC
+  if List.length xs.rest == 0 && not plain_suffix {
+    match type_switch_assertion_opt xs.first {
+      Some assertion -> SwitchTypeGuardStmt (TypeSwitchBare assertion)
+      None -> SwitchPlainStmt (parse_simple_nonassign p xs SimpleBasic)
+    }
+  } else { SwitchPlainStmt (parse_simple_nonassign p xs SimpleBasic) }
+}
+
+fn parse_switch_simple (p: Ref ParserState) -> SwitchSimple = {
+  let start = parse_simple_start p
+  match start {
+    SimpleAssignStart xs tok_pos tok -> parse_switch_assign_rhs p xs tok_pos tok
+    SimpleNonassignStart xs -> parse_switch_nonassign p xs
+  }
 }
 
 fn parse_switch_header (p: Ref ParserState) -> SwitchHeader = {
@@ -2231,17 +2310,17 @@ fn parse_switch_header (p: Ref ParserState) -> SwitchHeader = {
     let prev_level = s0.expr_lev
     expr_level_set p (0 - 1)
     let sh0 = Ref.get p
-    let first = if sh0.tok != token.SEMICOLON { Some (parse_simple_stmt_mode p SimpleBasic) } else {
-      None
-    }
+    let first = if sh0.tok != token.SEMICOLON { Some (parse_switch_simple p) } else { None }
     let sh1 = Ref.get p
     let header = if sh1.tok == token.SEMICOLON {
       next p
-      let sh2 = Ref.get p
-      let guard = if sh2.tok != token.LBRACE { Some (parse_simple_stmt_mode p SimpleBasic) } else {
-        None
+      let init = match first {
+        Some simple -> Some (switch_simple_stmt simple)
+        None -> None
       }
-      SwitchHeader { init = first, guard = guard }
+      let sh2 = Ref.get p
+      let guard = if sh2.tok != token.LBRACE { Some (parse_switch_simple p) } else { None }
+      SwitchHeader { init = init, guard = guard }
     } else { SwitchHeader { init = None, guard = first } }
     expr_level_set p prev_level
     header
@@ -2251,28 +2330,39 @@ fn parse_switch_header (p: Ref ParserState) -> SwitchHeader = {
 fn parse_switch_stmt (p: Ref ParserState) -> ast.Stmt = {
   let pos = expect p token.SWITCH
   let header = parse_switch_header p
-  let guard = classify_switch_guard p header.guard
   let lbrace = expect p token.LBRACE
   let clauses = parse_case_clause_list_loop p []
   let rbrace = expect p token.RBRACE
   ignore expect_semi p
   let body =
     Ptr.make (ast.BlockStmt { lbrace = lbrace, list = slice_of_list clauses, rbrace = rbrace })
-  match guard {
-    SwitchTypeGuard assign ->
+  let type_guard = match header.guard {
+    Some simple -> match simple {
+      SwitchTypeGuardStmt guard -> Some guard
+      SwitchPlainStmt _ -> None
+    }
+    None -> None
+  }
+  match type_guard {
+    Some guard ->
       ast.StmtTypeSwitch (Ptr.make (ast.TypeSwitchStmt {
         switch = pos,
         init = header.init,
-        assign = assign,
+        assign = type_switch_guard_stmt guard,
         body = body,
       }))
-    SwitchExprGuard tag_stmt ->
+    None -> {
+      let tag_stmt = match header.guard {
+        Some simple -> Some (switch_simple_stmt simple)
+        None -> None
+      }
       ast.StmtSwitch (Ptr.make (ast.SwitchStmt {
         switch = pos,
         init = header.init,
         tag = make_expr p tag_stmt "switch expression",
         body = body,
       }))
+    }
   }
 }
 

@@ -14,7 +14,6 @@ import go "go/token"
 //gom:private fn bailout_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn chan_dir (value: Int) -> ast.ChanDir
 //gom:private fn classify_range_lhs (xs: ExprList1) -> RangeLhs
-//gom:private fn classify_switch_guard (p: Ref ParserState) (stmt_opt: Option ast.Stmt) -> SwitchGuard
 //gom:private fn comment_go_version (s: ParserState) (lit: String) -> String
 //gom:private fn comment_group_ptr (comment: Option (Ptr ast.CommentGroup)) -> Ptr ast.CommentGroup
 //gom:private fn comment_newline_count_loop (lit: String) (i: Int) (acc: Int) -> Int
@@ -57,7 +56,6 @@ import go "go/token"
 //gom:private fn is_stmt_start (tok: token.Token) -> Bool
 //gom:private fn is_type_elem (x: ast.Expr) -> Bool
 //gom:private fn is_type_start (tok: token.Token) -> Bool
-//gom:private fn is_type_switch_assert (x: ast.Expr) -> Bool
 //gom:private fn line_for (p: Ref ParserState) (pos: token.Pos) -> Int
 //gom:private fn make_expr (p: Ref ParserState) (stmt_opt: Option ast.Stmt) (want: String) -> Option ast.Expr
 //gom:private fn make_field (names: List (Ptr ast.Ident)) (typ: ast.Expr) -> Ptr ast.Field
@@ -158,7 +156,10 @@ import go "go/token"
 //gom:private fn parse_struct_field_decl (p: Ref ParserState) -> Ptr ast.Field
 //gom:private fn parse_struct_fields_loop (p: Ref ParserState) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field)
 //gom:private fn parse_struct_type (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_switch_assign_rhs (p: Ref ParserState) (xs: ExprList1) (tok_pos: token.Pos) (tok: token.Token) -> SwitchSimple
 //gom:private fn parse_switch_header (p: Ref ParserState) -> SwitchHeader
+//gom:private fn parse_switch_nonassign (p: Ref ParserState) (xs: ExprList1) -> SwitchSimple
+//gom:private fn parse_switch_simple (p: Ref ParserState) -> SwitchSimple
 //gom:private fn parse_switch_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn parse_type (p: Ref ParserState) -> ast.Expr
 //gom:private fn parse_type_args_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr
@@ -194,14 +195,20 @@ import go "go/token"
 //gom:private fn scan_non_comment (p: Ref ParserState) -> scanner.ScanToken
 //gom:private fn scan_options () -> scanner.ScanOptions
 //gom:private fn simple_mode_allows_label (mode: SimpleStmtMode) -> Bool
-//gom:private fn single_expr (xs: Go.Slice ast.Expr) -> Option ast.Expr
 //gom:private fn slice_of_list (xs: List a) -> Go.Slice a
 //gom:private fn stmt_found_name (stmt: ast.Stmt) -> String
 //gom:private fn stmt_is_labeled (stmt: ast.Stmt) -> Bool
+//gom:private fn switch_assign_op_opt (tok: token.Token) -> Option SwitchAssignOp
+//gom:private fn switch_assign_op_token (op: SwitchAssignOp) -> token.Token
+//gom:private fn switch_simple_stmt (simple: SwitchSimple) -> ast.Stmt
 //gom:private fn take_same_type_params (parts: List NamedParam) (typ: ast.Expr) (names_rev: List (Ptr ast.Ident)) -> ( List (Ptr ast.Ident), List NamedParam, )
 //gom:private fn try_ident_or_type (p: Ref ParserState) -> Option ast.Expr
 //gom:private fn try_ident_or_type_body (p: Ref ParserState) -> Option ast.Expr
 //gom:private fn type_param_suffix_start (tok: token.Token) -> Bool
+//gom:private fn type_switch_assertion_expr (assertion: TypeSwitchAssertion) -> ast.Expr
+//gom:private fn type_switch_assertion_opt (x: ast.Expr) -> Option TypeSwitchAssertion
+//gom:private fn type_switch_assignment_stmt (assignment: TypeSwitchAssignment) -> ast.Stmt
+//gom:private fn type_switch_guard_stmt (guard: TypeSwitchGuard) -> ast.Stmt
 //gom:private fn unnamed_param_fields_loop (parts: List ParamPart) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field)
 //gom:private fn validate_range_binding (binding: RangeBinding) -> RangeBindingCheck
 //gom:private fn with_field_doc_comment (field: Ptr ast.Field) (doc: Ptr ast.CommentGroup) (comment: Ptr ast.CommentGroup) -> Ptr ast.Field
@@ -229,10 +236,14 @@ import go "go/token"
 //gom:private type RangeOrSimple
 //gom:private type SimpleStmtMode
 //gom:private type SimpleStmtStart
-//gom:private type SwitchGuard
+//gom:private type SwitchAssignOp
 //gom:private type SwitchHeader
+//gom:private type SwitchSimple
 //gom:private type TypeNameExtraction
 //gom:private type TypeSpecParts
+//gom:private type TypeSwitchAssertion
+//gom:private type TypeSwitchAssignment
+//gom:private type TypeSwitchGuard
 
 type ParseError = { pos: token.Position, message: String }
 
