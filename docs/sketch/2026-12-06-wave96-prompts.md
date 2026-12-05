@@ -8,7 +8,7 @@
 
 ### A. private memberを参照するpublic draftの抑止を実装する（中・実装）
 
-wave95 lane Gで採用方針を決定。`gom info`が同packageのprivate/未公開typeを参照する新規public type declarationをdraftへ出すとき、invalidな`.gomi`を書かずwarningで明示修復を要求する。typed surfaceで参照を判定し、warning code、structured data、spec、CLI testを整備する。TODO登録済み。
+wave95 lane Gで採用方針を決定。`gom info`が同packageのprivate/未公開typeを参照する新規public type declarationをdraftへ出すとき、invalidな`.gomi`を書かずwarningで明示修復を要求する。typed surfaceで参照を判定し、warning code、structured data、spec、CLI testを整備する。TODO登録済み。gom-usecases PR #30の[rhs-context記録](https://github.com/podhmo/gom-usecases/blob/f74fde84c904315c2fa681cef9a1b42e215b0242/docs/sketch/ja/2026-12-06-goparser-rhs-context.md)でも、private payload参照を持つpublic draftがwarningなしで生成されE0201へ至る再現が確認された。
 
 ### B. exact private claimの`--repair-private` assistantを実装する（中・実装）
 

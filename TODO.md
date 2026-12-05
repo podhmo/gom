@@ -25,7 +25,7 @@
 ### compiler
 
 
-- [ ] **private memberを参照するpublic draftの抑止を実装する** — `gom info`が同packageのprivate/未公開typeを参照する新規public type declarationを出すとき、invalidな`.gomi`を書かずwarningして明示修復を要求する。typed surfaceで参照を判定し、warning code・structured data・specを整備する（wave95 lane G調査、[decision](docs/decisions/2026-12-06-gomi-private-reference-draft-suppression.md)）
+- [ ] **private memberを参照するpublic draftの抑止を実装する** — `gom info`が同packageのprivate/未公開typeを参照する新規public type declarationを出すとき、invalidな`.gomi`を書かずwarningして明示修復を要求する。typed surfaceで参照を判定し、warning code・structured data・specを整備する（wave95 lane G調査、[decision](docs/decisions/2026-12-06-gomi-private-reference-draft-suppression.md)、[goparser rhs-context再現](https://github.com/podhmo/gom-usecases/blob/f74fde84c904315c2fa681cef9a1b42e215b0242/docs/sketch/ja/2026-12-06-goparser-rhs-context.md)）
 - [ ] **exact private claimの`--repair-private` assistantを実装する** — explicit flag付き`gom info`だけ、prior exact claimをcanonical replacementへ更新してpublic draft復帰を抑える。W0006・新規member・durable claimには触れず、repairをreportする。CLI/report/spec surfaceから整備する（wave95 lane G調査、[decision](docs/decisions/2026-12-06-gomi-private-claim-repair-assistant.md)）
 
 ### examples
