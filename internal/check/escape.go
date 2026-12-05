@@ -1364,7 +1364,9 @@ func (c *checker) escWalk(e Expr, danger bool, b *escapeBody, report bool) {
 	switch e := e.(type) {
 	case *Lit, *Hole:
 	case *Var:
-		if !danger {
+		if !danger || e.Sym == nil {
+			// An unresolved name already has its resolver diagnostic;
+			// its recovery node carries no escape meaning.
 			return
 		}
 		if b.tainted(e.Sym) || isScopeType(e.Type()) {
@@ -1885,7 +1887,9 @@ func capturedVars(body Expr, bound map[*resolve.Symbol]bool) map[*resolve.Symbol
 				}
 			}
 		case *Var:
-			if bound[y.Sym] {
+			if y.Sym == nil || bound[y.Sym] {
+				// Unresolved names carry no capture; the resolver
+				// already diagnosed them.
 				return
 			}
 			if out == nil {

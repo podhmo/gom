@@ -1,0 +1,3 @@
+package a
+
+fn a()->A=(fn()->Scope.defer A)
