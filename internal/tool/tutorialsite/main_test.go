@@ -137,6 +137,31 @@ func TestNavigationAcceptance(t *testing.T) {
 
 func strconvItoa(n int) string { return strconv.Itoa(n) }
 
+func TestGeneratedSiteIncludesFAQ(t *testing.T) {
+	out, _ := generateRealSite(t)
+	index := readFile(t, filepath.Join(out, "tutorial", "index.html"))
+	if !strings.Contains(index, `href="faq/"`) {
+		t.Error("tutorial index does not link to the rendered FAQ")
+	}
+	faq := readFile(t, filepath.Join(out, "tutorial", "faq", "index.html"))
+	for _, want := range []string{
+		`<h1>Gom tutorial FAQ</h1>`,
+		`<h2>Is there a rule behind <code>make</code> and <code>new</code>?</h2>`,
+		`href="../index.html"`,
+		`class="codewrap lang-gom"`,
+		`class="codewrap lang-sh"`,
+		`href="https://github.com/podhmo/gom/blob/main/docs/spec.md"`,
+		`href="https://github.com/podhmo/gom/blob/main/tutorial/23-defined-types/main.gom"`,
+	} {
+		if !strings.Contains(faq, want) {
+			t.Errorf("rendered FAQ missing %q", want)
+		}
+	}
+	if strings.Contains(faq, `<h2>Gom tutorial FAQ</h2>`) {
+		t.Error("rendered FAQ duplicates the Markdown H1 inside the shell page")
+	}
+}
+
 func TestGeneratedSiteIncludesCompanionSources(t *testing.T) {
 	out, _ := generateRealSite(t)
 	packages := readFile(t, filepath.Join(out, "tutorial", "26-packages-tooling", "index.html"))

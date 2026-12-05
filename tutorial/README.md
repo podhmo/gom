@@ -35,6 +35,13 @@ GO=~/go/bin/go1.27.1 tutorial/run.sh   # pick a specific toolchain
 go test ./tutorial/            # the same drive as a Go test
 ```
 
+## FAQ
+
+Questions that are easy to hit while reading the steps — `make` vs `new`,
+one-field records, `Ptr`/`Go.*` operation listings, and `Go.conv` vs
+`strconv` — are collected in the
+[tutorial FAQ](FAQ.md).
+
 ## Reading as HTML
 
 The same executable sources can be rendered as a disposable static site:
