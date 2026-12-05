@@ -24,9 +24,6 @@
 
 ### compiler
 
-- [x] W88-1 `gom explain` concept catalog/searchを実装する（wave88 lane B decision。`--concept`/`--search`/`--concepts`、kind `concept`、小さいseed catalog）
-- [x] W88-2 match narrowingへroot-level `as` aliasを載せる（wave88 lane C decision。E0301 root columnのみ）
-- [x] W88-3 `FuzzCompilePackageContext`を追加する（wave88 lane D decision。sibling/dependency/externのimmutable context mode）
 ### examples
 
 
