@@ -254,6 +254,8 @@
 
 ### 開発基盤（CI / テスト）
 
+- [x] compile-only の検査を子プロセス `go build` からインプロセスの `go/types` 検査へ寄せるか: **wave94 lane Cで限定採用**（2026-12-05、[decision](decisions/2026-12-05-compile-only-go-types-boundary.md)、[検証](sketch/2026-12-05-wave94-lane-c-compile-only-go-types-verify.md)）。単一packageでlink/実行/Go diagnostic foldingを必要としないgenerated-output testに限りgo/typesを使う。workflow変更なし
+
 - [x] generated `.go` artifactのreview noiseを減らせるか: **wave94 lane Hでclose**（2026-12-05、[decision](decisions/2026-12-05-generated-artifact-review-noise.md)、[検証](sketch/2026-12-05-wave94-lane-h-artifact-review-noise-verify.md)）。compiler側の安い勝ちはなく、per-line `//line`維持・metadata分離なし。review noiseはgenerated-file collapseとline-number正規化で扱う
 
 - [x] fuzz (advisory) を PR ごとに回すか: **wave94 lane Dで頻度削減を採択**（2026-12-05、[decision](decisions/2026-12-05-fuzz-advisory-frequency.md)、[検証](sketch/2026-12-05-wave94-lane-d-fuzz-frequency-verify.md)）。既定実行はmain push + 週次scheduleに絞り、PRでは実行しない。workflow実装は別作業
