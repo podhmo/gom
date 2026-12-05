@@ -88,8 +88,8 @@ Rules:
 - Recompilation of dependents triggers only on interface changes
   (comments/formatting excluded) — implementation-only edits don't
   cascade. `gom build` keys its incremental cache on this interface
-  hash plus a canonical token hash of each source (test decls
-  excluded); `GOM_BUILD_NOCACHE=1` disables it and
+  hash plus a semantic token hash and line-layout fingerprint
+  of each source (test decls excluded); `GOM_BUILD_NOCACHE=1` disables it and
   `GOM_BUILD_CACHE_DIR` relocates it.
 - `//gom:` directive lines carry annotations across the package
   boundary. `//gom:noescape` / `//gom:result-notaint` are re-inferred
