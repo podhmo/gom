@@ -12,7 +12,7 @@
 
 ### A. `.gomi` private assistant群をgom-usecasesの実例で検証する（中・検証+必要時修正）
 
-wave96 A/Bで入ったW0007と`--repair-private`を、gom-usecases PR #30系のprivate claim事故へ適用したときの操作手順を検証する。実repoを壊さないfixture/copyで、stale exact claim repair、durable type claim、private参照suppressionの順序を確認する。不足があればgom側の小さい修正またはguide補足へ分ける。
+wave96 A/Bで入ったW0007と`--repair-private`を、gom-usecases PR #30系のprivate claim事故へ適用したときの操作手順を検証する。実repoを壊さないfixture/copyで、stale exact claim repair、durable type claim、private参照suppressionの順序を確認する。不足があればgom側の小さい修正またはguide補足へ分ける。gom-usecases PR #34の[main1589再検証](https://github.com/podhmo/gom-usecases/blob/a5e9f986c78486ab2984d7b59fcc47ded70a7380/docs/sketch/ja/2026-12-06-goparser-main1589-recheck.md)ではW0007 suppression、`--repair-private`、W0006維持が最小再現で確認済みなので、このlaneは最小再現の再確認ではなくgoparser実運用への適用確認へ絞る。
 
 ### B. private reference suppressionのedge coverageを強化する（小〜中・実装）
 
