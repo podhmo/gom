@@ -1,5 +1,9 @@
 # wave91 lane D: concept catalog coverage 検証
 
+## Correction（wave92 closeout二次 pass）
+
+当初「20件」と記録したのは誤りで、実際の`conceptTable`と`gom explain --concepts -format text`は19件だった。上限20は変わらないが、wave91 lane D時点では1件余裕が残っていた。
+
 ## dogfood観察
 
 `gom explain --concepts` の seed catalog は syntax/type/Go interop/package/tooling の入口を持つ一方、利用者が guide や error code から辿りたい次の頻出領域が欠けていた:

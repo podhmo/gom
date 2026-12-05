@@ -5,7 +5,7 @@
 
 ## Context
 
-wave91 lane Dでconcept catalogは20件上限まで埋まり、wave91 lane Cではcompile error text・JSON diagnostic・`gom explain CODE`へのconcept自動提示を行わない決定をした。一方、go/ast書き換えsessionの予備集計ではE0101/E0401/W0501が見え、catalog entryの需要実証とguide章coverageをどう分けて入替判断へ使うかが未決定だった。
+wave91 lane Dでconcept catalogは19件（上限20）まで拡張され、wave91 lane Cではcompile error text・JSON diagnostic・`gom explain CODE`へのconcept自動提示を行わない決定をした。一方、go/ast書き換えsessionの予備集計ではE0101/E0401/W0501が見え、catalog entryの需要実証とguide章coverageをどう分けて入替判断へ使うかが未決定だった。
 
 ## Investigation
 
@@ -36,5 +36,9 @@ catalog入替は次の基準で行う。
 ## Consequences
 
 - wave92 lane Aではcatalog entryやsearch algorithmを変更しない
-- 次にcatalogを変更するときは、`newline-and-block-separation`追加を第一候補とし、20件上限が必要なら`record-spread-arguments`を最初の比較対象とする
+- 次にcatalogを変更するときは、`newline-and-block-separation`追加を第一候補とする。現行19件なら20件目として追加でき、上限を超える場合のみ`record-spread-arguments`を最初の比較対象とする
 - primary concept表示を再検討するには、codeごとのcurated explanationに書けない・書くべきでない具体例を少なくとも1件必要とする
+
+## Correction（2026-12-05 closeout二次 pass）
+
+wave92 lane A作成時点の「catalogは20件上限まで埋まった」という前提は誤りだった。main / goast feedback branchの`conceptTable`と`gom explain --concepts -format text`を再確認すると19件だった。したがって`newline-and-block-separation`追加そのものに入替は不要で、20件上限を超える追加が必要になった時点で入替判断へ戻る。
