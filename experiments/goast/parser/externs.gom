@@ -1,0 +1,7 @@
+package parser
+
+@extern
+fn slice_of_list (xs: List a) -> Go.Slice a
+
+@extern
+fn go_build_version (lit: String) -> String

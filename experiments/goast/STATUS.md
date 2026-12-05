@@ -56,7 +56,7 @@ Known temporary regressions in this layer:
 | Stage 2: idiomatic core | Done | Stacked PR #460; core sums, `Option` boundaries, positions/filter/merge/walk, and the first conversion adapter are in place |
 | Stage 3: tree-shaped modernization | Done | Stacked PR #462; traversal is tree-shaped and deterministic for packages, filtering is pure, and merge uses typed options |
 | Stage 4: final oracle audit | Done for the supported AST surface | Real-file corpus now checks preorder order, `Pos`/`End`, and exported syntax fields after round-trip; filtering, merging, comments, printing, and import sorting also have Go oracle coverage |
-| Parser rewrite | Scanner core oracle passed; parser grammar not started | Conditional on the AST boundary stabilizing; parser work continues above stacked PR #462 |
+| Parser rewrite | Scanner core oracle passed; initial declaration grammar oracle passed | Conditional on the AST boundary stabilizing; parser work continues above stacked PR #462 and scanner PR #463 |
 
 ## Parser dependency inventory
 
@@ -94,6 +94,92 @@ disabled scanning, and 25 non-test files up to 100KiB from GOROOT's `go/ast`,
 than this value-oriented core. Parser output should reuse the existing adapter
 oracle: `go/parser` output converted with `FromGoNode` and compared by preorder
 order, `Pos`/`End`, and exported syntax fields.
+
+The first `experiments/goast/parser` increment now covers the package clause,
+single and parenthesized import declarations, const/var declarations, simple
+non-generic type declarations and aliases, qualified and instantiated type
+names, array/pointer/map/channel/parenthesized types, struct types with named
+and embedded fields, function types with named/unnamed/grouped/variadic
+parameters and results, interface types with methods and basic embedded type
+terms, identifier/basic-literal/parenthesized/unary/binary expressions,
+selector/type assertion/index/slice/index-list/call suffixes, variadic call
+ellipses, pointer dereference expressions, composite literals including nested
+and key-value elements, function declarations and methods, function literals,
+blocks, return/branch statements, local const/var/type declarations, expression
+and assignment statements, send/inc-dec statements, empty statements, labeled
+statements, `if` statements, classic and condition-only `for` statements, range
+statements, expression/type switches, select statements, receive expressions,
+`go`/`defer` statements, type parameter declarations on type and function
+declarations, type-set constraints with approximation/union terms, comment
+collection plus lead/line comment association for files, declarations, specs,
+and struct/interface fields, public `ParseExpr`-equivalent parsing, and
+semicolon consumption. Control-flow headers
+use an `expr_lev`-style parser state so composite literal braces are not
+confused with statement blocks, while expression nesting increments that level
+inside parentheses, call arguments, composite literal elements, and function
+literal bodies. Its oracle test converts the Gom AST through `ToGoNode` and
+compares the complete `go/ast.File` with stdlib `go/parser` under
+`SkipObjectResolution|ParseComments` for 139 valid-input cases; `ParseExpr` has
+eight additional oracle cases. Initial error recovery is in place: operand,
+statement, and declaration error paths synchronize through an
+`advance`-equivalent with `stmtStart`/`declStart` token sets and Go's
+`syncPos`/`syncCnt` progress protection, and invalid-input cases compare
+the complete recovered partial `go/ast.File` by deep equality. The real-Go
+corpus oracle parses 24 valid non-test files up to 100KiB from GOROOT's
+`go/ast`, `go/parser`, `go/scanner`, and `go/token` packages (including valid
+`testdata` fixtures, with one intentionally invalid fixture skipped) and
+compares complete `go/ast.File` deep equality including `File.GoVersion`
+extracted from `//go:build` constraints. Go's `nestLev` limit is also in
+place: the parser tracks the same entry points and iterative primary/binary
+nesting counts with explicit state rather than panic/recover, emits
+`exceeded max nesting depth` at the Go position, stops advancing after the
+bailout, returns the empty recovery `File` shape for `ParseFile`, and uses
+`Option` for the `ParseExpr` result because the Go API returns a nil
+expression after bailout. Nesting oracle cases cover the below-limit
+boundary, deep parentheses, flat binary and selector chains, nested composite
+literals, and the empty-file bailout result. Type/parameter/spec error recovery is also in place for the main invalid
+shapes: missing types in type specs and embedded struct/interface terms,
+invalid parameter tokens, missing parameter names/types, distributed blank
+names and `BadExpr` repair, invalid ellipses in parameter/result lists, and
+missing type-parameter constraints. These cases preserve Go's recovered AST
+shape while emitting the corresponding parser error. Parser diagnostics now
+use Go's `errorExpected` formatting for the implemented error paths, including
+literal/newline/token rendering, missing-comma diagnostics, and exact
+line/column positions in the invalid-input oracle. Default-mode duplicate
+suppression on a line and bailout-style error capping are also in place: the
+oracle reproduces Go's 11 recorded errors for a 20-error declaration stream.
+Exact `parser.Mode` support is now in place for the implemented parser surface.
+The public parser API takes an explicit `Mode` argument represented as
+`type alias Mode = Int` plus exported bit constants, combined with `|||` and
+tested with `&&&`. This mirrors Go's bit-flag mode exactly and avoids a closed
+ADT or options record encoding every combination of independent flags. A later
+idiomatic layer can wrap the flags in a narrower Gom-facing API if the
+experiment shows that bit manipulation is too easy to misuse. Implemented mode
+behavior covers `PackageClauseOnly`, `ImportsOnly`, `ParseComments`,
+`DeclarationErrors` for the invalid `_` package name, and `AllErrors` control
+of same-line suppression/error capping. Comments are skipped in the scanner
+lookahead when `ParseComments` is unset, while `//go:build` version extraction
+still runs. Scanner and parser errors are merged in event order for suppression
+and capping, then sorted with Go's `scanner.ErrorList` ordering. Mode oracle
+coverage compares complete ASTs and exact error positions/messages for comment
+retention, package/import truncation, declaration errors, all-errors behavior,
+and scanner/parser error interleaving in `ParseExpr`. `Trace` and
+object-resolution modes remain outside this layer; `SkipObjectResolution` is
+effectively always true because object resolution is outside the supported AST
+surface.
+
+The first less-common error-path audit is also in place. Exact recovered AST
+and diagnostic position/message oracle cases now cover `1 expression`, `1 or 2
+expressions`, `at most 2 expressions`, empty/missing-comma type argument lists,
+assignment expressions in if/for/switch guards, `=` in a type-switch guard,
+missing if conditions, newline-before-block if headers, and select send/receive
+expression-count recovery. The remaining known diagnostic gaps are array-length
+trailing commas, empty type-parameter lists, type parameters on function types
+or interface methods, missing middle/final indices in 3-index slices,
+parenthesized types in composite literals, parenthesized/non-call expressions
+in `go`/`defer`, non-string literal import paths, and unexpected semicolon or
+newline before a function body. A complete audit of those and any other
+less-common error paths remains unimplemented.
 
 ## TODO before calling the experiment complete
 

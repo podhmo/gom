@@ -1,0 +1,26 @@
+package parser
+
+import "github.com/podhmo/gom/experiments/goast/ast"
+import go "go/token"
+
+type ParseError = { pos: token.Position, message: String }
+
+type ParseResult = { file: Ptr ast.File, errors: List ParseError }
+
+type ParseExprResult = { expr: Option ast.Expr, errors: List ParseError }
+
+type alias Mode = Int
+
+let package_clause_only: Mode
+
+let imports_only: Mode
+
+let parse_comments: Mode
+
+let declaration_errors: Mode
+
+let all_errors: Mode
+
+fn parse_file (file: Ptr token.File) (src: String) (mode: Mode) -> ParseResult
+
+fn parse_expr (file: Ptr token.File) (src: String) (mode: Mode) -> ParseExprResult

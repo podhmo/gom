@@ -168,3 +168,145 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - `//line file:line:col` の error position/message は「最終 colon 区切りの index」を 2 段階で使い回す Go 固有の実装で、素直な structured parser にするとずれる。`invalid column number` の oracle で検出して Go と同じ index 規則へ合わせた。
 - scanner port は value-oriented API (`ScanToken` / `ScanError` / `ScanOptions`) を返す core で、exact な mutable `scanner.Scanner` / `scanner.ErrorList` drop-in API ではない。parser が必要とする scan/end/error 蓄積はあるが、Go-facing compatibility は adapter layer に残す必要がある。
 - `dontInsertSemis` は Go scanner では unexported flag なので、外部 oracle から直接比較できない。`ScanOptions` には写したが、検証は主に parser 経由か internal test に寄せる必要がある。
+
+## 追記: parser 初回 increment で見えたこと (2026-12-02)
+
+- module 内の別 Gom package は full import path (`github.com/podhmo/gom/experiments/goast/ast` など) で参照でき、public ADT constructor (`ast.ExprBinary` など) と type-prefixed record literal (`ast.Ident { ... }`) を cross-package に使えた。scanner/ast を別 package に分けたまま parser を書ける。
+- scanner core が value-oriented API でも、parser の one-token lookahead は `Ref ParserState` に scanner state・現在 token・literal・error 蓄積を入れて自然に書けた。`token.Token.Precedence` のような Go method もそのまま呼べた。
+- `Ref` に `List` を入れて条件分岐の中で `Ref.set` すると、generated Go では list が copied slice として渡されるため W0501 が出た。今回は mutation を避け、分岐ごとに `(Option Expr, List Expr)` tuple を返す形へ書き換えたほうが警告も意味論も明確だった。Gom の `List` は immutable な persistent list ではなく Go slice 表現なので、「参照先を差し替えるだけ」のつもりでも copy 警告が出る点は注意が必要。
+- 初回 increment では package clause、import/const/var declaration、簡単な type/expression を書き、`ToGoNode` 経由で stdlib `go/parser` の `ast.File` と deep equality が取れた。adapter があれば parser oracle を二重に実装しなくてよい。
+- ただし Go parser の `tryIdentOrType` は「type らしいものを読んでみて、違えば引く」backtracking を含む。Gom 側で通常の direct parser として写すと、untyped const (`const x = 1`) の `=` を operand として読みに行く差分になった。exact 移植には lookahead/backtracking を状態として表す必要がある。
+
+## 追記: primary expression suffix 移植で見えたこと (2026-12-02)
+
+- selector/type assertion/index/slice/call の suffix loop は、Go 側の `for` + mutable `x` を tail-recursive helper へ置き換えて写せた。self-tail recursion が Go loop へ lowering されるため、generated Go でも深い suffix chain を素朴に処理できる。
+- `Option Expr` は slice index/type assertion の nullable child を adapter 経由で Go の nil field へ自然に写せた。oracle は complete `go/ast.File` deep equality のままで、call ellipsis・3-index slice・type instance (`IndexListExpr`) まで位置込みで一致した。
+- 一方で Go parser は「operand を読んだ後に suffix を破壊的に伸ばす」形なので、Gom では suffix ごとの helper と再帰呼び出しへ分解が必要になる。機能不足ではないが、忠実さよりも control flow の書き換えが先行し、後続の composite literal/function literal 分岐では Go との差分が大きくなりやすい。
+
+## 追記: structural type grammar 移植で見えたこと (2026-12-02)
+
+- type grammar を expression grammar から分けると、`const x = 1` で問題になった backtracking 差分の一部は自然に解消した。`parse_type` が `=` を読みに行かず、array/pointer/map/channel/parenthesized type を閉じた再帰で扱える。
+- `IndexExpr` / `IndexListExpr` の pack 規則は list pattern (`[arg]`) で写せ、type instantiation を type grammar と expression suffix の両方から再利用できた。
+- 1-field record `ChanDir` は generated Go では named integer へ erase されるため、cross-package から record literal で構築せず `Go.conv value : ast.ChanDir` を使う必要があった。adapter 側では underlying integer conversion が効くが、Gom 側の構築記法としては record 宣言の見た目とずれる。
+- channel direction の `SEND | RECV` のような exported bit constant は `.gom` では作れない既知の制約がある。parser 内部では数値 literal を `ChanDir` へ変換して済むが、Go 互換 API 側へ露出するときは adapter constant が必要なまま。
+
+## 追記: FieldList 系 type grammar 移植で見えたこと (2026-12-02)
+
+- `struct` / `func` / `interface` のうち valid input の基本形は、`ParamPart` のような中間 record へ一旦落としてから `Field` を組み立てる形で書けた。Go parser が mutable struct slice と count/後処理でやっている parameter type distribution も、`distribute_param_types_loop` の reverse scan + rebuild で再現できた。
+- `a, b int` の grouped field と `a int, b int` の separate field を区別する必要がある。`same_type` は `x == y` で書けるが、これは `Ptr` equality が同一性比較という仕様に依存している。AST node が同じ構造でも別 pointer なら separate field になり、型配布で共有された node だけが grouped field になる。今回はこの性質が移植に都合よく効いたが、構造等価と同一性の境界はかなり微妙な仕様依存。
+- token 分岐は深く入れ子にした `if` より guard 付き `match` (`t if t == token.STRUCT -> ...`) のほうが読みやすく、brace 数の事故も減った。Go の switch 相当の dispatch はこの形へ寄せたい。
+- struct field の `x [3]int` と embedded type instance `pair[int, string]` は bracket の中身を読むまで分岐できない。Go parser は途中状態を mutable に解釈し直すが、Gom では `(Option name, type)` を返す helper にして後から named/embedded を決める形にした。backtracking を明示 state にしない範囲ではこの分解で十分だった。
+
+## 追記: composite literal 移植で見えたこと (2026-12-02)
+
+- type grammar を先に分けていたため、operand 側へ「type から始まる token なら `parse_type`」を足すだけで array/struct/map/named/qualified/instantiated type の composite literal を繋げられた。`Option Expr` の `type_` は bare nested literal (`{1, 2}`) の nil Type とも自然に対応した。
+- element list と call argument list はどちらも trailing comma を許す scan loop で、 immutable list accumulator + reverse の形で写せた。`KeyValueExpr` も `parse_value` を両側に使うだけで deep equality が取れた。
+- ただし Go parser は `exprLev` を使って `{` が composite literal と block statement のどちらかを判定している。statement/block 未実装の間は常に composite literal 側へ寄せられるが、function body を入れる時点で expression nesting level を `ParserState` または explicit parameter として設計する必要がある。これは言語機能不足ではなく parser state 設計の先送り。
+
+## 追記: function declaration / simple statement 移植で見えたこと (2026-12-02)
+
+- `FieldList` parsing を先に分けていたため、function declaration は receiver、parameter/result、body を組み合わせるだけで写せた。method receiver も `parse_parameters` をそのまま再利用でき、少なくとも valid input では追加の backtracking は不要だった。
+- simple statement は expression grammar をそのまま使い、後続 token (`:=` / `=` / compound assign / `<-` / `++` / `--`) で `AssignStmt` / `SendStmt` / `IncDecStmt` / `ExprStmt` へ分ける形に写せた。Go の mutable `x[0]` と mode 引数より、immutable list + guard 分岐のほうが意図が見えやすい。
+- block が書けた時点で function literal は小さな追加で済んだ。`func` を type と literal の共用入口にし、body が続くかだけで `FuncType` / `FuncLit` を分けられる。一方、`if x {` のような control-flow header と composite literal の ambiguity は、if/for を入れる時点で expression nesting level を parser state に入れる必要がある。現状は control flow 未実装なので保留。
+- Gom では forward reference が自然に使えたため、statement/body/function literal/declaration が相互再帰でも宣言順を意識せず書けた。言語機能としては十分。ただし再帰が増えると変更箇所の依存関係が追いにくいので、parser ファイルは expression/type/statement/declaration の区画を維持したほうがよい。
+
+## 追記: control-flow statement 移植で見えたこと (2026-12-02)
+
+- `exprLev` は `ParserState` の `Int` フィールドとして写せた。`if` / `for` / `switch` header では `-1`、parentheses/call arguments/composite literal elements/function literal body では increment する形で、`if x {}` を `x` + block、`if g(T{}) {}` を call argument 内 composite literal として oracle 一致できた。imported ADT constructor を pattern (`ast.ExprIdent` など) に使えるので、composite literal suffix を許す node kind 判定も closed sum の exhaustive `match` で書けた。
+- 一方で Gom には `defer` や bracket 相当の構文がないため、`expr_level_inc` / `expr_level_dec` / header 前後の `expr_level_set` 復帰を手動で対にする必要がある。valid input では問題ないが、error recovery や bailout を入れると「途中経路でも必ず戻す」性質を言語レベルで保証しにくい。parser state 設計で済む範囲とはいえ、scoped cleanup があると写しやすい領域。
+- `for` header の init/cond/post は Go では mutable local を書き換える形だが、Gom では `Ref (Option ast.Stmt)` を複数用意して状態遷移させた。`Ref` はこういう correlated nullable state に使えるものの、Go 原文よりかなり冗長になる。小さな header record を返す helper へ寄せたほうが idiomatic かもしれないが、忠実移植の段階では差分追跡が難しくなる。
+- labeled statement は `parse_simple_stmt_mode` が colon を見たとき identifier expression かを `match` して `LabeledStmt` を組み立てる形で写せた。Go の mode 定数 (`basic` / `labelOk` / `rangeOk`) は private int 相当で足りたが、意味のある有限集合なので Gom では private ADT のほうが読みやすい可能性がある。
+- `switch` / `select` も valid input では case/default clause の body を `parse_stmt_list_loop` に任せる形で写せ、expression switch、type switch guard、init statement、send/receive comm clause、assignment receive の deep equality が取れた。`case` / `default` を statement list の terminator に足すだけで、通常 block と clause body の両方を再利用できた。
+- receive expression `<-ch` は unary operator として追加できた。ただし Go parser は `<-chan T` / `<-chan<-T` のような入力について、unary arrow を nested `ChanType` へ再帰的に再関連付けするため immutable record では写しにくい。現時点は receive expression を優先し、exact な receive/channel-type reassociation は未実装として STATUS に残した。これは Go の in-place node rewrite に依存する代表例。
+- `go` / `defer` は valid input では expression を読んで `ExprCall` かを `match` するだけで足りた。`GoStmt` / `DeferStmt` は call pointer を直接持つため、adapter 側も追加作業なしで oracle 一致した。
+
+## 追記: type parameter declaration 移植で見えたこと (2026-12-02)
+
+- 既存の parameter-list 配布 (`ParamPart` → reverse scan → same-type grouping) を再利用すると、`[T, U any]` のような type parameter group を Go AST の 1 つの `Field` に自然に写せた。`Ptr` equality が identity comparison であるため、配布時に共有された constraint node だけが grouped field になるという前段の仕様依存がそのまま効いた。
+- constraint の union (`T int | string`) と approximation (`T ~int`) は、interface embedded element 用に先に作っていた `parse_embedded_elem` / `parse_embedded_elem_tail` を再利用できた。closed ADT として既に `BinaryExpr` / `UnaryExpr` で表現されるので、adapter 側の追加作業なしで deep equality が取れた。
+- `type List[T any] []T` と `type B [N]int` の曖昧性は、one-token lookahead だけでは完全には解けない。valid input subset では「最初の ident の次が constraint/type-set/comma なら type parameter、そうでなければ array length expression」という簡易規則で足りたが、Go 本体は ident/type/expression を解析しながら後から意味を確定する。exact 移植には token rewind または未確定 node を保持する中間表現が必要で、現在の immutable direct parser とは相性が悪い。
+- generic function declaration では、通常の function type を読んだ後で `type_params` だけ immutable record update する形にした。`{ base with field = value }` はここでも使えるが、`Ptr.make { ... }` のように write 側は括弧まわりの precedence が読みにくく、小さな mutation 1 箇所のために式が重くなる。
+- Go parser の `parseGenericType` は array type と type parameter listを同じ入口で扱い、`parseArrayType` 側へ len expression を引き渡す。Gom でも一度読んだ ident から `parse_primary_tail` / `parse_binary_tail` へ続ければ array length を保てた。forward reference と既存 expression suffix helper の組み合わせで backtracking なしの近似は書けたが、分岐の条件だけは Go より非自明になる。
+
+## 追記: comment association 移植で見えたこと (2026-12-02)
+
+- `next0` を raw token scan、`next` を comment-aware advance に分けると、Go parser の lead/line comment 判定をかなり忠実に写せた。`Ref ParserState` に `lead_comment` / `line_comment` / `comments_rev` を持たせるだけで、既存の one-token lookahead 設計を壊さずに済んだ。
+- comment group の「同一行」「n 行以内」「次 token が直後の行」判定は line directive 調整前の line が必要で、`token.File.PositionFor(pos, false)` を直接呼べることが重要だった。line table を Go interop boundary に残す判断がここでも有効だった。
+- multiline block comment の終了行は text 中の `\n` 数で調整する。Gom の `str.get` は byte 相当に使えたが、返り値変換 (`Go.conv b : Int`) が必要で、文字列を byte sequence として扱う primitive はもう少し direct だと写しやすい。
+- `expect_semi` が `Unit` ではなく line comment を返す Go 設計は Gom でも自然に写せたが、mid-block expression は `Unit` 必須なので、comment を使わない 20 箇所に `ignore` が必要になった。Go の返り値黙殺より明示的でよい一方、機械移植では diff が増える。
+- immutable AST では、interface method の doc/comment のように parsing 後半で確定する field を作るとき `Ptr.make { base with ... }` で再構成する必要がある。今回は 1 箇所なので写せたが、Go の「先に object を作って後ろの field を埋める」スタイルが増えるほど冗長になる。
+
+## 追記: error recovery 移植で見えたこと (2026-12-02)
+
+- Go parser の `advance` は token set ごとの同期点探索 + `syncPos`/`syncCnt` による no-progress 解除という小さな state machine で、`ParserState` に 2 フィールド足すだけで写せた。Gom では token set を map ではなく predicate 関数 (`token.Token -> Bool`) として渡した。first-class function をそのまま再帰 helper に渡せるので、この種の写し替えは自然。
+- panic/recover の bailout を使わなくても、少なくとも operand/statement/declaration の recovery は explicit state で再現でき、4 件の invalid input で recovered partial AST が stdlib と deep equality した。「Go の error recovery は panic 前提」という予想より、同期ロジック本体は値と状態だけで写せる。
+- `expect` と `expect2` の違い (mismatch 時に `NoPos` を返すか) は recovered AST の `Rbrace` position に出る。valid input では観測できない差分なので、invalid oracle を足して初めて検出できた。error recovery の検証は「error が出ること」ではなく partial AST の deep equality に寄せる価値がある。
+- `advance` 内で `token.Pos` の大小比較をするには `Go.conv s.pos : Int` が必要だった。`Pos` は Go named int だが、Gom 側では opaque な interop 型として扱われるため演算が直接効かない。position 算術が増えるなら Pos helper の薄い wrapper があるとよい。
+
+## 追記: real Go corpus oracle で見えたこと (2026-12-02)
+
+- GOROOT の `go/ast` / `go/parser` / `go/scanner` / `go/token` から 100KiB 以下の非 test file を対象にした corpus oracle では、24 件の valid file が初回実行でほぼそのまま deep equality した。失敗したのは `go/parser/testdata` 内の意図的に invalid な fixture だけで、parser 本体の未知の不具合は出なかった。small oracle を積み上げたあとの corpus は「新規バグの発見」より「coverage の保証」として機能した。
+- `go/parser/testdata` には valid な fixture も混ざっている。単純に testdata を exclude すると coverage が 24→18 に落ちたため、stdlib parser が受け付けた file だけを oracle 対象にし、invalid fixture は skip 判定にする形が妥当だった。
+- `File.GoVersion` は `//go:build` constraint の評価が必要で、parser の grammar とは独立の依存 (`go/build/constraint`) になる。corpus 比較では両側の GoVersion を normalize して比較した。adapter の narrow boundary 方針と同じく、「grammar に必要ない依存は後回し」が綺麗に効いた例。
+- corpus test の harness は Go 側 (walk + 大小 2 parser + reflect.DeepEqual) に書け、Gom 側の追加実装なしで済んだ。oracle 層を Go test に寄せる分割は引き続き効率がよい。
+
+## 追記: GoVersion 移植で見えたこと (2026-12-02)
+
+- `//go:build` constraint の評価は grammar ではなく依存 library (`go/build/constraint`) の仕事なので、Gom へ写さず extern helper 1 本 (`go_build_version: String -> String`) に閉じ込めた。Go error を Gom 側で nil check する必要がなく、interop boundary としてはこの形が一番薄い。
+- `top` (package clause 前か) と `goVersion` は `next0` の raw scan 層に足すだけで済んだ。comment-aware な `next` に入れなくてよいのは、Go 本体も scan loop 内で処理しているためで、層の対応がそのまま保てた。
+
+## 追記: extractName 移植で見えたこと (2026-12-02)
+
+- Go parser の generic/array 曖昧性解消は「式として parse した後、AST をパターンマッチして name と constraint に split する」in-place 書き換え (`extractName`)。immutable な Gom AST でも、分裂は新規 node 構築 (`StarExpr` / `ParenExpr` / 再構築 binary) だけなので忠実に写せた。`{ bx with x = l }` の record update で binary を部分書き換えできるのが効いた。
+- `(Option name, Option type)` の 2 値で Go の `(name, typ)` nil 组合をそのまま表現でき、3 状態 (split+type / split+typeless / no split) の区別も問題なかった。
+- 判定ロジックを別増分に分けていたおかげで、簡易版 (`type_param_suffix_start`) から exact 版への差し替えは `parse_type_spec_body` の分岐だけで済んだ。段階的 exactness の進め方はこの構造と相性がよい。
+
+## 追記: `<-chan` reassociation で見えたこと (2026-12-02)
+
+- Go parser は `<-` unary の直後が channel type だったとき、in-place な代入列 (`arrow, typ.Begin, typ.Arrow = typ.Arrow, arrow, arrow`) で木を書き換える。immutable な Gom では「上から降りながら再構築し、下から上へ再構築済み child を返す」再帰で同じ意味論を書けた。多重代入は `(rebuilt, final_dir, final_arrow)` の tuple 返しに落とせるが、loop の継続条件 (親の元 dir) と子への遷移の依存関係を読み解く必要があり、この種の in-place 書き換えは写す側の頭の中でデータフローを一度明示化しないといけない。
+- 再帰に書き直した結果、Go の loop より「dir==SEND かつ value が chan type のときだけ再帰する」という構造が明白になった。写し直しが必ずしも悪い方向ではなく、semantics の露出という点では idiomatic 側に寄っている。
+
+## 追記: nesting limit 移植で見えたこと (2026-12-02)
+
+- Go parser の `incNestLev` / `decNestLev` は 7 箇所だけで、再帰 depth だけでなく primary suffix chain や binary operator chain のような「 iterative だが出力木が深くなる箇所」も count している。Gom では `ParserState` に `nest_lev` / `nest_bailed` を持たせ、loop helper へ count `n` を渡して終端で `nest_lev - n` に戻す形で同じ計量を写せた。`Ref` 更新だけで実装でき、言語機能としての不足ではない。
+- 一方で Go は上限超過を `panic(bailout{})` で API 境界まで一気に unwind する。Gom に panic/recover がないため、「bail 後は error を追加しない」「`next` を EOF へ寄せて parse loop を終わらせる」「entry function は dummy node を返す」という explicit state が必要になった。結果として valid input では差が出ないが、panic による non-local exit を写す箇所では制御フローをデータとして設計し直す必要がある。
+- Go の `defer decNestLev(incNestLev(p))` に相当する対応は、body function を分けて wrapper が `nest_enter` / `nest_dec` を挟む形にすると書きやすかった。ただしこれは規約であり、compiler が対の漏れを検査してくれるわけではない。scoped cleanup や linear/affine な使用回数チェックがあると安心できる領域。
+- `ParseExpr` は bailout 時に nil expression を返す。closed ADT には nil が入らないため、Gom の public result は `Option Expr` にする必要があった。Go interface type の nilability は ADT 化したときに自然には消えず、boundary の型を `Option` に変える判断が必要になる代表例。
+- `ParseFile` 側は Go API が bailout recovery で empty File を保証するため、Gom 側も explicit に empty File を構築すれば nil を公開せずに済んだ。ただし recovery File には object-resolution 系の `Scope` が stdlib では作られるため、この experiment が除外している object-resolution surface だけは oracle 側で normalize が必要だった。
+- nesting oracle は 100k 規模の入力になるが、Go interop の `token.File` と immutable AST のままでも 1 件あたり 0.1–0.6 秒程度で完了した。少なくともこの workload では generated Go の再帰と refcount 相当の値構築が実用上問題なかった。
+
+## 追記: parameter/spec error recovery 移植で見えたこと (2026-12-02)
+
+- Go parser の parameter list 後処理は、右から左へ直近の type を配布しつつ、欠けた name/type に `_` や `BadExpr` を挿入する。immutable な Gom でも reverse scan + rebuild tuple で AST 形は再現できた。ただし「配布用の current type」と「最初に見つけた error position」という 2 つの state を同時に運ぶ必要があり、Go の mutable local よりデータフローは明示的になる代わりに関数シグネチャが重い。
+- 空の recovery field (`=` だけの parameter など) を type distribution へ混入させないかは AST shape に効く。`ParamPart` の空判定を先に filter するだけで直ったが、Go では `if par.name != nil || par.typ != nil` の 1 行なのに対し、closed record + `Option` ではネストした `match` が必要で些細な条件が冗長になる。
+- invalid ellipsis は AST 修復 (`BadExpr` への置換) と error 報告が同じ走査に混ざる。Gom でも helper 1 本で書けたが、「最初の 1 件だけ報告する」ために reported flag を再帰 state として運ぶ必要があり、Go の早期 continue より状態数が増える。loop の continue/break 相当は再帰では状態として見える。
+- `type T[P ...int]` のような入力では、generic/array 曖昧性の first parameter を読み直す helper が `...` constraint を通常 parameter と同じ扱いにする必要があった。Go の switch 分岐を helper ごとに写した結果、分岐の重複と漏れが出やすい。closed ADT 側では grammar の特殊分岐を共有の predicate/helper へ集約しないと exactness の maintenance cost が高い。
+- 今回の error message は parameter/spec 周辺だけ exact に近い文字列を入れた。error を出すこと自体は `ParserState` helper で足りる一方、AST 修復と同じタイミングで position を決める必要があるため、「AST 構築」と「診断収集」を完全に分離する設計は Go parser との exactness ではかえって難しい。
+
+## 追記: exact diagnostics / error capping 移植で見えたこと (2026-12-02)
+
+- `errorExpected` の `"expected X, found ..."` 組み立ては string interpolation で書けた。`String + String` は numeric 専用の `+` では型が付かないが、interpolation は lowering が concat hook を持つため parser の診断には十分だった。user-facing な文字列連結演算子がないこと自体は interpolation で大部分を埋められる。
+- Go の `parseIdent` は invalid token でも `expect(IDENT)` 経由で 1 token 消費し、name は `_` になる。最初 error message だけを合わせたときはこの進行差が残ったが、invalid input では「1 token 消費するか」が後続 AST に効く。exactness では error handling が制御フローの一部で、付け足しではない。
+- `expectSemi` も同様で、default error 後に `advance(stmtStart)` するかで `const x = 1 2` の recovered File が変わる。error list と partial AST を両方 oracle にすると、message 修正だけでは足りない同期処理の欠けが検出できた。
+- missing comma (`atComma`) は error を出した後も「comma があったもの」として offending token を 1 つ消費する。Gom 側も再帰 loop の継続条件として同じ形に写せたが、Go の boolean return が実質 consume 操作と結合しているため、読み写しでは副作用を展開して追う必要がある。
+- 同一行の重複 error 抑制は errors を reverse order で蓄えているとちょうど先頭が最新 error なので、head pattern だけで書けた。10 件上限は Go の条件が `len(errors) > 10` なので実際には 11 件記録される。off-by-one に見えるが oracle でも 11 件一致を確認した。
+- error capping の bailout も panic/recover ではなく `nest_bailed` flag で止められた。nesting limit と error cap で原因は違うのに同じ boolean を使っているため、今後 mode や復帰条件を増やすなら `bailout` を enum/record として分けたほうが意図を保ちやすい。
+
+## 追記: parser.Mode exactness で見えたこと (2026-12-02)
+
+- Go の bit-flag mode は `type alias Mode = Int` と `&&&` / `|||` でそのまま表現でき、独立 flag の組み合わせを closed ADT や options record で爆発させずに済んだ。ただし alias なので `Mode` 以外の `Int` や未定義 bit も型上は通る。primitive 演算をそのまま持つ nominal な flag type を作る手段がなく、型安全性と表記の簡単さは現状トレードオフ。
+- `.gom` 側では lowercase の top-level `let` を `.gomi` へ載せるだけで generated Go では `ParseComments` のような exported 名にできた。一方で top-level `let` は Go では `var` なので、Go の mode constant のような immutable `const` にはならない。interop surface を exact に見せる用途では、exported scalar constant を生成する手段がまだ不足している。
+- `ParseComments` unset 時も scanner 自体は comment token を返し、parser の lookahead 層で読み捨てる Go 構造を再帰で写せた。`//go:build` だけは読み捨て前に処理する必要があり、comment suppression と build metadata は同じ token 種別でも別責務だった。
+- Go parser の error list は scanner error と parser error が時系列で混ざる。Gom 側でも scan 後に新規 scanner error を parser state へ drain する形で suppression/capping の「直前 error」を再現できた。`scanner.error_count` と `scanner.errors` があれば incremental drain は書けるが、errors を毎回 reverse してから drop するので、大量 error 時には O(n²) 寄り。event stream を pull する API か mutable ErrorList 相当があると自然。
+- 最終的な error ordering は Go `scanner.ErrorList.Sort` と同じ filename/line/column/message 順へ `List.sort_by` で並べられた。String/int field の比較と `List.sort_by` で十分で、extern sort shim は不要だった。
+- `PackageClauseOnly` / `ImportsOnly` は grammar ではなく top-level declaration loop の構成差なので、宣言列を「連続 import 部」と「本体部」に分けるだけで写せた。Go では同じ loop 内の mode guard だが、Gom 側で helper を分けたほうが accumulator の reversed/ordered 境界が見え、かえって局所バグを避けやすい。
+- parser mode oracle では AST だけでなく、`ParseExpr` で scanner error (`?`) と parser error (`expected 'EOF'`) が同位置に混ざる入力を使った。sort 規則の message tie-break まで確かめられるため、error exactness の fixture として有用だった。
+
+## 追記: less-common error recovery audit で見えたこと (2026-12-02)
+
+- `1 expression` / `1 or 2 expressions` / `at most 2 expressions` は、Go では first/truncate しながら error だけ出す小さな分岐だが、Gom では `first_expr_report` / `first_two_exprs_report` のような「診断つき access helper」へ閉じ込めると重複を避けられた。partial AST を保つ error recovery では、list の先頭取得そのものより「報告しながら先頭を選ぶ」操作が primitive になる。
+- select の receive assignment は 3 個以上の lhs を 2 個へ切り詰める。immutable list でも pattern (`[x0, x1, _x2, .._]`) で truncate でき、closed な list pattern はこの種の修復に向いている。
+- if header の exactness には explicit/inserted semicolon の `pos` と `lit` を後段まで運ぶ必要があった。Go の mutable local struct ではなく tuple 返しにしたほうが依存関係は見えたが、分岐ごとに 4 要素をそろえる必要があり、correlated optional state はやはり冗長。小さな record 型を置くか、parser 本体を木構造の状態遷移へ refactor する余地がある。
+- type argument list の exactness は `atComma` だけでなく `expectClosing` と `exprLev` の increment/decrement も一体だった。error message を個別に足すのではなく、Go parser 側の「list context」を単位として写さないと partial AST がずれる。
+- missing condition や assignment guard の診断は、grammar 本体より後の `makeExpr` で出る。つまり構文木としては一度 assignment statement を受理し、guard 用の意味変換で `BadExpr` へ落とす。Gom の closed ADT でもこの 2 段構えは自然に写せ、validation をparse 時点へ前倒しするとかえって Go とずれることが分かった。
+- 今回の audit はまず stdlib message 文字列を機械的に抜き出し、`.gom` 側にないものを inventory 化した。error path は広いので、この種の negative-space audit は手動の case 想起より残りを把握しやすい。
