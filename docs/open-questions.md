@@ -11,7 +11,6 @@
 
 ### ツール
 
-- [ ] generated `.go` artifactのreview noiseを減らせるか: `.gom`前方の小さな変更が`//line`シフトで数千行のgenerated diffを生む（goparserで繰り返し観測 — 60-100行の`.gom` diffが数千行のgenerated diffに）。byte reproducibilityはwave93 lane Eで解決済みだが、reviewabilityは別軸。候補: line-directive粒度、reviewer diff tooling、runtime metadata blockの分離 — いずれも未決
 
 ### 開発基盤（CI / テスト）
 

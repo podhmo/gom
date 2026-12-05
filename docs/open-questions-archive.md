@@ -254,6 +254,8 @@
 
 ### 開発基盤（CI / テスト）
 
+- [x] generated `.go` artifactのreview noiseを減らせるか: **wave94 lane Hでclose**（2026-12-05、[decision](decisions/2026-12-05-generated-artifact-review-noise.md)、[検証](sketch/2026-12-05-wave94-lane-h-artifact-review-noise-verify.md)）。compiler側の安い勝ちはなく、per-line `//line`維持・metadata分離なし。review noiseはgenerated-file collapseとline-number正規化で扱う
+
 - [x] fuzz (advisory) を PR ごとに回すか: **wave94 lane Dで頻度削減を採択**（2026-12-05、[decision](decisions/2026-12-05-fuzz-advisory-frequency.md)、[検証](sketch/2026-12-05-wave94-lane-d-fuzz-frequency-verify.md)）。既定実行はmain push + 週次scheduleに絞り、PRでは実行しない。workflow実装は別作業
 
 - [x] CI で `go test` の結果キャッシュを使うか: 現状は `-count=1` で毎回全テストを実行し、テストが子プロセスで回す `go test` にも `-count=1` を付けている（再利用するのはビルド成果物だけ）。永続 GOCACHE は入ったので、`-count=1` を外せば入力が変わらないパッケージは `(cached)` で即終了し、小さい PR では test job がほぼビルド時間だけになる。ただし `-count=1` には経緯がある: コンパイラのテストは、Go の test cache から見て入力が変わっていなくても結果が変わりうる。子プロセス（`gom` バイナリ、生成 Go の `go build`/`go run`）が読むファイルや、生成 Go だけが使う runtime/stdlib は追跡されず、実際に stdlib を壊しても tutorial が cached 成功した（[TODO-archive](../TODO-archive.md) の tutorial runtime/stdlib 追跡 bug、[wave81 round](sketch/2026-12-03-wave81-round.md) の「codegen 変更後は `-count=1`」）。外すなら前提として、`tutorial/tutorial_test.go` の `trackGoInputs` のように入力をテストプロセス側で読んで登録する規約を全 E2E に広げ、漏れを検出する仕組み（例: main push だけは `-count=1`）も要る。漏れると古い成功が再生される — wave92 lane Bで **`-count=1`は現状維持、child process input tracking共通化後に再評価** と決着し、wave93 lane Bでtracking実装後に **PR側は外せるがmain push側はaudit用に残す** と再評価（[decision](decisions/2026-12-05-ci-test-cache-race-boundary.md)、[wave92検証](sketch/2026-12-05-wave92-lane-b-ci-cache-race-verify.md)、[wave93検証](sketch/2026-12-05-wave93-lane-b-test-cache-inputs-verify.md)）

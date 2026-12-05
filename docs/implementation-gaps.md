@@ -25,3 +25,6 @@
 
 以下は 2026-11-03 の実装・実行検証で発見、または関連資料から確認したもの。
 未解消項目は網羅的な未実装機能一覧ではない。
+
+- [ ] **incremental build cacheがposition-only editでgenerated `//line`を更新しない**: design/decisionはcanonical token hashからcomment・blank・位置情報を除くが、generated artifactは`//line file:N`に位置情報を含む。comment追加だけではcache hitになり、artifact freshnessとdebug位置が次のsemantic regenerationまで古いままになる。wave94 lane Hで確認（[検証](sketch/2026-12-05-wave94-lane-h-artifact-review-noise-verify.md)）。
+  [設計](design.md) / [decision](decisions/2026-11-18-incremental-build-cache.md) / [実装](../cmd/gom/buildcache.go)
