@@ -525,7 +525,7 @@ Flags:`)
 	groups := map[string]*grp{}
 	var order []string
 	for _, in := range inputs {
-		srcs[in.path] = in.src
+		noteInputSource(srcs, in)
 	}
 	results, gomi, err := compileInputs(inputs, true, nil, "", nil)
 	if err != nil {

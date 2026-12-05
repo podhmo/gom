@@ -63,6 +63,7 @@ func runGoTools(inputs []input, results []*build.Result, failed map[*build.Resul
 		p.pos = build.NewGoPosIndex(p.dir, srcs)
 		for _, i := range p.idxs {
 			out := results[i].Output
+			p.pos.AddLineAlias(generatedLinePath(inputs[i].path), inputs[i].path)
 			p.pos.AddSourceMap(inputs[i].path, out.Source, out.SourceMap)
 			if out.TestSourceMap != nil {
 				p.pos.AddSourceMap(inputs[i].path, out.TestSource, out.TestSourceMap)

@@ -46,7 +46,8 @@ func compileStep(t *testing.T, root, src string, checkOnly bool) *build.Result {
 	// mirror it or a plain `import` reports E0203.
 	mods := map[string]map[string]*resolve.Symbol{}
 	ml := gomimport.New(&gomimport.Config{Dir: dir, Go: gl, Sigs: gl, Modules: mods})
-	compiled, err := build.Compile(build.Input{Path: src, Src: source}, gomstd.Apply(&build.Options{
+	linePath := filepath.ToSlash(filepath.Join("tutorial", src))
+	compiled, err := build.Compile(build.Input{Path: src, LinePath: linePath, Src: source}, gomstd.Apply(&build.Options{
 		Loader: ml, Sigs: ml, Modules: mods,
 		Lower:          &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncType: ml.FuncTypeOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
 		SelfImportPath: ml.EntryPath(),

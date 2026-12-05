@@ -40,6 +40,7 @@ type GoPosIndex struct {
 	maps     map[string][]fileMap
 	lines    map[string]*diag.LineIndex
 	absCache map[string]string
+	aliases  map[string]string
 }
 
 // NewGoPosIndex builds an index over srcs. dir is the directory the
@@ -53,6 +54,7 @@ func NewGoPosIndex(dir string, srcs map[string][]byte) *GoPosIndex {
 		maps:     map[string][]fileMap{},
 		lines:    map[string]*diag.LineIndex{},
 		absCache: map[string]string{},
+		aliases:  map[string]string{},
 	}
 }
 
@@ -103,6 +105,18 @@ func (x *GoPosIndex) AddSourceMap(path string, gen []byte, m *diag.SourceMap) {
 		path = p // normalize to the srcs key the lookup resolves to
 	}
 	x.maps[path] = append(x.maps[path], newFileMap(gen, m))
+}
+
+// AddLineAlias registers the artifact-facing `//line` spelling of an
+// input. Generated artifacts may use an invocation-independent path while
+// diagnostics keep the input spelling; positions printed through that
+// artifact path resolve to path here.
+func (x *GoPosIndex) AddLineAlias(linePath, path string) {
+	if linePath == "" || linePath == path {
+		return
+	}
+	x.aliases[linePath] = path
+	x.aliases["./"+linePath] = path
 }
 
 // LineIndex returns the line index of the input file names — the
@@ -420,6 +434,12 @@ func (x *GoPosIndex) index(path string) *diag.LineIndex {
 // absolutized-path match.
 func (x *GoPosIndex) file(file string) (string, bool) {
 	clean := strings.TrimPrefix(file, "./")
+	if path, ok := x.aliases[file]; ok {
+		return path, true
+	}
+	if path, ok := x.aliases[clean]; ok {
+		return path, true
+	}
 	for path := range x.srcs {
 		if file == path || clean == path {
 			return path, true

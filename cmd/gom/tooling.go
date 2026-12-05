@@ -85,7 +85,7 @@ Flags:`)
 	}
 	srcs := map[string][]byte{}
 	for _, in := range resolveInputs {
-		srcs[in.path] = in.src
+		noteInputSource(srcs, in)
 	}
 	// The .gom files of one directory compile as one package unit —
 	// fixes must see the same diagnostics `gom check` reports, so
