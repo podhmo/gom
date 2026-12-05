@@ -424,5 +424,6 @@
 | [build-cache-line-layout-fingerprint](2026-12-06-build-cache-line-layout-fingerprint.md) | build cache line-layout fingerprint | 採用（wave95 lane B、[検証](../sketch/2026-12-06-wave95-lane-b-cache-line-layout-verify.md)） |
 | [gomi-private-claim-repair-assistant](2026-12-06-gomi-private-claim-repair-assistant.md) | exact private claim repairはexplicit flag付きassistantで行う | 採用（wave95 lane G調査 — 実装なし、[検証](../sketch/2026-12-06-wave95-lane-g-private-support-verify.md)） |
 | [gomi-private-reference-draft-suppression](2026-12-06-gomi-private-reference-draft-suppression.md) | private memberを参照するpublic draftは出力せずwarningで明示修復させる | 採用（wave95 lane G調査 — 実装なし、[検証](../sketch/2026-12-06-wave95-lane-g-private-support-verify.md)） |
+| [pr-test-cache-immutable-pr-key](2026-12-06-pr-test-cache-immutable-pr-key.md) | PR test cacheはPR番号keyのimmutable cacheとして保存する | 採用（[wave96検証](../sketch/2026-12-06-wave96-lane-c-pr-cache-population-verify.md)） |
 | [race-target-split-rejected](2026-12-06-race-target-split-rejected.md) | race対象分割は計測benefit不足のため採用しない | 採用（wave95 lane C計測 — 分割そのものは不採用、[検証](../sketch/2026-12-06-wave95-lane-c-race-split-verify.md)） |
 <!-- END GENERATED -->
