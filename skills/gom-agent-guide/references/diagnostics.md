@@ -86,6 +86,27 @@ When `gom test` fails before any test binary runs (for example because
 pre-run stderr as a `go test output:` detail block instead of showing only
 an otherwise empty error header.
 
+## Exact-position inspection
+
+Use `gom inspect` when a diagnostic or source position needs compiler-aware
+type/definition information:
+
+```sh
+gom inspect hover --loc main.gom:10:5 --json main.gom
+gom inspect peek-def --loc main.gom:10:5 --json main.gom
+```
+
+- `hover` answers "what is here?": the smallest typed expression, binder,
+  field, or type at `FILE:LINE:COL`, plus doc/symbol information when known.
+- `peek-def` answers "where is it defined?" for the same hit. It exits 1 when
+  the hit has no definition (for example a declarationless builtin type).
+- `--loc` uses the same 1-based line and Unicode code-point column as
+  diagnostics. Inspect the expression/callee/operand/binder named by the
+  relevant `gom explain` entry, not automatically the diagnostic span start.
+- `compile_ok: true` means the package unit type-checked. `compile_ok: false`
+  is a best-effort answer from a failed compile: use it as a clue, not as a
+  proof of the intended type. Parse errors do not reach the typed AST at all.
+
 ## jq recipes
 
 ```sh

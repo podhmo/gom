@@ -14,7 +14,6 @@
 
 - [ ] 長い関数適用をdirectな`match` scrutineeに置いたときのformatter layoutをどうするか: canonical outputは正しいがapplicationが行をまたぎ読みにくく、stage3では`let`へ手動回避した。formatter layout改善とguide style ruleのどちらにするか未決。**wave90 lane Dとして採択**（[prompts](sketch/2026-12-05-wave90-prompts.md)）（[goast parser stage3 repros](https://github.com/podhmo/gom/blob/71904f86679136839b5402c0aee55d4f9b0ed2a2/docs/sketch/ja/2026-12-05-goast-parser-stage3-repros.md)）
 - [ ] generated Goの`//line` pathをinvocation cwd/argumentから独立させるか: rootから`gom test experiments/goast/parser`した場合と`experiments/goast`内から`gom test parser`した場合で`//line` prefixが変わり、committed generated artifactが全行diffになる。module/repo rootからのstable path正規化やwarningの要否を決める。**wave90 lane Cとして採択**（[prompts](sketch/2026-12-05-wave90-prompts.md)）（[goast parser stage3 repros](https://github.com/podhmo/gom/blob/71904f86679136839b5402c0aee55d4f9b0ed2a2/docs/sketch/ja/2026-12-05-goast-parser-stage3-repros.md)）
-- [ ] `gom inspect` subcommand紹介のcoverageは足りているか: `hover`/`peek-def`の役割・使い分け・`compile_ok` caveatへ利用者/agentが辿り着けるかをdogfoodする。exact `--loc`自動生成やcompile error textへの直接案内は対象外。**wave90 lane Iとして採択**（[prompts](sketch/2026-12-05-wave90-prompts.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 

@@ -172,7 +172,7 @@ var conceptTable = []Concept{
 		ID:       "exact-position-inspection",
 		Title:    "exact-position inspection",
 		Category: "tooling",
-		Summary:  "gom inspect hover and peek-def inspect the smallest typed expression, binder, field, or type at FILE:LINE:COL.",
+		Summary:  "gom inspect hover shows the type/doc at FILE:LINE:COL; peek-def jumps to its definition. compile_ok=false means a best-effort answer from a failed compile.",
 		Spec:     []string{"12"},
 		Guide:    []string{"references/diagnostics.md"},
 		Keywords: []string{"gom inspect", "hover", "definition jump", "type at cursor"},
