@@ -11,7 +11,7 @@ import (
 func TestConceptTableShape(t *testing.T) {
 	seen := map[string]bool{}
 	categories := map[string]bool{
-		"syntax": true, "types": true, "go-interop": true, "packages": true, "tooling": true,
+		"syntax": true, "types": true, "go-interop": true, "packages": true, "tooling": true, "concurrency": true,
 	}
 	for _, c := range diag.ConceptTable() {
 		if seen[c.ID] {
