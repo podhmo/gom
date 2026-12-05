@@ -3383,6 +3383,44 @@ fn public () -> Int = helper 1
 	}
 }
 
+func TestInfoRepairPrivateUpdatesStaleExactClaim(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn helper (y: Int) -> Int = y
+
+fn public () -> Int = helper 1
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private fn helper (x: Int) -> Int
+
+fn public () -> Int
+`,
+	})
+	code, out, errout := invoke("info", "--repair-private", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info --repair-private: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"W0005"+`"`) || !strings.Contains(errout, "repaired to the current canonical declaration") {
+		t.Fatalf("repair warning missing: %q", errout)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "//gom:private fn helper (y: Int) -> Int") {
+		t.Fatalf("stale private claim was not repaired:\n%s", text)
+	}
+	if strings.Contains(text, "\nfn helper (y: Int) -> Int") {
+		t.Fatalf("repaired private member became public:\n%s", text)
+	}
+	if !strings.Contains(text, "fn public () -> Int") {
+		t.Fatalf("public member missing:\n%s", text)
+	}
+}
+
 func TestInfoWarnsWhenPrivateClaimContradictsPublicDeclaration(t *testing.T) {
 	t.Parallel()
 

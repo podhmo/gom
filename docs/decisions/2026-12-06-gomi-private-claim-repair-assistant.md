@@ -1,6 +1,6 @@
 # exact private claim repairはexplicit flag付きassistantで行う
 
-- 状態: 採用（wave95 lane G調査 — 実装なし、[検証](../sketch/2026-12-06-wave95-lane-g-private-support-verify.md)）
+- 状態: 採用（wave95 lane G調査[検証](../sketch/2026-12-06-wave95-lane-g-private-support-verify.md)、wave96 lane B実装[検証](../sketch/2026-12-06-wave96-lane-b-repair-private-verify.md)）
 - 日付: 2026-12-06
 - Supersedes: [gomi-private-claim-repair-boundary](2026-12-05-gomi-private-claim-repair-boundary.md)の「repair toolingは追加しない」部分
 
