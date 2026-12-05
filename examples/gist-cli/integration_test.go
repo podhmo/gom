@@ -89,7 +89,9 @@ func generateModule(t *testing.T) (root, dir string) {
 func goCommand(dir string, args ...string) *exec.Cmd {
 	command := exec.Command("go", args...)
 	command.Dir = dir
-	command.Env = append(os.Environ(), "GOFLAGS=-mod=mod")
+	// -trimpath keeps the scratch TempDir out of action IDs, so an
+	// unchanged generated module reuses GOCACHE across runs.
+	command.Env = append(os.Environ(), "GOFLAGS=-mod=mod -trimpath")
 	return command
 }
 
