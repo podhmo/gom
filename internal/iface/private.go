@@ -14,6 +14,7 @@ type privateClaim struct {
 	name        string
 	canon       string
 	text        string
+	offset      int
 	durableType bool // `//gom:private type T` — hide by type name, not exact declaration shape
 }
 
@@ -27,7 +28,7 @@ func scanPrivate(src []byte) map[string]privateClaim {
 	}
 	out := map[string]privateClaim{}
 	for _, line := range lines {
-		text := strings.TrimSpace(strings.TrimPrefix(line, "//gom:private "))
+		text := strings.TrimSpace(strings.TrimPrefix(line.text, "//gom:private "))
 		if text == "" {
 			continue
 		}
@@ -65,7 +66,7 @@ func scanPrivate(src []byte) map[string]privateClaim {
 			_, abstract := d.Body.(*syntax.AbstractBody)
 			durableType = abstract && len(d.Params) == 0
 		}
-		out[name] = privateClaim{name: name, canon: canonicalPrivateText(text, importAliases(src)), text: text, durableType: durableType}
+		out[name] = privateClaim{name: name, canon: canonicalPrivateText(text, importAliases(src)), text: text, offset: line.offset, durableType: durableType}
 	}
 	return out
 }
@@ -110,16 +111,24 @@ func priorMemberNames(src []byte) map[string]bool {
 // directiveLines returns exact-prefix line comments outside block
 // comments. It deliberately does not apply attachment rules: private
 // claims name a member that is not present to attach to.
-func directiveLines(src []byte, prefix string) []string {
-	var out []string
+type directiveLine struct {
+	text   string
+	offset int
+}
+
+func directiveLines(src []byte, prefix string) []directiveLine {
+	var out []directiveLine
 	inBlock := false
+	offset := 0
 	for _, raw := range strings.Split(string(src), "\n") {
 		inside := inBlock
 		inBlock = updateBlockState(raw, inBlock)
 		line := strings.TrimSpace(raw)
 		if !inside && strings.HasPrefix(line, prefix) {
-			out = append(out, line)
+			start := offset + strings.Index(raw, line)
+			out = append(out, directiveLine{text: line, offset: start})
 		}
+		offset += len(raw) + 1
 	}
 	return out
 }

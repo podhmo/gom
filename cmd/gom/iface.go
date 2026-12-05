@@ -624,7 +624,15 @@ Flags:`)
 				priorSurface = iface.Surface(r.Typed)
 			}
 		}
-		draft := iface.DraftWithPriorSurface(g.srcs, prior, priorSurface)
+		draft, stalePrivate := iface.DraftWithPriorSurfaceDetailed(g.srcs, prior, priorSurface)
+		for _, stale := range stalePrivate {
+			d := diag.Warning("W0005", "stale private claim for `"+stale.Name+"` — the implementation declaration changed, so the member returned to the draft public surface").
+				At(diag.Point(priorPath, stale.Offset)).
+				Set("member", stale.Name).
+				Set("claim", stale.Text).
+				Set("declaration", stale.Declaration)
+			rep.Diagnostics = append(rep.Diagnostics, d)
+		}
 		if *out == "-" {
 			if _, err := stdout.Write(draft); err != nil {
 				writeErrs = append(writeErrs, fmt.Errorf("stdout: %w", err))

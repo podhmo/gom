@@ -157,6 +157,24 @@ for forward compatibility.
 fn helper (x: Int) -> Int = x
 ```
 
+### W0005 — stale private claim republished a member
+
+**Severity:** warning · **Phase:** driver · **Spec:** §7
+
+A "//gom:private <declaration>" claim is exact: regeneration keeps
+hiding the member only while its canonical declaration is unchanged. This
+warning means the implementation declaration drifted, the stale claim was
+dropped, and the member returned to the draft's public surface. Review whether
+that exposure is intended. Update the exact claim for a private helper, keep
+the declaration public when API growth was intended, or use the durable
+name-only form "//gom:private type T" for an implementation type.
+
+```gom
+//gom:private fn helper (x: Int) -> Int
+
+fn helper (x: Int) (trace: Bool) -> Int = x
+```
+
 ## 01xx — Syntax
 
 ### E0101 — syntax error
