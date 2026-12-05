@@ -65,11 +65,12 @@ Gom の開発は「wave」という単位で回す。1 wave = 複数 lane（細�
 - **意思決定は人間（podhmo）と会話して済ませる。** 採択が要る点は
   lane 本文に「計測結果なら (a)、そうでなければ (b)」型の
   実行時採択を残さない（wave21 の Prompt-drafting rules）。
-  ただし採否インタビューは、podhmo が次 wave の開始や採否確認を
-  求めたタイミングで行う。prompts 草案や closeout PR ができた
-  だけではエージェントからインタビューを開始しない。「まだ決めない」
-  という回答は wave を行わない確定ではなく、採否未決のまま
-  処理中という意味として記録する。
+  ただし次 wave の採否対話は、closeout PR より手前の lane PR が
+  merge されてから行う。prompts 草案や closeout PR ができただけでは
+  エージェントからインタビューを開始しない。lane PR の merge 前に
+  対話が必要な場合は、次 wave の採否ではなく lane PR の修正として
+  扱う。「まだ決めない」という回答は wave を行わない確定ではなく、
+  採否未決のまま処理中という意味として記録する。
 - **インタビューで採択が確定したら台帳も同期する**: 採択された
   decision が既にあるときは `状態` を更新する。open-questions の
   該当項目は `[x]` + decision または採否確定済み prompts リンクに、
@@ -214,10 +215,10 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
   closeout PR に含めてよい。closeout PR の merge 後、次 wave を
   始める前に追加で挿入したい作業がある場合だけ、独立した PR を
   作る。
-- 次 wave の prompts 草案を作る。採否インタビューと採択後の台帳同期は
-  podhmo が次 wave の開始や採否確認を求めた時点で行い、closeout PR の
-  merge 準備の前提にはしない。prompts 確定後はフェーズ 2 の採択済み
-  状態から次 wave へ進む。
+- 次 wave の prompts 草案を作る。closeout PR より手前の lane PR が
+  merge された後、closeout PR を merge する前に、次 wave の採否を
+  podhmo と対話して決め、採択後の台帳同期まで行う。prompts 確定後は
+  フェーズ 2 の採択済み状態から次 wave へ進む。
 
 ## 運用上の細目
 
