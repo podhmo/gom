@@ -558,3 +558,7 @@
 - [x] **INSPECT-RECORD-TYPE-HIT qualified record literalのtype名をimplementation jumpへ載せる**: `ast.BadExpr { ... }` の `BadExpr` 位置がouter expression型だけを返しsymbol/definitionを持たない。type-hit modelの実装ずれを直す（依存: なし、[gap](docs/implementation-gaps.md)）
 - [x] **INSPECT-BUILTIN-OPTION-DEF builtin `Option` constructorのdefinition位置を決める**: `Some` / `None` がconstructor hitでもdefinitionを持たない。compiler-owned representationにsource identityを持たせるか、definitionなしを仕様化するか決める（依存: なし、[gap](docs/implementation-gaps.md)）
 - [x] **REPORT-FORMAT-ENV `GOM_REPORT_FORMAT` でcompiler reportの既定formatを切り替える**（wave87 lane Eとして採択、[prompts](docs/sketch/2026-12-04-wave87-prompts.md)）: `-format` を最優先、envは既定値、不正なenv値はwarningを出してjsonへfallbackする。compiler reportを持つcommandへ適用し、spec/guide/testを更新する（依存: なし） — wave87 lane Eで完了（[検証](docs/sketch/2026-12-04-wave87-lane-e-report-format-env-verify.md)）
+
+- [x] W88-1 `gom explain` concept catalog/searchを実装する（wave88 lane B decision。`--concept`/`--search`/`--concepts`、kind `concept`、小さいseed catalog）
+- [x] W88-2 match narrowingへroot-level `as` aliasを載せる（wave88 lane C decision。E0301 root columnのみ）
+- [x] W88-3 `FuzzCompilePackageContext`を追加する（wave88 lane D decision。sibling/dependency/externのimmutable context mode）
