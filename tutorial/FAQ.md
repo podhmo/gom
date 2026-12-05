@@ -48,7 +48,7 @@ with two or more fields. The generic fallback is not a workaround to rely
 on: `type Box a = { value: a }` stays a struct only because Go cannot use
 a bare type parameter as a defined type's underlying type.
 
-See [step 23](23-defined-types/main.gom) for the full example.
+See [step 23](../tutorial/23-defined-types/main.gom) for the full example.
 
 ## How do I list the available `Ptr` / `Go.*` operations?
 

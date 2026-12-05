@@ -97,6 +97,17 @@ func generate(tutorial, out string) error {
 	if err := os.WriteFile(filepath.Join(tutorialOut, "index.html"), []byte(renderIndex(steps, intro)), 0o644); err != nil {
 		return err
 	}
+	faq, err := os.ReadFile(filepath.Join(tutorial, "FAQ.md"))
+	if err != nil {
+		return fmt.Errorf("read tutorial FAQ: %w", err)
+	}
+	faqOut := filepath.Join(tutorialOut, "faq")
+	if err := os.MkdirAll(faqOut, 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(faqOut, "index.html"), []byte(renderFAQ(string(faq))), 0o644); err != nil {
+		return err
+	}
 	for i, st := range steps {
 		files, err := readStepFiles(tutorial, st.Dir)
 		if err != nil {
@@ -338,7 +349,7 @@ func renderIndex(steps []stepInfo, intro string) string {
 	b.WriteString("</nav>\n<main>\n")
 	if intro != "" {
 		b.WriteString("<section class=\"prose intro\">")
-		b.WriteString(renderMarkdown(intro))
+		b.WriteString(renderMarkdown(strings.ReplaceAll(intro, "](FAQ.md)", "](faq/)")))
 		b.WriteString("</section>\n")
 	}
 	b.WriteString("<section><h2>Steps</h2><ol class=\"stepindex\">\n")
@@ -348,6 +359,24 @@ func renderIndex(steps []stepInfo, intro string) string {
 	b.WriteString("</ol></section>\n</main>\n")
 	b.WriteString(codeThemeScript())
 	b.WriteString(keyboardScript("", stepHref(steps, 0)))
+	b.WriteString("</body>\n</html>\n")
+	return b.String()
+}
+
+func renderFAQ(src string) string {
+	var b strings.Builder
+	b.WriteString("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>FAQ · Gom tutorial</title>\n<link rel=\"stylesheet\" href=\"../style.css\">\n</head>\n<body>\n")
+	b.WriteString("<header class=\"hero\"><p class=\"kicker\">tutorial FAQ</p><h1>Gom tutorial FAQ</h1><p class=\"position\">questions and answers · reference</p></header>\n")
+	b.WriteString("<nav class=\"topnav\" aria-label=\"FAQ navigation\"><a class=\"navhit index\" href=\"../index.html\">index</a></nav>\n<main>\n<section class=\"prose\">\n")
+	body := strings.TrimSpace(src)
+	if strings.HasPrefix(body, "# ") {
+		if i := strings.Index(body, "\n"); i >= 0 {
+			body = strings.TrimSpace(body[i+1:])
+		}
+	}
+	b.WriteString(renderRepoMarkdown(body))
+	b.WriteString("</section>\n</main>\n")
+	b.WriteString(codeThemeScript())
 	b.WriteString("</body>\n</html>\n")
 	return b.String()
 }
@@ -512,6 +541,10 @@ func renderMarkdownBlocks(src string, repoLinks bool) string {
 			continue
 		}
 		if strings.HasPrefix(trim, "```") {
+			lang := strings.TrimSpace(strings.TrimPrefix(trim, "```"))
+			if lang == "" {
+				lang = "text"
+			}
 			i++
 			var code []string
 			for i < len(lines) && !strings.HasPrefix(strings.TrimSpace(lines[i]), "```") {
@@ -521,7 +554,7 @@ func renderMarkdownBlocks(src string, repoLinks bool) string {
 			if i < len(lines) {
 				i++
 			}
-			out.WriteString(renderCodeBlock(strings.Join(code, "\n"), "text", 1))
+			out.WriteString(renderCodeBlock(strings.Join(code, "\n"), lang, 1))
 			continue
 		}
 		if level, text, ok := markdownHeading(line); ok {

@@ -40,7 +40,7 @@ go test ./tutorial/            # the same drive as a Go test
 Questions that are easy to hit while reading the steps — `make` vs `new`,
 one-field records, `Ptr`/`Go.*` operation listings, and `Go.conv` vs
 `strconv` — are collected in the
-[tutorial FAQ](https://github.com/podhmo/gom/blob/main/tutorial/FAQ.md).
+[tutorial FAQ](FAQ.md).
 
 ## Reading as HTML
 
