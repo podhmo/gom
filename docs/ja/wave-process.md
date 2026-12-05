@@ -205,8 +205,11 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
   TODO.md の `[x]` エントリは todo-md skill の GC 手順どおり
   `TODO-archive.md` へ移し、live な TODO.md には `[ ]` / `[-]`
   だけを残す。wave ごとの見出しは進行中の作業 queue であり、
-  完了済み lane の進捗表として残さない。GC は feature PR とは分け、
-  独立した consolidation PR で行う。
+  完了済み lane の進捗表として残さない。GC は必須の独立作業では
+  ない。他の lane PR がすべて close/merge されたあとであれば
+  closeout PR に含めてよい。closeout PR の merge 後、次 wave を
+  始める前に追加で挿入したい作業がある場合だけ、独立した PR を
+  作る。
 - 次 wave の prompts 草案を作り、採否インタビューと採択後の台帳同期まで
   済ませてから closeout PR の merge 準備ができたものとする。
   prompts 確定後はフェーズ 2 の採択済み状態から次 wave へ進む。
