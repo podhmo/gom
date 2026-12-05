@@ -1,0 +1,10 @@
+package main
+
+import textkit "example.com/gom-textkit"
+import go "fmt"
+
+fn main () -> Unit = {
+  let slug = textkit.make_slug textkit.Lower "Publishable CLI artifacts"
+  ignore fmt.Println (textkit.slug_text slug)
+  ()
+}
