@@ -60,6 +60,7 @@ type DroppedPrivateClaim struct {
 	Declaration       string
 	Offset            int
 	ContradictsPublic bool
+	Repaired          bool
 }
 
 // DraftWithPriorSurface is Draft with the prior interface's typed
@@ -75,10 +76,18 @@ func DraftWithPriorSurface(srcs []Source, prior []byte, priorSurface *Package) [
 // DraftWithPriorSurfaceDetailed is DraftWithPriorSurface plus the
 // regeneration findings a driver can report next to the draft.
 func DraftWithPriorSurfaceDetailed(srcs []Source, prior []byte, priorSurface *Package) ([]byte, []DroppedPrivateClaim) {
+	return DraftWithPriorSurfaceRepairDetailed(srcs, prior, priorSurface, false)
+}
+
+// DraftWithPriorSurfaceRepairDetailed is DraftWithPriorSurfaceDetailed with
+// explicit repair of stale exact private claims. Repair is opt-in because it
+// rewrites author intent metadata instead of surfacing the drift for review.
+func DraftWithPriorSurfaceRepairDetailed(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim) {
 	d := &drafter{
-		vars:     map[*types.Var]string{},
-		imports:  map[importKey]imp{},
-		varCount: 0,
+		repairPrivate: repairPrivate,
+		vars:          map[*types.Var]string{},
+		imports:       map[importKey]imp{},
+		varCount:      0,
 	}
 	for _, name := range ScanMutable(prior) {
 		if d.mutable == nil {
@@ -276,6 +285,7 @@ type drafter struct {
 	implMembers    map[string]*Member       // implementation surface by member name
 	priorPkg       string                   // package clause of the prior interface
 	private        map[string]privateClaim  // file-level private claims by member
+	repairPrivate  bool                     // rewrite stale exact private claims
 	privateLines   []string                 // claims carried into this draft
 	droppedPrivate []DroppedPrivateClaim    // claims dropped because the implementation drifted or public intent contradicts them
 	abstract       map[string]bool          // attached abstract claims by type
@@ -374,12 +384,18 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 					d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
 					continue
 				} else {
+					repaired := d.repairPrivate
 					d.droppedPrivate = append(d.droppedPrivate, DroppedPrivateClaim{
 						Name:        memberName,
 						Text:        claim.text,
 						Declaration: declaration,
 						Offset:      claim.offset,
+						Repaired:    repaired,
 					})
+					if repaired {
+						d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declaration))
+						continue
+					}
 				}
 			} else if valueMember && d.priorMembers != nil && !d.priorMembers[memberName] {
 				d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declarationLines(lines)))

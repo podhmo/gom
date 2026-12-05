@@ -402,6 +402,7 @@ Flags:`)
 	}
 	format := reportFormatFlag(fs)
 	out := fs.String("o", "", "output file (single package) or directory; \"-\" for stdout")
+	repairPrivate := fs.Bool("repair-private", false, "rewrite stale exact //gom:private claims to the current canonical declaration")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
@@ -624,10 +625,13 @@ Flags:`)
 				priorSurface = iface.Surface(r.Typed)
 			}
 		}
-		draft, droppedPrivate := iface.DraftWithPriorSurfaceDetailed(g.srcs, prior, priorSurface)
+		draft, droppedPrivate := iface.DraftWithPriorSurfaceRepairDetailed(g.srcs, prior, priorSurface, *repairPrivate)
 		for _, dropped := range droppedPrivate {
 			code := diag.Code("W0005")
 			message := "stale private claim for `" + dropped.Name + "` — the implementation declaration changed, so the member returned to the draft public surface"
+			if dropped.Repaired {
+				message = "stale private claim for `" + dropped.Name + "` — repaired to the current canonical declaration"
+			}
 			if dropped.ContradictsPublic {
 				code = "W0006"
 				message = "contradictory private claim for `" + dropped.Name + "` — the explicit public declaration won, so the claim was dropped"
