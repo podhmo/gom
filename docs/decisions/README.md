@@ -405,6 +405,7 @@
 | [stale-test-gom-artifact-cleanup](2026-12-04-stale-test-gom-artifact-cleanup.md) | `_test.gom` 移行のstale generated artifactはgom testが削除する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-g-stale-test-artifact-verify.md)） |
 | [variant-payload-ctor-identity](2026-12-04-variant-payload-ctor-identity.md) | named variant payload slotにconstructor identityを配線する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-c-variant-payload-ctor-identity.md)） |
 | [complex-match-scrutinee-style](2026-12-05-complex-match-scrutinee-style.md) | complexな`match` scrutineeは`let`で名付けるstyle ruleにする | 採用 |
+| [diagnostic-concept-auto-guidance](2026-12-05-diagnostic-concept-auto-guidance.md) | compile error textからconcept自動提示は行わず `gom explain` のcurated説明に留める | 採用（wave91 lane C調査 — 実装なし、[検証](../sketch/2026-12-05-wave91-lane-c-concept-auto-guidance-verify.md)） |
 | [generated-line-path-stability](2026-12-05-generated-line-path-stability.md) | generated Go の `//line` path を module root 基準で安定化する | 採用 |
 | [gomi-stale-private-claim-warning](2026-12-05-gomi-stale-private-claim-warning.md) | stale exact private claim は `gom info` が W0005 で報告する | 採用 |
 | [inspect-coverage-minimal-guide](2026-12-05-inspect-coverage-minimal-guide.md) | gom inspect紹介はconcept/guideの最小補強で足りる | 採用 |
