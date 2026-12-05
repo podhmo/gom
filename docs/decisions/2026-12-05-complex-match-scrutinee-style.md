@@ -42,3 +42,14 @@ spec、formatter、generated codeは変わらない。review/agent向けの判�
 ## Verification
 
 wave90 lane Dとして、stage3 reproを現行toolchainで再確認し、guideへstyle ruleを追加した。詳細は[検証レポート](../sketch/2026-12-05-wave90-lane-d-match-scrutinee-layout-verify.md)。
+
+## wave93再評価
+
+goast feedback [#609](https://github.com/podhmo/gom/pull/609)では、stage3が`let`で回避した形がこのstyle ruleと一致することが確認された。wave93 lane Fでは`testdata/fmt/match_complex_scrutinee.{in,out}.gom`を追加し、direct application scrutineeが現行どおりapplication内で折れるcanonical outputと、`let`で名付けた場合の読みやすいoutputをfixtureとして固定した。
+
+再評価では2つのformatter変更を検討した。
+
+1. scrutinee全体を`match`の次行へ置く専用layout。構文上は書けるが、`match`だけ括弧・brace位置の例外を作り、入れ子式での一貫性を下げる
+2. control bodyが頭行に収まらないときだけ`=`の後で改行するlayout。見た目はよいが、`match`/`if`はbodyのarm/blockに必ずhard lineを持つため、通常のgroupでは「headだけがwidth overflowした」ことと「bodyが複数行である」ことを区別できない。head幅のlookaheadをparentの`=`側へ渡すlayout metadataを新設しない限り、短いcontrol bodyまで一律に`=`後で折れる広いcanonical churnになる
+
+どちらも現時点ではformatter実装コストとcanonical churnに見合わず、style rule維持で十分と判断した。再検討条件は、新規コードでdirect complex scrutineeが繰り返し残る観測が増えること、またはformatterがcontrol head幅を式node間で扱えるlayout abstractionを得ることとする。詳細は[wave93 lane F検証](../sketch/2026-12-05-wave93-lane-f-match-scrutinee-layout-verify.md)。
