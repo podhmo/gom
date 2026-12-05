@@ -70,9 +70,13 @@ jobs:
       # -vet=off: the lint job runs the full `go vet ./...`, a superset
       # of the checks `go test` would repeat per package.
       # PRs use the test result cache: wave93 lane B made child-process
-      # module inputs visible to the outer test process. Main pushes keep
-      # -count=1 as the race/schedule audit and as a backstop against a
-      # cache-input tracking miss (docs/decisions/2026-12-05-ci-test-cache-race-boundary.md).
+      # module inputs visible to the outer test process. PRs also save
+      # the test shard cache once so later pushes to the same PR can reuse
+      # test results; branch scoping keeps that cache out of other PRs,
+      # and the immutable PR-number key bounds the quota cost per PR.
+      # Main pushes keep -count=1 as the race/schedule audit and as a
+      # backstop against a cache-input tracking miss
+      # (docs/decisions/2026-12-05-ci-test-cache-race-boundary.md).
       - name: go test -race (root module, this shard)
         if: steps.changes.outputs.docs_only != 'true'
         run: |
@@ -83,7 +87,7 @@ jobs:
           fi
 
       - name: save build cache
-        if: (github.event_name == 'push' || steps.go.outputs.matched == '') && steps.go.outputs.hit != 'true'
+        if: (github.event_name == 'push' || github.event_name == 'pull_request' || steps.go.outputs.matched == '') && steps.go.outputs.hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ${{ steps.go.outputs.paths }}
