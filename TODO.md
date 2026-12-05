@@ -30,7 +30,7 @@
 
 ### ドキュメント
 
-- [ ] **goparserのparser-internal witness/treeパターンをidiomatic-gom guideへ反映する** — sentinelの代わりのroot witness（type assertion/composite head/typeparam shape）、broad internal treeをboundaryまで運ぶ形（SimpleStatement/ParamType）、小さなstate sum type（SyncState）。eager position projectionとwitness widthのperformance上の落とし穴も併記する。根拠: gom-usecases `docs/sketch/ja` 2026-12-05 series
+- [x] **goparserのparser-internal witness/treeパターンをidiomatic-gom guideへ反映する** — sentinelの代わりのroot witness（type assertion/composite head/typeparam shape）、broad internal treeをboundaryまで運ぶ形（SimpleStatement/ParamType）、小さなstate sum type（SyncState）。eager position projectionとwitness widthのperformance上の落とし穴も併記する。根拠: gom-usecases `docs/sketch/ja` 2026-12-05 series
 
 ### 計測
 
