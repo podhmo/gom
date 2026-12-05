@@ -409,6 +409,7 @@
 | [concept-discovery-evidence-criteria](2026-12-05-concept-discovery-evidence-criteria.md) | concept導線はcurated explanation優先を維持しcatalog入替は頻度実証とguide coverageで行う | 採用（wave92 lane A調査 — 実装なし、[検証](../sketch/2026-12-05-wave92-lane-a-concept-guidance-verify.md)） |
 | [diagnostic-concept-auto-guidance](2026-12-05-diagnostic-concept-auto-guidance.md) | compile error textからconcept自動提示は行わず `gom explain` のcurated説明に留める | 採用（wave91 lane C調査 — 実装なし、[検証](../sketch/2026-12-05-wave91-lane-c-concept-auto-guidance-verify.md)） |
 | [generated-line-path-stability](2026-12-05-generated-line-path-stability.md) | generated Go の `//line` path を module root 基準で安定化する | 採用 |
+| [gom-install-v1-scope](2026-12-05-gom-install-v1-scope.md) | v1では`gom install`を公開せず`go install`向けartifact契約を優先する | 採用（wave92 lane C調査 — 実装なし、[検証](../sketch/2026-12-05-wave92-lane-c-gom-install-verify.md)） |
 | [gomi-stale-private-claim-warning](2026-12-05-gomi-stale-private-claim-warning.md) | stale exact private claim は `gom info` が W0005 で報告する | 採用 |
 | [inspect-coverage-minimal-guide](2026-12-05-inspect-coverage-minimal-guide.md) | gom inspect紹介はconcept/guideの最小補強で足りる | 採用 |
 | [nonempty-list-local-record](2026-12-05-nonempty-list-local-record.md) | nonempty list invariantはproject-local recordで表す | 採用（調査済み、検証: [sketch](../sketch/2026-12-05-wave90-lane-b-nonempty-list-verify.md)） |
