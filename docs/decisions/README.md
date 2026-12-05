@@ -419,5 +419,6 @@
 | [inspect-coverage-minimal-guide](2026-12-05-inspect-coverage-minimal-guide.md) | gom inspect紹介はconcept/guideの最小補強で足りる | 採用 |
 | [nonempty-list-local-record](2026-12-05-nonempty-list-local-record.md) | nonempty list invariantはproject-local recordで表す | 採用（調査済み、検証: [sketch](../sketch/2026-12-05-wave90-lane-b-nonempty-list-verify.md)） |
 | [option-traverse-result](2026-12-05-option-traverse-result.md) | Option.traverse_result を stdlib に追加する | 採用 |
+| [race-target-ast-registry](2026-12-05-race-target-ast-registry.md) | race対象判定はAST signal registryで完全性を保つ | 採用（wave94 lane B prototype、[検証](../sketch/2026-12-05-wave94-lane-b-race-target-ast-verify.md)） |
 | [stdlib-str-surface-expansion-deferred](2026-12-05-stdlib-str-surface-expansion-deferred.md) | stdlib `str` の走査/fold系と安全なrange操作の拡張は現時点で追加しない | 不採用（調査済み。需要が集まったら再検討 — [調査](../sketch/2026-12-05-wave89-lane-d-str-surface-investigation.md)） |
 <!-- END GENERATED -->

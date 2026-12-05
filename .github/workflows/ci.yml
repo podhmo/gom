@@ -85,7 +85,7 @@ jobs:
           key: ${{ steps.go.outputs.key }}
 
   lint:
-    name: gofmt + vet + sumtype + staticcheck
+    name: gofmt + vet + repo checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -133,6 +133,12 @@ jobs:
       - name: staticcheck (all modules)
         if: steps.changes.outputs.docs_only != 'true'
         run: sh scripts/check-staticcheck.sh
+
+      # Keep the future race-split registry complete: adding concurrency
+      # signals to a package without registering it fails here.
+      - name: race target registry (AST)
+        if: steps.changes.outputs.docs_only != 'true'
+        run: sh scripts/check-race-targets.sh
 
       - name: save build cache
         if: (github.event_name == 'push' || steps.go.outputs.matched == '') && steps.changes.outputs.docs_only != 'true' && steps.go.outputs.hit != 'true'
