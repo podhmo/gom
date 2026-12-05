@@ -11,6 +11,7 @@
 
 ### ツール
 
+- [ ] complex `match` scrutineeのformatter layoutをgoast feedbackで再評価する: 現行decisionはformatterを変えず`let`で名付けるstyle ruleだが、長い関数適用が行をまたぐgenerated outputのfrictionが残った。scrutinee全体を次行へ置くlayoutの可否をwave93 lane Fで調査する（[prompts](sketch/2026-12-05-wave93-prompts.md)）
 
 ### 開発基盤（CI / テスト）
 
