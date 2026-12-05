@@ -24,19 +24,17 @@
 
 ### compiler
 
-- [x] **contradictory private claim落下時にwarningを出す** — `.gomi`でpublic宣言と矛盾する`//gom:private` claimが現在はwarningなしで落ちる。accidental public blockが先に生成された状態へ後からclaimを足すと、memberはpublicのままなのにprivateだと思い込み、依存側で`undefined type`連鎖まで進みうる。W0005の兄弟として新しいwarning（またはW0005範囲拡張）+ spec/`gom info`の挙動注記。根拠: [goparser struct-field再現](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-05-goparser-struct-field-modernization.md)
 
 ### examples
 
 ### ドキュメント
 
-- [x] **goparserのparser-internal witness/treeパターンをidiomatic-gom guideへ反映する** — sentinelの代わりのroot witness（type assertion/composite head/typeparam shape）、broad internal treeをboundaryまで運ぶ形（SimpleStatement/ParamType）、小さなstate sum type（SyncState）。eager position projectionとwitness widthのperformance上の落とし穴も併記する。根拠: gom-usecases `docs/sketch/ja` 2026-12-05 series
+- [ ] **`.gomi` private claim運用の修復手順をguideへ追加する** — internal type追加前のdurable `//gom:private type T`、W0005 structured dataのcanonical replacement、public declaration block除去、W0006矛盾解消をgom-agent-guideへ整理する。gom-usecases PR #30で管理負荷が再観測された
+
 
 ### 計測
 
-- [x] **deep immutable treeでのwitness width + position projection costを計測する** — goparser composite-head再現: 全`ParsedExpr`構築でのeager `ast.expr_pos`計算がbinary-chain nesting testを時間内に終わらなくし、lazy/conditional positionで解消した。`bench/`へdeep binary chain + witness field数を増やすシナリオを足し、codegenのrecord copy/projection costを可視化する。結果はidiomatic-gom performance guideへ反映する。根拠: [composite-head-witness](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-05-goparser-composite-head-witness.md) + [typeparam-witness](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-05-goparser-typeparam-witness.md)
 
-- [x] **PR CIでouter `go test`の`-count=1`を外す** — PRとmain pushでtest commandを分け、PR側はtest result cacheを使い、main push側はrace/schedule auditとして`-count=1`を残す。workflow commentのstaleなopen question説明も同時に更新する（wave93 lane B残件、[decision](docs/decisions/2026-12-05-ci-test-cache-race-boundary.md)）
 
 ### 開発基盤
 
@@ -58,4 +56,4 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 
 （見つけたバグはここに `- [ ]` で足す）
 
-- [x] **[bug] lambda返り値のscope escape解析がnil pointerでpanicする**: `fn a()->A=(fn()->Scope.defer A)` 形で、`check.escape` の `escWalk` がnil参照panicする。compilerはinvalid inputでもpanicせずdiagnosticを返す必要がある。wave93 closeout検証中のlocal fuzz detection（corpus `internal/build/testdata/fuzz/FuzzCompile/c7d6f091ed59ecc3`）
+- [ ] **[bug] incremental cacheがposition-only editでgenerated `//line`を更新しない** — comment/blank追加だけではcanonical token hashが変わらずcache hitするため、generated artifactの`//line file:N`とdebug位置がsemantic regenerationまで古いままになる。cache keyへposition-relevant inputを載せるか、position-only regeneration境界をdecisionして修正する（wave95 lane B、[gap](docs/implementation-gaps.md)、[検証](docs/sketch/2026-12-05-wave94-lane-h-artifact-review-noise-verify.md)）

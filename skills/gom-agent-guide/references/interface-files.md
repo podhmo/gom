@@ -106,7 +106,9 @@ Rules:
   the public draft, `gom info` warns W0005 at the stale claim.
   `//gom:private type T` is a durable name-only claim for an
   implementation type: it keeps hiding the same-named type even when
-  its body shape or type parameter count changes. Member directives count only in the contiguous comment run directly
+  its body shape or type parameter count changes. If the same member is
+  publicly declared and privately claimed, regeneration warns W0006 and
+  keeps the public declaration; remove one side explicitly. Member directives count only in the contiguous comment run directly
   above their declaration (or its attribute line); blank lines detach
   them. An `@method` line before an
   `fn` keeps the record→Go-interface method set.
