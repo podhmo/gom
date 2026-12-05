@@ -17,7 +17,6 @@
 
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
-- [ ] fuzz (advisory) を PR ごとに回すか: 1 target 1 runner にして壁時計は約 25s + setup になったが、CPU 時間（runner 5 台 × 約 40s）は PR ごとに消費する。advisory であり issue 起票は main push だけなので、main push と定期実行だけにする選択肢がある
 - [ ] compile-only の検査を子プロセス `go build` からインプロセスの `go/types` 検査へ寄せるか（[problem](problems/2026-11-05-slow-tests.md) 2026-11-26 節の再掲）。リンクと実行が不要な検査が対象
 
 ## Future work（v1 では扱わないと決めたもの）

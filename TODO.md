@@ -38,6 +38,10 @@
 
 - [x] **PR CIでouter `go test`の`-count=1`を外す** — PRとmain pushでtest commandを分け、PR側はtest result cacheを使い、main push側はrace/schedule auditとして`-count=1`を残す。workflow commentのstaleなopen question説明も同時に更新する（wave93 lane B残件、[decision](docs/decisions/2026-12-05-ci-test-cache-race-boundary.md)）
 
+### 開発基盤
+
+- [ ] **fuzz advisoryをmain push + 週次scheduleへ絞るworkflow変更を入れる** — PR既定実行をやめ、issue起票条件をscheduleへ広げる。`FUZZTIME=25s`は維持。wave94 lane D decision実装（[decision](docs/decisions/2026-12-05-fuzz-advisory-frequency.md)）
+
 ### P0 Go 出力の実現可能性の検証
 
 完成したコンパイラを作る工程ではない。Gom 構文からの自動変換はなくてよく、各案の Go 実装を手書きし、ビルド・ベンチマーク・Go からの使いやすさを比べる。実験コードは `experiments/p0/<topic>/` に置き、結果は [docs/sketch/](docs/sketch/) にレポートとして書いてから decisions を更新する。各タスクは独立で、すべて並列に進められる。
