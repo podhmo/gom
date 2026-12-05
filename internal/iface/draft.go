@@ -105,7 +105,12 @@ func DraftWithPriorSurfaceRepairDetailed(srcs []Source, prior []byte, priorSurfa
 }
 
 func draftWithPriorSurface(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference) {
+	return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, nil, true)
+}
+
+func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool, hiddenTypes map[string]bool, detectHidden bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference) {
 	d := &drafter{
+		hiddenTypes:   hiddenTypes,
 		repairPrivate: repairPrivate,
 		vars:          map[*types.Var]string{},
 		imports:       map[importKey]imp{},
@@ -264,11 +269,26 @@ func draftWithPriorSurface(srcs []Source, prior []byte, priorSurface *Package, r
 		out.WriteByte('\n')
 	}
 	raw := []byte(out.String())
+	finish := func(text []byte) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference) {
+		if detectHidden {
+			public := priorMemberNames(text)
+			hidden := map[string]bool{}
+			for name, m := range d.implMembers {
+				if m.Kind == MemberType && !public[name] {
+					hidden[name] = true
+				}
+			}
+			if len(hidden) > 0 {
+				return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, hidden, false)
+			}
+		}
+		return text, d.droppedPrivate, d.suppressed
+	}
 	formatted, diags := format.Source(raw, "<draft>.gomi", true)
 	if !diags.HasError() && len(formatted) != 0 {
-		return formatted, d.droppedPrivate, d.suppressed
+		return finish(formatted)
 	}
-	return raw, d.droppedPrivate, d.suppressed
+	return finish(raw)
 }
 
 // importKey distinguishes a Gom package import from a raw Go import of
@@ -308,6 +328,7 @@ type drafter struct {
 	priorPkg       string                       // package clause of the prior interface
 	private        map[string]privateClaim      // file-level private claims by member
 	repairPrivate  bool                         // rewrite stale exact private claims
+	hiddenTypes    map[string]bool              // implementation types absent from the rendered public surface
 	privateLines   []string                     // claims carried into this draft
 	droppedPrivate []DroppedPrivateClaim        // claims dropped because the implementation drifted or public intent contradicts them
 	suppressed     []SuppressedPrivateReference // invalid public type drafts omitted pending explicit visibility repair
@@ -463,11 +484,9 @@ func (d *drafter) privateTypeReferences(memberName string, body check.TypeBody) 
 	walkType = func(t types.Type) {
 		switch t := types.Chase(t).(type) {
 		case *types.Con:
-			if t.Qual == "" && t.Name != memberName {
+			if t.Qual == "" && t.Name != memberName && d.hiddenTypes[t.Name] {
 				if m := d.implMembers[t.Name]; m != nil && m.Kind == MemberType {
-					if _, hidden := d.private[t.Name]; hidden && !d.priorMembers[t.Name] {
-						found[t.Name] = true
-					}
+					found[t.Name] = true
 				}
 			}
 			for _, arg := range t.Args {
@@ -486,7 +505,7 @@ func (d *drafter) privateTypeReferences(memberName string, body check.TypeBody) 
 			for _, arg := range t.Args {
 				walkType(arg)
 			}
-		case *types.Var:
+		case *types.Var, *types.Meta:
 		default:
 			panic("unreachable")
 		}
