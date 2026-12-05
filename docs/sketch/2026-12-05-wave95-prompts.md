@@ -26,6 +26,14 @@ wave94 lane Aはworkflowを分けたが、chain中は`pull_request branches: [ma
 
 wave94 lane Cは単一package prototypeのみ。link/実行/Go diagnostic foldingを必要としないcompile-only testが他に残るか数え、移行benefitが小さいことを確認して閉じる。複数件あり時間削減が見込める場合だけ実装laneへ分ける。workflow変更なし。
 
+### F. `.gomi` private claim運用guideを整備する（小・ドキュメント）
+
+gom-usecases PR #30で、internal type追加前のdurable claim、W0005 canonical replacement、public block除去、W0006矛盾解消の手順管理が負荷になっている。まず確定している運用知識をgom-agent-guideへ整理する。TODO登録済み。
+
+### G. `.gomi` private化支援とrepair assistantを調査する（中・調査）
+
+internal typeのpublic draft事故をwarning/抑止/auto-privateで防げるか、exact private claimのconfirm付きrepair assistantを再検討できるかを調べる。wave94 lane F decisionをすぐ覆さず、PR #30の再観測をevidenceとして採否を決める。
+
 ## 明示的な見送り候補
 
 - generated artifact review toolingの独自実装 — wave94 lane Hはcompiler出力変更なし・reviewer toolingで扱う決定。GitHub側のcollapseで足りる限り優先しない

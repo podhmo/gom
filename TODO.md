@@ -29,6 +29,8 @@
 
 ### ドキュメント
 
+- [ ] **`.gomi` private claim運用の修復手順をguideへ追加する** — internal type追加前のdurable `//gom:private type T`、W0005 structured dataのcanonical replacement、public declaration block除去、W0006矛盾解消をgom-agent-guideへ整理する。gom-usecases PR #30で管理負荷が再観測された
+
 
 ### 計測
 
