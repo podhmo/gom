@@ -18,6 +18,8 @@
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
 
+- [ ] PR test result cacheのpopulation方法を決める — PR側commandはcacheableだが、main pushの`-count=1` auditはtest result cacheへ残さず、PRはcacheを保存しないため実hit率0だった。cache seed job、PR branch cache運用、mainでの二重実行、または方針撤回のどれを取るか（[検証](sketch/2026-12-06-wave95-lane-d-pr-test-cache-verify.md)、[decision](decisions/2026-12-05-ci-test-cache-race-boundary.md)）
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - `gom eval` / REPL の公開 — v1では公開しない（wave86 lane C、[decision](decisions/2026-12-04-eval-repl-not-public-v1.md)）。再検討するときは、学習用pure expression・debug用式評価・documentation example runnerなどの具体的需要と、Go interop/並行の境界、REPLならsession semantics/incremental front-endの設計を一緒に提示する
