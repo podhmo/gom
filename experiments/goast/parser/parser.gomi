@@ -27,6 +27,7 @@ import go "go/token"
 //gom:private fn distribute_param_types_loop (p: Ref ParserState) (rev_parts: List ParamPart) (current: Option ast.Expr) (err_pos: Option token.Pos) (acc: List NamedParam) -> ( List NamedParam, Option token.Pos, )
 //gom:private fn drain_scan_errors (p: Ref ParserState) -> Unit
 //gom:private fn drain_scan_errors_loop (xs: List scanner.ScanError) (acc: List ParseError) -> List ParseError
+//gom:private fn ellipsis_permitted (policy: EllipsisPolicy) -> Bool
 //gom:private fn empty_file (file: Ptr token.File) -> Ptr ast.File
 //gom:private fn end_pos (p: Ref ParserState) -> token.Pos
 //gom:private fn error_expected (p: Ref ParserState) (pos: token.Pos) (msg: String) -> Unit
@@ -146,9 +147,9 @@ import go "go/token"
 //gom:private fn parse_range_or_simple (p: Ref ParserState) -> RangeOrSimple
 //gom:private fn parse_return_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn parse_select_stmt (p: Ref ParserState) -> ast.Stmt
-//gom:private fn parse_simple_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn parse_simple_nonassign (p: Ref ParserState) (xs: ExprList1) (mode: SimpleStmtMode) -> ast.Stmt
 //gom:private fn parse_simple_start (p: Ref ParserState) -> SimpleStmtStart
+//gom:private fn parse_simple_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn parse_simple_stmt_mode (p: Ref ParserState) (mode: SimpleStmtMode) -> ast.Stmt
 //gom:private fn parse_slice_tail (p: Ref ParserState) (x: ast.Expr) (lbrack: token.Pos) (low: Option ast.Expr) -> ast.Expr
 //gom:private fn parse_stmt (p: Ref ParserState) -> ast.Stmt
@@ -199,40 +200,39 @@ import go "go/token"
 //gom:private fn stmt_is_labeled (stmt: ast.Stmt) -> Bool
 //gom:private fn take_same_type_params (parts: List NamedParam) (typ: ast.Expr) (names_rev: List (Ptr ast.Ident)) -> ( List (Ptr ast.Ident), List NamedParam, )
 //gom:private fn try_ident_or_type (p: Ref ParserState) -> Option ast.Expr
-//gom:private fn validate_range_binding (binding: RangeBinding) -> RangeBindingCheck
 //gom:private fn try_ident_or_type_body (p: Ref ParserState) -> Option ast.Expr
 //gom:private fn type_param_suffix_start (tok: token.Token) -> Bool
 //gom:private fn unnamed_param_fields_loop (parts: List ParamPart) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field)
+//gom:private fn validate_range_binding (binding: RangeBinding) -> RangeBindingCheck
 //gom:private fn with_field_doc_comment (field: Ptr ast.Field) (doc: Ptr ast.CommentGroup) (comment: Ptr ast.CommentGroup) -> Ptr ast.Field
 //gom:private let max_nest_lev: Int
-//gom:private type Bailout = | BailoutNone | BailoutNesting | BailoutErrorCap
-//gom:private type ExprList1 = { first: ast.Expr, rest: List ast.Expr }
-//gom:private type ForClassicHeader = { init: Option ast.Stmt, cond: Option ast.Stmt, post: Option ast.Stmt }
-//gom:private type ForHeader = | ForClassic ForClassicHeader | ForRange RangeClause
-//gom:private type IfHeaderParts = { init: Option ast.Stmt, cond_stmt: Option ast.Stmt, semicolon: Option IfSemicolon, }
-//gom:private type IfSemicolon = { pos: token.Pos, lit: String }
-//gom:private type NamedParam = { name: Ptr ast.Ident, typ: ast.Expr }
-//gom:private type ParamPart = | ParamNamed (Ptr ast.Ident) ast.Expr | ParamNameOnly (Ptr ast.Ident) | ParamTypeOnly ast.Expr
-//gom:private type ParserState = { file: Ptr token.File, sc: Ref scanner.ScannerState, mode: Int, scan_error_count: Int, pos: token.Pos, tok: token.Token, lit: String, expr_lev: Int, nest_lev: Int, bailout: Bailout, errors_rev: List ParseError, imports_rev: List (Ptr ast.ImportSpec), comments_rev: List (Ptr ast.CommentGroup), lead_comment: Option (Ptr ast.CommentGroup), line_comment: Option (Ptr ast.CommentGroup), sync_pos: token.Pos, sync_cnt: Int, top: Bool, go_version: String, }
-//gom:private type RangeAssignOp = | RangeOpAssign | RangeOpDefine
-//gom:private type RangeAssignment = { tok_pos: token.Pos, op: RangeAssignOp }
-//gom:private type RangeBinding = | RangeBare | RangeAssigned RangeAssignment RangeLhs
-//gom:private type RangeBindingCheck = | RangeBindingValid RangeBoundaryBinding | RangeBindingExcess RangeExcessLhs
-//gom:private type RangeBoundaryBinding = { key: Option ast.Expr, value: Option ast.Expr, assignment: Option RangeAssignment, }
-//gom:private type RangeClause = { binding: RangeBinding, range_pos: token.Pos, x: ast.Expr }
-//gom:private type RangeExcessLhs = { key: ast.Expr, value: ast.Expr, third: ast.Expr, rest: List ast.Expr, }
-//gom:private type RangeLhs = | RangeKey ast.Expr | RangeKeyValue ast.Expr ast.Expr | RangeExcess RangeExcessLhs
-//gom:private type RangeOrSimple = | ParsedRangeClause RangeClause | ParsedSimpleStmt ast.Stmt
-//gom:private type SimpleStmtMode = | SimpleBasic | SimpleLabelOk
-//gom:private type SimpleStmtStart = | SimpleAssignStart ExprList1 token.Pos token.Token | SimpleNonassignStart ExprList1
-//gom:private type SwitchGuard = | SwitchExprGuard (Option ast.Stmt) | SwitchTypeGuard ast.Stmt
-//gom:private type SwitchHeader = { init: Option ast.Stmt, guard: Option ast.Stmt }
-//gom:private type TypeSpecParts = { type_params: Option (Ptr ast.FieldList), assign: Option token.Pos, typ: ast.Expr, }
-//gom:private type TypeNameExtraction = | ExtractedNamedType (Ptr ast.Ident) ast.Expr | ExtractedNameOnly (Ptr ast.Ident) | ExtractedTypeExpr ast.Expr
-//gom:private type EllipsisPolicy = | EllipsisPermitted | EllipsisRejected
-//gom:private type EllipsisDiagnosticState = | EllipsisUnreported | EllipsisReported
-//gom:private type ParameterListRole = | ParameterListParams | ParameterListResults
-//gom:private fn ellipsis_permitted (policy: EllipsisPolicy) -> Bool
+//gom:private type Bailout
+//gom:private type EllipsisDiagnosticState
+//gom:private type EllipsisPolicy
+//gom:private type ExprList1
+//gom:private type ForClassicHeader
+//gom:private type ForHeader
+//gom:private type IfHeaderParts
+//gom:private type IfSemicolon
+//gom:private type NamedParam
+//gom:private type ParamPart
+//gom:private type ParameterListRole
+//gom:private type ParserState
+//gom:private type RangeAssignOp
+//gom:private type RangeAssignment
+//gom:private type RangeBinding
+//gom:private type RangeBindingCheck
+//gom:private type RangeBoundaryBinding
+//gom:private type RangeClause
+//gom:private type RangeExcessLhs
+//gom:private type RangeLhs
+//gom:private type RangeOrSimple
+//gom:private type SimpleStmtMode
+//gom:private type SimpleStmtStart
+//gom:private type SwitchGuard
+//gom:private type SwitchHeader
+//gom:private type TypeNameExtraction
+//gom:private type TypeSpecParts
 
 type ParseError = { pos: token.Position, message: String }
 

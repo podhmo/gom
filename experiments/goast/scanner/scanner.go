@@ -14,3933 +14,3933 @@ import (
 	utf8 "unicode/utf8"
 )
 
-//line experiments/goast/scanner/scanner.gom:10
+//line scanner/scanner.gom:10
 type ScanOptions struct {
-//line experiments/goast/scanner/scanner.gom:11
+//line scanner/scanner.gom:11
 	ScanComments bool
-//line experiments/goast/scanner/scanner.gom:12
+//line scanner/scanner.gom:12
 	DontInsertSemis bool
-//line experiments/goast/scanner/scanner.gom:10
+//line scanner/scanner.gom:10
 }
 
-//line experiments/goast/scanner/scanner.gom:10
+//line scanner/scanner.gom:10
 func gomShowInit_ScanOptions() {
-//line experiments/goast/scanner/scanner.gom:10
+//line scanner/scanner.gom:10
 	_ = rt.RegisterShowRecord(rt.TypeOf[ScanOptions](), false, "scan_comments", "dont_insert_semis")
-//line experiments/goast/scanner/scanner.gom:10
+//line scanner/scanner.gom:10
 }
 
-//line experiments/goast/scanner/scanner.gom:10
+//line scanner/scanner.gom:10
 var _ = func() bool { gomShowInit_ScanOptions(); return true }()
 
-//line experiments/goast/scanner/scanner.gom:15
+//line scanner/scanner.gom:15
 type ScanError struct {
-//line experiments/goast/scanner/scanner.gom:16
+//line scanner/scanner.gom:16
 	Pos token.Position
-//line experiments/goast/scanner/scanner.gom:17
+//line scanner/scanner.gom:17
 	Message string
-//line experiments/goast/scanner/scanner.gom:15
+//line scanner/scanner.gom:15
 }
 
-//line experiments/goast/scanner/scanner.gom:15
+//line scanner/scanner.gom:15
 func gomShowInit_ScanError() {
-//line experiments/goast/scanner/scanner.gom:15
+//line scanner/scanner.gom:15
 	_ = rt.RegisterShowRecord(rt.TypeOf[ScanError](), false, "pos", "message")
-//line experiments/goast/scanner/scanner.gom:15
+//line scanner/scanner.gom:15
 }
 
-//line experiments/goast/scanner/scanner.gom:15
+//line scanner/scanner.gom:15
 var _ = func() bool { gomShowInit_ScanError(); return true }()
 
-//line experiments/goast/scanner/scanner.gom:20
+//line scanner/scanner.gom:20
 type ScanToken struct {
-//line experiments/goast/scanner/scanner.gom:21
+//line scanner/scanner.gom:21
 	Pos token.Pos
-//line experiments/goast/scanner/scanner.gom:22
+//line scanner/scanner.gom:22
 	Tok token.Token
-//line experiments/goast/scanner/scanner.gom:23
+//line scanner/scanner.gom:23
 	Lit string
-//line experiments/goast/scanner/scanner.gom:20
+//line scanner/scanner.gom:20
 }
 
-//line experiments/goast/scanner/scanner.gom:20
+//line scanner/scanner.gom:20
 func gomShowInit_ScanToken() {
-//line experiments/goast/scanner/scanner.gom:20
+//line scanner/scanner.gom:20
 	_ = rt.RegisterShowRecord(rt.TypeOf[ScanToken](), false, "pos", "tok", "lit")
-//line experiments/goast/scanner/scanner.gom:20
+//line scanner/scanner.gom:20
 }
 
-//line experiments/goast/scanner/scanner.gom:20
+//line scanner/scanner.gom:20
 var _ = func() bool { gomShowInit_ScanToken(); return true }()
 
-//line experiments/goast/scanner/scanner.gom:26
+//line scanner/scanner.gom:26
 type ScannerState struct {
-//line experiments/goast/scanner/scanner.gom:27
+//line scanner/scanner.gom:27
 	File *token.File
-//line experiments/goast/scanner/scanner.gom:28
+//line scanner/scanner.gom:28
 	Dir string
-//line experiments/goast/scanner/scanner.gom:29
+//line scanner/scanner.gom:29
 	Src string
-//line experiments/goast/scanner/scanner.gom:30
+//line scanner/scanner.gom:30
 	ScanComments bool
-//line experiments/goast/scanner/scanner.gom:31
+//line scanner/scanner.gom:31
 	DontInsertSemis bool
-//line experiments/goast/scanner/scanner.gom:32
+//line scanner/scanner.gom:32
 	Ch int32
-//line experiments/goast/scanner/scanner.gom:33
+//line scanner/scanner.gom:33
 	Offset int64
-//line experiments/goast/scanner/scanner.gom:34
+//line scanner/scanner.gom:34
 	RdOffset int64
-//line experiments/goast/scanner/scanner.gom:35
+//line scanner/scanner.gom:35
 	LineOffset int64
-//line experiments/goast/scanner/scanner.gom:36
+//line scanner/scanner.gom:36
 	InsertSemi bool
-//line experiments/goast/scanner/scanner.gom:37
+//line scanner/scanner.gom:37
 	NlPos token.Pos
-//line experiments/goast/scanner/scanner.gom:38
+//line scanner/scanner.gom:38
 	EndPosValid bool
-//line experiments/goast/scanner/scanner.gom:39
+//line scanner/scanner.gom:39
 	EndPos token.Pos
-//line experiments/goast/scanner/scanner.gom:40
+//line scanner/scanner.gom:40
 	ErrorCount int64
-//line experiments/goast/scanner/scanner.gom:41
+//line scanner/scanner.gom:41
 	ErrorsRev list.List[ScanError]
-//line experiments/goast/scanner/scanner.gom:26
+//line scanner/scanner.gom:26
 }
 
-//line experiments/goast/scanner/scanner.gom:26
+//line scanner/scanner.gom:26
 func gomShowInit_ScannerState() {
-//line experiments/goast/scanner/scanner.gom:26
+//line scanner/scanner.gom:26
 	_ = rt.RegisterShowRecord(rt.TypeOf[ScannerState](), false, "file", "dir", "src", "scan_comments", "dont_insert_semis", "ch", "offset", "rd_offset", "line_offset", "insert_semi", "nl_pos", "end_pos_valid", "end_pos", "error_count", "errors_rev")
-//line experiments/goast/scanner/scanner.gom:26
+//line scanner/scanner.gom:26
 }
 
-//line experiments/goast/scanner/scanner.gom:26
+//line scanner/scanner.gom:26
 var _ = func() bool { gomShowInit_ScannerState(); return true }()
 
-//line experiments/goast/scanner/scanner.gom:44
+//line scanner/scanner.gom:44
 func byteAt(s string, i int64) int64 {
-//line experiments/goast/scanner/scanner.gom:44
+//line scanner/scanner.gom:44
 	tmp1 := str.Get(i, s)
-//line experiments/goast/scanner/scanner.gom:45
+//line scanner/scanner.gom:45
 	switch v := tmp1.(type) {
-//line experiments/goast/scanner/scanner.gom:45
+//line scanner/scanner.gom:45
 	case option.Option_Some[byte]:
-//line experiments/goast/scanner/scanner.gom:45
+//line scanner/scanner.gom:45
 		return int64(v.V0)
-//line experiments/goast/scanner/scanner.gom:45
+//line scanner/scanner.gom:45
 	case option.Option_None[byte]:
-//line experiments/goast/scanner/scanner.gom:46
+//line scanner/scanner.gom:46
 		return 0
-//line experiments/goast/scanner/scanner.gom:46
+//line scanner/scanner.gom:46
 	default:
-//line experiments/goast/scanner/scanner.gom:44
+//line scanner/scanner.gom:44
 		panic(rt.InvalidVariant("Option", tmp1))
-//line experiments/goast/scanner/scanner.gom:45
+//line scanner/scanner.gom:45
 	}
-//line experiments/goast/scanner/scanner.gom:44
+//line scanner/scanner.gom:44
 }
 
-//line experiments/goast/scanner/scanner.gom:49
+//line scanner/scanner.gom:49
 func byteIs(s string, i, want int64) bool {
-//line experiments/goast/scanner/scanner.gom:49
+//line scanner/scanner.gom:49
 	tmp4 := byteAt(s, i)
-//line experiments/goast/scanner/scanner.gom:49
+//line scanner/scanner.gom:49
 	return tmp4 == want
-//line experiments/goast/scanner/scanner.gom:49
+//line scanner/scanner.gom:49
 }
 
-//line experiments/goast/scanner/scanner.gom:51
+//line scanner/scanner.gom:51
 func lower(ch int32) int32 {
-//line experiments/goast/scanner/scanner.gom:51
+//line scanner/scanner.gom:51
 	return 32 | ch
-//line experiments/goast/scanner/scanner.gom:51
+//line scanner/scanner.gom:51
 }
 
-//line experiments/goast/scanner/scanner.gom:53
+//line scanner/scanner.gom:53
 func isDecimal(ch int32) bool {
-//line experiments/goast/scanner/scanner.gom:53
+//line scanner/scanner.gom:53
 	tmp5 := 48 <= ch
-//line experiments/goast/scanner/scanner.gom:53
+//line scanner/scanner.gom:53
 	if tmp5 {
-//line experiments/goast/scanner/scanner.gom:53
+//line scanner/scanner.gom:53
 		return ch <= 57
-//line experiments/goast/scanner/scanner.gom:53
+//line scanner/scanner.gom:53
 	} else {
-//line experiments/goast/scanner/scanner.gom:53
+//line scanner/scanner.gom:53
 		return false
-//line experiments/goast/scanner/scanner.gom:53
+//line scanner/scanner.gom:53
 	}
-//line experiments/goast/scanner/scanner.gom:53
+//line scanner/scanner.gom:53
 }
 
-//line experiments/goast/scanner/scanner.gom:55
+//line scanner/scanner.gom:55
 func isHex(ch int32) bool {
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 	tmp6 := 48 <= ch
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 	var tmp7 bool
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 	if tmp6 {
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 		tmp7 = ch <= 57
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 	} else {
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 		tmp7 = false
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 	}
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 	if tmp7 {
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 		return true
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 	} else {
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 		tmp8 := lower(ch)
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 		tmp9 := 97 <= tmp8
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 		if tmp9 {
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 			tmp10 := lower(ch)
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 			return tmp10 <= 102
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 		} else {
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 			return false
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 		}
-//line experiments/goast/scanner/scanner.gom:56
+//line scanner/scanner.gom:56
 	}
-//line experiments/goast/scanner/scanner.gom:55
+//line scanner/scanner.gom:55
 }
 
-//line experiments/goast/scanner/scanner.gom:58
+//line scanner/scanner.gom:58
 func isLetter(ch int32) bool {
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	tmp11 := lower(ch)
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	tmp12 := 97 <= tmp11
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	var tmp14 bool
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	if tmp12 {
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 		tmp13 := lower(ch)
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 		tmp14 = tmp13 <= 122
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	} else {
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 		tmp14 = false
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	}
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	var tmp15 bool
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	if tmp14 {
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 		tmp15 = true
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	} else {
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 		tmp15 = ch == 95
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	}
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	if tmp15 {
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 		return true
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	} else {
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 		tmp16 := ch >= 128
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 		if tmp16 {
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 			return unicode.IsLetter(ch)
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 		} else {
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 			return false
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 		}
-//line experiments/goast/scanner/scanner.gom:59
+//line scanner/scanner.gom:59
 	}
-//line experiments/goast/scanner/scanner.gom:58
+//line scanner/scanner.gom:58
 }
 
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 func isDigit(ch int32) bool {
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 	tmp17 := isDecimal(ch)
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 	if tmp17 {
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 		return true
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 	} else {
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 		tmp18 := ch >= 128
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 		if tmp18 {
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 			return unicode.IsDigit(ch)
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 		} else {
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 			return false
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 		}
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 	}
-//line experiments/goast/scanner/scanner.gom:61
+//line scanner/scanner.gom:61
 }
 
-//line experiments/goast/scanner/scanner.gom:63
+//line scanner/scanner.gom:63
 func addError(sc *ScannerState, offs int64, msg string) struct{} {
-//line experiments/goast/scanner/scanner.gom:64
+//line scanner/scanner.gom:64
 	s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:65
+//line scanner/scanner.gom:65
 	tmp19 := int(offs)
-//line experiments/goast/scanner/scanner.gom:65
+//line scanner/scanner.gom:65
 	tmp20 := s.File.Pos(tmp19)
-//line experiments/goast/scanner/scanner.gom:65
+//line scanner/scanner.gom:65
 	pos := s.File.Position(tmp20)
-//line experiments/goast/scanner/scanner.gom:66
+//line scanner/scanner.gom:66
 	err := ScanError{Pos: pos, Message: msg}
-//line experiments/goast/scanner/scanner.gom:67
+//line scanner/scanner.gom:67
 	tmp21 := s.ErrorCount + 1
-//line experiments/goast/scanner/scanner.gom:67
+//line scanner/scanner.gom:67
 	tmp22 := append(list.List[ScanError]{err}, s.ErrorsRev...)
-//line experiments/goast/scanner/scanner.gom:67
+//line scanner/scanner.gom:67
 	var tmp23 ScannerState
-//line experiments/goast/scanner/scanner.gom:67
+//line scanner/scanner.gom:67
 	u := s
-//line experiments/goast/scanner/scanner.gom:67
+//line scanner/scanner.gom:67
 	u.ErrorCount = tmp21
-//line experiments/goast/scanner/scanner.gom:67
+//line scanner/scanner.gom:67
 	u.ErrorsRev = tmp22
-//line experiments/goast/scanner/scanner.gom:67
+//line scanner/scanner.gom:67
 	tmp23 = u
-//line experiments/goast/scanner/scanner.gom:67
+//line scanner/scanner.gom:67
 	rt.RefSet[ScannerState](sc, tmp23)
-//line experiments/goast/scanner/scanner.gom:67
+//line scanner/scanner.gom:67
 	return struct{}{}
-//line experiments/goast/scanner/scanner.gom:63
+//line scanner/scanner.gom:63
 }
 
-//line experiments/goast/scanner/scanner.gom:70
+//line scanner/scanner.gom:70
 func next(sc *ScannerState) struct{} {
-//line experiments/goast/scanner/scanner.gom:71
+//line scanner/scanner.gom:71
 	s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:72
+//line scanner/scanner.gom:72
 	lenSrc := str.Length(s.Src)
-//line experiments/goast/scanner/scanner.gom:73
+//line scanner/scanner.gom:73
 	tmp28 := s.RdOffset < lenSrc
-//line experiments/goast/scanner/scanner.gom:73
+//line scanner/scanner.gom:73
 	if tmp28 {
-//line experiments/goast/scanner/scanner.gom:74
+//line scanner/scanner.gom:74
 		offset := s.RdOffset
-//line experiments/goast/scanner/scanner.gom:75
+//line scanner/scanner.gom:75
 		tmp29 := s.Ch == 10
-//line experiments/goast/scanner/scanner.gom:75
+//line scanner/scanner.gom:75
 		if tmp29 {
-//line experiments/goast/scanner/scanner.gom:75
+//line scanner/scanner.gom:75
 			tmp30 := int(offset)
-//line experiments/goast/scanner/scanner.gom:75
+//line scanner/scanner.gom:75
 			s.File.AddLine(tmp30)
-//line experiments/goast/scanner/scanner.gom:75
+//line scanner/scanner.gom:75
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:75
+//line scanner/scanner.gom:75
 		} else {
-//line experiments/goast/scanner/scanner.gom:75
+//line scanner/scanner.gom:75
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:75
+//line scanner/scanner.gom:75
 		}
-//line experiments/goast/scanner/scanner.gom:76
+//line scanner/scanner.gom:76
 		tail := str.Slice(s.RdOffset, lenSrc, s.Src)
-//line experiments/goast/scanner/scanner.gom:77
+//line scanner/scanner.gom:77
 		var tmp31 rt.Tuple2[int32, int64]
-//line experiments/goast/scanner/scanner.gom:77
+//line scanner/scanner.gom:77
 		a, b := utf8.DecodeRuneInString(tail)
-//line experiments/goast/scanner/scanner.gom:77
+//line scanner/scanner.gom:77
 		tmp31 = rt.Tuple2[int32, int64]{V0: a, V1: int64(b)}
-//line experiments/goast/scanner/scanner.gom:77
+//line scanner/scanner.gom:77
 		r := tmp31.V0
-//line experiments/goast/scanner/scanner.gom:77
+//line scanner/scanner.gom:77
 		w := tmp31.V1
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		tmp32 := int32(utf8.RuneError)
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		tmp33 := r == tmp32
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		var tmp34 bool
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		if tmp33 {
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 			tmp34 = w == 1
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		} else {
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 			tmp34 = false
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		}
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		var tmp35 bool
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		if tmp34 {
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 			tmp35 = offset == 0
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		} else {
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 			tmp35 = false
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		}
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		var tmp37 bool
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		if tmp35 {
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 			tmp36 := str.Length(tail)
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 			tmp37 = tmp36 >= 2
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		} else {
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 			tmp37 = false
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		}
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		var isUtf16 bool
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		if tmp37 {
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 			tmp38 := byteAt(tail, 0)
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 			tmp39 := tmp38 == 255
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 			var tmp41 bool
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 			if tmp39 {
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 				tmp40 := byteAt(tail, 1)
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 				tmp41 = tmp40 == 254
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 			} else {
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 				tmp41 = false
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 			}
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 			if tmp41 {
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 				isUtf16 = true
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 			} else {
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 				tmp42 := byteAt(tail, 0)
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 				tmp43 := tmp42 == 254
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 				if tmp43 {
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 					tmp44 := byteAt(tail, 1)
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 					isUtf16 = tmp44 == 255
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 				} else {
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 					isUtf16 = false
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 				}
-//line experiments/goast/scanner/scanner.gom:79
+//line scanner/scanner.gom:79
 			}
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		} else {
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 			isUtf16 = false
-//line experiments/goast/scanner/scanner.gom:78
+//line scanner/scanner.gom:78
 		}
-//line experiments/goast/scanner/scanner.gom:80
+//line scanner/scanner.gom:80
 		var consumed int64
-//line experiments/goast/scanner/scanner.gom:80
+//line scanner/scanner.gom:80
 		if isUtf16 {
-//line experiments/goast/scanner/scanner.gom:80
+//line scanner/scanner.gom:80
 			tmp45 := str.Length(tail)
-//line experiments/goast/scanner/scanner.gom:80
+//line scanner/scanner.gom:80
 			consumed = tmp45 + w
-//line experiments/goast/scanner/scanner.gom:80
+//line scanner/scanner.gom:80
 		} else {
-//line experiments/goast/scanner/scanner.gom:80
+//line scanner/scanner.gom:80
 			consumed = w
-//line experiments/goast/scanner/scanner.gom:80
+//line scanner/scanner.gom:80
 		}
-//line experiments/goast/scanner/scanner.gom:81
+//line scanner/scanner.gom:81
 		tmp46 := s.RdOffset + consumed
-//line experiments/goast/scanner/scanner.gom:81
+//line scanner/scanner.gom:81
 		var tmp47 ScannerState
-//line experiments/goast/scanner/scanner.gom:81
+//line scanner/scanner.gom:81
 		u1 := s
-//line experiments/goast/scanner/scanner.gom:81
+//line scanner/scanner.gom:81
 		u1.Ch = r
-//line experiments/goast/scanner/scanner.gom:81
+//line scanner/scanner.gom:81
 		u1.Offset = offset
-//line experiments/goast/scanner/scanner.gom:81
+//line scanner/scanner.gom:81
 		u1.RdOffset = tmp46
-//line experiments/goast/scanner/scanner.gom:81
+//line scanner/scanner.gom:81
 		tmp47 = u1
-//line experiments/goast/scanner/scanner.gom:81
+//line scanner/scanner.gom:81
 		rt.RefSet[ScannerState](sc, tmp47)
-//line experiments/goast/scanner/scanner.gom:82
+//line scanner/scanner.gom:82
 		tmp53 := r == 0
-//line experiments/goast/scanner/scanner.gom:82
+//line scanner/scanner.gom:82
 		if tmp53 {
-//line experiments/goast/scanner/scanner.gom:83
+//line scanner/scanner.gom:83
 			return addError(sc, offset, "illegal character NUL")
-//line experiments/goast/scanner/scanner.gom:82
+//line scanner/scanner.gom:82
 		} else {
-//line experiments/goast/scanner/scanner.gom:85
+//line scanner/scanner.gom:85
 			tmp50 := int32(utf8.RuneError)
-//line experiments/goast/scanner/scanner.gom:85
+//line scanner/scanner.gom:85
 			tmp51 := r == tmp50
-//line experiments/goast/scanner/scanner.gom:85
+//line scanner/scanner.gom:85
 			var tmp52 bool
-//line experiments/goast/scanner/scanner.gom:85
+//line scanner/scanner.gom:85
 			if tmp51 {
-//line experiments/goast/scanner/scanner.gom:85
+//line scanner/scanner.gom:85
 				tmp52 = w == 1
-//line experiments/goast/scanner/scanner.gom:85
+//line scanner/scanner.gom:85
 			} else {
-//line experiments/goast/scanner/scanner.gom:85
+//line scanner/scanner.gom:85
 				tmp52 = false
-//line experiments/goast/scanner/scanner.gom:85
+//line scanner/scanner.gom:85
 			}
-//line experiments/goast/scanner/scanner.gom:85
+//line scanner/scanner.gom:85
 			if tmp52 {
-//line experiments/goast/scanner/scanner.gom:86
+//line scanner/scanner.gom:86
 				if isUtf16 {
-//line experiments/goast/scanner/scanner.gom:87
+//line scanner/scanner.gom:87
 					return addError(sc, offset, "illegal UTF-8 encoding (got UTF-16)")
-//line experiments/goast/scanner/scanner.gom:86
+//line scanner/scanner.gom:86
 				} else {
-//line experiments/goast/scanner/scanner.gom:89
+//line scanner/scanner.gom:89
 					return addError(sc, offset, "illegal UTF-8 encoding")
-//line experiments/goast/scanner/scanner.gom:86
+//line scanner/scanner.gom:86
 				}
-//line experiments/goast/scanner/scanner.gom:85
+//line scanner/scanner.gom:85
 			} else {
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 				tmp48 := r == 65279
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 				var tmp49 bool
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 				if tmp48 {
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 					tmp49 = offset > 0
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 				} else {
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 					tmp49 = false
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 				}
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 				if tmp49 {
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 					return addError(sc, offset, "illegal byte order mark")
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 				} else {
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 					return struct{}{}
-//line experiments/goast/scanner/scanner.gom:92
+//line scanner/scanner.gom:92
 				}
-//line experiments/goast/scanner/scanner.gom:85
+//line scanner/scanner.gom:85
 			}
-//line experiments/goast/scanner/scanner.gom:82
+//line scanner/scanner.gom:82
 		}
-//line experiments/goast/scanner/scanner.gom:73
+//line scanner/scanner.gom:73
 	} else {
-//line experiments/goast/scanner/scanner.gom:96
+//line scanner/scanner.gom:96
 		offset1 := lenSrc
-//line experiments/goast/scanner/scanner.gom:97
+//line scanner/scanner.gom:97
 		tmp24 := s.Ch == 10
-//line experiments/goast/scanner/scanner.gom:97
+//line scanner/scanner.gom:97
 		if tmp24 {
-//line experiments/goast/scanner/scanner.gom:97
+//line scanner/scanner.gom:97
 			tmp25 := int(offset1)
-//line experiments/goast/scanner/scanner.gom:97
+//line scanner/scanner.gom:97
 			s.File.AddLine(tmp25)
-//line experiments/goast/scanner/scanner.gom:97
+//line scanner/scanner.gom:97
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:97
+//line scanner/scanner.gom:97
 		} else {
-//line experiments/goast/scanner/scanner.gom:97
+//line scanner/scanner.gom:97
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:97
+//line scanner/scanner.gom:97
 		}
-//line experiments/goast/scanner/scanner.gom:98
+//line scanner/scanner.gom:98
 		tmp26 := int32(-1)
-//line experiments/goast/scanner/scanner.gom:98
+//line scanner/scanner.gom:98
 		var tmp27 ScannerState
-//line experiments/goast/scanner/scanner.gom:98
+//line scanner/scanner.gom:98
 		u2 := s
-//line experiments/goast/scanner/scanner.gom:98
+//line scanner/scanner.gom:98
 		u2.Ch = tmp26
-//line experiments/goast/scanner/scanner.gom:98
+//line scanner/scanner.gom:98
 		u2.Offset = offset1
-//line experiments/goast/scanner/scanner.gom:98
+//line scanner/scanner.gom:98
 		tmp27 = u2
-//line experiments/goast/scanner/scanner.gom:98
+//line scanner/scanner.gom:98
 		rt.RefSet[ScannerState](sc, tmp27)
-//line experiments/goast/scanner/scanner.gom:98
+//line scanner/scanner.gom:98
 		return struct{}{}
-//line experiments/goast/scanner/scanner.gom:73
+//line scanner/scanner.gom:73
 	}
-//line experiments/goast/scanner/scanner.gom:70
+//line scanner/scanner.gom:70
 }
 
-//line experiments/goast/scanner/scanner.gom:102
+//line scanner/scanner.gom:102
 func peek(sc *ScannerState) int64 {
-//line experiments/goast/scanner/scanner.gom:103
+//line scanner/scanner.gom:103
 	s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:104
+//line scanner/scanner.gom:104
 	tmp54 := str.Length(s.Src)
-//line experiments/goast/scanner/scanner.gom:104
+//line scanner/scanner.gom:104
 	tmp55 := s.RdOffset < tmp54
-//line experiments/goast/scanner/scanner.gom:104
+//line scanner/scanner.gom:104
 	if tmp55 {
-//line experiments/goast/scanner/scanner.gom:104
+//line scanner/scanner.gom:104
 		return byteAt(s.Src, s.RdOffset)
-//line experiments/goast/scanner/scanner.gom:104
+//line scanner/scanner.gom:104
 	} else {
-//line experiments/goast/scanner/scanner.gom:104
+//line scanner/scanner.gom:104
 		return 0
-//line experiments/goast/scanner/scanner.gom:104
+//line scanner/scanner.gom:104
 	}
-//line experiments/goast/scanner/scanner.gom:102
+//line scanner/scanner.gom:102
 }
 
-//line experiments/goast/scanner/scanner.gom:107
+//line scanner/scanner.gom:107
 func InitScanner(file *token.File, src string, options ScanOptions) *ScannerState {
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 	tmp56 := file.Size()
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 	tmp57 := int64(tmp56)
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 	tmp58 := str.Length(src)
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 	tmp59 := tmp57 != tmp58
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 	if tmp59 {
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 		tmp60 := file.Size()
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 		tmp61 := int64(tmp60)
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 		tmp62 := str.Length(src)
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 		scannerPanicSize(tmp61, tmp62)
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 	} else {
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:108
+//line scanner/scanner.gom:108
 	}
-//line experiments/goast/scanner/scanner.gom:109
+//line scanner/scanner.gom:109
 	tmp63 := file.Name()
-//line experiments/goast/scanner/scanner.gom:109
+//line scanner/scanner.gom:109
 	var tmp64 rt.Tuple2[string, string]
-//line experiments/goast/scanner/scanner.gom:109
+//line scanner/scanner.gom:109
 	a1, b1 := filepath.Split(tmp63)
-//line experiments/goast/scanner/scanner.gom:109
+//line scanner/scanner.gom:109
 	tmp64 = rt.Tuple2[string, string]{V0: a1, V1: b1}
-//line experiments/goast/scanner/scanner.gom:109
+//line scanner/scanner.gom:109
 	dir := tmp64.V0
-//line experiments/goast/scanner/scanner.gom:109
+//line scanner/scanner.gom:109
 	_ = tmp64.V1
-//line experiments/goast/scanner/scanner.gom:125
+//line scanner/scanner.gom:125
 	tmp65 := list.List[ScanError]{}
-//line experiments/goast/scanner/scanner.gom:110
+//line scanner/scanner.gom:110
 	tmp66 := ScannerState{File: file, Dir: dir, Src: src, ScanComments: options.ScanComments, DontInsertSemis: options.DontInsertSemis, Ch: 32, Offset: 0, RdOffset: 0, LineOffset: 0, InsertSemi: false, NlPos: token.NoPos, EndPosValid: true, EndPos: token.NoPos, ErrorCount: 0, ErrorsRev: tmp65}
-//line experiments/goast/scanner/scanner.gom:110
+//line scanner/scanner.gom:110
 	sc := rt.RefNew[ScannerState](tmp66)
-//line experiments/goast/scanner/scanner.gom:127
+//line scanner/scanner.gom:127
 	next(sc)
-//line experiments/goast/scanner/scanner.gom:128
+//line scanner/scanner.gom:128
 	tmp67 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:128
+//line scanner/scanner.gom:128
 	tmp68 := tmp67.Ch == 65279
-//line experiments/goast/scanner/scanner.gom:128
+//line scanner/scanner.gom:128
 	if tmp68 {
-//line experiments/goast/scanner/scanner.gom:128
+//line scanner/scanner.gom:128
 		next(sc)
-//line experiments/goast/scanner/scanner.gom:128
+//line scanner/scanner.gom:128
 	} else {
-//line experiments/goast/scanner/scanner.gom:128
+//line scanner/scanner.gom:128
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:128
+//line scanner/scanner.gom:128
 	}
-//line experiments/goast/scanner/scanner.gom:129
+//line scanner/scanner.gom:129
 	return sc
-//line experiments/goast/scanner/scanner.gom:107
+//line scanner/scanner.gom:107
 }
 
-//line experiments/goast/scanner/scanner.gom:132
+//line scanner/scanner.gom:132
 func scanIdentLoop(sc *ScannerState) struct{} {
-//line experiments/goast/scanner/scanner.gom:132
+//line scanner/scanner.gom:132
 	for {
-//line experiments/goast/scanner/scanner.gom:133
+//line scanner/scanner.gom:133
 		tmp69 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:133
+//line scanner/scanner.gom:133
 		ch := tmp69.Ch
-//line experiments/goast/scanner/scanner.gom:134
+//line scanner/scanner.gom:134
 		tmp70 := isLetter(ch)
-//line experiments/goast/scanner/scanner.gom:134
+//line scanner/scanner.gom:134
 		var tmp71 bool
-//line experiments/goast/scanner/scanner.gom:134
+//line scanner/scanner.gom:134
 		if tmp70 {
-//line experiments/goast/scanner/scanner.gom:134
+//line scanner/scanner.gom:134
 			tmp71 = true
-//line experiments/goast/scanner/scanner.gom:134
+//line scanner/scanner.gom:134
 		} else {
-//line experiments/goast/scanner/scanner.gom:134
+//line scanner/scanner.gom:134
 			tmp71 = isDigit(ch)
-//line experiments/goast/scanner/scanner.gom:134
+//line scanner/scanner.gom:134
 		}
-//line experiments/goast/scanner/scanner.gom:134
+//line scanner/scanner.gom:134
 		if tmp71 {
-//line experiments/goast/scanner/scanner.gom:135
+//line scanner/scanner.gom:135
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:136
+//line scanner/scanner.gom:136
 			continue
-//line experiments/goast/scanner/scanner.gom:134
+//line scanner/scanner.gom:134
 		} else {
-//line experiments/goast/scanner/scanner.gom:138
+//line scanner/scanner.gom:138
 			return struct{}{}
-//line experiments/goast/scanner/scanner.gom:134
+//line scanner/scanner.gom:134
 		}
-//line experiments/goast/scanner/scanner.gom:132
+//line scanner/scanner.gom:132
 	}
-//line experiments/goast/scanner/scanner.gom:132
+//line scanner/scanner.gom:132
 }
 
-//line experiments/goast/scanner/scanner.gom:142
+//line scanner/scanner.gom:142
 func scanIdentifier(sc *ScannerState) string {
-//line experiments/goast/scanner/scanner.gom:143
+//line scanner/scanner.gom:143
 	s0 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:144
+//line scanner/scanner.gom:144
 	offs := s0.Offset
-//line experiments/goast/scanner/scanner.gom:145
+//line scanner/scanner.gom:145
 	next(sc)
-//line experiments/goast/scanner/scanner.gom:146
+//line scanner/scanner.gom:146
 	scanIdentLoop(sc)
-//line experiments/goast/scanner/scanner.gom:147
+//line scanner/scanner.gom:147
 	s1 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:148
+//line scanner/scanner.gom:148
 	return str.Slice(offs, s1.Offset, s1.Src)
-//line experiments/goast/scanner/scanner.gom:142
+//line scanner/scanner.gom:142
 }
 
-//line experiments/goast/scanner/scanner.gom:151
+//line scanner/scanner.gom:151
 func scanIdentOrKeyword(sc *ScannerState) rt.Tuple3[token.Token, string, bool] {
-//line experiments/goast/scanner/scanner.gom:152
+//line scanner/scanner.gom:152
 	lit := scanIdentifier(sc)
-//line experiments/goast/scanner/scanner.gom:153
+//line scanner/scanner.gom:153
 	tmp72 := str.Length(lit)
-//line experiments/goast/scanner/scanner.gom:153
+//line scanner/scanner.gom:153
 	tmp73 := tmp72 > 1
-//line experiments/goast/scanner/scanner.gom:153
+//line scanner/scanner.gom:153
 	if tmp73 {
-//line experiments/goast/scanner/scanner.gom:154
+//line scanner/scanner.gom:154
 		tok := token.Lookup(lit)
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		tmp74 := rt.Equal(tok, token.IDENT)
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		var tmp75 bool
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		if tmp74 {
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 			tmp75 = true
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		} else {
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 			tmp75 = rt.Equal(tok, token.BREAK)
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		}
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		var tmp76 bool
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		if tmp75 {
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 			tmp76 = true
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		} else {
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 			tmp76 = rt.Equal(tok, token.CONTINUE)
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		}
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		var tmp77 bool
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		if tmp76 {
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 			tmp77 = true
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		} else {
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 			tmp77 = rt.Equal(tok, token.FALLTHROUGH)
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		}
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		var insert bool
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		if tmp77 {
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 			insert = true
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		} else {
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 			insert = rt.Equal(tok, token.RETURN)
-//line experiments/goast/scanner/scanner.gom:155
+//line scanner/scanner.gom:155
 		}
-//line experiments/goast/scanner/scanner.gom:156
+//line scanner/scanner.gom:156
 		return rt.Tuple3[token.Token, string, bool]{V0: tok, V1: lit, V2: insert}
-//line experiments/goast/scanner/scanner.gom:153
+//line scanner/scanner.gom:153
 	} else {
-//line experiments/goast/scanner/scanner.gom:158
+//line scanner/scanner.gom:158
 		return rt.Tuple3[token.Token, string, bool]{V0: token.IDENT, V1: lit, V2: true}
-//line experiments/goast/scanner/scanner.gom:153
+//line scanner/scanner.gom:153
 	}
-//line experiments/goast/scanner/scanner.gom:151
+//line scanner/scanner.gom:151
 }
 
-//line experiments/goast/scanner/scanner.gom:162
+//line scanner/scanner.gom:162
 func skipWhitespace(sc *ScannerState) struct{} {
-//line experiments/goast/scanner/scanner.gom:162
+//line scanner/scanner.gom:162
 	for {
-//line experiments/goast/scanner/scanner.gom:163
+//line scanner/scanner.gom:163
 		s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		tmp78 := s.Ch == 32
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		var tmp79 bool
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		if tmp78 {
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 			tmp79 = true
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		} else {
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 			tmp79 = s.Ch == 9
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		}
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		var tmp81 bool
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		if tmp79 {
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 			tmp81 = true
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		} else {
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 			tmp80 := s.Ch == 10
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 			if tmp80 {
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 				tmp81 = !s.InsertSemi
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 			} else {
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 				tmp81 = false
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 			}
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		}
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		var tmp82 bool
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		if tmp81 {
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 			tmp82 = true
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		} else {
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 			tmp82 = s.Ch == 13
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		}
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		if tmp82 {
-//line experiments/goast/scanner/scanner.gom:165
+//line scanner/scanner.gom:165
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:166
+//line scanner/scanner.gom:166
 			continue
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		} else {
-//line experiments/goast/scanner/scanner.gom:168
+//line scanner/scanner.gom:168
 			return struct{}{}
-//line experiments/goast/scanner/scanner.gom:164
+//line scanner/scanner.gom:164
 		}
-//line experiments/goast/scanner/scanner.gom:162
+//line scanner/scanner.gom:162
 	}
-//line experiments/goast/scanner/scanner.gom:162
+//line scanner/scanner.gom:162
 }
 
-//line experiments/goast/scanner/scanner.gom:172
+//line scanner/scanner.gom:172
 func finishScan(sc *ScannerState, pos token.Pos, tok token.Token, lit string, insert bool) ScanToken {
-//line experiments/goast/scanner/scanner.gom:173
+//line scanner/scanner.gom:173
 	s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:174
+//line scanner/scanner.gom:174
 	tmp83 := !s.DontInsertSemis
-//line experiments/goast/scanner/scanner.gom:174
+//line scanner/scanner.gom:174
 	if tmp83 {
-//line experiments/goast/scanner/scanner.gom:174
+//line scanner/scanner.gom:174
 		var tmp84 ScannerState
-//line experiments/goast/scanner/scanner.gom:174
+//line scanner/scanner.gom:174
 		u3 := s
-//line experiments/goast/scanner/scanner.gom:174
+//line scanner/scanner.gom:174
 		u3.InsertSemi = insert
-//line experiments/goast/scanner/scanner.gom:174
+//line scanner/scanner.gom:174
 		tmp84 = u3
-//line experiments/goast/scanner/scanner.gom:174
+//line scanner/scanner.gom:174
 		rt.RefSet[ScannerState](sc, tmp84)
-//line experiments/goast/scanner/scanner.gom:174
+//line scanner/scanner.gom:174
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:174
+//line scanner/scanner.gom:174
 	} else {
-//line experiments/goast/scanner/scanner.gom:174
+//line scanner/scanner.gom:174
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:174
+//line scanner/scanner.gom:174
 	}
-//line experiments/goast/scanner/scanner.gom:175
+//line scanner/scanner.gom:175
 	return ScanToken{Pos: pos, Tok: tok, Lit: lit}
-//line experiments/goast/scanner/scanner.gom:172
+//line scanner/scanner.gom:172
 }
 
-//line experiments/goast/scanner/scanner.gom:178
+//line scanner/scanner.gom:178
 func scanEscapeDigits(sc *ScannerState, n, base, x int64) rt.Tuple2[bool, int64] {
-//line experiments/goast/scanner/scanner.gom:178
+//line scanner/scanner.gom:178
 	for {
-//line experiments/goast/scanner/scanner.gom:179
+//line scanner/scanner.gom:179
 		tmp92 := n == 0
-//line experiments/goast/scanner/scanner.gom:179
+//line scanner/scanner.gom:179
 		if tmp92 {
-//line experiments/goast/scanner/scanner.gom:180
+//line scanner/scanner.gom:180
 			return rt.Tuple2[bool, int64]{V0: true, V1: x}
-//line experiments/goast/scanner/scanner.gom:179
+//line scanner/scanner.gom:179
 		} else {
-//line experiments/goast/scanner/scanner.gom:182
+//line scanner/scanner.gom:182
 			s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:183
+//line scanner/scanner.gom:183
 			d := digitVal(s.Ch)
-//line experiments/goast/scanner/scanner.gom:184
+//line scanner/scanner.gom:184
 			tmp88 := d >= base
-//line experiments/goast/scanner/scanner.gom:184
+//line scanner/scanner.gom:184
 			if tmp88 {
-//line experiments/goast/scanner/scanner.gom:185
+//line scanner/scanner.gom:185
 				tmp91 := s.Ch < 0
-//line experiments/goast/scanner/scanner.gom:185
+//line scanner/scanner.gom:185
 				var msg string
-//line experiments/goast/scanner/scanner.gom:185
+//line scanner/scanner.gom:185
 				if tmp91 {
-//line experiments/goast/scanner/scanner.gom:185
+//line scanner/scanner.gom:185
 					msg = "escape sequence not terminated"
-//line experiments/goast/scanner/scanner.gom:185
+//line scanner/scanner.gom:185
 				} else {
-//line experiments/goast/scanner/scanner.gom:185
+//line scanner/scanner.gom:185
 					tmp89 := int32(s.Ch)
-//line experiments/goast/scanner/scanner.gom:185
+//line scanner/scanner.gom:185
 					tmp90 := any(tmp89)
-//line experiments/goast/scanner/scanner.gom:185
+//line scanner/scanner.gom:185
 					msg = fmt.Sprintf("illegal character %#U in escape sequence", tmp90)
-//line experiments/goast/scanner/scanner.gom:185
+//line scanner/scanner.gom:185
 				}
-//line experiments/goast/scanner/scanner.gom:186
+//line scanner/scanner.gom:186
 				addError(sc, s.Offset, msg)
-//line experiments/goast/scanner/scanner.gom:187
+//line scanner/scanner.gom:187
 				return rt.Tuple2[bool, int64]{V0: false, V1: x}
-//line experiments/goast/scanner/scanner.gom:184
+//line scanner/scanner.gom:184
 			} else {
-//line experiments/goast/scanner/scanner.gom:189
+//line scanner/scanner.gom:189
 				next(sc)
-//line experiments/goast/scanner/scanner.gom:190
+//line scanner/scanner.gom:190
 				tmp85 := n - 1
-//line experiments/goast/scanner/scanner.gom:190
+//line scanner/scanner.gom:190
 				tmp86 := x * base
-//line experiments/goast/scanner/scanner.gom:190
+//line scanner/scanner.gom:190
 				tmp87 := tmp86 + d
-//line experiments/goast/scanner/scanner.gom:190
+//line scanner/scanner.gom:190
 				n, x = tmp85, tmp87
-//line experiments/goast/scanner/scanner.gom:190
+//line scanner/scanner.gom:190
 				continue
-//line experiments/goast/scanner/scanner.gom:184
+//line scanner/scanner.gom:184
 			}
-//line experiments/goast/scanner/scanner.gom:179
+//line scanner/scanner.gom:179
 		}
-//line experiments/goast/scanner/scanner.gom:178
+//line scanner/scanner.gom:178
 	}
-//line experiments/goast/scanner/scanner.gom:178
+//line scanner/scanner.gom:178
 }
 
-//line experiments/goast/scanner/scanner.gom:194
+//line scanner/scanner.gom:194
 func digitVal(ch int32) int64 {
-//line experiments/goast/scanner/scanner.gom:195
+//line scanner/scanner.gom:195
 	tmp100 := 48 <= ch
-//line experiments/goast/scanner/scanner.gom:195
+//line scanner/scanner.gom:195
 	var tmp101 bool
-//line experiments/goast/scanner/scanner.gom:195
+//line scanner/scanner.gom:195
 	if tmp100 {
-//line experiments/goast/scanner/scanner.gom:195
+//line scanner/scanner.gom:195
 		tmp101 = ch <= 57
-//line experiments/goast/scanner/scanner.gom:195
+//line scanner/scanner.gom:195
 	} else {
-//line experiments/goast/scanner/scanner.gom:195
+//line scanner/scanner.gom:195
 		tmp101 = false
-//line experiments/goast/scanner/scanner.gom:195
+//line scanner/scanner.gom:195
 	}
-//line experiments/goast/scanner/scanner.gom:195
+//line scanner/scanner.gom:195
 	if tmp101 {
-//line experiments/goast/scanner/scanner.gom:196
+//line scanner/scanner.gom:196
 		tmp102 := int64(ch)
-//line experiments/goast/scanner/scanner.gom:196
+//line scanner/scanner.gom:196
 		return tmp102 - 48
-//line experiments/goast/scanner/scanner.gom:195
+//line scanner/scanner.gom:195
 	} else {
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 		tmp93 := lower(ch)
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 		tmp94 := 97 <= tmp93
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 		var tmp96 bool
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 		if tmp94 {
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 			tmp95 := lower(ch)
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 			tmp96 = tmp95 <= 102
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 		} else {
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 			tmp96 = false
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 		}
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 		if tmp96 {
-//line experiments/goast/scanner/scanner.gom:199
+//line scanner/scanner.gom:199
 			tmp97 := lower(ch)
-//line experiments/goast/scanner/scanner.gom:199
+//line scanner/scanner.gom:199
 			tmp98 := int64(tmp97)
-//line experiments/goast/scanner/scanner.gom:199
+//line scanner/scanner.gom:199
 			tmp99 := tmp98 - 97
-//line experiments/goast/scanner/scanner.gom:199
+//line scanner/scanner.gom:199
 			return tmp99 + 10
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 		} else {
-//line experiments/goast/scanner/scanner.gom:201
+//line scanner/scanner.gom:201
 			return 16
-//line experiments/goast/scanner/scanner.gom:198
+//line scanner/scanner.gom:198
 		}
-//line experiments/goast/scanner/scanner.gom:195
+//line scanner/scanner.gom:195
 	}
-//line experiments/goast/scanner/scanner.gom:194
+//line scanner/scanner.gom:194
 }
 
-//line experiments/goast/scanner/scanner.gom:205
+//line scanner/scanner.gom:205
 func scanEscape(sc *ScannerState, quote int32) bool {
-//line experiments/goast/scanner/scanner.gom:206
+//line scanner/scanner.gom:206
 	s0 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:207
+//line scanner/scanner.gom:207
 	offs := s0.Offset
-//line experiments/goast/scanner/scanner.gom:208
+//line scanner/scanner.gom:208
 	ch := s0.Ch
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	tmp116 := ch == 97
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	var tmp117 bool
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	if tmp116 {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp117 = true
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	} else {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp117 = ch == 98
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	}
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	var tmp118 bool
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	if tmp117 {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp118 = true
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	} else {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp118 = ch == 102
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	}
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	var tmp119 bool
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	if tmp118 {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp119 = true
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	} else {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp119 = ch == 110
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	}
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	var tmp120 bool
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	if tmp119 {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp120 = true
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	} else {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp120 = ch == 114
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	}
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	var tmp121 bool
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	if tmp120 {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp121 = true
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	} else {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp121 = ch == 116
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	}
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	var tmp122 bool
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	if tmp121 {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp122 = true
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	} else {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp122 = ch == 118
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	}
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	var tmp123 bool
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	if tmp122 {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp123 = true
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	} else {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp123 = ch == 92
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	}
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	var tmp124 bool
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	if tmp123 {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp124 = true
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	} else {
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 		tmp124 = ch == quote
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	}
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	if tmp124 {
-//line experiments/goast/scanner/scanner.gom:210
+//line scanner/scanner.gom:210
 		next(sc)
-//line experiments/goast/scanner/scanner.gom:211
+//line scanner/scanner.gom:211
 		return true
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	} else {
-//line experiments/goast/scanner/scanner.gom:214
+//line scanner/scanner.gom:214
 		tmp106 := 48 <= ch
-//line experiments/goast/scanner/scanner.gom:214
+//line scanner/scanner.gom:214
 		var tmp107 bool
-//line experiments/goast/scanner/scanner.gom:214
+//line scanner/scanner.gom:214
 		if tmp106 {
-//line experiments/goast/scanner/scanner.gom:214
+//line scanner/scanner.gom:214
 			tmp107 = ch <= 55
-//line experiments/goast/scanner/scanner.gom:214
+//line scanner/scanner.gom:214
 		} else {
-//line experiments/goast/scanner/scanner.gom:214
+//line scanner/scanner.gom:214
 			tmp107 = false
-//line experiments/goast/scanner/scanner.gom:214
+//line scanner/scanner.gom:214
 		}
-//line experiments/goast/scanner/scanner.gom:214
+//line scanner/scanner.gom:214
 		var tmp108 rt.Tuple4[int64, int64, int64, bool]
-//line experiments/goast/scanner/scanner.gom:214
+//line scanner/scanner.gom:214
 		if tmp107 {
-//line experiments/goast/scanner/scanner.gom:215
+//line scanner/scanner.gom:215
 			tmp108 = rt.Tuple4[int64, int64, int64, bool]{V0: 3, V1: 8, V2: 255, V3: false}
-//line experiments/goast/scanner/scanner.gom:214
+//line scanner/scanner.gom:214
 		} else {
-//line experiments/goast/scanner/scanner.gom:217
+//line scanner/scanner.gom:217
 			tmp105 := ch == 120
-//line experiments/goast/scanner/scanner.gom:217
+//line scanner/scanner.gom:217
 			if tmp105 {
-//line experiments/goast/scanner/scanner.gom:218
+//line scanner/scanner.gom:218
 				tmp108 = rt.Tuple4[int64, int64, int64, bool]{V0: 2, V1: 16, V2: 255, V3: true}
-//line experiments/goast/scanner/scanner.gom:217
+//line scanner/scanner.gom:217
 			} else {
-//line experiments/goast/scanner/scanner.gom:220
+//line scanner/scanner.gom:220
 				tmp104 := ch == 117
-//line experiments/goast/scanner/scanner.gom:220
+//line scanner/scanner.gom:220
 				if tmp104 {
-//line experiments/goast/scanner/scanner.gom:221
+//line scanner/scanner.gom:221
 					tmp108 = rt.Tuple4[int64, int64, int64, bool]{V0: 4, V1: 16, V2: 1114111, V3: true}
-//line experiments/goast/scanner/scanner.gom:220
+//line scanner/scanner.gom:220
 				} else {
-//line experiments/goast/scanner/scanner.gom:223
+//line scanner/scanner.gom:223
 					tmp103 := ch == 85
-//line experiments/goast/scanner/scanner.gom:223
+//line scanner/scanner.gom:223
 					if tmp103 {
-//line experiments/goast/scanner/scanner.gom:224
+//line scanner/scanner.gom:224
 						tmp108 = rt.Tuple4[int64, int64, int64, bool]{V0: 8, V1: 16, V2: 1114111, V3: true}
-//line experiments/goast/scanner/scanner.gom:223
+//line scanner/scanner.gom:223
 					} else {
-//line experiments/goast/scanner/scanner.gom:226
+//line scanner/scanner.gom:226
 						tmp108 = rt.Tuple4[int64, int64, int64, bool]{V0: 0, V1: 0, V2: 0, V3: false}
-//line experiments/goast/scanner/scanner.gom:223
+//line scanner/scanner.gom:223
 					}
-//line experiments/goast/scanner/scanner.gom:220
+//line scanner/scanner.gom:220
 				}
-//line experiments/goast/scanner/scanner.gom:217
+//line scanner/scanner.gom:217
 			}
-//line experiments/goast/scanner/scanner.gom:214
+//line scanner/scanner.gom:214
 		}
-//line experiments/goast/scanner/scanner.gom:213
+//line scanner/scanner.gom:213
 		n := tmp108.V0
-//line experiments/goast/scanner/scanner.gom:213
+//line scanner/scanner.gom:213
 		base := tmp108.V1
-//line experiments/goast/scanner/scanner.gom:213
+//line scanner/scanner.gom:213
 		max_ := tmp108.V2
-//line experiments/goast/scanner/scanner.gom:213
+//line scanner/scanner.gom:213
 		consumeFirst := tmp108.V3
-//line experiments/goast/scanner/scanner.gom:231
+//line scanner/scanner.gom:231
 		tmp114 := n == 0
-//line experiments/goast/scanner/scanner.gom:231
+//line scanner/scanner.gom:231
 		if tmp114 {
-//line experiments/goast/scanner/scanner.gom:232
+//line scanner/scanner.gom:232
 			tmp115 := ch < 0
-//line experiments/goast/scanner/scanner.gom:232
+//line scanner/scanner.gom:232
 			var msg string
-//line experiments/goast/scanner/scanner.gom:232
+//line scanner/scanner.gom:232
 			if tmp115 {
-//line experiments/goast/scanner/scanner.gom:232
+//line scanner/scanner.gom:232
 				msg = "escape sequence not terminated"
-//line experiments/goast/scanner/scanner.gom:232
+//line scanner/scanner.gom:232
 			} else {
-//line experiments/goast/scanner/scanner.gom:232
+//line scanner/scanner.gom:232
 				msg = "unknown escape sequence"
-//line experiments/goast/scanner/scanner.gom:232
+//line scanner/scanner.gom:232
 			}
-//line experiments/goast/scanner/scanner.gom:233
+//line scanner/scanner.gom:233
 			addError(sc, offs, msg)
-//line experiments/goast/scanner/scanner.gom:234
+//line scanner/scanner.gom:234
 			return false
-//line experiments/goast/scanner/scanner.gom:231
+//line scanner/scanner.gom:231
 		} else {
-//line experiments/goast/scanner/scanner.gom:236
+//line scanner/scanner.gom:236
 			if consumeFirst {
-//line experiments/goast/scanner/scanner.gom:236
+//line scanner/scanner.gom:236
 				next(sc)
-//line experiments/goast/scanner/scanner.gom:236
+//line scanner/scanner.gom:236
 			} else {
-//line experiments/goast/scanner/scanner.gom:236
+//line scanner/scanner.gom:236
 				_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:236
+//line scanner/scanner.gom:236
 			}
-//line experiments/goast/scanner/scanner.gom:237
+//line scanner/scanner.gom:237
 			tmp109 := scanEscapeDigits(sc, n, base, 0)
-//line experiments/goast/scanner/scanner.gom:237
+//line scanner/scanner.gom:237
 			ok := tmp109.V0
-//line experiments/goast/scanner/scanner.gom:237
+//line scanner/scanner.gom:237
 			x := tmp109.V1
-//line experiments/goast/scanner/scanner.gom:238
+//line scanner/scanner.gom:238
 			tmp113 := !ok
-//line experiments/goast/scanner/scanner.gom:238
+//line scanner/scanner.gom:238
 			if tmp113 {
-//line experiments/goast/scanner/scanner.gom:239
+//line scanner/scanner.gom:239
 				return false
-//line experiments/goast/scanner/scanner.gom:238
+//line scanner/scanner.gom:238
 			} else {
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 				tmp110 := x > max_
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 				var tmp112 bool
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 				if tmp110 {
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 					tmp112 = true
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 				} else {
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 					tmp111 := 55296 <= x
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 					if tmp111 {
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 						tmp112 = x < 57344
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 					} else {
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 						tmp112 = false
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 					}
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 				}
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 				if tmp112 {
-//line experiments/goast/scanner/scanner.gom:242
+//line scanner/scanner.gom:242
 					addError(sc, offs, "escape sequence is invalid Unicode code point")
-//line experiments/goast/scanner/scanner.gom:243
+//line scanner/scanner.gom:243
 					return false
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 				} else {
-//line experiments/goast/scanner/scanner.gom:245
+//line scanner/scanner.gom:245
 					return true
-//line experiments/goast/scanner/scanner.gom:241
+//line scanner/scanner.gom:241
 				}
-//line experiments/goast/scanner/scanner.gom:238
+//line scanner/scanner.gom:238
 			}
-//line experiments/goast/scanner/scanner.gom:231
+//line scanner/scanner.gom:231
 		}
-//line experiments/goast/scanner/scanner.gom:209
+//line scanner/scanner.gom:209
 	}
-//line experiments/goast/scanner/scanner.gom:205
+//line scanner/scanner.gom:205
 }
 
-//line experiments/goast/scanner/scanner.gom:252
+//line scanner/scanner.gom:252
 func scanRuneLoop(sc *ScannerState, offs, n int64, valid bool) rt.Tuple2[int64, bool] {
-//line experiments/goast/scanner/scanner.gom:252
+//line scanner/scanner.gom:252
 	for {
-//line experiments/goast/scanner/scanner.gom:253
+//line scanner/scanner.gom:253
 		s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:254
+//line scanner/scanner.gom:254
 		ch := s.Ch
-//line experiments/goast/scanner/scanner.gom:255
+//line scanner/scanner.gom:255
 		tmp129 := ch == 10
-//line experiments/goast/scanner/scanner.gom:255
+//line scanner/scanner.gom:255
 		var tmp130 bool
-//line experiments/goast/scanner/scanner.gom:255
+//line scanner/scanner.gom:255
 		if tmp129 {
-//line experiments/goast/scanner/scanner.gom:255
+//line scanner/scanner.gom:255
 			tmp130 = true
-//line experiments/goast/scanner/scanner.gom:255
+//line scanner/scanner.gom:255
 		} else {
-//line experiments/goast/scanner/scanner.gom:255
+//line scanner/scanner.gom:255
 			tmp130 = ch < 0
-//line experiments/goast/scanner/scanner.gom:255
+//line scanner/scanner.gom:255
 		}
-//line experiments/goast/scanner/scanner.gom:255
+//line scanner/scanner.gom:255
 		if tmp130 {
-//line experiments/goast/scanner/scanner.gom:256
+//line scanner/scanner.gom:256
 			if valid {
-//line experiments/goast/scanner/scanner.gom:256
+//line scanner/scanner.gom:256
 				addError(sc, offs, "rune literal not terminated")
-//line experiments/goast/scanner/scanner.gom:256
+//line scanner/scanner.gom:256
 			} else {
-//line experiments/goast/scanner/scanner.gom:256
+//line scanner/scanner.gom:256
 				_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:256
+//line scanner/scanner.gom:256
 			}
-//line experiments/goast/scanner/scanner.gom:257
+//line scanner/scanner.gom:257
 			return rt.Tuple2[int64, bool]{V0: n, V1: false}
-//line experiments/goast/scanner/scanner.gom:255
+//line scanner/scanner.gom:255
 		} else {
-//line experiments/goast/scanner/scanner.gom:259
+//line scanner/scanner.gom:259
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:260
+//line scanner/scanner.gom:260
 			tmp128 := ch == 39
-//line experiments/goast/scanner/scanner.gom:260
+//line scanner/scanner.gom:260
 			if tmp128 {
-//line experiments/goast/scanner/scanner.gom:261
+//line scanner/scanner.gom:261
 				return rt.Tuple2[int64, bool]{V0: n, V1: valid}
-//line experiments/goast/scanner/scanner.gom:260
+//line scanner/scanner.gom:260
 			} else {
-//line experiments/goast/scanner/scanner.gom:264
+//line scanner/scanner.gom:264
 				tmp125 := ch == 92
-//line experiments/goast/scanner/scanner.gom:264
+//line scanner/scanner.gom:264
 				var valid2 bool
-//line experiments/goast/scanner/scanner.gom:264
+//line scanner/scanner.gom:264
 				if tmp125 {
-//line experiments/goast/scanner/scanner.gom:265
+//line scanner/scanner.gom:265
 					tmp126 := scanEscape(sc, 39)
-//line experiments/goast/scanner/scanner.gom:265
+//line scanner/scanner.gom:265
 					valid2 = tmp126 && valid
-//line experiments/goast/scanner/scanner.gom:264
+//line scanner/scanner.gom:264
 				} else {
-//line experiments/goast/scanner/scanner.gom:267
+//line scanner/scanner.gom:267
 					valid2 = valid
-//line experiments/goast/scanner/scanner.gom:264
+//line scanner/scanner.gom:264
 				}
-//line experiments/goast/scanner/scanner.gom:269
+//line scanner/scanner.gom:269
 				tmp127 := n + 1
-//line experiments/goast/scanner/scanner.gom:269
+//line scanner/scanner.gom:269
 				n, valid = tmp127, valid2
-//line experiments/goast/scanner/scanner.gom:269
+//line scanner/scanner.gom:269
 				continue
-//line experiments/goast/scanner/scanner.gom:260
+//line scanner/scanner.gom:260
 			}
-//line experiments/goast/scanner/scanner.gom:255
+//line scanner/scanner.gom:255
 		}
-//line experiments/goast/scanner/scanner.gom:252
+//line scanner/scanner.gom:252
 	}
-//line experiments/goast/scanner/scanner.gom:252
+//line scanner/scanner.gom:252
 }
 
-//line experiments/goast/scanner/scanner.gom:274
+//line scanner/scanner.gom:274
 func scanRune(sc *ScannerState) string {
-//line experiments/goast/scanner/scanner.gom:275
+//line scanner/scanner.gom:275
 	s0 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:276
+//line scanner/scanner.gom:276
 	offs := s0.Offset - 1
-//line experiments/goast/scanner/scanner.gom:277
+//line scanner/scanner.gom:277
 	tmp131 := scanRuneLoop(sc, offs, 0, true)
-//line experiments/goast/scanner/scanner.gom:277
+//line scanner/scanner.gom:277
 	n := tmp131.V0
-//line experiments/goast/scanner/scanner.gom:277
+//line scanner/scanner.gom:277
 	valid := tmp131.V1
-//line experiments/goast/scanner/scanner.gom:278
+//line scanner/scanner.gom:278
 	var tmp132 bool
-//line experiments/goast/scanner/scanner.gom:278
+//line scanner/scanner.gom:278
 	if valid {
-//line experiments/goast/scanner/scanner.gom:278
+//line scanner/scanner.gom:278
 		tmp132 = n != 1
-//line experiments/goast/scanner/scanner.gom:278
+//line scanner/scanner.gom:278
 	} else {
-//line experiments/goast/scanner/scanner.gom:278
+//line scanner/scanner.gom:278
 		tmp132 = false
-//line experiments/goast/scanner/scanner.gom:278
+//line scanner/scanner.gom:278
 	}
-//line experiments/goast/scanner/scanner.gom:278
+//line scanner/scanner.gom:278
 	if tmp132 {
-//line experiments/goast/scanner/scanner.gom:278
+//line scanner/scanner.gom:278
 		addError(sc, offs, "illegal rune literal")
-//line experiments/goast/scanner/scanner.gom:278
+//line scanner/scanner.gom:278
 	} else {
-//line experiments/goast/scanner/scanner.gom:278
+//line scanner/scanner.gom:278
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:278
+//line scanner/scanner.gom:278
 	}
-//line experiments/goast/scanner/scanner.gom:279
+//line scanner/scanner.gom:279
 	s1 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:280
+//line scanner/scanner.gom:280
 	return str.Slice(offs, s1.Offset, s1.Src)
-//line experiments/goast/scanner/scanner.gom:274
+//line scanner/scanner.gom:274
 }
 
-//line experiments/goast/scanner/scanner.gom:283
+//line scanner/scanner.gom:283
 func scanStringLoop(sc *ScannerState, offs int64) struct{} {
-//line experiments/goast/scanner/scanner.gom:283
+//line scanner/scanner.gom:283
 	for {
-//line experiments/goast/scanner/scanner.gom:284
+//line scanner/scanner.gom:284
 		s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:285
+//line scanner/scanner.gom:285
 		ch := s.Ch
-//line experiments/goast/scanner/scanner.gom:286
+//line scanner/scanner.gom:286
 		tmp135 := ch == 10
-//line experiments/goast/scanner/scanner.gom:286
+//line scanner/scanner.gom:286
 		var tmp136 bool
-//line experiments/goast/scanner/scanner.gom:286
+//line scanner/scanner.gom:286
 		if tmp135 {
-//line experiments/goast/scanner/scanner.gom:286
+//line scanner/scanner.gom:286
 			tmp136 = true
-//line experiments/goast/scanner/scanner.gom:286
+//line scanner/scanner.gom:286
 		} else {
-//line experiments/goast/scanner/scanner.gom:286
+//line scanner/scanner.gom:286
 			tmp136 = ch < 0
-//line experiments/goast/scanner/scanner.gom:286
+//line scanner/scanner.gom:286
 		}
-//line experiments/goast/scanner/scanner.gom:286
+//line scanner/scanner.gom:286
 		if tmp136 {
-//line experiments/goast/scanner/scanner.gom:287
+//line scanner/scanner.gom:287
 			return addError(sc, offs, "string literal not terminated")
-//line experiments/goast/scanner/scanner.gom:286
+//line scanner/scanner.gom:286
 		} else {
-//line experiments/goast/scanner/scanner.gom:289
+//line scanner/scanner.gom:289
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:290
+//line scanner/scanner.gom:290
 			tmp134 := ch == 34
-//line experiments/goast/scanner/scanner.gom:290
+//line scanner/scanner.gom:290
 			if tmp134 {
-//line experiments/goast/scanner/scanner.gom:291
+//line scanner/scanner.gom:291
 				return struct{}{}
-//line experiments/goast/scanner/scanner.gom:290
+//line scanner/scanner.gom:290
 			} else {
-//line experiments/goast/scanner/scanner.gom:293
+//line scanner/scanner.gom:293
 				tmp133 := ch == 92
-//line experiments/goast/scanner/scanner.gom:293
+//line scanner/scanner.gom:293
 				if tmp133 {
-//line experiments/goast/scanner/scanner.gom:293
+//line scanner/scanner.gom:293
 					scanEscape(sc, 34)
-//line experiments/goast/scanner/scanner.gom:293
+//line scanner/scanner.gom:293
 					_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:293
+//line scanner/scanner.gom:293
 				} else {
-//line experiments/goast/scanner/scanner.gom:293
+//line scanner/scanner.gom:293
 					_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:293
+//line scanner/scanner.gom:293
 				}
-//line experiments/goast/scanner/scanner.gom:294
+//line scanner/scanner.gom:294
 				continue
-//line experiments/goast/scanner/scanner.gom:290
+//line scanner/scanner.gom:290
 			}
-//line experiments/goast/scanner/scanner.gom:286
+//line scanner/scanner.gom:286
 		}
-//line experiments/goast/scanner/scanner.gom:283
+//line scanner/scanner.gom:283
 	}
-//line experiments/goast/scanner/scanner.gom:283
+//line scanner/scanner.gom:283
 }
 
-//line experiments/goast/scanner/scanner.gom:299
+//line scanner/scanner.gom:299
 func scanString(sc *ScannerState) string {
-//line experiments/goast/scanner/scanner.gom:300
+//line scanner/scanner.gom:300
 	s0 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:301
+//line scanner/scanner.gom:301
 	offs := s0.Offset - 1
-//line experiments/goast/scanner/scanner.gom:302
+//line scanner/scanner.gom:302
 	scanStringLoop(sc, offs)
-//line experiments/goast/scanner/scanner.gom:303
+//line scanner/scanner.gom:303
 	s1 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:304
+//line scanner/scanner.gom:304
 	return str.Slice(offs, s1.Offset, s1.Src)
-//line experiments/goast/scanner/scanner.gom:299
+//line scanner/scanner.gom:299
 }
 
-//line experiments/goast/scanner/scanner.gom:307
+//line scanner/scanner.gom:307
 func scanRawStringLoop(sc *ScannerState, offs int64, hasCr bool) bool {
-//line experiments/goast/scanner/scanner.gom:307
+//line scanner/scanner.gom:307
 	for {
-//line experiments/goast/scanner/scanner.gom:308
+//line scanner/scanner.gom:308
 		s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:309
+//line scanner/scanner.gom:309
 		ch := s.Ch
-//line experiments/goast/scanner/scanner.gom:310
+//line scanner/scanner.gom:310
 		tmp139 := ch < 0
-//line experiments/goast/scanner/scanner.gom:310
+//line scanner/scanner.gom:310
 		if tmp139 {
-//line experiments/goast/scanner/scanner.gom:311
+//line scanner/scanner.gom:311
 			addError(sc, offs, "raw string literal not terminated")
-//line experiments/goast/scanner/scanner.gom:312
+//line scanner/scanner.gom:312
 			return hasCr
-//line experiments/goast/scanner/scanner.gom:310
+//line scanner/scanner.gom:310
 		} else {
-//line experiments/goast/scanner/scanner.gom:314
+//line scanner/scanner.gom:314
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:315
+//line scanner/scanner.gom:315
 			tmp138 := ch == 96
-//line experiments/goast/scanner/scanner.gom:315
+//line scanner/scanner.gom:315
 			if tmp138 {
-//line experiments/goast/scanner/scanner.gom:316
+//line scanner/scanner.gom:316
 				return hasCr
-//line experiments/goast/scanner/scanner.gom:315
+//line scanner/scanner.gom:315
 			} else {
-//line experiments/goast/scanner/scanner.gom:318
+//line scanner/scanner.gom:318
 				var tmp137 bool
-//line experiments/goast/scanner/scanner.gom:318
+//line scanner/scanner.gom:318
 				if hasCr {
-//line experiments/goast/scanner/scanner.gom:318
+//line scanner/scanner.gom:318
 					tmp137 = true
-//line experiments/goast/scanner/scanner.gom:318
+//line scanner/scanner.gom:318
 				} else {
-//line experiments/goast/scanner/scanner.gom:318
+//line scanner/scanner.gom:318
 					tmp137 = ch == 13
-//line experiments/goast/scanner/scanner.gom:318
+//line scanner/scanner.gom:318
 				}
-//line experiments/goast/scanner/scanner.gom:318
+//line scanner/scanner.gom:318
 				hasCr = tmp137
-//line experiments/goast/scanner/scanner.gom:318
+//line scanner/scanner.gom:318
 				continue
-//line experiments/goast/scanner/scanner.gom:315
+//line scanner/scanner.gom:315
 			}
-//line experiments/goast/scanner/scanner.gom:310
+//line scanner/scanner.gom:310
 		}
-//line experiments/goast/scanner/scanner.gom:307
+//line scanner/scanner.gom:307
 	}
-//line experiments/goast/scanner/scanner.gom:307
+//line scanner/scanner.gom:307
 }
 
-//line experiments/goast/scanner/scanner.gom:323
+//line scanner/scanner.gom:323
 func scanRawString(sc *ScannerState) string {
-//line experiments/goast/scanner/scanner.gom:324
+//line scanner/scanner.gom:324
 	s0 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:325
+//line scanner/scanner.gom:325
 	offs := s0.Offset - 1
-//line experiments/goast/scanner/scanner.gom:326
+//line scanner/scanner.gom:326
 	hasCr := scanRawStringLoop(sc, offs, false)
-//line experiments/goast/scanner/scanner.gom:327
+//line scanner/scanner.gom:327
 	s1 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:328
+//line scanner/scanner.gom:328
 	lit := str.Slice(offs, s1.Offset, s1.Src)
-//line experiments/goast/scanner/scanner.gom:329
+//line scanner/scanner.gom:329
 	if hasCr {
-//line experiments/goast/scanner/scanner.gom:329
+//line scanner/scanner.gom:329
 		return stripCr(lit, false)
-//line experiments/goast/scanner/scanner.gom:329
+//line scanner/scanner.gom:329
 	} else {
-//line experiments/goast/scanner/scanner.gom:329
+//line scanner/scanner.gom:329
 		return lit
-//line experiments/goast/scanner/scanner.gom:329
+//line scanner/scanner.gom:329
 	}
-//line experiments/goast/scanner/scanner.gom:323
+//line scanner/scanner.gom:323
 }
 
-//line experiments/goast/scanner/scanner.gom:332
+//line scanner/scanner.gom:332
 func scanLineCommentLoop(sc *ScannerState, numCr int64) int64 {
-//line experiments/goast/scanner/scanner.gom:332
+//line scanner/scanner.gom:332
 	for {
-//line experiments/goast/scanner/scanner.gom:333
+//line scanner/scanner.gom:333
 		s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:334
+//line scanner/scanner.gom:334
 		tmp140 := s.Ch != 10
-//line experiments/goast/scanner/scanner.gom:334
+//line scanner/scanner.gom:334
 		var tmp141 bool
-//line experiments/goast/scanner/scanner.gom:334
+//line scanner/scanner.gom:334
 		if tmp140 {
-//line experiments/goast/scanner/scanner.gom:334
+//line scanner/scanner.gom:334
 			tmp141 = s.Ch >= 0
-//line experiments/goast/scanner/scanner.gom:334
+//line scanner/scanner.gom:334
 		} else {
-//line experiments/goast/scanner/scanner.gom:334
+//line scanner/scanner.gom:334
 			tmp141 = false
-//line experiments/goast/scanner/scanner.gom:334
+//line scanner/scanner.gom:334
 		}
-//line experiments/goast/scanner/scanner.gom:334
+//line scanner/scanner.gom:334
 		if tmp141 {
-//line experiments/goast/scanner/scanner.gom:335
+//line scanner/scanner.gom:335
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:336
+//line scanner/scanner.gom:336
 			tmp142 := s.Ch == 13
-//line experiments/goast/scanner/scanner.gom:336
+//line scanner/scanner.gom:336
 			var tmp143 int64
-//line experiments/goast/scanner/scanner.gom:336
+//line scanner/scanner.gom:336
 			if tmp142 {
-//line experiments/goast/scanner/scanner.gom:336
+//line scanner/scanner.gom:336
 				tmp143 = 1
-//line experiments/goast/scanner/scanner.gom:336
+//line scanner/scanner.gom:336
 			} else {
-//line experiments/goast/scanner/scanner.gom:336
+//line scanner/scanner.gom:336
 				tmp143 = 0
-//line experiments/goast/scanner/scanner.gom:336
+//line scanner/scanner.gom:336
 			}
-//line experiments/goast/scanner/scanner.gom:336
+//line scanner/scanner.gom:336
 			tmp144 := numCr + tmp143
-//line experiments/goast/scanner/scanner.gom:336
+//line scanner/scanner.gom:336
 			numCr = tmp144
-//line experiments/goast/scanner/scanner.gom:336
+//line scanner/scanner.gom:336
 			continue
-//line experiments/goast/scanner/scanner.gom:334
+//line scanner/scanner.gom:334
 		} else {
-//line experiments/goast/scanner/scanner.gom:338
+//line scanner/scanner.gom:338
 			return numCr
-//line experiments/goast/scanner/scanner.gom:334
+//line scanner/scanner.gom:334
 		}
-//line experiments/goast/scanner/scanner.gom:332
+//line scanner/scanner.gom:332
 	}
-//line experiments/goast/scanner/scanner.gom:332
+//line scanner/scanner.gom:332
 }
 
-//line experiments/goast/scanner/scanner.gom:342
+//line scanner/scanner.gom:342
 func scanBlockCommentLoop(sc *ScannerState, numCr, nlOffset int64) rt.Tuple3[int64, int64, bool] {
-//line experiments/goast/scanner/scanner.gom:342
+//line scanner/scanner.gom:342
 	for {
-//line experiments/goast/scanner/scanner.gom:343
+//line scanner/scanner.gom:343
 		s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:344
+//line scanner/scanner.gom:344
 		tmp145 := s.Ch >= 0
-//line experiments/goast/scanner/scanner.gom:344
+//line scanner/scanner.gom:344
 		if tmp145 {
-//line experiments/goast/scanner/scanner.gom:345
+//line scanner/scanner.gom:345
 			ch := s.Ch
-//line experiments/goast/scanner/scanner.gom:346
+//line scanner/scanner.gom:346
 			tmp146 := ch == 13
-//line experiments/goast/scanner/scanner.gom:346
+//line scanner/scanner.gom:346
 			var tmp147 int64
-//line experiments/goast/scanner/scanner.gom:346
+//line scanner/scanner.gom:346
 			if tmp146 {
-//line experiments/goast/scanner/scanner.gom:346
+//line scanner/scanner.gom:346
 				tmp147 = 1
-//line experiments/goast/scanner/scanner.gom:346
+//line scanner/scanner.gom:346
 			} else {
-//line experiments/goast/scanner/scanner.gom:346
+//line scanner/scanner.gom:346
 				tmp147 = 0
-//line experiments/goast/scanner/scanner.gom:346
+//line scanner/scanner.gom:346
 			}
-//line experiments/goast/scanner/scanner.gom:346
+//line scanner/scanner.gom:346
 			numCr2 := numCr + tmp147
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 			tmp148 := ch == 10
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 			var tmp149 bool
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 			if tmp148 {
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 				tmp149 = nlOffset == 0
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 			} else {
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 				tmp149 = false
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 			}
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 			var nlOffset2 int64
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 			if tmp149 {
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 				nlOffset2 = s.Offset
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 			} else {
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 				nlOffset2 = nlOffset
-//line experiments/goast/scanner/scanner.gom:347
+//line scanner/scanner.gom:347
 			}
-//line experiments/goast/scanner/scanner.gom:348
+//line scanner/scanner.gom:348
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:349
+//line scanner/scanner.gom:349
 			tmp150 := ch == 42
-//line experiments/goast/scanner/scanner.gom:349
+//line scanner/scanner.gom:349
 			var tmp152 bool
-//line experiments/goast/scanner/scanner.gom:349
+//line scanner/scanner.gom:349
 			if tmp150 {
-//line experiments/goast/scanner/scanner.gom:349
+//line scanner/scanner.gom:349
 				tmp151 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:349
+//line scanner/scanner.gom:349
 				tmp152 = tmp151.Ch == 47
-//line experiments/goast/scanner/scanner.gom:349
+//line scanner/scanner.gom:349
 			} else {
-//line experiments/goast/scanner/scanner.gom:349
+//line scanner/scanner.gom:349
 				tmp152 = false
-//line experiments/goast/scanner/scanner.gom:349
+//line scanner/scanner.gom:349
 			}
-//line experiments/goast/scanner/scanner.gom:349
+//line scanner/scanner.gom:349
 			if tmp152 {
-//line experiments/goast/scanner/scanner.gom:350
+//line scanner/scanner.gom:350
 				next(sc)
-//line experiments/goast/scanner/scanner.gom:351
+//line scanner/scanner.gom:351
 				return rt.Tuple3[int64, int64, bool]{V0: numCr2, V1: nlOffset2, V2: true}
-//line experiments/goast/scanner/scanner.gom:349
+//line scanner/scanner.gom:349
 			} else {
-//line experiments/goast/scanner/scanner.gom:353
+//line scanner/scanner.gom:353
 				numCr, nlOffset = numCr2, nlOffset2
-//line experiments/goast/scanner/scanner.gom:353
+//line scanner/scanner.gom:353
 				continue
-//line experiments/goast/scanner/scanner.gom:349
+//line scanner/scanner.gom:349
 			}
-//line experiments/goast/scanner/scanner.gom:344
+//line scanner/scanner.gom:344
 		} else {
-//line experiments/goast/scanner/scanner.gom:356
+//line scanner/scanner.gom:356
 			return rt.Tuple3[int64, int64, bool]{V0: numCr, V1: nlOffset, V2: false}
-//line experiments/goast/scanner/scanner.gom:344
+//line scanner/scanner.gom:344
 		}
-//line experiments/goast/scanner/scanner.gom:342
+//line scanner/scanner.gom:342
 	}
-//line experiments/goast/scanner/scanner.gom:342
+//line scanner/scanner.gom:342
 }
 
-//line experiments/goast/scanner/scanner.gom:360
+//line scanner/scanner.gom:360
 func scanComment(sc *ScannerState) rt.Tuple2[string, int64] {
-//line experiments/goast/scanner/scanner.gom:361
+//line scanner/scanner.gom:361
 	s0 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:362
+//line scanner/scanner.gom:362
 	offs := s0.Offset - 1
-//line experiments/goast/scanner/scanner.gom:363
+//line scanner/scanner.gom:363
 	tmp162 := s0.Ch == 47
-//line experiments/goast/scanner/scanner.gom:363
+//line scanner/scanner.gom:363
 	if tmp162 {
-//line experiments/goast/scanner/scanner.gom:364
+//line scanner/scanner.gom:364
 		next(sc)
-//line experiments/goast/scanner/scanner.gom:365
+//line scanner/scanner.gom:365
 		numCr := scanLineCommentLoop(sc, 0)
-//line experiments/goast/scanner/scanner.gom:366
+//line scanner/scanner.gom:366
 		s1 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:367
+//line scanner/scanner.gom:367
 		tmp163 := s1.Ch == 10
-//line experiments/goast/scanner/scanner.gom:367
+//line scanner/scanner.gom:367
 		var tmp164 int64
-//line experiments/goast/scanner/scanner.gom:367
+//line scanner/scanner.gom:367
 		if tmp163 {
-//line experiments/goast/scanner/scanner.gom:367
+//line scanner/scanner.gom:367
 			tmp164 = 1
-//line experiments/goast/scanner/scanner.gom:367
+//line scanner/scanner.gom:367
 		} else {
-//line experiments/goast/scanner/scanner.gom:367
+//line scanner/scanner.gom:367
 			tmp164 = 0
-//line experiments/goast/scanner/scanner.gom:367
+//line scanner/scanner.gom:367
 		}
-//line experiments/goast/scanner/scanner.gom:367
+//line scanner/scanner.gom:367
 		nextPos := s1.Offset + tmp164
-//line experiments/goast/scanner/scanner.gom:368
+//line scanner/scanner.gom:368
 		raw := str.Slice(offs, s1.Offset, s1.Src)
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 		tmp165 := numCr > 0
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 		var tmp167 bool
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 		if tmp165 {
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 			tmp166 := str.Length(raw)
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 			tmp167 = tmp166 >= 2
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 		} else {
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 			tmp167 = false
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 		}
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 		var chopTrailingCr bool
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 		if tmp167 {
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 			tmp168 := str.Length(raw)
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 			tmp169 := tmp168 - 1
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 			tmp170 := byteAt(raw, tmp169)
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 			chopTrailingCr = tmp170 == 13
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 		} else {
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 			chopTrailingCr = false
-//line experiments/goast/scanner/scanner.gom:369
+//line scanner/scanner.gom:369
 		}
-//line experiments/goast/scanner/scanner.gom:370
+//line scanner/scanner.gom:370
 		var directiveLit string
-//line experiments/goast/scanner/scanner.gom:370
+//line scanner/scanner.gom:370
 		if chopTrailingCr {
-//line experiments/goast/scanner/scanner.gom:370
+//line scanner/scanner.gom:370
 			tmp171 := str.Length(raw)
-//line experiments/goast/scanner/scanner.gom:370
+//line scanner/scanner.gom:370
 			tmp172 := tmp171 - 1
-//line experiments/goast/scanner/scanner.gom:370
+//line scanner/scanner.gom:370
 			directiveLit = str.Slice(0, tmp172, raw)
-//line experiments/goast/scanner/scanner.gom:370
+//line scanner/scanner.gom:370
 		} else {
-//line experiments/goast/scanner/scanner.gom:370
+//line scanner/scanner.gom:370
 			directiveLit = raw
-//line experiments/goast/scanner/scanner.gom:370
+//line scanner/scanner.gom:370
 		}
-//line experiments/goast/scanner/scanner.gom:371
+//line scanner/scanner.gom:371
 		var numCr2 int64
-//line experiments/goast/scanner/scanner.gom:371
+//line scanner/scanner.gom:371
 		if chopTrailingCr {
-//line experiments/goast/scanner/scanner.gom:371
+//line scanner/scanner.gom:371
 			numCr2 = numCr - 1
-//line experiments/goast/scanner/scanner.gom:371
+//line scanner/scanner.gom:371
 		} else {
-//line experiments/goast/scanner/scanner.gom:371
+//line scanner/scanner.gom:371
 			numCr2 = numCr
-//line experiments/goast/scanner/scanner.gom:371
+//line scanner/scanner.gom:371
 		}
-//line experiments/goast/scanner/scanner.gom:372
+//line scanner/scanner.gom:372
 		tmp173 := numCr2 > 0
-//line experiments/goast/scanner/scanner.gom:372
+//line scanner/scanner.gom:372
 		var lit string
-//line experiments/goast/scanner/scanner.gom:372
+//line scanner/scanner.gom:372
 		if tmp173 {
-//line experiments/goast/scanner/scanner.gom:372
+//line scanner/scanner.gom:372
 			lit = stripCr(directiveLit, false)
-//line experiments/goast/scanner/scanner.gom:372
+//line scanner/scanner.gom:372
 		} else {
-//line experiments/goast/scanner/scanner.gom:372
+//line scanner/scanner.gom:372
 			lit = directiveLit
-//line experiments/goast/scanner/scanner.gom:372
+//line scanner/scanner.gom:372
 		}
-//line experiments/goast/scanner/scanner.gom:373
+//line scanner/scanner.gom:373
 		tmp174 := byteIs(directiveLit, 1, 42)
-//line experiments/goast/scanner/scanner.gom:373
+//line scanner/scanner.gom:373
 		var tmp175 bool
-//line experiments/goast/scanner/scanner.gom:373
+//line scanner/scanner.gom:373
 		if tmp174 {
-//line experiments/goast/scanner/scanner.gom:373
+//line scanner/scanner.gom:373
 			tmp175 = true
-//line experiments/goast/scanner/scanner.gom:373
+//line scanner/scanner.gom:373
 		} else {
-//line experiments/goast/scanner/scanner.gom:373
+//line scanner/scanner.gom:373
 			tmp175 = offs == s1.LineOffset
-//line experiments/goast/scanner/scanner.gom:373
+//line scanner/scanner.gom:373
 		}
-//line experiments/goast/scanner/scanner.gom:373
+//line scanner/scanner.gom:373
 		if tmp175 {
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 			tmp176 := str.Length(directiveLit)
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 			tmp177 := tmp176 >= 7
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 			var tmp179 bool
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 			if tmp177 {
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 				tmp178 := str.Slice(2, 7, directiveLit)
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 				tmp179 = tmp178 == "line "
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 			} else {
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 				tmp179 = false
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 			}
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 			if tmp179 {
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 				updateLineInfo(sc, nextPos, offs, directiveLit)
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 			} else {
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 				_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:374
+//line scanner/scanner.gom:374
 			}
-//line experiments/goast/scanner/scanner.gom:373
+//line scanner/scanner.gom:373
 		} else {
-//line experiments/goast/scanner/scanner.gom:376
+//line scanner/scanner.gom:376
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:373
+//line scanner/scanner.gom:373
 		}
-//line experiments/goast/scanner/scanner.gom:378
+//line scanner/scanner.gom:378
 		return rt.Tuple2[string, int64]{V0: lit, V1: 0}
-//line experiments/goast/scanner/scanner.gom:363
+//line scanner/scanner.gom:363
 	} else {
-//line experiments/goast/scanner/scanner.gom:380
+//line scanner/scanner.gom:380
 		next(sc)
-//line experiments/goast/scanner/scanner.gom:381
+//line scanner/scanner.gom:381
 		tmp153 := scanBlockCommentLoop(sc, 0, 0)
-//line experiments/goast/scanner/scanner.gom:381
+//line scanner/scanner.gom:381
 		numCr1 := tmp153.V0
-//line experiments/goast/scanner/scanner.gom:381
+//line scanner/scanner.gom:381
 		nlOffset := tmp153.V1
-//line experiments/goast/scanner/scanner.gom:381
+//line scanner/scanner.gom:381
 		closed := tmp153.V2
-//line experiments/goast/scanner/scanner.gom:382
+//line scanner/scanner.gom:382
 		tmp154 := !closed
-//line experiments/goast/scanner/scanner.gom:382
+//line scanner/scanner.gom:382
 		if tmp154 {
-//line experiments/goast/scanner/scanner.gom:382
+//line scanner/scanner.gom:382
 			addError(sc, offs, "comment not terminated")
-//line experiments/goast/scanner/scanner.gom:382
+//line scanner/scanner.gom:382
 		} else {
-//line experiments/goast/scanner/scanner.gom:382
+//line scanner/scanner.gom:382
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:382
+//line scanner/scanner.gom:382
 		}
-//line experiments/goast/scanner/scanner.gom:383
+//line scanner/scanner.gom:383
 		s11 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:384
+//line scanner/scanner.gom:384
 		raw1 := str.Slice(offs, s11.Offset, s11.Src)
-//line experiments/goast/scanner/scanner.gom:385
+//line scanner/scanner.gom:385
 		tmp155 := numCr1 > 0
-//line experiments/goast/scanner/scanner.gom:385
+//line scanner/scanner.gom:385
 		var lit1 string
-//line experiments/goast/scanner/scanner.gom:385
+//line scanner/scanner.gom:385
 		if tmp155 {
-//line experiments/goast/scanner/scanner.gom:385
+//line scanner/scanner.gom:385
 			lit1 = stripCr(raw1, true)
-//line experiments/goast/scanner/scanner.gom:385
+//line scanner/scanner.gom:385
 		} else {
-//line experiments/goast/scanner/scanner.gom:385
+//line scanner/scanner.gom:385
 			lit1 = raw1
-//line experiments/goast/scanner/scanner.gom:385
+//line scanner/scanner.gom:385
 		}
-//line experiments/goast/scanner/scanner.gom:386
+//line scanner/scanner.gom:386
 		var nextPos1 int64
-//line experiments/goast/scanner/scanner.gom:386
+//line scanner/scanner.gom:386
 		if closed {
-//line experiments/goast/scanner/scanner.gom:386
+//line scanner/scanner.gom:386
 			nextPos1 = s11.Offset
-//line experiments/goast/scanner/scanner.gom:386
+//line scanner/scanner.gom:386
 		} else {
-//line experiments/goast/scanner/scanner.gom:386
+//line scanner/scanner.gom:386
 			nextPos1 = -1
-//line experiments/goast/scanner/scanner.gom:386
+//line scanner/scanner.gom:386
 		}
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 		var tmp157 bool
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 		if closed {
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 			tmp156 := offs == s11.LineOffset
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 			if tmp156 {
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 				tmp157 = true
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 			} else {
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 				tmp157 = byteIs(raw1, 1, 42)
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 			}
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 		} else {
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 			tmp157 = false
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 		}
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 		if tmp157 {
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 			tmp158 := str.Length(raw1)
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 			tmp159 := tmp158 >= 7
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 			var tmp161 bool
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 			if tmp159 {
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 				tmp160 := str.Slice(2, 7, raw1)
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 				tmp161 = tmp160 == "line "
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 			} else {
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 				tmp161 = false
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 			}
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 			if tmp161 {
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 				updateLineInfo(sc, nextPos1, offs, raw1)
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 			} else {
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 				_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:388
+//line scanner/scanner.gom:388
 			}
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 		} else {
-//line experiments/goast/scanner/scanner.gom:390
+//line scanner/scanner.gom:390
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:387
+//line scanner/scanner.gom:387
 		}
-//line experiments/goast/scanner/scanner.gom:392
+//line scanner/scanner.gom:392
 		return rt.Tuple2[string, int64]{V0: lit1, V1: nlOffset}
-//line experiments/goast/scanner/scanner.gom:363
+//line scanner/scanner.gom:363
 	}
-//line experiments/goast/scanner/scanner.gom:360
+//line scanner/scanner.gom:360
 }
 
-//line experiments/goast/scanner/scanner.gom:396
+//line scanner/scanner.gom:396
 func trailingDigits(text string) rt.Tuple3[int64, int64, bool] {
-//line experiments/goast/scanner/scanner.gom:397
+//line scanner/scanner.gom:397
 	tmp180 := byte(58)
-//line experiments/goast/scanner/scanner.gom:397
+//line scanner/scanner.gom:397
 	i := lastIndexByte(text, tmp180)
-//line experiments/goast/scanner/scanner.gom:398
+//line scanner/scanner.gom:398
 	tmp186 := i < 0
-//line experiments/goast/scanner/scanner.gom:398
+//line scanner/scanner.gom:398
 	if tmp186 {
-//line experiments/goast/scanner/scanner.gom:399
+//line scanner/scanner.gom:399
 		return rt.Tuple3[int64, int64, bool]{V0: 0, V1: 0, V2: false}
-//line experiments/goast/scanner/scanner.gom:398
+//line scanner/scanner.gom:398
 	} else {
-//line experiments/goast/scanner/scanner.gom:401
+//line scanner/scanner.gom:401
 		tmp181 := i + 1
-//line experiments/goast/scanner/scanner.gom:401
+//line scanner/scanner.gom:401
 		tmp182 := str.Length(text)
-//line experiments/goast/scanner/scanner.gom:401
+//line scanner/scanner.gom:401
 		tmp183 := str.Slice(tmp181, tmp182, text)
-//line experiments/goast/scanner/scanner.gom:401
+//line scanner/scanner.gom:401
 		tmp184 := parseUint10(tmp183)
-//line experiments/goast/scanner/scanner.gom:401
+//line scanner/scanner.gom:401
 		n := tmp184.V0
-//line experiments/goast/scanner/scanner.gom:401
+//line scanner/scanner.gom:401
 		ok := tmp184.V1
-//line experiments/goast/scanner/scanner.gom:402
+//line scanner/scanner.gom:402
 		tmp185 := i + 1
-//line experiments/goast/scanner/scanner.gom:402
+//line scanner/scanner.gom:402
 		return rt.Tuple3[int64, int64, bool]{V0: tmp185, V1: n, V2: ok}
-//line experiments/goast/scanner/scanner.gom:398
+//line scanner/scanner.gom:398
 	}
-//line experiments/goast/scanner/scanner.gom:396
+//line scanner/scanner.gom:396
 }
 
-//line experiments/goast/scanner/scanner.gom:406
+//line scanner/scanner.gom:406
 func updateLineInfo(sc *ScannerState, nextPos, offs int64, input string) struct{} {
-//line experiments/goast/scanner/scanner.gom:407
+//line scanner/scanner.gom:407
 	tmp187 := byteIs(input, 1, 42)
-//line experiments/goast/scanner/scanner.gom:407
+//line scanner/scanner.gom:407
 	var text0 string
-//line experiments/goast/scanner/scanner.gom:407
+//line scanner/scanner.gom:407
 	if tmp187 {
-//line experiments/goast/scanner/scanner.gom:407
+//line scanner/scanner.gom:407
 		tmp188 := str.Length(input)
-//line experiments/goast/scanner/scanner.gom:407
+//line scanner/scanner.gom:407
 		tmp189 := tmp188 - 2
-//line experiments/goast/scanner/scanner.gom:407
+//line scanner/scanner.gom:407
 		text0 = str.Slice(0, tmp189, input)
-//line experiments/goast/scanner/scanner.gom:407
+//line scanner/scanner.gom:407
 	} else {
-//line experiments/goast/scanner/scanner.gom:407
+//line scanner/scanner.gom:407
 		text0 = input
-//line experiments/goast/scanner/scanner.gom:407
+//line scanner/scanner.gom:407
 	}
-//line experiments/goast/scanner/scanner.gom:408
+//line scanner/scanner.gom:408
 	tmp190 := str.Length(text0)
-//line experiments/goast/scanner/scanner.gom:408
+//line scanner/scanner.gom:408
 	text1 := str.Slice(7, tmp190, text0)
-//line experiments/goast/scanner/scanner.gom:409
+//line scanner/scanner.gom:409
 	offs2 := offs + 7
-//line experiments/goast/scanner/scanner.gom:410
+//line scanner/scanner.gom:410
 	tmp191 := trailingDigits(text1)
-//line experiments/goast/scanner/scanner.gom:410
+//line scanner/scanner.gom:410
 	i0 := tmp191.V0
-//line experiments/goast/scanner/scanner.gom:410
+//line scanner/scanner.gom:410
 	n0 := tmp191.V1
-//line experiments/goast/scanner/scanner.gom:410
+//line scanner/scanner.gom:410
 	ok0 := tmp191.V2
-//line experiments/goast/scanner/scanner.gom:411
+//line scanner/scanner.gom:411
 	tmp238 := i0 == 0
-//line experiments/goast/scanner/scanner.gom:411
+//line scanner/scanner.gom:411
 	if tmp238 {
-//line experiments/goast/scanner/scanner.gom:412
+//line scanner/scanner.gom:412
 		return struct{}{}
-//line experiments/goast/scanner/scanner.gom:411
+//line scanner/scanner.gom:411
 	} else {
-//line experiments/goast/scanner/scanner.gom:414
+//line scanner/scanner.gom:414
 		tmp232 := !ok0
-//line experiments/goast/scanner/scanner.gom:414
+//line scanner/scanner.gom:414
 		if tmp232 {
-//line experiments/goast/scanner/scanner.gom:415
+//line scanner/scanner.gom:415
 			tmp233 := offs2 + i0
-//line experiments/goast/scanner/scanner.gom:415
+//line scanner/scanner.gom:415
 			tmp234 := str.Length(text1)
-//line experiments/goast/scanner/scanner.gom:415
+//line scanner/scanner.gom:415
 			tmp235 := str.Slice(i0, tmp234, text1)
-//line experiments/goast/scanner/scanner.gom:415
+//line scanner/scanner.gom:415
 			tmp236 := tmp235
-//line experiments/goast/scanner/scanner.gom:415
+//line scanner/scanner.gom:415
 			tmp237 := "invalid line number: " + tmp236
-//line experiments/goast/scanner/scanner.gom:415
+//line scanner/scanner.gom:415
 			return addError(sc, tmp233, tmp237)
-//line experiments/goast/scanner/scanner.gom:414
+//line scanner/scanner.gom:414
 		} else {
-//line experiments/goast/scanner/scanner.gom:417
+//line scanner/scanner.gom:417
 			maxLineCol := int64(1073741824)
-//line experiments/goast/scanner/scanner.gom:418
+//line scanner/scanner.gom:418
 			tmp192 := i0 - 1
-//line experiments/goast/scanner/scanner.gom:418
+//line scanner/scanner.gom:418
 			before0 := str.Slice(0, tmp192, text1)
-//line experiments/goast/scanner/scanner.gom:419
+//line scanner/scanner.gom:419
 			tmp193 := trailingDigits(before0)
-//line experiments/goast/scanner/scanner.gom:419
+//line scanner/scanner.gom:419
 			i1 := tmp193.V0
-//line experiments/goast/scanner/scanner.gom:419
+//line scanner/scanner.gom:419
 			n1 := tmp193.V1
-//line experiments/goast/scanner/scanner.gom:419
+//line scanner/scanner.gom:419
 			ok1 := tmp193.V2
-//line experiments/goast/scanner/scanner.gom:420
+//line scanner/scanner.gom:420
 			if ok1 {
-//line experiments/goast/scanner/scanner.gom:421
+//line scanner/scanner.gom:421
 				line := n1
-//line experiments/goast/scanner/scanner.gom:422
+//line scanner/scanner.gom:422
 				col := n0
-//line experiments/goast/scanner/scanner.gom:423
+//line scanner/scanner.gom:423
 				iLine := i1
-//line experiments/goast/scanner/scanner.gom:424
+//line scanner/scanner.gom:424
 				iCol := i0
-//line experiments/goast/scanner/scanner.gom:425
+//line scanner/scanner.gom:425
 				tmp225 := col == 0
-//line experiments/goast/scanner/scanner.gom:425
+//line scanner/scanner.gom:425
 				var tmp226 bool
-//line experiments/goast/scanner/scanner.gom:425
+//line scanner/scanner.gom:425
 				if tmp225 {
-//line experiments/goast/scanner/scanner.gom:425
+//line scanner/scanner.gom:425
 					tmp226 = true
-//line experiments/goast/scanner/scanner.gom:425
+//line scanner/scanner.gom:425
 				} else {
-//line experiments/goast/scanner/scanner.gom:425
+//line scanner/scanner.gom:425
 					tmp226 = col > maxLineCol
-//line experiments/goast/scanner/scanner.gom:425
+//line scanner/scanner.gom:425
 				}
-//line experiments/goast/scanner/scanner.gom:425
+//line scanner/scanner.gom:425
 				if tmp226 {
-//line experiments/goast/scanner/scanner.gom:426
+//line scanner/scanner.gom:426
 					tmp227 := offs2 + iCol
-//line experiments/goast/scanner/scanner.gom:426
+//line scanner/scanner.gom:426
 					tmp228 := str.Length(text1)
-//line experiments/goast/scanner/scanner.gom:426
+//line scanner/scanner.gom:426
 					tmp229 := str.Slice(iCol, tmp228, text1)
-//line experiments/goast/scanner/scanner.gom:426
+//line scanner/scanner.gom:426
 					tmp230 := tmp229
-//line experiments/goast/scanner/scanner.gom:426
+//line scanner/scanner.gom:426
 					tmp231 := "invalid column number: " + tmp230
-//line experiments/goast/scanner/scanner.gom:426
+//line scanner/scanner.gom:426
 					return addError(sc, tmp227, tmp231)
-//line experiments/goast/scanner/scanner.gom:425
+//line scanner/scanner.gom:425
 				} else {
-//line experiments/goast/scanner/scanner.gom:428
+//line scanner/scanner.gom:428
 					tmp207 := iCol - 1
-//line experiments/goast/scanner/scanner.gom:428
+//line scanner/scanner.gom:428
 					text2 := str.Slice(0, tmp207, text1)
-//line experiments/goast/scanner/scanner.gom:429
+//line scanner/scanner.gom:429
 					tmp218 := line == 0
-//line experiments/goast/scanner/scanner.gom:429
+//line scanner/scanner.gom:429
 					var tmp219 bool
-//line experiments/goast/scanner/scanner.gom:429
+//line scanner/scanner.gom:429
 					if tmp218 {
-//line experiments/goast/scanner/scanner.gom:429
+//line scanner/scanner.gom:429
 						tmp219 = true
-//line experiments/goast/scanner/scanner.gom:429
+//line scanner/scanner.gom:429
 					} else {
-//line experiments/goast/scanner/scanner.gom:429
+//line scanner/scanner.gom:429
 						tmp219 = line > maxLineCol
-//line experiments/goast/scanner/scanner.gom:429
+//line scanner/scanner.gom:429
 					}
-//line experiments/goast/scanner/scanner.gom:429
+//line scanner/scanner.gom:429
 					if tmp219 {
-//line experiments/goast/scanner/scanner.gom:430
+//line scanner/scanner.gom:430
 						tmp220 := offs2 + iLine
-//line experiments/goast/scanner/scanner.gom:430
+//line scanner/scanner.gom:430
 						tmp221 := str.Length(text2)
-//line experiments/goast/scanner/scanner.gom:430
+//line scanner/scanner.gom:430
 						tmp222 := str.Slice(iLine, tmp221, text2)
-//line experiments/goast/scanner/scanner.gom:430
+//line scanner/scanner.gom:430
 						tmp223 := tmp222
-//line experiments/goast/scanner/scanner.gom:430
+//line scanner/scanner.gom:430
 						tmp224 := "invalid line number: " + tmp223
-//line experiments/goast/scanner/scanner.gom:430
+//line scanner/scanner.gom:430
 						return addError(sc, tmp220, tmp224)
-//line experiments/goast/scanner/scanner.gom:429
+//line scanner/scanner.gom:429
 					} else {
-//line experiments/goast/scanner/scanner.gom:432
+//line scanner/scanner.gom:432
 						tmp208 := iLine - 1
-//line experiments/goast/scanner/scanner.gom:432
+//line scanner/scanner.gom:432
 						filename0 := str.Slice(0, tmp208, text2)
-//line experiments/goast/scanner/scanner.gom:433
+//line scanner/scanner.gom:433
 						s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:434
+//line scanner/scanner.gom:434
 						tmp210 := filename0 == ""
-//line experiments/goast/scanner/scanner.gom:434
+//line scanner/scanner.gom:434
 						var filename1 string
-//line experiments/goast/scanner/scanner.gom:434
+//line scanner/scanner.gom:434
 						if tmp210 {
-//line experiments/goast/scanner/scanner.gom:435
+//line scanner/scanner.gom:435
 							tmp211 := int(offs)
-//line experiments/goast/scanner/scanner.gom:435
+//line scanner/scanner.gom:435
 							tmp212 := s.File.Pos(tmp211)
-//line experiments/goast/scanner/scanner.gom:435
+//line scanner/scanner.gom:435
 							tmp213 := s.File.Position(tmp212)
-//line experiments/goast/scanner/scanner.gom:435
+//line scanner/scanner.gom:435
 							tmp214 := tmp213.Filename
-//line experiments/goast/scanner/scanner.gom:435
+//line scanner/scanner.gom:435
 							filename1 = tmp214
-//line experiments/goast/scanner/scanner.gom:434
+//line scanner/scanner.gom:434
 						} else {
-//line experiments/goast/scanner/scanner.gom:437
+//line scanner/scanner.gom:437
 							cleaned := filepath.Clean(filename0)
-//line experiments/goast/scanner/scanner.gom:438
+//line scanner/scanner.gom:438
 							tmp209 := filepath.IsAbs(cleaned)
-//line experiments/goast/scanner/scanner.gom:438
+//line scanner/scanner.gom:438
 							if tmp209 {
-//line experiments/goast/scanner/scanner.gom:438
+//line scanner/scanner.gom:438
 								filename1 = cleaned
-//line experiments/goast/scanner/scanner.gom:438
+//line scanner/scanner.gom:438
 							} else {
-//line experiments/goast/scanner/scanner.gom:438
+//line scanner/scanner.gom:438
 								filename1 = filepath.Join(s.Dir, cleaned)
-//line experiments/goast/scanner/scanner.gom:438
+//line scanner/scanner.gom:438
 							}
-//line experiments/goast/scanner/scanner.gom:434
+//line scanner/scanner.gom:434
 						}
-//line experiments/goast/scanner/scanner.gom:440
+//line scanner/scanner.gom:440
 						tmp215 := int(nextPos)
-//line experiments/goast/scanner/scanner.gom:440
+//line scanner/scanner.gom:440
 						tmp216 := int(line)
-//line experiments/goast/scanner/scanner.gom:440
+//line scanner/scanner.gom:440
 						tmp217 := int(col)
-//line experiments/goast/scanner/scanner.gom:440
+//line scanner/scanner.gom:440
 						s.File.AddLineColumnInfo(tmp215, filename1, tmp216, tmp217)
-//line experiments/goast/scanner/scanner.gom:440
+//line scanner/scanner.gom:440
 						return struct{}{}
-//line experiments/goast/scanner/scanner.gom:429
+//line scanner/scanner.gom:429
 					}
-//line experiments/goast/scanner/scanner.gom:425
+//line scanner/scanner.gom:425
 				}
-//line experiments/goast/scanner/scanner.gom:420
+//line scanner/scanner.gom:420
 			} else {
-//line experiments/goast/scanner/scanner.gom:444
+//line scanner/scanner.gom:444
 				line1 := n0
-//line experiments/goast/scanner/scanner.gom:445
+//line scanner/scanner.gom:445
 				tmp200 := line1 == 0
-//line experiments/goast/scanner/scanner.gom:445
+//line scanner/scanner.gom:445
 				var tmp201 bool
-//line experiments/goast/scanner/scanner.gom:445
+//line scanner/scanner.gom:445
 				if tmp200 {
-//line experiments/goast/scanner/scanner.gom:445
+//line scanner/scanner.gom:445
 					tmp201 = true
-//line experiments/goast/scanner/scanner.gom:445
+//line scanner/scanner.gom:445
 				} else {
-//line experiments/goast/scanner/scanner.gom:445
+//line scanner/scanner.gom:445
 					tmp201 = line1 > maxLineCol
-//line experiments/goast/scanner/scanner.gom:445
+//line scanner/scanner.gom:445
 				}
-//line experiments/goast/scanner/scanner.gom:445
+//line scanner/scanner.gom:445
 				if tmp201 {
-//line experiments/goast/scanner/scanner.gom:446
+//line scanner/scanner.gom:446
 					tmp202 := offs2 + i0
-//line experiments/goast/scanner/scanner.gom:446
+//line scanner/scanner.gom:446
 					tmp203 := str.Length(text1)
-//line experiments/goast/scanner/scanner.gom:446
+//line scanner/scanner.gom:446
 					tmp204 := str.Slice(i0, tmp203, text1)
-//line experiments/goast/scanner/scanner.gom:446
+//line scanner/scanner.gom:446
 					tmp205 := tmp204
-//line experiments/goast/scanner/scanner.gom:446
+//line scanner/scanner.gom:446
 					tmp206 := "invalid line number: " + tmp205
-//line experiments/goast/scanner/scanner.gom:446
+//line scanner/scanner.gom:446
 					return addError(sc, tmp202, tmp206)
-//line experiments/goast/scanner/scanner.gom:445
+//line scanner/scanner.gom:445
 				} else {
-//line experiments/goast/scanner/scanner.gom:448
+//line scanner/scanner.gom:448
 					tmp194 := i0 - 1
-//line experiments/goast/scanner/scanner.gom:448
+//line scanner/scanner.gom:448
 					filename01 := str.Slice(0, tmp194, text1)
-//line experiments/goast/scanner/scanner.gom:449
+//line scanner/scanner.gom:449
 					s1 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:450
+//line scanner/scanner.gom:450
 					tmp196 := filename01 == ""
-//line experiments/goast/scanner/scanner.gom:450
+//line scanner/scanner.gom:450
 					var filename11 string
-//line experiments/goast/scanner/scanner.gom:450
+//line scanner/scanner.gom:450
 					if tmp196 {
-//line experiments/goast/scanner/scanner.gom:451
+//line scanner/scanner.gom:451
 						filename11 = filename01
-//line experiments/goast/scanner/scanner.gom:450
+//line scanner/scanner.gom:450
 					} else {
-//line experiments/goast/scanner/scanner.gom:453
+//line scanner/scanner.gom:453
 						cleaned1 := filepath.Clean(filename01)
-//line experiments/goast/scanner/scanner.gom:454
+//line scanner/scanner.gom:454
 						tmp195 := filepath.IsAbs(cleaned1)
-//line experiments/goast/scanner/scanner.gom:454
+//line scanner/scanner.gom:454
 						if tmp195 {
-//line experiments/goast/scanner/scanner.gom:454
+//line scanner/scanner.gom:454
 							filename11 = cleaned1
-//line experiments/goast/scanner/scanner.gom:454
+//line scanner/scanner.gom:454
 						} else {
-//line experiments/goast/scanner/scanner.gom:454
+//line scanner/scanner.gom:454
 							filename11 = filepath.Join(s1.Dir, cleaned1)
-//line experiments/goast/scanner/scanner.gom:454
+//line scanner/scanner.gom:454
 						}
-//line experiments/goast/scanner/scanner.gom:450
+//line scanner/scanner.gom:450
 					}
-//line experiments/goast/scanner/scanner.gom:456
+//line scanner/scanner.gom:456
 					tmp197 := int(nextPos)
-//line experiments/goast/scanner/scanner.gom:456
+//line scanner/scanner.gom:456
 					tmp198 := int(line1)
-//line experiments/goast/scanner/scanner.gom:456
+//line scanner/scanner.gom:456
 					tmp199 := int(0)
-//line experiments/goast/scanner/scanner.gom:456
+//line scanner/scanner.gom:456
 					s1.File.AddLineColumnInfo(tmp197, filename11, tmp198, tmp199)
-//line experiments/goast/scanner/scanner.gom:456
+//line scanner/scanner.gom:456
 					return struct{}{}
-//line experiments/goast/scanner/scanner.gom:445
+//line scanner/scanner.gom:445
 				}
-//line experiments/goast/scanner/scanner.gom:420
+//line scanner/scanner.gom:420
 			}
-//line experiments/goast/scanner/scanner.gom:414
+//line scanner/scanner.gom:414
 		}
-//line experiments/goast/scanner/scanner.gom:411
+//line scanner/scanner.gom:411
 	}
-//line experiments/goast/scanner/scanner.gom:406
+//line scanner/scanner.gom:406
 }
 
-//line experiments/goast/scanner/scanner.gom:463
+//line scanner/scanner.gom:463
 func scanNumber(sc *ScannerState) rt.Tuple2[token.Token, string] {
-//line experiments/goast/scanner/scanner.gom:464
+//line scanner/scanner.gom:464
 	s0 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:465
+//line scanner/scanner.gom:465
 	offs := s0.Offset
-//line experiments/goast/scanner/scanner.gom:466
+//line scanner/scanner.gom:466
 	tokRef := rt.RefNew[token.Token](token.ILLEGAL)
-//line experiments/goast/scanner/scanner.gom:467
+//line scanner/scanner.gom:467
 	baseRef := rt.RefNew[int64](10)
-//line experiments/goast/scanner/scanner.gom:468
+//line scanner/scanner.gom:468
 	prefixRef := rt.RefNew[int32](0)
-//line experiments/goast/scanner/scanner.gom:469
+//line scanner/scanner.gom:469
 	digsepRef := rt.RefNew[int64](0)
-//line experiments/goast/scanner/scanner.gom:470
+//line scanner/scanner.gom:470
 	tmp239 := int64(-1)
-//line experiments/goast/scanner/scanner.gom:470
+//line scanner/scanner.gom:470
 	invalidRef := rt.RefNew[int64](tmp239)
-//line experiments/goast/scanner/scanner.gom:471
+//line scanner/scanner.gom:471
 	tmp240 := s0.Ch != 46
-//line experiments/goast/scanner/scanner.gom:471
+//line scanner/scanner.gom:471
 	if tmp240 {
-//line experiments/goast/scanner/scanner.gom:472
+//line scanner/scanner.gom:472
 		rt.RefSet[token.Token](tokRef, token.INT)
-//line experiments/goast/scanner/scanner.gom:473
+//line scanner/scanner.gom:473
 		tmp241 := s0.Ch == 48
-//line experiments/goast/scanner/scanner.gom:473
+//line scanner/scanner.gom:473
 		if tmp241 {
-//line experiments/goast/scanner/scanner.gom:474
+//line scanner/scanner.gom:474
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:475
+//line scanner/scanner.gom:475
 			tmp242 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:475
+//line scanner/scanner.gom:475
 			lc := lower(tmp242.Ch)
-//line experiments/goast/scanner/scanner.gom:476
+//line scanner/scanner.gom:476
 			tmp245 := lc == 120
-//line experiments/goast/scanner/scanner.gom:476
+//line scanner/scanner.gom:476
 			if tmp245 {
-//line experiments/goast/scanner/scanner.gom:477
+//line scanner/scanner.gom:477
 				next(sc)
-//line experiments/goast/scanner/scanner.gom:478
+//line scanner/scanner.gom:478
 				rt.RefSet[int64](baseRef, 16)
-//line experiments/goast/scanner/scanner.gom:479
+//line scanner/scanner.gom:479
 				rt.RefSet[int32](prefixRef, 120)
-//line experiments/goast/scanner/scanner.gom:479
+//line scanner/scanner.gom:479
 				_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:476
+//line scanner/scanner.gom:476
 			} else {
-//line experiments/goast/scanner/scanner.gom:481
+//line scanner/scanner.gom:481
 				tmp244 := lc == 111
-//line experiments/goast/scanner/scanner.gom:481
+//line scanner/scanner.gom:481
 				if tmp244 {
-//line experiments/goast/scanner/scanner.gom:482
+//line scanner/scanner.gom:482
 					next(sc)
-//line experiments/goast/scanner/scanner.gom:483
+//line scanner/scanner.gom:483
 					rt.RefSet[int64](baseRef, 8)
-//line experiments/goast/scanner/scanner.gom:484
+//line scanner/scanner.gom:484
 					rt.RefSet[int32](prefixRef, 111)
-//line experiments/goast/scanner/scanner.gom:484
+//line scanner/scanner.gom:484
 					_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:481
+//line scanner/scanner.gom:481
 				} else {
-//line experiments/goast/scanner/scanner.gom:486
+//line scanner/scanner.gom:486
 					tmp243 := lc == 98
-//line experiments/goast/scanner/scanner.gom:486
+//line scanner/scanner.gom:486
 					if tmp243 {
-//line experiments/goast/scanner/scanner.gom:487
+//line scanner/scanner.gom:487
 						next(sc)
-//line experiments/goast/scanner/scanner.gom:488
+//line scanner/scanner.gom:488
 						rt.RefSet[int64](baseRef, 2)
-//line experiments/goast/scanner/scanner.gom:489
+//line scanner/scanner.gom:489
 						rt.RefSet[int32](prefixRef, 98)
-//line experiments/goast/scanner/scanner.gom:489
+//line scanner/scanner.gom:489
 						_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:486
+//line scanner/scanner.gom:486
 					} else {
-//line experiments/goast/scanner/scanner.gom:491
+//line scanner/scanner.gom:491
 						rt.RefSet[int64](baseRef, 8)
-//line experiments/goast/scanner/scanner.gom:492
+//line scanner/scanner.gom:492
 						rt.RefSet[int32](prefixRef, 48)
-//line experiments/goast/scanner/scanner.gom:493
+//line scanner/scanner.gom:493
 						rt.RefSet[int64](digsepRef, 1)
-//line experiments/goast/scanner/scanner.gom:493
+//line scanner/scanner.gom:493
 						_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:486
+//line scanner/scanner.gom:486
 					}
-//line experiments/goast/scanner/scanner.gom:481
+//line scanner/scanner.gom:481
 				}
-//line experiments/goast/scanner/scanner.gom:476
+//line scanner/scanner.gom:476
 			}
-//line experiments/goast/scanner/scanner.gom:473
+//line scanner/scanner.gom:473
 		} else {
-//line experiments/goast/scanner/scanner.gom:498
+//line scanner/scanner.gom:498
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:473
+//line scanner/scanner.gom:473
 		}
-//line experiments/goast/scanner/scanner.gom:500
+//line scanner/scanner.gom:500
 		tmp246 := rt.RefGet[int64](baseRef)
-//line experiments/goast/scanner/scanner.gom:500
+//line scanner/scanner.gom:500
 		tmp247 := rt.RefGet[int64](invalidRef)
-//line experiments/goast/scanner/scanner.gom:500
+//line scanner/scanner.gom:500
 		tmp248 := scanDigits(sc, tmp246, tmp247, 0)
-//line experiments/goast/scanner/scanner.gom:500
+//line scanner/scanner.gom:500
 		ds := tmp248.V0
-//line experiments/goast/scanner/scanner.gom:500
+//line scanner/scanner.gom:500
 		invalid := tmp248.V1
-//line experiments/goast/scanner/scanner.gom:501
+//line scanner/scanner.gom:501
 		rt.RefSet[int64](invalidRef, invalid)
-//line experiments/goast/scanner/scanner.gom:502
+//line scanner/scanner.gom:502
 		tmp249 := rt.RefGet[int64](digsepRef)
-//line experiments/goast/scanner/scanner.gom:502
+//line scanner/scanner.gom:502
 		tmp250 := tmp249 | ds
-//line experiments/goast/scanner/scanner.gom:502
+//line scanner/scanner.gom:502
 		rt.RefSet[int64](digsepRef, tmp250)
-//line experiments/goast/scanner/scanner.gom:502
+//line scanner/scanner.gom:502
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:471
+//line scanner/scanner.gom:471
 	} else {
-//line experiments/goast/scanner/scanner.gom:504
+//line scanner/scanner.gom:504
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:471
+//line scanner/scanner.gom:471
 	}
-//line experiments/goast/scanner/scanner.gom:506
+//line scanner/scanner.gom:506
 	tmp251 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:506
+//line scanner/scanner.gom:506
 	tmp252 := tmp251.Ch == 46
-//line experiments/goast/scanner/scanner.gom:506
+//line scanner/scanner.gom:506
 	if tmp252 {
-//line experiments/goast/scanner/scanner.gom:507
+//line scanner/scanner.gom:507
 		rt.RefSet[token.Token](tokRef, token.FLOAT)
-//line experiments/goast/scanner/scanner.gom:508
+//line scanner/scanner.gom:508
 		prefix := rt.RefGet[int32](prefixRef)
-//line experiments/goast/scanner/scanner.gom:509
+//line scanner/scanner.gom:509
 		tmp253 := prefix == 111
-//line experiments/goast/scanner/scanner.gom:509
+//line scanner/scanner.gom:509
 		var tmp254 bool
-//line experiments/goast/scanner/scanner.gom:509
+//line scanner/scanner.gom:509
 		if tmp253 {
-//line experiments/goast/scanner/scanner.gom:509
+//line scanner/scanner.gom:509
 			tmp254 = true
-//line experiments/goast/scanner/scanner.gom:509
+//line scanner/scanner.gom:509
 		} else {
-//line experiments/goast/scanner/scanner.gom:509
+//line scanner/scanner.gom:509
 			tmp254 = prefix == 98
-//line experiments/goast/scanner/scanner.gom:509
+//line scanner/scanner.gom:509
 		}
-//line experiments/goast/scanner/scanner.gom:509
+//line scanner/scanner.gom:509
 		if tmp254 {
-//line experiments/goast/scanner/scanner.gom:510
+//line scanner/scanner.gom:510
 			tmp255 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:510
+//line scanner/scanner.gom:510
 			tmp256 := litname(prefix)
-//line experiments/goast/scanner/scanner.gom:510
+//line scanner/scanner.gom:510
 			tmp257 := tmp256
-//line experiments/goast/scanner/scanner.gom:510
+//line scanner/scanner.gom:510
 			tmp258 := "invalid radix point in " + tmp257
-//line experiments/goast/scanner/scanner.gom:510
+//line scanner/scanner.gom:510
 			addError(sc, tmp255.Offset, tmp258)
-//line experiments/goast/scanner/scanner.gom:509
+//line scanner/scanner.gom:509
 		} else {
-//line experiments/goast/scanner/scanner.gom:512
+//line scanner/scanner.gom:512
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:509
+//line scanner/scanner.gom:509
 		}
-//line experiments/goast/scanner/scanner.gom:514
+//line scanner/scanner.gom:514
 		next(sc)
-//line experiments/goast/scanner/scanner.gom:515
+//line scanner/scanner.gom:515
 		tmp259 := rt.RefGet[int64](baseRef)
-//line experiments/goast/scanner/scanner.gom:515
+//line scanner/scanner.gom:515
 		tmp260 := rt.RefGet[int64](invalidRef)
-//line experiments/goast/scanner/scanner.gom:515
+//line scanner/scanner.gom:515
 		tmp261 := scanDigits(sc, tmp259, tmp260, 0)
-//line experiments/goast/scanner/scanner.gom:515
+//line scanner/scanner.gom:515
 		ds1 := tmp261.V0
-//line experiments/goast/scanner/scanner.gom:515
+//line scanner/scanner.gom:515
 		invalid1 := tmp261.V1
-//line experiments/goast/scanner/scanner.gom:516
+//line scanner/scanner.gom:516
 		rt.RefSet[int64](invalidRef, invalid1)
-//line experiments/goast/scanner/scanner.gom:517
+//line scanner/scanner.gom:517
 		tmp262 := rt.RefGet[int64](digsepRef)
-//line experiments/goast/scanner/scanner.gom:517
+//line scanner/scanner.gom:517
 		tmp263 := tmp262 | ds1
-//line experiments/goast/scanner/scanner.gom:517
+//line scanner/scanner.gom:517
 		rt.RefSet[int64](digsepRef, tmp263)
-//line experiments/goast/scanner/scanner.gom:517
+//line scanner/scanner.gom:517
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:506
+//line scanner/scanner.gom:506
 	} else {
-//line experiments/goast/scanner/scanner.gom:519
+//line scanner/scanner.gom:519
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:506
+//line scanner/scanner.gom:506
 	}
-//line experiments/goast/scanner/scanner.gom:521
+//line scanner/scanner.gom:521
 	tmp264 := rt.RefGet[int64](digsepRef)
-//line experiments/goast/scanner/scanner.gom:521
+//line scanner/scanner.gom:521
 	tmp265 := tmp264 & 1
-//line experiments/goast/scanner/scanner.gom:521
+//line scanner/scanner.gom:521
 	tmp266 := tmp265 == 0
-//line experiments/goast/scanner/scanner.gom:521
+//line scanner/scanner.gom:521
 	if tmp266 {
-//line experiments/goast/scanner/scanner.gom:522
+//line scanner/scanner.gom:522
 		tmp267 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:522
+//line scanner/scanner.gom:522
 		tmp268 := rt.RefGet[int32](prefixRef)
-//line experiments/goast/scanner/scanner.gom:522
+//line scanner/scanner.gom:522
 		tmp269 := litname(tmp268)
-//line experiments/goast/scanner/scanner.gom:522
+//line scanner/scanner.gom:522
 		tmp270 := tmp269
-//line experiments/goast/scanner/scanner.gom:522
+//line scanner/scanner.gom:522
 		tmp271 := tmp270 + " has no digits"
-//line experiments/goast/scanner/scanner.gom:522
+//line scanner/scanner.gom:522
 		addError(sc, tmp267.Offset, tmp271)
-//line experiments/goast/scanner/scanner.gom:521
+//line scanner/scanner.gom:521
 	} else {
-//line experiments/goast/scanner/scanner.gom:524
+//line scanner/scanner.gom:524
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:521
+//line scanner/scanner.gom:521
 	}
-//line experiments/goast/scanner/scanner.gom:526
+//line scanner/scanner.gom:526
 	tmp272 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:526
+//line scanner/scanner.gom:526
 	e := lower(tmp272.Ch)
-//line experiments/goast/scanner/scanner.gom:527
+//line scanner/scanner.gom:527
 	tmp278 := e == 101
-//line experiments/goast/scanner/scanner.gom:527
+//line scanner/scanner.gom:527
 	var tmp279 bool
-//line experiments/goast/scanner/scanner.gom:527
+//line scanner/scanner.gom:527
 	if tmp278 {
-//line experiments/goast/scanner/scanner.gom:527
+//line scanner/scanner.gom:527
 		tmp279 = true
-//line experiments/goast/scanner/scanner.gom:527
+//line scanner/scanner.gom:527
 	} else {
-//line experiments/goast/scanner/scanner.gom:527
+//line scanner/scanner.gom:527
 		tmp279 = e == 112
-//line experiments/goast/scanner/scanner.gom:527
+//line scanner/scanner.gom:527
 	}
-//line experiments/goast/scanner/scanner.gom:527
+//line scanner/scanner.gom:527
 	if tmp279 {
-//line experiments/goast/scanner/scanner.gom:528
+//line scanner/scanner.gom:528
 		prefix1 := rt.RefGet[int32](prefixRef)
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		tmp287 := e == 101
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		var tmp288 bool
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		if tmp287 {
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 			tmp288 = prefix1 != 0
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		} else {
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 			tmp288 = false
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		}
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		var tmp289 bool
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		if tmp288 {
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 			tmp289 = prefix1 != 48
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		} else {
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 			tmp289 = false
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		}
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		if tmp289 {
-//line experiments/goast/scanner/scanner.gom:530
+//line scanner/scanner.gom:530
 			tmp290 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:530
+//line scanner/scanner.gom:530
 			tmp291 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:530
+//line scanner/scanner.gom:530
 			tmp292 := int32(tmp291.Ch)
-//line experiments/goast/scanner/scanner.gom:530
+//line scanner/scanner.gom:530
 			tmp293 := any(tmp292)
-//line experiments/goast/scanner/scanner.gom:530
+//line scanner/scanner.gom:530
 			tmp294 := fmt.Sprintf("%q exponent requires decimal mantissa", tmp293)
-//line experiments/goast/scanner/scanner.gom:530
+//line scanner/scanner.gom:530
 			addError(sc, tmp290.Offset, tmp294)
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		} else {
-//line experiments/goast/scanner/scanner.gom:532
+//line scanner/scanner.gom:532
 			tmp280 := e == 112
-//line experiments/goast/scanner/scanner.gom:532
+//line scanner/scanner.gom:532
 			var tmp281 bool
-//line experiments/goast/scanner/scanner.gom:532
+//line scanner/scanner.gom:532
 			if tmp280 {
-//line experiments/goast/scanner/scanner.gom:532
+//line scanner/scanner.gom:532
 				tmp281 = prefix1 != 120
-//line experiments/goast/scanner/scanner.gom:532
+//line scanner/scanner.gom:532
 			} else {
-//line experiments/goast/scanner/scanner.gom:532
+//line scanner/scanner.gom:532
 				tmp281 = false
-//line experiments/goast/scanner/scanner.gom:532
+//line scanner/scanner.gom:532
 			}
-//line experiments/goast/scanner/scanner.gom:532
+//line scanner/scanner.gom:532
 			if tmp281 {
-//line experiments/goast/scanner/scanner.gom:533
+//line scanner/scanner.gom:533
 				tmp282 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:533
+//line scanner/scanner.gom:533
 				tmp283 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:533
+//line scanner/scanner.gom:533
 				tmp284 := int32(tmp283.Ch)
-//line experiments/goast/scanner/scanner.gom:533
+//line scanner/scanner.gom:533
 				tmp285 := any(tmp284)
-//line experiments/goast/scanner/scanner.gom:533
+//line scanner/scanner.gom:533
 				tmp286 := fmt.Sprintf("%q exponent requires hexadecimal mantissa", tmp285)
-//line experiments/goast/scanner/scanner.gom:533
+//line scanner/scanner.gom:533
 				addError(sc, tmp282.Offset, tmp286)
-//line experiments/goast/scanner/scanner.gom:532
+//line scanner/scanner.gom:532
 			} else {
-//line experiments/goast/scanner/scanner.gom:535
+//line scanner/scanner.gom:535
 				_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:532
+//line scanner/scanner.gom:532
 			}
-//line experiments/goast/scanner/scanner.gom:529
+//line scanner/scanner.gom:529
 		}
-//line experiments/goast/scanner/scanner.gom:538
+//line scanner/scanner.gom:538
 		next(sc)
-//line experiments/goast/scanner/scanner.gom:539
+//line scanner/scanner.gom:539
 		rt.RefSet[token.Token](tokRef, token.FLOAT)
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 		tmp295 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 		tmp296 := tmp295.Ch == 43
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 		var tmp298 bool
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 		if tmp296 {
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 			tmp298 = true
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 		} else {
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 			tmp297 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 			tmp298 = tmp297.Ch == 45
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 		}
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 		if tmp298 {
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 		} else {
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:540
+//line scanner/scanner.gom:540
 		}
-//line experiments/goast/scanner/scanner.gom:541
+//line scanner/scanner.gom:541
 		tmp299 := rt.RefGet[int64](invalidRef)
-//line experiments/goast/scanner/scanner.gom:541
+//line scanner/scanner.gom:541
 		tmp300 := scanDigits(sc, 10, tmp299, 0)
-//line experiments/goast/scanner/scanner.gom:541
+//line scanner/scanner.gom:541
 		ds2 := tmp300.V0
-//line experiments/goast/scanner/scanner.gom:541
+//line scanner/scanner.gom:541
 		invalid2 := tmp300.V1
-//line experiments/goast/scanner/scanner.gom:542
+//line scanner/scanner.gom:542
 		rt.RefSet[int64](invalidRef, invalid2)
-//line experiments/goast/scanner/scanner.gom:543
+//line scanner/scanner.gom:543
 		tmp301 := rt.RefGet[int64](digsepRef)
-//line experiments/goast/scanner/scanner.gom:543
+//line scanner/scanner.gom:543
 		tmp302 := tmp301 | ds2
-//line experiments/goast/scanner/scanner.gom:543
+//line scanner/scanner.gom:543
 		rt.RefSet[int64](digsepRef, tmp302)
-//line experiments/goast/scanner/scanner.gom:544
+//line scanner/scanner.gom:544
 		tmp303 := ds2 & 1
-//line experiments/goast/scanner/scanner.gom:544
+//line scanner/scanner.gom:544
 		tmp304 := tmp303 == 0
-//line experiments/goast/scanner/scanner.gom:544
+//line scanner/scanner.gom:544
 		if tmp304 {
-//line experiments/goast/scanner/scanner.gom:544
+//line scanner/scanner.gom:544
 			tmp305 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:544
+//line scanner/scanner.gom:544
 			addError(sc, tmp305.Offset, "exponent has no digits")
-//line experiments/goast/scanner/scanner.gom:544
+//line scanner/scanner.gom:544
 		} else {
-//line experiments/goast/scanner/scanner.gom:544
+//line scanner/scanner.gom:544
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:544
+//line scanner/scanner.gom:544
 		}
-//line experiments/goast/scanner/scanner.gom:527
+//line scanner/scanner.gom:527
 	} else {
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 		tmp273 := rt.RefGet[int32](prefixRef)
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 		tmp274 := tmp273 == 120
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 		var tmp276 bool
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 		if tmp274 {
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 			tmp275 := rt.RefGet[token.Token](tokRef)
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 			tmp276 = rt.Equal(tmp275, token.FLOAT)
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 		} else {
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 			tmp276 = false
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 		}
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 		if tmp276 {
-//line experiments/goast/scanner/scanner.gom:547
+//line scanner/scanner.gom:547
 			tmp277 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:547
+//line scanner/scanner.gom:547
 			addError(sc, tmp277.Offset, "hexadecimal mantissa requires a 'p' exponent")
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 		} else {
-//line experiments/goast/scanner/scanner.gom:549
+//line scanner/scanner.gom:549
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:546
+//line scanner/scanner.gom:546
 		}
-//line experiments/goast/scanner/scanner.gom:527
+//line scanner/scanner.gom:527
 	}
-//line experiments/goast/scanner/scanner.gom:552
+//line scanner/scanner.gom:552
 	tmp306 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:552
+//line scanner/scanner.gom:552
 	tmp307 := tmp306.Ch == 105
-//line experiments/goast/scanner/scanner.gom:552
+//line scanner/scanner.gom:552
 	if tmp307 {
-//line experiments/goast/scanner/scanner.gom:553
+//line scanner/scanner.gom:553
 		rt.RefSet[token.Token](tokRef, token.IMAG)
-//line experiments/goast/scanner/scanner.gom:554
+//line scanner/scanner.gom:554
 		next(sc)
-//line experiments/goast/scanner/scanner.gom:552
+//line scanner/scanner.gom:552
 	} else {
-//line experiments/goast/scanner/scanner.gom:556
+//line scanner/scanner.gom:556
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:552
+//line scanner/scanner.gom:552
 	}
-//line experiments/goast/scanner/scanner.gom:558
+//line scanner/scanner.gom:558
 	s1 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:559
+//line scanner/scanner.gom:559
 	lit := str.Slice(offs, s1.Offset, s1.Src)
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 	tmp308 := rt.RefGet[token.Token](tokRef)
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 	tmp309 := rt.Equal(tmp308, token.INT)
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 	var tmp311 bool
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 	if tmp309 {
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 		tmp310 := rt.RefGet[int64](invalidRef)
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 		tmp311 = tmp310 >= 0
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 	} else {
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 		tmp311 = false
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 	}
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 	if tmp311 {
-//line experiments/goast/scanner/scanner.gom:561
+//line scanner/scanner.gom:561
 		tmp312 := rt.RefGet[int64](invalidRef)
-//line experiments/goast/scanner/scanner.gom:561
+//line scanner/scanner.gom:561
 		tmp313 := tmp312 - offs
-//line experiments/goast/scanner/scanner.gom:561
+//line scanner/scanner.gom:561
 		bad := byteAt(lit, tmp313)
-//line experiments/goast/scanner/scanner.gom:562
+//line scanner/scanner.gom:562
 		tmp314 := rt.RefGet[int64](invalidRef)
-//line experiments/goast/scanner/scanner.gom:562
+//line scanner/scanner.gom:562
 		tmp315 := int32(bad)
-//line experiments/goast/scanner/scanner.gom:562
+//line scanner/scanner.gom:562
 		tmp316 := int32(tmp315)
-//line experiments/goast/scanner/scanner.gom:562
+//line scanner/scanner.gom:562
 		tmp317 := any(tmp316)
-//line experiments/goast/scanner/scanner.gom:562
+//line scanner/scanner.gom:562
 		tmp318 := rt.RefGet[int32](prefixRef)
-//line experiments/goast/scanner/scanner.gom:562
+//line scanner/scanner.gom:562
 		tmp319 := litname(tmp318)
-//line experiments/goast/scanner/scanner.gom:562
+//line scanner/scanner.gom:562
 		tmp320 := any(tmp319)
-//line experiments/goast/scanner/scanner.gom:562
+//line scanner/scanner.gom:562
 		tmp321 := fmt.Sprintf("invalid digit %q in %s", tmp317, tmp320)
-//line experiments/goast/scanner/scanner.gom:562
+//line scanner/scanner.gom:562
 		addError(sc, tmp314, tmp321)
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 	} else {
-//line experiments/goast/scanner/scanner.gom:564
+//line scanner/scanner.gom:564
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:560
+//line scanner/scanner.gom:560
 	}
-//line experiments/goast/scanner/scanner.gom:566
+//line scanner/scanner.gom:566
 	tmp322 := rt.RefGet[int64](digsepRef)
-//line experiments/goast/scanner/scanner.gom:566
+//line scanner/scanner.gom:566
 	tmp323 := tmp322 & 2
-//line experiments/goast/scanner/scanner.gom:566
+//line scanner/scanner.gom:566
 	tmp324 := tmp323 != 0
-//line experiments/goast/scanner/scanner.gom:566
+//line scanner/scanner.gom:566
 	if tmp324 {
-//line experiments/goast/scanner/scanner.gom:567
+//line scanner/scanner.gom:567
 		i := invalidSep(lit)
-//line experiments/goast/scanner/scanner.gom:568
+//line scanner/scanner.gom:568
 		tmp325 := i >= 0
-//line experiments/goast/scanner/scanner.gom:568
+//line scanner/scanner.gom:568
 		if tmp325 {
-//line experiments/goast/scanner/scanner.gom:568
+//line scanner/scanner.gom:568
 			tmp326 := offs + i
-//line experiments/goast/scanner/scanner.gom:568
+//line scanner/scanner.gom:568
 			addError(sc, tmp326, "'_' must separate successive digits")
-//line experiments/goast/scanner/scanner.gom:568
+//line scanner/scanner.gom:568
 		} else {
-//line experiments/goast/scanner/scanner.gom:568
+//line scanner/scanner.gom:568
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:568
+//line scanner/scanner.gom:568
 		}
-//line experiments/goast/scanner/scanner.gom:566
+//line scanner/scanner.gom:566
 	} else {
-//line experiments/goast/scanner/scanner.gom:570
+//line scanner/scanner.gom:570
 		_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:566
+//line scanner/scanner.gom:566
 	}
-//line experiments/goast/scanner/scanner.gom:572
+//line scanner/scanner.gom:572
 	tmp327 := rt.RefGet[token.Token](tokRef)
-//line experiments/goast/scanner/scanner.gom:572
+//line scanner/scanner.gom:572
 	return rt.Tuple2[token.Token, string]{V0: tmp327, V1: lit}
-//line experiments/goast/scanner/scanner.gom:463
+//line scanner/scanner.gom:463
 }
 
-//line experiments/goast/scanner/scanner.gom:575
+//line scanner/scanner.gom:575
 func scanDigits(sc *ScannerState, base, invalid, digsep int64) rt.Tuple2[int64, int64] {
-//line experiments/goast/scanner/scanner.gom:575
+//line scanner/scanner.gom:575
 	for {
-//line experiments/goast/scanner/scanner.gom:576
+//line scanner/scanner.gom:576
 		s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:577
+//line scanner/scanner.gom:577
 		tmp328 := base <= 10
-//line experiments/goast/scanner/scanner.gom:577
+//line scanner/scanner.gom:577
 		var digitOk bool
-//line experiments/goast/scanner/scanner.gom:577
+//line scanner/scanner.gom:577
 		if tmp328 {
-//line experiments/goast/scanner/scanner.gom:577
+//line scanner/scanner.gom:577
 			digitOk = isDecimal(s.Ch)
-//line experiments/goast/scanner/scanner.gom:577
+//line scanner/scanner.gom:577
 		} else {
-//line experiments/goast/scanner/scanner.gom:577
+//line scanner/scanner.gom:577
 			digitOk = isHex(s.Ch)
-//line experiments/goast/scanner/scanner.gom:577
+//line scanner/scanner.gom:577
 		}
-//line experiments/goast/scanner/scanner.gom:578
+//line scanner/scanner.gom:578
 		var tmp329 bool
-//line experiments/goast/scanner/scanner.gom:578
+//line scanner/scanner.gom:578
 		if digitOk {
-//line experiments/goast/scanner/scanner.gom:578
+//line scanner/scanner.gom:578
 			tmp329 = true
-//line experiments/goast/scanner/scanner.gom:578
+//line scanner/scanner.gom:578
 		} else {
-//line experiments/goast/scanner/scanner.gom:578
+//line scanner/scanner.gom:578
 			tmp329 = s.Ch == 95
-//line experiments/goast/scanner/scanner.gom:578
+//line scanner/scanner.gom:578
 		}
-//line experiments/goast/scanner/scanner.gom:578
+//line scanner/scanner.gom:578
 		if tmp329 {
-//line experiments/goast/scanner/scanner.gom:579
+//line scanner/scanner.gom:579
 			tmp330 := s.Ch == 95
-//line experiments/goast/scanner/scanner.gom:579
+//line scanner/scanner.gom:579
 			var ds int64
-//line experiments/goast/scanner/scanner.gom:579
+//line scanner/scanner.gom:579
 			if tmp330 {
-//line experiments/goast/scanner/scanner.gom:579
+//line scanner/scanner.gom:579
 				ds = 2
-//line experiments/goast/scanner/scanner.gom:579
+//line scanner/scanner.gom:579
 			} else {
-//line experiments/goast/scanner/scanner.gom:579
+//line scanner/scanner.gom:579
 				ds = 1
-//line experiments/goast/scanner/scanner.gom:579
+//line scanner/scanner.gom:579
 			}
-//line experiments/goast/scanner/scanner.gom:580
+//line scanner/scanner.gom:580
 			max_ := 48 + base
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			tmp331 := base <= 10
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			var tmp332 bool
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			if tmp331 {
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 				tmp332 = s.Ch != 95
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			} else {
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 				tmp332 = false
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			}
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			var tmp334 bool
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			if tmp332 {
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 				tmp333 := int64(s.Ch)
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 				tmp334 = tmp333 >= max_
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			} else {
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 				tmp334 = false
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			}
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			var tmp335 bool
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			if tmp334 {
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 				tmp335 = invalid < 0
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			} else {
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 				tmp335 = false
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			}
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			var invalid2 int64
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			if tmp335 {
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 				invalid2 = s.Offset
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			} else {
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 				invalid2 = invalid
-//line experiments/goast/scanner/scanner.gom:581
+//line scanner/scanner.gom:581
 			}
-//line experiments/goast/scanner/scanner.gom:582
+//line scanner/scanner.gom:582
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:583
+//line scanner/scanner.gom:583
 			tmp336 := digsep | ds
-//line experiments/goast/scanner/scanner.gom:583
+//line scanner/scanner.gom:583
 			invalid, digsep = invalid2, tmp336
-//line experiments/goast/scanner/scanner.gom:583
+//line scanner/scanner.gom:583
 			continue
-//line experiments/goast/scanner/scanner.gom:578
+//line scanner/scanner.gom:578
 		} else {
-//line experiments/goast/scanner/scanner.gom:585
+//line scanner/scanner.gom:585
 			return rt.Tuple2[int64, int64]{V0: digsep, V1: invalid}
-//line experiments/goast/scanner/scanner.gom:578
+//line scanner/scanner.gom:578
 		}
-//line experiments/goast/scanner/scanner.gom:575
+//line scanner/scanner.gom:575
 	}
-//line experiments/goast/scanner/scanner.gom:575
+//line scanner/scanner.gom:575
 }
 
-//line experiments/goast/scanner/scanner.gom:589
+//line scanner/scanner.gom:589
 func litname(prefix int32) string {
-//line experiments/goast/scanner/scanner.gom:590
+//line scanner/scanner.gom:590
 	tmp340 := prefix == 120
-//line experiments/goast/scanner/scanner.gom:590
+//line scanner/scanner.gom:590
 	if tmp340 {
-//line experiments/goast/scanner/scanner.gom:591
+//line scanner/scanner.gom:591
 		return "hexadecimal literal"
-//line experiments/goast/scanner/scanner.gom:590
+//line scanner/scanner.gom:590
 	} else {
-//line experiments/goast/scanner/scanner.gom:593
+//line scanner/scanner.gom:593
 		tmp338 := prefix == 111
-//line experiments/goast/scanner/scanner.gom:593
+//line scanner/scanner.gom:593
 		var tmp339 bool
-//line experiments/goast/scanner/scanner.gom:593
+//line scanner/scanner.gom:593
 		if tmp338 {
-//line experiments/goast/scanner/scanner.gom:593
+//line scanner/scanner.gom:593
 			tmp339 = true
-//line experiments/goast/scanner/scanner.gom:593
+//line scanner/scanner.gom:593
 		} else {
-//line experiments/goast/scanner/scanner.gom:593
+//line scanner/scanner.gom:593
 			tmp339 = prefix == 48
-//line experiments/goast/scanner/scanner.gom:593
+//line scanner/scanner.gom:593
 		}
-//line experiments/goast/scanner/scanner.gom:593
+//line scanner/scanner.gom:593
 		if tmp339 {
-//line experiments/goast/scanner/scanner.gom:594
+//line scanner/scanner.gom:594
 			return "octal literal"
-//line experiments/goast/scanner/scanner.gom:593
+//line scanner/scanner.gom:593
 		} else {
-//line experiments/goast/scanner/scanner.gom:596
+//line scanner/scanner.gom:596
 			tmp337 := prefix == 98
-//line experiments/goast/scanner/scanner.gom:596
+//line scanner/scanner.gom:596
 			if tmp337 {
-//line experiments/goast/scanner/scanner.gom:596
+//line scanner/scanner.gom:596
 				return "binary literal"
-//line experiments/goast/scanner/scanner.gom:596
+//line scanner/scanner.gom:596
 			} else {
-//line experiments/goast/scanner/scanner.gom:596
+//line scanner/scanner.gom:596
 				return "decimal literal"
-//line experiments/goast/scanner/scanner.gom:596
+//line scanner/scanner.gom:596
 			}
-//line experiments/goast/scanner/scanner.gom:593
+//line scanner/scanner.gom:593
 		}
-//line experiments/goast/scanner/scanner.gom:590
+//line scanner/scanner.gom:590
 	}
-//line experiments/goast/scanner/scanner.gom:589
+//line scanner/scanner.gom:589
 }
 
-//line experiments/goast/scanner/scanner.gom:600
+//line scanner/scanner.gom:600
 func invalidSep(x string) int64 {
-//line experiments/goast/scanner/scanner.gom:601
+//line scanner/scanner.gom:601
 	lenX := str.Length(x)
-//line experiments/goast/scanner/scanner.gom:602
+//line scanner/scanner.gom:602
 	tmp341 := lenX >= 2
-//line experiments/goast/scanner/scanner.gom:602
+//line scanner/scanner.gom:602
 	var prefixed bool
-//line experiments/goast/scanner/scanner.gom:602
+//line scanner/scanner.gom:602
 	if tmp341 {
-//line experiments/goast/scanner/scanner.gom:602
+//line scanner/scanner.gom:602
 		tmp342 := byteAt(x, 0)
-//line experiments/goast/scanner/scanner.gom:602
+//line scanner/scanner.gom:602
 		prefixed = tmp342 == 48
-//line experiments/goast/scanner/scanner.gom:602
+//line scanner/scanner.gom:602
 	} else {
-//line experiments/goast/scanner/scanner.gom:602
+//line scanner/scanner.gom:602
 		prefixed = false
-//line experiments/goast/scanner/scanner.gom:602
+//line scanner/scanner.gom:602
 	}
-//line experiments/goast/scanner/scanner.gom:603
+//line scanner/scanner.gom:603
 	var x1 int32
-//line experiments/goast/scanner/scanner.gom:603
+//line scanner/scanner.gom:603
 	if prefixed {
-//line experiments/goast/scanner/scanner.gom:603
+//line scanner/scanner.gom:603
 		tmp343 := byteAt(x, 1)
-//line experiments/goast/scanner/scanner.gom:603
+//line scanner/scanner.gom:603
 		tmp344 := int32(tmp343)
-//line experiments/goast/scanner/scanner.gom:603
+//line scanner/scanner.gom:603
 		x1 = lower(tmp344)
-//line experiments/goast/scanner/scanner.gom:603
+//line scanner/scanner.gom:603
 	} else {
-//line experiments/goast/scanner/scanner.gom:603
+//line scanner/scanner.gom:603
 		x1 = 32
-//line experiments/goast/scanner/scanner.gom:603
+//line scanner/scanner.gom:603
 	}
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 	var hasPrefix bool
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 	if prefixed {
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 		tmp345 := x1 == 120
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 		var tmp346 bool
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 		if tmp345 {
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 			tmp346 = true
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 		} else {
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 			tmp346 = x1 == 111
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 		}
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 		if tmp346 {
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 			hasPrefix = true
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 		} else {
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 			hasPrefix = x1 == 98
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 		}
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 	} else {
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 		hasPrefix = false
-//line experiments/goast/scanner/scanner.gom:604
+//line scanner/scanner.gom:604
 	}
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 	var tmp347 int64
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 	if hasPrefix {
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 		tmp347 = 2
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 	} else {
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 		tmp347 = 0
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 	}
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 	var tmp348 int32
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 	if hasPrefix {
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 		tmp348 = 48
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 	} else {
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 		tmp348 = 46
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 	}
-//line experiments/goast/scanner/scanner.gom:605
+//line scanner/scanner.gom:605
 	return invalidSepLoop(x, tmp347, x1, tmp348)
-//line experiments/goast/scanner/scanner.gom:600
+//line scanner/scanner.gom:600
 }
 
-//line experiments/goast/scanner/scanner.gom:608
+//line scanner/scanner.gom:608
 func invalidSepLoop(x string, i int64, x1, d0 int32) int64 {
-//line experiments/goast/scanner/scanner.gom:608
+//line scanner/scanner.gom:608
 	for {
-//line experiments/goast/scanner/scanner.gom:609
+//line scanner/scanner.gom:609
 		tmp359 := str.Length(x)
-//line experiments/goast/scanner/scanner.gom:609
+//line scanner/scanner.gom:609
 		tmp360 := i >= tmp359
-//line experiments/goast/scanner/scanner.gom:609
+//line scanner/scanner.gom:609
 		if tmp360 {
-//line experiments/goast/scanner/scanner.gom:610
+//line scanner/scanner.gom:610
 			tmp361 := d0 == 95
-//line experiments/goast/scanner/scanner.gom:610
+//line scanner/scanner.gom:610
 			if tmp361 {
-//line experiments/goast/scanner/scanner.gom:610
+//line scanner/scanner.gom:610
 				tmp362 := str.Length(x)
-//line experiments/goast/scanner/scanner.gom:610
+//line scanner/scanner.gom:610
 				return tmp362 - 1
-//line experiments/goast/scanner/scanner.gom:610
+//line scanner/scanner.gom:610
 			} else {
-//line experiments/goast/scanner/scanner.gom:610
+//line scanner/scanner.gom:610
 				return -1
-//line experiments/goast/scanner/scanner.gom:610
+//line scanner/scanner.gom:610
 			}
-//line experiments/goast/scanner/scanner.gom:609
+//line scanner/scanner.gom:609
 		} else {
-//line experiments/goast/scanner/scanner.gom:612
+//line scanner/scanner.gom:612
 			p := d0
-//line experiments/goast/scanner/scanner.gom:613
+//line scanner/scanner.gom:613
 			tmp349 := byteAt(x, i)
-//line experiments/goast/scanner/scanner.gom:613
+//line scanner/scanner.gom:613
 			dRaw := int32(tmp349)
-//line experiments/goast/scanner/scanner.gom:614
+//line scanner/scanner.gom:614
 			tmp356 := dRaw == 95
-//line experiments/goast/scanner/scanner.gom:614
+//line scanner/scanner.gom:614
 			if tmp356 {
-//line experiments/goast/scanner/scanner.gom:615
+//line scanner/scanner.gom:615
 				tmp358 := p != 48
-//line experiments/goast/scanner/scanner.gom:615
+//line scanner/scanner.gom:615
 				if tmp358 {
-//line experiments/goast/scanner/scanner.gom:615
+//line scanner/scanner.gom:615
 					return i
-//line experiments/goast/scanner/scanner.gom:615
+//line scanner/scanner.gom:615
 				} else {
-//line experiments/goast/scanner/scanner.gom:615
+//line scanner/scanner.gom:615
 					tmp357 := i + 1
-//line experiments/goast/scanner/scanner.gom:615
+//line scanner/scanner.gom:615
 					i, d0 = tmp357, 95
-//line experiments/goast/scanner/scanner.gom:615
+//line scanner/scanner.gom:615
 					continue
-//line experiments/goast/scanner/scanner.gom:615
+//line scanner/scanner.gom:615
 				}
-//line experiments/goast/scanner/scanner.gom:614
+//line scanner/scanner.gom:614
 			} else {
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 				tmp352 := isDecimal(dRaw)
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 				var tmp354 bool
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 				if tmp352 {
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 					tmp354 = true
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 				} else {
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 					tmp353 := x1 == 120
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 					if tmp353 {
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 						tmp354 = isHex(dRaw)
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 					} else {
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 						tmp354 = false
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 					}
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 				}
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 				if tmp354 {
-//line experiments/goast/scanner/scanner.gom:618
+//line scanner/scanner.gom:618
 					tmp355 := i + 1
-//line experiments/goast/scanner/scanner.gom:618
+//line scanner/scanner.gom:618
 					i, d0 = tmp355, 48
-//line experiments/goast/scanner/scanner.gom:618
+//line scanner/scanner.gom:618
 					continue
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 				} else {
-//line experiments/goast/scanner/scanner.gom:620
+//line scanner/scanner.gom:620
 					tmp351 := p == 95
-//line experiments/goast/scanner/scanner.gom:620
+//line scanner/scanner.gom:620
 					if tmp351 {
-//line experiments/goast/scanner/scanner.gom:620
+//line scanner/scanner.gom:620
 						return i - 1
-//line experiments/goast/scanner/scanner.gom:620
+//line scanner/scanner.gom:620
 					} else {
-//line experiments/goast/scanner/scanner.gom:620
+//line scanner/scanner.gom:620
 						tmp350 := i + 1
-//line experiments/goast/scanner/scanner.gom:620
+//line scanner/scanner.gom:620
 						i, d0 = tmp350, 46
-//line experiments/goast/scanner/scanner.gom:620
+//line scanner/scanner.gom:620
 						continue
-//line experiments/goast/scanner/scanner.gom:620
+//line scanner/scanner.gom:620
 					}
-//line experiments/goast/scanner/scanner.gom:617
+//line scanner/scanner.gom:617
 				}
-//line experiments/goast/scanner/scanner.gom:614
+//line scanner/scanner.gom:614
 			}
-//line experiments/goast/scanner/scanner.gom:609
+//line scanner/scanner.gom:609
 		}
-//line experiments/goast/scanner/scanner.gom:608
+//line scanner/scanner.gom:608
 	}
-//line experiments/goast/scanner/scanner.gom:608
+//line scanner/scanner.gom:608
 }
 
-//line experiments/goast/scanner/scanner.gom:625
+//line scanner/scanner.gom:625
 func switch2(sc *ScannerState, tok0, tok1 token.Token) token.Token {
-//line experiments/goast/scanner/scanner.gom:626
+//line scanner/scanner.gom:626
 	tmp363 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:626
+//line scanner/scanner.gom:626
 	tmp364 := tmp363.Ch == 61
-//line experiments/goast/scanner/scanner.gom:626
+//line scanner/scanner.gom:626
 	if tmp364 {
-//line experiments/goast/scanner/scanner.gom:627
+//line scanner/scanner.gom:627
 		next(sc)
-//line experiments/goast/scanner/scanner.gom:628
+//line scanner/scanner.gom:628
 		return tok1
-//line experiments/goast/scanner/scanner.gom:626
+//line scanner/scanner.gom:626
 	} else {
-//line experiments/goast/scanner/scanner.gom:630
+//line scanner/scanner.gom:630
 		return tok0
-//line experiments/goast/scanner/scanner.gom:626
+//line scanner/scanner.gom:626
 	}
-//line experiments/goast/scanner/scanner.gom:625
+//line scanner/scanner.gom:625
 }
 
-//line experiments/goast/scanner/scanner.gom:633
+//line scanner/scanner.gom:633
 func switch3(sc *ScannerState, tok0, tok1 token.Token, ch2 int32, tok2 token.Token) token.Token {
-//line experiments/goast/scanner/scanner.gom:634
+//line scanner/scanner.gom:634
 	tmp367 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:634
+//line scanner/scanner.gom:634
 	tmp368 := tmp367.Ch == 61
-//line experiments/goast/scanner/scanner.gom:634
+//line scanner/scanner.gom:634
 	if tmp368 {
-//line experiments/goast/scanner/scanner.gom:635
+//line scanner/scanner.gom:635
 		next(sc)
-//line experiments/goast/scanner/scanner.gom:636
+//line scanner/scanner.gom:636
 		return tok1
-//line experiments/goast/scanner/scanner.gom:634
+//line scanner/scanner.gom:634
 	} else {
-//line experiments/goast/scanner/scanner.gom:638
+//line scanner/scanner.gom:638
 		tmp365 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:638
+//line scanner/scanner.gom:638
 		tmp366 := tmp365.Ch == ch2
-//line experiments/goast/scanner/scanner.gom:638
+//line scanner/scanner.gom:638
 		if tmp366 {
-//line experiments/goast/scanner/scanner.gom:639
+//line scanner/scanner.gom:639
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:640
+//line scanner/scanner.gom:640
 			return tok2
-//line experiments/goast/scanner/scanner.gom:638
+//line scanner/scanner.gom:638
 		} else {
-//line experiments/goast/scanner/scanner.gom:642
+//line scanner/scanner.gom:642
 			return tok0
-//line experiments/goast/scanner/scanner.gom:638
+//line scanner/scanner.gom:638
 		}
-//line experiments/goast/scanner/scanner.gom:634
+//line scanner/scanner.gom:634
 	}
-//line experiments/goast/scanner/scanner.gom:633
+//line scanner/scanner.gom:633
 }
 
-//line experiments/goast/scanner/scanner.gom:646
+//line scanner/scanner.gom:646
 func switch4(sc *ScannerState, tok0, tok1 token.Token, ch2 int32, tok2, tok3 token.Token) token.Token {
-//line experiments/goast/scanner/scanner.gom:647
+//line scanner/scanner.gom:647
 	tmp373 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:647
+//line scanner/scanner.gom:647
 	tmp374 := tmp373.Ch == 61
-//line experiments/goast/scanner/scanner.gom:647
+//line scanner/scanner.gom:647
 	if tmp374 {
-//line experiments/goast/scanner/scanner.gom:648
+//line scanner/scanner.gom:648
 		next(sc)
-//line experiments/goast/scanner/scanner.gom:649
+//line scanner/scanner.gom:649
 		return tok1
-//line experiments/goast/scanner/scanner.gom:647
+//line scanner/scanner.gom:647
 	} else {
-//line experiments/goast/scanner/scanner.gom:651
+//line scanner/scanner.gom:651
 		tmp369 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:651
+//line scanner/scanner.gom:651
 		tmp370 := tmp369.Ch == ch2
-//line experiments/goast/scanner/scanner.gom:651
+//line scanner/scanner.gom:651
 		if tmp370 {
-//line experiments/goast/scanner/scanner.gom:652
+//line scanner/scanner.gom:652
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:653
+//line scanner/scanner.gom:653
 			tmp371 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:653
+//line scanner/scanner.gom:653
 			tmp372 := tmp371.Ch == 61
-//line experiments/goast/scanner/scanner.gom:653
+//line scanner/scanner.gom:653
 			if tmp372 {
-//line experiments/goast/scanner/scanner.gom:654
+//line scanner/scanner.gom:654
 				next(sc)
-//line experiments/goast/scanner/scanner.gom:655
+//line scanner/scanner.gom:655
 				return tok3
-//line experiments/goast/scanner/scanner.gom:653
+//line scanner/scanner.gom:653
 			} else {
-//line experiments/goast/scanner/scanner.gom:657
+//line scanner/scanner.gom:657
 				return tok2
-//line experiments/goast/scanner/scanner.gom:653
+//line scanner/scanner.gom:653
 			}
-//line experiments/goast/scanner/scanner.gom:651
+//line scanner/scanner.gom:651
 		} else {
-//line experiments/goast/scanner/scanner.gom:660
+//line scanner/scanner.gom:660
 			return tok0
-//line experiments/goast/scanner/scanner.gom:651
+//line scanner/scanner.gom:651
 		}
-//line experiments/goast/scanner/scanner.gom:647
+//line scanner/scanner.gom:647
 	}
-//line experiments/goast/scanner/scanner.gom:646
+//line scanner/scanner.gom:646
 }
 
-//line experiments/goast/scanner/scanner.gom:664
+//line scanner/scanner.gom:664
 func End(sc *ScannerState) token.Pos {
-//line experiments/goast/scanner/scanner.gom:665
+//line scanner/scanner.gom:665
 	s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:666
+//line scanner/scanner.gom:666
 	if s.EndPosValid {
-//line experiments/goast/scanner/scanner.gom:666
+//line scanner/scanner.gom:666
 		return s.EndPos
-//line experiments/goast/scanner/scanner.gom:666
+//line scanner/scanner.gom:666
 	} else {
-//line experiments/goast/scanner/scanner.gom:666
+//line scanner/scanner.gom:666
 		tmp375 := int(s.Offset)
-//line experiments/goast/scanner/scanner.gom:666
+//line scanner/scanner.gom:666
 		return s.File.Pos(tmp375)
-//line experiments/goast/scanner/scanner.gom:666
+//line scanner/scanner.gom:666
 	}
-//line experiments/goast/scanner/scanner.gom:664
+//line scanner/scanner.gom:664
 }
 
-//line experiments/goast/scanner/scanner.gom:669
+//line scanner/scanner.gom:669
 func ErrorCount(sc *ScannerState) int64 {
-//line experiments/goast/scanner/scanner.gom:669
+//line scanner/scanner.gom:669
 	tmp376 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:669
+//line scanner/scanner.gom:669
 	return tmp376.ErrorCount
-//line experiments/goast/scanner/scanner.gom:669
+//line scanner/scanner.gom:669
 }
 
-//line experiments/goast/scanner/scanner.gom:671
+//line scanner/scanner.gom:671
 func Errors(sc *ScannerState) list.List[ScanError] {
-//line experiments/goast/scanner/scanner.gom:671
+//line scanner/scanner.gom:671
 	tmp377 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:671
+//line scanner/scanner.gom:671
 	return list.Rev[ScanError](tmp377.ErrorsRev)
-//line experiments/goast/scanner/scanner.gom:671
+//line scanner/scanner.gom:671
 }
 
-//line experiments/goast/scanner/scanner.gom:673
+//line scanner/scanner.gom:673
 func Scan(sc *ScannerState) ScanToken {
-//line experiments/goast/scanner/scanner.gom:674
+//line scanner/scanner.gom:674
 	sreset := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:675
+//line scanner/scanner.gom:675
 	var tmp378 ScannerState
-//line experiments/goast/scanner/scanner.gom:675
+//line scanner/scanner.gom:675
 	u4 := sreset
-//line experiments/goast/scanner/scanner.gom:675
+//line scanner/scanner.gom:675
 	u4.EndPosValid = false
-//line experiments/goast/scanner/scanner.gom:675
+//line scanner/scanner.gom:675
 	tmp378 = u4
-//line experiments/goast/scanner/scanner.gom:675
+//line scanner/scanner.gom:675
 	rt.RefSet[ScannerState](sc, tmp378)
-//line experiments/goast/scanner/scanner.gom:676
+//line scanner/scanner.gom:676
 	s0 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:677
+//line scanner/scanner.gom:677
 	tmp388 := s0.NlPos.IsValid()
-//line experiments/goast/scanner/scanner.gom:677
+//line scanner/scanner.gom:677
 	if tmp388 {
-//line experiments/goast/scanner/scanner.gom:678
+//line scanner/scanner.gom:678
 		pos := s0.NlPos
-//line experiments/goast/scanner/scanner.gom:679
+//line scanner/scanner.gom:679
 		tmp389 := pos + token.Pos(1)
-//line experiments/goast/scanner/scanner.gom:679
+//line scanner/scanner.gom:679
 		var tmp390 ScannerState
-//line experiments/goast/scanner/scanner.gom:679
+//line scanner/scanner.gom:679
 		u5 := s0
-//line experiments/goast/scanner/scanner.gom:679
+//line scanner/scanner.gom:679
 		u5.NlPos = token.NoPos
-//line experiments/goast/scanner/scanner.gom:679
+//line scanner/scanner.gom:679
 		u5.EndPosValid = true
-//line experiments/goast/scanner/scanner.gom:679
+//line scanner/scanner.gom:679
 		u5.EndPos = tmp389
-//line experiments/goast/scanner/scanner.gom:679
+//line scanner/scanner.gom:679
 		tmp390 = u5
-//line experiments/goast/scanner/scanner.gom:679
+//line scanner/scanner.gom:679
 		rt.RefSet[ScannerState](sc, tmp390)
-//line experiments/goast/scanner/scanner.gom:680
+//line scanner/scanner.gom:680
 		return ScanToken{Pos: pos, Tok: token.SEMICOLON, Lit: "\n"}
-//line experiments/goast/scanner/scanner.gom:677
+//line scanner/scanner.gom:677
 	} else {
-//line experiments/goast/scanner/scanner.gom:682
+//line scanner/scanner.gom:682
 		skipWhitespace(sc)
-//line experiments/goast/scanner/scanner.gom:683
+//line scanner/scanner.gom:683
 		s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:684
+//line scanner/scanner.gom:684
 		tmp379 := int(s.Offset)
-//line experiments/goast/scanner/scanner.gom:684
+//line scanner/scanner.gom:684
 		pos1 := s.File.Pos(tmp379)
-//line experiments/goast/scanner/scanner.gom:685
+//line scanner/scanner.gom:685
 		ch := s.Ch
-//line experiments/goast/scanner/scanner.gom:686
+//line scanner/scanner.gom:686
 		tmp386 := isLetter(ch)
-//line experiments/goast/scanner/scanner.gom:686
+//line scanner/scanner.gom:686
 		if tmp386 {
-//line experiments/goast/scanner/scanner.gom:687
+//line scanner/scanner.gom:687
 			tmp387 := scanIdentOrKeyword(sc)
-//line experiments/goast/scanner/scanner.gom:687
+//line scanner/scanner.gom:687
 			tok := tmp387.V0
-//line experiments/goast/scanner/scanner.gom:687
+//line scanner/scanner.gom:687
 			lit := tmp387.V1
-//line experiments/goast/scanner/scanner.gom:687
+//line scanner/scanner.gom:687
 			insert := tmp387.V2
-//line experiments/goast/scanner/scanner.gom:688
+//line scanner/scanner.gom:688
 			return finishScan(sc, pos1, tok, lit, insert)
-//line experiments/goast/scanner/scanner.gom:686
+//line scanner/scanner.gom:686
 		} else {
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 			tmp380 := isDecimal(ch)
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 			var tmp384 bool
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 			if tmp380 {
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 				tmp384 = true
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 			} else {
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 				tmp381 := ch == 46
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 				if tmp381 {
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 					tmp382 := peek(sc)
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 					tmp383 := int32(tmp382)
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 					tmp384 = isDecimal(tmp383)
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 				} else {
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 					tmp384 = false
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 				}
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 			}
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 			if tmp384 {
-//line experiments/goast/scanner/scanner.gom:691
+//line scanner/scanner.gom:691
 				tmp385 := scanNumber(sc)
-//line experiments/goast/scanner/scanner.gom:691
+//line scanner/scanner.gom:691
 				tok1 := tmp385.V0
-//line experiments/goast/scanner/scanner.gom:691
+//line scanner/scanner.gom:691
 				lit1 := tmp385.V1
-//line experiments/goast/scanner/scanner.gom:692
+//line scanner/scanner.gom:692
 				return finishScan(sc, pos1, tok1, lit1, true)
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 			} else {
-//line experiments/goast/scanner/scanner.gom:694
+//line scanner/scanner.gom:694
 				next(sc)
-//line experiments/goast/scanner/scanner.gom:695
+//line scanner/scanner.gom:695
 				return scanAfterFirst(sc, pos1, ch, s)
-//line experiments/goast/scanner/scanner.gom:690
+//line scanner/scanner.gom:690
 			}
-//line experiments/goast/scanner/scanner.gom:686
+//line scanner/scanner.gom:686
 		}
-//line experiments/goast/scanner/scanner.gom:677
+//line scanner/scanner.gom:677
 	}
-//line experiments/goast/scanner/scanner.gom:673
+//line scanner/scanner.gom:673
 }
 
-//line experiments/goast/scanner/scanner.gom:701
+//line scanner/scanner.gom:701
 func scanAfterFirst(sc *ScannerState, pos token.Pos, ch int32, before ScannerState) ScanToken {
-//line experiments/goast/scanner/scanner.gom:702
+//line scanner/scanner.gom:702
 	switch ch {
-//line experiments/goast/scanner/scanner.gom:702
+//line scanner/scanner.gom:702
 	case -1:
-//line experiments/goast/scanner/scanner.gom:703
+//line scanner/scanner.gom:703
 		if before.InsertSemi {
-//line experiments/goast/scanner/scanner.gom:704
+//line scanner/scanner.gom:704
 			cur := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:705
+//line scanner/scanner.gom:705
 			var tmp391 ScannerState
-//line experiments/goast/scanner/scanner.gom:705
+//line scanner/scanner.gom:705
 			u6 := cur
-//line experiments/goast/scanner/scanner.gom:705
+//line scanner/scanner.gom:705
 			u6.InsertSemi = false
-//line experiments/goast/scanner/scanner.gom:705
+//line scanner/scanner.gom:705
 			tmp391 = u6
-//line experiments/goast/scanner/scanner.gom:705
+//line scanner/scanner.gom:705
 			rt.RefSet[ScannerState](sc, tmp391)
-//line experiments/goast/scanner/scanner.gom:706
+//line scanner/scanner.gom:706
 			return ScanToken{Pos: pos, Tok: token.SEMICOLON, Lit: "\n"}
-//line experiments/goast/scanner/scanner.gom:703
+//line scanner/scanner.gom:703
 		} else {
-//line experiments/goast/scanner/scanner.gom:708
+//line scanner/scanner.gom:708
 			return finishScan(sc, pos, token.EOF, "", false)
-//line experiments/goast/scanner/scanner.gom:703
+//line scanner/scanner.gom:703
 		}
-//line experiments/goast/scanner/scanner.gom:710
+//line scanner/scanner.gom:710
 	case 10:
-//line experiments/goast/scanner/scanner.gom:711
+//line scanner/scanner.gom:711
 		cur1 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:712
+//line scanner/scanner.gom:712
 		var tmp392 ScannerState
-//line experiments/goast/scanner/scanner.gom:712
+//line scanner/scanner.gom:712
 		u7 := cur1
-//line experiments/goast/scanner/scanner.gom:712
+//line scanner/scanner.gom:712
 		u7.InsertSemi = false
-//line experiments/goast/scanner/scanner.gom:712
+//line scanner/scanner.gom:712
 		tmp392 = u7
-//line experiments/goast/scanner/scanner.gom:712
+//line scanner/scanner.gom:712
 		rt.RefSet[ScannerState](sc, tmp392)
-//line experiments/goast/scanner/scanner.gom:713
+//line scanner/scanner.gom:713
 		return ScanToken{Pos: pos, Tok: token.SEMICOLON, Lit: "\n"}
-//line experiments/goast/scanner/scanner.gom:715
+//line scanner/scanner.gom:715
 	case 34:
-//line experiments/goast/scanner/scanner.gom:716
+//line scanner/scanner.gom:716
 		lit := scanString(sc)
-//line experiments/goast/scanner/scanner.gom:717
+//line scanner/scanner.gom:717
 		return finishScan(sc, pos, token.STRING, lit, true)
-//line experiments/goast/scanner/scanner.gom:719
+//line scanner/scanner.gom:719
 	case 39:
-//line experiments/goast/scanner/scanner.gom:720
+//line scanner/scanner.gom:720
 		lit1 := scanRune(sc)
-//line experiments/goast/scanner/scanner.gom:721
+//line scanner/scanner.gom:721
 		return finishScan(sc, pos, token.CHAR, lit1, true)
-//line experiments/goast/scanner/scanner.gom:723
+//line scanner/scanner.gom:723
 	case 96:
-//line experiments/goast/scanner/scanner.gom:724
+//line scanner/scanner.gom:724
 		lit2 := scanRawString(sc)
-//line experiments/goast/scanner/scanner.gom:725
+//line scanner/scanner.gom:725
 		return finishScan(sc, pos, token.STRING, lit2, true)
-//line experiments/goast/scanner/scanner.gom:727
+//line scanner/scanner.gom:727
 	case 58:
-//line experiments/goast/scanner/scanner.gom:727
+//line scanner/scanner.gom:727
 		tmp393 := switch2(sc, token.COLON, token.DEFINE)
-//line experiments/goast/scanner/scanner.gom:727
+//line scanner/scanner.gom:727
 		return finishScan(sc, pos, tmp393, "", false)
-//line experiments/goast/scanner/scanner.gom:728
+//line scanner/scanner.gom:728
 	case 46:
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 		tmp394 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 		tmp395 := tmp394.Ch == 46
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 		var tmp397 bool
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 		if tmp395 {
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 			tmp396 := peek(sc)
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 			tmp397 = tmp396 == 46
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 		} else {
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 			tmp397 = false
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 		}
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 		if tmp397 {
-//line experiments/goast/scanner/scanner.gom:730
+//line scanner/scanner.gom:730
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:731
+//line scanner/scanner.gom:731
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:732
+//line scanner/scanner.gom:732
 			return finishScan(sc, pos, token.ELLIPSIS, "", false)
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 		} else {
-//line experiments/goast/scanner/scanner.gom:734
+//line scanner/scanner.gom:734
 			return finishScan(sc, pos, token.PERIOD, "", false)
-//line experiments/goast/scanner/scanner.gom:729
+//line scanner/scanner.gom:729
 		}
-//line experiments/goast/scanner/scanner.gom:737
+//line scanner/scanner.gom:737
 	case 44:
-//line experiments/goast/scanner/scanner.gom:737
+//line scanner/scanner.gom:737
 		return finishScan(sc, pos, token.COMMA, "", false)
-//line experiments/goast/scanner/scanner.gom:738
+//line scanner/scanner.gom:738
 	case 59:
-//line experiments/goast/scanner/scanner.gom:738
+//line scanner/scanner.gom:738
 		return finishScan(sc, pos, token.SEMICOLON, ";", false)
-//line experiments/goast/scanner/scanner.gom:739
+//line scanner/scanner.gom:739
 	case 40:
-//line experiments/goast/scanner/scanner.gom:739
+//line scanner/scanner.gom:739
 		return finishScan(sc, pos, token.LPAREN, "", false)
-//line experiments/goast/scanner/scanner.gom:740
+//line scanner/scanner.gom:740
 	case 41:
-//line experiments/goast/scanner/scanner.gom:740
+//line scanner/scanner.gom:740
 		return finishScan(sc, pos, token.RPAREN, "", true)
-//line experiments/goast/scanner/scanner.gom:741
+//line scanner/scanner.gom:741
 	case 91:
-//line experiments/goast/scanner/scanner.gom:741
+//line scanner/scanner.gom:741
 		return finishScan(sc, pos, token.LBRACK, "", false)
-//line experiments/goast/scanner/scanner.gom:742
+//line scanner/scanner.gom:742
 	case 93:
-//line experiments/goast/scanner/scanner.gom:742
+//line scanner/scanner.gom:742
 		return finishScan(sc, pos, token.RBRACK, "", true)
-//line experiments/goast/scanner/scanner.gom:743
+//line scanner/scanner.gom:743
 	case 123:
-//line experiments/goast/scanner/scanner.gom:743
+//line scanner/scanner.gom:743
 		return finishScan(sc, pos, token.LBRACE, "", false)
-//line experiments/goast/scanner/scanner.gom:744
+//line scanner/scanner.gom:744
 	case 125:
-//line experiments/goast/scanner/scanner.gom:744
+//line scanner/scanner.gom:744
 		return finishScan(sc, pos, token.RBRACE, "", true)
-//line experiments/goast/scanner/scanner.gom:745
+//line scanner/scanner.gom:745
 	case 43:
-//line experiments/goast/scanner/scanner.gom:746
+//line scanner/scanner.gom:746
 		tok := switch3(sc, token.ADD, token.ADD_ASSIGN, 43, token.INC)
-//line experiments/goast/scanner/scanner.gom:747
+//line scanner/scanner.gom:747
 		tmp398 := rt.Equal(tok, token.INC)
-//line experiments/goast/scanner/scanner.gom:747
+//line scanner/scanner.gom:747
 		return finishScan(sc, pos, tok, "", tmp398)
-//line experiments/goast/scanner/scanner.gom:749
+//line scanner/scanner.gom:749
 	case 45:
-//line experiments/goast/scanner/scanner.gom:750
+//line scanner/scanner.gom:750
 		tok1 := switch3(sc, token.SUB, token.SUB_ASSIGN, 45, token.DEC)
-//line experiments/goast/scanner/scanner.gom:751
+//line scanner/scanner.gom:751
 		tmp399 := rt.Equal(tok1, token.DEC)
-//line experiments/goast/scanner/scanner.gom:751
+//line scanner/scanner.gom:751
 		return finishScan(sc, pos, tok1, "", tmp399)
-//line experiments/goast/scanner/scanner.gom:753
+//line scanner/scanner.gom:753
 	case 42:
-//line experiments/goast/scanner/scanner.gom:753
+//line scanner/scanner.gom:753
 		tmp400 := switch2(sc, token.MUL, token.MUL_ASSIGN)
-//line experiments/goast/scanner/scanner.gom:753
+//line scanner/scanner.gom:753
 		return finishScan(sc, pos, tmp400, "", false)
-//line experiments/goast/scanner/scanner.gom:754
+//line scanner/scanner.gom:754
 	case 47:
-//line experiments/goast/scanner/scanner.gom:754
+//line scanner/scanner.gom:754
 		return scanSlash(sc, pos)
-//line experiments/goast/scanner/scanner.gom:755
+//line scanner/scanner.gom:755
 	case 37:
-//line experiments/goast/scanner/scanner.gom:755
+//line scanner/scanner.gom:755
 		tmp401 := switch2(sc, token.REM, token.REM_ASSIGN)
-//line experiments/goast/scanner/scanner.gom:755
+//line scanner/scanner.gom:755
 		return finishScan(sc, pos, tmp401, "", false)
-//line experiments/goast/scanner/scanner.gom:756
+//line scanner/scanner.gom:756
 	case 94:
-//line experiments/goast/scanner/scanner.gom:756
+//line scanner/scanner.gom:756
 		tmp402 := switch2(sc, token.XOR, token.XOR_ASSIGN)
-//line experiments/goast/scanner/scanner.gom:756
+//line scanner/scanner.gom:756
 		return finishScan(sc, pos, tmp402, "", false)
-//line experiments/goast/scanner/scanner.gom:757
+//line scanner/scanner.gom:757
 	case 60:
-//line experiments/goast/scanner/scanner.gom:758
+//line scanner/scanner.gom:758
 		tmp404 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:758
+//line scanner/scanner.gom:758
 		tmp405 := tmp404.Ch == 45
-//line experiments/goast/scanner/scanner.gom:758
+//line scanner/scanner.gom:758
 		if tmp405 {
-//line experiments/goast/scanner/scanner.gom:759
+//line scanner/scanner.gom:759
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:760
+//line scanner/scanner.gom:760
 			return finishScan(sc, pos, token.ARROW, "", false)
-//line experiments/goast/scanner/scanner.gom:758
+//line scanner/scanner.gom:758
 		} else {
-//line experiments/goast/scanner/scanner.gom:762
+//line scanner/scanner.gom:762
 			tmp403 := switch4(sc, token.LSS, token.LEQ, 60, token.SHL, token.SHL_ASSIGN)
-//line experiments/goast/scanner/scanner.gom:762
+//line scanner/scanner.gom:762
 			return finishScan(sc, pos, tmp403, "", false)
-//line experiments/goast/scanner/scanner.gom:758
+//line scanner/scanner.gom:758
 		}
-//line experiments/goast/scanner/scanner.gom:764
+//line scanner/scanner.gom:764
 	case 62:
-//line experiments/goast/scanner/scanner.gom:764
+//line scanner/scanner.gom:764
 		tmp406 := switch4(sc, token.GTR, token.GEQ, 62, token.SHR, token.SHR_ASSIGN)
-//line experiments/goast/scanner/scanner.gom:764
+//line scanner/scanner.gom:764
 		return finishScan(sc, pos, tmp406, "", false)
-//line experiments/goast/scanner/scanner.gom:765
+//line scanner/scanner.gom:765
 	case 61:
-//line experiments/goast/scanner/scanner.gom:765
+//line scanner/scanner.gom:765
 		tmp407 := switch2(sc, token.ASSIGN, token.EQL)
-//line experiments/goast/scanner/scanner.gom:765
+//line scanner/scanner.gom:765
 		return finishScan(sc, pos, tmp407, "", false)
-//line experiments/goast/scanner/scanner.gom:766
+//line scanner/scanner.gom:766
 	case 33:
-//line experiments/goast/scanner/scanner.gom:766
+//line scanner/scanner.gom:766
 		tmp408 := switch2(sc, token.NOT, token.NEQ)
-//line experiments/goast/scanner/scanner.gom:766
+//line scanner/scanner.gom:766
 		return finishScan(sc, pos, tmp408, "", false)
-//line experiments/goast/scanner/scanner.gom:767
+//line scanner/scanner.gom:767
 	case 38:
-//line experiments/goast/scanner/scanner.gom:768
+//line scanner/scanner.gom:768
 		tmp410 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:768
+//line scanner/scanner.gom:768
 		tmp411 := tmp410.Ch == 94
-//line experiments/goast/scanner/scanner.gom:768
+//line scanner/scanner.gom:768
 		if tmp411 {
-//line experiments/goast/scanner/scanner.gom:769
+//line scanner/scanner.gom:769
 			next(sc)
-//line experiments/goast/scanner/scanner.gom:770
+//line scanner/scanner.gom:770
 			tmp412 := switch2(sc, token.AND_NOT, token.AND_NOT_ASSIGN)
-//line experiments/goast/scanner/scanner.gom:770
+//line scanner/scanner.gom:770
 			return finishScan(sc, pos, tmp412, "", false)
-//line experiments/goast/scanner/scanner.gom:768
+//line scanner/scanner.gom:768
 		} else {
-//line experiments/goast/scanner/scanner.gom:772
+//line scanner/scanner.gom:772
 			tmp409 := switch3(sc, token.AND, token.AND_ASSIGN, 38, token.LAND)
-//line experiments/goast/scanner/scanner.gom:772
+//line scanner/scanner.gom:772
 			return finishScan(sc, pos, tmp409, "", false)
-//line experiments/goast/scanner/scanner.gom:768
+//line scanner/scanner.gom:768
 		}
-//line experiments/goast/scanner/scanner.gom:774
+//line scanner/scanner.gom:774
 	case 124:
-//line experiments/goast/scanner/scanner.gom:774
+//line scanner/scanner.gom:774
 		tmp413 := switch3(sc, token.OR, token.OR_ASSIGN, 124, token.LOR)
-//line experiments/goast/scanner/scanner.gom:774
+//line scanner/scanner.gom:774
 		return finishScan(sc, pos, tmp413, "", false)
-//line experiments/goast/scanner/scanner.gom:775
+//line scanner/scanner.gom:775
 	case 126:
-//line experiments/goast/scanner/scanner.gom:775
+//line scanner/scanner.gom:775
 		return finishScan(sc, pos, token.TILDE, "", false)
-//line experiments/goast/scanner/scanner.gom:775
+//line scanner/scanner.gom:775
 	default:
-//line experiments/goast/scanner/scanner.gom:777
+//line scanner/scanner.gom:777
 		tmp414 := ch != 65279
-//line experiments/goast/scanner/scanner.gom:777
+//line scanner/scanner.gom:777
 		if tmp414 {
-//line experiments/goast/scanner/scanner.gom:778
+//line scanner/scanner.gom:778
 			cur0 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:779
+//line scanner/scanner.gom:779
 			tmp420 := ch == 8220
-//line experiments/goast/scanner/scanner.gom:779
+//line scanner/scanner.gom:779
 			var tmp421 bool
-//line experiments/goast/scanner/scanner.gom:779
+//line scanner/scanner.gom:779
 			if tmp420 {
-//line experiments/goast/scanner/scanner.gom:779
+//line scanner/scanner.gom:779
 				tmp421 = true
-//line experiments/goast/scanner/scanner.gom:779
+//line scanner/scanner.gom:779
 			} else {
-//line experiments/goast/scanner/scanner.gom:779
+//line scanner/scanner.gom:779
 				tmp421 = ch == 8221
-//line experiments/goast/scanner/scanner.gom:779
+//line scanner/scanner.gom:779
 			}
-//line experiments/goast/scanner/scanner.gom:779
+//line scanner/scanner.gom:779
 			if tmp421 {
-//line experiments/goast/scanner/scanner.gom:780
+//line scanner/scanner.gom:780
 				tmp422 := cur0.File.Offset(pos)
-//line experiments/goast/scanner/scanner.gom:780
+//line scanner/scanner.gom:780
 				tmp423 := int64(tmp422)
-//line experiments/goast/scanner/scanner.gom:780
+//line scanner/scanner.gom:780
 				tmp424 := int32(ch)
-//line experiments/goast/scanner/scanner.gom:780
+//line scanner/scanner.gom:780
 				tmp425 := any(tmp424)
-//line experiments/goast/scanner/scanner.gom:780
+//line scanner/scanner.gom:780
 				tmp426 := int32(34)
-//line experiments/goast/scanner/scanner.gom:780
+//line scanner/scanner.gom:780
 				tmp427 := int32(tmp426)
-//line experiments/goast/scanner/scanner.gom:780
+//line scanner/scanner.gom:780
 				tmp428 := any(tmp427)
-//line experiments/goast/scanner/scanner.gom:780
+//line scanner/scanner.gom:780
 				tmp429 := fmt.Sprintf("curly quotation mark %q (use neutral %q)", tmp425, tmp428)
-//line experiments/goast/scanner/scanner.gom:780
+//line scanner/scanner.gom:780
 				addError(sc, tmp423, tmp429)
-//line experiments/goast/scanner/scanner.gom:779
+//line scanner/scanner.gom:779
 			} else {
-//line experiments/goast/scanner/scanner.gom:782
+//line scanner/scanner.gom:782
 				tmp415 := cur0.File.Offset(pos)
-//line experiments/goast/scanner/scanner.gom:782
+//line scanner/scanner.gom:782
 				tmp416 := int64(tmp415)
-//line experiments/goast/scanner/scanner.gom:782
+//line scanner/scanner.gom:782
 				tmp417 := int32(ch)
-//line experiments/goast/scanner/scanner.gom:782
+//line scanner/scanner.gom:782
 				tmp418 := any(tmp417)
-//line experiments/goast/scanner/scanner.gom:782
+//line scanner/scanner.gom:782
 				tmp419 := fmt.Sprintf("illegal character %#U", tmp418)
-//line experiments/goast/scanner/scanner.gom:782
+//line scanner/scanner.gom:782
 				addError(sc, tmp416, tmp419)
-//line experiments/goast/scanner/scanner.gom:779
+//line scanner/scanner.gom:779
 			}
-//line experiments/goast/scanner/scanner.gom:777
+//line scanner/scanner.gom:777
 		} else {
-//line experiments/goast/scanner/scanner.gom:785
+//line scanner/scanner.gom:785
 			_ = struct{}{}
-//line experiments/goast/scanner/scanner.gom:777
+//line scanner/scanner.gom:777
 		}
-//line experiments/goast/scanner/scanner.gom:787
+//line scanner/scanner.gom:787
 		cur2 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:788
+//line scanner/scanner.gom:788
 		tmp430 := runeString(ch)
-//line experiments/goast/scanner/scanner.gom:788
+//line scanner/scanner.gom:788
 		return finishScan(sc, pos, token.ILLEGAL, tmp430, cur2.InsertSemi)
-//line experiments/goast/scanner/scanner.gom:702
+//line scanner/scanner.gom:702
 	}
-//line experiments/goast/scanner/scanner.gom:701
+//line scanner/scanner.gom:701
 }
 
-//line experiments/goast/scanner/scanner.gom:792
+//line scanner/scanner.gom:792
 func scanSlash(sc *ScannerState, pos token.Pos) ScanToken {
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 	tmp432 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 	tmp433 := tmp432.Ch == 47
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 	var tmp435 bool
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 	if tmp433 {
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 		tmp435 = true
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 	} else {
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 		tmp434 := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 		tmp435 = tmp434.Ch == 42
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 	}
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 	if tmp435 {
-//line experiments/goast/scanner/scanner.gom:794
+//line scanner/scanner.gom:794
 		tmp436 := scanComment(sc)
-//line experiments/goast/scanner/scanner.gom:794
+//line scanner/scanner.gom:794
 		comment := tmp436.V0
-//line experiments/goast/scanner/scanner.gom:794
+//line scanner/scanner.gom:794
 		nlOffset := tmp436.V1
-//line experiments/goast/scanner/scanner.gom:795
+//line scanner/scanner.gom:795
 		s := rt.RefGet[ScannerState](sc)
-//line experiments/goast/scanner/scanner.gom:796
+//line scanner/scanner.gom:796
 		var tmp437 bool
-//line experiments/goast/scanner/scanner.gom:796
+//line scanner/scanner.gom:796
 		if s.InsertSemi {
-//line experiments/goast/scanner/scanner.gom:796
+//line scanner/scanner.gom:796
 			tmp437 = nlOffset != 0
-//line experiments/goast/scanner/scanner.gom:796
+//line scanner/scanner.gom:796
 		} else {
-//line experiments/goast/scanner/scanner.gom:796
+//line scanner/scanner.gom:796
 			tmp437 = false
-//line experiments/goast/scanner/scanner.gom:796
+//line scanner/scanner.gom:796
 		}
-//line experiments/goast/scanner/scanner.gom:796
+//line scanner/scanner.gom:796
 		if tmp437 {
-//line experiments/goast/scanner/scanner.gom:797
+//line scanner/scanner.gom:797
 			tmp438 := int(nlOffset)
-//line experiments/goast/scanner/scanner.gom:797
+//line scanner/scanner.gom:797
 			tmp439 := s.File.Pos(tmp438)
-//line experiments/goast/scanner/scanner.gom:797
+//line scanner/scanner.gom:797
 			var tmp440 ScannerState
-//line experiments/goast/scanner/scanner.gom:797
+//line scanner/scanner.gom:797
 			u8 := s
-//line experiments/goast/scanner/scanner.gom:797
+//line scanner/scanner.gom:797
 			u8.InsertSemi = false
-//line experiments/goast/scanner/scanner.gom:797
+//line scanner/scanner.gom:797
 			u8.NlPos = tmp439
-//line experiments/goast/scanner/scanner.gom:797
+//line scanner/scanner.gom:797
 			tmp440 = u8
-//line experiments/goast/scanner/scanner.gom:797
+//line scanner/scanner.gom:797
 			rt.RefSet[ScannerState](sc, tmp440)
-//line experiments/goast/scanner/scanner.gom:798
+//line scanner/scanner.gom:798
 			if s.ScanComments {
-//line experiments/goast/scanner/scanner.gom:799
+//line scanner/scanner.gom:799
 				return finishScan(sc, pos, token.COMMENT, comment, false)
-//line experiments/goast/scanner/scanner.gom:798
+//line scanner/scanner.gom:798
 			} else {
-//line experiments/goast/scanner/scanner.gom:801
+//line scanner/scanner.gom:801
 				return Scan(sc)
-//line experiments/goast/scanner/scanner.gom:798
+//line scanner/scanner.gom:798
 			}
-//line experiments/goast/scanner/scanner.gom:796
+//line scanner/scanner.gom:796
 		} else {
-//line experiments/goast/scanner/scanner.gom:804
+//line scanner/scanner.gom:804
 			if s.ScanComments {
-//line experiments/goast/scanner/scanner.gom:805
+//line scanner/scanner.gom:805
 				return finishScan(sc, pos, token.COMMENT, comment, s.InsertSemi)
-//line experiments/goast/scanner/scanner.gom:804
+//line scanner/scanner.gom:804
 			} else {
-//line experiments/goast/scanner/scanner.gom:807
+//line scanner/scanner.gom:807
 				return Scan(sc)
-//line experiments/goast/scanner/scanner.gom:804
+//line scanner/scanner.gom:804
 			}
-//line experiments/goast/scanner/scanner.gom:796
+//line scanner/scanner.gom:796
 		}
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 	} else {
-//line experiments/goast/scanner/scanner.gom:811
+//line scanner/scanner.gom:811
 		tmp431 := switch2(sc, token.QUO, token.QUO_ASSIGN)
-//line experiments/goast/scanner/scanner.gom:811
+//line scanner/scanner.gom:811
 		return finishScan(sc, pos, tmp431, "", false)
-//line experiments/goast/scanner/scanner.gom:793
+//line scanner/scanner.gom:793
 	}
-//line experiments/goast/scanner/scanner.gom:792
+//line scanner/scanner.gom:792
 }
 
-//line experiments/goast/scanner/scanner.gom:814
+//line scanner/scanner.gom:814
 func runeString(ch int32) string {
-//line experiments/goast/scanner/scanner.gom:814
+//line scanner/scanner.gom:814
 	tmp441 := int32(ch)
-//line experiments/goast/scanner/scanner.gom:814
+//line scanner/scanner.gom:814
 	tmp442 := any(tmp441)
-//line experiments/goast/scanner/scanner.gom:814
+//line scanner/scanner.gom:814
 	return fmt.Sprintf("%c", tmp442)
-//line experiments/goast/scanner/scanner.gom:814
+//line scanner/scanner.gom:814
 }

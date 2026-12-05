@@ -2,6 +2,8 @@
 
 このメモの目的は移植結果の記録ではなく、Gom 言語/compiler/stdlib/Go interop で「うまくできる場所」「できない場所」「機能不足」「bug または operational hazard」を洗い出すこと。stage 3 の range clause broad rewrite 中に、workaround または手動対応が必要だった箇所を、コピー可能な再現手順として残す。規範ではない。
 
+> 2026-12-05 時点の wave84-91 main への再評価は [2026-12-05-goast-main91-recheck.md](2026-12-05-goast-main91-recheck.md)。type private claim、nonempty invariant、complex scrutinee、`//line` pathの状態はそちらが新しい。
+
 対象 toolchain:
 
 ```sh
