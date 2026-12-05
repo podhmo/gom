@@ -1,0 +1,43 @@
+# wave94 prompts
+
+- 日付: 2026-12-05
+- 状態: 草案
+- 入力: [wave93 round](2026-12-05-wave93-round.md)、[CI cache/race境界](../decisions/2026-12-05-ci-test-cache-race-boundary.md)、TODO、open questions
+
+採否・実行順は未確定。wave93 lane PR群のmerge後にpodhmoと採否対話を行う。
+
+## lanes
+
+### A. PR CIでtest result cacheを有効化する（小・実装）
+
+wave93 lane Bでchild process input trackingとmeta-testが入り、PR CIではouter `go test`の`-count=1`を外せると判断した。workflowをPRとmain pushで分け、PR側は`go test -race -vet=off`でtest result cacheを使い、main push側は`-count=1`を残す。stale化したworkflow commentも更新し、初回PRでcache hit/missの挙動を確認する。race対象分割やexperiments moduleのcache方針変更はこのlaneでは行わない。
+
+### B. race対象のASTベース機械判定を作りrace分割可否を決める（中）
+
+現行CIは全root module packageへ`-race`を掛ける。wave92 decisionの再検討条件どおり、Go ASTで`go` statement、channel send/receive、`sync` importを見る機械判定を作り、`testdata`やgenerated Go文字列をnoiseから除外する。まず`cmd/gom`、`internal/build`、`internal/fuzzutil`、`internal/goimport`、`rt`を保守的allowlistとし、新規並行コードを足したpackageが未登録ならCIがfailする境界をprototypeする。分割自体を採用するかは判定精度と保守コストを見てdecisionへ記録する。
+
+### C. compile-only検査の`go/types`化を調査する（中・調査）
+
+compileだけを確認するE2Eはchild process `go build`を起動しており、linkや実行が不要な検査ではprocess起動とfilesystem出力が重い。generated Goを`go/types`で直接検査できる範囲、export data/importer境界、`rt`/`stdlib`扱い、diagnostic fidelityを調査する。対象testを絞ったprototypeが有効ならdecision化し、無効なら不採用理由を記録する。test cache input trackingやCI cache化は別lane前提とし、このlaneではworkflowを変えない。
+
+### E. lambda返り値のscope escape panicを修正する（小〜中・bugfix）
+
+wave93 closeout検証中のlocal fuzzで、`fn a()->A=(fn()->Scope.defer A)`形が`check.escape`の`escWalk` nil pointer panicを起こす新規bugを検出した。corpusとknownBugs/TODO登録は済み。compilerはinvalid inputでもpanicせずdiagnosticを返す必要があるため、red fixtureで再現を固定し、escape解析のnil扱いを修正する。修正後はknownBugs entryを外し、corpusをlive regression seedとして残す。
+
+### D. fuzz advisoryの実行頻度を決める（小・調査）
+
+1 target 1 runner化でwall timeは約25s + setupになったが、5 runner分のCPU時間はPRごとに消費する。advisoryでissue起票はmain pushだけなので、PRごと・main push・定期実行のどこで何を回すかを決める。最近のfailure/findings頻度、PRでの早期発見価値、runner costを確認し、現行維持または頻度削減をdecisionへ記録する。fuzz targetのbug修正は行わない。
+
+## 台帳同期メモ
+
+- lane Aはwave93 lane B残件としてTODO登録済み。採択されても重複登録しない
+- lane B/C/Dは調査または設計判断を含むため、採択時もTODOへは実装確定分だけを登録する
+- lane Eのbugはwave93 closeoutでTODO登録済み。採択されても重複登録しない
+- lane Aを採択しない場合はTODOの残件をopen questionへ戻すか、明示的な見送りとして記録する
+
+## 明示的な見送り候補
+
+- concept catalog追加とsearch keyword補完 — wave93では不採用。catalog上限超過や具体missが再度観測されるまで優先しない
+- complex `match` scrutinee formatter layout — wave93 lane Fで現行維持と決着。再検討条件はdecisionへ記録済み
+- `gom install`実装 — v1では公開しない。source-only install需要が具体化してから再検討
+- publish artifactの実publish tagging/release automation — wave93 lane Cはdocs/example整備まで。実release運用の需要が出てから扱う
