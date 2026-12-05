@@ -8,7 +8,8 @@ description: >
   the job saves a new entry with the save step below. Main pushes save
   the shared rolling cache; pull request test shards also save a
   branch-scoped entry so later pushes to the same PR can reuse test
-  results. A run that restored nothing at all also saves, to bootstrap.
+  results. That PR entry is keyed by PR number and stays immutable, so
+  later pushes hit exactly instead of filling the cache quota. A run that restored nothing at all also saves, to bootstrap.
 
 inputs:
   name:
@@ -44,8 +45,15 @@ runs:
       shell: bash
       run: |
         prefix="gocache-${{ inputs.name }}-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go-version }}-"
+        suffix="${{ github.sha }}"
+        # A pull request cache is immutable once saved. Key it by PR number
+        # rather than merge SHA so later pushes hit it exactly and do not add
+        # another several-hundred-MB entry for every commit.
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          suffix="pr-${{ github.event.pull_request.number }}"
+        fi
         echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
-        echo "key=${prefix}${{ github.sha }}" >> "$GITHUB_OUTPUT"
+        echo "key=${prefix}${suffix}" >> "$GITHUB_OUTPUT"
         {
           echo "paths<<EOF"
           echo "$(go env GOCACHE)"

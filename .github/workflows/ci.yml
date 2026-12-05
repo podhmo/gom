@@ -71,8 +71,9 @@ jobs:
       # of the checks `go test` would repeat per package.
       # PRs use the test result cache: wave93 lane B made child-process
       # module inputs visible to the outer test process. PRs also save
-      # the test shard cache so the next push to the same PR can reuse
-      # test results; branch scoping keeps that cache out of other PRs.
+      # the test shard cache once so later pushes to the same PR can reuse
+      # test results; branch scoping keeps that cache out of other PRs,
+      # and the immutable PR-number key bounds the quota cost per PR.
       # Main pushes keep -count=1 as the race/schedule audit and as a
       # backstop against a cache-input tracking miss
       # (docs/decisions/2026-12-05-ci-test-cache-race-boundary.md).
