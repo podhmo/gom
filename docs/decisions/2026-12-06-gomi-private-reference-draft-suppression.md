@@ -1,6 +1,6 @@
 # private memberを参照するpublic draftは出力せずwarningで明示修復させる
 
-- 状態: 採用（wave95 lane G調査 — 実装なし、[検証](../sketch/2026-12-06-wave95-lane-g-private-support-verify.md)）
+- 状態: 採用（wave95 lane G調査[検証](../sketch/2026-12-06-wave95-lane-g-private-support-verify.md)、wave96 lane A実装[検証](../sketch/2026-12-06-wave96-lane-a-private-reference-suppression-verify.md)）
 - 日付: 2026-12-06
 - 関連: [gom-info-default-scope-unchanged](2026-11-30-gom-info-default-scope-unchanged.md)、[gomi-durable-private-type-claim](2026-12-04-gomi-durable-private-type-claim.md)
 

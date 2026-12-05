@@ -194,6 +194,24 @@ or update the claim.
 fn helper (x: Int) -> Int
 ```
 
+### W0007 — public type draft references a private type
+
+**Severity:** warning · **Phase:** driver · **Spec:** §7
+
+A newly drafted public type declaration references a same-package
+type hidden by a private claim, so the generated interface file would not
+typecheck. The declaration was omitted rather than publishing an invalid
+artifact. Expose the referenced type as a public or abstract interface member,
+or keep the referencing type private with an explicit "//gom:private type T"
+or exact private claim.
+
+```gom
+//gom:private type Hidden
+
+type Exposed =
+  | ExposedHidden Hidden
+```
+
 ## 01xx — Syntax
 
 ### E0101 — syntax error

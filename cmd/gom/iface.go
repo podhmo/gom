@@ -625,7 +625,7 @@ Flags:`)
 				priorSurface = iface.Surface(r.Typed)
 			}
 		}
-		draft, droppedPrivate := iface.DraftWithPriorSurfaceRepairDetailed(g.srcs, prior, priorSurface, *repairPrivate)
+		draft, droppedPrivate, suppressedPrivate := iface.DraftWithPriorSurfaceFindings(g.srcs, prior, priorSurface, *repairPrivate)
 		for _, dropped := range droppedPrivate {
 			code := diag.Code("W0005")
 			message := "stale private claim for `" + dropped.Name + "` — the implementation declaration changed, so the member returned to the draft public surface"
@@ -641,6 +641,13 @@ Flags:`)
 				Set("member", dropped.Name).
 				Set("claim", dropped.Text).
 				Set("declaration", dropped.Declaration)
+			rep.Diagnostics = append(rep.Diagnostics, d)
+		}
+		for _, suppressed := range suppressedPrivate {
+			d := diag.Warning("W0007", "public type draft for `"+suppressed.Member+"` references private type `"+suppressed.Reference+"` — the declaration was omitted because the interface would not typecheck").
+				At(diag.Point(priorPath, suppressed.Offset)).
+				Set("member", suppressed.Member).
+				Set("reference", suppressed.Reference)
 			rep.Diagnostics = append(rep.Diagnostics, d)
 		}
 		if *out == "-" {

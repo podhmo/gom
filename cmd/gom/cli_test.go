@@ -3383,6 +3383,40 @@ fn public () -> Int = helper 1
 	}
 }
 
+func TestInfoSuppressesPublicTypeReferencingPrivateType(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Hidden = { value: Int }
+
+type Exposed =
+  | ExposedHidden Hidden
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private type Hidden
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"W0007"+`"`) || !strings.Contains(errout, `"reference":"Hidden"`) {
+		t.Fatalf("private-reference warning missing: %q", errout)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "//gom:private type Hidden") {
+		t.Fatalf("private claim missing:\n%s", text)
+	}
+	if strings.Contains(text, "type Exposed =") {
+		t.Fatalf("invalid public type draft was not suppressed:\n%s", text)
+	}
+}
+
 func TestInfoRepairPrivateUpdatesStaleExactClaim(t *testing.T) {
 	dir := writeFiles(t, map[string]string{
 		"lib/lib.gom": `package lib
