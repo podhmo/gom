@@ -1,11 +1,8 @@
 # Over-application may fill labeled parameters positionally
 
-- 状態: 一部解消（2026-11-05 — the positional-fills-labeled path is
-  removed; the E0401 wording question stays open.
-  2026-11-22 棚卸し追記 — E0401 wording / E0404 拡張の是非は
-  gom-missing-label-is-partial と同根なので
-  [decision draft](../decisions/2026-11-22-e0404-gom-call-domain.md) に
-  集約した）
+- 状態: 解消（2026-12-05 棚卸し — positional-fills-labeled pathは除去済み。
+  E0401 wordingも `unfilled_labels` dataと注記で改善済み。例:
+  `testdata/spec/E0401_positional_for_labeled_via_meta.expected.json`）
 
 ## 状況
 

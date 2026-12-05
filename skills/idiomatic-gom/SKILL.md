@@ -34,7 +34,9 @@ Prefer this pipeline:
    violations and programmer errors.
 
 If those answers are missing, the representation and boundary still
-need design work.
+need design work. Design broad structure before local convenience: boundaries,
+ownership, state space, and error flow first; helper records, naming, and
+small formatting patterns after that.
 
 ## Model alternatives as sum types
 
@@ -158,29 +160,6 @@ Do not create a record merely because every language object "needs a
 struct". Small tuples are fine for short-lived local groupings; promote
 them to records when names carry meaning or the value crosses a package
 boundary.
-
-## Keep local invariants in small records
-
-When a shape has an invariant a builtin container cannot express, define a
-small local record instead of weakening the type. A non-empty sequence is the
-canonical example: `List a` includes `[]`, so a parser or tokenizer that
-always returns at least one item can keep that fact in the type:
-
-```gom
-package main
-
-type NonEmpty a = { first: a, rest: List a }
-
-fn to_list (xs: NonEmpty a) -> List a = [xs.first, ..xs.rest]
-
-fn head (xs: NonEmpty a) -> a = xs.first
-```
-
-Use the record inside the algorithm and convert with `to_list` only at a
-boundary that genuinely accepts empty input. Do not add a catch-all empty
-case just to satisfy `match`; that recreates an unreachable state the type
-could have ruled out. A project may reuse this small shape locally, but the
-standard library does not yet claim one universal non-empty list API.
 
 ## Absence is `Option`, not a sentinel
 
@@ -328,7 +307,9 @@ The exact constructors are less important than the direction. Once a
 it again. If validation is expensive or easy to forget, make the type
 boundary explicit. Use abstract package interfaces for invariants that
 must be impossible to bypass. A transparent one-field record documents
-the invariant but does not enforce it.
+the invariant but does not enforce it. For a DMMF-style application of
+this boundary — JSON DTOs, bounded-context visibility, and money as integer
+minor units — see the repository's [DMMF boundary guide](https://github.com/podhmo/gom/blob/main/docs/ja/dmmf-boundary-guide.md).
 
 ## Put Go interop at ownership boundaries
 
@@ -444,6 +425,30 @@ handwritten Go shape, use `@extern fn` for that function rather than
 distorting the domain model. See
 [references/performance.md](references/performance.md) for the cost
 model, benchmark details, and measurement recipe.
+
+## Keep local invariants in small records
+
+When a shape has an invariant a builtin container cannot express, define a
+small local record instead of weakening the type. A non-empty sequence is the
+canonical example: `List a` includes `[]`, so a parser or tokenizer that
+always returns at least one item can keep that fact in the type:
+
+```gom
+package main
+
+type NonEmpty a = { first: a, rest: List a }
+
+fn to_list (xs: NonEmpty a) -> List a = [xs.first, ..xs.rest]
+
+fn head (xs: NonEmpty a) -> a = xs.first
+```
+
+Use the record inside the algorithm and convert with `to_list` only at a
+boundary that genuinely accepts empty input. Do not add a catch-all empty
+case just to satisfy `match`; that recreates an unreachable state the type
+could have ruled out. A project may reuse this small shape locally, but the
+standard library does not yet claim one universal non-empty list API.
+
 
 ## Decision checklist
 
