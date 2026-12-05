@@ -10,6 +10,8 @@
 
 wave91 lane Dでcatalogは20件上限まで埋まった。実際のagent/ユーザー導線で`--search`のhit精度と不足語を観察し、どのentryを残し・入替えるかの基準を作る。新規entry追加は結果次第でよい。自動提示はlane Cのdecisionどおり前提にしない。
 
+wave91 closeout後の予備集計では、go/ast書き換えsession（PR #465/#565/#584系）でE0401/E0301/E0101/W0501が観測された。既存`match-patterns`/`curried-application`/`go-conv`とlane D追加の`go-slice-ownership`は需要実証があるが、E0101の改行・block/match arm区切りに対応するconceptは未収録だった。`record-spread-arguments`と`concurrency-primitives`はこのworkloadでは利用・error evidenceがなかった。再検討時は`newline-and-block-separation`系conceptの追加と20件上限内の入替を検討しつつ、go/astがconcurrencyを使わないbatch処理である偏りを明示する。
+
 ### B. CI test cache/race対象の計測lane（中・調査）
 
 open questionsにあるCI高速化のうち、`go test` cacheとrace対象分割のどちらが安全に効くかを現行CIログとローカル計測で比較する。cacheを使う場合の入力追跡漏れ検出、race対象packageの機械的判定方法だけを設計し、CI変更は採用時のみ最小実施する。
