@@ -11,7 +11,8 @@
 
 ### ツール
 
-- [ ] complex `match` scrutineeのformatter layoutをgoast feedbackで再評価する: 現行decisionはformatterを変えず`let`で名付けるstyle ruleだが、長い関数適用が行をまたぐgenerated outputのfrictionが残った。scrutinee全体を次行へ置くlayoutの可否をwave93 lane Fで調査する（[prompts](sketch/2026-12-05-wave93-prompts.md)）
+- [ ] exact private claim driftの運用コストをどう下げるか: goparserではtype-assertion (11件), struct-field (5), typeparam (5), param-ellipsis (5), interface-field (1) のdriftが観測され、internal refactorごとにexact claimの手動canonical更新が必要で、`.gomi`の手動修復はsubstring事故まで起きた。`fn`/`let` name-only durable claimは解決策**ではない**（wave87/90 decision維持）。候補: W0005 structured dataへのcanonical replacement同梱、`gom info` dry-run/reportモード、repair tooling。wave90 decisionの再検討条件（drift noiseが観測されたら）はgoparser証拠で満たされた（[例](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-05-goparser-param-ellipsis.md)）
+- [ ] generated `.go` artifactのreview noiseを減らせるか: `.gom`前方の小さな変更が`//line`シフトで数千行のgenerated diffを生む（goparserで繰り返し観測 — 60-100行の`.gom` diffが数千行のgenerated diffに）。byte reproducibilityはwave93 lane Eで解決済みだが、reviewabilityは別軸。候補: line-directive粒度、reviewer diff tooling、runtime metadata blockの分離 — いずれも未決
 
 ### 開発基盤（CI / テスト）
 
