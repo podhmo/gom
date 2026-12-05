@@ -161,17 +161,37 @@ W0005 means an exact claim no longer matches the canonical
 implementation declaration, so the stale claim was dropped and the
 member returned to the public draft. First decide intent:
 
-1. **Keep private:** copy `data.declaration` from the JSON warning
-   into the replacement `//gom:private <declaration>` line, remove
-   the generated public declaration block, and rerun `gom info`.
-   For an implementation type, consider replacing the exact claim
-   with durable `//gom:private type T` instead.
+1. **Keep private:** run `gom info --repair-private <pkg>` to rewrite
+   the stale exact claim to the current canonical declaration without
+   publishing the member. The repair is still reported as W0005, so
+   review the diff. Manual repair remains valid when the exact claim
+   needs editing: copy `data.declaration` from the JSON warning into
+   the replacement `//gom:private <declaration>` line, remove the
+   generated public declaration block, and rerun `gom info`. For an
+   implementation type, consider replacing the exact claim with
+   durable `//gom:private type T` instead.
 2. **Make public:** keep the generated public declaration and let the
    stale claim disappear.
 
 Never edit only the `.gom` implementation to match the old exact
 claim merely to silence W0005; the claim describes the current
 canonical declaration, not a frozen implementation contract.
+
+
+### Repairing W0007
+
+W0007 means regeneration omitted a new public type declaration because
+it references a same-package type hidden by a private claim; writing it
+would make the `.gomi` itself fail typechecking. This is not automatic
+privacy inference. Choose the visibility explicitly:
+
+1. expose the referenced type as a public or abstract interface member,
+   or
+2. hide the referencing type with durable `//gom:private type T` (or an
+   exact claim) and rerun `gom info`.
+
+Do not remove the referenced type's private claim merely to silence the
+warning unless broadening API is intended.
 
 ### Repairing W0006
 
