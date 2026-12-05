@@ -9,7 +9,7 @@
 GO ?= go
 GOFMT ?= gofmt
 
-.PHONY: check fmt-check vet test check-experiments check-sumtype check-staticcheck check-fuzz
+.PHONY: check fmt-check vet test check-experiments check-sumtype check-staticcheck check-fuzz fuzz-one
 
 check: fmt-check vet test check-sumtype check-staticcheck check-experiments
 
@@ -60,16 +60,22 @@ test:
 FUZZTIME ?= 25s
 FUZZPARALLEL ?= 4
 
+FUZZ_TARGETS = internal/syntax:FuzzParse internal/build:FuzzCompile \
+	internal/build:FuzzCompilePackageContext internal/format:FuzzFormat \
+	internal/format:FuzzFormatGen
+
+# -fuzz takes one regex and errors when it matches multiple fuzz
+# targets, so each target is anchored explicitly and gets its own
+# FUZZTIME window. CI runs the same targets as one job each through
+# fuzz-one (keep FUZZ_TARGETS and the ci.yml matrix in sync).
 check-fuzz:
 	$(GO) clean -fuzzcache
-	GOMEMLIMIT=2GiB $(GO) test ./internal/syntax -run='^$$' -fuzz='^FuzzParse$$' -fuzztime=$(FUZZTIME) -parallel=$(FUZZPARALLEL)
-	GOMEMLIMIT=2GiB $(GO) test ./internal/build -run='^$$' -fuzz='^FuzzCompile$$' -fuzztime=$(FUZZTIME) -parallel=$(FUZZPARALLEL)
-	GOMEMLIMIT=2GiB $(GO) test ./internal/build -run='^$$' -fuzz='^FuzzCompilePackageContext$$' -fuzztime=$(FUZZTIME) -parallel=$(FUZZPARALLEL)
-	# -fuzz takes one regex and errors when it matches multiple
-	# fuzz targets, so each format fuzzer is anchored explicitly;
-	# each gets its own FUZZTIME window.
-	GOMEMLIMIT=2GiB $(GO) test ./internal/format -run='^$$' -fuzz='^FuzzFormat$$' -fuzztime=$(FUZZTIME) -parallel=$(FUZZPARALLEL)
-	GOMEMLIMIT=2GiB $(GO) test ./internal/format -run='^$$' -fuzz='^FuzzFormatGen$$' -fuzztime=$(FUZZTIME) -parallel=$(FUZZPARALLEL)
+	@for t in $(FUZZ_TARGETS); do \
+		$(MAKE) --no-print-directory fuzz-one FUZZ_PKG=$${t%%:*} FUZZ_FN=$${t#*:} || exit 1; \
+	done
+
+fuzz-one:
+	GOMEMLIMIT=2GiB $(GO) test ./$(FUZZ_PKG) -run='^$$' -fuzz='^$(FUZZ_FN)$$' -fuzztime=$(FUZZTIME) -parallel=$(FUZZPARALLEL)
 
 # go-check-sumtype verifies type-switch exhaustiveness on the sealed
 # interfaces annotated with //sumtype:decl (docs/design.md section 2.4).
