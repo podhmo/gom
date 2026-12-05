@@ -72,6 +72,13 @@ and multi-line formatted, so the earlier duplicate registration and huge-line
 readability issues are no longer present. Detailed fit notes are in
 `docs/sketch/ja/2026-12-04-goast-main-update-recheck.md`.
 
+The 2026-12-05 wave84-91 refresh regenerates artifacts with module-root-stable
+`//line` paths and simplifies parser interface management with durable
+`//gom:private type T` claims. `Mode` alias spelling now survives `gom info`
+regeneration, and owner-aware field inspection reaches the correct implementation
+declaration in the goast AST. Detailed fit notes are in
+`docs/sketch/ja/2026-12-05-goast-main91-recheck.md`.
+
 ## Progress toward the full experiment
 
 | Area | State | Notes |

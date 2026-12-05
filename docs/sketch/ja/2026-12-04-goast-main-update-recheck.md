@@ -2,6 +2,8 @@
 
 goast stack（#459〜#465 + #520）を 2026-12-04 時点の `origin/main` へ rebaseし、wave80〜83 で入った機能を experiment 本体へ適用した記録。規範ではない。前回は [2026-12-03-goast-main-update-fit.md](2026-12-03-goast-main-update-fit.md)。
 
+> 2026-12-05 時点の wave84-91 main への再評価は [2026-12-05-goast-main91-recheck.md](2026-12-05-goast-main91-recheck.md)。`.gomi`、inspect field jump、generated artifact reproducibilityの評価はそちらが新しい。
+
 ## 今回取り込んだ main 側の更新
 
 - `_test.gom` の file-level test-only source 化
