@@ -1,0 +1,20 @@
+# AST-detected concurrency signals in root-module packages.
+# target: package the conservative race split would run with -race.
+# exempt: reviewed signal that does not justify race coverage.
+# The scanner fails on both unregistered signals and stale entries.
+
+target cmd/gom parallel compile worker pool and shared cache state
+target internal/build bounded fuzz/build workers and sandbox coordination
+target internal/fuzzutil bounded worker coordination
+target internal/goimport shared loader/cache mutable state
+target rt runtime channel/process helpers
+
+exempt examples/gist-cli httptest server serializes handler observations with sync.Mutex
+exempt examples/linkcheck httptest server serializes handler observations with sync.Mutex
+exempt examples/rgrep generated program concurrency executes only in the child binary under integration test
+exempt internal/eval channel values occur only as host inputs to unsupported-concurrency checks
+exempt internal/gomimport sync.Once memoization only
+exempt internal/pattern watchdog goroutine in one nontermination regression test
+exempt internal/resolve sync.OnceValue prelude cache only
+exempt internal/stdlib sync.OnceValues loader cache only
+exempt internal/syntax watchdog goroutine in parser termination tests
