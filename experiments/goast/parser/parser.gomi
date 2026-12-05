@@ -7,12 +7,13 @@ import go "go/token"
 //gom:private fn add_error (p: Ref ParserState) (pos: token.Pos) (message: String) -> Unit
 //gom:private fn advance (p: Ref ParserState) (pred: token.Token -> Bool) -> Unit
 //gom:private fn advance_loop (p: Ref ParserState) (pred: token.Token -> Bool) -> Unit
+//gom:private fn assign_stmt (xs: List ast.Expr) (tok_pos: token.Pos) (tok: token.Token) (ys: List ast.Expr) -> ast.Stmt
 //gom:private fn at_comma (p: Ref ParserState) (context: String) (follow: token.Token) -> Bool
 //gom:private fn bailout_active (bailout: Bailout) -> Bool
 //gom:private fn bailout_expr (p: Ref ParserState) -> ast.Expr
 //gom:private fn bailout_stmt (p: Ref ParserState) -> ast.Stmt
-//gom:private fn bare_range_assign (range_pos: token.Pos) (x: ast.Expr) -> ast.Stmt
 //gom:private fn chan_dir (value: Int) -> ast.ChanDir
+//gom:private fn classify_range_lhs (xs: ExprList1) -> RangeLhs
 //gom:private fn classify_switch_guard (p: Ref ParserState) (stmt_opt: Option ast.Stmt) -> SwitchGuard
 //gom:private fn comment_go_version (s: ParserState) (lit: String) -> String
 //gom:private fn comment_group_ptr (comment: Option (Ptr ast.CommentGroup)) -> Ptr ast.CommentGroup
@@ -38,6 +39,7 @@ import go "go/token"
 //gom:private fn expr_level_dec (p: Ref ParserState) -> Unit
 //gom:private fn expr_level_inc (p: Ref ParserState) -> Unit
 //gom:private fn expr_level_set (p: Ref ParserState) (level: Int) -> Unit
+//gom:private fn expr_list1_to_list (xs: ExprList1) -> List ast.Expr
 //gom:private fn extract_name (x: ast.Expr) (force: Bool) -> TypeNameExtraction
 //gom:private fn finish_array_type (p: Ref ParserState) (lbrack: token.Pos) (len: Option ast.Expr) -> ast.Expr
 //gom:private fn finish_struct_field (p: Ref ParserState) (doc: Ptr ast.CommentGroup) (names: List (Ptr ast.Ident)) (typ: ast.Expr) -> Ptr ast.Field
@@ -97,7 +99,8 @@ import go "go/token"
 //gom:private fn parse_embedded_term (p: Ref ParserState) -> ast.Expr
 //gom:private fn parse_error_less (a: ParseError) (b: ParseError) -> Bool
 //gom:private fn parse_expr_list (p: Ref ParserState) -> List ast.Expr
-//gom:private fn parse_expr_list_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr
+//gom:private fn parse_expr_list1 (p: Ref ParserState) -> ExprList1
+//gom:private fn parse_expr_list_tail_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr
 //gom:private fn parse_expr_node (p: Ref ParserState) -> ast.Expr
 //gom:private fn parse_field_names_tail (p: Ref ParserState) (acc: List (Ptr ast.Ident)) -> List (Ptr ast.Ident)
 //gom:private fn parse_field_tag (p: Ref ParserState) -> Ptr ast.BasicLit
@@ -134,15 +137,19 @@ import go "go/token"
 //gom:private fn parse_param_parts_loop (p: Ref ParserState) (closing: token.Token) (acc: List ParamPart) -> List ParamPart
 //gom:private fn parse_parameter_list (p: Ref ParserState) (closing: token.Token) (policy: EllipsisPolicy) -> List (Ptr ast.Field)
 //gom:private fn parse_parameters (p: Ref ParserState) (role: ParameterListRole) -> Ptr ast.FieldList
+//gom:private fn parse_plain_assign_rhs (p: Ref ParserState) (xs: List ast.Expr) (tok_pos: token.Pos) (tok: token.Token) -> ast.Stmt
 //gom:private fn parse_pointer_type (p: Ref ParserState) -> ast.Expr
 //gom:private fn parse_primary_expr (p: Ref ParserState) -> ast.Expr
 //gom:private fn parse_primary_tail (p: Ref ParserState) (x0: ast.Expr) -> ast.Expr
 //gom:private fn parse_primary_tail_count (p: Ref ParserState) (x0: ast.Expr) (n: Int) -> ast.Expr
 //gom:private fn parse_qualified_ident (p: Ref ParserState) (ident0: Option (Ptr ast.Ident)) -> ast.Expr
+//gom:private fn parse_range_or_simple (p: Ref ParserState) -> RangeOrSimple
 //gom:private fn parse_return_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn parse_select_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn parse_simple_stmt (p: Ref ParserState) -> ast.Stmt
-//gom:private fn parse_simple_stmt_mode (p: Ref ParserState) (mode: SimpleStmtMode) -> SimpleStmtResult
+//gom:private fn parse_simple_nonassign (p: Ref ParserState) (xs: ExprList1) (mode: SimpleStmtMode) -> ast.Stmt
+//gom:private fn parse_simple_start (p: Ref ParserState) -> SimpleStmtStart
+//gom:private fn parse_simple_stmt_mode (p: Ref ParserState) (mode: SimpleStmtMode) -> ast.Stmt
 //gom:private fn parse_slice_tail (p: Ref ParserState) (x: ast.Expr) (lbrack: token.Pos) (low: Option ast.Expr) -> ast.Expr
 //gom:private fn parse_stmt (p: Ref ParserState) -> ast.Stmt
 //gom:private fn parse_stmt_body (p: Ref ParserState) -> ast.Stmt
@@ -174,9 +181,10 @@ import go "go/token"
 //gom:private fn parser_errors (s: ParserState) -> List ParseError
 //gom:private fn parser_unparen (x: ast.Expr) -> ast.Expr
 //gom:private fn quoted_token_string (tok: token.Token) -> String
-//gom:private fn range_key_value (lhs: List ast.Expr) -> (Option ast.Expr, Option ast.Expr)
-//gom:private fn range_parts (stmt_opt: Option ast.Stmt) -> ( List ast.Expr, token.Pos, token.Token, token.Pos, ast.Expr, )
-//gom:private fn range_parts_fallback () -> (List ast.Expr, token.Pos, token.Token, token.Pos, ast.Expr)
+//gom:private fn range_assign_op_opt (tok: token.Token) -> Option RangeAssignOp
+//gom:private fn range_assign_op_token (op: RangeAssignOp) -> token.Token
+//gom:private fn range_assignment_boundary (assignment: Option RangeAssignment) -> (token.Pos, token.Token)
+//gom:private fn range_excess_last (excess: RangeExcessLhs) -> ast.Expr
 //gom:private fn reassoc_chan_node (p: Ref ParserState) (typ: ast.ChanType) (arrow: token.Pos) -> ( ast.ChanType, Int, token.Pos, )
 //gom:private fn same_type (x: ast.Expr) (y: ast.Expr) -> Bool
 //gom:private fn sanitize_ellipsis_loop (p: Ref ParserState) (parts: List ParamPart) (index: Int) (count: Int) (policy: EllipsisPolicy) (reported: EllipsisDiagnosticState) (acc: List ParamPart) -> List ParamPart
@@ -185,30 +193,38 @@ import go "go/token"
 //gom:private fn scan_non_comment (p: Ref ParserState) -> scanner.ScanToken
 //gom:private fn scan_options () -> scanner.ScanOptions
 //gom:private fn simple_mode_allows_label (mode: SimpleStmtMode) -> Bool
-//gom:private fn simple_mode_allows_range (mode: SimpleStmtMode) -> Bool
-//gom:private fn simple_result_is_range (result: SimpleStmtResult) -> Bool
-//gom:private fn simple_result_stmt (result: SimpleStmtResult) -> ast.Stmt
 //gom:private fn single_expr (xs: Go.Slice ast.Expr) -> Option ast.Expr
 //gom:private fn slice_of_list (xs: List a) -> Go.Slice a
 //gom:private fn stmt_found_name (stmt: ast.Stmt) -> String
 //gom:private fn stmt_is_labeled (stmt: ast.Stmt) -> Bool
 //gom:private fn take_same_type_params (parts: List NamedParam) (typ: ast.Expr) (names_rev: List (Ptr ast.Ident)) -> ( List (Ptr ast.Ident), List NamedParam, )
 //gom:private fn try_ident_or_type (p: Ref ParserState) -> Option ast.Expr
+//gom:private fn validate_range_binding (binding: RangeBinding) -> RangeBindingCheck
 //gom:private fn try_ident_or_type_body (p: Ref ParserState) -> Option ast.Expr
 //gom:private fn type_param_suffix_start (tok: token.Token) -> Bool
 //gom:private fn unnamed_param_fields_loop (parts: List ParamPart) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field)
 //gom:private fn with_field_doc_comment (field: Ptr ast.Field) (doc: Ptr ast.CommentGroup) (comment: Ptr ast.CommentGroup) -> Ptr ast.Field
 //gom:private let max_nest_lev: Int
 //gom:private type Bailout = | BailoutNone | BailoutNesting | BailoutErrorCap
+//gom:private type ExprList1 = { first: ast.Expr, rest: List ast.Expr }
 //gom:private type ForClassicHeader = { init: Option ast.Stmt, cond: Option ast.Stmt, post: Option ast.Stmt }
-//gom:private type ForHeader = | ForClassic ForClassicHeader | ForRange ast.Stmt
+//gom:private type ForHeader = | ForClassic ForClassicHeader | ForRange RangeClause
 //gom:private type IfHeaderParts = { init: Option ast.Stmt, cond_stmt: Option ast.Stmt, semicolon: Option IfSemicolon, }
 //gom:private type IfSemicolon = { pos: token.Pos, lit: String }
 //gom:private type NamedParam = { name: Ptr ast.Ident, typ: ast.Expr }
 //gom:private type ParamPart = | ParamNamed (Ptr ast.Ident) ast.Expr | ParamNameOnly (Ptr ast.Ident) | ParamTypeOnly ast.Expr
 //gom:private type ParserState = { file: Ptr token.File, sc: Ref scanner.ScannerState, mode: Int, scan_error_count: Int, pos: token.Pos, tok: token.Token, lit: String, expr_lev: Int, nest_lev: Int, bailout: Bailout, errors_rev: List ParseError, imports_rev: List (Ptr ast.ImportSpec), comments_rev: List (Ptr ast.CommentGroup), lead_comment: Option (Ptr ast.CommentGroup), line_comment: Option (Ptr ast.CommentGroup), sync_pos: token.Pos, sync_cnt: Int, top: Bool, go_version: String, }
-//gom:private type SimpleStmtMode = | SimpleBasic | SimpleLabelOk | SimpleRangeOk
-//gom:private type SimpleStmtResult = | SimplePlain ast.Stmt | SimpleRange ast.Stmt
+//gom:private type RangeAssignOp = | RangeOpAssign | RangeOpDefine
+//gom:private type RangeAssignment = { tok_pos: token.Pos, op: RangeAssignOp }
+//gom:private type RangeBinding = | RangeBare | RangeAssigned RangeAssignment RangeLhs
+//gom:private type RangeBindingCheck = | RangeBindingValid RangeBoundaryBinding | RangeBindingExcess RangeExcessLhs
+//gom:private type RangeBoundaryBinding = { key: Option ast.Expr, value: Option ast.Expr, assignment: Option RangeAssignment, }
+//gom:private type RangeClause = { binding: RangeBinding, range_pos: token.Pos, x: ast.Expr }
+//gom:private type RangeExcessLhs = { key: ast.Expr, value: ast.Expr, third: ast.Expr, rest: List ast.Expr, }
+//gom:private type RangeLhs = | RangeKey ast.Expr | RangeKeyValue ast.Expr ast.Expr | RangeExcess RangeExcessLhs
+//gom:private type RangeOrSimple = | ParsedRangeClause RangeClause | ParsedSimpleStmt ast.Stmt
+//gom:private type SimpleStmtMode = | SimpleBasic | SimpleLabelOk
+//gom:private type SimpleStmtStart = | SimpleAssignStart ExprList1 token.Pos token.Token | SimpleNonassignStart ExprList1
 //gom:private type SwitchGuard = | SwitchExprGuard (Option ast.Stmt) | SwitchTypeGuard ast.Stmt
 //gom:private type SwitchHeader = { init: Option ast.Stmt, guard: Option ast.Stmt }
 //gom:private type TypeSpecParts = { type_params: Option (Ptr ast.FieldList), assign: Option token.Pos, typ: ast.Expr, }

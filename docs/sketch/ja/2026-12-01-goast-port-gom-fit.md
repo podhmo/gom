@@ -1,6 +1,6 @@
 # go/ast / scanner 移植から見えた Gom の充足・不足 (2026-12-01)
 
-go/ast と go/scanner を Gom へ移植する試行の記録。規範ではない。個別の移植方針やその場の判断自体を残すことが目的ではなく、実際の移植を通じて見えた Gom 言語・compiler・stdlib・Go interop の充足している点と不足している点を洗い出すことが目的。
+go/ast と go/scanner を Gom へ移植する試行の記録。規範ではない。個別の移植方針やその場の判断自体を残すことが目的ではなく、実際の移植を通じて見えた Gom 言語・compiler・stdlib・Go interop で「うまくできる場所」「できない場所」「機能不足」「bug」を洗い出すことが目的。
 
 ## 機能面の要約
 
@@ -339,4 +339,17 @@ go/ast と go/scanner を Gom へ移植する試行の記録。規範ではな�
 - call argument の ellipsis、parameter type 配布の error position も、内部では `Option token.Pos` にして AST 構築・診断利用時にだけ `token.NoPos` 相当へ落とせた。位置情報の sentinel はかなり一律にこのパターンへ寄せられる。
 - ellipsis 診断の `dddok` / `reported` boolean は `EllipsisPolicy` と `EllipsisDiagnosticState` に分けられた。boolean 2 個の組み合わせより語彙が増えるが、call site の `false` が何を意味するか分からない問題は確実に減る。
 - `parse_parameters` の `result` boolean も `ParameterListRole` にできた。parser 内部で残った明示 boolean parameter は `extract_name` の `force` くらいで、これは状態の種類というより上下文中の論理条件なので、無理に enum 化しない方が読みやすい。
+
+## 追記: range clause の broad tree rewrite (2026-12-05)
+
+迂回・手動対応した箇所の再現セットは [2026-12-05-goast-parser-stage3-repros.md](./2026-12-05-goast-parser-stage3-repros.md) に分けた。ここには分類と設計上の観測だけを残す。
+
+- unary-`RANGE` assignment encoding は、parser 内部の `RangeClause` / `RangeBinding` / `RangeLhs` / `RangeAssignment` へ直接分解できた。`RangeAssignment` の operator は `RangeOpAssign` / `RangeOpDefine` の closed sum なので、compound assignment が range binding へ混入する余地が型上ない。bare range の `token.NoPos` / `token.ILLEGAL` は `range_assignment_boundary` で Go-shaped AST を作る時だけ復元する形にでき、parser 内部の domain state から sentinel を外せた。
+- `for x := range xs` と classic for header は先頭の expression list と assignment operator まで同じ入力を読む。ここを `SimpleStmtStart` (`SimpleAssignStart` / `SimpleNonassignStart`) として切り出すと、普通の simple statement と range-or-simple の両方が同じ parse 済み prefix を消費する木になる。副作用のある token 消費を 2 つの解釈で重複して書かずに済むので、broad rewrite では closed sum より先に「どこまでが共通 prefix か」を型へ出すのが有効だった。
+- lhs の arity は `RangeKey` / `RangeKeyValue` / `RangeExcess` に分けた。`RangeExcess` は key/value/third/rest を保持するので、`at most 2 expressions` が最後の expression を指す Go 診断を保ちつつ、invalid case を単なる list length 判定へ戻さずに済んだ。exhaustive match があると valid/invalid 分類後の handling を漏れなく書ける。
+- 一方で `parse_expr_list` は error recovery 込みでも必ず 1 要素以上を返すのに、通常の `List` ではその invariant を表せない。今回は `ExprList1 { first, rest }` を導入し、range/simple statement 側だけ nonempty で扱った。record 1 つで足りるので言語機能としては不足ではないが、stdlib に non-empty list 相当がないため、既存の `List` API との間に `expr_list1_to_list` の変換が残る。parser 内でこの種の invariant は他にもありそうなので、再利用可能な表現が欲しくなる可能性はある。
+- fake AST node を作らず parse 中間表現を入れても、Go-shaped AST boundary への変換はかなり自然だった。今回必要だった downgrade は bare range の assignment absence から `(token.NoPos, token.ILLEGAL)` を作る 1 箇所だけで、range position と対象 expression は `RangeClause` の field からそのまま `ast.RangeStmt` へ移せた。Go oracle 259 pass / 1 skipped を保ったまま変えられた。
+- `.gomi` private claim の手追従は broad rewrite で顕著に重い。`SimpleStmtStart`、`RangeClause` 周辺の型群、`parse_simple_start` などを追加し、`parse_simple_stmt_mode` や `classify_range_lhs` の signature も変えた。stale claim があると `gom info` draft では internal type/function が public surface へ出るので、広域 refactor では claim 更新を後回しにできない。特に型追加が多い変更では private type claim も exact representation ではなく名前だけで済ませたくなる。
+- generated `.go` は挿入位置が `parse_expr_list` 周辺のような前半だと、後続の `//line` がほぼ全行ずれて巨大 diff になる。生成物を commit する workflow では避けられないが、broad tree rewrite のレビューでは source diff と generated line-noise を分けて読む必要がある。formatter / diagnostics / Go compile 自体はこの規模の構造変更に追従できた。
+- formatter は複雑な scrutinee を直接 `match` へ置くと `match (parse_simple_start\n  p)` のような読みにくい layout になった。`let start = parse_simple_start p` へ分ける見た目 refactor で canonical format も自然になった。副作用のある parser では scrutinee を一度名前へ置くほうが、改行規則と formatter の両方で安定する。
 

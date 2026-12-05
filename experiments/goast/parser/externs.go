@@ -166,6 +166,50 @@ var _ = rt.RegisterADTConstructors(
 
 //line experiments/goast/parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[rangeAssignOp]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[rangeAssignOp]](),
+		Construct: func(args ...any) any { return option.Option_None[rangeAssignOp]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[rangeAssignOp]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[rangeAssignOp]{
+				V0: args[0].(rangeAssignOp),
+			}
+		},
+	},
+)
+
+//line experiments/goast/parser/externs.gom:9
+var _ = rt.RegisterADTConstructors(
+	rt.TypeOf[option.Option[rangeAssignment]](),
+	rt.ADTConstructor{
+		Name:      "None",
+		Type:      rt.TypeOf[option.Option_None[rangeAssignment]](),
+		Construct: func(args ...any) any { return option.Option_None[rangeAssignment]{} },
+	},
+	rt.ADTConstructor{
+		Name: "Some",
+		Type: rt.TypeOf[option.Option_Some[rangeAssignment]](),
+		Fields: []rt.ADTFieldSchema{
+			{},
+		},
+		Construct: func(args ...any) any {
+			return option.Option_Some[rangeAssignment]{
+				V0: args[0].(rangeAssignment),
+			}
+		},
+	},
+)
+
+//line experiments/goast/parser/externs.gom:9
+var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[ast.Expr]](),
 	rt.ADTConstructor{
 		Name:      "None",
