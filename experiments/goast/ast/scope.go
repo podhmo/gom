@@ -12,817 +12,817 @@ import (
 	strings "strings"
 )
 
-//line experiments/goast/ast/scope.gom:8
+//line ast/scope.gom:8
 func objKindBad(_ struct{}) ObjKind {
-//line experiments/goast/ast/scope.gom:8
+//line ast/scope.gom:8
 	return ObjKind(0)
-//line experiments/goast/ast/scope.gom:8
+//line ast/scope.gom:8
 }
 
-//line experiments/goast/ast/scope.gom:9
+//line ast/scope.gom:9
 func objKindPkg(_ struct{}) ObjKind {
-//line experiments/goast/ast/scope.gom:9
+//line ast/scope.gom:9
 	return ObjKind(1)
-//line experiments/goast/ast/scope.gom:9
+//line ast/scope.gom:9
 }
 
-//line experiments/goast/ast/scope.gom:10
+//line ast/scope.gom:10
 func objKindCon(_ struct{}) ObjKind {
-//line experiments/goast/ast/scope.gom:10
+//line ast/scope.gom:10
 	return ObjKind(2)
-//line experiments/goast/ast/scope.gom:10
+//line ast/scope.gom:10
 }
 
-//line experiments/goast/ast/scope.gom:11
+//line ast/scope.gom:11
 func objKindTyp(_ struct{}) ObjKind {
-//line experiments/goast/ast/scope.gom:11
+//line ast/scope.gom:11
 	return ObjKind(3)
-//line experiments/goast/ast/scope.gom:11
+//line ast/scope.gom:11
 }
 
-//line experiments/goast/ast/scope.gom:12
+//line ast/scope.gom:12
 func objKindVar(_ struct{}) ObjKind {
-//line experiments/goast/ast/scope.gom:12
+//line ast/scope.gom:12
 	return ObjKind(4)
-//line experiments/goast/ast/scope.gom:12
+//line ast/scope.gom:12
 }
 
-//line experiments/goast/ast/scope.gom:13
+//line ast/scope.gom:13
 func objKindFun(_ struct{}) ObjKind {
-//line experiments/goast/ast/scope.gom:13
+//line ast/scope.gom:13
 	return ObjKind(5)
-//line experiments/goast/ast/scope.gom:13
+//line ast/scope.gom:13
 }
 
-//line experiments/goast/ast/scope.gom:14
+//line ast/scope.gom:14
 func objKindLbl(_ struct{}) ObjKind {
-//line experiments/goast/ast/scope.gom:14
+//line ast/scope.gom:14
 	return ObjKind(6)
-//line experiments/goast/ast/scope.gom:14
+//line ast/scope.gom:14
 }
 
-//line experiments/goast/ast/scope.gom:16
+//line ast/scope.gom:16
 func newScope(outer *AstScope) *AstScope {
-//line experiments/goast/ast/scope.gom:17
+//line ast/scope.gom:17
 	tmp1 := rt.MapMake[string, *Object]()
-//line experiments/goast/ast/scope.gom:17
+//line ast/scope.gom:17
 	tmp2 := AstScope{Outer: outer, Objects: tmp1}
-//line experiments/goast/ast/scope.gom:17
+//line ast/scope.gom:17
 	return rt.PtrMake[AstScope](tmp2)
-//line experiments/goast/ast/scope.gom:16
+//line ast/scope.gom:16
 }
 
-//line experiments/goast/ast/scope.gom:20
+//line ast/scope.gom:20
 func ScopeLookup(s *AstScope, name string) *Object {
-//line experiments/goast/ast/scope.gom:21
+//line ast/scope.gom:21
 	tmp3 := rt.PtrGet[AstScope](s)
-//line experiments/goast/ast/scope.gom:21
+//line ast/scope.gom:21
 	var tmp4 option.Option[*Object]
-//line experiments/goast/ast/scope.gom:21
+//line ast/scope.gom:21
 	v7, ok := rt.MapGet[string, *Object](tmp3.Objects, name)
-//line experiments/goast/ast/scope.gom:21
+//line ast/scope.gom:21
 	tmp4 = option.FromGo(v7, ok)
-//line experiments/goast/ast/scope.gom:22
+//line ast/scope.gom:22
 	switch v8 := tmp4.(type) {
-//line experiments/goast/ast/scope.gom:22
+//line ast/scope.gom:22
 	case option.Option_Some[*Object]:
-//line experiments/goast/ast/scope.gom:22
+//line ast/scope.gom:22
 		return v8.V0
-//line experiments/goast/ast/scope.gom:22
+//line ast/scope.gom:22
 	case option.Option_None[*Object]:
-//line experiments/goast/ast/scope.gom:23
+//line ast/scope.gom:23
 		return rt.Nil[*Object]()
-//line experiments/goast/ast/scope.gom:23
+//line ast/scope.gom:23
 	default:
-//line experiments/goast/ast/scope.gom:21
+//line ast/scope.gom:21
 		panic(rt.InvalidVariant("Option", tmp4))
-//line experiments/goast/ast/scope.gom:22
+//line ast/scope.gom:22
 	}
-//line experiments/goast/ast/scope.gom:20
+//line ast/scope.gom:20
 }
 
-//line experiments/goast/ast/scope.gom:20
+//line ast/scope.gom:20
 func (s *AstScope) Lookup(name string) *Object {
-//line experiments/goast/ast/scope.gom:20
+//line ast/scope.gom:20
 	return ScopeLookup(s, name)
-//line experiments/goast/ast/scope.gom:20
+//line ast/scope.gom:20
 }
 
-//line experiments/goast/ast/scope.gom:27
+//line ast/scope.gom:27
 func ScopeInsert(s *AstScope, obj *Object) *Object {
-//line experiments/goast/ast/scope.gom:28
+//line ast/scope.gom:28
 	tmp7 := rt.PtrGet[AstScope](s)
-//line experiments/goast/ast/scope.gom:28
+//line ast/scope.gom:28
 	objects := tmp7.Objects
-//line experiments/goast/ast/scope.gom:29
+//line ast/scope.gom:29
 	tmp8 := rt.PtrGet[Object](obj)
-//line experiments/goast/ast/scope.gom:29
+//line ast/scope.gom:29
 	name := tmp8.Name
-//line experiments/goast/ast/scope.gom:30
+//line ast/scope.gom:30
 	var tmp9 option.Option[*Object]
-//line experiments/goast/ast/scope.gom:30
+//line ast/scope.gom:30
 	v9, ok1 := rt.MapGet[string, *Object](objects, name)
-//line experiments/goast/ast/scope.gom:30
+//line ast/scope.gom:30
 	tmp9 = option.FromGo(v9, ok1)
-//line experiments/goast/ast/scope.gom:31
+//line ast/scope.gom:31
 	switch v10 := tmp9.(type) {
-//line experiments/goast/ast/scope.gom:31
+//line ast/scope.gom:31
 	case option.Option_Some[*Object]:
-//line experiments/goast/ast/scope.gom:31
+//line ast/scope.gom:31
 		return v10.V0
-//line experiments/goast/ast/scope.gom:31
+//line ast/scope.gom:31
 	case option.Option_None[*Object]:
-//line experiments/goast/ast/scope.gom:33
+//line ast/scope.gom:33
 		rt.MapSet[string, *Object](objects, name, obj)
-//line experiments/goast/ast/scope.gom:34
+//line ast/scope.gom:34
 		return rt.Nil[*Object]()
-//line experiments/goast/ast/scope.gom:34
+//line ast/scope.gom:34
 	default:
-//line experiments/goast/ast/scope.gom:30
+//line ast/scope.gom:30
 		panic(rt.InvalidVariant("Option", tmp9))
-//line experiments/goast/ast/scope.gom:31
+//line ast/scope.gom:31
 	}
-//line experiments/goast/ast/scope.gom:27
+//line ast/scope.gom:27
 }
 
-//line experiments/goast/ast/scope.gom:27
+//line ast/scope.gom:27
 func (s *AstScope) Insert(obj *Object) *Object {
-//line experiments/goast/ast/scope.gom:27
+//line ast/scope.gom:27
 	return ScopeInsert(s, obj)
-//line experiments/goast/ast/scope.gom:27
+//line ast/scope.gom:27
 }
 
-//line experiments/goast/ast/scope.gom:39
+//line ast/scope.gom:39
 func objectKindString(kind ObjKind) string {
-//line experiments/goast/ast/scope.gom:40
+//line ast/scope.gom:40
 	tmp24 := objKindBad(struct{}{})
-//line experiments/goast/ast/scope.gom:40
+//line ast/scope.gom:40
 	tmp25 := kind == tmp24
-//line experiments/goast/ast/scope.gom:40
+//line ast/scope.gom:40
 	if tmp25 {
-//line experiments/goast/ast/scope.gom:40
+//line ast/scope.gom:40
 		return "bad"
-//line experiments/goast/ast/scope.gom:40
+//line ast/scope.gom:40
 	} else {
-//line experiments/goast/ast/scope.gom:41
+//line ast/scope.gom:41
 		tmp22 := objKindPkg(struct{}{})
-//line experiments/goast/ast/scope.gom:41
+//line ast/scope.gom:41
 		tmp23 := kind == tmp22
-//line experiments/goast/ast/scope.gom:41
+//line ast/scope.gom:41
 		if tmp23 {
-//line experiments/goast/ast/scope.gom:41
+//line ast/scope.gom:41
 			return "package"
-//line experiments/goast/ast/scope.gom:41
+//line ast/scope.gom:41
 		} else {
-//line experiments/goast/ast/scope.gom:42
+//line ast/scope.gom:42
 			tmp20 := objKindCon(struct{}{})
-//line experiments/goast/ast/scope.gom:42
+//line ast/scope.gom:42
 			tmp21 := kind == tmp20
-//line experiments/goast/ast/scope.gom:42
+//line ast/scope.gom:42
 			if tmp21 {
-//line experiments/goast/ast/scope.gom:42
+//line ast/scope.gom:42
 				return "const"
-//line experiments/goast/ast/scope.gom:42
+//line ast/scope.gom:42
 			} else {
-//line experiments/goast/ast/scope.gom:43
+//line ast/scope.gom:43
 				tmp18 := objKindTyp(struct{}{})
-//line experiments/goast/ast/scope.gom:43
+//line ast/scope.gom:43
 				tmp19 := kind == tmp18
-//line experiments/goast/ast/scope.gom:43
+//line ast/scope.gom:43
 				if tmp19 {
-//line experiments/goast/ast/scope.gom:43
+//line ast/scope.gom:43
 					return "type"
-//line experiments/goast/ast/scope.gom:43
+//line ast/scope.gom:43
 				} else {
-//line experiments/goast/ast/scope.gom:44
+//line ast/scope.gom:44
 					tmp16 := objKindVar(struct{}{})
-//line experiments/goast/ast/scope.gom:44
+//line ast/scope.gom:44
 					tmp17 := kind == tmp16
-//line experiments/goast/ast/scope.gom:44
+//line ast/scope.gom:44
 					if tmp17 {
-//line experiments/goast/ast/scope.gom:44
+//line ast/scope.gom:44
 						return "var"
-//line experiments/goast/ast/scope.gom:44
+//line ast/scope.gom:44
 					} else {
-//line experiments/goast/ast/scope.gom:45
+//line ast/scope.gom:45
 						tmp14 := objKindFun(struct{}{})
-//line experiments/goast/ast/scope.gom:45
+//line ast/scope.gom:45
 						tmp15 := kind == tmp14
-//line experiments/goast/ast/scope.gom:45
+//line ast/scope.gom:45
 						if tmp15 {
-//line experiments/goast/ast/scope.gom:45
+//line ast/scope.gom:45
 							return "func"
-//line experiments/goast/ast/scope.gom:45
+//line ast/scope.gom:45
 						} else {
-//line experiments/goast/ast/scope.gom:46
+//line ast/scope.gom:46
 							tmp12 := objKindLbl(struct{}{})
-//line experiments/goast/ast/scope.gom:46
+//line ast/scope.gom:46
 							tmp13 := kind == tmp12
-//line experiments/goast/ast/scope.gom:46
+//line ast/scope.gom:46
 							if tmp13 {
-//line experiments/goast/ast/scope.gom:46
+//line ast/scope.gom:46
 								return "label"
-//line experiments/goast/ast/scope.gom:46
+//line ast/scope.gom:46
 							} else {
-//line experiments/goast/ast/scope.gom:46
+//line ast/scope.gom:46
 								return "unknown"
-//line experiments/goast/ast/scope.gom:46
+//line ast/scope.gom:46
 							}
-//line experiments/goast/ast/scope.gom:45
+//line ast/scope.gom:45
 						}
-//line experiments/goast/ast/scope.gom:44
+//line ast/scope.gom:44
 					}
-//line experiments/goast/ast/scope.gom:43
+//line ast/scope.gom:43
 				}
-//line experiments/goast/ast/scope.gom:42
+//line ast/scope.gom:42
 			}
-//line experiments/goast/ast/scope.gom:41
+//line ast/scope.gom:41
 		}
-//line experiments/goast/ast/scope.gom:40
+//line ast/scope.gom:40
 	}
-//line experiments/goast/ast/scope.gom:39
+//line ast/scope.gom:39
 }
 
-//line experiments/goast/ast/scope.gom:50
+//line ast/scope.gom:50
 func objKindStringMethod(kind ObjKind, _ struct{}) string {
-//line experiments/goast/ast/scope.gom:50
+//line ast/scope.gom:50
 	return objectKindString(kind)
-//line experiments/goast/ast/scope.gom:50
+//line ast/scope.gom:50
 }
 
-//line experiments/goast/ast/scope.gom:50
+//line ast/scope.gom:50
 func (kind ObjKind) String() string {
-//line experiments/goast/ast/scope.gom:50
+//line ast/scope.gom:50
 	return objKindStringMethod(kind, struct{}{})
-//line experiments/goast/ast/scope.gom:50
+//line ast/scope.gom:50
 }
 
-//line experiments/goast/ast/scope.gom:52
+//line ast/scope.gom:52
 func objectLines(s *AstScope) list.List[string] {
-//line experiments/goast/ast/scope.gom:53
+//line ast/scope.gom:53
 	tmp31 := rt.PtrIsNil[AstScope](s)
-//line experiments/goast/ast/scope.gom:53
+//line ast/scope.gom:53
 	if tmp31 {
-//line experiments/goast/ast/scope.gom:53
+//line ast/scope.gom:53
 		return list.List[string]{}
-//line experiments/goast/ast/scope.gom:53
+//line ast/scope.gom:53
 	} else {
-//line experiments/goast/ast/scope.gom:54
+//line ast/scope.gom:54
 		tmp26 := rt.PtrGet[AstScope](s)
-//line experiments/goast/ast/scope.gom:54
+//line ast/scope.gom:54
 		tmp27 := mapStringEntries[*Object](tmp26.Objects)
-//line experiments/goast/ast/scope.gom:55
+//line ast/scope.gom:55
 		tmp30 := func(entry rt.Tuple2[string, *Object]) string {
-//line experiments/goast/ast/scope.gom:56
+//line ast/scope.gom:56
 			_ = entry.V0
-//line experiments/goast/ast/scope.gom:56
+//line ast/scope.gom:56
 			obj := entry.V1
-//line experiments/goast/ast/scope.gom:57
+//line ast/scope.gom:57
 			ov := rt.PtrGet[Object](obj)
-//line experiments/goast/ast/scope.gom:58
+//line ast/scope.gom:58
 			kind := objectKindString(ov.Kind)
-//line experiments/goast/ast/scope.gom:59
+//line ast/scope.gom:59
 			tmp28 := kind
-//line experiments/goast/ast/scope.gom:59
+//line ast/scope.gom:59
 			tmp29 := ov.Name
-//line experiments/goast/ast/scope.gom:59
+//line ast/scope.gom:59
 			return "\t" + tmp28 + " " + tmp29 + "\n"
-//line experiments/goast/ast/scope.gom:55
+//line ast/scope.gom:55
 		}
-//line experiments/goast/ast/scope.gom:55
+//line ast/scope.gom:55
 		return list.Map[rt.Tuple2[string, *Object], string](tmp30, tmp27)
-//line experiments/goast/ast/scope.gom:53
+//line ast/scope.gom:53
 	}
-//line experiments/goast/ast/scope.gom:52
+//line ast/scope.gom:52
 }
 
-//line experiments/goast/ast/scope.gom:64
+//line ast/scope.gom:64
 func scopeString(s *AstScope, _ struct{}) string {
-//line experiments/goast/ast/scope.gom:65
+//line ast/scope.gom:65
 	lines := objectLines(s)
-//line experiments/goast/ast/scope.gom:66
+//line ast/scope.gom:66
 	tmp32 := lines.ToSlice()
-//line experiments/goast/ast/scope.gom:66
+//line ast/scope.gom:66
 	body := strings.Join(tmp32, "")
-//line experiments/goast/ast/scope.gom:67
+//line ast/scope.gom:67
 	tmp33 := str.Length(body)
-//line experiments/goast/ast/scope.gom:67
+//line ast/scope.gom:67
 	tmp34 := tmp33 == 0
-//line experiments/goast/ast/scope.gom:67
+//line ast/scope.gom:67
 	var sep string
-//line experiments/goast/ast/scope.gom:67
+//line ast/scope.gom:67
 	if tmp34 {
-//line experiments/goast/ast/scope.gom:67
+//line ast/scope.gom:67
 		sep = ""
-//line experiments/goast/ast/scope.gom:67
+//line ast/scope.gom:67
 	} else {
-//line experiments/goast/ast/scope.gom:67
+//line ast/scope.gom:67
 		sep = "\n"
-//line experiments/goast/ast/scope.gom:67
+//line ast/scope.gom:67
 	}
-//line experiments/goast/ast/scope.gom:68
+//line ast/scope.gom:68
 	tmp35 := any(sep)
-//line experiments/goast/ast/scope.gom:68
+//line ast/scope.gom:68
 	tmp36 := any(body)
-//line experiments/goast/ast/scope.gom:68
+//line ast/scope.gom:68
 	return fmt.Sprintf("scope %p {%s%s}\n", s, tmp35, tmp36)
-//line experiments/goast/ast/scope.gom:64
+//line ast/scope.gom:64
 }
 
-//line experiments/goast/ast/scope.gom:64
+//line ast/scope.gom:64
 func (s *AstScope) String() string {
-//line experiments/goast/ast/scope.gom:64
+//line ast/scope.gom:64
 	return scopeString(s, struct{}{})
-//line experiments/goast/ast/scope.gom:64
+//line ast/scope.gom:64
 }
 
-//line experiments/goast/ast/scope.gom:71
+//line ast/scope.gom:71
 func newObj(kind ObjKind, name string) *Object {
-//line experiments/goast/ast/scope.gom:72
+//line ast/scope.gom:72
 	tmp37 := option.Option[ObjectDecl](option.Option_None[ObjectDecl]{})
-//line experiments/goast/ast/scope.gom:72
+//line ast/scope.gom:72
 	tmp38 := rt.Nil[any]()
-//line experiments/goast/ast/scope.gom:72
+//line ast/scope.gom:72
 	tmp39 := rt.Nil[any]()
-//line experiments/goast/ast/scope.gom:72
+//line ast/scope.gom:72
 	tmp40 := Object{Kind: kind, Name: name, Decl: tmp37, Data: tmp38, Type: tmp39}
-//line experiments/goast/ast/scope.gom:72
+//line ast/scope.gom:72
 	return rt.PtrMake[Object](tmp40)
-//line experiments/goast/ast/scope.gom:71
+//line ast/scope.gom:71
 }
 
-//line experiments/goast/ast/scope.gom:74
+//line ast/scope.gom:74
 func identNamedList(name string, xs list.List[*Ident]) option.Option[*Ident] {
-//line experiments/goast/ast/scope.gom:74
+//line ast/scope.gom:74
 	for {
-//line experiments/goast/ast/scope.gom:75
+//line ast/scope.gom:75
 		switch {
-//line experiments/goast/ast/scope.gom:75
+//line ast/scope.gom:75
 		case len(xs) == 0:
-//line experiments/goast/ast/scope.gom:75
+//line ast/scope.gom:75
 			return option.Option_None[*Ident]{}
-//line experiments/goast/ast/scope.gom:75
+//line ast/scope.gom:75
 		case len(xs) != 0:
-//line experiments/goast/ast/scope.gom:75
+//line ast/scope.gom:75
 			tmp41 := xs[0]
-//line experiments/goast/ast/scope.gom:75
+//line ast/scope.gom:75
 			tmp42 := xs[1:]
-//line experiments/goast/ast/scope.gom:75
+//line ast/scope.gom:75
 			tmp43 := tmp41
-//line experiments/goast/ast/scope.gom:75
+//line ast/scope.gom:75
 			tmp44 := tmp42
-//line experiments/goast/ast/scope.gom:76
+//line ast/scope.gom:76
 			tmp45 := rt.PtrGet[Ident](tmp43)
-//line experiments/goast/ast/scope.gom:76
+//line ast/scope.gom:76
 			tmp46 := tmp45.Name == name
-//line experiments/goast/ast/scope.gom:76
+//line ast/scope.gom:76
 			if tmp46 {
-//line experiments/goast/ast/scope.gom:76
+//line ast/scope.gom:76
 				return option.Option_Some[*Ident]{V0: tmp43}
-//line experiments/goast/ast/scope.gom:76
+//line ast/scope.gom:76
 			} else {
-//line experiments/goast/ast/scope.gom:76
+//line ast/scope.gom:76
 				xs = tmp44
-//line experiments/goast/ast/scope.gom:76
+//line ast/scope.gom:76
 				continue
-//line experiments/goast/ast/scope.gom:76
+//line ast/scope.gom:76
 			}
-//line experiments/goast/ast/scope.gom:76
+//line ast/scope.gom:76
 		default:
-//line experiments/goast/ast/scope.gom:74
+//line ast/scope.gom:74
 			panic(rt.InvalidVariant("List", xs))
-//line experiments/goast/ast/scope.gom:75
+//line ast/scope.gom:75
 		}
-//line experiments/goast/ast/scope.gom:74
+//line ast/scope.gom:74
 	}
-//line experiments/goast/ast/scope.gom:74
+//line ast/scope.gom:74
 }
 
-//line experiments/goast/ast/scope.gom:79
+//line ast/scope.gom:79
 func identNamed(name string, xs []*Ident) option.Option[*Ident] {
-//line experiments/goast/ast/scope.gom:80
+//line ast/scope.gom:80
 	tmp47 := rt.SliceToList[*Ident](xs)
-//line experiments/goast/ast/scope.gom:80
+//line ast/scope.gom:80
 	tmp48 := list.FromSlice(tmp47)
-//line experiments/goast/ast/scope.gom:80
+//line ast/scope.gom:80
 	return identNamedList(name, tmp48)
-//line experiments/goast/ast/scope.gom:79
+//line ast/scope.gom:79
 }
 
-//line experiments/goast/ast/scope.gom:82
+//line ast/scope.gom:82
 func lhsIdentNamedList(name string, xs list.List[Expr]) option.Option[*Ident] {
-//line experiments/goast/ast/scope.gom:82
+//line ast/scope.gom:82
 	for {
-//line experiments/goast/ast/scope.gom:83
+//line ast/scope.gom:83
 		switch {
-//line experiments/goast/ast/scope.gom:83
+//line ast/scope.gom:83
 		case len(xs) == 0:
-//line experiments/goast/ast/scope.gom:83
+//line ast/scope.gom:83
 			return option.Option_None[*Ident]{}
-//line experiments/goast/ast/scope.gom:83
+//line ast/scope.gom:83
 		case len(xs) != 0:
-//line experiments/goast/ast/scope.gom:83
+//line ast/scope.gom:83
 			tmp49 := xs[0]
-//line experiments/goast/ast/scope.gom:83
+//line ast/scope.gom:83
 			tmp50 := xs[1:]
-//line experiments/goast/ast/scope.gom:83
+//line ast/scope.gom:83
 			tmp51 := tmp49
-//line experiments/goast/ast/scope.gom:83
+//line ast/scope.gom:83
 			tmp52 := tmp50
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			switch v11 := tmp51.(type) {
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprBad:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprIdent:
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 				tmp54 := v11.V0
-//line experiments/goast/ast/scope.gom:87
+//line ast/scope.gom:87
 				tmp55 := rt.PtrGet[Ident](tmp54)
-//line experiments/goast/ast/scope.gom:87
+//line ast/scope.gom:87
 				tmp56 := tmp55.Name == name
-//line experiments/goast/ast/scope.gom:87
+//line ast/scope.gom:87
 				if tmp56 {
-//line experiments/goast/ast/scope.gom:87
+//line ast/scope.gom:87
 					return option.Option_Some[*Ident]{V0: tmp54}
-//line experiments/goast/ast/scope.gom:87
+//line ast/scope.gom:87
 				} else {
-//line experiments/goast/ast/scope.gom:87
+//line ast/scope.gom:87
 					xs = tmp52
-//line experiments/goast/ast/scope.gom:87
+//line ast/scope.gom:87
 					continue
-//line experiments/goast/ast/scope.gom:87
+//line ast/scope.gom:87
 				}
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprEllipsis:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprBasicLit:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprFuncLit:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprCompositeLit:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprParen:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprSelector:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprIndex:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprIndexList:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprSlice:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprTypeAssert:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprCall:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprStar:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprUnary:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprBinary:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprKeyValue:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprArrayType:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprStructType:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprFuncType:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprInterfaceType:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprMapType:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			case Expr_ExprChanType:
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				xs = tmp52
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 				continue
-//line experiments/goast/ast/scope.gom:88
+//line ast/scope.gom:88
 			default:
-//line experiments/goast/ast/scope.gom:85
+//line ast/scope.gom:85
 				panic(rt.InvalidVariant("Expr", tmp51))
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 			}
-//line experiments/goast/ast/scope.gom:86
+//line ast/scope.gom:86
 		default:
-//line experiments/goast/ast/scope.gom:82
+//line ast/scope.gom:82
 			panic(rt.InvalidVariant("List", xs))
-//line experiments/goast/ast/scope.gom:83
+//line ast/scope.gom:83
 		}
-//line experiments/goast/ast/scope.gom:82
+//line ast/scope.gom:82
 	}
-//line experiments/goast/ast/scope.gom:82
+//line ast/scope.gom:82
 }
 
-//line experiments/goast/ast/scope.gom:92
+//line ast/scope.gom:92
 func lhsIdentNamed(name string, xs []Expr) option.Option[*Ident] {
-//line experiments/goast/ast/scope.gom:93
+//line ast/scope.gom:93
 	tmp57 := rt.SliceToList[Expr](xs)
-//line experiments/goast/ast/scope.gom:93
+//line ast/scope.gom:93
 	tmp58 := list.FromSlice(tmp57)
-//line experiments/goast/ast/scope.gom:93
+//line ast/scope.gom:93
 	return lhsIdentNamedList(name, tmp58)
-//line experiments/goast/ast/scope.gom:92
+//line ast/scope.gom:92
 }
 
-//line experiments/goast/ast/scope.gom:95
+//line ast/scope.gom:95
 func objectDeclPos(obj Object, decl ObjectDecl) token.Pos {
-//line experiments/goast/ast/scope.gom:96
+//line ast/scope.gom:96
 	switch v12 := decl.(type) {
-//line experiments/goast/ast/scope.gom:96
+//line ast/scope.gom:96
 	case ObjectDecl_ObjectDeclField:
-//line experiments/goast/ast/scope.gom:97
+//line ast/scope.gom:97
 		v := rt.PtrGet[Field](v12.V0)
-//line experiments/goast/ast/scope.gom:98
+//line ast/scope.gom:98
 		tmp61 := identNamed(obj.Name, v.Names)
-//line experiments/goast/ast/scope.gom:99
+//line ast/scope.gom:99
 		switch v13 := tmp61.(type) {
-//line experiments/goast/ast/scope.gom:99
+//line ast/scope.gom:99
 		case option.Option_Some[*Ident]:
-//line experiments/goast/ast/scope.gom:99
+//line ast/scope.gom:99
 			return identPos(v13.V0, struct{}{})
-//line experiments/goast/ast/scope.gom:99
+//line ast/scope.gom:99
 		case option.Option_None[*Ident]:
-//line experiments/goast/ast/scope.gom:100
+//line ast/scope.gom:100
 			return token.NoPos
-//line experiments/goast/ast/scope.gom:100
+//line ast/scope.gom:100
 		default:
-//line experiments/goast/ast/scope.gom:98
+//line ast/scope.gom:98
 			panic(rt.InvalidVariant("Option", tmp61))
-//line experiments/goast/ast/scope.gom:99
+//line ast/scope.gom:99
 		}
-//line experiments/goast/ast/scope.gom:96
+//line ast/scope.gom:96
 	case ObjectDecl_ObjectDeclImport:
-//line experiments/goast/ast/scope.gom:104
+//line ast/scope.gom:104
 		v1 := rt.PtrGet[ImportSpec](v12.V0)
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 		tmp66 := rt.PtrIsNil[Ident](v1.Name)
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 		tmp67 := !tmp66
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 		var tmp69 bool
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 		if tmp67 {
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 			tmp68 := rt.PtrGet[Ident](v1.Name)
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 			tmp69 = tmp68.Name == obj.Name
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 		} else {
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 			tmp69 = false
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 		}
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 		if tmp69 {
-//line experiments/goast/ast/scope.gom:106
+//line ast/scope.gom:106
 			return identPos(v1.Name, struct{}{})
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 		} else {
-//line experiments/goast/ast/scope.gom:108
+//line ast/scope.gom:108
 			return basicLitPos(v1.Path, struct{}{})
-//line experiments/goast/ast/scope.gom:105
+//line ast/scope.gom:105
 		}
-//line experiments/goast/ast/scope.gom:96
+//line ast/scope.gom:96
 	case ObjectDecl_ObjectDeclValue:
-//line experiments/goast/ast/scope.gom:112
+//line ast/scope.gom:112
 		v2 := rt.PtrGet[ValueSpec](v12.V0)
-//line experiments/goast/ast/scope.gom:113
+//line ast/scope.gom:113
 		tmp72 := identNamed(obj.Name, v2.Names)
-//line experiments/goast/ast/scope.gom:114
+//line ast/scope.gom:114
 		switch v14 := tmp72.(type) {
-//line experiments/goast/ast/scope.gom:114
+//line ast/scope.gom:114
 		case option.Option_Some[*Ident]:
-//line experiments/goast/ast/scope.gom:114
+//line ast/scope.gom:114
 			return identPos(v14.V0, struct{}{})
-//line experiments/goast/ast/scope.gom:114
+//line ast/scope.gom:114
 		case option.Option_None[*Ident]:
-//line experiments/goast/ast/scope.gom:115
+//line ast/scope.gom:115
 			return token.NoPos
-//line experiments/goast/ast/scope.gom:115
+//line ast/scope.gom:115
 		default:
-//line experiments/goast/ast/scope.gom:113
+//line ast/scope.gom:113
 			panic(rt.InvalidVariant("Option", tmp72))
-//line experiments/goast/ast/scope.gom:114
+//line ast/scope.gom:114
 		}
-//line experiments/goast/ast/scope.gom:96
+//line ast/scope.gom:96
 	case ObjectDecl_ObjectDeclType:
-//line experiments/goast/ast/scope.gom:119
+//line ast/scope.gom:119
 		v3 := rt.PtrGet[TypeSpec](v12.V0)
-//line experiments/goast/ast/scope.gom:120
+//line ast/scope.gom:120
 		tmp77 := rt.PtrGet[Ident](v3.Name)
-//line experiments/goast/ast/scope.gom:120
+//line ast/scope.gom:120
 		tmp78 := tmp77.Name == obj.Name
-//line experiments/goast/ast/scope.gom:120
+//line ast/scope.gom:120
 		if tmp78 {
-//line experiments/goast/ast/scope.gom:120
+//line ast/scope.gom:120
 			return identPos(v3.Name, struct{}{})
-//line experiments/goast/ast/scope.gom:120
+//line ast/scope.gom:120
 		} else {
-//line experiments/goast/ast/scope.gom:120
+//line ast/scope.gom:120
 			return token.NoPos
-//line experiments/goast/ast/scope.gom:120
+//line ast/scope.gom:120
 		}
-//line experiments/goast/ast/scope.gom:96
+//line ast/scope.gom:96
 	case ObjectDecl_ObjectDeclFunc:
-//line experiments/goast/ast/scope.gom:123
+//line ast/scope.gom:123
 		v4 := rt.PtrGet[FuncDecl](v12.V0)
-//line experiments/goast/ast/scope.gom:124
+//line ast/scope.gom:124
 		tmp81 := rt.PtrGet[Ident](v4.Name)
-//line experiments/goast/ast/scope.gom:124
+//line ast/scope.gom:124
 		tmp82 := tmp81.Name == obj.Name
-//line experiments/goast/ast/scope.gom:124
+//line ast/scope.gom:124
 		if tmp82 {
-//line experiments/goast/ast/scope.gom:124
+//line ast/scope.gom:124
 			return identPos(v4.Name, struct{}{})
-//line experiments/goast/ast/scope.gom:124
+//line ast/scope.gom:124
 		} else {
-//line experiments/goast/ast/scope.gom:124
+//line ast/scope.gom:124
 			return token.NoPos
-//line experiments/goast/ast/scope.gom:124
+//line ast/scope.gom:124
 		}
-//line experiments/goast/ast/scope.gom:96
+//line ast/scope.gom:96
 	case ObjectDecl_ObjectDeclLabeled:
-//line experiments/goast/ast/scope.gom:127
+//line ast/scope.gom:127
 		v5 := rt.PtrGet[LabeledStmt](v12.V0)
-//line experiments/goast/ast/scope.gom:128
+//line ast/scope.gom:128
 		tmp85 := rt.PtrGet[Ident](v5.Label)
-//line experiments/goast/ast/scope.gom:128
+//line ast/scope.gom:128
 		tmp86 := tmp85.Name == obj.Name
-//line experiments/goast/ast/scope.gom:128
+//line ast/scope.gom:128
 		if tmp86 {
-//line experiments/goast/ast/scope.gom:128
+//line ast/scope.gom:128
 			return identPos(v5.Label, struct{}{})
-//line experiments/goast/ast/scope.gom:128
+//line ast/scope.gom:128
 		} else {
-//line experiments/goast/ast/scope.gom:128
+//line ast/scope.gom:128
 			return token.NoPos
-//line experiments/goast/ast/scope.gom:128
+//line ast/scope.gom:128
 		}
-//line experiments/goast/ast/scope.gom:96
+//line ast/scope.gom:96
 	case ObjectDecl_ObjectDeclAssign:
-//line experiments/goast/ast/scope.gom:131
+//line ast/scope.gom:131
 		v6 := rt.PtrGet[AssignStmt](v12.V0)
-//line experiments/goast/ast/scope.gom:132
+//line ast/scope.gom:132
 		tmp89 := lhsIdentNamed(obj.Name, v6.Lhs)
-//line experiments/goast/ast/scope.gom:133
+//line ast/scope.gom:133
 		switch v15 := tmp89.(type) {
-//line experiments/goast/ast/scope.gom:133
+//line ast/scope.gom:133
 		case option.Option_Some[*Ident]:
-//line experiments/goast/ast/scope.gom:133
+//line ast/scope.gom:133
 			return identPos(v15.V0, struct{}{})
-//line experiments/goast/ast/scope.gom:133
+//line ast/scope.gom:133
 		case option.Option_None[*Ident]:
-//line experiments/goast/ast/scope.gom:134
+//line ast/scope.gom:134
 			return token.NoPos
-//line experiments/goast/ast/scope.gom:134
+//line ast/scope.gom:134
 		default:
-//line experiments/goast/ast/scope.gom:132
+//line ast/scope.gom:132
 			panic(rt.InvalidVariant("Option", tmp89))
-//line experiments/goast/ast/scope.gom:133
+//line ast/scope.gom:133
 		}
-//line experiments/goast/ast/scope.gom:96
+//line ast/scope.gom:96
 	case ObjectDecl_ObjectDeclScope:
-//line experiments/goast/ast/scope.gom:137
+//line ast/scope.gom:137
 		return token.NoPos
-//line experiments/goast/ast/scope.gom:137
+//line ast/scope.gom:137
 	default:
-//line experiments/goast/ast/scope.gom:95
+//line ast/scope.gom:95
 		panic(rt.InvalidVariant("ObjectDecl", decl))
-//line experiments/goast/ast/scope.gom:96
+//line ast/scope.gom:96
 	}
-//line experiments/goast/ast/scope.gom:95
+//line ast/scope.gom:95
 }
 
-//line experiments/goast/ast/scope.gom:140
+//line ast/scope.gom:140
 func objectPosImpl(obj Object) token.Pos {
-//line experiments/goast/ast/scope.gom:141
+//line ast/scope.gom:141
 	switch v16 := obj.Decl.(type) {
-//line experiments/goast/ast/scope.gom:141
+//line ast/scope.gom:141
 	case option.Option_Some[ObjectDecl]:
-//line experiments/goast/ast/scope.gom:141
+//line ast/scope.gom:141
 		return objectDeclPos(obj, v16.V0)
-//line experiments/goast/ast/scope.gom:141
+//line ast/scope.gom:141
 	case option.Option_None[ObjectDecl]:
-//line experiments/goast/ast/scope.gom:142
+//line ast/scope.gom:142
 		return token.NoPos
-//line experiments/goast/ast/scope.gom:142
+//line ast/scope.gom:142
 	default:
-//line experiments/goast/ast/scope.gom:140
+//line ast/scope.gom:140
 		panic(rt.InvalidVariant("Option", obj.Decl))
-//line experiments/goast/ast/scope.gom:141
+//line ast/scope.gom:141
 	}
-//line experiments/goast/ast/scope.gom:140
+//line ast/scope.gom:140
 }
 
-//line experiments/goast/ast/scope.gom:146
+//line ast/scope.gom:146
 func objectPos(obj *Object, _ struct{}) token.Pos {
-//line experiments/goast/ast/scope.gom:147
+//line ast/scope.gom:147
 	tmp96 := rt.PtrIsNil[Object](obj)
-//line experiments/goast/ast/scope.gom:147
+//line ast/scope.gom:147
 	if tmp96 {
-//line experiments/goast/ast/scope.gom:147
+//line ast/scope.gom:147
 		return token.NoPos
-//line experiments/goast/ast/scope.gom:147
+//line ast/scope.gom:147
 	} else {
-//line experiments/goast/ast/scope.gom:147
+//line ast/scope.gom:147
 		tmp95 := rt.PtrGet[Object](obj)
-//line experiments/goast/ast/scope.gom:147
+//line ast/scope.gom:147
 		return objectPosImpl(tmp95)
-//line experiments/goast/ast/scope.gom:147
+//line ast/scope.gom:147
 	}
-//line experiments/goast/ast/scope.gom:146
+//line ast/scope.gom:146
 }
 
-//line experiments/goast/ast/scope.gom:146
+//line ast/scope.gom:146
 func (obj *Object) Pos() token.Pos {
-//line experiments/goast/ast/scope.gom:146
+//line ast/scope.gom:146
 	return objectPos(obj, struct{}{})
-//line experiments/goast/ast/scope.gom:146
+//line ast/scope.gom:146
 }

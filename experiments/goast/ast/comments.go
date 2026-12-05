@@ -10,485 +10,485 @@ import (
 	strings "strings"
 )
 
-//line experiments/goast/ast/comments.gom:6
+//line ast/comments.gom:6
 func stripTrailingWhitespace(s string) string {
-//line experiments/goast/ast/comments.gom:7
+//line ast/comments.gom:7
 	return strings.TrimRight(s, " \t\n\r")
-//line experiments/goast/ast/comments.gom:6
+//line ast/comments.gom:6
 }
 
-//line experiments/goast/ast/comments.gom:9
+//line ast/comments.gom:9
 func isAlnumChar(c rune) bool {
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 	tmp1 := 'a' <= c
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 	var tmp2 bool
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 	if tmp1 {
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 		tmp2 = c <= 'z'
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 	} else {
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 		tmp2 = false
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 	}
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 	if tmp2 {
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 		return true
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 	} else {
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 		tmp3 := '0' <= c
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 		if tmp3 {
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 			return c <= '9'
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 		} else {
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 			return false
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 		}
-//line experiments/goast/ast/comments.gom:10
+//line ast/comments.gom:10
 	}
-//line experiments/goast/ast/comments.gom:9
+//line ast/comments.gom:9
 }
 
-//line experiments/goast/ast/comments.gom:12
+//line ast/comments.gom:12
 func directiveCharsOk(chars list.List[rune], i, colon int64) bool {
-//line experiments/goast/ast/comments.gom:12
+//line ast/comments.gom:12
 	for {
-//line experiments/goast/ast/comments.gom:13
+//line ast/comments.gom:13
 		tmp11 := colon + 1
-//line experiments/goast/ast/comments.gom:13
+//line ast/comments.gom:13
 		tmp12 := i > tmp11
-//line experiments/goast/ast/comments.gom:13
+//line ast/comments.gom:13
 		if tmp12 {
-//line experiments/goast/ast/comments.gom:13
+//line ast/comments.gom:13
 			return true
-//line experiments/goast/ast/comments.gom:13
+//line ast/comments.gom:13
 		} else {
-//line experiments/goast/ast/comments.gom:15
+//line ast/comments.gom:15
 			switch {
-//line experiments/goast/ast/comments.gom:15
+//line ast/comments.gom:15
 			case len(chars) == 0:
-//line experiments/goast/ast/comments.gom:15
+//line ast/comments.gom:15
 				return false
-//line experiments/goast/ast/comments.gom:15
+//line ast/comments.gom:15
 			case len(chars) != 0:
-//line experiments/goast/ast/comments.gom:15
+//line ast/comments.gom:15
 				tmp4 := chars[0]
-//line experiments/goast/ast/comments.gom:15
+//line ast/comments.gom:15
 				tmp5 := chars[1:]
-//line experiments/goast/ast/comments.gom:15
+//line ast/comments.gom:15
 				tmp6 := tmp4
-//line experiments/goast/ast/comments.gom:15
+//line ast/comments.gom:15
 				tmp7 := tmp5
-//line experiments/goast/ast/comments.gom:17
+//line ast/comments.gom:17
 				tmp8 := i == colon
-//line experiments/goast/ast/comments.gom:17
+//line ast/comments.gom:17
 				var tmp9 bool
-//line experiments/goast/ast/comments.gom:17
+//line ast/comments.gom:17
 				if tmp8 {
-//line experiments/goast/ast/comments.gom:17
+//line ast/comments.gom:17
 					tmp9 = true
-//line experiments/goast/ast/comments.gom:17
+//line ast/comments.gom:17
 				} else {
-//line experiments/goast/ast/comments.gom:17
+//line ast/comments.gom:17
 					tmp9 = isAlnumChar(tmp6)
-//line experiments/goast/ast/comments.gom:17
+//line ast/comments.gom:17
 				}
-//line experiments/goast/ast/comments.gom:17
+//line ast/comments.gom:17
 				if tmp9 {
-//line experiments/goast/ast/comments.gom:18
+//line ast/comments.gom:18
 					tmp10 := i + 1
-//line experiments/goast/ast/comments.gom:18
+//line ast/comments.gom:18
 					chars, i = tmp7, tmp10
-//line experiments/goast/ast/comments.gom:18
+//line ast/comments.gom:18
 					continue
-//line experiments/goast/ast/comments.gom:17
+//line ast/comments.gom:17
 				} else {
-//line experiments/goast/ast/comments.gom:19
+//line ast/comments.gom:19
 					return false
-//line experiments/goast/ast/comments.gom:17
+//line ast/comments.gom:17
 				}
-//line experiments/goast/ast/comments.gom:17
+//line ast/comments.gom:17
 			default:
-//line experiments/goast/ast/comments.gom:14
+//line ast/comments.gom:14
 				panic(rt.InvalidVariant("List", chars))
-//line experiments/goast/ast/comments.gom:15
+//line ast/comments.gom:15
 			}
-//line experiments/goast/ast/comments.gom:13
+//line ast/comments.gom:13
 		}
-//line experiments/goast/ast/comments.gom:12
+//line ast/comments.gom:12
 	}
-//line experiments/goast/ast/comments.gom:12
+//line ast/comments.gom:12
 }
 
-//line experiments/goast/ast/comments.gom:23
+//line ast/comments.gom:23
 func isDirective(c string) bool {
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	tmp19 := strings.HasPrefix(c, "line ")
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	var tmp20 bool
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	if tmp19 {
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 		tmp20 = true
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	} else {
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 		tmp20 = strings.HasPrefix(c, "extern ")
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	}
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	var tmp21 bool
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	if tmp20 {
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 		tmp21 = true
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	} else {
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 		tmp21 = strings.HasPrefix(c, "export ")
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	}
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	if tmp21 {
-//line experiments/goast/ast/comments.gom:25
+//line ast/comments.gom:25
 		return true
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	} else {
-//line experiments/goast/ast/comments.gom:27
+//line ast/comments.gom:27
 		tmp13 := strings.Index(c, ":")
-//line experiments/goast/ast/comments.gom:27
+//line ast/comments.gom:27
 		colon := int64(tmp13)
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 		tmp15 := colon <= 0
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 		var tmp18 bool
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 		if tmp15 {
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 			tmp18 = true
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 		} else {
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 			tmp16 := colon + 1
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 			tmp17 := str.Length(c)
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 			tmp18 = tmp16 >= tmp17
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 		}
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 		if tmp18 {
-//line experiments/goast/ast/comments.gom:29
+//line ast/comments.gom:29
 			return false
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 		} else {
-//line experiments/goast/ast/comments.gom:31
+//line ast/comments.gom:31
 			tmp14 := str.Runes(c)
-//line experiments/goast/ast/comments.gom:31
+//line ast/comments.gom:31
 			return directiveCharsOk(tmp14, 0, colon)
-//line experiments/goast/ast/comments.gom:28
+//line ast/comments.gom:28
 		}
-//line experiments/goast/ast/comments.gom:24
+//line ast/comments.gom:24
 	}
-//line experiments/goast/ast/comments.gom:23
+//line ast/comments.gom:23
 }
 
-//line experiments/goast/ast/comments.gom:35
+//line ast/comments.gom:35
 func commentContent(text string) option.Option[string] {
-//line experiments/goast/ast/comments.gom:36
+//line ast/comments.gom:36
 	n := str.Length(text)
-//line experiments/goast/ast/comments.gom:37
+//line ast/comments.gom:37
 	tmp34 := n < 2
-//line experiments/goast/ast/comments.gom:37
+//line ast/comments.gom:37
 	if tmp34 {
-//line experiments/goast/ast/comments.gom:37
+//line ast/comments.gom:37
 		return option.Option_Some[string]{V0: ""}
-//line experiments/goast/ast/comments.gom:37
+//line ast/comments.gom:37
 	} else {
-//line experiments/goast/ast/comments.gom:38
+//line ast/comments.gom:38
 		marker := str.Slice(1, 2, text)
-//line experiments/goast/ast/comments.gom:39
+//line ast/comments.gom:39
 		tmp26 := marker == "/"
-//line experiments/goast/ast/comments.gom:39
+//line ast/comments.gom:39
 		if tmp26 {
-//line experiments/goast/ast/comments.gom:40
+//line ast/comments.gom:40
 			body0 := str.Slice(2, n, text)
-//line experiments/goast/ast/comments.gom:41
+//line ast/comments.gom:41
 			tmp32 := str.Length(body0)
-//line experiments/goast/ast/comments.gom:41
+//line ast/comments.gom:41
 			tmp33 := tmp32 == 0
-//line experiments/goast/ast/comments.gom:41
+//line ast/comments.gom:41
 			if tmp33 {
-//line experiments/goast/ast/comments.gom:41
+//line ast/comments.gom:41
 				return option.Option_Some[string]{V0: ""}
-//line experiments/goast/ast/comments.gom:41
+//line ast/comments.gom:41
 			} else {
-//line experiments/goast/ast/comments.gom:42
+//line ast/comments.gom:42
 				tmp28 := str.Slice(0, 1, body0)
-//line experiments/goast/ast/comments.gom:42
+//line ast/comments.gom:42
 				tmp29 := tmp28 == " "
-//line experiments/goast/ast/comments.gom:42
+//line ast/comments.gom:42
 				if tmp29 {
-//line experiments/goast/ast/comments.gom:43
+//line ast/comments.gom:43
 					tmp30 := str.Length(body0)
-//line experiments/goast/ast/comments.gom:43
+//line ast/comments.gom:43
 					tmp31 := str.Slice(1, tmp30, body0)
-//line experiments/goast/ast/comments.gom:43
+//line ast/comments.gom:43
 					return option.Option_Some[string]{V0: tmp31}
-//line experiments/goast/ast/comments.gom:42
+//line ast/comments.gom:42
 				} else {
-//line experiments/goast/ast/comments.gom:45
+//line ast/comments.gom:45
 					tmp27 := isDirective(body0)
-//line experiments/goast/ast/comments.gom:45
+//line ast/comments.gom:45
 					if tmp27 {
-//line experiments/goast/ast/comments.gom:45
+//line ast/comments.gom:45
 						return option.Option_None[string]{}
-//line experiments/goast/ast/comments.gom:45
+//line ast/comments.gom:45
 					} else {
-//line experiments/goast/ast/comments.gom:45
+//line ast/comments.gom:45
 						return option.Option_Some[string]{V0: body0}
-//line experiments/goast/ast/comments.gom:45
+//line ast/comments.gom:45
 					}
-//line experiments/goast/ast/comments.gom:42
+//line ast/comments.gom:42
 				}
-//line experiments/goast/ast/comments.gom:41
+//line ast/comments.gom:41
 			}
-//line experiments/goast/ast/comments.gom:39
+//line ast/comments.gom:39
 		} else {
-//line experiments/goast/ast/comments.gom:49
+//line ast/comments.gom:49
 			tmp22 := marker == "*"
-//line experiments/goast/ast/comments.gom:49
+//line ast/comments.gom:49
 			var tmp23 bool
-//line experiments/goast/ast/comments.gom:49
+//line ast/comments.gom:49
 			if tmp22 {
-//line experiments/goast/ast/comments.gom:49
+//line ast/comments.gom:49
 				tmp23 = n >= 4
-//line experiments/goast/ast/comments.gom:49
+//line ast/comments.gom:49
 			} else {
-//line experiments/goast/ast/comments.gom:49
+//line ast/comments.gom:49
 				tmp23 = false
-//line experiments/goast/ast/comments.gom:49
+//line ast/comments.gom:49
 			}
-//line experiments/goast/ast/comments.gom:49
+//line ast/comments.gom:49
 			if tmp23 {
-//line experiments/goast/ast/comments.gom:50
+//line ast/comments.gom:50
 				tmp24 := n - 2
-//line experiments/goast/ast/comments.gom:50
+//line ast/comments.gom:50
 				tmp25 := str.Slice(2, tmp24, text)
-//line experiments/goast/ast/comments.gom:50
+//line ast/comments.gom:50
 				return option.Option_Some[string]{V0: tmp25}
-//line experiments/goast/ast/comments.gom:49
+//line ast/comments.gom:49
 			} else {
-//line experiments/goast/ast/comments.gom:51
+//line ast/comments.gom:51
 				return option.Option_Some[string]{V0: text}
-//line experiments/goast/ast/comments.gom:49
+//line ast/comments.gom:49
 			}
-//line experiments/goast/ast/comments.gom:39
+//line ast/comments.gom:39
 		}
-//line experiments/goast/ast/comments.gom:37
+//line ast/comments.gom:37
 	}
-//line experiments/goast/ast/comments.gom:35
+//line ast/comments.gom:35
 }
 
-//line experiments/goast/ast/comments.gom:56
+//line ast/comments.gom:56
 func commentLines(comment *Comment) list.List[string] {
-//line experiments/goast/ast/comments.gom:57
+//line ast/comments.gom:57
 	tmp35 := rt.PtrGet[Comment](comment)
-//line experiments/goast/ast/comments.gom:57
+//line ast/comments.gom:57
 	tmp36 := commentContent(tmp35.Text)
-//line experiments/goast/ast/comments.gom:58
+//line ast/comments.gom:58
 	switch v := tmp36.(type) {
-//line experiments/goast/ast/comments.gom:58
+//line ast/comments.gom:58
 	case option.Option_Some[string]:
-//line experiments/goast/ast/comments.gom:60
+//line ast/comments.gom:60
 		tmp39 := strings.Split(v.V0, "\n")
-//line experiments/goast/ast/comments.gom:60
+//line ast/comments.gom:60
 		lines := list.FromSlice(tmp39)
-//line experiments/goast/ast/comments.gom:61
+//line ast/comments.gom:61
 		return list.Map[string, string](stripTrailingWhitespace, lines)
-//line experiments/goast/ast/comments.gom:58
+//line ast/comments.gom:58
 	case option.Option_None[string]:
-//line experiments/goast/ast/comments.gom:58
+//line ast/comments.gom:58
 		return list.List[string]{}
-//line experiments/goast/ast/comments.gom:58
+//line ast/comments.gom:58
 	default:
-//line experiments/goast/ast/comments.gom:57
+//line ast/comments.gom:57
 		panic(rt.InvalidVariant("Option", tmp36))
-//line experiments/goast/ast/comments.gom:58
+//line ast/comments.gom:58
 	}
-//line experiments/goast/ast/comments.gom:56
+//line ast/comments.gom:56
 }
 
-//line experiments/goast/ast/comments.gom:65
+//line ast/comments.gom:65
 func compactCommentLines(input, revAcc list.List[string]) list.List[string] {
-//line experiments/goast/ast/comments.gom:65
+//line ast/comments.gom:65
 	for {
-//line experiments/goast/ast/comments.gom:66
+//line ast/comments.gom:66
 		switch {
-//line experiments/goast/ast/comments.gom:66
+//line ast/comments.gom:66
 		case len(input) == 0:
-//line experiments/goast/ast/comments.gom:66
+//line ast/comments.gom:66
 			return list.Rev[string](revAcc)
-//line experiments/goast/ast/comments.gom:66
+//line ast/comments.gom:66
 		case len(input) != 0:
-//line experiments/goast/ast/comments.gom:66
+//line ast/comments.gom:66
 			tmp40 := input[0]
-//line experiments/goast/ast/comments.gom:66
+//line ast/comments.gom:66
 			tmp41 := input[1:]
-//line experiments/goast/ast/comments.gom:66
+//line ast/comments.gom:66
 			tmp42 := tmp40
-//line experiments/goast/ast/comments.gom:66
+//line ast/comments.gom:66
 			tmp43 := tmp41
-//line experiments/goast/ast/comments.gom:68
+//line ast/comments.gom:68
 			tmp49 := tmp42 != ""
-//line experiments/goast/ast/comments.gom:68
+//line ast/comments.gom:68
 			if tmp49 {
-//line experiments/goast/ast/comments.gom:69
+//line ast/comments.gom:69
 				tmp50 := append(list.List[string]{tmp42}, revAcc...)
-//line experiments/goast/ast/comments.gom:69
+//line ast/comments.gom:69
 				input, revAcc = tmp43, tmp50
-//line experiments/goast/ast/comments.gom:69
+//line ast/comments.gom:69
 				continue
-//line experiments/goast/ast/comments.gom:68
+//line ast/comments.gom:68
 			} else {
-//line experiments/goast/ast/comments.gom:72
+//line ast/comments.gom:72
 				switch {
-//line experiments/goast/ast/comments.gom:72
+//line ast/comments.gom:72
 				case len(revAcc) == 0:
-//line experiments/goast/ast/comments.gom:72
+//line ast/comments.gom:72
 					input = tmp43
-//line experiments/goast/ast/comments.gom:72
+//line ast/comments.gom:72
 					continue
-//line experiments/goast/ast/comments.gom:72
+//line ast/comments.gom:72
 				case len(revAcc) != 0:
-//line experiments/goast/ast/comments.gom:72
+//line ast/comments.gom:72
 					tmp44 := revAcc[0]
-//line experiments/goast/ast/comments.gom:72
+//line ast/comments.gom:72
 					tmp46 := tmp44
-//line experiments/goast/ast/comments.gom:74
+//line ast/comments.gom:74
 					tmp47 := tmp46 != ""
-//line experiments/goast/ast/comments.gom:74
+//line ast/comments.gom:74
 					if tmp47 {
-//line experiments/goast/ast/comments.gom:75
+//line ast/comments.gom:75
 						tmp48 := append(list.List[string]{tmp42}, revAcc...)
-//line experiments/goast/ast/comments.gom:75
+//line ast/comments.gom:75
 						input, revAcc = tmp43, tmp48
-//line experiments/goast/ast/comments.gom:75
+//line ast/comments.gom:75
 						continue
-//line experiments/goast/ast/comments.gom:74
+//line ast/comments.gom:74
 					} else {
-//line experiments/goast/ast/comments.gom:77
+//line ast/comments.gom:77
 						input = tmp43
-//line experiments/goast/ast/comments.gom:77
+//line ast/comments.gom:77
 						continue
-//line experiments/goast/ast/comments.gom:74
+//line ast/comments.gom:74
 					}
-//line experiments/goast/ast/comments.gom:74
+//line ast/comments.gom:74
 				default:
-//line experiments/goast/ast/comments.gom:71
+//line ast/comments.gom:71
 					panic(rt.InvalidVariant("List", revAcc))
-//line experiments/goast/ast/comments.gom:72
+//line ast/comments.gom:72
 				}
-//line experiments/goast/ast/comments.gom:68
+//line ast/comments.gom:68
 			}
-//line experiments/goast/ast/comments.gom:68
+//line ast/comments.gom:68
 		default:
-//line experiments/goast/ast/comments.gom:65
+//line ast/comments.gom:65
 			panic(rt.InvalidVariant("List", input))
-//line experiments/goast/ast/comments.gom:66
+//line ast/comments.gom:66
 		}
-//line experiments/goast/ast/comments.gom:65
+//line ast/comments.gom:65
 	}
-//line experiments/goast/ast/comments.gom:65
+//line ast/comments.gom:65
 }
 
-//line experiments/goast/ast/comments.gom:83
+//line ast/comments.gom:83
 func commentGroupTextBody(g CommentGroup) string {
-//line experiments/goast/ast/comments.gom:85
+//line ast/comments.gom:85
 	tmp51 := rt.SliceToList[*Comment](g.List)
-//line experiments/goast/ast/comments.gom:85
+//line ast/comments.gom:85
 	tmp52 := list.FromSlice(tmp51)
-//line experiments/goast/ast/comments.gom:86
+//line ast/comments.gom:86
 	tmp53 := list.Map[*Comment, list.List[string]](commentLines, tmp52)
-//line experiments/goast/ast/comments.gom:87
+//line ast/comments.gom:87
 	grouped := list.Concat[string](tmp53)
-//line experiments/goast/ast/comments.gom:88
+//line ast/comments.gom:88
 	tmp54 := list.List[string]{}
-//line experiments/goast/ast/comments.gom:88
+//line ast/comments.gom:88
 	lines := compactCommentLines(grouped, tmp54)
-//line experiments/goast/ast/comments.gom:90
+//line ast/comments.gom:90
 	tmp55 := list.Last[string](lines)
-//line experiments/goast/ast/comments.gom:90
+//line ast/comments.gom:90
 	var withEnd list.List[string]
-//line experiments/goast/ast/comments.gom:91
+//line ast/comments.gom:91
 	switch v1 := tmp55.(type) {
-//line experiments/goast/ast/comments.gom:91
+//line ast/comments.gom:91
 	case option.Option_Some[string]:
-//line experiments/goast/ast/comments.gom:91
+//line ast/comments.gom:91
 		tmp59 := v1.V0 == ""
-//line experiments/goast/ast/comments.gom:91
+//line ast/comments.gom:91
 		if tmp59 {
-//line experiments/goast/ast/comments.gom:91
+//line ast/comments.gom:91
 			withEnd = lines
-//line experiments/goast/ast/comments.gom:91
+//line ast/comments.gom:91
 		} else {
-//line experiments/goast/ast/comments.gom:91
+//line ast/comments.gom:91
 			tmp58 := list.List[string]{""}
-//line experiments/goast/ast/comments.gom:91
+//line ast/comments.gom:91
 			withEnd = list.Append[string](lines, tmp58)
-//line experiments/goast/ast/comments.gom:91
+//line ast/comments.gom:91
 		}
-//line experiments/goast/ast/comments.gom:91
+//line ast/comments.gom:91
 	case option.Option_None[string]:
-//line experiments/goast/ast/comments.gom:92
+//line ast/comments.gom:92
 		withEnd = list.List[string]{}
-//line experiments/goast/ast/comments.gom:92
+//line ast/comments.gom:92
 	default:
-//line experiments/goast/ast/comments.gom:90
+//line ast/comments.gom:90
 		panic(rt.InvalidVariant("Option", tmp55))
-//line experiments/goast/ast/comments.gom:91
+//line ast/comments.gom:91
 	}
-//line experiments/goast/ast/comments.gom:94
+//line ast/comments.gom:94
 	tmp60 := withEnd.ToSlice()
-//line experiments/goast/ast/comments.gom:94
+//line ast/comments.gom:94
 	return strings.Join(tmp60, "\n")
-//line experiments/goast/ast/comments.gom:83
+//line ast/comments.gom:83
 }
 
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 func commentGroupText(x *CommentGroup, _ struct{}) string {
-//line experiments/goast/ast/comments.gom:99
+//line ast/comments.gom:99
 	tmp62 := rt.PtrIsNil[CommentGroup](x)
-//line experiments/goast/ast/comments.gom:99
+//line ast/comments.gom:99
 	if tmp62 {
-//line experiments/goast/ast/comments.gom:99
+//line ast/comments.gom:99
 		return ""
-//line experiments/goast/ast/comments.gom:99
+//line ast/comments.gom:99
 	} else {
-//line experiments/goast/ast/comments.gom:99
+//line ast/comments.gom:99
 		tmp61 := rt.PtrGet[CommentGroup](x)
-//line experiments/goast/ast/comments.gom:99
+//line ast/comments.gom:99
 		return commentGroupTextBody(tmp61)
-//line experiments/goast/ast/comments.gom:99
+//line ast/comments.gom:99
 	}
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 }
 
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 func (x *CommentGroup) Text() string {
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 	return commentGroupText(x, struct{}{})
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 }
 
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[*Ident]](),
 	rt.ADTConstructor{
@@ -510,7 +510,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[Decl]](),
 	rt.ADTConstructor{
@@ -532,7 +532,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[Directive]](),
 	rt.ADTConstructor{
@@ -554,7 +554,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[Expr]](),
 	rt.ADTConstructor{
@@ -576,7 +576,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[Node]](),
 	rt.ADTConstructor{
@@ -598,7 +598,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[ObjectDecl]](),
 	rt.ADTConstructor{
@@ -620,7 +620,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[Stmt]](),
 	rt.ADTConstructor{
@@ -642,7 +642,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[string]](),
 	rt.ADTConstructor{
@@ -664,7 +664,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/ast/comments.gom:98
+//line ast/comments.gom:98
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[Visitor]](),
 	rt.ADTConstructor{

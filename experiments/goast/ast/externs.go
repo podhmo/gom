@@ -7,55 +7,55 @@ import (
 	list "github.com/podhmo/gom/stdlib/list"
 )
 
-//line experiments/goast/ast/externs.gom:6
+//line ast/externs.gom:6
 func sliceOfList[A any](xs list.List[A]) []A {
-//line experiments/goast/ast/externs.gom:6
+//line ast/externs.gom:6
 	tmp1 := list.IsEmpty[A](xs)
-//line experiments/goast/ast/externs.gom:6
+//line ast/externs.gom:6
 	if tmp1 {
-//line experiments/goast/ast/externs.gom:7
+//line ast/externs.gom:7
 		z := rt.Nil[[]A]()
-//line experiments/goast/ast/externs.gom:8
+//line ast/externs.gom:8
 		return z
-//line experiments/goast/ast/externs.gom:6
+//line ast/externs.gom:6
 	} else {
-//line experiments/goast/ast/externs.gom:9
+//line ast/externs.gom:9
 		return xs.ToSlice()
-//line experiments/goast/ast/externs.gom:6
+//line ast/externs.gom:6
 	}
-//line experiments/goast/ast/externs.gom:6
+//line ast/externs.gom:6
 }
 
-//line experiments/goast/ast/externs.gom:11
+//line ast/externs.gom:11
 func sliceAppend[A any](xs []A, x A) []A {
-//line experiments/goast/ast/externs.gom:11
+//line ast/externs.gom:11
 	return rt.SliceAppend[A](xs, x)
-//line experiments/goast/ast/externs.gom:11
+//line ast/externs.gom:11
 }
 
-//line experiments/goast/ast/externs.gom:13
+//line ast/externs.gom:13
 func mapStringEntries[A any](m map[string]A) list.List[rt.Tuple2[string, A]] {
-//line experiments/goast/ast/externs.gom:13
+//line ast/externs.gom:13
 	tmp2 := rt.MapToList[string, A](m)
-//line experiments/goast/ast/externs.gom:13
+//line ast/externs.gom:13
 	return list.FromSlice(tmp2)
-//line experiments/goast/ast/externs.gom:13
+//line ast/externs.gom:13
 }
 
-//line experiments/goast/ast/externs.gom:16
+//line ast/externs.gom:16
 var _ func(string) string = trimLeftSpace
 
-//line experiments/goast/ast/externs.gom:19
+//line ast/externs.gom:19
 var _ func(string) string = trimRightSpace
 
-//line experiments/goast/ast/externs.gom:22
+//line ast/externs.gom:22
 var _ func(string) int64 = indexSpace
 
-//line experiments/goast/ast/externs.gom:25
+//line ast/externs.gom:25
 var _ func(string) rt.Tuple2[string, bool] = quotedPrefix
 
-//line experiments/goast/ast/externs.gom:28
+//line ast/externs.gom:28
 var _ func(string) string = unquote
 
-//line experiments/goast/ast/externs.gom:31
+//line ast/externs.gom:31
 var _ func(string) bool = startsUnicodeSpace

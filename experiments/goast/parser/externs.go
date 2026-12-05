@@ -10,29 +10,29 @@ import (
 	token "go/token"
 )
 
-//line experiments/goast/parser/externs.gom:3
+//line parser/externs.gom:3
 func sliceOfList[A any](xs list.List[A]) []A {
-//line experiments/goast/parser/externs.gom:3
+//line parser/externs.gom:3
 	tmp1 := list.IsEmpty[A](xs)
-//line experiments/goast/parser/externs.gom:3
+//line parser/externs.gom:3
 	if tmp1 {
-//line experiments/goast/parser/externs.gom:4
+//line parser/externs.gom:4
 		z := rt.Nil[[]A]()
-//line experiments/goast/parser/externs.gom:5
+//line parser/externs.gom:5
 		return z
-//line experiments/goast/parser/externs.gom:3
+//line parser/externs.gom:3
 	} else {
-//line experiments/goast/parser/externs.gom:6
+//line parser/externs.gom:6
 		return xs.ToSlice()
-//line experiments/goast/parser/externs.gom:3
+//line parser/externs.gom:3
 	}
-//line experiments/goast/parser/externs.gom:3
+//line parser/externs.gom:3
 }
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ func(string) string = goBuildVersion
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[*ast.CallExpr]](),
 	rt.ADTConstructor{
@@ -54,7 +54,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[*ast.CommentGroup]](),
 	rt.ADTConstructor{
@@ -76,7 +76,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[*ast.FieldList]](),
 	rt.ADTConstructor{
@@ -98,7 +98,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[*ast.Ident]](),
 	rt.ADTConstructor{
@@ -120,7 +120,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[ifSemicolon]](),
 	rt.ADTConstructor{
@@ -142,7 +142,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[paramPart]](),
 	rt.ADTConstructor{
@@ -164,7 +164,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[rangeAssignOp]](),
 	rt.ADTConstructor{
@@ -186,7 +186,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[rangeAssignment]](),
 	rt.ADTConstructor{
@@ -208,7 +208,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[ast.Expr]](),
 	rt.ADTConstructor{
@@ -230,7 +230,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[ast.Stmt]](),
 	rt.ADTConstructor{
@@ -252,7 +252,7 @@ var _ = rt.RegisterADTConstructors(
 	},
 )
 
-//line experiments/goast/parser/externs.gom:9
+//line parser/externs.gom:9
 var _ = rt.RegisterADTConstructors(
 	rt.TypeOf[option.Option[token.Pos]](),
 	rt.ADTConstructor{
