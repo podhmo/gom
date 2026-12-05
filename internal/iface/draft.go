@@ -278,8 +278,8 @@ func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Packag
 					hidden[name] = true
 				}
 			}
-			if len(hidden) > 0 {
-				return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, hidden, false)
+			if !equalStringSets(hidden, hiddenTypes) {
+				return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, hidden, true)
 			}
 		}
 		return text, d.droppedPrivate, d.suppressed
@@ -473,6 +473,18 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 		}
 		w.WriteByte('\n')
 	}
+}
+
+func equalStringSets(a, b map[string]bool) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for k := range a {
+		if !b[k] {
+			return false
+		}
+	}
+	return true
 }
 
 // privateTypeReferences returns same-package implementation types hidden by
