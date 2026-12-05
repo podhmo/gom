@@ -25,5 +25,3 @@
 
 以下は 2026-11-03 の実装・実行検証で発見、または関連資料から確認したもの。
 未解消項目は網羅的な未実装機能一覧ではない。
-- [x] **qualified record literalのtype名がinspect definitionへ進めない**: spec §12のtype-hit modelではtype expression位置をhitするが、`ast.BadExpr { ... }` の `BadExpr` 位置ではouter expression型 `Ptr ...BadExpr` が返るだけでsymbol/definitionがなく、`peek-def` はexit 1になる。観測: [wave82 lane A検証](sketch/2026-12-03-wave82-lane-a-inspect-dogfood-verify.md) 解消: type hitをexpression hitよりstrictに小さいspanで優先するようhit選択を修正（wave83 lane A、[検証](sketch/2026-12-04-wave83-lane-a-record-type-hit-verify.md)）
-- [x] **builtin `Option` constructorにinspect definitionがない**: `Some` / `None` のexpression/patternではconstructor symbolkindと型は返るがdefinitionがない。`Option` はcompiler-registered builtin representationで `.gomi` に通常のsum declarationがなく、implementation jumpの対象declarationを持たない。観測: [wave82 lane A検証](sketch/2026-12-03-wave82-lane-a-inspect-dogfood-verify.md) 解消: compiler-owned logical declaration source `stdlib/prelude.gom` をdefinitionに持たせる（wave83 lane B、[decision](decisions/2026-12-04-builtin-ctor-definition-source.md)、[検証](sketch/2026-12-04-wave83-lane-b-option-ctor-def-verify.md)）
