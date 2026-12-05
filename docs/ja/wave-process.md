@@ -96,12 +96,12 @@ Gom の開発は「wave」という単位で回す。1 wave = 複数 lane（細�
   採択時点の scope は prompts に記録し、実装中の技術決定は通常どおり
   lane の中で decision 化する。prompts の `状態` 更新だけでは各台帳が
   stale のまま残る。
-- 採否インタビュー完了時は、セッションのコンテキスト逼迫具合
+- closeout PR の merge タイミングでは、セッションのコンテキスト逼迫具合
   （context summary発生の有無、長大なlane debugやcloseout差分の有無）
-  を報告し、次waveを同じセッションで継続するか新規セッションを
-  推奨するかを明示する。summary済み、またはこれから実装laneを積む
-  高負荷状態なら新規セッションを推奨する。セッションをまたぐ場合は、
-  promptsと台帳の同期を先にcommit/pushしておく。
+  を確認し、次waveを同じセッションで始めるか、resume promptを出して
+  新規セッションへ移るかを明示する。summary済み、またはこれから
+  実装laneを積む高負荷状態なら新規セッションを推奨する。セッションを
+  またぐ場合は、promptsと台帳の同期を先にcommit/pushしておく。
 - 実装中の細かい設計決定は decision (draft) → prototype 検証 →
   状態更新、の通常手順で記録する。これは分岐ではなく記録手順。
 - decision と round は結論から始めず、対象となる問題・前提を先に書く。
@@ -168,8 +168,10 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
   prompts 草案を入力に、podhmo と対話して次 wave の採否・変更を
   決める。ここで新しいテーマや議題が入ってもよい。採択結果を
   prompts と台帳へ同期したあと、podhmo が closeout PR を merge
-  して wave を閉じる。次 wave は概ね次のターン（tick）として
-  開始する。
+  して wave を閉じる。この merge タイミングでセッションの
+  コンテキスト逼迫を確認し、次 wave を同じセッションで始めるか、
+  resume prompt を出して新規セッションへ移るかを決める。次 wave
+  は概ね次のターン（tick）として開始する。
 
 締め作業の内容:
 
@@ -240,7 +242,8 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
   作る。
 - 次 wave の prompts 草案を作る。closeout PR より手前の lane PR が
   merge された後、closeout PR を merge する前に、次 wave の採否を
-  podhmo と対話して決め、採択後の台帳同期まで行う。prompts 確定後は
+  podhmo と対話して決め、採択後の台帳同期まで行う。closeout PR の
+  merge で wave が完了し、そのタイミングの context 確認を経て、
   フェーズ 2 の採択済み状態から次 wave へ進む。
 
 ## 運用上の細目
