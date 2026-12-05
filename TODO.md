@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **STDLIB-TEST-ARTIFACT-1 stdlib generated test artifact名を `__internal_test.go` 規約へ揃える**: wave80でcompiler-internal test halfは `<base>__internal_test.go` になったが、`internal/stdlib/fresh_test.go` は `<base>_test.go` を比較し、stdlibにも旧名artifactが残る。`gom test stdlib/<pkg>` が別名ファイルを生成して二重testになる状態を解消し、freshness harnessとcommitted artifactを decision の正へ寄せる（wave91 lane A、固定scopeは[wave91 prompts](docs/sketch/2026-12-05-wave91-prompts.md)。[wave90 round](docs/sketch/2026-12-05-wave90-round.md)、[decision](docs/decisions/2026-12-03-test-only-gom-file-semantics.md)）
+- [x] **STDLIB-TEST-ARTIFACT-1 stdlib generated test artifact名を `__internal_test.go` 規約へ揃える**: wave80でcompiler-internal test halfは `<base>__internal_test.go` になったが、`internal/stdlib/fresh_test.go` は `<base>_test.go` を比較し、stdlibにも旧名artifactが残る。`gom test stdlib/<pkg>` が別名ファイルを生成して二重testになる状態を解消し、freshness harnessとcommitted artifactを decision の正へ寄せる（wave91 lane A、固定scopeは[wave91 prompts](docs/sketch/2026-12-05-wave91-prompts.md)。[wave90 round](docs/sketch/2026-12-05-wave90-round.md)、[decision](docs/decisions/2026-12-03-test-only-gom-file-semantics.md)）
 ### examples
 
 
