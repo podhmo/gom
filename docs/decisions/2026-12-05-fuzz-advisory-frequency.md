@@ -1,6 +1,6 @@
 # fuzz advisoryはmain pushと週次scheduleへ絞りPRごとの実行をやめる
 
-- 状態: 採用（wave94 lane D調査 — workflow変更は未実装、[検証](../sketch/2026-12-05-wave94-lane-d-fuzz-frequency-verify.md)）
+- 状態: 採用（wave94 lane D調査 + wave95 lane A workflow反映、[検証](../sketch/2026-12-05-wave94-lane-d-fuzz-frequency-verify.md)）
 - 日付: 2026-12-05
 
 ## Context
@@ -33,6 +33,6 @@ fuzz advisoryの既定実行は **main pushと週次schedule** に絞る。`pull
 
 ## Consequences
 
-- このlaneではworkflowを変更しない。実施時は上記契約に従って`.github/workflows/ci.yml`を更新する
+- wave95 lane Aで`.github/workflows/ci.yml`へ反映した。週次scheduleはfuzz matrixだけを実行し、test/lint/experimentsはpush/PRに残す
 - PR CIのrunner時間は5 target × 約40-45s分減る見込み。main merge直後のpushでは従来どおりbounded fuzzが走り、週次scheduleがpushのない期間を補う
 - `fuzz-finding` issueとknownBugs registryのlifecycleは変えない
