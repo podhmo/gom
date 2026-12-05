@@ -1719,6 +1719,3 @@ func filterPackageGeneral(pkg *Package, f func(string) bool) rt.Tuple2[*Package,
 	return filterPackage(pkg, f, false)
 //line experiments/goast/ast/filter.gom:269
 }
-
-//line experiments/goast/ast/filter.gom:269
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[Expr]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[Expr]](), Construct: func(args ...any) any { return option.Option_None[Expr]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[Expr]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[Expr]{V0: args[0].(Expr)} }})

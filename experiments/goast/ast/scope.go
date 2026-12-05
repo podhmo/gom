@@ -826,9 +826,3 @@ func (obj *Object) Pos() token.Pos {
 	return objectPos(obj, struct{}{})
 //line experiments/goast/ast/scope.gom:146
 }
-
-//line experiments/goast/ast/scope.gom:146
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[*Ident]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[*Ident]](), Construct: func(args ...any) any { return option.Option_None[*Ident]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[*Ident]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[*Ident]{V0: args[0].(*Ident)} }})
-
-//line experiments/goast/ast/scope.gom:146
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[ObjectDecl]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[ObjectDecl]](), Construct: func(args ...any) any { return option.Option_None[ObjectDecl]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[ObjectDecl]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[ObjectDecl]{V0: args[0].(ObjectDecl)} }})

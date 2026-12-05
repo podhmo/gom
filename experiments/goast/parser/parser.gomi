@@ -1,7 +1,209 @@
 package parser
 
 import "github.com/podhmo/gom/experiments/goast/ast"
+import "github.com/podhmo/gom/experiments/goast/scanner"
 import go "go/token"
+
+//gom:private fn add_error (p: Ref ParserState) (pos: token.Pos) (message: String) -> Unit
+//gom:private fn advance (p: Ref ParserState) (pred: token.Token -> Bool) -> Unit
+//gom:private fn advance_loop (p: Ref ParserState) (pred: token.Token -> Bool) -> Unit
+//gom:private fn at_comma (p: Ref ParserState) (context: String) (follow: token.Token) -> Bool
+//gom:private fn bad_stmt_at (pos: token.Pos) -> ast.Stmt
+//gom:private fn bailout_expr (p: Ref ParserState) -> ast.Expr
+//gom:private fn bailout_stmt (p: Ref ParserState) -> ast.Stmt
+//gom:private fn bare_range_assign (range_pos: token.Pos) (x: ast.Expr) -> ast.Stmt
+//gom:private fn chan_dir (value: Int) -> ast.ChanDir
+//gom:private fn comment_go_version (s: ParserState) (lit: String) -> String
+//gom:private fn comment_group_ptr (comment: Option (Ptr ast.CommentGroup)) -> Ptr ast.CommentGroup
+//gom:private fn comment_newline_count_loop (lit: String) (i: Int) (acc: Int) -> Int
+//gom:private fn composite_lit_suffix_ok (x: ast.Expr) (expr_lev: Int) -> Bool
+//gom:private fn consume_comment (p: Ref ParserState) -> (Ptr ast.Comment, Int)
+//gom:private fn consume_comment_group (p: Ref ParserState) (n: Int) -> (Ptr ast.CommentGroup, Int)
+//gom:private fn consume_comment_group_loop (p: Ref ParserState) (n: Int) (endline: Int) (acc: List (Ptr ast.Comment)) -> ( List (Ptr ast.Comment), Int, )
+//gom:private fn consume_successor_comments_loop (p: Ref ParserState) (endline: Int) (comment: Option (Ptr ast.CommentGroup)) -> ( Option (Ptr ast.CommentGroup), Int, )
+//gom:private fn count_param_parts_loop (parts: List ParamPart) (named: Int) (typed: Int) -> (Int, Int)
+//gom:private fn distribute_param_types_loop (p: Ref ParserState) (rev_parts: List ParamPart) (current: Option ast.Expr) (err_pos: token.Pos) (acc: List ParamPart) -> ( List ParamPart, token.Pos, )
+//gom:private fn drain_scan_errors (p: Ref ParserState) -> Unit
+//gom:private fn drain_scan_errors_loop (xs: List scanner.ScanError) (acc: List ParseError) -> List ParseError
+//gom:private fn empty_file (file: Ptr token.File) -> Ptr ast.File
+//gom:private fn end_pos (p: Ref ParserState) -> token.Pos
+//gom:private fn error_expected (p: Ref ParserState) (pos: token.Pos) (msg: String) -> Unit
+//gom:private fn expect (p: Ref ParserState) (tok: token.Token) -> token.Pos
+//gom:private fn expect2 (p: Ref ParserState) (tok: token.Token) -> token.Pos
+//gom:private fn expect_closing (p: Ref ParserState) (tok: token.Token) (context: String) -> token.Pos
+//gom:private fn expect_semi (p: Ref ParserState) -> Ptr ast.CommentGroup
+//gom:private fn expr_call_opt (x: ast.Expr) -> Option (Ptr ast.CallExpr)
+//gom:private fn expr_ident_opt (x: ast.Expr) -> Option (Ptr ast.Ident)
+//gom:private fn expr_level_dec (p: Ref ParserState) -> Unit
+//gom:private fn expr_level_inc (p: Ref ParserState) -> Unit
+//gom:private fn expr_level_set (p: Ref ParserState) (level: Int) -> Unit
+//gom:private fn extract_name (x: ast.Expr) (force: Bool) -> (Option (Ptr ast.Ident), Option ast.Expr)
+//gom:private fn finish_array_type (p: Ref ParserState) (lbrack: token.Pos) (len: Option ast.Expr) -> ast.Expr
+//gom:private fn finish_struct_field (p: Ref ParserState) (doc: Ptr ast.CommentGroup) (names: List (Ptr ast.Ident)) (typ: ast.Expr) -> Ptr ast.Field
+//gom:private fn first_expr (xs: List ast.Expr) -> ast.Expr
+//gom:private fn first_expr_report (p: Ref ParserState) (xs: List ast.Expr) -> ast.Expr
+//gom:private fn first_two_exprs_report (p: Ref ParserState) (xs: List ast.Expr) -> List ast.Expr
+//gom:private fn go_build_version (lit: String) -> String
+//gom:private fn group_named_params_loop (parts: List ParamPart) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field)
+//gom:private fn init_parser (file: Ptr token.File) (src: String) (mode: Int) -> Ref ParserState
+//gom:private fn is_assign_op (tok: token.Token) -> Bool
+//gom:private fn is_decl_start (tok: token.Token) -> Bool
+//gom:private fn is_expr_end (tok: token.Token) -> Bool
+//gom:private fn is_operand_type_start (tok: token.Token) -> Bool
+//gom:private fn is_stmt_start (tok: token.Token) -> Bool
+//gom:private fn is_type_elem (x: ast.Expr) -> Bool
+//gom:private fn is_type_start (tok: token.Token) -> Bool
+//gom:private fn is_type_switch_assert (x: ast.Expr) -> Bool
+//gom:private fn is_type_switch_guard (p: Ref ParserState) (stmt_opt: Option ast.Stmt) -> Bool
+//gom:private fn line_for (p: Ref ParserState) (pos: token.Pos) -> Int
+//gom:private fn make_expr (p: Ref ParserState) (stmt_opt: Option ast.Stmt) (want: String) -> Option ast.Expr
+//gom:private fn make_field (names: List (Ptr ast.Ident)) (typ: ast.Expr) -> Ptr ast.Field
+//gom:private fn may_start_expr (tok: token.Token) -> Bool
+//gom:private fn mode_has (mode: Int) (bit: Int) -> Bool
+//gom:private fn nest_dec (p: Ref ParserState) -> Unit
+//gom:private fn nest_dec_many (p: Ref ParserState) (n: Int) -> Unit
+//gom:private fn nest_enter (p: Ref ParserState) -> Bool
+//gom:private fn next (p: Ref ParserState) -> Unit
+//gom:private fn next0 (p: Ref ParserState) -> Unit
+//gom:private fn pack_index_expr (x: ast.Expr) (lbrack: token.Pos) (args: List ast.Expr) (rbrack: token.Pos) -> ast.Expr
+//gom:private fn param_part_empty (part: ParamPart) -> Bool
+//gom:private fn param_part_name (part: ParamPart) -> Ptr ast.Ident
+//gom:private fn param_part_type (part: ParamPart) -> ast.Expr
+//gom:private fn params_to_fields (p: Ref ParserState) (closing: token.Token) (dddok: Bool) (pos0: token.Pos) (parts: List ParamPart) -> List (Ptr ast.Field)
+//gom:private fn parse_array_field_args_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr
+//gom:private fn parse_array_field_or_type_instance (p: Ref ParserState) (name: Ptr ast.Ident) -> ( Option (Ptr ast.Ident), ast.Expr, )
+//gom:private fn parse_array_len_after_ident (p: Ref ParserState) (ident: Ptr ast.Ident) -> ast.Expr
+//gom:private fn parse_array_type (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_array_type_after_open (p: Ref ParserState) (lbrack: token.Pos) -> ast.Expr
+//gom:private fn parse_binary_expr (p: Ref ParserState) (prec1: Int) -> ast.Expr
+//gom:private fn parse_binary_tail (p: Ref ParserState) (prec1: Int) (x0: ast.Expr) -> ast.Expr
+//gom:private fn parse_binary_tail_count (p: Ref ParserState) (prec1: Int) (x0: ast.Expr) (n: Int) -> ast.Expr
+//gom:private fn parse_body (p: Ref ParserState) -> Ptr ast.BlockStmt
+//gom:private fn parse_body_decls_loop (p: Ref ParserState) (prev: token.Token) (acc: List ast.Decl) -> List ast.Decl
+//gom:private fn parse_branch_stmt (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_call_args_loop (p: Ref ParserState) (acc: List ast.Expr) (ellipsis: token.Pos) -> ( List ast.Expr, token.Pos, )
+//gom:private fn parse_call_or_conversion (p: Ref ParserState) (fun: ast.Expr) -> ast.Expr
+//gom:private fn parse_call_stmt (p: Ref ParserState) (keyword: token.Token) -> ast.Stmt
+//gom:private fn parse_case_clause (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_case_clause_list_loop (p: Ref ParserState) (acc: List ast.Stmt) -> List ast.Stmt
+//gom:private fn parse_chan_type (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_classic_for_tail (p: Ref ParserState) (first: Option ast.Stmt) -> ForClassicHeader
+//gom:private fn parse_comm_clause (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_comm_clause_list_loop (p: Ref ParserState) (acc: List ast.Stmt) -> List ast.Stmt
+//gom:private fn parse_decl (p: Ref ParserState) -> ast.Decl
+//gom:private fn parse_element (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_element_list_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr
+//gom:private fn parse_ellipsis_type (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_embedded_elem (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_embedded_elem_tail (p: Ref ParserState) (x0: ast.Expr) -> ast.Expr
+//gom:private fn parse_embedded_term (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_error_less (a: ParseError) (b: ParseError) -> Bool
+//gom:private fn parse_expr_list (p: Ref ParserState) -> List ast.Expr
+//gom:private fn parse_expr_list_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr
+//gom:private fn parse_expr_node (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_field_names_tail (p: Ref ParserState) (acc: List (Ptr ast.Ident)) -> List (Ptr ast.Ident)
+//gom:private fn parse_field_tag (p: Ref ParserState) -> Ptr ast.BasicLit
+//gom:private fn parse_for_header (p: Ref ParserState) -> ForHeader
+//gom:private fn parse_for_stmt (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_func_decl (p: Ref ParserState) -> ast.Decl
+//gom:private fn parse_func_type_after_keyword (p: Ref ParserState) (pos: token.Pos) -> Ptr ast.FuncType
+//gom:private fn parse_func_type_node (p: Ref ParserState) -> Ptr ast.FuncType
+//gom:private fn parse_func_type_or_lit (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_gen_import (p: Ref ParserState) -> ast.Decl
+//gom:private fn parse_gen_type (p: Ref ParserState) -> ast.Decl
+//gom:private fn parse_gen_value (p: Ref ParserState) (keyword: token.Token) -> ast.Decl
+//gom:private fn parse_ident (p: Ref ParserState) -> Ptr ast.Ident
+//gom:private fn parse_ident_list (p: Ref ParserState) -> List (Ptr ast.Ident)
+//gom:private fn parse_ident_list_loop (p: Ref ParserState) (acc: List (Ptr ast.Ident)) -> List (Ptr ast.Ident)
+//gom:private fn parse_if_header (p: Ref ParserState) -> (Option ast.Stmt, ast.Expr)
+//gom:private fn parse_if_stmt (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_if_stmt_body (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_import_name (p: Ref ParserState) -> Ptr ast.Ident
+//gom:private fn parse_import_spec (p: Ref ParserState) (doc: Ptr ast.CommentGroup) -> ast.Spec
+//gom:private fn parse_import_spec_list_loop (p: Ref ParserState) (acc: List ast.Spec) -> List ast.Spec
+//gom:private fn parse_imports_loop (p: Ref ParserState) (acc: List ast.Decl) -> List ast.Decl
+//gom:private fn parse_index_list_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr
+//gom:private fn parse_index_or_slice (p: Ref ParserState) (x: ast.Expr) -> ast.Expr
+//gom:private fn parse_interface_fields_loop (p: Ref ParserState) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field)
+//gom:private fn parse_interface_type (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_literal_value (p: Ref ParserState) (typ: Option ast.Expr) -> ast.Expr
+//gom:private fn parse_literal_value_body (p: Ref ParserState) (typ: Option ast.Expr) -> ast.Expr
+//gom:private fn parse_map_type (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_method_spec (p: Ref ParserState) -> Ptr ast.Field
+//gom:private fn parse_operand (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_param_decl (p: Ref ParserState) -> ParamPart
+//gom:private fn parse_param_parts_after_first_loop (p: Ref ParserState) (closing: token.Token) (acc: List ParamPart) -> List ParamPart
+//gom:private fn parse_param_parts_loop (p: Ref ParserState) (closing: token.Token) (acc: List ParamPart) -> List ParamPart
+//gom:private fn parse_parameter_list (p: Ref ParserState) (closing: token.Token) (dddok: Bool) -> List (Ptr ast.Field)
+//gom:private fn parse_parameters (p: Ref ParserState) (result: Bool) -> Ptr ast.FieldList
+//gom:private fn parse_pointer_type (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_primary_expr (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_primary_tail (p: Ref ParserState) (x0: ast.Expr) -> ast.Expr
+//gom:private fn parse_primary_tail_count (p: Ref ParserState) (x0: ast.Expr) (n: Int) -> ast.Expr
+//gom:private fn parse_qualified_ident (p: Ref ParserState) (ident0: Ptr ast.Ident) -> ast.Expr
+//gom:private fn parse_return_stmt (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_select_stmt (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_simple_stmt (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_simple_stmt_mode (p: Ref ParserState) (mode: SimpleStmtMode) -> SimpleStmtResult
+//gom:private fn parse_slice_tail (p: Ref ParserState) (x: ast.Expr) (lbrack: token.Pos) (low: Option ast.Expr) -> ast.Expr
+//gom:private fn parse_stmt (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_stmt_body (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_stmt_list_loop (p: Ref ParserState) (acc: List ast.Stmt) -> List ast.Stmt
+//gom:private fn parse_struct_field_decl (p: Ref ParserState) -> Ptr ast.Field
+//gom:private fn parse_struct_fields_loop (p: Ref ParserState) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field)
+//gom:private fn parse_struct_type (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_switch_stmt (p: Ref ParserState) -> ast.Stmt
+//gom:private fn parse_type (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_type_args_loop (p: Ref ParserState) (acc: List ast.Expr) -> List ast.Expr
+//gom:private fn parse_type_assertion (p: Ref ParserState) (x: ast.Expr) -> ast.Expr
+//gom:private fn parse_type_direct (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_type_instance (p: Ref ParserState) (typ: ast.Expr) -> ast.Expr
+//gom:private fn parse_type_name (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_type_or_type_set (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_type_param_after_name (p: Ref ParserState) (name: Ptr ast.Ident) -> ParamPart
+//gom:private fn parse_type_parameters (p: Ref ParserState) -> Ptr ast.FieldList
+//gom:private fn parse_type_parameters_after_first (p: Ref ParserState) (lbrack: token.Pos) (first: Ptr ast.Ident) -> Ptr ast.FieldList
+//gom:private fn parse_type_spec (p: Ref ParserState) (doc: Ptr ast.CommentGroup) -> ast.Spec
+//gom:private fn parse_type_spec_body (p: Ref ParserState) (name: Ptr ast.Ident) -> ( Ptr ast.FieldList, token.Pos, ast.Expr, )
+//gom:private fn parse_type_spec_list_loop (p: Ref ParserState) (acc: List ast.Spec) -> List ast.Spec
+//gom:private fn parse_unary_expr (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_unary_expr_body (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_value (p: Ref ParserState) -> ast.Expr
+//gom:private fn parse_value_spec (p: Ref ParserState) (doc: Ptr ast.CommentGroup) (keyword: token.Token) -> ast.Spec
+//gom:private fn parse_value_spec_list_loop (p: Ref ParserState) (keyword: token.Token) (acc: List ast.Spec) -> List ast.Spec
+//gom:private fn parse_value_tail (p: Ref ParserState) (keyword: token.Token) -> (Option ast.Expr, List ast.Expr)
+//gom:private fn parser_errors (s: ParserState) -> List ParseError
+//gom:private fn parser_unparen (x: ast.Expr) -> ast.Expr
+//gom:private fn quoted_token_string (tok: token.Token) -> String
+//gom:private fn range_key_value (lhs: List ast.Expr) -> (Option ast.Expr, Option ast.Expr)
+//gom:private fn range_parts (stmt_opt: Option ast.Stmt) -> ( List ast.Expr, token.Pos, token.Token, token.Pos, ast.Expr, )
+//gom:private fn range_parts_fallback () -> (List ast.Expr, token.Pos, token.Token, token.Pos, ast.Expr)
+//gom:private fn reassoc_chan_node (p: Ref ParserState) (typ: ast.ChanType) (arrow: token.Pos) -> ( ast.ChanType, Int, token.Pos, )
+//gom:private fn same_type (x: ast.Expr) (y: ast.Expr) -> Bool
+//gom:private fn sanitize_ellipsis_loop (p: Ref ParserState) (parts: List ParamPart) (index: Int) (count: Int) (dddok: Bool) (reported: Bool) (acc: List ParamPart) -> List ParamPart
+//gom:private fn scan_non_comment (p: Ref ParserState) -> scanner.ScanToken
+//gom:private fn scan_options () -> scanner.ScanOptions
+//gom:private fn simple_mode_allows_label (mode: SimpleStmtMode) -> Bool
+//gom:private fn simple_mode_allows_range (mode: SimpleStmtMode) -> Bool
+//gom:private fn simple_result_is_range (result: SimpleStmtResult) -> Bool
+//gom:private fn simple_result_stmt (result: SimpleStmtResult) -> ast.Stmt
+//gom:private fn single_expr (xs: Go.Slice ast.Expr) -> Option ast.Expr
+//gom:private fn slice_of_list (xs: List a) -> Go.Slice a
+//gom:private fn stmt_found_name (stmt: ast.Stmt) -> String
+//gom:private fn stmt_is_labeled (stmt: ast.Stmt) -> Bool
+//gom:private fn take_same_type_params (parts: List ParamPart) (typ: ast.Expr) (names_rev: List (Ptr ast.Ident)) -> ( List (Ptr ast.Ident), List ParamPart, )
+//gom:private fn try_ident_or_type (p: Ref ParserState) -> Option ast.Expr
+//gom:private fn try_ident_or_type_body (p: Ref ParserState) -> Option ast.Expr
+//gom:private fn type_param_suffix_start (tok: token.Token) -> Bool
+//gom:private fn unnamed_param_fields_loop (parts: List ParamPart) (acc: List (Ptr ast.Field)) -> List (Ptr ast.Field)
+//gom:private fn with_field_doc_comment (field: Ptr ast.Field) (doc: Ptr ast.CommentGroup) (comment: Ptr ast.CommentGroup) -> Ptr ast.Field
+//gom:private let max_nest_lev: Int
+//gom:private type ForClassicHeader = { init: Option ast.Stmt, cond: Option ast.Stmt, post: Option ast.Stmt }
+//gom:private type ForHeader = | ForClassic ForClassicHeader | ForRange ast.Stmt
+//gom:private type ParamPart = { name: Option (Ptr ast.Ident), typ: Option ast.Expr }
+//gom:private type ParserState = { file: Ptr token.File, sc: Ref scanner.ScannerState, mode: Int, scan_error_count: Int, pos: token.Pos, tok: token.Token, lit: String, expr_lev: Int, nest_lev: Int, nest_bailed: Bool, errors_rev: List ParseError, imports_rev: List (Ptr ast.ImportSpec), comments_rev: List (Ptr ast.CommentGroup), lead_comment: Option (Ptr ast.CommentGroup), line_comment: Option (Ptr ast.CommentGroup), sync_pos: token.Pos, sync_cnt: Int, top: Bool, go_version: String, }
+//gom:private type SimpleStmtMode = | SimpleBasic | SimpleLabelOk | SimpleRangeOk
+//gom:private type SimpleStmtResult = | SimplePlain ast.Stmt | SimpleRange ast.Stmt
 
 type ParseError = { pos: token.Position, message: String }
 
@@ -21,6 +223,6 @@ let declaration_errors: Mode
 
 let all_errors: Mode
 
-fn parse_file (file: Ptr token.File) (src: String) (mode: Mode) -> ParseResult
-
 fn parse_expr (file: Ptr token.File) (src: String) (mode: Mode) -> ParseExprResult
+
+fn parse_file (file: Ptr token.File) (src: String) (mode: Mode) -> ParseResult

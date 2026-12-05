@@ -505,6 +505,3 @@ func parseDirectiveArgs(d *Directive) result.Result[list.List[DirectiveArg], str
 	return parseArgsRec(v.Tool, v.Name, v.Args, v.ArgsPos, tmp69)
 //line experiments/goast/ast/directive.gom:101
 }
-
-//line experiments/goast/ast/directive.gom:101
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[Directive]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[Directive]](), Construct: func(args ...any) any { return option.Option_None[Directive]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[Directive]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[Directive]{V0: args[0].(Directive)} }})

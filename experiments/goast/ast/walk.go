@@ -1203,9 +1203,3 @@ func PreorderStack(root Node, stack []Node, f func(Node, []Node) bool) struct{} 
 	return preorderStackRec(f, root, stack)
 //line experiments/goast/ast/walk.gom:325
 }
-
-//line experiments/goast/ast/walk.gom:325
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[Node]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[Node]](), Construct: func(args ...any) any { return option.Option_None[Node]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[Node]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[Node]{V0: args[0].(Node)} }})
-
-//line experiments/goast/ast/walk.gom:325
-var _ = rt.RegisterADTConstructors(rt.TypeOf[option.Option[Visitor]](), rt.ADTConstructor{Name: "None", Type: rt.TypeOf[option.Option_None[Visitor]](), Construct: func(args ...any) any { return option.Option_None[Visitor]{} }}, rt.ADTConstructor{Name: "Some", Type: rt.TypeOf[option.Option_Some[Visitor]](), Fields: []rt.ADTFieldSchema{{}}, Construct: func(args ...any) any { return option.Option_Some[Visitor]{V0: args[0].(Visitor)} }})
