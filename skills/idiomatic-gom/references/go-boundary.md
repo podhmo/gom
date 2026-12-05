@@ -131,3 +131,24 @@ Spec 8.7 defines what Go sees:
 - `|?>` step frames are `*rt.StepError` values and provide useful log
   context. Read `.Step` through `errors.As` when it is needed as data.
   Do not parse error strings to decide control flow.
+
+- If the automatic `|?>` wording is not what a consumer should see, choose
+  the boundary deliberately: read `Step` plus the wrapped error through
+  `errors.As` and render your own text; attach your own frame with
+  `rt.StepErr` through `Result.map_err` (declare its result as never-nil
+  `GoError`); or avoid `|?>` for that operation and use `try` + `match`.
+  There is no pipe syntax or directive for custom wording.
+
+## Scope cleanup at resource boundaries
+
+`Scope.run_result` and `Scope.defer_err` join cleanup failures only as
+`GoError`. Keep domain error types outside that join: map the final result
+with `Result.map_err`, or convert a cleanup callback's domain error into
+`GoError` before registering it.
+
+When acquisition and registration recur together, write a small project
+helper instead of weakening the scope rules: open the resource, immediately
+register its close with `Scope.defer`, then return the resource to the scoped
+body. The helper can accept the scope handle because `Scope` values may flow
+through non-escaping calls. Do not store the handle or pass it to Go,
+goroutines, or task spawns; those escapes are type errors.

@@ -307,7 +307,9 @@ The exact constructors are less important than the direction. Once a
 it again. If validation is expensive or easy to forget, make the type
 boundary explicit. Use abstract package interfaces for invariants that
 must be impossible to bypass. A transparent one-field record documents
-the invariant but does not enforce it.
+the invariant but does not enforce it. For a DMMF-style application of
+this boundary — JSON DTOs, bounded-context visibility, and money as integer
+minor units — see the repository's [DMMF boundary guide](https://github.com/podhmo/gom/blob/main/docs/ja/dmmf-boundary-guide.md).
 
 ## Put Go interop at ownership boundaries
 
