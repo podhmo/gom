@@ -5,13 +5,25 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	"github.com/podhmo/gom/internal/testbin"
 )
 
 func run(t *testing.T, dir, name string, args ...string) (string, string) {
 	t.Helper()
-	cmd := exec.Command(name, args...)
-	cmd.Dir = dir
+	var cmd *exec.Cmd
+	if filepath.Base(name) == "go" {
+		pattern := "./..."
+		if len(args) > 0 && !strings.HasPrefix(args[len(args)-1], "-") {
+			pattern = args[len(args)-1]
+		}
+		cmd = testbin.GoCommand(t, name, dir, nil, pattern, args...)
+	} else {
+		cmd = testbin.Command(name, args...)
+		cmd.Dir = dir
+	}
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
@@ -48,6 +60,11 @@ func TestModuleLayout(t *testing.T) {
 	gom := filepath.Join(tmp, "gom")
 	run(t, root, "go", "build", "-o", gom, "./cmd/gom")
 
+	testbin.TrackFiles(t,
+		filepath.Join(textkit, "textkit.gom"),
+		filepath.Join(textkit, "textkit.gomi"),
+		filepath.Join(example, "gom-app", "main.gom"),
+	)
 	info, _ := run(t, root, gom, "info", "-o", "-", "examples/module-layout/textkit")
 	if want := readFile(t, filepath.Join(textkit, "textkit.gomi")); info != want {
 		t.Fatalf("textkit.gomi is stale\nwant:\n%s\ngot:\n%s", want, info)

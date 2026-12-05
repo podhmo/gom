@@ -16,7 +16,6 @@ package build_test
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -26,6 +25,7 @@ import (
 	"github.com/podhmo/gom/internal/diag"
 	"github.com/podhmo/gom/internal/goimport"
 	"github.com/podhmo/gom/internal/lower"
+	"github.com/podhmo/gom/internal/testbin"
 )
 
 // driftSrc expands `fn pair` into five generated lines for four
@@ -443,9 +443,8 @@ func TestGoBuildDiagnosticsDriftE2E(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			cmd := exec.Command(gobin, "build", ".")
-			cmd.Dir = dir
-			cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
+			env := append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
+			cmd := testbin.GoCommand(t, gobin, dir, env, ".", "build", ".")
 			start := time.Now()
 			out, err := cmd.CombinedOutput()
 			t.Logf("go build took %v", time.Since(start))

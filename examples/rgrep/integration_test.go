@@ -80,25 +80,17 @@ func generateModule(t *testing.T) (root, dir string) {
 	return root, dir
 }
 
-func goCommand(dir string, args ...string) *exec.Cmd {
-	command := exec.Command("go", args...)
-	command.Dir = dir
-	// -trimpath keeps the scratch TempDir out of action IDs, so an
-	// unchanged generated module reuses GOCACHE across runs.
-	command.Env = append(os.Environ(), "GOFLAGS=-mod=mod -trimpath")
-	return command
-}
-
 // Compile the actual Gom source and then the generated Go, once for this suite.
 // The generated program runs in subprocesses against a temp directory tree.
 func buildCLI(t *testing.T) string {
 	t.Helper()
 	_, dir := generateModule(t)
-	if out, err := goCommand(dir, "vet", ".").CombinedOutput(); err != nil {
+	env := append(os.Environ(), "GOFLAGS=-mod=mod -trimpath")
+	if out, err := testbin.GoCommand(t, "go", dir, env, ".", "vet", ".").CombinedOutput(); err != nil {
 		t.Fatalf("vet generated CLI: %v\n%s", err, out)
 	}
 	cli := filepath.Join(dir, "rgrep")
-	if out, err := goCommand(dir, "build", "-o", cli, ".").CombinedOutput(); err != nil {
+	if out, err := testbin.GoCommand(t, "go", dir, env, ".", "build", "-o", cli, ".").CombinedOutput(); err != nil {
 		t.Fatalf("build generated CLI: %v\n%s", err, out)
 	}
 	return cli
@@ -112,7 +104,8 @@ func TestGomTests(t *testing.T) {
 		t.Skip("long test: builds a scratch module")
 	}
 	_, dir := generateModule(t)
-	if out, err := goCommand(dir, "test", "-count=1", ".").CombinedOutput(); err != nil {
+	env := append(os.Environ(), "GOFLAGS=-mod=mod -trimpath")
+	if out, err := testbin.GoCommand(t, "go", dir, env, ".", "test", "-count=1", ".").CombinedOutput(); err != nil {
 		t.Fatalf("Gom tests: %v\n%s", err, out)
 	}
 }

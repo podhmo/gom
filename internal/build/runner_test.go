@@ -25,7 +25,6 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -151,7 +150,7 @@ func (r *caseRunner) build(t *testing.T, gobin string) string {
 // run executes one case in its own process — the same observable
 // contract as `go run .`: stdout/stderr bytes, panic class, exit code.
 func (r *caseRunner) run(bin, name string) (string, error) {
-	cmd := exec.Command(bin, name)
+	cmd := testbin.Command(bin, name)
 	out, err := cmd.CombinedOutput()
 	return string(out), err
 }
