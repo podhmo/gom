@@ -1,0 +1,13 @@
+package scanner
+
+@extern
+fn scanner_panic_size (file_size: Int) (src_size: Int) -> Unit
+
+@extern
+fn strip_cr (s: String) (comment: Bool) -> String
+
+@extern
+fn last_index_byte (s: String) (b: Byte) -> Int
+
+@extern
+fn parse_uint10 (s: String) -> (Int, Bool)

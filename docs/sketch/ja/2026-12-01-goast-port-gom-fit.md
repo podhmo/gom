@@ -1,7 +1,25 @@
-# go/ast 移植メモ (2026-12-01)
+# go/ast / scanner 移植から見えた Gom の充足・不足 (2026-12-01)
 
-go/ast を Gom へ移植する試行の記録。規範ではなく、移植中に見つかった Gom の
-不足・不具合と、逆にうまくいった点を残す。
+go/ast と go/scanner を Gom へ移植する試行の記録。規範ではない。個別の移植方針やその場の判断自体を残すことが目的ではなく、実際の移植を通じて見えた Gom 言語・compiler・stdlib・Go interop の充足している点と不足している点を洗い出すことが目的。
+
+## 機能面の要約
+
+充足していて移植に効いたもの:
+
+- `import go` から Go named type、定数、exported method、exported field を直接使える。`go/token` の位置基盤を再利用した scanner 移植では特に効いた。
+- closed ADT、exhaustive `match`、record、`Option`、`Ptr.make`、record functional update で syntax tree と pure rebuild を表現できた。
+- scoped な `Ref` mutation は scanner state machine に十分で、generated Go では自己再帰 loop も `for` 相当へ lowering された。
+- Go tuple return、Go slice から `List` への変換、`utf8.DecodeRuneInString`、reflection を boundary に閉じ込める extern shim は実用上動いた。
+
+不足・摩擦として残ったもの:
+
+- Go interface declaration、unexported marker method、uppercase top-level export、exact な 1-field struct representation を `.gom` から直接作れない。
+- record field は immutable で、parser/scanner のような段階的構築や Go API の in-place mutation を直接写す方法がない。
+- Go slice/map/string/unicode/strconv の primitive surface が不足し、小さな extern shim が繰り返し必要になった。
+- cyclic function type、ADT variant metadata の runtime discovery、panic/recover 相当の制御がなく、visitor/bailout/reverse adapter で制約になった。
+- `Char` と Go `rune` (`Int32`)、負数 literal、application/selector precedence、extern `Unit`、extern linkage 名、`.gomi` regeneration など、小さいが再現性のある compiler/toolchain の罠がある。
+
+以下は個別の観測。
 
 ## うまくいったこと
 
@@ -46,7 +64,7 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `List.sort_by` が既にあり、merge 用 filename sort は extern なしで書けた。
 - `MergePackageFiles` の package position は「doc を持つ file だけ」から最大値を取る Go 仕様で、直感とずれる。最初テスト期待値を 20 と書いて失敗し、Go oracle が 2 を返すことを確認して移植側は一致していた。deprecated API の挙動まで写す価値があった。
 
-## 追記: full API surface に向けた boundary 判断
+## 追記: full API surface から見えた機能境界
 
 - `Print` / `Fprint` は arbitrary Go value の reflection が必要で、現在の Gom では実装面がない。`CommentMap` / `SortImports` / `NewPackage` も token.FileSet、in-place mutation、scanner.ErrorList、reflect など Go runtime 依存が強い。第一段ではこれらを Go source からの明示的な boundary adaptation として handwritten Go に置き、型・Walk・filter・directive・merge などの意味論中心は `.gom` に残した。
 - interface field (`Expr`, `Stmt`, `Decl`, `Spec`) は Gom 側で named Go interface を宣言できず `any` になる。public interface と marker method は shim で復元できたが、struct field の静的型までは exact にできない。これは第一段の最大の型表現差分。
@@ -77,7 +95,7 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `ast.Package` の `Files` walk は Go 側も map range なので 2 回の独立した traversal 間に deterministic な oracle ordering が存在しない。`NodePackage` の ordering を oracle test するには、Go 互換から外れて filename sort へ変えるか、1 file のみの退化 case に限る必要がある。
 - oracle を手書き fixture から GOROOT の `go/ast` / `go/parser` / `go/scanner` / `go/token` の実ファイル corpus へ広げても、preorder sequence と adapter round-trip は壊れなかった。100KiB 以下の非 test file を使う動的 corpus にしたので、Go version 差で fixture 自体は固定しない一方、現行 Go では `go/parser/parser.go` を含む対象 package の全非 test file を取り込める。
 
-## 追記: conversion adapter API の再構築判断
+## 追記: conversion adapter API から見えた機能境界
 
 - `Print` / `Fprint` / `CommentMap` は core 側へ再実装せず、conversion adapter から stdlib `go/ast` へ委譲する形で十分だった。これらは入力木を mutation しないので、round-trip copy による identity 差が表に出ない。
 - `SortImports` も conversion adapter へ置けたが、stdlib で sort した木を core へ round-trip して input `File` struct へ丸ごと copy し直すため、interior node identity は保存されない。Go exact API の inplace 性ではなく「syntax tree の値として import が整列される」ことを優先した adapter semantics になった。object resolution field は従来どおり boundary の外。
@@ -119,3 +137,34 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - `SEND` / `RECV` と `Bad` / `Pkg` / `Con` / `Typ` / `Var` / `Fun` / `Lbl`: `.gom` 内部では `obj_kind_*` constructor を使っており、exported constant 側は参照されていなかった。core package からは削除し、Go 互換 API を adapter layer に再構築するときだけ adapter 側へ置く方針にした。
 - `filter_slice` と setter 群は、filtering を pure rebuild API へ書き換えたことで削除できた。`{ base with field = value }` の functional update と `Ptr.make` で node を再構築する形に変えたため、Go slice compaction や record field write を extern shim へ逃がす必要がなくなった。
 - reflection conversion 側の explicit variant table（`reverse.go`）は余分というより generated ADT の runtime discovery がないことの埋め合わせ。compiler/runtime が ADT variant metadata を提供するなら、あの table は生成または elimination できる。
+
+## 追記: parser/scanner 移植に必要な依存と機能境界 (2026-12-02)
+
+- parser phase の初期 scope は `ParseFile` / `ParseExprFrom` 相当で、object resolution は常に skip する。Go の `resolver.go` は `SkipObjectResolution` 未設定時にしか呼ばれず、今回の AST surface が `Obj` / `Scope` / `Unresolved` を外しているので依存 inventory から外せた。`ParseDir` も deprecated 側なので初期 scope に入れない。
+- `token.Token` / precedence / keyword lookup は scanner/parser の前提だが、これらは既に `import go "go/token"` で正確に使える。最初に enum を Gom へ写すより、scanner/parser 本体の意味論移植に進むほうが差分を小さくできる。`token.Pos` も AST core が既に Go interop 型を使っているため、この layer では port しない。
+- probe では `token.NewFileSet()` → `AddFile` → `file.AddLine` → `file.Pos` → `file.Position` と、返ってきた `token.Position` の exported field `Line` まで Gom から直接読めた。したがって `token.File` line table は Gom port せず、`Name` / `Size` / `Pos` / `Offset` / `Position` / `AddLine` / `AddLineColumnInfo` だけを使う narrow boundary にできる。`FileSet` 自体は public entrypoint adapter に残す。
+- `token.File` を残す判断の理由は、line table・`//line` / `//go:line` 調整・FileSet base allocation・concurrency/serialization が position の正確性に直結し、しかも mutation-heavy だから。scanner が必要とするのは上記 7 method 程度で、inverse direction に広い surface を持ち込まなくてよい。
+- `unicode.IsLetter` には Gom の `Char` をそのまま渡せず、`Go.conv 'a' : Int32` が必要だった。guide 上は rune が `Char` に対応するように読めるが、Go export 側の raw signature は `Int32` として見える。scanner port では Unicode 判定用の小さな変換 helper が必要。
+- scanner 本体の依存は `bytes` / `fmt` / `path/filepath` / `strconv` / `unicode` / `unicode/utf8` に見えるが、意味論上の中心は UTF-8 decode、Unicode identifier 判定、literal scanning、CR stripping、line directive 解釈、semicolon insertion、error 蓄積。`fmt` は error message 構成と panic だけ、`bytes` は CR stripping と line directive 補助、`path/filepath` は relative line directive の base directory だけなので、依存 import 数ほど移植面は広くない。
+- parser 本体の `go/build/constraint` 依存は `//go:build` comment から `File.GoVersion` を取るだけで、grammar には使われていない。初期 oracle では defer できる。
+- Go parser は error 数制限で `panic(bailout{})` を使う。Gom には panic/recover 制御がないので、error recovery 段階では bailout を panic として写さず、parser state の explicit termination として扱う必要がある。trace/debug output は意味論ではないので省略候補。
+
+## 追記: scanner core 移植で見えたこと (2026-12-02)
+
+うまくいったこと:
+
+- scanner 本体は `ScannerState` record を `Ref` に入れる形で Go の mutable scanner にかなり機械的に写せた。`Ref` の mutation は scanner lifetime に閉じているので、この種の state machine 移植では明示的な pure state threading より読みやすい。
+- `utf8.DecodeRuneInString` はそのまま呼べ、返り値の rune は `Int32` として扱えた。scanner 内部で `Char` ではなく `Int32` を通すと、`unicode.IsLetter` / `unicode.IsDigit` も変換なしで呼べる。`Char` を直接渡すと型エラーになる罠は、この表現なら避けられた。
+- 自己再帰の scanning loop は generated Go では `for` loop へ lowering された。`scanIdentifier` や whitespace skipping を loop 相当で書いても、実ファイル corpus で stack を気にせず動いた。
+- `token.File` method (`AddLine` / `Pos` / `Position` / `AddLineColumnInfo`) と `token.Position` の exported field は Gom から直接使えた。line table を Go interop boundary に残す設計で、scanner の意味論移植に集中できた。
+- Go scanner oracle との比較は `(pos, tok, lit)` に加えて error position/message と adjusted position を見る形にすると、line directive の index ずれを検出できた。GOROOT の `go/ast` / `go/parser` / `go/scanner` / `go/token` から 25 個の非 test file (100KiB 以下) を scan して一致した。
+
+不足・詰まり:
+
+- `Ref.new (-1)` は負数 literal の parse/inference に引っかかり、`let invalid_ref : Ref Int = Ref.new (-1)` のように型注釈と括弧が必要だった。
+- `@extern fn ... -> Unit` に対応する handwritten Go 関数は `struct{}` を返す形が必要。Go の void function では generated extern witness と型が合わない。
+- extern snake_case 名は generated linkage では lower camel になる。`strip_cr` は handwritten Go 側を `stripCr` にする必要があり、Go 標準の `stripCR` 風命名とはずれる。
+- Go scanner は line directive を CR stripping 前の comment text から読む。最初 stripped text を使ってしまっていたが、CR 混じり directive の意味差になり得るため raw text側へ修正した。
+- `//line file:line:col` の error position/message は「最終 colon 区切りの index」を 2 段階で使い回す Go 固有の実装で、素直な structured parser にするとずれる。`invalid column number` の oracle で検出して Go と同じ index 規則へ合わせた。
+- scanner port は value-oriented API (`ScanToken` / `ScanError` / `ScanOptions`) を返す core で、exact な mutable `scanner.Scanner` / `scanner.ErrorList` drop-in API ではない。parser が必要とする scan/end/error 蓄積はあるが、Go-facing compatibility は adapter layer に残す必要がある。
+- `dontInsertSemis` は Go scanner では unexported flag なので、外部 oracle から直接比較できない。`ScanOptions` には写したが、検証は主に parser 経由か internal test に寄せる必要がある。

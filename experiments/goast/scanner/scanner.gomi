@@ -1,0 +1,31 @@
+package scanner
+
+import go "go/token"
+
+type ScannerState
+
+type ScanOptions = {
+  scan_comments: Bool,
+  dont_insert_semis: Bool,
+}
+
+type ScanError = {
+  pos: token.Position,
+  message: String,
+}
+
+type ScanToken = {
+  pos: token.Pos,
+  tok: token.Token,
+  lit: String,
+}
+
+fn init_scanner (file: Ptr token.File) (src: String) (options: ScanOptions) -> Ref ScannerState
+
+fn scan (sc: Ref ScannerState) -> ScanToken
+
+fn end (sc: Ref ScannerState) -> token.Pos
+
+fn error_count (sc: Ref ScannerState) -> Int
+
+fn errors (sc: Ref ScannerState) -> List ScanError
