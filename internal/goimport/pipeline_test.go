@@ -105,8 +105,17 @@ replace github.com/podhmo/gom => %s
 	}
 	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
+	cmd.Env = trimpathEnv()
 	out, err := cmd.CombinedOutput()
 	return string(out), err
+}
+
+// trimpathEnv is the environment for the go commands these tests run
+// in a fresh t.TempDir module: -trimpath keeps the scratch path out of
+// the action IDs, so unchanged generated sources reuse GOCACHE (and
+// go run's cached executable) across runs instead of rebuilding.
+func trimpathEnv() []string {
+	return append(os.Environ(), "GOFLAGS="+strings.TrimSpace(os.Getenv("GOFLAGS")+" -trimpath"))
 }
 
 func repoRoot(t *testing.T) string {

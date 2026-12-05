@@ -265,6 +265,7 @@ func TestModuleInteropBothDirections(t *testing.T) {
 	}
 	cmd := exec.Command("go", "test", "./...")
 	cmd.Dir = dir
+	cmd.Env = trimpathEnv()
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated bridge failed: %v\n%s\n%s", err, out, gen)
 	}
@@ -361,6 +362,7 @@ func TestModuleInteropGenerics(t *testing.T) {
 	}
 	cmd := exec.Command("go", "test", "./...")
 	cmd.Dir = dir
+	cmd.Env = trimpathEnv()
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated bridge failed: %v\n%s\n%s", err, out, gen)
 	}
