@@ -590,18 +590,24 @@ func FuzzCompile(f *testing.F) {
 	for _, seed := range compileSeeds(f) {
 		f.Add(seed)
 	}
-	sb := fuzzutil.NewSandbox("TestFuzzCompileSandbox", sandboxTimeout, 3<<20)
-	// The parse gate gets a tighter bound than the compile-phase
-	// default: a legit parse is milliseconds, and the known
-	// ctor-pattern hang family (which hangs IN parse) would
-	// otherwise burn the full 8 s compile budget per variant.
-	sb.SetPhaseTimeout("parse", 1500*time.Millisecond)
+	sb := fuzzutil.NewSandboxPool(func() *fuzzutil.Sandbox {
+		sb := fuzzutil.NewSandbox("TestFuzzCompileSandbox", sandboxTimeout, 3<<20)
+		// The parse gate gets a tighter bound than the compile-phase
+		// default: a legit parse is milliseconds, and the known
+		// ctor-pattern hang family (which hangs IN parse) would
+		// otherwise burn the full 8 s compile budget per variant.
+		sb.SetPhaseTimeout("parse", 1500*time.Millisecond)
+		return sb
+	})
 	// Suspects (the same family's shape) get a further-shrunk parse
 	// cap: the mutator regenerates variants constantly and each
 	// costs timeout+respawn — observed whole minutes at 0 execs/s.
 	suspect := map[string]time.Duration{"parse": 500 * time.Millisecond}
-	defer sb.Close()
+	// Cleanup, not defer: parallel seed inputs resume only after
+	// this function returns.
+	f.Cleanup(sb.Close)
 	f.Fuzz(func(t *testing.T, src []byte) {
+		t.Parallel() // seed replay only; no effect while fuzzing
 		if compileOracleOutOfScope(src) {
 			t.Log("input outside the single-file compile oracle — skipped")
 			return
