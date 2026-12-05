@@ -55,7 +55,11 @@ func goCmd(t *testing.T, gobin, dir string, args ...string) string {
 	// build: every run copies the fixture to a fresh t.TempDir, and
 	// with the path in the action IDs no compile, link or test result
 	// was ever reused across runs. Identical generated sources now
-	// hit GOCACHE like any other build.
+	// hit GOCACHE like any other build. Callers running `go test`
+	// still pass -count=1: only build outputs are reused, never a
+	// cached test verdict (a stale cached pass on unchanged-looking
+	// inputs is the failure mode -count=1 guards against; see
+	// docs/sketch/2026-12-03-wave81-round.md).
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod -trimpath", "GOTOOLCHAIN=local")
 	b, err := cmd.CombinedOutput()
 	if err != nil {
@@ -220,7 +224,7 @@ func TestEndToEnd_MultifilePackage(t *testing.T) {
 	// The Go toolchain compiles the whole module: generated library,
 	// generated Gom consumer, and the hand-written Go consumer test.
 	goCmd(t, gobin, dir, "build", "./...")
-	if out := goCmd(t, gobin, dir, "test", "./..."); !strings.Contains(out, "ok  \texample.com/multifile/app") && !strings.Contains(out, "ok  	example.com/multifile/app") {
+	if out := goCmd(t, gobin, dir, "test", "-count=1", "./..."); !strings.Contains(out, "ok  \texample.com/multifile/app") && !strings.Contains(out, "ok  	example.com/multifile/app") {
 		t.Fatalf("go test ./...: expected app package to pass, got:\n%s", out)
 	}
 

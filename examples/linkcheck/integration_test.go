@@ -113,7 +113,7 @@ func TestGomTests(t *testing.T) {
 		t.Skip("long test: builds a scratch module")
 	}
 	_, dir := generateModule(t)
-	if out, err := goCommand(dir, "test", ".").CombinedOutput(); err != nil {
+	if out, err := goCommand(dir, "test", "-count=1", ".").CombinedOutput(); err != nil {
 		t.Fatalf("Gom tests: %v\n%s", err, out)
 	}
 }

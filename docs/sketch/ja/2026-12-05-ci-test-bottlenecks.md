@@ -129,3 +129,9 @@ cmd/gom の TestEndToEnd_GoCallsGom（約 12–18s）と TestEndToEnd_RealWorldP
 - PR の run は main のキャッシュを読むだけで保存しない（容量を PR で食わないため）。キャッシュ名を変えた直後の run だけは何も復元できないので、その run は自分で保存して以後の run が温まる
 - `-count=1` を CI でも明示した。永続キャッシュで test 結果キャッシュが効くようになると、子プロセス経由の入力を追跡しない E2E が古い成功を再生しうるため。外すかどうかは open-questions に記録
 - staticcheck の解析キャッシュは実行ファイルのハッシュで salt されるので、`go run` から `go install` に変えた直後は一度ミスする
+
+### 追記: `-count=1` の経緯と子プロセスの `go test`
+
+`-count=1` には経緯がある。コンパイラのテストは、test cache から見て入力が変わっていなくても結果が変わりうる（子プロセスや生成 Go が読む runtime/stdlib は追跡されない。TODO-archive の tutorial stdlib 追跡 bug、wave81 round の「codegen 変更後は `-count=1`」）。変更前の CI は `-count=1` 無しでも、キャッシュが実質空だったので毎回実行されていた。永続キャッシュを入れた以上、トップレベルの `-count=1` は必須。
+
+さらに H7 の `-trimpath` で、テストが子プロセスとして回す `go test`（cmd/gom の GoCallsGom / multifile、goimport、examples）も run をまたいで `(cached)` を返せるようになっていたため、それらにも `-count=1` を付けた。再利用するのはコンパイル・リンク・`go run` 実行ファイルのビルド成果物だけで、テストの判定は再生しない。速度はほぼ変わらない（効いていたのはビルドの再利用）。
