@@ -64,6 +64,7 @@ func TestModuleLayout(t *testing.T) {
 		filepath.Join(textkit, "textkit.gom"),
 		filepath.Join(textkit, "textkit.gomi"),
 		filepath.Join(example, "gom-app", "main.gom"),
+		filepath.Join(example, "cli", "cmd", "slugger", "main.gom"),
 	)
 	info, _ := run(t, root, gom, "info", "-o", "-", "examples/module-layout/textkit")
 	if want := readFile(t, filepath.Join(textkit, "textkit.gomi")); info != want {
@@ -95,6 +96,30 @@ func TestModuleLayout(t *testing.T) {
 	if out != "hello-gom-modules\n" {
 		t.Fatalf("gom consumer stdout = %q", out)
 	}
+
+	cliPkg := filepath.Join(example, "cli", "cmd", "slugger")
+	cliGenDir := filepath.Join(tmp, "cli-gen")
+	if err := os.Mkdir(cliGenDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	run(t, cliPkg, gom, "build", "-o", cliGenDir, "main.gom")
+	got = readFile(t, filepath.Join(cliGenDir, "main.go"))
+	if want := readFile(t, filepath.Join(cliPkg, "main.go")); got != want {
+		t.Fatalf("cli/cmd/slugger/main.go is stale; regenerate from its package directory with `gom build main.gom`")
+	}
+
+	cliDir := filepath.Join(example, "cli")
+	binDir := t.TempDir()
+	env := append(os.Environ(), "GOBIN="+binDir, "GOWORK=off")
+	install := testbin.GoCommand(t, "go", cliDir, env, "./cmd/slugger", "install", "./cmd/slugger")
+	if installOut, err := install.CombinedOutput(); err != nil {
+		t.Fatalf("go install CLI artifact: %v\n%s", err, installOut)
+	}
+	installed, err := testbin.Command(filepath.Join(binDir, "slugger")).CombinedOutput()
+	if err != nil || string(installed) != "publishable-cli-artifacts\n" {
+		t.Fatalf("installed CLI output=%q err=%v", installed, err)
+	}
+
 	run(t, filepath.Join(example, "go-app"), "go", "test", "-count=1", "./...")
 	run(t, textkit, "go", "test", "-count=1", "./...")
 }

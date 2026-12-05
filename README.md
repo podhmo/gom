@@ -117,14 +117,20 @@ is **not** a copy template; it is a reference example showing how a publishable
 library, Gom/Go consumers, and committed generated artifacts can be arranged.
 
 `foo.gom` generates `foo.go` beside it. Never edit or hand-write over that
-generated file. The repository uses generated `.go` differently by purpose:
+generated file. A CLI meant for `go install` is the deliberate exception to
+the repository examples' temporary-output practice: commit `cmd/NAME/main.go`,
+keep `go.mod` on a versioned `github.com/podhmo/gom` dependency when publishing,
+and regenerate/check the artifact before tagging. Consumers then run
+`go install MODULE/cmd/NAME@VERSION` without installing the Gom compiler.
+The repository uses generated `.go` differently by purpose:
 
 | Use | Policy |
 | --- | --- |
 | Tutorial outputs | Ignored; the `.gom` inputs are the source of truth |
 | Publishable library artifacts | Committed so Go-only consumers do not need the compiler |
+| Publishable CLI artifacts | Committed under `cmd/NAME` so consumers can use `go install MODULE/cmd/NAME@VERSION` |
 | Consumer examples | Committed as teaching artifacts and checked for freshness |
-| CLI examples | Built into temporary output; generated `.go` is not committed |
+| Repository CLI examples | Built into temporary output; generated `.go` is not committed |
 
 ## Commands
 
