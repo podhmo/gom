@@ -11,6 +11,7 @@
 - `BenchmarkMatchInput`: 代表shape `f4p1` / `n8p1` で input constructorを first fixed・last fixed・deterministic shuffled rotationに変える pair。constructor case固定効果を ratio差から分離する
 - `BenchmarkMatchAllocation`: payload付き constructorを benchmark loop内で作って matchする pair。prebuilt inputだけでは見えない interface conversion / allocation込みのcostを見る
 - `BenchmarkAllocation`: generated list cons recursion と同じ algorithm の handwritten mirror
+- `BenchmarkWitnessProjection`: binary node chainを構築しながら witness recordのwidth（1/4/8 fields）とposition projection方針（child rootを読むlazy / chainを辿るeager）を変えるgenerated scenario。deep chainでeager projectionが線形inputに対して二乗化する境界を見る。1 field recordはGomのzero-cost wrapperになるため、record copy scalingは4/8 fieldsを主に読む
 
 ## 実行
 

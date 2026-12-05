@@ -8,6 +8,7 @@ import (
 var sinkI64 int64
 var sinkF64 float64
 var sinkList []int64
+var sinkAny any
 
 var (
 	gomf2p0Input        F2P0      = F2P0_F2P0C1{}
@@ -223,6 +224,33 @@ func BenchmarkInlineBoundary(b *testing.B) {
 			sinkI64 = opaqueHandScoren8p1(handn8p1Input)
 		}
 	})
+}
+
+func BenchmarkWitnessProjection(b *testing.B) {
+	type pair struct {
+		name  string
+		lazy  func(int64) any
+		eager func(int64) any
+	}
+	pairs := []pair{
+		{"w1", func(n int64) any { return buildlazyw1(n) }, func(n int64) any { return buildeagerw1(n) }},
+		{"w4", func(n int64) any { return buildlazyw4(n) }, func(n int64) any { return buildeagerw4(n) }},
+		{"w8", func(n int64) any { return buildlazyw8(n) }, func(n int64) any { return buildeagerw8(n) }},
+	}
+	for _, depth := range []int64{8, 32, 128} {
+		for _, pair := range pairs {
+			b.Run(pair.name+"/lazy/"+itoa(depth), func(b *testing.B) {
+				for i := 0; i < b.N; i++ {
+					sinkAny = pair.lazy(depth)
+				}
+			})
+			b.Run(pair.name+"/eager/"+itoa(depth), func(b *testing.B) {
+				for i := 0; i < b.N; i++ {
+					sinkAny = pair.eager(depth)
+				}
+			})
+		}
+	}
 }
 
 func BenchmarkMatchMatrix(b *testing.B) {

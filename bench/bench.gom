@@ -333,4 +333,98 @@ fn scoren8p2 (v: N8P2) -> Int = match v {
     })
 }
 
+type Witness1 = { pos: Int }
+
+type TreeW1 =
+  | TreeW1Leaf (w: Witness1)
+  | TreeW1Bin (left: Ptr TreeW1) (right: Ptr TreeW1) (w: Witness1)
+
+fn rootposw1 (t: TreeW1) -> Int = match t {
+  TreeW1Leaf w -> w.pos
+  TreeW1Bin l r w -> w.pos
+}
+
+fn deepposw1 (t: TreeW1) -> Int = match t {
+  TreeW1Leaf w -> w.pos
+  TreeW1Bin l r w -> deepposw1 (Ptr.get l)
+}
+
+fn buildlazyw1 (n: Int) -> TreeW1 = if n == 0 { TreeW1Leaf { pos = 0 } } else {
+  let child = buildlazyw1 (n - 1)
+  let p = Ptr.make child
+  TreeW1Bin p p { pos = rootposw1 child + 1 }
+}
+
+fn buildeagerw1 (n: Int) -> TreeW1 = if n == 0 { TreeW1Leaf { pos = 0 } } else {
+  let child = buildeagerw1 (n - 1)
+  let p = Ptr.make child
+  TreeW1Bin p p { pos = deepposw1 child + 1 }
+}
+
+type Witness4 = { pos: Int, f1: Int, f2: Int, f3: Int }
+
+type TreeW4 =
+  | TreeW4Leaf (w: Witness4)
+  | TreeW4Bin (left: Ptr TreeW4) (right: Ptr TreeW4) (w: Witness4)
+
+fn rootposw4 (t: TreeW4) -> Int = match t {
+  TreeW4Leaf w -> w.pos
+  TreeW4Bin l r w -> w.pos
+}
+
+fn deepposw4 (t: TreeW4) -> Int = match t {
+  TreeW4Leaf w -> w.pos
+  TreeW4Bin l r w -> deepposw4 (Ptr.get l)
+}
+
+fn buildlazyw4 (n: Int) -> TreeW4 = if n == 0 { TreeW4Leaf { pos = 0, f1 = 0, f2 = 0, f3 = 0 } } else {
+  let child = buildlazyw4 (n - 1)
+  let p = Ptr.make child
+  TreeW4Bin p p { pos = rootposw4 child + 1, f1 = n, f2 = n, f3 = n }
+}
+
+fn buildeagerw4 (n: Int) -> TreeW4 = if n == 0 { TreeW4Leaf { pos = 0, f1 = 0, f2 = 0, f3 = 0 } } else {
+  let child = buildeagerw4 (n - 1)
+  let p = Ptr.make child
+  TreeW4Bin p p { pos = deepposw4 child + 1, f1 = n, f2 = n, f3 = n }
+}
+
+type Witness8 = { pos: Int, f1: Int, f2: Int, f3: Int, f4: Int, f5: Int, f6: Int, f7: Int }
+
+type TreeW8 =
+  | TreeW8Leaf (w: Witness8)
+  | TreeW8Bin (left: Ptr TreeW8) (right: Ptr TreeW8) (w: Witness8)
+
+fn rootposw8 (t: TreeW8) -> Int = match t {
+  TreeW8Leaf w -> w.pos
+  TreeW8Bin l r w -> w.pos
+}
+
+fn deepposw8 (t: TreeW8) -> Int = match t {
+  TreeW8Leaf w -> w.pos
+  TreeW8Bin l r w -> deepposw8 (Ptr.get l)
+}
+
+fn buildlazyw8 (n: Int) -> TreeW8 = if n == 0 {
+  TreeW8Leaf { pos = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, f7 = 0 }
+} else {
+  let child = buildlazyw8 (n - 1)
+  let p = Ptr.make child
+  (TreeW8Bin
+    p
+    p
+    { pos = rootposw8 child + 1, f1 = n, f2 = n, f3 = n, f4 = n, f5 = n, f6 = n, f7 = n })
+}
+
+fn buildeagerw8 (n: Int) -> TreeW8 = if n == 0 {
+  TreeW8Leaf { pos = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, f7 = 0 }
+} else {
+  let child = buildeagerw8 (n - 1)
+  let p = Ptr.make child
+  (TreeW8Bin
+    p
+    p
+    { pos = deepposw8 child + 1, f1 = n, f2 = n, f3 = n, f4 = n, f5 = n, f6 = n, f7 = n })
+}
+
 fn build (n: Int) -> List Int = if n == 0 { [] } else { [n, ..build (n - 1)] }

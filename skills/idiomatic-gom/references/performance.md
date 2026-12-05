@@ -68,6 +68,54 @@ Practical consequences:
   Gom and Go. In a hot loop, prefer calling a named `fn` over a partial
   application stored in a variable.
 
+
+## Witness records and parser-internal trees
+
+Use a witness tree when a parser or analyzer otherwise decodes the finished
+AST again only to recover a shape it already knew while constructing the
+node. Keep the witness specific to the decision it serves. For recursive
+children, use explicit indirection such as `Ptr T`; a closed sum type plus
+`Ptr` is enough to represent the tree without making every node mutable.
+Do not widen one witness into a general expression tree: each added field
+increases record width and constructor/copy cost, and reuse for unrelated
+heuristics couples decisions that should evolve separately.
+
+Project expensive positions lazily or incrementally. The generated-code
+benchmark `BenchmarkWitnessProjection` builds a deep binary-node chain with
+witness widths of 1/4/8 integer fields. In the measured lazy shape, each
+node reads the child root position already stored in its witness. In the
+eager shape, construction recomputes the root position by walking the left
+chain. On `go1.27.1 linux/amd64` (`COUNT=5 BENCHTIME=0.1s`, medians):
+
+| depth / width | lazy | eager | allocation bytes |
+| --- | ---: | ---: | ---: |
+| 8 / 1 field | 219 ns | 260 ns | 320 B |
+| 8 / 4 fields | 399 ns | 491 ns | 544 B |
+| 8 / 8 fields | 410 ns | 402 ns | 832 B |
+| 32 / 1 field | 986 ns | 1,895 ns | 1,280 B |
+| 32 / 4 fields | 1,134 ns | 2,249 ns | 2,080 B |
+| 32 / 8 fields | 3,273 ns | 10,379 ns | 3,136 B |
+| 128 / 1 field | 3,991 ns | 27,467 ns | 5,120 B |
+| 128 / 4 fields | 4,356 ns | 25,762 ns | 8,224 B |
+| 128 / 8 fields | 6,044 ns | 27,350 ns | 12,352 B |
+
+Allocation counts are almost identical between lazy and eager; allocation
+bytes grow with witness width. Time at depth 8 is noise-dominated, depth
+32 already shows the eager walk, and depth 128 makes it dominate even
+though the allocation profile is unchanged. The one-field case is a Gom
+zero-cost wrapper rather than a struct record, so use the 4/8-field rows
+for record-width scaling.
+
+Practical pattern:
+
+- store the small amount of shape needed by the heuristic in the node or
+  witness when construction already knows it;
+- if a diagnostic needs a derived position only on a rare path, compute it
+  there instead of eagerly for every node;
+- centralize wide witness construction in one helper so adding a field
+  produces compile errors at every construction site rather than silent
+  drift.
+
 ## Allocation and complexity traps
 
 These effects are algorithmic. As inputs grow, they often matter more
