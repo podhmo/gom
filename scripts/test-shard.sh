@@ -22,7 +22,7 @@ GO=${GO:-go}
 
 "$GO" list ./... | awk -v idx="$idx" -v count="$count" '
 BEGIN {
-	w["internal/build"] = 40
+	w["internal/build"] = 48
 	w["cmd/gom"] = 35
 	w["tutorial"] = 14
 	w["internal/goimport"] = 11
