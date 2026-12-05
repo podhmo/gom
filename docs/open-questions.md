@@ -16,7 +16,6 @@
 
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
-- [ ] compile-only の検査を子プロセス `go build` からインプロセスの `go/types` 検査へ寄せるか（[problem](problems/2026-11-05-slow-tests.md) 2026-11-26 節の再掲）。リンクと実行が不要な検査が対象
 
 ## Future work（v1 では扱わないと決めたもの）
 

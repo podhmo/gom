@@ -7,7 +7,6 @@ package build_test
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -15,7 +14,6 @@ import (
 	"github.com/podhmo/gom/internal/build"
 	"github.com/podhmo/gom/internal/diag"
 	"github.com/podhmo/gom/internal/lower"
-	"github.com/podhmo/gom/internal/testbin"
 )
 
 func compileFiles(t *testing.T, srcs map[string]string) []*build.Result {
@@ -176,8 +174,8 @@ func TestCompileFilesSiblingTypeShadowsBuiltin(t *testing.T) {
 // carry the file tag: sibling members share the emitted Go package's
 // namespace, so two files each minting `var tmp1` collide at `go
 // build` (`tmp1 redeclared`) even though gom build succeeds. The
-// scratch-module build is the checker's real gate — the generated
-// sources must compile together.
+// in-process go/types gate is enough here: the generated sources must
+// typecheck together, while linking and execution are irrelevant.
 func TestCompileFilesTmpVarsDontCollide(t *testing.T) {
 	rs := compileFiles(t, map[string]string{
 		"a.gom": "package m\n\nlet _ = 40\ntype W = | W (x: Int) (y: Int)\nlet (a1, a2) = (1, 2)\nlet W wa wb = W 3 4\n",
@@ -191,11 +189,8 @@ func TestCompileFilesTmpVarsDontCollide(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir := t.TempDir()
-	gomod := "module e2e\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	files := map[string][]byte{}
+	var exhibit []byte
 	for i, r := range rs {
 		if r.Diagnostics.HasError() {
 			t.Fatalf("result %d diagnostics: %v", i, r.Diagnostics)
@@ -204,14 +199,12 @@ func TestCompileFilesTmpVarsDontCollide(t *testing.T) {
 			t.Fatalf("result %d produced no output", i)
 		}
 		name := fmt.Sprintf("m%d.go", i)
-		if err := os.WriteFile(filepath.Join(dir, name), r.Output.Source, 0o644); err != nil {
-			t.Fatal(err)
-		}
+		files[name] = r.Output.Source
+		exhibit = append(exhibit, r.Output.Source...)
 	}
-	env := append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
-	cmd := testbin.GoCommand(t, gobin, dir, env, ".", "build", ".")
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("generated package failed: %v\noutput: %s", err, out)
+	imp := newExportImporter(gobin, root)
+	if failures := checkGeneratedFiles(files, nil, imp, exhibit); len(failures) != 0 {
+		t.Fatalf("generated package failed go/types check: %s", strings.Join(failures, "\n"))
 	}
 }
 
