@@ -1,8 +1,12 @@
 # wave95 prompts
 
 - 日付: 2026-12-05
-- 状態: 草案（採否未実施。wave94 lane PR merge後に対話する）
+- 状態: 採択済み（2026-12-06、A-G全採用）
 - 入力: [wave94 round](2026-12-05-wave94-round.md)、TODO、implementation gaps、race/fuzz/CI decisions
+
+採否: podhmoと対話のうえA-G全採用（2026-12-06）。
+
+実行順（確定）: A → B → F → G → D → E → C
 
 ## lanes
 
@@ -39,3 +43,9 @@ internal typeのpublic draft事故をwarning/抑止/auto-privateで防げるか�
 - generated artifact review toolingの独自実装 — wave94 lane Hはcompiler出力変更なし・reviewer toolingで扱う決定。GitHub側のcollapseで足りる限り優先しない
 - compile-only検査の全面`go/types`化 — module-local dependency/materializationとdiagnostic fidelityの境界が大きい
 - child generated binaryのrace coverage拡大 — 別build modeが必要で、root test binaryのrace分割とは別問題
+
+## 台帳同期メモ
+
+- lane A/Fは採択前からTODO登録済み。重複登録しない
+- lane Bは採択に伴いbug TODOへ登録する
+- lane C/D/E/Gは調査・計測または実装判断を含むため、実装確定分だけを後続decisionに応じてTODO化する
