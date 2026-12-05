@@ -44,6 +44,6 @@ race対象分割は現時点では採用しない。wall timeは既に2 shardへ
 
 ## Consequences
 
-- wave92 lane BではCI workflow・test harnessを変更しない
-- 次の実装候補はtest cache input trackingであり、race分割ではない
+- wave92 lane BではCI workflow・test harnessを変更しなかった
+- wave93 lane Bでtest cache input trackingを実装した。次の実装候補はPR/mainでtest commandを分け、PR側のouter `-count=1`を外すworkflow変更である
 - race分割を再検討するときは、保守的allowlistとASTベースの機械判定を先に作る
