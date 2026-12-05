@@ -1,0 +1,33 @@
+# wave95 prompts
+
+- 日付: 2026-12-05
+- 状態: 草案（採否未実施。wave94 lane PR merge後に対話する）
+- 入力: [wave94 round](2026-12-05-wave94-round.md)、TODO、implementation gaps、race/fuzz/CI decisions
+
+## lanes
+
+### A. fuzz advisoryをmain push + 週次scheduleへ絞る（小・実装）
+
+wave94 lane Dで決定済み。PR既定実行をやめ、issue起票条件をscheduleへ広げ、`FUZZTIME=25s`は維持する。workflow変更後、手動/高risk PR向けのlocal `make check-fuzz`導線をdocsへ残す。TODO登録済み。
+
+### B. incremental cacheがposition-only editでgenerated `//line`を更新しないgapを直す（小〜中・bugfix）
+
+wave94 lane Hで発見。canonical token hashはcomment/blank/positionを除く設計だが、generated artifactは`//line file:N`へ位置情報を持つ。comment追加だけのeditでcache hitし、artifact freshnessとdebug位置がsemantic regenerationまで古い。cache keyへposition-relevant inputを別途載せるか、position-only regeneration境界をdecisionして修正する。
+
+### C. race対象分割をregistry入力で試す（中・計測+実装判断）
+
+wave94 lane BでAST registry gateが入った。`cmd/gom`、`internal/build`、`internal/fuzzutil`、`internal/goimport`、`rt`だけraceを掛けるtrialを作り、warm/cold CPU時間とwall timeを測る。benefitが小さい、またはchild-process coverage上の注意が大きいなら不採用理由をdecisionへ記録する。registry自体は維持する。
+
+### D. PR test result cacheの実効を観測する（小・計測）
+
+wave94 lane Aはworkflowを分けたが、chain中は`pull_request branches: [main]`のため実PRでのcache hit/missを観測できなかった。merge後のPR CIでcache hit率、节约時間、miss原因を確認し、必要ならinput tracking漏れだけを修正する。race分割やexperiments cache policyは対象外。
+
+### E. compile-only `go/types`移行の追加対象を棚卸しする（小・調査）
+
+wave94 lane Cは単一package prototypeのみ。link/実行/Go diagnostic foldingを必要としないcompile-only testが他に残るか数え、移行benefitが小さいことを確認して閉じる。複数件あり時間削減が見込める場合だけ実装laneへ分ける。workflow変更なし。
+
+## 明示的な見送り候補
+
+- generated artifact review toolingの独自実装 — wave94 lane Hはcompiler出力変更なし・reviewer toolingで扱う決定。GitHub側のcollapseで足りる限り優先しない
+- compile-only検査の全面`go/types`化 — module-local dependency/materializationとdiagnostic fidelityの境界が大きい
+- child generated binaryのrace coverage拡大 — 別build modeが必要で、root test binaryのrace分割とは別問題
