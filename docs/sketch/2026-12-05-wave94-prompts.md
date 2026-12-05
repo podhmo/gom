@@ -1,10 +1,16 @@
 # wave94 prompts
 
 - 日付: 2026-12-05
-- 状態: 草案
+- 状態: 採択済み（2026-12-05、A-H全採用）
 - 入力: [wave93 round](2026-12-05-wave93-round.md)、[CI cache/race境界](../decisions/2026-12-05-ci-test-cache-race-boundary.md)、TODO、open questions
 
-採否・実行順は未確定。wave93 lane PR群のmerge後にpodhmoと採否対話を行う。
+採否: podhmoと対話のうえA-H全採用（2026-12-05）。
+
+実行順（提案、具体実装→調査の順）: E → F → A → G → D → H → C → B
+
+- E/Fはbugfixとwarning追加の確定実装がありfail fastしやすい
+- AはCI cacheの確定実装、Gは計測+guide反映の確定作業
+- D/Hは小さい調査、C/Bは中規模の調査・prototypeなので後半へ
 
 ## lanes
 
