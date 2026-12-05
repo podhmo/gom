@@ -1,7 +1,7 @@
 # wave92 prompts
 
 - 日付: 2026-12-05
-- 状態: 作成保留（2026-12-05、podhmoインタビューでwave92はまだ作らないと確定）
+- 状態: 草案（採否未決。2026-12-05時点ではpodhmoは「まだ次のwave用のpromptsを決めない」と回答）
 - 入力: [wave91 round](2026-12-05-wave91-round.md)、TODO、open-questions、implementation-gaps、problems棚卸し
 
 ## lanes
@@ -32,6 +32,6 @@ lane Cではconcept自動提示を不採用としたが、判断は説明文の�
 - stdlib `str`の追加操作 — 需要の具体例がない限り見送り
 - test performanceの広い継続改善 — Bの採否判断材料に限定し、包括programにはしない
 
-## 採否結果
+## 採否状況
 
-podhmo確定: wave92はまだ作らない。A/B/C/Dはいずれも採用せず、再検討時にこの草案を入力として使う。
+採否未決。podhmoが次waveの開始や採否確認を求めるまではインタビューしない。A/B/C/Dはいずれも未採用であり、再検討時はこの草案を入力として使う。
