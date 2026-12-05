@@ -1792,6 +1792,24 @@ fn helper (x: Int) -> Int`,
 	},
 
 	{
+		Code:     "W0007",
+		Severity: SeverityWarning,
+		Title:    "public type draft references a private type",
+		Phase:    PhaseDriver,
+		Spec:     "7",
+		Explanation: `A newly drafted public type declaration references a same-package
+type hidden by a private claim, so the generated interface file would not
+typecheck. The declaration was omitted rather than publishing an invalid
+artifact. Expose the referenced type as a public or abstract interface member,
+or keep the referencing type private with an explicit "//gom:private type T"
+or exact private claim.`,
+		Example: `//gom:private type Hidden
+
+type Exposed =
+  | ExposedHidden Hidden`,
+	},
+
+	{
 		Code:     "W0501",
 		Severity: SeverityWarning,
 		Title:    "Go call receives a copied List where mutation may be expected",

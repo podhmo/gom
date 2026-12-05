@@ -63,6 +63,15 @@ type DroppedPrivateClaim struct {
 	Repaired          bool
 }
 
+// SuppressedPrivateReference is a newly drafted public type declaration
+// omitted because it references a private same-package type, which would
+// make the interface artifact itself ill-typed.
+type SuppressedPrivateReference struct {
+	Member    string
+	Reference string
+	Offset    int
+}
+
 // DraftWithPriorSurface is Draft with the prior interface's typed
 // surface when the caller can compile it. The typed surface lets
 // regeneration tell whether an author-edited spelling denotes the same
@@ -76,13 +85,26 @@ func DraftWithPriorSurface(srcs []Source, prior []byte, priorSurface *Package) [
 // DraftWithPriorSurfaceDetailed is DraftWithPriorSurface plus the
 // regeneration findings a driver can report next to the draft.
 func DraftWithPriorSurfaceDetailed(srcs []Source, prior []byte, priorSurface *Package) ([]byte, []DroppedPrivateClaim) {
-	return DraftWithPriorSurfaceRepairDetailed(srcs, prior, priorSurface, false)
+	text, dropped, _ := DraftWithPriorSurfaceFindings(srcs, prior, priorSurface, false)
+	return text, dropped
+}
+
+// DraftWithPriorSurfaceFindings is the full draft result: text, dropped
+// private claims, and public type declarations suppressed because they
+// reference private same-package types.
+func DraftWithPriorSurfaceFindings(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference) {
+	return draftWithPriorSurface(srcs, prior, priorSurface, repairPrivate)
 }
 
 // DraftWithPriorSurfaceRepairDetailed is DraftWithPriorSurfaceDetailed with
 // explicit repair of stale exact private claims. Repair is opt-in because it
 // rewrites author intent metadata instead of surfacing the drift for review.
 func DraftWithPriorSurfaceRepairDetailed(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim) {
+	text, dropped, _ := DraftWithPriorSurfaceFindings(srcs, prior, priorSurface, repairPrivate)
+	return text, dropped
+}
+
+func draftWithPriorSurface(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference) {
 	d := &drafter{
 		repairPrivate: repairPrivate,
 		vars:          map[*types.Var]string{},
@@ -244,9 +266,9 @@ func DraftWithPriorSurfaceRepairDetailed(srcs []Source, prior []byte, priorSurfa
 	raw := []byte(out.String())
 	formatted, diags := format.Source(raw, "<draft>.gomi", true)
 	if !diags.HasError() && len(formatted) != 0 {
-		return formatted, d.droppedPrivate
+		return formatted, d.droppedPrivate, d.suppressed
 	}
-	return raw, d.droppedPrivate
+	return raw, d.droppedPrivate, d.suppressed
 }
 
 // importKey distinguishes a Gom package import from a raw Go import of
@@ -270,29 +292,30 @@ type imp struct {
 type drafter struct {
 	vars           map[*types.Var]string // var → display name, reset per decl
 	varCount       int
-	imports        map[importKey]imp        // import kind+path → import
-	usedAlias      map[string]importKey     // alias → import (collision detection)
-	preferredAlias map[importKey]string     // import → alias carried from the prior interface
-	priorAliases   map[string]importKey     // prior alias → import, for claim rewriting
-	reservedAlias  map[string]bool          // member names an import alias must not rebind
-	mutable        map[string]bool          // carried `//gom:mutable` names
-	noescape       map[string][]int         // prior `//gom:noescape` indices by member
-	notaint        map[string][]int         // prior `//gom:result-notaint` indices by member
-	priorSigs      map[string]string        // canonical prior member signatures
-	priorMembers   map[string]bool          // members explicitly present in the prior interface
-	priorDecls     map[string]priorDeclText // reusable prior declaration text
-	priorSurface   *Package                 // typed prior surface when available
-	implMembers    map[string]*Member       // implementation surface by member name
-	priorPkg       string                   // package clause of the prior interface
-	private        map[string]privateClaim  // file-level private claims by member
-	repairPrivate  bool                     // rewrite stale exact private claims
-	privateLines   []string                 // claims carried into this draft
-	droppedPrivate []DroppedPrivateClaim    // claims dropped because the implementation drifted or public intent contradicts them
-	abstract       map[string]bool          // attached abstract claims by type
-	priorAbstract  map[string]int           // prior abstract type parameter counts
-	unknownTop     []string                 // unattached unknown directives carried verbatim
-	unknownMember  map[string][]string      // unknown directives carried before a member
-	unknownUsed    map[string]bool          // member names whose unknown directives were emitted
+	imports        map[importKey]imp            // import kind+path → import
+	usedAlias      map[string]importKey         // alias → import (collision detection)
+	preferredAlias map[importKey]string         // import → alias carried from the prior interface
+	priorAliases   map[string]importKey         // prior alias → import, for claim rewriting
+	reservedAlias  map[string]bool              // member names an import alias must not rebind
+	mutable        map[string]bool              // carried `//gom:mutable` names
+	noescape       map[string][]int             // prior `//gom:noescape` indices by member
+	notaint        map[string][]int             // prior `//gom:result-notaint` indices by member
+	priorSigs      map[string]string            // canonical prior member signatures
+	priorMembers   map[string]bool              // members explicitly present in the prior interface
+	priorDecls     map[string]priorDeclText     // reusable prior declaration text
+	priorSurface   *Package                     // typed prior surface when available
+	implMembers    map[string]*Member           // implementation surface by member name
+	priorPkg       string                       // package clause of the prior interface
+	private        map[string]privateClaim      // file-level private claims by member
+	repairPrivate  bool                         // rewrite stale exact private claims
+	privateLines   []string                     // claims carried into this draft
+	droppedPrivate []DroppedPrivateClaim        // claims dropped because the implementation drifted or public intent contradicts them
+	suppressed     []SuppressedPrivateReference // invalid public type drafts omitted pending explicit visibility repair
+	abstract       map[string]bool              // attached abstract claims by type
+	priorAbstract  map[string]int               // prior abstract type parameter counts
+	unknownTop     []string                     // unattached unknown directives carried verbatim
+	unknownMember  map[string][]string          // unknown directives carried before a member
+	unknownUsed    map[string]bool              // member names whose unknown directives were emitted
 }
 
 // file renders one source's declarations into w, in surface order.
@@ -309,6 +332,7 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 		var lines []string
 		memberName := ""
 		valueMember := false
+		var typeBody check.TypeBody
 		switch decl := decl.(type) {
 		case *syntax.FnDecl:
 			if decl.TestOnly || decl.Name == nil {
@@ -350,6 +374,7 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 			}
 			memberName = decl.Name.Name
 			lines = d.typeDecl(decl.Name.Name, td)
+			typeBody = td.Body
 		case *syntax.TestDecl, *syntax.ImportDecl, *syntax.ExternDecl:
 			continue
 		default:
@@ -402,6 +427,14 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 				continue
 			}
 		}
+		if !valueMember && memberName != "" && typeBody != nil {
+			if refs := d.privateTypeReferences(memberName, typeBody); len(refs) > 0 {
+				for _, ref := range refs {
+					d.suppressed = append(d.suppressed, SuppressedPrivateReference{Member: memberName, Reference: ref, Offset: decl.Span().Start})
+				}
+				continue
+			}
+		}
 		writeDoc(w, declDoc(decl))
 		if len(d.unknownMember[memberName]) > 0 {
 			if d.unknownUsed == nil {
@@ -419,6 +452,70 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 		}
 		w.WriteByte('\n')
 	}
+}
+
+// privateTypeReferences returns same-package implementation types hidden by
+// private claims that a public type body references. Self-references are
+// visible through the declaration itself and are not privacy violations.
+func (d *drafter) privateTypeReferences(memberName string, body check.TypeBody) []string {
+	found := map[string]bool{}
+	var walkType func(types.Type)
+	walkType = func(t types.Type) {
+		switch t := types.Chase(t).(type) {
+		case *types.Con:
+			if t.Qual == "" && t.Name != memberName {
+				if m := d.implMembers[t.Name]; m != nil && m.Kind == MemberType {
+					if _, hidden := d.private[t.Name]; hidden && !d.priorMembers[t.Name] {
+						found[t.Name] = true
+					}
+				}
+			}
+			for _, arg := range t.Args {
+				walkType(arg)
+			}
+		case *types.Func:
+			for _, p := range t.Params {
+				walkType(p.Type)
+			}
+			walkType(t.Ret)
+		case *types.Tuple:
+			for _, e := range t.Elems {
+				walkType(e)
+			}
+		case *types.Go:
+			for _, arg := range t.Args {
+				walkType(arg)
+			}
+		case *types.Var:
+		default:
+			panic("unreachable")
+		}
+	}
+	var walkField func([]check.TField)
+	walkField = func(fields []check.TField) {
+		for _, f := range fields {
+			walkType(f.Type)
+		}
+	}
+	switch b := body.(type) {
+	case *check.SumType:
+		for _, v := range b.Variants {
+			walkField(v.Fields)
+		}
+	case *check.RecordType:
+		walkField(b.Fields)
+	case *check.AliasType:
+		walkType(b.Type)
+	case *check.AbstractType:
+	default:
+		panic("unreachable")
+	}
+	out := make([]string, 0, len(found))
+	for name := range found {
+		out = append(out, name)
+	}
+	slices.Sort(out)
+	return out
 }
 
 // carriedPriorSpelling reuses a prior public declaration when its
