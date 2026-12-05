@@ -24,7 +24,6 @@
 
 ### compiler
 
-- [x] **private reference suppressionのedge coverageを強化する** — type parameter、import alias、multi-file package、exact stale claim、W0006 contradictionの挙動をCLI testで固定し、誤判定があればtyped surface/rendered surface判定を修正する（wave97 lane B採択、[prompts](docs/sketch/2026-12-06-wave97-prompts.md)）
 
 
 ### examples
