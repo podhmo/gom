@@ -10,6 +10,84 @@ type ChanDir = { value: Int }
 // ObjKind mirrors go/ast.ObjKind. Constants live in shim.go for the same reason.
 type ObjKind = { value: Int }
 
+// Expr is the idiomatic representation of expression alternatives.
+// It replaces Go interface dispatch inside the Gom core.
+type Expr =
+  | ExprBad (Ptr BadExpr)
+  | ExprIdent (Ptr Ident)
+  | ExprEllipsis (Ptr Ellipsis)
+  | ExprBasicLit (Ptr BasicLit)
+  | ExprFuncLit (Ptr FuncLit)
+  | ExprCompositeLit (Ptr CompositeLit)
+  | ExprParen (Ptr ParenExpr)
+  | ExprSelector (Ptr SelectorExpr)
+  | ExprIndex (Ptr IndexExpr)
+  | ExprIndexList (Ptr IndexListExpr)
+  | ExprSlice (Ptr SliceExpr)
+  | ExprTypeAssert (Ptr TypeAssertExpr)
+  | ExprCall (Ptr CallExpr)
+  | ExprStar (Ptr StarExpr)
+  | ExprUnary (Ptr UnaryExpr)
+  | ExprBinary (Ptr BinaryExpr)
+  | ExprKeyValue (Ptr KeyValueExpr)
+  | ExprArrayType (Ptr ArrayType)
+  | ExprStructType (Ptr StructType)
+  | ExprFuncType (Ptr FuncType)
+  | ExprInterfaceType (Ptr InterfaceType)
+  | ExprMapType (Ptr MapType)
+  | ExprChanType (Ptr ChanType)
+
+// Stmt is the idiomatic representation of statement alternatives.
+type Stmt =
+  | StmtBad (Ptr BadStmt)
+  | StmtDeclStmt (Ptr DeclStmt)
+  | StmtEmpty (Ptr EmptyStmt)
+  | StmtLabeled (Ptr LabeledStmt)
+  | StmtExprStmt (Ptr ExprStmt)
+  | StmtSend (Ptr SendStmt)
+  | StmtIncDec (Ptr IncDecStmt)
+  | StmtAssign (Ptr AssignStmt)
+  | StmtGo (Ptr GoStmt)
+  | StmtDefer (Ptr DeferStmt)
+  | StmtReturn (Ptr ReturnStmt)
+  | StmtBranch (Ptr BranchStmt)
+  | StmtBlock (Ptr BlockStmt)
+  | StmtIf (Ptr IfStmt)
+  | StmtCaseClause (Ptr CaseClause)
+  | StmtSwitch (Ptr SwitchStmt)
+  | StmtTypeSwitch (Ptr TypeSwitchStmt)
+  | StmtCommClause (Ptr CommClause)
+  | StmtSelect (Ptr SelectStmt)
+  | StmtFor (Ptr ForStmt)
+  | StmtRange (Ptr RangeStmt)
+
+// Spec is the idiomatic representation of spec alternatives.
+type Spec =
+  | SpecImport (Ptr ImportSpec)
+  | SpecValue (Ptr ValueSpec)
+  | SpecType (Ptr TypeSpec)
+
+// Decl is the idiomatic representation of declaration alternatives.
+type Decl =
+  | DeclBad (Ptr BadDecl)
+  | DeclGen (Ptr GenDecl)
+  | DeclFunc (Ptr FuncDecl)
+
+
+// Node is the typed union of every AST node kind. Category sums stay nested
+// so expression/statement/declaration APIs can remain precise.
+type Node =
+  | NodeComment (Ptr Comment)
+  | NodeCommentGroup (Ptr CommentGroup)
+  | NodeField (Ptr Field)
+  | NodeFieldList (Ptr FieldList)
+  | NodeExpr Expr
+  | NodeStmt Stmt
+  | NodeSpec Spec
+  | NodeDecl Decl
+  | NodeFile (Ptr File)
+  | NodePackage (Ptr Package)
+
 type Comment = {
   slash: token.Pos,
   text: String,
@@ -25,7 +103,7 @@ type CommentGroup = {
 type Field = {
   doc: Ptr CommentGroup,
   names: Go.Slice (Ptr Ident),
-  type_: Go.Any,
+  type_: Expr,
   tag: Ptr BasicLit,
   comment: Ptr CommentGroup,
 }
@@ -49,7 +127,7 @@ type Ident = {
 
 type Ellipsis = {
   ellipsis: token.Pos,
-  elt: Go.Any,
+  elt: Option Expr,
 }
 
 type BasicLit = {
@@ -65,91 +143,91 @@ type FuncLit = {
 }
 
 type CompositeLit = {
-  type_: Go.Any,
+  type_: Option Expr,
   lbrace: token.Pos,
-  elts: Go.Slice Go.Any,
+  elts: Go.Slice Expr,
   rbrace: token.Pos,
   incomplete: Bool,
 }
 
 type ParenExpr = {
   lparen: token.Pos,
-  x: Go.Any,
+  x: Expr,
   rparen: token.Pos,
 }
 
 type SelectorExpr = {
-  x: Go.Any,
+  x: Expr,
   sel: Ptr Ident,
 }
 
 type IndexExpr = {
-  x: Go.Any,
+  x: Expr,
   lbrack: token.Pos,
-  index: Go.Any,
+  index: Expr,
   rbrack: token.Pos,
 }
 
 type IndexListExpr = {
-  x: Go.Any,
+  x: Expr,
   lbrack: token.Pos,
-  indices: Go.Slice Go.Any,
+  indices: Go.Slice Expr,
   rbrack: token.Pos,
 }
 
 type SliceExpr = {
-  x: Go.Any,
+  x: Expr,
   lbrack: token.Pos,
-  low: Go.Any,
-  high: Go.Any,
-  max: Go.Any,
+  low: Option Expr,
+  high: Option Expr,
+  max: Option Expr,
   slice3: Bool,
   rbrack: token.Pos,
 }
 
 type TypeAssertExpr = {
-  x: Go.Any,
+  x: Expr,
   lparen: token.Pos,
-  type_: Go.Any,
+  type_: Option Expr,
   rparen: token.Pos,
 }
 
 type CallExpr = {
-  fun: Go.Any,
+  fun: Expr,
   lparen: token.Pos,
-  args: Go.Slice Go.Any,
+  args: Go.Slice Expr,
   ellipsis: token.Pos,
   rparen: token.Pos,
 }
 
 type StarExpr = {
   star: token.Pos,
-  x: Go.Any,
+  x: Expr,
 }
 
 type UnaryExpr = {
   op_pos: token.Pos,
   op: token.Token,
-  x: Go.Any,
+  x: Expr,
 }
 
 type BinaryExpr = {
-  x: Go.Any,
+  x: Expr,
   op_pos: token.Pos,
   op: token.Token,
-  y: Go.Any,
+  y: Expr,
 }
 
 type KeyValueExpr = {
-  key: Go.Any,
+  key: Expr,
   colon: token.Pos,
-  value: Go.Any,
+  value: Expr,
 }
 
 type ArrayType = {
   lbrack: token.Pos,
-  len: Go.Any,
-  elt: Go.Any,
+  len: Option Expr,
+  elt: Expr,
 }
 
 type StructType = {
@@ -173,15 +251,15 @@ type InterfaceType = {
 
 type MapType = {
   map: token.Pos,
-  key: Go.Any,
-  value: Go.Any,
+  key: Expr,
+  value: Expr,
 }
 
 type ChanType = {
   begin: token.Pos,
   arrow: token.Pos,
   dir: ChanDir,
-  value: Go.Any,
+  value: Expr,
 }
 
 type BadStmt = {
@@ -190,7 +268,7 @@ type BadStmt = {
 }
 
 type DeclStmt = {
-  decl: Go.Any,
+  decl: Decl,
   // Gom erases one-field records over Go.Any to the underlying interface.
   // Keep a private-shaped marker field so the statement node remains a struct.
   gom_node: Bool,
@@ -204,32 +282,32 @@ type EmptyStmt = {
 type LabeledStmt = {
   label: Ptr Ident,
   colon: token.Pos,
-  stmt: Go.Any,
+  stmt: Stmt,
 }
 
 type ExprStmt = {
-  x: Go.Any,
+  x: Expr,
   // See DeclStmt.gom_node.
   gom_node: Bool,
 }
 
 type SendStmt = {
-  chan: Go.Any,
+  chan: Expr,
   arrow: token.Pos,
-  value: Go.Any,
+  value: Expr,
 }
 
 type IncDecStmt = {
-  x: Go.Any,
+  x: Expr,
   tok_pos: token.Pos,
   tok: token.Token,
 }
 
 type AssignStmt = {
-  lhs: Go.Slice Go.Any,
+  lhs: Go.Slice Expr,
   tok_pos: token.Pos,
   tok: token.Token,
-  rhs: Go.Slice Go.Any,
+  rhs: Go.Slice Expr,
 }
 
 type GoStmt = {
@@ -244,7 +322,7 @@ type DeferStmt = {
 
 type ReturnStmt = {
   return: token.Pos,
-  results: Go.Slice Go.Any,
+  results: Go.Slice Expr,
 }
 
 type BranchStmt = {
@@ -255,44 +333,44 @@ type BranchStmt = {
 
 type BlockStmt = {
   lbrace: token.Pos,
-  list: Go.Slice Go.Any,
+  list: Go.Slice Stmt,
   rbrace: token.Pos,
 }
 
 type IfStmt = {
   if_: token.Pos,
-  init: Go.Any,
-  cond: Go.Any,
+  init: Option Stmt,
+  cond: Expr,
   body: Ptr BlockStmt,
-  else_: Go.Any,
+  else_: Option Stmt,
 }
 
 type CaseClause = {
   case: token.Pos,
-  list: Go.Slice Go.Any,
+  list: Go.Slice Expr,
   colon: token.Pos,
-  body: Go.Slice Go.Any,
+  body: Go.Slice Stmt,
 }
 
 type SwitchStmt = {
   switch: token.Pos,
-  init: Go.Any,
-  tag: Go.Any,
+  init: Option Stmt,
+  tag: Option Expr,
   body: Ptr BlockStmt,
 }
 
 type TypeSwitchStmt = {
   switch: token.Pos,
-  init: Go.Any,
-  assign: Go.Any,
+  init: Option Stmt,
+  assign: Stmt,
   body: Ptr BlockStmt,
 }
 
 type CommClause = {
   case: token.Pos,
-  comm: Go.Any,
+  comm: Option Stmt,
   colon: token.Pos,
-  body: Go.Slice Go.Any,
+  body: Go.Slice Stmt,
 }
 
 type SelectStmt = {
@@ -302,20 +380,20 @@ type SelectStmt = {
 
 type ForStmt = {
   for_: token.Pos,
-  init: Go.Any,
-  cond: Go.Any,
-  post: Go.Any,
+  init: Option Stmt,
+  cond: Option Expr,
+  post: Option Stmt,
   body: Ptr BlockStmt,
 }
 
 type RangeStmt = {
   for_: token.Pos,
-  key: Go.Any,
-  value: Go.Any,
+  key: Option Expr,
+  value: Option Expr,
   tok_pos: token.Pos,
   tok: token.Token,
   range: token.Pos,
-  x: Go.Any,
+  x: Expr,
   body: Ptr BlockStmt,
 }
 
@@ -330,8 +408,8 @@ type ImportSpec = {
 type ValueSpec = {
   doc: Ptr CommentGroup,
   names: Go.Slice (Ptr Ident),
-  type_: Go.Any,
-  values: Go.Slice Go.Any,
+  type_: Option Expr,
+  values: Go.Slice Expr,
   comment: Ptr CommentGroup,
 }
 
@@ -340,7 +418,7 @@ type TypeSpec = {
   name: Ptr Ident,
   type_params: Ptr FieldList,
   assign: token.Pos,
-  type_: Go.Any,
+  type_: Expr,
   comment: Ptr CommentGroup,
 }
 
@@ -354,7 +432,7 @@ type GenDecl = {
   tok_pos: token.Pos,
   tok: token.Token,
   lparen: token.Pos,
-  specs: Go.Slice Go.Any,
+  specs: Go.Slice Spec,
   rparen: token.Pos,
 }
 
@@ -370,7 +448,7 @@ type File = {
   doc: Ptr CommentGroup,
   package_: token.Pos,
   name: Ptr Ident,
-  decls: Go.Slice Go.Any,
+  decls: Go.Slice Decl,
   file_start: token.Pos,
   file_end: token.Pos,
   scope: Ptr AstScope,
@@ -392,10 +470,23 @@ type AstScope = {
   objects: Go.Map String (Ptr Object),
 }
 
+
+// ObjectDecl is the closed set of declaration-like nodes recorded by Object
+// in go/ast. None represents the absent declaration case.
+type ObjectDecl =
+  | ObjectDeclField (Ptr Field)
+  | ObjectDeclImport (Ptr ImportSpec)
+  | ObjectDeclValue (Ptr ValueSpec)
+  | ObjectDeclType (Ptr TypeSpec)
+  | ObjectDeclFunc (Ptr FuncDecl)
+  | ObjectDeclLabeled (Ptr LabeledStmt)
+  | ObjectDeclAssign (Ptr AssignStmt)
+  | ObjectDeclScope (Ptr AstScope)
+
 type Object = {
   kind: ObjKind,
   name: String,
-  decl: Go.Any,
+  decl: Option ObjectDecl,
   data: Go.Any,
   type_: Go.Any,
 }

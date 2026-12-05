@@ -69,7 +69,7 @@ fn (s: Ptr AstScope) scope_string () -> String = {
 }
 
 fn new_obj (kind: ObjKind) (name: String) -> Ptr Object =
-  Ptr.make { kind = kind, name = name, decl = Go.nil (), data = Go.nil (), type_ = Go.nil () }
+  Ptr.make { kind = kind, name = name, decl = None, data = Go.nil (), type_ = Go.nil () }
 
 fn ident_named_list (name: String) (xs: List (Ptr Ident)) -> Option (Ptr Ident) = match xs {
   [] -> None
@@ -79,28 +79,28 @@ fn ident_named_list (name: String) (xs: List (Ptr Ident)) -> Option (Ptr Ident) 
 fn ident_named (name: String) (xs: Go.Slice (Ptr Ident)) -> Option (Ptr Ident) =
   ident_named_list name (Go.Slice.to_list xs)
 
-fn lhs_ident_named_list (name: String) (xs: List Go.Any) -> Option (Ptr Ident) = match xs {
+fn lhs_ident_named_list (name: String) (xs: List Expr) -> Option (Ptr Ident) = match xs {
   [] -> None
   [x, ..rest] ->
     match x {
-      ident : Ptr Ident ->
+      ExprIdent ident ->
         if (Ptr.get ident).name == name { Some ident } else { lhs_ident_named_list name rest }
       _ -> lhs_ident_named_list name rest
     }
 }
 
-fn lhs_ident_named (name: String) (xs: Go.Slice Go.Any) -> Option (Ptr Ident) =
+fn lhs_ident_named (name: String) (xs: Go.Slice Expr) -> Option (Ptr Ident) =
   lhs_ident_named_list name (Go.Slice.to_list xs)
 
-fn object_pos_impl (obj: Object) -> token.Pos = match obj.decl {
-  d : Ptr Field -> {
+fn object_decl_pos (obj: Object) (decl: ObjectDecl) -> token.Pos = match decl {
+  ObjectDeclField d -> {
     let v = Ptr.get d
     match ident_named obj.name v.names {
       Some n -> ident_pos n ()
       None -> token.NoPos
     }
   }
-  d : Ptr ImportSpec -> {
+  ObjectDeclImport d -> {
     let v = Ptr.get d
     if not (Ptr.is_nil v.name) && (Ptr.get v.name).name == obj.name {
       ident_pos v.name ()
@@ -108,34 +108,38 @@ fn object_pos_impl (obj: Object) -> token.Pos = match obj.decl {
       basic_lit_pos v.path ()
     }
   }
-  d : Ptr ValueSpec -> {
+  ObjectDeclValue d -> {
     let v = Ptr.get d
     match ident_named obj.name v.names {
       Some n -> ident_pos n ()
       None -> token.NoPos
     }
   }
-  d : Ptr TypeSpec -> {
+  ObjectDeclType d -> {
     let v = Ptr.get d
     if (Ptr.get v.name).name == obj.name { ident_pos v.name () } else { token.NoPos }
   }
-  d : Ptr FuncDecl -> {
+  ObjectDeclFunc d -> {
     let v = Ptr.get d
     if (Ptr.get v.name).name == obj.name { ident_pos v.name () } else { token.NoPos }
   }
-  d : Ptr LabeledStmt -> {
+  ObjectDeclLabeled d -> {
     let v = Ptr.get d
     if (Ptr.get v.label).name == obj.name { ident_pos v.label () } else { token.NoPos }
   }
-  d : Ptr AssignStmt -> {
+  ObjectDeclAssign d -> {
     let v = Ptr.get d
     match lhs_ident_named obj.name v.lhs {
       Some n -> ident_pos n ()
       None -> token.NoPos
     }
   }
-  d : Ptr AstScope -> token.NoPos
-  _ -> token.NoPos
+  ObjectDeclScope _ -> token.NoPos
+}
+
+fn object_pos_impl (obj: Object) -> token.Pos = match obj.decl {
+  Some decl -> object_decl_pos obj decl
+  None -> token.NoPos
 }
 
 @method(Pos)

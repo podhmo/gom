@@ -31,7 +31,7 @@ fn is_generated_file (file: File) -> Bool =
 fn is_generated (file: Ptr File) -> Bool =
   if Ptr.is_nil file { false } else { is_generated_file (Ptr.get file) }
 
-fn unparen (e: Go.Any) -> Go.Any = match e {
-  p : Ptr ParenExpr -> unparen ((Ptr.get p).x)
+fn unparen (e: Expr) -> Expr = match e {
+  ExprParen p -> unparen ((Ptr.get p).x)
   _ -> e
 }
