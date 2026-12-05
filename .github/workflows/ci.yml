@@ -64,13 +64,18 @@ jobs:
 
       # -vet=off: the lint job runs the full `go vet ./...`, a superset
       # of the checks `go test` would repeat per package.
-      # -count=1: with a warm GOCACHE `go test` would replay cached
-      # results, but several tests read inputs only through child
-      # processes (gom / go build) that the test cache does not track.
-      # Result caching is an open question (docs/open-questions.md).
+      # PRs use the test result cache: wave93 lane B made child-process
+      # module inputs visible to the outer test process. Main pushes keep
+      # -count=1 as the race/schedule audit and as a backstop against a
+      # cache-input tracking miss (docs/decisions/2026-12-05-ci-test-cache-race-boundary.md).
       - name: go test -race (root module, this shard)
         if: steps.changes.outputs.docs_only != 'true'
-        run: go test -race -count=1 -vet=off $(sh scripts/test-shard.sh ${{ matrix.shard }} 2)
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            go test -race -vet=off $(sh scripts/test-shard.sh ${{ matrix.shard }} 2)
+          else
+            go test -race -count=1 -vet=off $(sh scripts/test-shard.sh ${{ matrix.shard }} 2)
+          fi
 
       - name: save build cache
         if: (github.event_name == 'push' || steps.go.outputs.matched == '') && steps.go.outputs.hit != 'true'

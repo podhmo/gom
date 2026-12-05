@@ -1,6 +1,6 @@
 # CI test cache導入を先に設計し race対象分割は保守的な機械判定まで保留する
 
-- 状態: 採用（wave92 lane B調査 + wave93 lane B input tracking実装 — CI変更なし、[wave92検証](../sketch/2026-12-05-wave92-lane-b-ci-cache-race-verify.md)、[wave93検証](../sketch/2026-12-05-wave93-lane-b-test-cache-inputs-verify.md)）
+- 状態: 採用（wave92 lane B調査 + wave93 lane B input tracking実装 + wave94 lane A workflow反映。[wave92検証](../sketch/2026-12-05-wave92-lane-b-ci-cache-race-verify.md)、[wave93検証](../sketch/2026-12-05-wave93-lane-b-test-cache-inputs-verify.md)、[wave94検証](../sketch/2026-12-05-wave94-lane-a-pr-test-cache-verify.md)）
 - 日付: 2026-12-05
 
 ## Context
@@ -45,5 +45,6 @@ race対象分割は現時点では採用しない。wall timeは既に2 shardへ
 ## Consequences
 
 - wave92 lane BではCI workflow・test harnessを変更しなかった
-- wave93 lane Bでtest cache input trackingを実装した。次の実装候補はPR/mainでtest commandを分け、PR側のouter `-count=1`を外すworkflow変更である
+- wave93 lane Bでtest cache input trackingを実装した
+- wave94 lane AでPR/mainのtest commandを分け、PR側はouter `-count=1`なしのtest result cacheを使い、main push側はaudit用に`-count=1`を残した
 - race分割を再検討するときは、保守的allowlistとASTベースの機械判定を先に作る
