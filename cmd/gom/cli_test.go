@@ -3542,6 +3542,9 @@ type Exposed =
 			t.Fatalf("stale public type caused a false private-reference warning: %q", errout)
 		}
 		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+		if strings.Contains(text, "//gom:private type Hidden") {
+			t.Fatalf("stale private claim survived:\n%s", text)
+		}
 		if !strings.Contains(text, "type Hidden =") || !strings.Contains(text, "type Exposed =") {
 			t.Fatalf("public type drafts missing after stale claim:\n%s", text)
 		}
@@ -3574,6 +3577,9 @@ type Hidden = { value: Int }
 			t.Fatalf("public contradiction winner caused a false private-reference warning: %q", errout)
 		}
 		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+		if strings.Contains(text, "//gom:private type Hidden") {
+			t.Fatalf("contradicted private claim survived:\n%s", text)
+		}
 		if !strings.Contains(text, "type Hidden =") || !strings.Contains(text, "type Exposed =") {
 			t.Fatalf("public type drafts missing after contradictory claim:\n%s", text)
 		}
