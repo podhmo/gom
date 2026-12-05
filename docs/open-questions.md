@@ -18,7 +18,6 @@
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
 
-- [ ] PR test result cacheのpopulation方法を決める — PR側commandはcacheableだが、main pushの`-count=1` auditはtest result cacheへ残さず、PRはcacheを保存しないため実hit率0だった。cache seed job、PR branch cache運用、mainでの二重実行、または方針撤回のどれを取るか（[検証](sketch/2026-12-06-wave95-lane-d-pr-test-cache-verify.md)、[decision](decisions/2026-12-05-ci-test-cache-race-boundary.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 
