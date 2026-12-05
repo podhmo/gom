@@ -7,7 +7,6 @@
 ### 言語機能
 
 - [ ] `.gomi` private claim の exact representation drift をどう扱うか: wave87 lane Bではname-only durable private claimを見送ったが、goast parser stage3ではimplementation representation変更時にstale claimが残り、`gom check`成功のままdraft public surfaceへinternal typeが出る再現が得られた。warning、name-only/abstract private claim、draft生成時の理由表示の採否を再評価する。**wave90 lane Aとして採択**（[prompts](sketch/2026-12-05-wave90-prompts.md)）（[goast parser stage3 repros](https://github.com/podhmo/gom/blob/71904f86679136839b5402c0aee55d4f9b0ed2a2/docs/sketch/ja/2026-12-05-goast-parser-stage3-repros.md)、wave87 [decision](decisions/2026-12-04-gomi-value-durable-private-claim-deferred.md)）
-- [ ] Option を Result へ畳む traverse 系 helper を追加するか: wave49 lane C では `Result.sequence` / `List.traverse_result` の採用が決まり、配置も `Result.sequence` を compiler-owned forwarding member にする方向へ絞った。Option 側 helper は需要と命名が弱く今回は見送りだったが、**wave90 lane Gとして採否closeを採択**（[wave49 prompts](sketch/2026-11-27-wave49-prompts.md)、[wave90 prompts](sketch/2026-12-05-wave90-prompts.md)）
 
 ### 最適化
 

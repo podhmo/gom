@@ -42,3 +42,8 @@ fn iter (f: a -> Unit) (o: Option a) -> Unit
 
 /// to_result err o is Ok x for Some x, Err err for None.
 fn to_result (err: e) (o: Option a) -> Result a e
+
+/// traverse_result f o applies f inside Some and lifts the result back
+/// into Option: None stays Ok None, while Err from f stops the traversal.
+//gom:noescape traverse_result 0
+fn traverse_result (f: a -> Result b e) (o: Option a) -> Result (Option b) e

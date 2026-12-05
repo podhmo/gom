@@ -91,13 +91,8 @@ fn positive_int (flag: String) (s: String) -> Result Int String = match strconv.
   Err _ -> Err "${flag} expects an integer, got ${s}"
 }
 
-fn optional_positive_int (s: Option String) -> Result (Option Int) String = match s {
-  None -> Ok None
-  Some v -> match positive_int "--max-count" v {
-    Ok n -> Ok (Some n)
-    Err e -> Err e
-  }
-}
+fn optional_positive_int (s: Option String) -> Result (Option Int) String =
+  s |> Option.traverse_result (positive_int "--max-count")
 
 test "pattern then paths, -- ends option parsing" {
   let got = try parse_args ["foo", "a/", "--", "--help", "-b"]

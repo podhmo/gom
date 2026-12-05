@@ -10,251 +10,321 @@ import (
 	testing "testing"
 )
 
-//line stdlib/option/option.gom:78
+//line stdlib/option/option.gom:85
 func TestIsSomeIsNone(t *testing.T) {
-//line stdlib/option/option.gom:79
+//line stdlib/option/option.gom:86
 	noneI := Option[int64](Option_None[int64]{})
-//line stdlib/option/option.gom:80
-	tmp22 := Option[int64](Option_Some[int64]{V0: 1})
-//line stdlib/option/option.gom:80
-	tmp23 := IsSome[int64](tmp22)
-//line stdlib/option/option.gom:80
-	rt.Assert(t, tmp23)
-//line stdlib/option/option.gom:81
-	tmp24 := IsNone[int64](noneI)
-//line stdlib/option/option.gom:81
-	rt.Assert(t, tmp24)
-//line stdlib/option/option.gom:82
-	tmp25 := IsSome[int64](noneI)
-//line stdlib/option/option.gom:82
-	tmp26 := !tmp25
-//line stdlib/option/option.gom:82
-	rt.Assert(t, tmp26)
-//line stdlib/option/option.gom:78
+//line stdlib/option/option.gom:87
+	tmp26 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:87
+	tmp27 := IsSome[int64](tmp26)
+//line stdlib/option/option.gom:87
+	rt.Assert(t, tmp27)
+//line stdlib/option/option.gom:88
+	tmp28 := IsNone[int64](noneI)
+//line stdlib/option/option.gom:88
+	rt.Assert(t, tmp28)
+//line stdlib/option/option.gom:89
+	tmp29 := IsSome[int64](noneI)
+//line stdlib/option/option.gom:89
+	tmp30 := !tmp29
+//line stdlib/option/option.gom:89
+	rt.Assert(t, tmp30)
+//line stdlib/option/option.gom:85
 }
 
-//line stdlib/option/option.gom:85
+//line stdlib/option/option.gom:92
 func TestGetAndGetOrElse(t *testing.T) {
-//line stdlib/option/option.gom:86
-	tmp27 := Option[int64](Option_Some[int64]{V0: 1})
-//line stdlib/option/option.gom:86
-	tmp28 := Get[int64](tmp27)
-//line stdlib/option/option.gom:86
-	testutil.AssertEq(t, tmp28 == 1, strconv.FormatInt(tmp28, 10), strconv.FormatInt(1, 10), tmp28, 1)
-//line stdlib/option/option.gom:87
-	tmp29 := Option[int64](Option_Some[int64]{V0: 1})
-//line stdlib/option/option.gom:87
-	tmp30 := GetOrElse[int64](9, tmp29)
-//line stdlib/option/option.gom:87
-	testutil.AssertEq(t, tmp30 == 1, strconv.FormatInt(tmp30, 10), strconv.FormatInt(1, 10), tmp30, 1)
-//line stdlib/option/option.gom:88
-	tmp31 := Option[int64](Option_None[int64]{})
-//line stdlib/option/option.gom:88
-	tmp32 := GetOrElse[int64](9, tmp31)
-//line stdlib/option/option.gom:88
-	testutil.AssertEq(t, tmp32 == 9, strconv.FormatInt(tmp32, 10), strconv.FormatInt(9, 10), tmp32, 9)
-//line stdlib/option/option.gom:85
+//line stdlib/option/option.gom:93
+	tmp31 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:93
+	tmp32 := Get[int64](tmp31)
+//line stdlib/option/option.gom:93
+	testutil.AssertEq(t, tmp32 == 1, strconv.FormatInt(tmp32, 10), strconv.FormatInt(1, 10), tmp32, 1)
+//line stdlib/option/option.gom:94
+	tmp33 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:94
+	tmp34 := GetOrElse[int64](9, tmp33)
+//line stdlib/option/option.gom:94
+	testutil.AssertEq(t, tmp34 == 1, strconv.FormatInt(tmp34, 10), strconv.FormatInt(1, 10), tmp34, 1)
+//line stdlib/option/option.gom:95
+	tmp35 := Option[int64](Option_None[int64]{})
+//line stdlib/option/option.gom:95
+	tmp36 := GetOrElse[int64](9, tmp35)
+//line stdlib/option/option.gom:95
+	testutil.AssertEq(t, tmp36 == 9, strconv.FormatInt(tmp36, 10), strconv.FormatInt(9, 10), tmp36, 9)
+//line stdlib/option/option.gom:92
 }
 
-//line stdlib/option/option.gom:91
+//line stdlib/option/option.gom:98
 func TestMapAndThen(t *testing.T) {
-//line stdlib/option/option.gom:92
-	tmp33 := func(x int64) int64 {
-//line stdlib/option/option.gom:92
-		return x + 1
-//line stdlib/option/option.gom:92
-	}
-//line stdlib/option/option.gom:92
-	tmp34 := Option[int64](Option_Some[int64]{V0: 1})
-//line stdlib/option/option.gom:92
-	tmp35 := Map[int64, int64](tmp33, tmp34)
-//line stdlib/option/option.gom:92
-	tmp36 := Option[int64](Option_Some[int64]{V0: 2})
-//line stdlib/option/option.gom:92
-	testutil.AssertEq(t, tmp35 == tmp36, gomShow1932b3742(tmp35), gomShow1932b3742(tmp36), tmp35, tmp36)
-//line stdlib/option/option.gom:93
-	tmp37 := func(x1 int64) int64 {
-//line stdlib/option/option.gom:93
-		return x1 + 1
-//line stdlib/option/option.gom:93
-	}
-//line stdlib/option/option.gom:93
-	tmp38 := Option[int64](Option_None[int64]{})
-//line stdlib/option/option.gom:93
-	tmp39 := Map[int64, int64](tmp37, tmp38)
-//line stdlib/option/option.gom:93
-	tmp40 := Option[int64](Option_None[int64]{})
-//line stdlib/option/option.gom:93
-	testutil.AssertEq(t, tmp39 == tmp40, gomShow1932b3742(tmp39), gomShow1932b3742(tmp40), tmp39, tmp40)
-//line stdlib/option/option.gom:94
-	tmp42 := func(x2 int64) Option[int64] {
-//line stdlib/option/option.gom:94
-		tmp41 := x2 + 1
-//line stdlib/option/option.gom:94
-		return Option_Some[int64]{V0: tmp41}
-//line stdlib/option/option.gom:94
-	}
-//line stdlib/option/option.gom:94
-	tmp43 := Option[int64](Option_Some[int64]{V0: 1})
-//line stdlib/option/option.gom:94
-	tmp44 := AndThen[int64, int64](tmp42, tmp43)
-//line stdlib/option/option.gom:94
-	tmp45 := Option[int64](Option_Some[int64]{V0: 2})
-//line stdlib/option/option.gom:94
-	testutil.AssertEq(t, tmp44 == tmp45, gomShow1932b3742(tmp44), gomShow1932b3742(tmp45), tmp44, tmp45)
-//line stdlib/option/option.gom:95
-	tmp47 := func(x3 int64) Option[int64] {
-//line stdlib/option/option.gom:95
-		tmp46 := x3 + 1
-//line stdlib/option/option.gom:95
-		return Option_Some[int64]{V0: tmp46}
-//line stdlib/option/option.gom:95
-	}
-//line stdlib/option/option.gom:95
-	tmp48 := Option[int64](Option_None[int64]{})
-//line stdlib/option/option.gom:95
-	tmp49 := AndThen[int64, int64](tmp47, tmp48)
-//line stdlib/option/option.gom:95
-	tmp50 := Option[int64](Option_None[int64]{})
-//line stdlib/option/option.gom:95
-	testutil.AssertEq(t, tmp49 == tmp50, gomShow1932b3742(tmp49), gomShow1932b3742(tmp50), tmp49, tmp50)
-//line stdlib/option/option.gom:91
-}
-
-//line stdlib/option/option.gom:98
-func TestOrElseFilterFlatten(t *testing.T) {
 //line stdlib/option/option.gom:99
-	noneI := Option[int64](Option_None[int64]{})
+	tmp37 := func(x int64) int64 {
+//line stdlib/option/option.gom:99
+		return x + 1
+//line stdlib/option/option.gom:99
+	}
+//line stdlib/option/option.gom:99
+	tmp38 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:99
+	tmp39 := Map[int64, int64](tmp37, tmp38)
+//line stdlib/option/option.gom:99
+	tmp40 := Option[int64](Option_Some[int64]{V0: 2})
+//line stdlib/option/option.gom:99
+	testutil.AssertEq(t, tmp39 == tmp40, gomShow1932b3742(tmp39), gomShow1932b3742(tmp40), tmp39, tmp40)
 //line stdlib/option/option.gom:100
-	tmp51 := Option[int64](Option_Some[int64]{V0: 9})
+	tmp41 := func(x1 int64) int64 {
 //line stdlib/option/option.gom:100
-	tmp52 := Option[int64](Option_Some[int64]{V0: 1})
+		return x1 + 1
 //line stdlib/option/option.gom:100
-	tmp53 := OrElse[int64](tmp51, tmp52)
+	}
 //line stdlib/option/option.gom:100
-	tmp54 := Option[int64](Option_Some[int64]{V0: 1})
+	tmp42 := Option[int64](Option_None[int64]{})
 //line stdlib/option/option.gom:100
+	tmp43 := Map[int64, int64](tmp41, tmp42)
+//line stdlib/option/option.gom:100
+	tmp44 := Option[int64](Option_None[int64]{})
+//line stdlib/option/option.gom:100
+	testutil.AssertEq(t, tmp43 == tmp44, gomShow1932b3742(tmp43), gomShow1932b3742(tmp44), tmp43, tmp44)
+//line stdlib/option/option.gom:101
+	tmp46 := func(x2 int64) Option[int64] {
+//line stdlib/option/option.gom:101
+		tmp45 := x2 + 1
+//line stdlib/option/option.gom:101
+		return Option_Some[int64]{V0: tmp45}
+//line stdlib/option/option.gom:101
+	}
+//line stdlib/option/option.gom:101
+	tmp47 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:101
+	tmp48 := AndThen[int64, int64](tmp46, tmp47)
+//line stdlib/option/option.gom:101
+	tmp49 := Option[int64](Option_Some[int64]{V0: 2})
+//line stdlib/option/option.gom:101
+	testutil.AssertEq(t, tmp48 == tmp49, gomShow1932b3742(tmp48), gomShow1932b3742(tmp49), tmp48, tmp49)
+//line stdlib/option/option.gom:102
+	tmp51 := func(x3 int64) Option[int64] {
+//line stdlib/option/option.gom:102
+		tmp50 := x3 + 1
+//line stdlib/option/option.gom:102
+		return Option_Some[int64]{V0: tmp50}
+//line stdlib/option/option.gom:102
+	}
+//line stdlib/option/option.gom:102
+	tmp52 := Option[int64](Option_None[int64]{})
+//line stdlib/option/option.gom:102
+	tmp53 := AndThen[int64, int64](tmp51, tmp52)
+//line stdlib/option/option.gom:102
+	tmp54 := Option[int64](Option_None[int64]{})
+//line stdlib/option/option.gom:102
 	testutil.AssertEq(t, tmp53 == tmp54, gomShow1932b3742(tmp53), gomShow1932b3742(tmp54), tmp53, tmp54)
-//line stdlib/option/option.gom:101
-	tmp55 := Option[int64](Option_Some[int64]{V0: 9})
-//line stdlib/option/option.gom:101
-	tmp56 := OrElse[int64](tmp55, noneI)
-//line stdlib/option/option.gom:101
-	tmp57 := Option[int64](Option_Some[int64]{V0: 9})
-//line stdlib/option/option.gom:101
-	testutil.AssertEq(t, tmp56 == tmp57, gomShow1932b3742(tmp56), gomShow1932b3742(tmp57), tmp56, tmp57)
-//line stdlib/option/option.gom:102
-	tmp58 := func(x int64) bool {
-//line stdlib/option/option.gom:102
-		return x > 1
-//line stdlib/option/option.gom:102
-	}
-//line stdlib/option/option.gom:102
-	tmp59 := Option[int64](Option_Some[int64]{V0: 2})
-//line stdlib/option/option.gom:102
-	tmp60 := Filter[int64](tmp58, tmp59)
-//line stdlib/option/option.gom:102
-	tmp61 := Option[int64](Option_Some[int64]{V0: 2})
-//line stdlib/option/option.gom:102
-	testutil.AssertEq(t, tmp60 == tmp61, gomShow1932b3742(tmp60), gomShow1932b3742(tmp61), tmp60, tmp61)
-//line stdlib/option/option.gom:103
-	tmp62 := func(x1 int64) bool {
-//line stdlib/option/option.gom:103
-		return x1 > 9
-//line stdlib/option/option.gom:103
-	}
-//line stdlib/option/option.gom:103
-	tmp63 := Option[int64](Option_Some[int64]{V0: 2})
-//line stdlib/option/option.gom:103
-	tmp64 := Filter[int64](tmp62, tmp63)
-//line stdlib/option/option.gom:103
-	testutil.AssertEq(t, tmp64 == noneI, gomShow1932b3742(tmp64), gomShow1932b3742(noneI), tmp64, noneI)
-//line stdlib/option/option.gom:104
-	tmp65 := Option[int64](Option_Some[int64]{V0: 1})
-//line stdlib/option/option.gom:104
-	tmp66 := Option[Option[int64]](Option_Some[Option[int64]]{V0: tmp65})
-//line stdlib/option/option.gom:104
-	tmp67 := Flatten[int64](tmp66)
-//line stdlib/option/option.gom:104
-	tmp68 := Option[int64](Option_Some[int64]{V0: 1})
-//line stdlib/option/option.gom:104
-	testutil.AssertEq(t, tmp67 == tmp68, gomShow1932b3742(tmp67), gomShow1932b3742(tmp68), tmp67, tmp68)
-//line stdlib/option/option.gom:105
-	tmp69 := Option[Option[int64]](Option_Some[Option[int64]]{V0: noneI})
-//line stdlib/option/option.gom:105
-	tmp70 := Flatten[int64](tmp69)
-//line stdlib/option/option.gom:105
-	testutil.AssertEq(t, tmp70 == noneI, gomShow1932b3742(tmp70), gomShow1932b3742(noneI), tmp70, noneI)
 //line stdlib/option/option.gom:98
 }
 
-//line stdlib/option/option.gom:108
-func TestToResult(t *testing.T) {
-//line stdlib/option/option.gom:109
+//line stdlib/option/option.gom:105
+func TestOrElseFilterFlatten(t *testing.T) {
+//line stdlib/option/option.gom:106
 	noneI := Option[int64](Option_None[int64]{})
-//line stdlib/option/option.gom:110
-	tmp71 := Option[int64](Option_Some[int64]{V0: 1})
-//line stdlib/option/option.gom:110
-	tmp72 := ToResult[string, int64]("missing", tmp71)
-//line stdlib/option/option.gom:110
-	tmp73 := result.Ok[int64, string](1)
-//line stdlib/option/option.gom:110
-	testutil.AssertEq(t, tmp72 == tmp73, gomShow2932b3742(tmp72), gomShow2932b3742(tmp73), tmp72, tmp73)
-//line stdlib/option/option.gom:111
-	tmp74 := ToResult[string, int64]("missing", noneI)
-//line stdlib/option/option.gom:111
-	tmp75 := result.Err[int64, string]("missing")
-//line stdlib/option/option.gom:111
-	testutil.AssertEq(t, tmp74 == tmp75, gomShow2932b3742(tmp74), gomShow2932b3742(tmp75), tmp74, tmp75)
+//line stdlib/option/option.gom:107
+	tmp55 := Option[int64](Option_Some[int64]{V0: 9})
+//line stdlib/option/option.gom:107
+	tmp56 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:107
+	tmp57 := OrElse[int64](tmp55, tmp56)
+//line stdlib/option/option.gom:107
+	tmp58 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:107
+	testutil.AssertEq(t, tmp57 == tmp58, gomShow1932b3742(tmp57), gomShow1932b3742(tmp58), tmp57, tmp58)
 //line stdlib/option/option.gom:108
+	tmp59 := Option[int64](Option_Some[int64]{V0: 9})
+//line stdlib/option/option.gom:108
+	tmp60 := OrElse[int64](tmp59, noneI)
+//line stdlib/option/option.gom:108
+	tmp61 := Option[int64](Option_Some[int64]{V0: 9})
+//line stdlib/option/option.gom:108
+	testutil.AssertEq(t, tmp60 == tmp61, gomShow1932b3742(tmp60), gomShow1932b3742(tmp61), tmp60, tmp61)
+//line stdlib/option/option.gom:109
+	tmp62 := func(x int64) bool {
+//line stdlib/option/option.gom:109
+		return x > 1
+//line stdlib/option/option.gom:109
+	}
+//line stdlib/option/option.gom:109
+	tmp63 := Option[int64](Option_Some[int64]{V0: 2})
+//line stdlib/option/option.gom:109
+	tmp64 := Filter[int64](tmp62, tmp63)
+//line stdlib/option/option.gom:109
+	tmp65 := Option[int64](Option_Some[int64]{V0: 2})
+//line stdlib/option/option.gom:109
+	testutil.AssertEq(t, tmp64 == tmp65, gomShow1932b3742(tmp64), gomShow1932b3742(tmp65), tmp64, tmp65)
+//line stdlib/option/option.gom:110
+	tmp66 := func(x1 int64) bool {
+//line stdlib/option/option.gom:110
+		return x1 > 9
+//line stdlib/option/option.gom:110
+	}
+//line stdlib/option/option.gom:110
+	tmp67 := Option[int64](Option_Some[int64]{V0: 2})
+//line stdlib/option/option.gom:110
+	tmp68 := Filter[int64](tmp66, tmp67)
+//line stdlib/option/option.gom:110
+	testutil.AssertEq(t, tmp68 == noneI, gomShow1932b3742(tmp68), gomShow1932b3742(noneI), tmp68, noneI)
+//line stdlib/option/option.gom:111
+	tmp69 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:111
+	tmp70 := Option[Option[int64]](Option_Some[Option[int64]]{V0: tmp69})
+//line stdlib/option/option.gom:111
+	tmp71 := Flatten[int64](tmp70)
+//line stdlib/option/option.gom:111
+	tmp72 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:111
+	testutil.AssertEq(t, tmp71 == tmp72, gomShow1932b3742(tmp71), gomShow1932b3742(tmp72), tmp71, tmp72)
+//line stdlib/option/option.gom:112
+	tmp73 := Option[Option[int64]](Option_Some[Option[int64]]{V0: noneI})
+//line stdlib/option/option.gom:112
+	tmp74 := Flatten[int64](tmp73)
+//line stdlib/option/option.gom:112
+	testutil.AssertEq(t, tmp74 == noneI, gomShow1932b3742(tmp74), gomShow1932b3742(noneI), tmp74, noneI)
+//line stdlib/option/option.gom:105
 }
 
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:115
+func TestTraverseResult(t *testing.T) {
+//line stdlib/option/option.gom:116
+	positive := func(x int64) result.Result[int64, string] {
+//line stdlib/option/option.gom:116
+		tmp75 := x > 0
+//line stdlib/option/option.gom:116
+		if tmp75 {
+//line stdlib/option/option.gom:116
+			return result.Ok[int64, string](x)
+//line stdlib/option/option.gom:116
+		} else {
+//line stdlib/option/option.gom:116
+			return result.Err[int64, string]("non-positive")
+//line stdlib/option/option.gom:116
+		}
+//line stdlib/option/option.gom:116
+	}
+//line stdlib/option/option.gom:117
+	tmp76 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:117
+	tmp77 := TraverseResult[int64, int64, string](positive, tmp76)
+//line stdlib/option/option.gom:117
+	tmp78 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:117
+	tmp79 := result.Ok[Option[int64], string](tmp78)
+//line stdlib/option/option.gom:117
+	testutil.AssertEq(t, tmp77 == tmp79, gomShow2932b3742(tmp77), gomShow2932b3742(tmp79), tmp77, tmp79)
+//line stdlib/option/option.gom:118
+	tmp80 := Option[int64](Option_None[int64]{})
+//line stdlib/option/option.gom:118
+	tmp81 := TraverseResult[int64, int64, string](positive, tmp80)
+//line stdlib/option/option.gom:118
+	tmp82 := Option[int64](Option_None[int64]{})
+//line stdlib/option/option.gom:118
+	tmp83 := result.Ok[Option[int64], string](tmp82)
+//line stdlib/option/option.gom:118
+	testutil.AssertEq(t, tmp81 == tmp83, gomShow2932b3742(tmp81), gomShow2932b3742(tmp83), tmp81, tmp83)
+//line stdlib/option/option.gom:119
+	tmp84 := Option[int64](Option_Some[int64]{V0: 0})
+//line stdlib/option/option.gom:119
+	tmp85 := TraverseResult[int64, int64, string](positive, tmp84)
+//line stdlib/option/option.gom:119
+	tmp86 := result.Err[Option[int64], string]("non-positive")
+//line stdlib/option/option.gom:119
+	testutil.AssertEq(t, tmp85 == tmp86, gomShow2932b3742(tmp85), gomShow2932b3742(tmp86), tmp85, tmp86)
+//line stdlib/option/option.gom:115
+}
+
+//line stdlib/option/option.gom:122
+func TestToResult(t *testing.T) {
+//line stdlib/option/option.gom:123
+	noneI := Option[int64](Option_None[int64]{})
+//line stdlib/option/option.gom:124
+	tmp87 := Option[int64](Option_Some[int64]{V0: 1})
+//line stdlib/option/option.gom:124
+	tmp88 := ToResult[string, int64]("missing", tmp87)
+//line stdlib/option/option.gom:124
+	tmp89 := result.Ok[int64, string](1)
+//line stdlib/option/option.gom:124
+	testutil.AssertEq(t, tmp88 == tmp89, gomShow3932b3742(tmp88), gomShow3932b3742(tmp89), tmp88, tmp89)
+//line stdlib/option/option.gom:125
+	tmp90 := ToResult[string, int64]("missing", noneI)
+//line stdlib/option/option.gom:125
+	tmp91 := result.Err[int64, string]("missing")
+//line stdlib/option/option.gom:125
+	testutil.AssertEq(t, tmp90 == tmp91, gomShow3932b3742(tmp90), gomShow3932b3742(tmp91), tmp90, tmp91)
+//line stdlib/option/option.gom:122
+}
+
+//line stdlib/option/option.gom:99
 func gomShow1932b3742(v Option[int64]) string {
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 	if v == nil {
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 		return "nil"
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 	}
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 	switch x := v.(type) {
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 	case Option_Some[int64]:
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 		return "" + "Some" + " " + strconv.FormatInt(x.V0, 10)
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 	case Option_None[int64]:
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 		_ = x
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 		return "" + "None"
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 	default:
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 		panic(rt.InvalidVariant("Option Int", v))
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 	}
-//line stdlib/option/option.gom:92
+//line stdlib/option/option.gom:99
 }
 
-//line stdlib/option/option.gom:110
-func gomShow2932b3742(v result.Result[int64, string]) string {
-//line stdlib/option/option.gom:110
+//line stdlib/option/option.gom:117
+func gomShow2932b3742(v result.Result[Option[int64], string]) string {
+//line stdlib/option/option.gom:117
 	switch v.Tag() {
-//line stdlib/option/option.gom:110
+//line stdlib/option/option.gom:117
 	case result.ResultTagOk:
-//line stdlib/option/option.gom:110
-		return "" + "Ok" + " " + strconv.FormatInt(v.Value, 10)
-//line stdlib/option/option.gom:110
+//line stdlib/option/option.gom:117
+		return "" + "Ok" + " " + ("" + "(" + gomShow1932b3742(v.Value) + ")")
+//line stdlib/option/option.gom:117
 	case result.ResultTagErr:
-//line stdlib/option/option.gom:110
+//line stdlib/option/option.gom:117
 		return "" + "Err" + " " + strconv.Quote(v.Error)
-//line stdlib/option/option.gom:110
+//line stdlib/option/option.gom:117
 	default:
-//line stdlib/option/option.gom:110
+//line stdlib/option/option.gom:117
 		panic(rt.InvalidVariant("result.Result", v))
-//line stdlib/option/option.gom:110
+//line stdlib/option/option.gom:117
 	}
-//line stdlib/option/option.gom:110
+//line stdlib/option/option.gom:117
+}
+
+//line stdlib/option/option.gom:124
+func gomShow3932b3742(v result.Result[int64, string]) string {
+//line stdlib/option/option.gom:124
+	switch v.Tag() {
+//line stdlib/option/option.gom:124
+	case result.ResultTagOk:
+//line stdlib/option/option.gom:124
+		return "" + "Ok" + " " + strconv.FormatInt(v.Value, 10)
+//line stdlib/option/option.gom:124
+	case result.ResultTagErr:
+//line stdlib/option/option.gom:124
+		return "" + "Err" + " " + strconv.Quote(v.Error)
+//line stdlib/option/option.gom:124
+	default:
+//line stdlib/option/option.gom:124
+		panic(rt.InvalidVariant("result.Result", v))
+//line stdlib/option/option.gom:124
+	}
+//line stdlib/option/option.gom:124
 }
