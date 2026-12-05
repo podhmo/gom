@@ -1,6 +1,6 @@
 # labeled run の並べ替え受理と位置発行の矛盾
 
-- 状態: 未解決
+- 状態: 解消（2026-12-05 棚卸し — spec 2.1 は labeled run の型同値を名前対応かつ宣言順とし、`~a`/`~b` 順違いは別型。E0401 fixture `E0401_labeled_run_order` と note で positional ABI による入れ替わりを明示）
 - 発見: wave36 lane B の Devin Review finding
 
 ## 状況
