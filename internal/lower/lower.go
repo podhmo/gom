@@ -115,6 +115,12 @@ type Env struct {
 	// still type- and pattern-checked upstream, but dropped here so
 	// no test code reaches the generated output.
 	Tests bool
+
+	// ArtifactPath is the generated-artifact-facing source path used
+	// for helper-name file tags. Empty: the file span's diagnostic
+	// path. Keeping this separate lets diagnostics preserve the user's
+	// spelling while generated comparators stay invocation-independent.
+	ArtifactPath string
 }
 
 // GoSig is the Go-level signature of a Go function or method symbol —
@@ -239,10 +245,16 @@ func File(f *check.File, env *Env) (*core.File, []diag.Diagnostic) {
 	// Generated comparators are package-scope declarations, but each
 	// file lowers independently — each mints its own — and they land
 	// in a shared Go package. The names therefore carry a
-	// deterministic per-file tag (fnv32a of the file path): two files
-	// may both mint a `gomEq1`, never the same `gomEq1_<tag>`.
+	// deterministic per-file tag (fnv32a of the artifact-facing path):
+	// two files may both mint a `gomEq1`, never the same
+	// `gomEq1_<tag>`, and the tag does not depend on the invocation
+	// spelling when the caller supplies one.
+	tagPath := l.env.ArtifactPath
+	if tagPath == "" {
+		tagPath = f.Sp.File
+	}
 	h := fnv.New32a()
-	_, _ = h.Write([]byte(f.Sp.File))
+	_, _ = h.Write([]byte(tagPath))
 	l.eqMark = fmt.Sprintf("%08x", h.Sum32())
 
 	out := &core.File{

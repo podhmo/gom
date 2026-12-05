@@ -267,6 +267,10 @@ func Compile(in Input, opts *Options) (*Result, error) {
 		le.Lines = diag.NewLineIndex(in.Src)
 		le.Siblings = siblings
 	}
+	le.ArtifactPath = in.LinePath
+	if le.ArtifactPath == "" {
+		le.ArtifactPath = in.Path
+	}
 	applyInterfaceSurface(&le, &o, filepath.Dir(in.Path), tf.Package)
 	coref, ldiags := lower.File(tf, &le)
 	coref.SelfImportPath = o.SelfImportPath
