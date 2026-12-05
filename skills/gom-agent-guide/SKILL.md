@@ -53,7 +53,8 @@ CI; blocks marked `fail` are verified to produce a diagnostic.
    warns W0005, an exact private claim no longer matches and the member
    returned to the public draft. W0006 means a public declaration and a
    private claim contradict each other; remove one side rather than
-   assuming the claim won. Do not rely on
+   assuming the claim won; the repair playbook is
+   `references/interface-files.md#private-claim-operations`. Do not rely on
    memorized or copied member inventories — they go stale first.
 3. **Read before writing.** New syntax? Check the matching
    `references/` file here and copy a working pattern from the

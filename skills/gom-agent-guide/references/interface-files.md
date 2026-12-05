@@ -127,6 +127,63 @@ Rules:
 Importers spell members `pkg.Name`; variant constructors spell
 `pkg.Ctor` or the explicit `pkg.Type.Ctor`.
 
+## Private claim operations
+
+Use `//gom:private` claims when regeneration would otherwise publish
+implementation details. They live in the `.gomi` even though the member
+they hide does not. There are two forms:
+
+- `//gom:private type T` is the durable name-only claim for an
+  implementation type. Prefer it for internal types: record fields,
+  variants, and type parameter counts may change without republishing
+  `T`.
+- `//gom:private <full canonical declaration>` is exact. It is the
+  only private form for `fn` and `let` helpers; there is no durable
+  name-only value claim. Regeneration auto-writes this form for a new
+  lowercase `fn` or single-name `let` absent from the prior public
+  surface and private claims.
+
+When adding an internal type, write the durable claim before the next
+`gom info` regeneration:
+
+```text
+//gom:private type ExprRootWitness
+```
+
+Then run `gom info -o - <pkg>` to inspect the draft without writing
+it, and `gom info <pkg>` once the draft is right. If regeneration has
+already produced a public type block, remove that whole public block
+and leave the durable claim; do not keep both.
+
+### Repairing W0005
+
+W0005 means an exact claim no longer matches the canonical
+implementation declaration, so the stale claim was dropped and the
+member returned to the public draft. First decide intent:
+
+1. **Keep private:** copy `data.declaration` from the JSON warning
+   into the replacement `//gom:private <declaration>` line, remove
+   the generated public declaration block, and rerun `gom info`.
+   For an implementation type, consider replacing the exact claim
+   with durable `//gom:private type T` instead.
+2. **Make public:** keep the generated public declaration and let the
+   stale claim disappear.
+
+Never edit only the `.gom` implementation to match the old exact
+claim merely to silence W0005; the claim describes the current
+canonical declaration, not a frozen implementation contract.
+
+### Repairing W0006
+
+W0006 means the prior `.gomi` contained both a public declaration and
+a private claim for the same member. Regeneration keeps the public
+declaration and drops the contradictory claim. If public API growth
+was intended, no repair is needed after reviewing the warning. If the
+member should stay private, remove the public declaration block and
+keep or restore the intended claim, then rerun `gom info`. Do not
+assume the private claim won: the public declaration always wins the
+contradiction.
+
 ## Visibility
 
 A `.gomi`-listed member exports as its capitalized Go name. An
