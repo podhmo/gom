@@ -1,0 +1,18 @@
+package repro
+
+type Mode = A Int | B Int
+
+fn parse_start (parser_state: Int) -> Mode = todo ()
+
+fn parse_simple_statement_mode_for_repro (parser_state: Int) (simple_statement_mode: Int) -> Int = match (parse_start parser_state) {
+  A n -> n
+  B n -> n
+}
+
+fn parse_simple_statement_mode_with_let (parser_state: Int) (simple_statement_mode: Int) -> Int = {
+  let start = parse_start parser_state
+  match start {
+    A n -> n
+    B n -> n
+  }
+}
