@@ -5,9 +5,10 @@ description: >
   is never refreshed and every run compiled the repo from scratch
   (docs/sketch/ja/2026-12-05-ci-test-bottlenecks.md, H1). Here the key
   carries the commit, restore-keys pick up the newest earlier entry, and
-  the job saves a new entry with the save step below (push to main only,
-  so pull requests read main's warm cache without filling the quota; a
-  run that restored nothing at all also saves, to bootstrap).
+  the job saves a new entry with the save step below. Main pushes save
+  the shared rolling cache; pull request test shards also save a
+  branch-scoped entry so later pushes to the same PR can reuse test
+  results. A run that restored nothing at all also saves, to bootstrap.
 
 inputs:
   name:
