@@ -56,3 +56,66 @@ go/ast を Gom へ移植する試行の記録。規範ではなく、移植中�
 - Go `ast.Visitor` のような「visitor が visitor を返す」再帰的関数型は cyclic type alias として reject される。typed traversal では node 入力を `Option GNode` まで precise にできたが、visitor return だけは `Go.Any` に残す必要があった。
 - public ADT を interface file に入れると、`gom info` がそれを使う内部 helper まで public API として再生成しやすい。 idiomatic core の公開面と実装詳細の公開面を分けるには `.gomi` visibility の手入れが必要。
 - idiomatic core から `go/ast` への変換 adapter は、sum wrapper と `Option` を unwrap する reflection conversion で薄く作れた。reflection は core に入れず boundary adapter に置く構成が有効だった。
+- traversal を direct-child tree（`children_list`）中心へ inversion すると、`preorder` は inspect/mutation を経由せず pure recursion で書けた。木構造を先に切り出すリファクタは Gom でも有効だった。
+
+## 追記: direct-child tree の pure constructor 化
+
+- `children_list` を node ごとの pure constructor に書き換える段階では、`Go.Slice.to_list` + `List.map` + `List.concat` で slice / `Option` / nullable pointer の direct child を順序付きで組み立てられた。`Ref.set` への copied-list 依存が消え、`gom test ast` の warnings は 0 になった。
+- 反面、nullable child 1 件を入れるたびに singleton list と `List.concat` を並べる形になり、Go の `if x != nil { Walk(...) }` よりかなり冗長だった。`Option` や nullable pointer をそのまま list-of-children に畳む stdlib helper があると、木 constructor はもっと読みやすく書けそう。
+- mutation-era の `walk_*` helper は `.gomi` 上まで public API として残っていた。implementation を消すと E0603 になるため hand-pruning が必要で、生成された公開面を後から絞るコストが高いことを再確認した。
+- `.gomi` の公開面を絞ると generated Go の top-level helper も lowercase になった。extern implementation の linkage 名もその lowercase 側を見るため、`SetCompositeElts` のように public 前提で書いていた handwritten Go shim は `setCompositeElts` へ合わせる必要があった。visibility 整理は API だけでなく extern ABI の命名にも効く。
+- positions の slice boundary helper は generic fn `slice_first_pos` / `slice_last_pos` に畳み込めた。annotated lambda を generic helper へ渡す形は型推論が通り、generated Go もかなり小さくなった。
+- direct field access へ書き換えるとき、`first_comment_pos v.list` を `first_comment_pos (Ptr.get x).list` と書くと application precedence で `(first_comment_pos (Ptr.get x)).list` 側へ読まれる。`first_comment_pos ((Ptr.get x).list)` の二重括弧が必要で、既知の selector precedence trap が机械化した rewrite で再現した。
+- `for child in children_list node` は `Go.Slice` へ戻さず `List Node` のまま書けた。tree API の内部では boundary conversion を減らせる。
+- positions の empty-slice boundary は `slice_first_pos` / `slice_last_pos` 側へ寄せると、variant 側の length check を消せた。fallback position が empty 以外の意味を持つ場所（`return` 後ろ、block の lbrace、case colon など）だけ length check を残せばよく、全 variant に同じ形を並べる必要はなかった。
+
+## 追記: parser-backed traversal oracle
+
+- `go/ast` から Gom core への reverse conversion も、sum wrapper を作る reflection adapter として書けた。ただし Go reflection には型名から generated ADT wrapper を引く手段がないため、`*ast.BinaryExpr` → `Expr_ExprBinary` のような明示 table が必要だった。`Option Expr` / `Option Stmt` も generic instantiation を runtime reflection で合成できず、`Some` / `None` の constructor だけ typed helper として明示した。
+- stdlib parser で parse した広めの fixture を reverse conversion し、`PreorderList` と `ast.Inspect` の sequence を `型@Pos` で比較すると一度に広い child-order coverage を取れた。type 名だけだと `BinaryExpr` の 2 つの `Ident` のような same-type sibling の入れ替えを検出できないが、position 付きなら検出できる。
+- parser fixture は明示 semicolon から `EmptyStmt` を生成した。valid parse では `BadExpr` / `BadStmt` / `BadDecl` は出せないが、これらは direct child を持たないので child-order oracle 上の盲点ではない。
+- `ast.Package` の `Files` walk は Go 側も map range なので 2 回の独立した traversal 間に deterministic な oracle ordering が存在しない。`NodePackage` の ordering を oracle test するには、Go 互換から外れて filename sort へ変えるか、1 file のみの退化 case に限る必要がある。
+- oracle を手書き fixture から GOROOT の `go/ast` / `go/parser` / `go/scanner` / `go/token` の実ファイル corpus へ広げても、preorder sequence と adapter round-trip は壊れなかった。100KiB 以下の非 test file を使う動的 corpus にしたので、Go version 差で fixture 自体は固定しない一方、現行 Go では `go/parser/parser.go` を含む対象 package の全非 test file を取り込める。
+
+## 追記: conversion adapter API の再構築判断
+
+- `Print` / `Fprint` / `CommentMap` は core 側へ再実装せず、conversion adapter から stdlib `go/ast` へ委譲する形で十分だった。これらは入力木を mutation しないので、round-trip copy による identity 差が表に出ない。
+- `SortImports` も conversion adapter へ置けたが、stdlib で sort した木を core へ round-trip して input `File` struct へ丸ごと copy し直すため、interior node identity は保存されない。Go exact API の inplace 性ではなく「syntax tree の値として import が整列される」ことを優先した adapter semantics になった。object resolution field は従来どおり boundary の外。
+- `NewPackage` は deprecated な object resolution API で、今回意図的に syntax-tree adapter の外に置いた `Obj` / `Scope` / `Unresolved` を中心に据える。この layer では再構築せず、必要なら Go 側で stdlib `go/ast` か `go/types` を使う判断にした。
+- exact interface adapter（`ast.Expr` などの unexported marker method を満たす drop-in 型群）も再構築しない。adapter の責務を type erasure による置き換えではなく syntax tree conversion に限定したほうが、idiomatic core の closed sum type と矛盾しない。
+
+
+
+## 追記: 最終 oracle audit で効いた確認
+
+- real Go corpus の round-trip では preorder 順だけでなく、全 node の `Pos` / `End` と、object resolution fields (`Obj` / `Scope` / `Unresolved`) を除く全 exported field の deep equality を見るようにした。preorder 順だけでは `End` boundary helper のずれや、同じ型・同じ位置を持つ field の値落ちを検出できない。
+- `MergePackageFiles` は全 8 通りの mode bit 組み合わせについて Go oracle と deep equality が一致した。 deprecated で poorly specified な関数だが、写した副作用は input mutation ではなく index map の状態遷移だったため、pure な `MergeOptions` API でも再現できた。
+- `NodePackage` traversal は Go 互換の map range order をやめ、filename sort へ寄せた。Go 側にも複数 file の stable order はないため、oracle として固定できる意味論ではなく、modernization 側の deterministic ordering として扱うのが自然だった。
+- `Package` merge 用の `sorted_filenames` / `package_file` は merge 専用ではなく traversal でも使う generic helper だった。`helpers.gom` へ寄せると、walk → merge という逆向きの局所依存を避けられる。
+
+## 追記: filtering の pure rebuild 化
+
+- filtering は入力を mutate せず、`filter_decl` / `filter_file` 系が `(filtered, has_decls)` を返す API にした。`Ptr.make` + record functional update で structurally shared な新しい木を作れるため、in-place setter なしでも Go `filter.go` の意味論を写せた。
+- `List.filter_map` / `List.filter` / 再帰的な cons rebuild で Go slice を pure に加工し、最後だけ `slice_of_list` へ戻す形は、mutation-era の `filter_slice` より見通しがよい。
+- Go oracle 側は `FilterFile` / `FileExports` が mutate するため、oracle tree も一度 adapter round-trip へ通して object resolution field の差を normalize してから `reflect.DeepEqual` で比較した。この normalize により、positions・`Incomplete` flag・spec/field 残存まで厳密に比較できる。
+- pure API の確認には「filter 後も入力 file を conversion した dump が変わらない」ことを別途見る必要があった。意味論一致だけでは、従来の in-place 実装が残っていても通ってしまう。
+
+## 追記: 現存 shim inventory
+
+ここでの shim は `ast/shim.go` に置いた extern implementation と exported Go constant を指す。`adapter/convert.go` / `adapter/reverse.go` も handwritten boundary code だが、core を Go 表現へ寄せないための意図的な adapter であり、この inventory では削除候補とは別に扱う。
+
+現時点で必要側:
+
+- `any_is_nil`: visitor return が cyclic type を書けず `Go.Any` に残っている間、nil 判定に必要。typed visitor が書けるようになれば消したい。
+- `slice_of_list` / `slice_append`: `List` → `Go.Slice` と slice append が compiler/stdlib surface にない。`merge` と `preorder_stack` が使う。
+- `map_string_entries`: `Go.Map` の entry iteration がないため必要。ただし Go map range なので順序は非 deterministic。
+- `trim_left_space` / `trim_right_space` / `index_space` / `starts_unicode_space`: directive parsing に必要な Unicode whitespace 処理で、現在の `str` surface には対応がない。
+- `quoted_prefix` / `unquote`: `strconv.QuotedPrefix` / `strconv.Unquote` の error 付き Go signature を directive parser 向けの `(String, Bool)` / `String` へ寄せる adapter。stdlib に quote surface ができるまでは必要。
+
+余分・縮小候補:
+
+- `slice_concat`: 現在 `.gom` 側の参照は 0。mutation-era traversal の残りだったため、この layer では削除した。
+- `MergeMode` / `FilterFuncDuplicates` / `FilterUnassociatedComments` / `FilterImportDuplicates`: exact Go-facing constant は core へ戻さず、idiomatic core では `MergeOptions` record に置き換えた。内部では従来どおり bit mask へ落として `merge_package_files_impl` を駆動する。deprecated な exact API が必要なら adapter が `MergeOptions` へ変換する場所になる。
+- `SEND` / `RECV` と `Bad` / `Pkg` / `Con` / `Typ` / `Var` / `Fun` / `Lbl`: `.gom` 内部では `obj_kind_*` constructor を使っており、exported constant 側は参照されていなかった。core package からは削除し、Go 互換 API を adapter layer に再構築するときだけ adapter 側へ置く方針にした。
+- `filter_slice` と setter 群は、filtering を pure rebuild API へ書き換えたことで削除できた。`{ base with field = value }` の functional update と `Ptr.make` で node を再構築する形に変えたため、Go slice compaction や record field write を extern shim へ逃がす必要がなくなった。
+- reflection conversion 側の explicit variant table（`reverse.go`）は余分というより generated ADT の runtime discovery がないことの埋め合わせ。compiler/runtime が ADT variant metadata を提供するなら、あの table は生成または elimination できる。

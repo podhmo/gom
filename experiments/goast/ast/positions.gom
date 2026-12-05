@@ -3,168 +3,107 @@ package ast
 import go "go/token"
 import "str"
 
-fn pos_plus_len (p: token.Pos) (s: String) -> token.Pos =
-  p + (Go.conv (str.length s) : token.Pos)
+fn pos_plus_len (p: token.Pos) (s: String) -> token.Pos = p + (Go.conv (str.length s) : token.Pos)
 
-fn first_expr_pos (xs: Go.Slice Expr) -> token.Pos = match Go.Slice.get xs 0 {
-  Some x -> expr_pos x
+fn slice_first_pos (f: a -> token.Pos) (xs: Go.Slice a) -> token.Pos = match Go.Slice.get xs 0 {
+  Some x -> f x
   None -> token.NoPos
 }
 
-fn last_expr_end (xs: Go.Slice Expr) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
-  Some x -> expr_end x
+fn slice_last_pos (f: a -> token.Pos) (xs: Go.Slice a) -> token.Pos = match (Go.Slice.get
+  xs
+  (Go.Slice.length xs - 1)) {
+  Some x -> f x
   None -> token.NoPos
 }
 
-fn first_stmt_end (xs: Go.Slice Stmt) -> token.Pos = match Go.Slice.get xs 0 {
-  Some x -> stmt_end x
-  None -> token.NoPos
-}
+fn first_expr_pos (xs: Go.Slice Expr) -> token.Pos = slice_first_pos expr_pos xs
 
-fn last_stmt_end (xs: Go.Slice Stmt) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
-  Some x -> stmt_end x
-  None -> token.NoPos
-}
+fn last_expr_end (xs: Go.Slice Expr) -> token.Pos = slice_last_pos expr_end xs
 
-fn first_spec_end (xs: Go.Slice Spec) -> token.Pos = match Go.Slice.get xs 0 {
-  Some x -> spec_end x
-  None -> token.NoPos
-}
+fn last_stmt_end (xs: Go.Slice Stmt) -> token.Pos = slice_last_pos stmt_end xs
 
-fn last_decl_end (xs: Go.Slice Decl) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
-  Some x -> decl_end x
-  None -> token.NoPos
-}
+fn first_spec_end (xs: Go.Slice Spec) -> token.Pos = slice_first_pos spec_end xs
 
-fn first_ident_pos (xs: Go.Slice (Ptr Ident)) -> token.Pos = match Go.Slice.get xs 0 {
-  Some x -> ident_pos x ()
-  None -> token.NoPos
-}
+fn last_decl_end (xs: Go.Slice Decl) -> token.Pos = slice_last_pos decl_end xs
 
-fn last_ident_end (xs: Go.Slice (Ptr Ident)) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
-  Some x -> ident_end x ()
-  None -> token.NoPos
-}
+fn first_ident_pos (xs: Go.Slice (Ptr Ident)) -> token.Pos =
+  slice_first_pos (fn (x: Ptr Ident) -> ident_pos x ()) xs
 
-fn first_field_pos (xs: Go.Slice (Ptr Field)) -> token.Pos = match Go.Slice.get xs 0 {
-  Some x -> field_pos x ()
-  None -> token.NoPos
-}
+fn last_ident_end (xs: Go.Slice (Ptr Ident)) -> token.Pos =
+  slice_last_pos (fn (x: Ptr Ident) -> ident_end x ()) xs
 
-fn last_field_end (xs: Go.Slice (Ptr Field)) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
-  Some x -> field_end x ()
-  None -> token.NoPos
-}
+fn first_field_pos (xs: Go.Slice (Ptr Field)) -> token.Pos =
+  slice_first_pos (fn (x: Ptr Field) -> field_pos x ()) xs
 
-fn first_comment_pos (xs: Go.Slice (Ptr Comment)) -> token.Pos = match Go.Slice.get xs 0 {
-  Some x -> comment_pos x ()
-  None -> token.NoPos
-}
+fn last_field_end (xs: Go.Slice (Ptr Field)) -> token.Pos =
+  slice_last_pos (fn (x: Ptr Field) -> field_end x ()) xs
 
-fn last_comment_end (xs: Go.Slice (Ptr Comment)) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
-  Some x -> comment_end x ()
-  None -> token.NoPos
-}
+fn first_comment_pos (xs: Go.Slice (Ptr Comment)) -> token.Pos =
+  slice_first_pos (fn (x: Ptr Comment) -> comment_pos x ()) xs
+
+fn last_comment_end (xs: Go.Slice (Ptr Comment)) -> token.Pos =
+  slice_last_pos (fn (x: Ptr Comment) -> comment_end x ()) xs
 
 @method(Pos)
-fn (x: Ptr Comment) comment_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.slash
-}
+fn (x: Ptr Comment) comment_pos () -> token.Pos = (Ptr.get x).slash
 
 @method(End)
-fn (x: Ptr Comment) comment_end () -> token.Pos = {
-  let v = Ptr.get x
-  pos_plus_len v.slash v.text
-}
-
+fn (x: Ptr Comment) comment_end () -> token.Pos = { let v = Ptr.get x; pos_plus_len v.slash v.text }
 
 @method(Pos)
-fn (x: Ptr CommentGroup) comment_group_pos () -> token.Pos = {
-  let v = Ptr.get x
-  first_comment_pos v.list
-}
+fn (x: Ptr CommentGroup) comment_group_pos () -> token.Pos = first_comment_pos ((Ptr.get x).list)
 
 @method(End)
-fn (x: Ptr CommentGroup) comment_group_end () -> token.Pos = {
-  let v = Ptr.get x
-  last_comment_end v.list
-}
-
+fn (x: Ptr CommentGroup) comment_group_end () -> token.Pos = last_comment_end ((Ptr.get x).list)
 
 @method(Pos)
 fn (x: Ptr Field) field_pos () -> token.Pos = {
   let v = Ptr.get x
-  if Go.Slice.length v.names > 0 { first_ident_pos v.names } else {
-    expr_pos v.type_
-  }
+  if Go.Slice.length v.names > 0 { first_ident_pos v.names } else { expr_pos v.type_ }
 }
 
 @method(End)
 fn (x: Ptr Field) field_end () -> token.Pos = {
   let v = Ptr.get x
-  if not (Ptr.is_nil v.tag) { basic_lit_end v.tag () } else {
-    expr_end v.type_
-  }
+  if not (Ptr.is_nil v.tag) { basic_lit_end v.tag () } else { expr_end v.type_ }
 }
 
 @method(Pos)
 fn (x: Ptr FieldList) field_list_pos () -> token.Pos = {
   let v = Ptr.get x
-  if v.opening.IsValid () { v.opening } else {
-    if Go.Slice.length v.list > 0 { first_field_pos v.list } else { token.NoPos }
-  }
+  if v.opening.IsValid () { v.opening } else { first_field_pos v.list }
 }
 
 @method(End)
 fn (x: Ptr FieldList) field_list_end () -> token.Pos = {
   let v = Ptr.get x
-  if v.closing.IsValid () { v.closing + 1 } else {
-    if Go.Slice.length v.list > 0 { last_field_end v.list } else { token.NoPos }
-  }
+  if v.closing.IsValid () { v.closing + 1 } else { last_field_end v.list }
 }
 
 @method(NumFields)
-fn (x: Ptr FieldList) field_list_num_fields () -> Int =
-  if Ptr.is_nil x { 0 } else {
-    let v = Ptr.get x
-    Go.Slice.fold v.list (fn acc f -> {
-      let n = Go.Slice.length ((Ptr.get f).names)
-      acc + (if n == 0 { 1 } else { n })
-    }) 0
-  }
+fn (x: Ptr FieldList) field_list_num_fields () -> Int = if Ptr.is_nil x { 0 } else {
+  let v = Ptr.get x
+  (Go.Slice.fold
+    v.list
+    (fn acc f -> { let n = Go.Slice.length ((Ptr.get f).names); acc + (if n == 0 { 1 } else { n }) })
+    0)
+}
 
 @method(Pos)
-fn (x: Ptr BadExpr) bad_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.from
-}
+fn (x: Ptr BadExpr) bad_expr_pos () -> token.Pos = (Ptr.get x).from
 
 @method(End)
-fn (x: Ptr BadExpr) bad_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  v.to
-}
-
+fn (x: Ptr BadExpr) bad_expr_end () -> token.Pos = (Ptr.get x).to
 
 @method(Pos)
-fn (x: Ptr Ident) ident_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.name_pos
-}
+fn (x: Ptr Ident) ident_pos () -> token.Pos = (Ptr.get x).name_pos
 
 @method(End)
-fn (x: Ptr Ident) ident_end () -> token.Pos = {
-  let v = Ptr.get x
-  pos_plus_len v.name_pos v.name
-}
-
+fn (x: Ptr Ident) ident_end () -> token.Pos = { let v = Ptr.get x; pos_plus_len v.name_pos v.name }
 
 @method(Pos)
-fn (x: Ptr Ellipsis) ellipsis_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.ellipsis
-}
+fn (x: Ptr Ellipsis) ellipsis_pos () -> token.Pos = (Ptr.get x).ellipsis
 
 @method(End)
 fn (x: Ptr Ellipsis) ellipsis_end () -> token.Pos = {
@@ -175,12 +114,8 @@ fn (x: Ptr Ellipsis) ellipsis_end () -> token.Pos = {
   }
 }
 
-
 @method(Pos)
-fn (x: Ptr BasicLit) basic_lit_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.value_pos
-}
+fn (x: Ptr BasicLit) basic_lit_pos () -> token.Pos = (Ptr.get x).value_pos
 
 @method(End)
 fn (x: Ptr BasicLit) basic_lit_end () -> token.Pos = {
@@ -188,19 +123,11 @@ fn (x: Ptr BasicLit) basic_lit_end () -> token.Pos = {
   if v.value_end.IsValid () { v.value_end } else { pos_plus_len v.value_pos v.value }
 }
 
-
 @method(Pos)
-fn (x: Ptr FuncLit) func_lit_pos () -> token.Pos = {
-  let v = Ptr.get x
-  func_type_pos v.type_ ()
-}
+fn (x: Ptr FuncLit) func_lit_pos () -> token.Pos = func_type_pos ((Ptr.get x).type_) ()
 
 @method(End)
-fn (x: Ptr FuncLit) func_lit_end () -> token.Pos = {
-  let v = Ptr.get x
-  block_stmt_end v.body ()
-}
-
+fn (x: Ptr FuncLit) func_lit_end () -> token.Pos = block_stmt_end ((Ptr.get x).body) ()
 
 @method(Pos)
 fn (x: Ptr CompositeLit) composite_lit_pos () -> token.Pos = {
@@ -212,180 +139,85 @@ fn (x: Ptr CompositeLit) composite_lit_pos () -> token.Pos = {
 }
 
 @method(End)
-fn (x: Ptr CompositeLit) composite_lit_end () -> token.Pos = {
-  let v = Ptr.get x
-  v.rbrace + 1
-}
-
+fn (x: Ptr CompositeLit) composite_lit_end () -> token.Pos = (Ptr.get x).rbrace + 1
 
 @method(Pos)
-fn (x: Ptr ParenExpr) paren_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.lparen
-}
+fn (x: Ptr ParenExpr) paren_expr_pos () -> token.Pos = (Ptr.get x).lparen
 
 @method(End)
-fn (x: Ptr ParenExpr) paren_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  v.rparen + 1
-}
-
+fn (x: Ptr ParenExpr) paren_expr_end () -> token.Pos = (Ptr.get x).rparen + 1
 
 @method(Pos)
-fn (x: Ptr SelectorExpr) selector_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  expr_pos v.x
-}
+fn (x: Ptr SelectorExpr) selector_expr_pos () -> token.Pos = expr_pos ((Ptr.get x).x)
 
 @method(End)
-fn (x: Ptr SelectorExpr) selector_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  ident_end v.sel ()
-}
-
+fn (x: Ptr SelectorExpr) selector_expr_end () -> token.Pos = ident_end ((Ptr.get x).sel) ()
 
 @method(Pos)
-fn (x: Ptr IndexExpr) index_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  expr_pos v.x
-}
+fn (x: Ptr IndexExpr) index_expr_pos () -> token.Pos = expr_pos ((Ptr.get x).x)
 
 @method(End)
-fn (x: Ptr IndexExpr) index_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  v.rbrack + 1
-}
-
+fn (x: Ptr IndexExpr) index_expr_end () -> token.Pos = (Ptr.get x).rbrack + 1
 
 @method(Pos)
-fn (x: Ptr IndexListExpr) index_list_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  expr_pos v.x
-}
+fn (x: Ptr IndexListExpr) index_list_expr_pos () -> token.Pos = expr_pos ((Ptr.get x).x)
 
 @method(End)
-fn (x: Ptr IndexListExpr) index_list_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  v.rbrack + 1
-}
-
+fn (x: Ptr IndexListExpr) index_list_expr_end () -> token.Pos = (Ptr.get x).rbrack + 1
 
 @method(Pos)
-fn (x: Ptr SliceExpr) slice_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  expr_pos v.x
-}
+fn (x: Ptr SliceExpr) slice_expr_pos () -> token.Pos = expr_pos ((Ptr.get x).x)
 
 @method(End)
-fn (x: Ptr SliceExpr) slice_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  v.rbrack + 1
-}
-
+fn (x: Ptr SliceExpr) slice_expr_end () -> token.Pos = (Ptr.get x).rbrack + 1
 
 @method(Pos)
-fn (x: Ptr TypeAssertExpr) type_assert_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  expr_pos v.x
-}
+fn (x: Ptr TypeAssertExpr) type_assert_expr_pos () -> token.Pos = expr_pos ((Ptr.get x).x)
 
 @method(End)
-fn (x: Ptr TypeAssertExpr) type_assert_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  v.rparen + 1
-}
-
+fn (x: Ptr TypeAssertExpr) type_assert_expr_end () -> token.Pos = (Ptr.get x).rparen + 1
 
 @method(Pos)
-fn (x: Ptr CallExpr) call_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  expr_pos v.fun
-}
+fn (x: Ptr CallExpr) call_expr_pos () -> token.Pos = expr_pos ((Ptr.get x).fun)
 
 @method(End)
-fn (x: Ptr CallExpr) call_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  v.rparen + 1
-}
-
+fn (x: Ptr CallExpr) call_expr_end () -> token.Pos = (Ptr.get x).rparen + 1
 
 @method(Pos)
-fn (x: Ptr StarExpr) star_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.star
-}
+fn (x: Ptr StarExpr) star_expr_pos () -> token.Pos = (Ptr.get x).star
 
 @method(End)
-fn (x: Ptr StarExpr) star_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  expr_end v.x
-}
-
+fn (x: Ptr StarExpr) star_expr_end () -> token.Pos = expr_end ((Ptr.get x).x)
 
 @method(Pos)
-fn (x: Ptr UnaryExpr) unary_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.op_pos
-}
+fn (x: Ptr UnaryExpr) unary_expr_pos () -> token.Pos = (Ptr.get x).op_pos
 
 @method(End)
-fn (x: Ptr UnaryExpr) unary_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  expr_end v.x
-}
-
+fn (x: Ptr UnaryExpr) unary_expr_end () -> token.Pos = expr_end ((Ptr.get x).x)
 
 @method(Pos)
-fn (x: Ptr BinaryExpr) binary_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  expr_pos v.x
-}
+fn (x: Ptr BinaryExpr) binary_expr_pos () -> token.Pos = expr_pos ((Ptr.get x).x)
 
 @method(End)
-fn (x: Ptr BinaryExpr) binary_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  expr_end v.y
-}
-
+fn (x: Ptr BinaryExpr) binary_expr_end () -> token.Pos = expr_end ((Ptr.get x).y)
 
 @method(Pos)
-fn (x: Ptr KeyValueExpr) key_value_expr_pos () -> token.Pos = {
-  let v = Ptr.get x
-  expr_pos v.key
-}
+fn (x: Ptr KeyValueExpr) key_value_expr_pos () -> token.Pos = expr_pos ((Ptr.get x).key)
 
 @method(End)
-fn (x: Ptr KeyValueExpr) key_value_expr_end () -> token.Pos = {
-  let v = Ptr.get x
-  expr_end v.value
-}
-
+fn (x: Ptr KeyValueExpr) key_value_expr_end () -> token.Pos = expr_end ((Ptr.get x).value)
 
 @method(Pos)
-fn (x: Ptr ArrayType) array_type_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.lbrack
-}
+fn (x: Ptr ArrayType) array_type_pos () -> token.Pos = (Ptr.get x).lbrack
 
 @method(End)
-fn (x: Ptr ArrayType) array_type_end () -> token.Pos = {
-  let v = Ptr.get x
-  expr_end v.elt
-}
-
+fn (x: Ptr ArrayType) array_type_end () -> token.Pos = expr_end ((Ptr.get x).elt)
 
 @method(Pos)
-fn (x: Ptr StructType) struct_type_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.struct
-}
+fn (x: Ptr StructType) struct_type_pos () -> token.Pos = (Ptr.get x).struct
 
 @method(End)
-fn (x: Ptr StructType) struct_type_end () -> token.Pos = {
-  let v = Ptr.get x
-  field_list_end v.fields ()
-}
-
+fn (x: Ptr StructType) struct_type_end () -> token.Pos = field_list_end ((Ptr.get x).fields) ()
 
 @method(Pos)
 fn (x: Ptr FuncType) func_type_pos () -> token.Pos = {
@@ -399,45 +231,24 @@ fn (x: Ptr FuncType) func_type_end () -> token.Pos = {
   if Ptr.is_nil v.results { field_list_end v.params () } else { field_list_end v.results () }
 }
 
-
 @method(Pos)
-fn (x: Ptr InterfaceType) interface_type_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.interface
-}
+fn (x: Ptr InterfaceType) interface_type_pos () -> token.Pos = (Ptr.get x).interface
 
 @method(End)
-fn (x: Ptr InterfaceType) interface_type_end () -> token.Pos = {
-  let v = Ptr.get x
-  field_list_end v.methods ()
-}
-
+fn (x: Ptr InterfaceType) interface_type_end () -> token.Pos =
+  field_list_end ((Ptr.get x).methods) ()
 
 @method(Pos)
-fn (x: Ptr MapType) map_type_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.map
-}
+fn (x: Ptr MapType) map_type_pos () -> token.Pos = (Ptr.get x).map
 
 @method(End)
-fn (x: Ptr MapType) map_type_end () -> token.Pos = {
-  let v = Ptr.get x
-  expr_end v.value
-}
-
+fn (x: Ptr MapType) map_type_end () -> token.Pos = expr_end ((Ptr.get x).value)
 
 @method(Pos)
-fn (x: Ptr ChanType) chan_type_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.begin
-}
+fn (x: Ptr ChanType) chan_type_pos () -> token.Pos = (Ptr.get x).begin
 
 @method(End)
-fn (x: Ptr ChanType) chan_type_end () -> token.Pos = {
-  let v = Ptr.get x
-  expr_end v.value
-}
-
+fn (x: Ptr ChanType) chan_type_end () -> token.Pos = expr_end ((Ptr.get x).value)
 
 fn new_ident (name: String) -> Ptr Ident =
   Ptr.make { name_pos = token.NoPos, name = name, obj = Go.nil () }
@@ -448,39 +259,22 @@ fn is_exported (name: String) -> Bool = token.IsExported name
 fn (x: Ptr Ident) ident_is_exported () -> Bool = token.IsExported ((Ptr.get x).name)
 
 @method(String)
-fn (x: Ptr Ident) ident_string () -> String =
-  if Ptr.is_nil x { "<nil>" } else { (Ptr.get x).name }
+fn (x: Ptr Ident) ident_string () -> String = if Ptr.is_nil x { "<nil>" } else { (Ptr.get x).name }
 
 @method(Pos)
-fn (x: Ptr BadStmt) bad_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.from
-}
+fn (x: Ptr BadStmt) bad_stmt_pos () -> token.Pos = (Ptr.get x).from
 
 @method(End)
-fn (x: Ptr BadStmt) bad_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  v.to
-}
-
+fn (x: Ptr BadStmt) bad_stmt_end () -> token.Pos = (Ptr.get x).to
 
 @method(Pos)
-fn (x: Ptr DeclStmt) decl_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  decl_pos v.decl
-}
+fn (x: Ptr DeclStmt) decl_stmt_pos () -> token.Pos = decl_pos ((Ptr.get x).decl)
 
 @method(End)
-fn (x: Ptr DeclStmt) decl_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  decl_end v.decl
-}
+fn (x: Ptr DeclStmt) decl_stmt_end () -> token.Pos = decl_end ((Ptr.get x).decl)
 
 @method(Pos)
-fn (x: Ptr EmptyStmt) empty_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.semicolon
-}
+fn (x: Ptr EmptyStmt) empty_stmt_pos () -> token.Pos = (Ptr.get x).semicolon
 
 @method(End)
 fn (x: Ptr EmptyStmt) empty_stmt_end () -> token.Pos = {
@@ -488,102 +282,50 @@ fn (x: Ptr EmptyStmt) empty_stmt_end () -> token.Pos = {
   if v.implicit { v.semicolon } else { v.semicolon + 1 }
 }
 
-
 @method(Pos)
-fn (x: Ptr LabeledStmt) labeled_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  ident_pos v.label ()
-}
+fn (x: Ptr LabeledStmt) labeled_stmt_pos () -> token.Pos = ident_pos ((Ptr.get x).label) ()
 
 @method(End)
-fn (x: Ptr LabeledStmt) labeled_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  stmt_end v.stmt
-}
-
+fn (x: Ptr LabeledStmt) labeled_stmt_end () -> token.Pos = stmt_end ((Ptr.get x).stmt)
 
 @method(Pos)
-fn (x: Ptr ExprStmt) expr_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  expr_pos v.x
-}
+fn (x: Ptr ExprStmt) expr_stmt_pos () -> token.Pos = expr_pos ((Ptr.get x).x)
 
 @method(End)
-fn (x: Ptr ExprStmt) expr_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  expr_end v.x
-}
+fn (x: Ptr ExprStmt) expr_stmt_end () -> token.Pos = expr_end ((Ptr.get x).x)
 
 @method(Pos)
-fn (x: Ptr SendStmt) send_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  expr_pos v.chan
-}
+fn (x: Ptr SendStmt) send_stmt_pos () -> token.Pos = expr_pos ((Ptr.get x).chan)
 
 @method(End)
-fn (x: Ptr SendStmt) send_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  expr_end v.value
-}
-
+fn (x: Ptr SendStmt) send_stmt_end () -> token.Pos = expr_end ((Ptr.get x).value)
 
 @method(Pos)
-fn (x: Ptr IncDecStmt) inc_dec_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  expr_pos v.x
-}
+fn (x: Ptr IncDecStmt) inc_dec_stmt_pos () -> token.Pos = expr_pos ((Ptr.get x).x)
 
 @method(End)
-fn (x: Ptr IncDecStmt) inc_dec_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  v.tok_pos + 2
-}
-
+fn (x: Ptr IncDecStmt) inc_dec_stmt_end () -> token.Pos = (Ptr.get x).tok_pos + 2
 
 @method(Pos)
-fn (x: Ptr AssignStmt) assign_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  first_expr_pos v.lhs
-}
+fn (x: Ptr AssignStmt) assign_stmt_pos () -> token.Pos = first_expr_pos ((Ptr.get x).lhs)
 
 @method(End)
-fn (x: Ptr AssignStmt) assign_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  last_expr_end v.rhs
-}
-
+fn (x: Ptr AssignStmt) assign_stmt_end () -> token.Pos = last_expr_end ((Ptr.get x).rhs)
 
 @method(Pos)
-fn (x: Ptr GoStmt) go_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.go_
-}
+fn (x: Ptr GoStmt) go_stmt_pos () -> token.Pos = (Ptr.get x).go_
 
 @method(End)
-fn (x: Ptr GoStmt) go_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  call_expr_end v.call ()
-}
-
+fn (x: Ptr GoStmt) go_stmt_end () -> token.Pos = call_expr_end ((Ptr.get x).call) ()
 
 @method(Pos)
-fn (x: Ptr DeferStmt) defer_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.defer
-}
+fn (x: Ptr DeferStmt) defer_stmt_pos () -> token.Pos = (Ptr.get x).defer
 
 @method(End)
-fn (x: Ptr DeferStmt) defer_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  call_expr_end v.call ()
-}
-
+fn (x: Ptr DeferStmt) defer_stmt_end () -> token.Pos = call_expr_end ((Ptr.get x).call) ()
 
 @method(Pos)
-fn (x: Ptr ReturnStmt) return_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.return
-}
+fn (x: Ptr ReturnStmt) return_stmt_pos () -> token.Pos = (Ptr.get x).return
 
 @method(End)
 fn (x: Ptr ReturnStmt) return_stmt_end () -> token.Pos = {
@@ -591,25 +333,19 @@ fn (x: Ptr ReturnStmt) return_stmt_end () -> token.Pos = {
   if Go.Slice.length v.results > 0 { last_expr_end v.results } else { v.return + 6 }
 }
 
-
 @method(Pos)
-fn (x: Ptr BlockStmt) block_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.lbrace
-}
+fn (x: Ptr BlockStmt) block_stmt_pos () -> token.Pos = (Ptr.get x).lbrace
 
 @method(End)
 fn (x: Ptr BlockStmt) block_stmt_end () -> token.Pos = {
   let v = Ptr.get x
-  if v.rbrace.IsValid () { v.rbrace + 1 } else { if Go.Slice.length v.list > 0 { last_stmt_end v.list } else { v.lbrace + 1 } }
+  if v.rbrace.IsValid () { v.rbrace + 1 } else {
+    if Go.Slice.length v.list > 0 { last_stmt_end v.list } else { v.lbrace + 1 }
+  }
 }
-
 
 @method(Pos)
-fn (x: Ptr IfStmt) if_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.if_
-}
+fn (x: Ptr IfStmt) if_stmt_pos () -> token.Pos = (Ptr.get x).if_
 
 @method(End)
 fn (x: Ptr IfStmt) if_stmt_end () -> token.Pos = {
@@ -620,12 +356,8 @@ fn (x: Ptr IfStmt) if_stmt_end () -> token.Pos = {
   }
 }
 
-
 @method(Pos)
-fn (x: Ptr CaseClause) case_clause_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.case
-}
+fn (x: Ptr CaseClause) case_clause_pos () -> token.Pos = (Ptr.get x).case
 
 @method(End)
 fn (x: Ptr CaseClause) case_clause_end () -> token.Pos = {
@@ -633,38 +365,21 @@ fn (x: Ptr CaseClause) case_clause_end () -> token.Pos = {
   if Go.Slice.length v.body > 0 { last_stmt_end v.body } else { v.colon + 1 }
 }
 
-
 @method(Pos)
-fn (x: Ptr SwitchStmt) switch_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.switch
-}
+fn (x: Ptr SwitchStmt) switch_stmt_pos () -> token.Pos = (Ptr.get x).switch
 
 @method(End)
-fn (x: Ptr SwitchStmt) switch_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  block_stmt_end v.body ()
-}
-
+fn (x: Ptr SwitchStmt) switch_stmt_end () -> token.Pos = block_stmt_end ((Ptr.get x).body) ()
 
 @method(Pos)
-fn (x: Ptr TypeSwitchStmt) type_switch_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.switch
-}
+fn (x: Ptr TypeSwitchStmt) type_switch_stmt_pos () -> token.Pos = (Ptr.get x).switch
 
 @method(End)
-fn (x: Ptr TypeSwitchStmt) type_switch_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  block_stmt_end v.body ()
-}
-
+fn (x: Ptr TypeSwitchStmt) type_switch_stmt_end () -> token.Pos =
+  block_stmt_end ((Ptr.get x).body) ()
 
 @method(Pos)
-fn (x: Ptr CommClause) comm_clause_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.case
-}
+fn (x: Ptr CommClause) comm_clause_pos () -> token.Pos = (Ptr.get x).case
 
 @method(End)
 fn (x: Ptr CommClause) comm_clause_end () -> token.Pos = {
@@ -672,60 +387,31 @@ fn (x: Ptr CommClause) comm_clause_end () -> token.Pos = {
   if Go.Slice.length v.body > 0 { last_stmt_end v.body } else { v.colon + 1 }
 }
 
-
 @method(Pos)
-fn (x: Ptr SelectStmt) select_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.select_
-}
+fn (x: Ptr SelectStmt) select_stmt_pos () -> token.Pos = (Ptr.get x).select_
 
 @method(End)
-fn (x: Ptr SelectStmt) select_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  block_stmt_end v.body ()
-}
-
+fn (x: Ptr SelectStmt) select_stmt_end () -> token.Pos = block_stmt_end ((Ptr.get x).body) ()
 
 @method(Pos)
-fn (x: Ptr ForStmt) for_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.for_
-}
+fn (x: Ptr ForStmt) for_stmt_pos () -> token.Pos = (Ptr.get x).for_
 
 @method(End)
-fn (x: Ptr ForStmt) for_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  block_stmt_end v.body ()
-}
-
+fn (x: Ptr ForStmt) for_stmt_end () -> token.Pos = block_stmt_end ((Ptr.get x).body) ()
 
 @method(Pos)
-fn (x: Ptr RangeStmt) range_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.for_
-}
+fn (x: Ptr RangeStmt) range_stmt_pos () -> token.Pos = (Ptr.get x).for_
 
 @method(End)
-fn (x: Ptr RangeStmt) range_stmt_end () -> token.Pos = {
-  let v = Ptr.get x
-  block_stmt_end v.body ()
-}
-
+fn (x: Ptr RangeStmt) range_stmt_end () -> token.Pos = block_stmt_end ((Ptr.get x).body) ()
 
 @method(Pos)
-fn (x: Ptr BranchStmt) branch_stmt_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.tok_pos
-}
+fn (x: Ptr BranchStmt) branch_stmt_pos () -> token.Pos = (Ptr.get x).tok_pos
 
 @method(End)
 fn (x: Ptr BranchStmt) branch_stmt_end () -> token.Pos = {
   let v = Ptr.get x
-  if Ptr.is_nil v.label {
-    v.tok_pos + (Go.conv (str.length (v.tok.String ())) : token.Pos)
-  } else {
-    ident_end v.label ()
-  }
+  if Ptr.is_nil v.label { pos_plus_len v.tok_pos (v.tok.String ()) } else { ident_end v.label () }
 }
 
 @method(Pos)
@@ -740,12 +426,8 @@ fn (x: Ptr ImportSpec) import_spec_end () -> token.Pos = {
   if v.end_pos != 0 { v.end_pos } else { basic_lit_end v.path () }
 }
 
-
 @method(Pos)
-fn (x: Ptr ValueSpec) value_spec_pos () -> token.Pos = {
-  let v = Ptr.get x
-  first_ident_pos v.names
-}
+fn (x: Ptr ValueSpec) value_spec_pos () -> token.Pos = first_ident_pos ((Ptr.get x).names)
 
 @method(End)
 fn (x: Ptr ValueSpec) value_spec_end () -> token.Pos = {
@@ -758,38 +440,20 @@ fn (x: Ptr ValueSpec) value_spec_end () -> token.Pos = {
   }
 }
 
-
 @method(Pos)
-fn (x: Ptr TypeSpec) type_spec_pos () -> token.Pos = {
-  let v = Ptr.get x
-  ident_pos v.name ()
-}
+fn (x: Ptr TypeSpec) type_spec_pos () -> token.Pos = ident_pos ((Ptr.get x).name) ()
 
 @method(End)
-fn (x: Ptr TypeSpec) type_spec_end () -> token.Pos = {
-  let v = Ptr.get x
-  expr_end v.type_
-}
-
+fn (x: Ptr TypeSpec) type_spec_end () -> token.Pos = expr_end ((Ptr.get x).type_)
 
 @method(Pos)
-fn (x: Ptr BadDecl) bad_decl_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.from
-}
+fn (x: Ptr BadDecl) bad_decl_pos () -> token.Pos = (Ptr.get x).from
 
 @method(End)
-fn (x: Ptr BadDecl) bad_decl_end () -> token.Pos = {
-  let v = Ptr.get x
-  v.to
-}
-
+fn (x: Ptr BadDecl) bad_decl_end () -> token.Pos = (Ptr.get x).to
 
 @method(Pos)
-fn (x: Ptr GenDecl) gen_decl_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.tok_pos
-}
+fn (x: Ptr GenDecl) gen_decl_pos () -> token.Pos = (Ptr.get x).tok_pos
 
 @method(End)
 fn (x: Ptr GenDecl) gen_decl_end () -> token.Pos = {
@@ -797,12 +461,8 @@ fn (x: Ptr GenDecl) gen_decl_end () -> token.Pos = {
   if v.rparen.IsValid () { v.rparen + 1 } else { first_spec_end v.specs }
 }
 
-
 @method(Pos)
-fn (x: Ptr FuncDecl) func_decl_pos () -> token.Pos = {
-  let v = Ptr.get x
-  func_type_pos v.type_ ()
-}
+fn (x: Ptr FuncDecl) func_decl_pos () -> token.Pos = func_type_pos ((Ptr.get x).type_) ()
 
 @method(End)
 fn (x: Ptr FuncDecl) func_decl_end () -> token.Pos = {
@@ -810,12 +470,8 @@ fn (x: Ptr FuncDecl) func_decl_end () -> token.Pos = {
   if Ptr.is_nil v.body { func_type_end v.type_ () } else { block_stmt_end v.body () }
 }
 
-
 @method(Pos)
-fn (x: Ptr File) file_pos () -> token.Pos = {
-  let v = Ptr.get x
-  v.package_
-}
+fn (x: Ptr File) file_pos () -> token.Pos = (Ptr.get x).package_
 
 @method(End)
 fn (x: Ptr File) file_end () -> token.Pos = {
@@ -823,19 +479,11 @@ fn (x: Ptr File) file_end () -> token.Pos = {
   if Go.Slice.length v.decls > 0 { last_decl_end v.decls } else { ident_end v.name () }
 }
 
-
 @method(Pos)
-fn (x: Ptr Package) package_pos () -> token.Pos = {
-  let v = Ptr.get x
-  token.NoPos
-}
+fn (x: Ptr Package) package_pos () -> token.Pos = token.NoPos
 
 @method(End)
-fn (x: Ptr Package) package_end () -> token.Pos = {
-  let v = Ptr.get x
-  token.NoPos
-}
-
+fn (x: Ptr Package) package_end () -> token.Pos = token.NoPos
 
 fn expr_pos (x: Expr) -> token.Pos = match x {
   ExprBad v -> bad_expr_pos v ()

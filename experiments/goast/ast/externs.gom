@@ -13,44 +13,7 @@ fn slice_of_list (xs: List a) -> Go.Slice a
 fn slice_append (xs: Go.Slice a) (x: a) -> Go.Slice a
 
 @extern
-fn slice_concat (xs: Go.Slice a) (ys: Go.Slice a) -> Go.Slice a
-
-
-@extern
 fn map_string_entries (m: Go.Map String a) -> List (String, a)
-
-@extern
-fn filter_slice (xs: Go.Slice a) (keep: a -> Bool) -> Go.Slice a
-
-@extern
-fn set_field_names (x: Ptr Field) (xs: Go.Slice (Ptr Ident)) -> Unit
-
-@extern
-fn set_field_list_list (x: Ptr FieldList) (xs: Go.Slice (Ptr Field)) -> Unit
-
-@extern
-fn set_composite_elts (x: Ptr CompositeLit) (xs: Go.Slice Expr) -> Unit
-
-@extern
-fn set_composite_incomplete (x: Ptr CompositeLit) (v: Bool) -> Unit
-
-@extern
-fn set_struct_incomplete (x: Ptr StructType) (v: Bool) -> Unit
-
-@extern
-fn set_interface_incomplete (x: Ptr InterfaceType) (v: Bool) -> Unit
-
-@extern
-fn set_value_spec_names (x: Ptr ValueSpec) (xs: Go.Slice (Ptr Ident)) -> Unit
-
-@extern
-fn set_value_spec_values (x: Ptr ValueSpec) (xs: Go.Slice Expr) -> Unit
-
-@extern
-fn set_gen_decl_specs (x: Ptr GenDecl) (xs: Go.Slice Spec) -> Unit
-
-@extern
-fn set_file_decls (x: Ptr File) (xs: Go.Slice Decl) -> Unit
 
 @extern
 fn trim_left_space (s: String) -> String

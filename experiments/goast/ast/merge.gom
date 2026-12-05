@@ -2,30 +2,28 @@ package ast
 
 import go "go/token"
 
-fn sorted_filenames (files: Go.Map String (Ptr File)) -> List String =
-  map_string_entries files
-  |> List.map (fn entry -> {
-    let (name, _file) = entry
-    name
-  })
-  |> List.sort_by (fn a b -> a < b)
+type MergeOptions = {
+  filter_func_duplicates: Bool,
+  filter_unassociated_comments: Bool,
+  filter_import_duplicates: Bool,
+}
 
-fn package_file (files: Go.Map String (Ptr File)) (name: String) -> Ptr File =
-  match Go.Map.get files name {
-    Some file -> file
-    None -> Go.nil ()
-  }
+fn merge_options_mode (options: MergeOptions) -> Int = (if options.filter_func_duplicates { 1 } else {
+  0
+})
+||| (if options.filter_unassociated_comments { 2 } else { 0 })
+||| (if options.filter_import_duplicates { 4 } else { 0 })
 
-fn merge_separator_comment () -> Ptr Comment =
-  Ptr.make { slash = token.NoPos, text = "//" }
+fn merge_separator_comment () -> Ptr Comment = Ptr.make { slash = token.NoPos, text = "//" }
 
-fn collect_merge_docs (names: List String) (files: Go.Map String (Ptr File)) (acc: List (Ptr Comment)) (pos: token.Pos) -> (List (Ptr Comment), token.Pos) = match names {
+fn collect_merge_docs (names: List String) (files: Go.Map String (Ptr File)) (acc: List (Ptr Comment)) (pos: token.Pos) -> (
+  List (Ptr Comment),
+  token.Pos,
+) = match names {
   [] -> (acc, pos)
   [name, ..rest] -> {
     let file = package_file files name
-    if Ptr.is_nil file || Ptr.is_nil ((Ptr.get file).doc) {
-      collect_merge_docs rest files acc pos
-    } else {
+    if Ptr.is_nil file || Ptr.is_nil ((Ptr.get file).doc) { collect_merge_docs rest files acc pos } else {
       let fv = Ptr.get file
       let doc = Ptr.get fv.doc
       let sep = if List.is_empty acc { [] } else { [merge_separator_comment ()] }
@@ -36,13 +34,14 @@ fn collect_merge_docs (names: List String) (files: Go.Map String (Ptr File)) (ac
   }
 }
 
-fn merge_position_bounds (names: List String) (files: Go.Map String (Ptr File)) (first: Bool) (min_pos: token.Pos) (max_pos: token.Pos) -> (token.Pos, token.Pos) = match names {
+fn merge_position_bounds (names: List String) (files: Go.Map String (Ptr File)) (first: Bool) (min_pos: token.Pos) (max_pos: token.Pos) -> (
+  token.Pos,
+  token.Pos,
+) = match names {
   [] -> (min_pos, max_pos)
   [name, ..rest] -> {
     let file = package_file files name
-    if Ptr.is_nil file {
-      merge_position_bounds rest files first min_pos max_pos
-    } else {
+    if Ptr.is_nil file { merge_position_bounds rest files first min_pos max_pos } else {
       let fv = Ptr.get file
       let min2 = if first || fv.file_start < min_pos { fv.file_start } else { min_pos }
       let max2 = if first || fv.file_end > max_pos { fv.file_end } else { max_pos }
@@ -68,14 +67,14 @@ fn merge_name_of (f: Ptr FuncDecl) -> String = {
       }
       None -> (Ptr.get fv.name).name
     }
-  } else {
-    (Ptr.get fv.name).name
-  }
+  } else { (Ptr.get fv.name).name }
 }
 
 fn list_replace_at (index: Int) (value: a) (xs: List a) -> List a = match xs {
   [] -> []
-  [x, ..rest] -> if index == 0 { [value, ..rest] } else { [x, ..list_replace_at (index - 1) value rest] }
+  [x, ..rest] -> if index == 0 { [value, ..rest] } else {
+    [x, ..list_replace_at (index - 1) value rest]
+  }
 }
 
 type MergeDeclState = {
@@ -85,50 +84,80 @@ type MergeDeclState = {
   filtered: Int,
 }
 
-fn merge_push_decl (state: MergeDeclState) (decl: Option Decl) -> MergeDeclState =
-  { decls = List.append state.decls [decl], funcs = state.funcs, index = state.index + 1, filtered = state.filtered }
+fn merge_push_decl (state: MergeDeclState) (decl: Option Decl) -> MergeDeclState = {
+  decls = List.append state.decls [decl],
+  funcs = state.funcs,
+  index = state.index + 1,
+  filtered = state.filtered,
+}
 
-fn merge_process_decl (state: MergeDeclState) (decl: Decl) (mode: Int) -> MergeDeclState =
-  if (mode &&& 1) == 0 {
-    merge_push_decl state (Some decl)
-  } else {
-    match decl {
-      DeclFunc f -> {
-        let name = merge_name_of f
-        match Go.Map.get state.funcs name {
-          Some existing_index ->
-            match List.get existing_index state.decls {
-              Some existing ->
-                (match existing {
-                  Some (DeclFunc oldf) ->
-                    if Ptr.is_nil ((Ptr.get oldf).doc) {
-                      let decls2 = list_replace_at existing_index None state.decls
-                      merge_push_decl { decls = decls2, funcs = state.funcs, index = state.index, filtered = state.filtered + 1 } (Some decl)
-                    } else {
-                      merge_push_decl { decls = state.decls, funcs = state.funcs, index = state.index, filtered = state.filtered + 1 } None
-                    }
-                  _ -> merge_push_decl { decls = state.decls, funcs = state.funcs, index = state.index, filtered = state.filtered + 1 } None
-                })
-              None -> merge_push_decl { decls = state.decls, funcs = state.funcs, index = state.index, filtered = state.filtered + 1 } None
+fn merge_process_decl (state: MergeDeclState) (decl: Decl) (mode: Int) -> MergeDeclState = if mode
+&&& 1
+== 0 { merge_push_decl state (Some decl) } else {
+  match decl {
+    DeclFunc f -> {
+      let name = merge_name_of f
+      match Go.Map.get state.funcs name {
+        Some existing_index -> match List.get existing_index state.decls {
+          Some existing -> match existing {
+            Some (DeclFunc oldf) -> if Ptr.is_nil ((Ptr.get oldf).doc) {
+              let decls2 = list_replace_at existing_index None state.decls
+              (merge_push_decl
+                {
+                  decls = decls2,
+                  funcs = state.funcs,
+                  index = state.index,
+                  filtered = state.filtered + 1,
+                }
+                (Some decl))
+            } else {
+              (merge_push_decl
+                {
+                  decls = state.decls,
+                  funcs = state.funcs,
+                  index = state.index,
+                  filtered = state.filtered + 1,
+                }
+                None)
             }
-          None -> {
-            Go.Map.set state.funcs name state.index
-            merge_push_decl state (Some decl)
+            _ -> (merge_push_decl
+              {
+                decls = state.decls,
+                funcs = state.funcs,
+                index = state.index,
+                filtered = state.filtered + 1,
+              }
+              None)
           }
+          None -> (merge_push_decl
+            {
+              decls = state.decls,
+              funcs = state.funcs,
+              index = state.index,
+              filtered = state.filtered + 1,
+            }
+            None)
         }
+        None -> { Go.Map.set state.funcs name state.index; merge_push_decl state (Some decl) }
       }
-      _ -> merge_push_decl state (Some decl)
     }
+    _ -> merge_push_decl state (Some decl)
   }
+}
 
-fn collect_merge_file_decls (state: MergeDeclState) (file: Ptr File) (mode: Int) -> MergeDeclState =
-  if Ptr.is_nil file { state } else {
-    Go.Slice.fold ((Ptr.get file).decls) (fn acc decl -> merge_process_decl acc decl mode) state
-  }
+fn collect_merge_file_decls (state: MergeDeclState) (file: Ptr File) (mode: Int) -> MergeDeclState = if (Ptr.is_nil
+  file) { state } else {
+  Go.Slice.fold ((Ptr.get file).decls) (fn acc decl -> merge_process_decl acc decl mode) state
+}
 
 fn collect_merge_decls (names: List String) (files: Go.Map String (Ptr File)) (mode: Int) (state: MergeDeclState) -> MergeDeclState = match names {
   [] -> state
-  [name, ..rest] -> collect_merge_decls rest files mode (collect_merge_file_decls state (package_file files name) mode)
+  [name, ..rest] ->
+    (collect_merge_decls
+      rest
+      files
+      mode
+      (collect_merge_file_decls state (package_file files name) mode))
 }
 
 fn keep_some_decl (x: Option Decl) -> Bool = match x {
@@ -146,29 +175,26 @@ fn unwrap_some_decls (xs: List (Option Decl)) (acc: List Decl) -> List Decl = ma
 
 fn collect_merge_import_list (imports: List (Ptr ImportSpec)) (mode: Int) (seen: Go.Map String Bool) (acc: List (Ptr ImportSpec)) -> List (Ptr ImportSpec) = match imports {
   [] -> acc
-  [imp, ..rest] ->
-    if (mode &&& 4) == 0 {
-      collect_merge_import_list rest mode seen (List.append acc [imp])
-    } else {
-      let iv = Ptr.get imp
-      let pathv = Ptr.get iv.path
-      match Go.Map.get seen pathv.value {
-        Some _ -> collect_merge_import_list rest mode seen acc
-        None -> {
-          Go.Map.set seen pathv.value true
-          collect_merge_import_list rest mode seen (List.append acc [imp])
-        }
+  [imp, ..rest] -> if mode &&& 4 == 0 {
+    collect_merge_import_list rest mode seen (List.append acc [imp])
+  } else {
+    let iv = Ptr.get imp
+    let pathv = Ptr.get iv.path
+    match Go.Map.get seen pathv.value {
+      Some _ -> collect_merge_import_list rest mode seen acc
+      None -> {
+        Go.Map.set seen pathv.value true
+        collect_merge_import_list rest mode seen (List.append acc [imp])
       }
     }
+  }
 }
 
 fn collect_merge_imports (names: List String) (files: Go.Map String (Ptr File)) (mode: Int) (seen: Go.Map String Bool) (acc: List (Ptr ImportSpec)) -> List (Ptr ImportSpec) = match names {
   [] -> acc
   [name, ..rest] -> {
     let file = package_file files name
-    if Ptr.is_nil file {
-      collect_merge_imports rest files mode seen acc
-    } else {
+    if Ptr.is_nil file { collect_merge_imports rest files mode seen acc } else {
       let imports = Go.Slice.to_list ((Ptr.get file).imports)
       collect_merge_imports rest files mode seen (collect_merge_import_list imports mode seen acc)
     }
@@ -179,10 +205,12 @@ fn collect_merge_comments (names: List String) (files: Go.Map String (Ptr File))
   [] -> acc
   [name, ..rest] -> {
     let file = package_file files name
-    if Ptr.is_nil file || (mode &&& 2) != 0 {
-      collect_merge_comments rest files mode acc
-    } else {
-      collect_merge_comments rest files mode (List.append acc (Go.Slice.to_list ((Ptr.get file).comments)))
+    if Ptr.is_nil file || mode &&& 2 != 0 { collect_merge_comments rest files mode acc } else {
+      (collect_merge_comments
+        rest
+        files
+        mode
+        (List.append acc (Go.Slice.to_list ((Ptr.get file).comments))))
     }
   }
 }
@@ -199,9 +227,7 @@ fn merge_package_files_impl (pkg: Ptr Package) (mode: Int) -> Ptr File = {
   let seen: Go.Map String Bool = Go.Map.make ()
   let imports = collect_merge_imports names pv.files mode seen []
   let comments = collect_merge_comments names pv.files mode []
-  let doc = if List.is_empty doc_comments {
-    Go.nil ()
-  } else {
+  let doc = if List.is_empty doc_comments { Go.nil () } else {
     Ptr.make (CommentGroup { list = slice_of_list doc_comments, gom_node = false })
   }
   Ptr.make (File {
@@ -218,3 +244,6 @@ fn merge_package_files_impl (pkg: Ptr Package) (mode: Int) -> Ptr File = {
     go_version = "",
   })
 }
+
+fn merge_package_files (pkg: Ptr Package) (options: MergeOptions) -> Ptr File =
+  merge_package_files_impl pkg (merge_options_mode options)

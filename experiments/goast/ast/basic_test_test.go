@@ -138,7 +138,7 @@ func TestPreorderVisitsParentBeforeChildren(t *testing.T) {
 //line ast/basic_test.gom:35
 	tmp46 := PreorderList(tmp45)
 //line ast/basic_test.gom:35
-	labels := list.Map[Node, string](WalkLabel, tmp46)
+	labels := list.Map[Node, string](walkLabel, tmp46)
 //line ast/basic_test.gom:36
 	tmp47 := list.List[string]{"binary", "x", "y"}
 //line ast/basic_test.gom:36
@@ -147,196 +147,524 @@ func TestPreorderVisitsParentBeforeChildren(t *testing.T) {
 }
 
 //line ast/basic_test.gom:39
-func TestScopeInsertLookupAndObjectPosition(t *testing.T) {
+func TestInspectVisitsEnterAndPostOrderNilEvents(t *testing.T) {
 //line ast/basic_test.gom:40
-	tmp48 := rt.Nil[*AstScope]()
+	tmp48 := testPos(1)
 //line ast/basic_test.gom:40
-	scope := newScope(tmp48)
+	tmp49 := rt.Nil[*Object]()
+//line ast/basic_test.gom:40
+	tmp50 := Ident{NamePos: tmp48, Name: "x", Obj: tmp49}
+//line ast/basic_test.gom:40
+	x := rt.PtrMake[Ident](tmp50)
 //line ast/basic_test.gom:41
-	tmp49 := testPos(42)
+	tmp51 := testPos(5)
 //line ast/basic_test.gom:41
-	tmp50 := rt.Nil[*Object]()
+	tmp52 := rt.Nil[*Object]()
 //line ast/basic_test.gom:41
-	tmp51 := Ident{NamePos: tmp49, Name: "x", Obj: tmp50}
+	tmp53 := Ident{NamePos: tmp51, Name: "y", Obj: tmp52}
 //line ast/basic_test.gom:41
-	x := rt.PtrMake[Ident](tmp51)
+	y := rt.PtrMake[Ident](tmp53)
+//line ast/basic_test.gom:42
+	tmp54 := Expr(Expr_ExprIdent{V0: x})
+//line ast/basic_test.gom:42
+	tmp55 := testPos(3)
+//line ast/basic_test.gom:42
+	tmp56 := Expr(Expr_ExprIdent{V0: y})
+//line ast/basic_test.gom:42
+	tmp57 := BinaryExpr{X: tmp54, OpPos: tmp55, Op: token.ADD, Y: tmp56}
+//line ast/basic_test.gom:42
+	bin := rt.PtrMake[BinaryExpr](tmp57)
 //line ast/basic_test.gom:43
-	tmp52 := rt.Nil[*CommentGroup]()
+	enterCount := rt.RefNew[int64](0)
 //line ast/basic_test.gom:44
-	tmp53 := list.List[*Ident]{x}
-//line ast/basic_test.gom:44
-	tmp54 := sliceOfList[*Ident](tmp53)
-//line ast/basic_test.gom:45
-	tmp55 := option.Option[Expr](option.Option_None[Expr]{})
+	nilCount := rt.RefNew[int64](0)
 //line ast/basic_test.gom:46
-	tmp56 := rt.Nil[[]Expr]()
+	tmp58 := Expr(Expr_ExprBinary{V0: bin})
+//line ast/basic_test.gom:46
+	tmp59 := Node(Node_NodeExpr{V0: tmp58})
 //line ast/basic_test.gom:47
-	tmp57 := rt.Nil[*CommentGroup]()
-//line ast/basic_test.gom:42
-	tmp58 := ValueSpec{Doc: tmp52, Names: tmp54, Type: tmp55, Values: tmp56, Comment: tmp57}
-//line ast/basic_test.gom:42
-	rt.PtrMake[ValueSpec](tmp58)
+	tmp65 := func(node option.Option[Node]) bool {
 //line ast/basic_test.gom:49
-	tmp59 := objKindVar(struct{}{})
+		switch node.(type) {
 //line ast/basic_test.gom:49
-	obj := newObj(tmp59, "x")
+		case option.Option_Some[Node]:
+//line ast/basic_test.gom:49
+			tmp61 := rt.RefGet[int64](enterCount)
+//line ast/basic_test.gom:49
+			tmp62 := tmp61 + 1
+//line ast/basic_test.gom:49
+			rt.RefSet[int64](enterCount, tmp62)
+//line ast/basic_test.gom:49
+			_ = struct{}{}
+//line ast/basic_test.gom:49
+		case option.Option_None[Node]:
 //line ast/basic_test.gom:50
-	inserted := ScopeInsert(scope, obj)
-//line ast/basic_test.gom:51
-	tmp60 := rt.PtrIsNil[Object](inserted)
-//line ast/basic_test.gom:51
-	testutil.AssertEq(t, tmp60 == true, strconv.FormatBool(tmp60), strconv.FormatBool(true), tmp60, true)
+			tmp63 := rt.RefGet[int64](nilCount)
+//line ast/basic_test.gom:50
+			tmp64 := tmp63 + 1
+//line ast/basic_test.gom:50
+			rt.RefSet[int64](nilCount, tmp64)
+//line ast/basic_test.gom:50
+			_ = struct{}{}
+//line ast/basic_test.gom:50
+		default:
+//line ast/basic_test.gom:48
+			panic(rt.InvalidVariant("Option", node))
+//line ast/basic_test.gom:49
+		}
 //line ast/basic_test.gom:52
-	found := ScopeLookup(scope, "x")
-//line ast/basic_test.gom:53
-	tmp61 := rt.PtrIsNil[Object](found)
-//line ast/basic_test.gom:53
-	testutil.AssertEq(t, tmp61 == false, strconv.FormatBool(tmp61), strconv.FormatBool(false), tmp61, false)
+		return true
+//line ast/basic_test.gom:47
+	}
+//line ast/basic_test.gom:45
+	Inspect(tmp59, tmp65)
 //line ast/basic_test.gom:54
-	tmp62 := objectPos(found, struct{}{})
+	tmp66 := rt.RefGet[int64](enterCount)
 //line ast/basic_test.gom:54
-	testutil.AssertEq(t, rt.Equal(tmp62, token.NoPos), strconv.FormatInt(int64(tmp62), 10), strconv.FormatInt(int64(token.NoPos), 10), tmp62, token.NoPos)
+	testutil.AssertEq(t, tmp66 == 3, strconv.FormatInt(tmp66, 10), strconv.FormatInt(3, 10), tmp66, 3)
+//line ast/basic_test.gom:55
+	tmp67 := rt.RefGet[int64](nilCount)
+//line ast/basic_test.gom:55
+	testutil.AssertEq(t, tmp67 == 3, strconv.FormatInt(tmp67, 10), strconv.FormatInt(3, 10), tmp67, 3)
 //line ast/basic_test.gom:39
 }
 
-//line ast/basic_test.gom:57
-func TestUnparenRemovesNestedParens(t *testing.T) {
 //line ast/basic_test.gom:58
-	tmp63 := testPos(8)
-//line ast/basic_test.gom:58
-	tmp64 := rt.Nil[*Object]()
-//line ast/basic_test.gom:58
-	tmp65 := Ident{NamePos: tmp63, Name: "x", Obj: tmp64}
-//line ast/basic_test.gom:58
-	x := rt.PtrMake[Ident](tmp65)
+func TestInspectFalseSkipsChildren(t *testing.T) {
 //line ast/basic_test.gom:59
-	tmp66 := testPos(7)
+	tmp68 := testPos(1)
 //line ast/basic_test.gom:59
-	tmp67 := Expr(Expr_ExprIdent{V0: x})
+	tmp69 := rt.Nil[*Object]()
 //line ast/basic_test.gom:59
-	tmp68 := testPos(9)
+	tmp70 := Ident{NamePos: tmp68, Name: "x", Obj: tmp69}
 //line ast/basic_test.gom:59
-	tmp69 := ParenExpr{Lparen: tmp66, X: tmp67, Rparen: tmp68}
-//line ast/basic_test.gom:59
-	p1 := rt.PtrMake[ParenExpr](tmp69)
+	x := rt.PtrMake[Ident](tmp70)
 //line ast/basic_test.gom:60
-	tmp70 := testPos(6)
+	tmp71 := testPos(5)
 //line ast/basic_test.gom:60
-	tmp71 := Expr(Expr_ExprParen{V0: p1})
+	tmp72 := rt.Nil[*Object]()
 //line ast/basic_test.gom:60
-	tmp72 := testPos(10)
+	tmp73 := Ident{NamePos: tmp71, Name: "y", Obj: tmp72}
 //line ast/basic_test.gom:60
-	tmp73 := ParenExpr{Lparen: tmp70, X: tmp71, Rparen: tmp72}
-//line ast/basic_test.gom:60
-	p2 := rt.PtrMake[ParenExpr](tmp73)
+	y := rt.PtrMake[Ident](tmp73)
 //line ast/basic_test.gom:61
-	tmp74 := Expr(Expr_ExprParen{V0: p2})
+	tmp74 := Expr(Expr_ExprIdent{V0: x})
 //line ast/basic_test.gom:61
-	got := Unparen(tmp74)
+	tmp75 := testPos(3)
+//line ast/basic_test.gom:61
+	tmp76 := Expr(Expr_ExprIdent{V0: y})
+//line ast/basic_test.gom:61
+	tmp77 := BinaryExpr{X: tmp74, OpPos: tmp75, Op: token.ADD, Y: tmp76}
+//line ast/basic_test.gom:61
+	bin := rt.PtrMake[BinaryExpr](tmp77)
 //line ast/basic_test.gom:62
-	tmp75 := ExprPos(got)
-//line ast/basic_test.gom:62
-	tmp76 := testPos(8)
-//line ast/basic_test.gom:62
-	testutil.AssertEq(t, rt.Equal(tmp75, tmp76), strconv.FormatInt(int64(tmp75), 10), strconv.FormatInt(int64(tmp76), 10), tmp75, tmp76)
-//line ast/basic_test.gom:57
+	enterCount := rt.RefNew[int64](0)
+//line ast/basic_test.gom:64
+	tmp78 := Expr(Expr_ExprBinary{V0: bin})
+//line ast/basic_test.gom:64
+	tmp79 := Node(Node_NodeExpr{V0: tmp78})
+//line ast/basic_test.gom:65
+	tmp83 := func(node option.Option[Node]) bool {
+//line ast/basic_test.gom:67
+		switch node.(type) {
+//line ast/basic_test.gom:67
+		case option.Option_Some[Node]:
+//line ast/basic_test.gom:67
+			tmp81 := rt.RefGet[int64](enterCount)
+//line ast/basic_test.gom:67
+			tmp82 := tmp81 + 1
+//line ast/basic_test.gom:67
+			rt.RefSet[int64](enterCount, tmp82)
+//line ast/basic_test.gom:67
+			_ = struct{}{}
+//line ast/basic_test.gom:67
+		case option.Option_None[Node]:
+//line ast/basic_test.gom:68
+			_ = struct{}{}
+//line ast/basic_test.gom:68
+		default:
+//line ast/basic_test.gom:66
+			panic(rt.InvalidVariant("Option", node))
+//line ast/basic_test.gom:67
+		}
+//line ast/basic_test.gom:70
+		return false
+//line ast/basic_test.gom:65
+	}
+//line ast/basic_test.gom:63
+	Inspect(tmp79, tmp83)
+//line ast/basic_test.gom:72
+	tmp84 := rt.RefGet[int64](enterCount)
+//line ast/basic_test.gom:72
+	testutil.AssertEq(t, tmp84 == 1, strconv.FormatInt(tmp84, 10), strconv.FormatInt(1, 10), tmp84, 1)
+//line ast/basic_test.gom:58
 }
 
-//line ast/basic_test.gom:65
-func TestGeneratedDetectorOnlyAcceptsExactMarker(t *testing.T) {
-//line ast/basic_test.gom:66
-	tmp77 := testPos(1)
-//line ast/basic_test.gom:66
-	tmp78 := Comment{Slash: tmp77, Text: "// Code generated by tool. DO NOT EDIT."}
-//line ast/basic_test.gom:66
-	c := rt.PtrMake[Comment](tmp78)
-//line ast/basic_test.gom:67
-	tmp79 := list.List[*Comment]{c}
-//line ast/basic_test.gom:67
-	tmp80 := sliceOfList[*Comment](tmp79)
-//line ast/basic_test.gom:67
-	tmp81 := CommentGroup{List: tmp80, GomNode: false}
-//line ast/basic_test.gom:67
-	g := rt.PtrMake[CommentGroup](tmp81)
-//line ast/basic_test.gom:68
-	tmp82 := testPos(30)
-//line ast/basic_test.gom:68
-	tmp83 := rt.Nil[*Object]()
-//line ast/basic_test.gom:68
-	tmp84 := Ident{NamePos: tmp82, Name: "main", Obj: tmp83}
-//line ast/basic_test.gom:68
-	name := rt.PtrMake[Ident](tmp84)
-//line ast/basic_test.gom:70
-	tmp85 := rt.Nil[*CommentGroup]()
-//line ast/basic_test.gom:71
-	tmp86 := testPos(20)
-//line ast/basic_test.gom:73
-	tmp87 := rt.Nil[[]Decl]()
-//line ast/basic_test.gom:74
-	tmp88 := testPos(20)
 //line ast/basic_test.gom:75
-	tmp89 := testPos(35)
+func TestPreorderStackReportsEnclosingNodes(t *testing.T) {
 //line ast/basic_test.gom:76
-	tmp90 := rt.Nil[*AstScope]()
+	tmp85 := testPos(1)
+//line ast/basic_test.gom:76
+	tmp86 := rt.Nil[*Object]()
+//line ast/basic_test.gom:76
+	tmp87 := Ident{NamePos: tmp85, Name: "x", Obj: tmp86}
+//line ast/basic_test.gom:76
+	x := rt.PtrMake[Ident](tmp87)
 //line ast/basic_test.gom:77
-	tmp91 := rt.Nil[[]*ImportSpec]()
+	tmp88 := testPos(5)
+//line ast/basic_test.gom:77
+	tmp89 := rt.Nil[*Object]()
+//line ast/basic_test.gom:77
+	tmp90 := Ident{NamePos: tmp88, Name: "y", Obj: tmp89}
+//line ast/basic_test.gom:77
+	y := rt.PtrMake[Ident](tmp90)
 //line ast/basic_test.gom:78
-	tmp92 := rt.Nil[[]*Ident]()
+	tmp91 := Expr(Expr_ExprIdent{V0: x})
+//line ast/basic_test.gom:78
+	tmp92 := testPos(3)
+//line ast/basic_test.gom:78
+	tmp93 := Expr(Expr_ExprIdent{V0: y})
+//line ast/basic_test.gom:78
+	tmp94 := BinaryExpr{X: tmp91, OpPos: tmp92, Op: token.ADD, Y: tmp93}
+//line ast/basic_test.gom:78
+	bin := rt.PtrMake[BinaryExpr](tmp94)
 //line ast/basic_test.gom:79
-	tmp93 := list.List[*CommentGroup]{g}
-//line ast/basic_test.gom:79
-	tmp94 := sliceOfList[*CommentGroup](tmp93)
-//line ast/basic_test.gom:69
-	tmp95 := File{Doc: tmp85, Package: tmp86, Name: name, Decls: tmp87, FileStart: tmp88, FileEnd: tmp89, Scope: tmp90, Imports: tmp91, Unresolved: tmp92, Comments: tmp94, GoVersion: ""}
-//line ast/basic_test.gom:69
-	file := rt.PtrMake[File](tmp95)
+	enterCount := rt.RefNew[int64](0)
+//line ast/basic_test.gom:80
+	stackSum := rt.RefNew[int64](0)
 //line ast/basic_test.gom:82
-	tmp96 := isGenerated(file)
+	tmp95 := Expr(Expr_ExprBinary{V0: bin})
 //line ast/basic_test.gom:82
-	testutil.AssertEq(t, tmp96 == true, strconv.FormatBool(tmp96), strconv.FormatBool(true), tmp96, true)
+	tmp96 := Node(Node_NodeExpr{V0: tmp95})
 //line ast/basic_test.gom:83
-	tmp97 := testPos(1)
-//line ast/basic_test.gom:83
-	tmp98 := Comment{Slash: tmp97, Text: "// Code generated by tool."}
-//line ast/basic_test.gom:83
-	bad := rt.PtrMake[Comment](tmp98)
+	tmp97 := rt.Nil[[]Node]()
 //line ast/basic_test.gom:84
-	tmp99 := list.List[*Comment]{bad}
-//line ast/basic_test.gom:84
-	tmp100 := sliceOfList[*Comment](tmp99)
-//line ast/basic_test.gom:84
-	tmp101 := CommentGroup{List: tmp100, GomNode: false}
-//line ast/basic_test.gom:84
-	badg := rt.PtrMake[CommentGroup](tmp101)
+	tmp103 := func(node Node, stack []Node) bool {
+//line ast/basic_test.gom:85
+		tmp98 := rt.RefGet[int64](enterCount)
+//line ast/basic_test.gom:85
+		tmp99 := tmp98 + 1
+//line ast/basic_test.gom:85
+		rt.RefSet[int64](enterCount, tmp99)
 //line ast/basic_test.gom:86
-	tmp102 := rt.Nil[*CommentGroup]()
+		tmp100 := rt.RefGet[int64](stackSum)
+//line ast/basic_test.gom:86
+		tmp101 := rt.SliceLen[Node](stack)
+//line ast/basic_test.gom:86
+		tmp102 := tmp100 + tmp101
+//line ast/basic_test.gom:86
+		rt.RefSet[int64](stackSum, tmp102)
 //line ast/basic_test.gom:87
-	tmp103 := testPos(20)
+		return true
+//line ast/basic_test.gom:84
+	}
+//line ast/basic_test.gom:81
+	PreorderStack(tmp96, tmp97, tmp103)
 //line ast/basic_test.gom:89
-	tmp104 := rt.Nil[[]Decl]()
+	tmp104 := rt.RefGet[int64](enterCount)
+//line ast/basic_test.gom:89
+	testutil.AssertEq(t, tmp104 == 3, strconv.FormatInt(tmp104, 10), strconv.FormatInt(3, 10), tmp104, 3)
 //line ast/basic_test.gom:90
-	tmp105 := testPos(20)
-//line ast/basic_test.gom:91
-	tmp106 := testPos(35)
-//line ast/basic_test.gom:92
-	tmp107 := rt.Nil[*AstScope]()
-//line ast/basic_test.gom:93
-	tmp108 := rt.Nil[[]*ImportSpec]()
-//line ast/basic_test.gom:94
-	tmp109 := rt.Nil[[]*Ident]()
-//line ast/basic_test.gom:95
-	tmp110 := list.List[*CommentGroup]{badg}
-//line ast/basic_test.gom:95
-	tmp111 := sliceOfList[*CommentGroup](tmp110)
-//line ast/basic_test.gom:85
-	tmp112 := File{Doc: tmp102, Package: tmp103, Name: name, Decls: tmp104, FileStart: tmp105, FileEnd: tmp106, Scope: tmp107, Imports: tmp108, Unresolved: tmp109, Comments: tmp111, GoVersion: ""}
-//line ast/basic_test.gom:85
-	badfile := rt.PtrMake[File](tmp112)
-//line ast/basic_test.gom:98
-	tmp113 := isGenerated(badfile)
-//line ast/basic_test.gom:98
-	testutil.AssertEq(t, tmp113 == false, strconv.FormatBool(tmp113), strconv.FormatBool(false), tmp113, false)
-//line ast/basic_test.gom:65
+	tmp105 := rt.RefGet[int64](stackSum)
+//line ast/basic_test.gom:90
+	testutil.AssertEq(t, tmp105 == 2, strconv.FormatInt(tmp105, 10), strconv.FormatInt(2, 10), tmp105, 2)
+//line ast/basic_test.gom:75
+}
+
+//line ast/basic_test.gom:108
+func TestPackagePreorderUsesSortedFilenames(t *testing.T) {
+//line ast/basic_test.gom:109
+	files := rt.MapMake[string, *File]()
+//line ast/basic_test.gom:110
+	tmp114 := testPos(30)
+//line ast/basic_test.gom:110
+	tmp115 := packageTestFile(tmp114)
+//line ast/basic_test.gom:110
+	rt.MapSet[string, *File](files, "z.go", tmp115)
+//line ast/basic_test.gom:111
+	tmp116 := testPos(10)
+//line ast/basic_test.gom:111
+	tmp117 := packageTestFile(tmp116)
+//line ast/basic_test.gom:111
+	rt.MapSet[string, *File](files, "a.go", tmp117)
+//line ast/basic_test.gom:112
+	tmp118 := testPos(20)
+//line ast/basic_test.gom:112
+	tmp119 := packageTestFile(tmp118)
+//line ast/basic_test.gom:112
+	rt.MapSet[string, *File](files, "m.go", tmp119)
+//line ast/basic_test.gom:113
+	tmp120 := rt.Nil[*AstScope]()
+//line ast/basic_test.gom:113
+	tmp121 := rt.MapMake[string, *Object]()
+//line ast/basic_test.gom:113
+	tmp122 := Package{Name: "p", Scope: tmp120, Imports: tmp121, Files: files}
+//line ast/basic_test.gom:113
+	pkg := rt.PtrMake[Package](tmp122)
+//line ast/basic_test.gom:115
+	tmp123 := Node(Node_NodePackage{V0: pkg})
+//line ast/basic_test.gom:115
+	tmp124 := PreorderList(tmp123)
+//line ast/basic_test.gom:116
+	tmp128 := func(node Node) option.Option[token.Pos] {
+//line ast/basic_test.gom:118
+		switch v := node.(type) {
+//line ast/basic_test.gom:118
+		case Node_NodeComment:
+//line ast/basic_test.gom:119
+			return option.Option_None[token.Pos]{}
+//line ast/basic_test.gom:118
+		case Node_NodeCommentGroup:
+//line ast/basic_test.gom:119
+			return option.Option_None[token.Pos]{}
+//line ast/basic_test.gom:118
+		case Node_NodeField:
+//line ast/basic_test.gom:119
+			return option.Option_None[token.Pos]{}
+//line ast/basic_test.gom:118
+		case Node_NodeFieldList:
+//line ast/basic_test.gom:119
+			return option.Option_None[token.Pos]{}
+//line ast/basic_test.gom:118
+		case Node_NodeExpr:
+//line ast/basic_test.gom:119
+			return option.Option_None[token.Pos]{}
+//line ast/basic_test.gom:118
+		case Node_NodeStmt:
+//line ast/basic_test.gom:119
+			return option.Option_None[token.Pos]{}
+//line ast/basic_test.gom:118
+		case Node_NodeSpec:
+//line ast/basic_test.gom:119
+			return option.Option_None[token.Pos]{}
+//line ast/basic_test.gom:118
+		case Node_NodeDecl:
+//line ast/basic_test.gom:119
+			return option.Option_None[token.Pos]{}
+//line ast/basic_test.gom:118
+		case Node_NodeFile:
+//line ast/basic_test.gom:118
+			tmp127 := rt.PtrGet[File](v.V0)
+//line ast/basic_test.gom:118
+			return option.Option_Some[token.Pos]{V0: tmp127.Package}
+//line ast/basic_test.gom:118
+		case Node_NodePackage:
+//line ast/basic_test.gom:119
+			return option.Option_None[token.Pos]{}
+//line ast/basic_test.gom:119
+		default:
+//line ast/basic_test.gom:117
+			panic(rt.InvalidVariant("Node", node))
+//line ast/basic_test.gom:118
+		}
+//line ast/basic_test.gom:116
+	}
+//line ast/basic_test.gom:116
+	positions := list.FilterMap[Node, token.Pos](tmp128, tmp124)
+//line ast/basic_test.gom:121
+	tmp129 := testPos(10)
+//line ast/basic_test.gom:121
+	tmp130 := testPos(20)
+//line ast/basic_test.gom:121
+	tmp131 := testPos(30)
+//line ast/basic_test.gom:121
+	tmp132 := list.List[token.Pos]{tmp129, tmp130, tmp131}
+//line ast/basic_test.gom:121
+	testutil.AssertEq(t, gomEq26cd81148(positions, tmp132), gomShow26cd81148(positions), gomShow26cd81148(tmp132), positions, tmp132)
+//line ast/basic_test.gom:108
+}
+
+//line ast/basic_test.gom:124
+func TestScopeInsertLookupAndObjectPosition(t *testing.T) {
+//line ast/basic_test.gom:125
+	tmp133 := rt.Nil[*AstScope]()
+//line ast/basic_test.gom:125
+	scope := newScope(tmp133)
+//line ast/basic_test.gom:126
+	tmp134 := testPos(42)
+//line ast/basic_test.gom:126
+	tmp135 := rt.Nil[*Object]()
+//line ast/basic_test.gom:126
+	tmp136 := Ident{NamePos: tmp134, Name: "x", Obj: tmp135}
+//line ast/basic_test.gom:126
+	x := rt.PtrMake[Ident](tmp136)
+//line ast/basic_test.gom:129
+	tmp137 := rt.Nil[*CommentGroup]()
+//line ast/basic_test.gom:130
+	tmp138 := list.List[*Ident]{x}
+//line ast/basic_test.gom:130
+	tmp139 := sliceOfList[*Ident](tmp138)
+//line ast/basic_test.gom:131
+	tmp140 := option.Option[Expr](option.Option_None[Expr]{})
+//line ast/basic_test.gom:132
+	tmp141 := rt.Nil[[]Expr]()
+//line ast/basic_test.gom:133
+	tmp142 := rt.Nil[*CommentGroup]()
+//line ast/basic_test.gom:128
+	tmp143 := ValueSpec{Doc: tmp137, Names: tmp139, Type: tmp140, Values: tmp141, Comment: tmp142}
+//line ast/basic_test.gom:128
+	rt.PtrMake[ValueSpec](tmp143)
+//line ast/basic_test.gom:135
+	tmp144 := objKindVar(struct{}{})
+//line ast/basic_test.gom:135
+	obj := newObj(tmp144, "x")
+//line ast/basic_test.gom:136
+	inserted := ScopeInsert(scope, obj)
+//line ast/basic_test.gom:137
+	tmp145 := rt.PtrIsNil[Object](inserted)
+//line ast/basic_test.gom:137
+	testutil.AssertEq(t, tmp145 == true, strconv.FormatBool(tmp145), strconv.FormatBool(true), tmp145, true)
+//line ast/basic_test.gom:138
+	found := ScopeLookup(scope, "x")
+//line ast/basic_test.gom:139
+	tmp146 := rt.PtrIsNil[Object](found)
+//line ast/basic_test.gom:139
+	testutil.AssertEq(t, tmp146 == false, strconv.FormatBool(tmp146), strconv.FormatBool(false), tmp146, false)
+//line ast/basic_test.gom:140
+	tmp147 := objectPos(found, struct{}{})
+//line ast/basic_test.gom:140
+	testutil.AssertEq(t, rt.Equal(tmp147, token.NoPos), strconv.FormatInt(int64(tmp147), 10), strconv.FormatInt(int64(token.NoPos), 10), tmp147, token.NoPos)
+//line ast/basic_test.gom:124
+}
+
+//line ast/basic_test.gom:143
+func TestUnparenRemovesNestedParens(t *testing.T) {
+//line ast/basic_test.gom:144
+	tmp148 := testPos(8)
+//line ast/basic_test.gom:144
+	tmp149 := rt.Nil[*Object]()
+//line ast/basic_test.gom:144
+	tmp150 := Ident{NamePos: tmp148, Name: "x", Obj: tmp149}
+//line ast/basic_test.gom:144
+	x := rt.PtrMake[Ident](tmp150)
+//line ast/basic_test.gom:145
+	tmp151 := testPos(7)
+//line ast/basic_test.gom:145
+	tmp152 := Expr(Expr_ExprIdent{V0: x})
+//line ast/basic_test.gom:145
+	tmp153 := testPos(9)
+//line ast/basic_test.gom:145
+	tmp154 := ParenExpr{Lparen: tmp151, X: tmp152, Rparen: tmp153}
+//line ast/basic_test.gom:145
+	p1 := rt.PtrMake[ParenExpr](tmp154)
+//line ast/basic_test.gom:146
+	tmp155 := testPos(6)
+//line ast/basic_test.gom:146
+	tmp156 := Expr(Expr_ExprParen{V0: p1})
+//line ast/basic_test.gom:146
+	tmp157 := testPos(10)
+//line ast/basic_test.gom:146
+	tmp158 := ParenExpr{Lparen: tmp155, X: tmp156, Rparen: tmp157}
+//line ast/basic_test.gom:146
+	p2 := rt.PtrMake[ParenExpr](tmp158)
+//line ast/basic_test.gom:147
+	tmp159 := Expr(Expr_ExprParen{V0: p2})
+//line ast/basic_test.gom:147
+	got := Unparen(tmp159)
+//line ast/basic_test.gom:148
+	tmp160 := ExprPos(got)
+//line ast/basic_test.gom:148
+	tmp161 := testPos(8)
+//line ast/basic_test.gom:148
+	testutil.AssertEq(t, rt.Equal(tmp160, tmp161), strconv.FormatInt(int64(tmp160), 10), strconv.FormatInt(int64(tmp161), 10), tmp160, tmp161)
+//line ast/basic_test.gom:143
+}
+
+//line ast/basic_test.gom:151
+func TestGeneratedDetectorOnlyAcceptsExactMarker(t *testing.T) {
+//line ast/basic_test.gom:152
+	tmp162 := testPos(1)
+//line ast/basic_test.gom:152
+	tmp163 := Comment{Slash: tmp162, Text: "// Code generated by tool. DO NOT EDIT."}
+//line ast/basic_test.gom:152
+	c := rt.PtrMake[Comment](tmp163)
+//line ast/basic_test.gom:153
+	tmp164 := list.List[*Comment]{c}
+//line ast/basic_test.gom:153
+	tmp165 := sliceOfList[*Comment](tmp164)
+//line ast/basic_test.gom:153
+	tmp166 := CommentGroup{List: tmp165, GomNode: false}
+//line ast/basic_test.gom:153
+	g := rt.PtrMake[CommentGroup](tmp166)
+//line ast/basic_test.gom:154
+	tmp167 := testPos(30)
+//line ast/basic_test.gom:154
+	tmp168 := rt.Nil[*Object]()
+//line ast/basic_test.gom:154
+	tmp169 := Ident{NamePos: tmp167, Name: "main", Obj: tmp168}
+//line ast/basic_test.gom:154
+	name := rt.PtrMake[Ident](tmp169)
+//line ast/basic_test.gom:157
+	tmp170 := rt.Nil[*CommentGroup]()
+//line ast/basic_test.gom:158
+	tmp171 := testPos(20)
+//line ast/basic_test.gom:160
+	tmp172 := rt.Nil[[]Decl]()
+//line ast/basic_test.gom:161
+	tmp173 := testPos(20)
+//line ast/basic_test.gom:162
+	tmp174 := testPos(35)
+//line ast/basic_test.gom:163
+	tmp175 := rt.Nil[*AstScope]()
+//line ast/basic_test.gom:164
+	tmp176 := rt.Nil[[]*ImportSpec]()
+//line ast/basic_test.gom:165
+	tmp177 := rt.Nil[[]*Ident]()
+//line ast/basic_test.gom:166
+	tmp178 := list.List[*CommentGroup]{g}
+//line ast/basic_test.gom:166
+	tmp179 := sliceOfList[*CommentGroup](tmp178)
+//line ast/basic_test.gom:156
+	tmp180 := File{Doc: tmp170, Package: tmp171, Name: name, Decls: tmp172, FileStart: tmp173, FileEnd: tmp174, Scope: tmp175, Imports: tmp176, Unresolved: tmp177, Comments: tmp179, GoVersion: ""}
+//line ast/basic_test.gom:156
+	file := rt.PtrMake[File](tmp180)
+//line ast/basic_test.gom:169
+	tmp181 := isGenerated(file)
+//line ast/basic_test.gom:169
+	testutil.AssertEq(t, tmp181 == true, strconv.FormatBool(tmp181), strconv.FormatBool(true), tmp181, true)
+//line ast/basic_test.gom:170
+	tmp182 := testPos(1)
+//line ast/basic_test.gom:170
+	tmp183 := Comment{Slash: tmp182, Text: "// Code generated by tool."}
+//line ast/basic_test.gom:170
+	bad := rt.PtrMake[Comment](tmp183)
+//line ast/basic_test.gom:171
+	tmp184 := list.List[*Comment]{bad}
+//line ast/basic_test.gom:171
+	tmp185 := sliceOfList[*Comment](tmp184)
+//line ast/basic_test.gom:171
+	tmp186 := CommentGroup{List: tmp185, GomNode: false}
+//line ast/basic_test.gom:171
+	badg := rt.PtrMake[CommentGroup](tmp186)
+//line ast/basic_test.gom:174
+	tmp187 := rt.Nil[*CommentGroup]()
+//line ast/basic_test.gom:175
+	tmp188 := testPos(20)
+//line ast/basic_test.gom:177
+	tmp189 := rt.Nil[[]Decl]()
+//line ast/basic_test.gom:178
+	tmp190 := testPos(20)
+//line ast/basic_test.gom:179
+	tmp191 := testPos(35)
+//line ast/basic_test.gom:180
+	tmp192 := rt.Nil[*AstScope]()
+//line ast/basic_test.gom:181
+	tmp193 := rt.Nil[[]*ImportSpec]()
+//line ast/basic_test.gom:182
+	tmp194 := rt.Nil[[]*Ident]()
+//line ast/basic_test.gom:183
+	tmp195 := list.List[*CommentGroup]{badg}
+//line ast/basic_test.gom:183
+	tmp196 := sliceOfList[*CommentGroup](tmp195)
+//line ast/basic_test.gom:173
+	tmp197 := File{Doc: tmp187, Package: tmp188, Name: name, Decls: tmp189, FileStart: tmp190, FileEnd: tmp191, Scope: tmp192, Imports: tmp193, Unresolved: tmp194, Comments: tmp196, GoVersion: ""}
+//line ast/basic_test.gom:173
+	badfile := rt.PtrMake[File](tmp197)
+//line ast/basic_test.gom:186
+	tmp198 := isGenerated(badfile)
+//line ast/basic_test.gom:186
+	testutil.AssertEq(t, tmp198 == false, strconv.FormatBool(tmp198), strconv.FormatBool(false), tmp198, false)
+//line ast/basic_test.gom:151
 }
 
 //line ast/basic_test.gom:36
@@ -362,4 +690,29 @@ func gomShow16cd81148(v list.List[string]) string {
 //line ast/basic_test.gom:36
 	return sb.String()
 //line ast/basic_test.gom:36
+}
+
+//line ast/basic_test.gom:121
+func gomShow26cd81148(v list.List[token.Pos]) string {
+//line ast/basic_test.gom:121
+	var sb strings.Builder
+//line ast/basic_test.gom:121
+	sb.WriteByte('[')
+//line ast/basic_test.gom:121
+	for i, e := range v {
+//line ast/basic_test.gom:121
+		if i > 0 {
+//line ast/basic_test.gom:121
+			sb.WriteString(", ")
+//line ast/basic_test.gom:121
+		}
+//line ast/basic_test.gom:121
+		sb.WriteString("" + "(" + strconv.FormatInt(int64(e), 10) + ")")
+//line ast/basic_test.gom:121
+	}
+//line ast/basic_test.gom:121
+	sb.WriteByte(']')
+//line ast/basic_test.gom:121
+	return sb.String()
+//line ast/basic_test.gom:121
 }

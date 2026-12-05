@@ -4,181 +4,267 @@ type alias FilterFn = String -> Bool
 
 fn export_filter (name: String) -> Bool = is_exported name
 
+fn slice_filter (f: a -> Bool) (xs: Go.Slice a) -> Go.Slice a =
+  xs |> Go.Slice.to_list |> List.filter f |> slice_of_list
+
 fn filter_ident_list (xs: Go.Slice (Ptr Ident)) (f: FilterFn) -> Go.Slice (Ptr Ident) =
-  filter_slice xs (fn x -> f ((Ptr.get x).name))
+  slice_filter (fn x -> f ((Ptr.get x).name)) xs
 
 fn field_name (x: Expr) -> Ptr Ident = match x {
   ExprIdent t -> t
-  ExprSelector t ->
-    (match (Ptr.get t).x {
-      ExprIdent _ -> (Ptr.get t).sel
-      _ -> Go.nil ()
-    })
+  ExprSelector t -> match (Ptr.get t).x {
+    ExprIdent _ -> (Ptr.get t).sel
+    _ -> Go.nil ()
+  }
   ExprStar t -> field_name ((Ptr.get t).x)
   _ -> Go.nil ()
 }
 
-fn filter_field_list (fields: Ptr FieldList) (filter: FilterFn) (export: Bool) -> Bool =
-  if Ptr.is_nil fields { false } else {
-    let removed = Ref.new false
-    let fv = Ptr.get fields
-    let original_len = Go.Slice.length fv.list
-    let kept = filter_slice fv.list (fn field -> {
-      let x = Ptr.get field
-      let keep_field =
-        if Go.Slice.length x.names == 0 {
-          let name = field_name x.type_
-          not (Ptr.is_nil name) && filter ((Ptr.get name).name)
-        } else {
-          let n = Go.Slice.length x.names
-          let names = filter_ident_list x.names filter
-          set_field_names field names
-          if Go.Slice.length names < n { Ref.set removed true } else { () }
-          Go.Slice.length names > 0
-        }
-      if keep_field && export { ignore (filter_type x.type_ filter export) } else { () }
-      keep_field
-    })
-    set_field_list_list fields kept
-    if Go.Slice.length kept < original_len { Ref.set removed true } else { () }
-    Ref.get removed
-  }
+fn filter_type_when_export (typ: Expr) (f: FilterFn) (export: Bool) -> Expr = if export {
+  let (filtered, _keep) = filter_type typ f export
+  filtered
+} else { typ }
 
-fn filter_composite_lit (lit: Ptr CompositeLit) (filter: FilterFn) (export: Bool) -> Unit = {
+fn filter_field_list_items (items: List (Ptr Field)) (filter: FilterFn) (export: Bool) -> (
+  List (Ptr Field),
+  Bool,
+) = match items {
+  [] -> ([], false)
+  [field, ..rest] -> {
+    let (rest_fields, rest_removed) = filter_field_list_items rest filter export
+    let x = Ptr.get field
+    if Go.Slice.length x.names == 0 {
+      let name = field_name x.type_
+      if not (Ptr.is_nil name) && filter ((Ptr.get name).name) {
+        let filtered_type = filter_type_when_export x.type_ filter export
+        (List.cons (Ptr.make { x with type_ = filtered_type }) rest_fields, rest_removed)
+      } else { (rest_fields, true) }
+    } else {
+      let names = filter_ident_list x.names filter
+      let removed_names = Go.Slice.length names < Go.Slice.length x.names
+      if Go.Slice.length names > 0 {
+        let filtered_type = filter_type_when_export x.type_ filter export
+        (
+          List.cons (Ptr.make { x with names = names, type_ = filtered_type }) rest_fields,
+          rest_removed || removed_names,
+        )
+      } else { (rest_fields, true) }
+    }
+  }
+}
+
+fn filter_field_list (fields: Ptr FieldList) (filter: FilterFn) (export: Bool) -> (
+  Ptr FieldList,
+  Bool,
+) = if Ptr.is_nil fields { (fields, false) } else {
+  let fv = Ptr.get fields
+  let (items, removed) = filter_field_list_items (Go.Slice.to_list fv.list) filter export
+  (Ptr.make { fv with list = slice_of_list items }, removed)
+}
+
+fn filter_composite_lit (lit: Ptr CompositeLit) (filter: FilterFn) (export: Bool) -> Ptr CompositeLit = {
   let x = Ptr.get lit
   let n = Go.Slice.length x.elts
   let elts = filter_expr_list x.elts filter export
-  set_composite_elts lit elts
-  if Go.Slice.length elts < n { set_composite_incomplete lit true } else { () }
+  Ptr.make { x with elts = elts, incomplete = x.incomplete || Go.Slice.length elts < n }
+}
+
+fn filter_expr_item (exp: Expr) (filter: FilterFn) (export: Bool) -> Option Expr = match exp {
+  ExprCompositeLit x -> Some (ExprCompositeLit (filter_composite_lit x filter export))
+  ExprKeyValue x -> {
+    let xv = Ptr.get x
+    let key_ok = match xv.key {
+      ExprIdent ident -> filter ((Ptr.get ident).name)
+      _ -> true
+    }
+    if not key_ok { None } else {
+      let value = match xv.value {
+        ExprCompositeLit lit -> ExprCompositeLit (filter_composite_lit lit filter export)
+        _ -> xv.value
+      }
+      Some (ExprKeyValue (Ptr.make { xv with value = value }))
+    }
+  }
+  _ -> Some exp
 }
 
 fn filter_expr_list (xs: Go.Slice Expr) (filter: FilterFn) (export: Bool) -> Go.Slice Expr =
-  filter_slice xs (fn (exp: Expr) -> {
-    let keep = match exp {
-      ExprCompositeLit x -> {
-        filter_composite_lit x filter export
-        true
-      }
-      ExprKeyValue x -> {
-        let xv = Ptr.get x
-        let key_ok = match xv.key {
-          ExprIdent ident -> filter ((Ptr.get ident).name)
-          _ -> true
-        }
-        if key_ok {
-          match xv.value {
-            ExprCompositeLit lit -> filter_composite_lit lit filter export
-            _ -> ()
-          }
-        } else { () }
-        key_ok
-      }
-      _ -> true
-    }
-    keep
-  })
+  xs
+  |> Go.Slice.to_list
+  |> List.filter_map (fn exp -> filter_expr_item exp filter export)
+  |> slice_of_list
 
-fn filter_param_list (fields: Ptr FieldList) (filter: FilterFn) (export: Bool) -> Bool =
-  if Ptr.is_nil fields { false } else {
-    Go.Slice.fold ((Ptr.get fields).list) (fn acc field ->
-      acc || filter_type ((Ptr.get field).type_) filter export
-    ) false
+fn filter_param_list_items (items: List (Ptr Field)) (filter: FilterFn) (export: Bool) -> (
+  List (Ptr Field),
+  Bool,
+) = match items {
+  [] -> ([], false)
+  [field, ..rest] -> {
+    let (rest_fields, rest_has_match) = filter_param_list_items rest filter export
+    let x = Ptr.get field
+    let (filtered_type, has_match) = filter_type x.type_ filter export
+    (List.cons (Ptr.make { x with type_ = filtered_type }) rest_fields, has_match || rest_has_match)
   }
+}
 
-fn filter_type (typ: Expr) (f: FilterFn) (export: Bool) -> Bool = match typ {
-  ExprIdent t -> f ((Ptr.get t).name)
-  ExprParen t -> filter_type ((Ptr.get t).x) f export
-  ExprArrayType t -> filter_type ((Ptr.get t).elt) f export
+fn filter_param_list (fields: Ptr FieldList) (filter: FilterFn) (export: Bool) -> (
+  Ptr FieldList,
+  Bool,
+) = if Ptr.is_nil fields { (fields, false) } else {
+  let fv = Ptr.get fields
+  let (items, has_match) = filter_param_list_items (Go.Slice.to_list fv.list) filter export
+  (Ptr.make { fv with list = slice_of_list items }, has_match)
+}
+
+fn field_list_has_fields (fields: Ptr FieldList) -> Bool =
+  not (Ptr.is_nil fields) && Go.Slice.length ((Ptr.get fields).list) > 0
+
+fn filter_type (typ: Expr) (f: FilterFn) (export: Bool) -> (Expr, Bool) = match typ {
+  ExprIdent t -> (typ, f ((Ptr.get t).name))
+  ExprParen t -> {
+    let tv = Ptr.get t
+    let (x, has_match) = filter_type tv.x f export
+    (ExprParen (Ptr.make { tv with x = x }), has_match)
+  }
+  ExprArrayType t -> {
+    let tv = Ptr.get t
+    let (elt, has_match) = filter_type tv.elt f export
+    (ExprArrayType (Ptr.make { tv with elt = elt }), has_match)
+  }
   ExprStructType t -> {
     let tv = Ptr.get t
-    if filter_field_list tv.fields f export { set_struct_incomplete t true } else { () }
-    not (Ptr.is_nil tv.fields) && Go.Slice.length ((Ptr.get tv.fields).list) > 0
+    let (fields, removed) = filter_field_list tv.fields f export
+    let incomplete = tv.incomplete || removed
+    (
+      ExprStructType (Ptr.make { tv with fields = fields, incomplete = incomplete }),
+      field_list_has_fields fields,
+    )
   }
   ExprFuncType t -> {
     let tv = Ptr.get t
-    let b1 = filter_param_list tv.params f export
-    let b2 = filter_param_list tv.results f export
-    b1 || b2
+    let (params, has_param_match) = filter_param_list tv.params f export
+    let (results, has_result_match) = filter_param_list tv.results f export
+    (
+      ExprFuncType (Ptr.make { tv with params = params, results = results }),
+      has_param_match || has_result_match,
+    )
   }
   ExprInterfaceType t -> {
     let tv = Ptr.get t
-    if filter_field_list tv.methods f export { set_interface_incomplete t true } else { () }
-    not (Ptr.is_nil tv.methods) && Go.Slice.length ((Ptr.get tv.methods).list) > 0
+    let (methods, removed) = filter_field_list tv.methods f export
+    let incomplete = tv.incomplete || removed
+    (
+      ExprInterfaceType (Ptr.make { tv with methods = methods, incomplete = incomplete }),
+      field_list_has_fields methods,
+    )
   }
   ExprMapType t -> {
     let tv = Ptr.get t
-    (filter_type tv.key f export) || (filter_type tv.value f export)
+    let (key, has_key_match) = filter_type tv.key f export
+    let (value, has_value_match) = filter_type tv.value f export
+    (ExprMapType (Ptr.make { tv with key = key, value = value }), has_key_match || has_value_match)
   }
-  ExprChanType t -> filter_type ((Ptr.get t).value) f export
-  _ -> false
+  ExprChanType t -> {
+    let tv = Ptr.get t
+    let (value, has_match) = filter_type tv.value f export
+    (ExprChanType (Ptr.make { tv with value = value }), has_match)
+  }
+  _ -> (typ, false)
 }
 
-fn filter_type_option (typ: Option Expr) (f: FilterFn) (export: Bool) -> Bool = match typ {
-  Some t -> filter_type t f export
-  None -> false
+fn filter_type_option (typ: Option Expr) (f: FilterFn) (export: Bool) -> (Option Expr, Bool) = match typ {
+  Some t -> { let (filtered, has_match) = filter_type t f export; (Some filtered, has_match) }
+  None -> (None, false)
 }
 
-fn filter_spec (spec: Spec) (f: FilterFn) (export: Bool) -> Bool = match spec {
+fn filter_spec (spec: Spec) (f: FilterFn) (export: Bool) -> (Spec, Bool) = match spec {
   SpecValue s -> {
     let sv = Ptr.get s
     let names = filter_ident_list sv.names f
     let values = filter_expr_list sv.values f export
-    set_value_spec_names s names
-    set_value_spec_values s values
     if Go.Slice.length names > 0 {
-      if export { ignore (filter_type_option sv.type_ f export) } else { () }
-      true
-    } else { false }
+      let typ = if export {
+        let (filtered, _has_match) = filter_type_option sv.type_ f export
+        filtered
+      } else { sv.type_ }
+      (SpecValue (Ptr.make { sv with names = names, values = values, type_ = typ }), true)
+    } else { (spec, false) }
   }
   SpecType s -> {
     let sv = Ptr.get s
     if f ((Ptr.get sv.name).name) {
-      if export { ignore (filter_type sv.type_ f export) } else { () }
-      true
+      if export {
+        let (typ, _has_match) = filter_type sv.type_ f export
+        (SpecType (Ptr.make { sv with type_ = typ }), true)
+      } else { (spec, true) }
     } else {
-      if not export { filter_type sv.type_ f export } else { false }
+      if not export {
+        let (typ, has_match) = filter_type sv.type_ f export
+        (SpecType (Ptr.make { sv with type_ = typ }), has_match)
+      } else { (spec, false) }
     }
   }
-  _ -> false
+  _ -> (spec, false)
+}
+
+fn filter_spec_list_items (items: List Spec) (f: FilterFn) (export: Bool) -> List Spec = match items {
+  [] -> []
+  [spec, ..rest] -> {
+    let (filtered, keep) = filter_spec spec f export
+    let rest_filtered = filter_spec_list_items rest f export
+    if keep { List.cons filtered rest_filtered } else { rest_filtered }
+  }
 }
 
 fn filter_spec_list (xs: Go.Slice Spec) (f: FilterFn) (export: Bool) -> Go.Slice Spec =
-  filter_slice xs (fn spec -> filter_spec spec f export)
+  slice_of_list (filter_spec_list_items (Go.Slice.to_list xs) f export)
 
-fn filter_decl (decl: Decl) (f: FilterFn) (export: Bool) -> Bool = match decl {
+fn filter_decl (decl: Decl) (f: FilterFn) (export: Bool) -> (Decl, Bool) = match decl {
   DeclGen d -> {
     let dv = Ptr.get d
     let specs = filter_spec_list dv.specs f export
-    set_gen_decl_specs d specs
-    Go.Slice.length specs > 0
+    (DeclGen (Ptr.make { dv with specs = specs }), Go.Slice.length specs > 0)
   }
-  DeclFunc d -> {
-    let dv = Ptr.get d
-    let name = Ptr.get dv.name
-    f name.name
-  }
-  _ -> false
+  DeclFunc d -> { let dv = Ptr.get d; let name = Ptr.get dv.name; (decl, f name.name) }
+  _ -> (decl, false)
 }
 
-fn filter_file (src: Ptr File) (f: FilterFn) (export: Bool) -> Bool = {
+fn filter_decl_items (items: List Decl) (f: FilterFn) (export: Bool) -> List Decl = match items {
+  [] -> []
+  [decl, ..rest] -> {
+    let (filtered, keep) = filter_decl decl f export
+    let rest_filtered = filter_decl_items rest f export
+    if keep { List.cons filtered rest_filtered } else { rest_filtered }
+  }
+}
+
+fn filter_file (src: Ptr File) (f: FilterFn) (export: Bool) -> (Ptr File, Bool) = {
   let sv = Ptr.get src
-  let decls = filter_slice sv.decls (fn decl -> filter_decl decl f export)
-  set_file_decls src decls
-  Go.Slice.length decls > 0
+  let decls = slice_of_list (filter_decl_items (Go.Slice.to_list sv.decls) f export)
+  (Ptr.make { sv with decls = decls }, Go.Slice.length decls > 0)
 }
 
-fn filter_file_exported (src: Ptr File) -> Bool = filter_file src export_filter true
-fn filter_file_general (src: Ptr File) (f: FilterFn) -> Bool = filter_file src f false
+fn filter_file_exported (src: Ptr File) -> (Ptr File, Bool) = filter_file src export_filter true
 
-fn filter_decl_general (decl: Decl) (f: FilterFn) -> Bool = filter_decl decl f false
+fn filter_file_general (src: Ptr File) (f: FilterFn) -> (Ptr File, Bool) = filter_file src f false
 
-fn filter_package (pkg: Ptr Package) (f: FilterFn) (export: Bool) -> Bool = {
-  let entries = map_string_entries ((Ptr.get pkg).files)
-  List.fold (fn acc entry -> {
-    let (_name, file) = entry
-    if filter_file file f export { true } else { acc }
-  }) false entries
+fn filter_decl_general (decl: Decl) (f: FilterFn) -> (Decl, Bool) = filter_decl decl f false
+
+fn filter_package (pkg: Ptr Package) (f: FilterFn) (export: Bool) -> (Ptr Package, Bool) = {
+  let pv = Ptr.get pkg
+  let files: Go.Map String (Ptr File) = Go.Map.make ()
+  let has_decls = Ref.new false
+  for entry in map_string_entries pv.files {
+    let (name, file) = entry
+    let (filtered_file, file_has_decls) = filter_file file f export
+    Go.Map.set files name filtered_file
+    if file_has_decls { Ref.set has_decls true } else { () }
+  }
+  (Ptr.make { pv with files = files }, Ref.get has_decls)
 }
 
-fn filter_package_exported (pkg: Ptr Package) -> Bool = filter_package pkg export_filter true
-fn filter_package_general (pkg: Ptr Package) (f: FilterFn) -> Bool = filter_package pkg f false
+fn filter_package_exported (pkg: Ptr Package) -> (Ptr Package, Bool) =
+  filter_package pkg export_filter true
+
+fn filter_package_general (pkg: Ptr Package) (f: FilterFn) -> (Ptr Package, Bool) =
+  filter_package pkg f false
