@@ -159,6 +159,29 @@ struct". Small tuples are fine for short-lived local groupings; promote
 them to records when names carry meaning or the value crosses a package
 boundary.
 
+## Keep local invariants in small records
+
+When a shape has an invariant a builtin container cannot express, define a
+small local record instead of weakening the type. A non-empty sequence is the
+canonical example: `List a` includes `[]`, so a parser or tokenizer that
+always returns at least one item can keep that fact in the type:
+
+```gom
+package main
+
+type NonEmpty a = { first: a, rest: List a }
+
+fn to_list (xs: NonEmpty a) -> List a = [xs.first, ..xs.rest]
+
+fn head (xs: NonEmpty a) -> a = xs.first
+```
+
+Use the record inside the algorithm and convert with `to_list` only at a
+boundary that genuinely accepts empty input. Do not add a catch-all empty
+case just to satisfy `match`; that recreates an unreachable state the type
+could have ruled out. A project may reuse this small shape locally, but the
+standard library does not yet claim one universal non-empty list API.
+
 ## Absence is `Option`, not a sentinel
 
 Inside Gom, represent absence as `Option a`. Empty strings, zero,
