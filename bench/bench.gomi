@@ -1,5 +1,17 @@
 package bench
 
+//gom:private fn buildeagerw1 (n: Int) -> TreeW1
+//gom:private fn buildeagerw4 (n: Int) -> TreeW4
+//gom:private fn buildeagerw8 (n: Int) -> TreeW8
+//gom:private fn buildlazyw1 (n: Int) -> TreeW1
+//gom:private fn buildlazyw4 (n: Int) -> TreeW4
+//gom:private fn buildlazyw8 (n: Int) -> TreeW8
+//gom:private fn deepposw1 (t: TreeW1) -> Int
+//gom:private fn deepposw4 (t: TreeW4) -> Int
+//gom:private fn deepposw8 (t: TreeW8) -> Int
+//gom:private fn rootposw1 (t: TreeW1) -> Int
+//gom:private fn rootposw4 (t: TreeW4) -> Int
+//gom:private fn rootposw8 (t: TreeW8) -> Int
 //gom:private fn scoref2p0 (v: F2P0) -> Int
 //gom:private fn scoref2p1 (v: F2P1) -> Int
 //gom:private fn scoref2p2 (v: F2P2) -> Int
@@ -156,5 +168,23 @@ type N8P2 =
   | N8P2C5 (x: Int) (y: Int)
   | N8P2C6 (x: Int) (y: Int)
   | N8P2C7 (x: Int) (y: Int)
+
+type Witness1 = { pos: Int }
+
+type TreeW1 =
+  | TreeW1Leaf (w: Witness1)
+  | TreeW1Bin (left: Ptr TreeW1) (right: Ptr TreeW1) (w: Witness1)
+
+type Witness4 = { pos: Int, f1: Int, f2: Int, f3: Int }
+
+type TreeW4 =
+  | TreeW4Leaf (w: Witness4)
+  | TreeW4Bin (left: Ptr TreeW4) (right: Ptr TreeW4) (w: Witness4)
+
+type Witness8 = { pos: Int, f1: Int, f2: Int, f3: Int, f4: Int, f5: Int, f6: Int, f7: Int }
+
+type TreeW8 =
+  | TreeW8Leaf (w: Witness8)
+  | TreeW8Bin (left: Ptr TreeW8) (right: Ptr TreeW8) (w: Witness8)
 
 fn build (n: Int) -> List Int
