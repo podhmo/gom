@@ -49,7 +49,9 @@ CI; blocks marked `fail` are verified to produce a diagnostic.
    written as a `//gom:private` claim rather than published; make a
    member public by moving its declaration into the `.gomi` surface.
    To hide an implementation type durably, write `//gom:private type T`
-   rather than copying its whole type declaration. Do not rely on
+   rather than copying its whole type declaration. If regeneration
+   warns W0005, an exact private claim no longer matches and the member
+   returned to the public draft. Do not rely on
    memorized or copied member inventories — they go stale first.
 3. **Read before writing.** New syntax? Check the matching
    `references/` file here and copy a working pattern from the

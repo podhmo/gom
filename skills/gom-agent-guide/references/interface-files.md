@@ -101,7 +101,9 @@ Rules:
   `//gom:mutable` is an author-written claim and also carries within the
   same package directory. `//gom:abstract Name` attached to a bare
   `type Name` keeps the implementation body hidden on regeneration;
-  file-level `//gom:private <declaration>` omits the unchanged member.
+  file-level `//gom:private <declaration>` omits the unchanged member;
+  when the implementation declaration drifts and the member returns to
+  the public draft, `gom info` warns W0005 at the stale claim.
   `//gom:private type T` is a durable name-only claim for an
   implementation type: it keeps hiding the same-named type even when
   its body shape or type parameter count changes. Member directives count only in the contiguous comment run directly

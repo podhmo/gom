@@ -1755,6 +1755,24 @@ fn helper (x: Int) -> Int = x`,
 	},
 
 	{
+		Code:     "W0005",
+		Severity: SeverityWarning,
+		Title:    "stale private claim republished a member",
+		Phase:    PhaseDriver,
+		Spec:     "7",
+		Explanation: `A "//gom:private <declaration>" claim is exact: regeneration keeps
+hiding the member only while its canonical declaration is unchanged. This
+warning means the implementation declaration drifted, the stale claim was
+dropped, and the member returned to the draft's public surface. Review whether
+that exposure is intended. Update the exact claim for a private helper, keep
+the declaration public when API growth was intended, or use the durable
+name-only form "//gom:private type T" for an implementation type.`,
+		Example: `//gom:private fn helper (x: Int) -> Int
+
+fn helper (x: Int) (trace: Bool) -> Int = x`,
+	},
+
+	{
 		Code:     "W0501",
 		Severity: SeverityWarning,
 		Title:    "Go call receives a copied List where mutation may be expected",

@@ -3355,6 +3355,9 @@ fn public () -> Int = helper 1
 	if code != 0 {
 		t.Fatalf("gom info after signature change: exit %d; stderr=%q stdout=%q", code, errout, out)
 	}
+	if !strings.Contains(errout, `"code":"`+"W0005"+`"`) || !strings.Contains(errout, `"member":"helper"`) {
+		t.Fatalf("stale private claim warning missing: %q", errout)
+	}
 	gomi, err = os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
 	if err != nil {
 		t.Fatalf("lib.gomi not reread: %v", err)
@@ -3379,6 +3382,40 @@ fn public () -> Int = helper 1
 	}
 	if strings.Contains(string(generated), "type Secret") {
 		t.Errorf("private-claimed type emitted exported:\n%s", generated)
+	}
+}
+
+func TestInfoWarnsWhenExactPrivateTypeClaimIsStale(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Secret = { x: Int, extra: Int }
+
+fn public () -> Int = 1
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private type Secret = { x: Int }
+
+fn public () -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"W0005"+`"`) || !strings.Contains(errout, `"member":"Secret"`) {
+		t.Fatalf("stale exact private type warning missing: %q", errout)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "\ntype Secret = { x: Int, extra: Int }") {
+		t.Fatalf("stale exact private type did not return to the public draft:\n%s", text)
 	}
 }
 
