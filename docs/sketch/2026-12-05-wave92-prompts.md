@@ -1,7 +1,7 @@
 # wave92 prompts
 
 - 日付: 2026-12-05
-- 状態: 草案（採否インタビュー前）
+- 状態: 作成保留（2026-12-05、podhmoインタビューでwave92はまだ作らないと確定）
 - 入力: [wave91 round](2026-12-05-wave91-round.md)、TODO、open-questions、implementation-gaps、problems棚卸し
 
 ## lanes
@@ -30,8 +30,6 @@ lane Cではconcept自動提示を不採用としたが、判断は説明文の�
 - stdlib `str`の追加操作 — 需要の具体例がない限り見送り
 - test performanceの広い継続改善 — Bの採否判断材料に限定し、包括programにはしない
 
-## 採否インタビュー用の確認点
+## 採否結果
 
-1. 実行順と採用lane: A/B/C/Dのうち何を採用し、どの順にするか
-2. C（`gom install`調査）は再び見送るか
-3. Bは計測だけに留めるか、有益なら最小CI変更まで許すか
+podhmo確定: wave92はまだ作らない。A/B/C/Dはいずれも採用せず、再検討時にこの草案を入力として使う。
