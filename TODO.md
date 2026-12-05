@@ -24,11 +24,17 @@
 
 ### compiler
 
+- [ ] **contradictory private claim落下時にwarningを出す** — `.gomi`でpublic宣言と矛盾する`//gom:private` claimが現在はwarningなしで落ちる。accidental public blockが先に生成された状態へ後からclaimを足すと、memberはpublicのままなのにprivateだと思い込み、依存側で`undefined type`連鎖まで進みうる。W0005の兄弟として新しいwarning（またはW0005範囲拡張）+ spec/`gom info`の挙動注記。根拠: [goparser struct-field再現](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-05-goparser-struct-field-modernization.md)
+
 ### examples
 
 ### ドキュメント
 
+- [ ] **goparserのparser-internal witness/treeパターンをidiomatic-gom guideへ反映する** — sentinelの代わりのroot witness（type assertion/composite head/typeparam shape）、broad internal treeをboundaryまで運ぶ形（SimpleStatement/ParamType）、小さなstate sum type（SyncState）。eager position projectionとwitness widthのperformance上の落とし穴も併記する。根拠: gom-usecases `docs/sketch/ja` 2026-12-05 series
+
 ### 計測
+
+- [ ] **deep immutable treeでのwitness width + position projection costを計測する** — goparser composite-head再現: 全`ParsedExpr`構築でのeager `ast.expr_pos`計算がbinary-chain nesting testを時間内に終わらなくし、lazy/conditional positionで解消した。`bench/`へdeep binary chain + witness field数を増やすシナリオを足し、codegenのrecord copy/projection costを可視化する。結果はidiomatic-gom performance guideへ反映する。根拠: [composite-head-witness](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-05-goparser-composite-head-witness.md) + [typeparam-witness](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-05-goparser-typeparam-witness.md)
 
 - [ ] **PR CIでouter `go test`の`-count=1`を外す** — PRとmain pushでtest commandを分け、PR側はtest result cacheを使い、main push側はrace/schedule auditとして`-count=1`を残す。workflow commentのstaleなopen question説明も同時に更新する（wave93 lane B残件、[decision](docs/decisions/2026-12-05-ci-test-cache-race-boundary.md)）
 
