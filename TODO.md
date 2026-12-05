@@ -36,7 +36,7 @@
 
 - [ ] **deep immutable treeでのwitness width + position projection costを計測する** — goparser composite-head再現: 全`ParsedExpr`構築でのeager `ast.expr_pos`計算がbinary-chain nesting testを時間内に終わらなくし、lazy/conditional positionで解消した。`bench/`へdeep binary chain + witness field数を増やすシナリオを足し、codegenのrecord copy/projection costを可視化する。結果はidiomatic-gom performance guideへ反映する。根拠: [composite-head-witness](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-05-goparser-composite-head-witness.md) + [typeparam-witness](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-05-goparser-typeparam-witness.md)
 
-- [ ] **PR CIでouter `go test`の`-count=1`を外す** — PRとmain pushでtest commandを分け、PR側はtest result cacheを使い、main push側はrace/schedule auditとして`-count=1`を残す。workflow commentのstaleなopen question説明も同時に更新する（wave93 lane B残件、[decision](docs/decisions/2026-12-05-ci-test-cache-race-boundary.md)）
+- [x] **PR CIでouter `go test`の`-count=1`を外す** — PRとmain pushでtest commandを分け、PR側はtest result cacheを使い、main push側はrace/schedule auditとして`-count=1`を残す。workflow commentのstaleなopen question説明も同時に更新する（wave93 lane B残件、[decision](docs/decisions/2026-12-05-ci-test-cache-race-boundary.md)）
 
 ### P0 Go 出力の実現可能性の検証
 
