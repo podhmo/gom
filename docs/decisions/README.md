@@ -409,6 +409,7 @@
 | [concept-discovery-evidence-criteria](2026-12-05-concept-discovery-evidence-criteria.md) | concept導線はcurated explanation優先を維持しcatalog入替は頻度実証とguide coverageで行う | 採用（wave92 lane A調査 — 実装なし、[検証](../sketch/2026-12-05-wave92-lane-a-concept-guidance-verify.md)） |
 | [diagnostic-concept-auto-guidance](2026-12-05-diagnostic-concept-auto-guidance.md) | compile error textからconcept自動提示は行わず `gom explain` のcurated説明に留める | 採用（wave91 lane C調査 — 実装なし、[検証](../sketch/2026-12-05-wave91-lane-c-concept-auto-guidance-verify.md)） |
 | [fuzz-advisory-frequency](2026-12-05-fuzz-advisory-frequency.md) | fuzz advisoryはmain pushと週次scheduleへ絞りPRごとの実行をやめる | 採用（wave94 lane D調査 — workflow変更は未実装、[検証](../sketch/2026-12-05-wave94-lane-d-fuzz-frequency-verify.md)） |
+| [generated-artifact-review-noise](2026-12-05-generated-artifact-review-noise.md) | generated artifact review noiseはcompiler出力ではなくreviewer toolingで扱う | 採用（wave94 lane H調査 — compiler出力変更なし、[検証](../sketch/2026-12-05-wave94-lane-h-artifact-review-noise-verify.md)） |
 | [generated-line-path-stability](2026-12-05-generated-line-path-stability.md) | generated Go の `//line` path を module root 基準で安定化する | 採用 |
 | [gom-install-v1-scope](2026-12-05-gom-install-v1-scope.md) | v1では`gom install`を公開せず`go install`向けartifact契約を優先する | 採用（wave92 lane C調査 — 実装なし、[検証](../sketch/2026-12-05-wave92-lane-c-gom-install-verify.md)） |
 | [gomi-contradictory-private-claim-warning](2026-12-05-gomi-contradictory-private-claim-warning.md) | contradictory private claim は `gom info` が W0006 で報告する | 採用 |
