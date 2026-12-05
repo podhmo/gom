@@ -1978,6 +1978,8 @@ func TestBuildLinePathsAreModuleRelativeAcrossCwd(t *testing.T) {
 		"go.mod": "module example.com/m\n\ngo 1.27\n",
 		"sub/pkg/main.gom": `package main
 
+fn eq (xs: List Int) (ys: List Int) -> Bool = xs == ys
+
 fn main () -> Unit = ()
 `,
 	})
