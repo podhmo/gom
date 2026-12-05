@@ -562,3 +562,4 @@
 - [x] W88-1 `gom explain` concept catalog/searchを実装する（wave88 lane B decision。`--concept`/`--search`/`--concepts`、kind `concept`、小さいseed catalog）
 - [x] W88-2 match narrowingへroot-level `as` aliasを載せる（wave88 lane C decision。E0301 root columnのみ）
 - [x] W88-3 `FuzzCompilePackageContext`を追加する（wave88 lane D decision。sibling/dependency/externのimmutable context mode）
+- [x] **STDLIB-TEST-ARTIFACT-1 stdlib generated test artifact名を `__internal_test.go` 規約へ揃える**: wave80でcompiler-internal test halfは `<base>__internal_test.go` になったが、`internal/stdlib/fresh_test.go` は `<base>_test.go` を比較し、stdlibにも旧名artifactが残る。`gom test stdlib/<pkg>` が別名ファイルを生成して二重testになる状態を解消し、freshness harnessとcommitted artifactを decision の正へ寄せる（wave91 lane A、固定scopeは[wave91 prompts](docs/sketch/2026-12-05-wave91-prompts.md)。[wave90 round](docs/sketch/2026-12-05-wave90-round.md)、[decision](docs/decisions/2026-12-03-test-only-gom-file-semantics.md)）

@@ -16,8 +16,6 @@
 
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
-- [ ] CI で `go test` の結果キャッシュを使うか: 現状は `-count=1` で毎回全テストを実行し、テストが子プロセスで回す `go test` にも `-count=1` を付けている（再利用するのはビルド成果物だけ）。永続 GOCACHE は入ったので、`-count=1` を外せば入力が変わらないパッケージは `(cached)` で即終了し、小さい PR では test job がほぼビルド時間だけになる。ただし `-count=1` には経緯がある: コンパイラのテストは、Go の test cache から見て入力が変わっていなくても結果が変わりうる。子プロセス（`gom` バイナリ、生成 Go の `go build`/`go run`）が読むファイルや、生成 Go だけが使う runtime/stdlib は追跡されず、実際に stdlib を壊しても tutorial が cached 成功した（[TODO-archive](../TODO-archive.md) の tutorial runtime/stdlib 追跡 bug、[wave81 round](sketch/2026-12-03-wave81-round.md) の「codegen 変更後は `-count=1`」）。外すなら前提として、`tutorial/tutorial_test.go` の `trackGoInputs` のように入力をテストプロセス側で読んで登録する規約を全 E2E に広げ、漏れを検出する仕組み（例: main push だけは `-count=1`）も要る。漏れると古い成功が再生される
-- [ ] race 検出器を全パッケージに掛け続けるか: 温まった状態のスイートは CPU 律速で、race 計装はインプロセスのコンパイラ実行を 2〜5 倍遅くする（race なし 38s / あり 43s だがパッケージ単位の CPU は数倍）。「全パッケージ race なし + goroutine を使うパッケージ（cmd/gom の並列 compile、goimport の loader、build の worker 群、fuzzutil の sandbox）だけ race あり」に分ければ CPU 時間は大きく減る。前提は「どのパッケージが並行性を持つか」を機械的に保つ方法（並行コードを足したら race 対象に入れ忘れない仕組み）
 - [ ] fuzz (advisory) を PR ごとに回すか: 1 target 1 runner にして壁時計は約 25s + setup になったが、CPU 時間（runner 5 台 × 約 40s）は PR ごとに消費する。advisory であり issue 起票は main push だけなので、main push と定期実行だけにする選択肢がある
 - [ ] compile-only の検査を子プロセス `go build` からインプロセスの `go/types` 検査へ寄せるか（[problem](problems/2026-11-05-slow-tests.md) 2026-11-26 節の再掲）。リンクと実行が不要な検査が対象
 
@@ -39,7 +37,7 @@ CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、
 - nominal bitflag type: go/ast parser の `type alias Mode = Int` は bit flag を unnamed `Int` として通す。誤ったbitや他の`Int`を型で区別したい需要はあるが、v0.1では既存bit演算で足りるため将来検討（[wave76 lane G1監査](sketch/2026-12-03-wave76-lane-g1-goast-audit.md)）
 - platform conditional compilation（build tag / GOOS・GOARCH 条件付き file）: v0.1/v1 は platform independent package を維持し、constraint 付き `.gom` ファイル名は unsupported として拒否する方針（wave78 lane T、[decision](decisions/2026-12-03-platform-constrained-gom-files.md)）。platform dependent `.gomi` を含む全体設計の需要が集まれば再検討
 - cgo、`unsafe`、`reflect` の本格的な扱い
-- `gom install` — 書き換え後の selfish リポジトリのような gom 製バイナリをリポジトリ指定でインストールする経路（`go install` 相当）。module-local な依存の推移的 emit は wave48 lane C で解消済み。残りは外部 module / install 先 / cache との関係の設計（podhmo 要望、2026-11-24、wave43 lane F）
+- `gom install` — 書き換え後の selfish リポジトリのような gom 製バイナリをリポジトリ指定でインストールする経路（`go install` 相当）。module-local な依存の推移的 emit は wave48 lane C で解消済み。残りは外部 module / install 先 / cache との関係の設計（podhmo 要望、2026-11-24、wave43 lane F）。wave92 lane Cとして設計調査を採択（[prompts](sketch/2026-12-05-wave92-prompts.md)）
 - セルフホスト（コンパイラを Gom で書き直す）
 
 エフェクトシステム、高度な所有権型、独自 GC は急いで導入しない。型クラスは不採用（明示的辞書渡し — [decision](decisions/2026-11-19-ad-hoc-poly-dict-passing.md)）。

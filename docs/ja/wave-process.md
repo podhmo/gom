@@ -1,8 +1,9 @@
 # Wave 開発プロセス
 
 Gom の開発は「wave」という単位で回す。1 wave = 複数 lane（細切れの
-作業項目）の束。各 lane は 1 ブランチ = 1 PR として進め、wave 末に
-締め作業をしてから次の wave の prompts を作る。
+作業項目）の束。各 lane は 1 ブランチ = 1 PR として進め、wave 末の
+締め作業で次 wave の prompts 草案を準備し、採否対話を経て次の wave
+を始める。
 
 この文書は wave の回し方そのものを記録する。過去は prompts ファイル
 間の申し送りで運用ルールを引き継いでいたが、wave24 頃に複数の項目が
@@ -18,8 +19,12 @@ Gom の開発は「wave」という単位で回す。1 wave = 複数 lane（細�
   並行開発する。
 - メインエージェントはオーケストレーターとして振る舞い、各 lane の
   PR をレビューし、マージ作業とレーン間の調整を担う。
+- lane PR のレビュー・調整・merge では、コード差分だけでなく各 lane
+  の発見や insight も取り込む。
 - マージ後の作業: `skills/gom-agent-guide` の同期、各 lane の作業を
   まとめた際の不整合調整、pitfalls の記録（round 記録）。
+- lane PR が merge されても closeout はまだ完了していない。closeout
+  の準備はオーケストレーターが行う。
 - サブエージェントは仕様を更新しても索引側を忘れることがある
   （README の表、エラーコード一覧など）。こういう簡易な差分は
   メインがレビュー・マージのタイミングで拾い、調整を乗せて
@@ -41,6 +46,18 @@ Gom の開発は「wave」という単位で回す。1 wave = 複数 lane（細�
 - オーケストレーターの役割の一部は podhmo が担う: マージは
   podhmo が行う（エージェントはマージしない）。base の
   retarget → `gh pr merge --merge` を下から順に。
+- lane PR の merge 処理は入るが、その時点では closeout を完了しない。
+  closeout の準備は closeout PR 作成時と、closeout より手前の lane PR
+  群が merge された時点の 2 回に分けて行う。
+
+### 共通の抽象
+
+並列・単一どちらの実行形態でも、lane PR の merge は closeout の完了
+ではない。closeout の準備が済んだあと、podhmo との対話で次 wave を
+決める。この対話では準備済みの prompts 草案を変更・採否するだけで
+なく、新しいテーマや議題を入れてよい。エージェントループをターン制で
+回す以上、ここは wave 単位のメタチューニングの機会であり、次 wave
+とは概ね次のターン（tick）で動く束を指す。
 
 ## フェーズ
 
@@ -62,10 +79,15 @@ Gom の開発は「wave」という単位で回す。1 wave = 複数 lane（細�
   特に round の発生タスクは、lane 候補・採否確認点・明示的な見送りの
   いずれかに載せ、prompts 作成時に取りこぼさない。小さな発見は
   必要に応じて参照する。
-- **意思決定はこの時点で人間（podhmo）と会話して済ませる。**
-  採択が要る点は prompts 作成時点で聞いて確定し、lane 本文に
-  「計測結果なら (a)、そうでなければ (b)」型の実行時採択を
-  残さない（wave21 の Prompt-drafting rules）。
+- **意思決定は人間（podhmo）と会話して済ませる。** 採択が要る点は
+  lane 本文に「計測結果なら (a)、そうでなければ (b)」型の
+  実行時採択を残さない（wave21 の Prompt-drafting rules）。
+  ただし次 wave の採否対話は、closeout PR より手前の lane PR が
+  merge されてから行う。prompts 草案や closeout PR ができただけでは
+  エージェントからインタビューを開始しない。lane PR の merge 前に
+  対話が必要な場合は、次 wave の採否ではなく lane PR の修正として
+  扱う。「まだ決めない」という回答は wave を行わない確定ではなく、
+  採否未決のまま処理中という意味として記録する。
 - **インタビューで採択が確定したら台帳も同期する**: 採択された
   decision が既にあるときは `状態` を更新する。open-questions の
   該当項目は `[x]` + decision または採否確定済み prompts リンクに、
@@ -74,12 +96,12 @@ Gom の開発は「wave」という単位で回す。1 wave = 複数 lane（細�
   採択時点の scope は prompts に記録し、実装中の技術決定は通常どおり
   lane の中で decision 化する。prompts の `状態` 更新だけでは各台帳が
   stale のまま残る。
-- 採否インタビュー完了時は、セッションのコンテキスト逼迫具合
+- closeout PR の merge タイミングでは、セッションのコンテキスト逼迫具合
   （context summary発生の有無、長大なlane debugやcloseout差分の有無）
-  を報告し、次waveを同じセッションで継続するか新規セッションを
-  推奨するかを明示する。summary済み、またはこれから実装laneを積む
-  高負荷状態なら新規セッションを推奨する。セッションをまたぐ場合は、
-  promptsと台帳の同期を先にcommit/pushしておく。
+  を確認し、次waveを同じセッションで始めるか、resume promptを出して
+  新規セッションへ移るかを明示する。summary済み、またはこれから
+  実装laneを積む高負荷状態なら新規セッションを推奨する。セッションを
+  またぐ場合は、promptsと台帳の同期を先にcommit/pushしておく。
 - 実装中の細かい設計決定は decision (draft) → prototype 検証 →
   状態更新、の通常手順で記録する。これは分岐ではなく記録手順。
 - decision と round は結論から始めず、対象となる問題・前提を先に書く。
@@ -128,20 +150,28 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
 ではなく closeout PR の merge とする。単一エージェント運用では
 2 段に分かれる:
 
-- **closeout PR 作成（エージェント）**: 全 lane の PR が揃った
-  時点で、stack 最上位または lane merge 後の follow-up として
+- **closeout 準備の一次 pass（エージェント）**: 全 lane の PR が
+  揃った時点で、stack 最上位または lane merge 後の follow-up として
   closeout PR を作る。round 草案、残件台帳登録、索引・guide 同期、
   不足調整をここに入れる。lane merge 前でも内容はレビュー可能に
   してよいが、round の merge 状態と main CI 結果は未確定のまま
   明記する。
-- **仕上げ（podhmo + エージェント）**: podhmo は closeout PR の
-  1 つ手前までの lane PR を merge する。merge 後に round の merge
-  状態と main CI を最終確認・更新し、closeout PR を merge して
-  wave を閉じる。lane merge 後に既存実装の review/CI 修正だけが
-  見つかった場合は、closeout に混ぜず小さい follow-up PR として
-  分離し、その merge と main CI を確認してから closeout を閉じる。
-  実装の意味変更や新規 scope が必要になった場合は次 lane / 次 wave
-  扱いにする。
+- **closeout 準備の二次 pass（エージェント）**: podhmo が closeout
+  PR の 1 つ手前までの lane PR を merge したあと、round の merge
+  状態と main CI、lane merge で取り込まれた発見や insight を更新
+  する。この時点ではまだ closeout を閉じない。lane merge 後に既存
+  実装の review/CI 修正だけが見つかった場合は、closeout に混ぜず
+  小さい follow-up PR として分離し、その merge と main CI を確認
+  してから採否対話へ進む。実装の意味変更や新規 scope が必要に
+  なった場合は次 lane / 次 wave 扱いにする。
+- **次 wave 採否対話と仕上げ（podhmo + エージェント）**: 準備済みの
+  prompts 草案を入力に、podhmo と対話して次 wave の採否・変更を
+  決める。ここで新しいテーマや議題が入ってもよい。採択結果を
+  prompts と台帳へ同期したあと、podhmo が closeout PR を merge
+  して wave を閉じる。この merge タイミングでセッションの
+  コンテキスト逼迫を確認し、次 wave を同じセッションで始めるか、
+  resume prompt を出して新規セッションへ移るかを決める。次 wave
+  は概ね次のターン（tick）として開始する。
 
 締め作業の内容:
 
@@ -205,11 +235,16 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
   TODO.md の `[x]` エントリは todo-md skill の GC 手順どおり
   `TODO-archive.md` へ移し、live な TODO.md には `[ ]` / `[-]`
   だけを残す。wave ごとの見出しは進行中の作業 queue であり、
-  完了済み lane の進捗表として残さない。GC は feature PR とは分け、
-  独立した consolidation PR で行う。
-- 次 wave の prompts 草案を作り、採否インタビューと採択後の台帳同期まで
-  済ませてから closeout PR の merge 準備ができたものとする。
-  prompts 確定後はフェーズ 2 の採択済み状態から次 wave へ進む。
+  完了済み lane の進捗表として残さない。GC は必須の独立作業では
+  ない。他の lane PR がすべて close/merge されたあとであれば
+  closeout PR に含めてよい。closeout PR の merge 後、次 wave を
+  始める前に追加で挿入したい作業がある場合だけ、独立した PR を
+  作る。
+- 次 wave の prompts 草案を作る。closeout PR より手前の lane PR が
+  merge された後、closeout PR を merge する前に、次 wave の採否を
+  podhmo と対話して決め、採択後の台帳同期まで行う。closeout PR の
+  merge で wave が完了し、そのタイミングの context 確認を経て、
+  フェーズ 2 の採択済み状態から次 wave へ進む。
 
 ## 運用上の細目
 
