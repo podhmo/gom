@@ -2833,6 +2833,9 @@ type X =
 	if !strings.Contains(out, "| A (Ptr Y)") {
 		t.Fatalf("draft dropped positional payload parentheses:\n%s", out)
 	}
+	if _, err := os.Stat(filepath.Join(pkg, "lib.gomi")); !os.IsNotExist(err) {
+		t.Fatalf("gom info -o - wrote lib.gomi (stat err=%v)", err)
+	}
 	code, out, errout = invoke("info", pkg)
 	if code != 0 {
 		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
@@ -3377,6 +3380,114 @@ fn public () -> Int = helper 1
 	}
 	if strings.Contains(string(generated), "type Secret") {
 		t.Errorf("private-claimed type emitted exported:\n%s", generated)
+	}
+}
+
+func TestInfoWarnsWhenPrivateClaimContradictsPublicDeclaration(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn helper (x: Int) -> Int = x
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private fn helper (x: Int) -> Int
+
+fn helper (x: Int) -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"W0006"+`"`) || !strings.Contains(errout, `"member":"helper"`) {
+		t.Fatalf("contradictory private claim warning missing: %q", errout)
+	}
+	if !strings.Contains(errout, `"declaration":"fn helper (x: Int) -> Int"`) {
+		t.Fatalf("warning lacks the canonical replacement declaration: %q", errout)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "\nfn helper (x: Int) -> Int") {
+		t.Fatalf("explicit public declaration did not win:\n%s", text)
+	}
+	if strings.Contains(text, "//gom:private fn helper") {
+		t.Fatalf("contradictory private claim survived regeneration:\n%s", text)
+	}
+}
+
+func TestInfoContradictoryPrivateClaimWarningUsesCanonicalDeclaration(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type alias Mode = Int
+
+fn parse (mode: Mode) -> Int = mode
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private fn parse (mode: Int) -> Int
+
+type alias Mode = Int
+
+fn parse (mode: Mode) -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"declaration":"fn parse (mode: Int) -> Int"`) {
+		t.Fatalf("warning declaration is not the canonical replacement: %q", errout)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	if !strings.Contains(string(gomi), "fn parse (mode: Mode) -> Int") {
+		t.Fatalf("public alias spelling was not preserved:\n%s", gomi)
+	}
+}
+
+func TestInfoWarnsWhenDurablePrivateTypeClaimContradictsPublicDeclaration(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Secret = { x: Int }
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private type Secret
+
+type Secret = { x: Int }
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"W0006"+`"`) || !strings.Contains(errout, `"member":"Secret"`) {
+		t.Fatalf("contradictory durable private claim warning missing: %q", errout)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "\ntype Secret = { x: Int }") {
+		t.Fatalf("explicit public type declaration did not win:\n%s", text)
+	}
+	if strings.Contains(text, "//gom:private type Secret") {
+		t.Fatalf("contradictory durable private claim survived regeneration:\n%s", text)
 	}
 }
 

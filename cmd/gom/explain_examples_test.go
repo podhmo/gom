@@ -34,7 +34,7 @@ var fragmentExplainExamples = []diag.Code{
 	"E0701", "E0702", "E0703", "E0704",
 	"E0902", "E0903", "E0904", "E0905", "E0906", "E0907",
 	"E9001", "E9003", "E9005",
-	"W0005", "W0501", "W0502", "W0602", "W0701", "W0702", "W0801", "W0901",
+	"W0005", "W0006", "W0501", "W0502", "W0602", "W0701", "W0702", "W0801", "W0901",
 }
 
 func TestExplainExamplesAreClassified(t *testing.T) {

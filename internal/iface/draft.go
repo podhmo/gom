@@ -50,14 +50,16 @@ func Draft(srcs []Source, prior []byte) []byte {
 	return DraftWithPriorSurface(srcs, prior, nil)
 }
 
-// StalePrivateClaim is an exact `//gom:private` claim whose declaration
-// no longer matches the implementation member it names. The member is
-// republished fail-open in the draft; the claim itself is dropped.
-type StalePrivateClaim struct {
-	Name        string
-	Text        string
-	Declaration string
-	Offset      int
+// DroppedPrivateClaim is a `//gom:private` claim regeneration did
+// not carry. An exact claim drops when its declaration no longer matches
+// the implementation member it names; any claim drops when the prior
+// interface also carries an explicit public declaration for that member.
+type DroppedPrivateClaim struct {
+	Name              string
+	Text              string
+	Declaration       string
+	Offset            int
+	ContradictsPublic bool
 }
 
 // DraftWithPriorSurface is Draft with the prior interface's typed
@@ -72,7 +74,7 @@ func DraftWithPriorSurface(srcs []Source, prior []byte, priorSurface *Package) [
 
 // DraftWithPriorSurfaceDetailed is DraftWithPriorSurface plus the
 // regeneration findings a driver can report next to the draft.
-func DraftWithPriorSurfaceDetailed(srcs []Source, prior []byte, priorSurface *Package) ([]byte, []StalePrivateClaim) {
+func DraftWithPriorSurfaceDetailed(srcs []Source, prior []byte, priorSurface *Package) ([]byte, []DroppedPrivateClaim) {
 	d := &drafter{
 		vars:     map[*types.Var]string{},
 		imports:  map[importKey]imp{},
@@ -233,9 +235,9 @@ func DraftWithPriorSurfaceDetailed(srcs []Source, prior []byte, priorSurface *Pa
 	raw := []byte(out.String())
 	formatted, diags := format.Source(raw, "<draft>.gomi", true)
 	if !diags.HasError() && len(formatted) != 0 {
-		return formatted, d.stalePrivate
+		return formatted, d.droppedPrivate
 	}
-	return raw, d.stalePrivate
+	return raw, d.droppedPrivate
 }
 
 // importKey distinguishes a Gom package import from a raw Go import of
@@ -275,7 +277,7 @@ type drafter struct {
 	priorPkg       string                   // package clause of the prior interface
 	private        map[string]privateClaim  // file-level private claims by member
 	privateLines   []string                 // claims carried into this draft
-	stalePrivate   []StalePrivateClaim      // exact claims dropped because the implementation drifted
+	droppedPrivate []DroppedPrivateClaim    // claims dropped because the implementation drifted or public intent contradicts them
 	abstract       map[string]bool          // attached abstract claims by type
 	priorAbstract  map[string]int           // prior abstract type parameter counts
 	unknownTop     []string                 // unattached unknown directives carried verbatim
@@ -346,28 +348,39 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 		if len(lines) == 0 {
 			continue
 		}
+		canonicalDeclaration := declarationLines(lines)
 		lines = d.carriedPriorSpelling(memberName, lines)
-		// An explicit public declaration wins over a contradictory stale
-		// private claim. Hidden members keep the imports they render with:
-		// the private directive quotes those qualifiers, and the next scan
-		// needs the same import table to canonicalize them.
-		if memberName != "" && !d.priorMembers[memberName] {
+		// An explicit public declaration wins over a contradictory
+		// private claim, but the drop is reported: the prior interface
+		// then holds both public and private intent for one member.
+		// Hidden members keep the imports they render with: the private
+		// directive quotes those qualifiers, and the next scan needs the
+		// same import table to canonicalize them.
+		if memberName != "" {
 			if claim, ok := d.private[memberName]; ok {
-				if claim.durableType && !valueMember {
+				declaration := canonicalDeclaration
+				if d.priorMembers[memberName] {
+					d.droppedPrivate = append(d.droppedPrivate, DroppedPrivateClaim{
+						Name:              memberName,
+						Text:              claim.text,
+						Declaration:       declaration,
+						Offset:            claim.offset,
+						ContradictsPublic: true,
+					})
+				} else if claim.durableType && !valueMember {
 					d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
 					continue
-				}
-				declaration := declarationLines(lines)
-				if claim.canon == canonicalPrivateText(declaration, d.currentAliases()) {
+				} else if claim.canon == canonicalPrivateText(declaration, d.currentAliases()) {
 					d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
 					continue
+				} else {
+					d.droppedPrivate = append(d.droppedPrivate, DroppedPrivateClaim{
+						Name:        memberName,
+						Text:        claim.text,
+						Declaration: declaration,
+						Offset:      claim.offset,
+					})
 				}
-				d.stalePrivate = append(d.stalePrivate, StalePrivateClaim{
-					Name:        memberName,
-					Text:        claim.text,
-					Declaration: declaration,
-					Offset:      claim.offset,
-				})
 			} else if valueMember && d.priorMembers != nil && !d.priorMembers[memberName] {
 				d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declarationLines(lines)))
 				continue
