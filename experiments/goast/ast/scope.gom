@@ -1,0 +1,143 @@
+package ast
+
+import go "fmt"
+import go "strings"
+import go "go/token"
+import "str"
+
+fn obj_kind_bad () -> ObjKind = { value = 0 }
+fn obj_kind_pkg () -> ObjKind = { value = 1 }
+fn obj_kind_con () -> ObjKind = { value = 2 }
+fn obj_kind_typ () -> ObjKind = { value = 3 }
+fn obj_kind_var () -> ObjKind = { value = 4 }
+fn obj_kind_fun () -> ObjKind = { value = 5 }
+fn obj_kind_lbl () -> ObjKind = { value = 6 }
+
+fn new_scope (outer: Ptr AstScope) -> Ptr AstScope =
+  Ptr.make { outer = outer, objects = Go.Map.make () }
+
+@method(Lookup)
+fn (s: Ptr AstScope) scope_lookup (name: String) -> Ptr Object =
+  match Go.Map.get ((Ptr.get s).objects) name {
+    Some obj -> obj
+    None -> Go.nil ()
+  }
+
+@method(Insert)
+fn (s: Ptr AstScope) scope_insert (obj: Ptr Object) -> Ptr Object = {
+  let objects = (Ptr.get s).objects
+  let name = (Ptr.get obj).name
+  match Go.Map.get objects name {
+    Some alt -> alt
+    None -> {
+      Go.Map.set objects name obj
+      Go.nil ()
+    }
+  }
+}
+
+fn object_kind_string (kind: ObjKind) -> String =
+  if kind == obj_kind_bad () { "bad" } else {
+  if kind == obj_kind_pkg () { "package" } else {
+  if kind == obj_kind_con () { "const" } else {
+  if kind == obj_kind_typ () { "type" } else {
+  if kind == obj_kind_var () { "var" } else {
+  if kind == obj_kind_fun () { "func" } else {
+  if kind == obj_kind_lbl () { "label" } else { "unknown" }
+  }}}}}}
+
+@method(String)
+fn (kind: ObjKind) obj_kind_string_method () -> String = object_kind_string kind
+
+fn object_lines (s: Ptr AstScope) -> List String =
+  if Ptr.is_nil s { [] } else {
+    map_string_entries ((Ptr.get s).objects)
+    |> List.map (fn entry -> {
+      let (_name, obj) = entry
+      let ov = Ptr.get obj
+      let kind = object_kind_string ov.kind
+      "\t${kind} ${ov.name}\n"
+    })
+  }
+
+@method(String)
+fn (s: Ptr AstScope) scope_string () -> String = {
+  let lines = object_lines s
+  let body = strings.Join (lines, "")
+  let sep = if str.length body == 0 { "" } else { "\n" }
+  fmt.Sprintf ("scope %p {%s%s}\n", s, sep, body)
+}
+
+fn new_obj (kind: ObjKind) (name: String) -> Ptr Object =
+  Ptr.make { kind = kind, name = name, decl = Go.nil (), data = Go.nil (), type_ = Go.nil () }
+
+fn ident_named_list (name: String) (xs: List (Ptr Ident)) -> Option (Ptr Ident) = match xs {
+  [] -> None
+  [x, ..rest] -> if (Ptr.get x).name == name { Some x } else { ident_named_list name rest }
+}
+
+fn ident_named (name: String) (xs: Go.Slice (Ptr Ident)) -> Option (Ptr Ident) =
+  ident_named_list name (Go.Slice.to_list xs)
+
+fn lhs_ident_named_list (name: String) (xs: List Go.Any) -> Option (Ptr Ident) = match xs {
+  [] -> None
+  [x, ..rest] ->
+    match x {
+      ident : Ptr Ident ->
+        if (Ptr.get ident).name == name { Some ident } else { lhs_ident_named_list name rest }
+      _ -> lhs_ident_named_list name rest
+    }
+}
+
+fn lhs_ident_named (name: String) (xs: Go.Slice Go.Any) -> Option (Ptr Ident) =
+  lhs_ident_named_list name (Go.Slice.to_list xs)
+
+fn object_pos_impl (obj: Object) -> token.Pos = match obj.decl {
+  d : Ptr Field -> {
+    let v = Ptr.get d
+    match ident_named obj.name v.names {
+      Some n -> ident_pos n ()
+      None -> token.NoPos
+    }
+  }
+  d : Ptr ImportSpec -> {
+    let v = Ptr.get d
+    if not (Ptr.is_nil v.name) && (Ptr.get v.name).name == obj.name {
+      ident_pos v.name ()
+    } else {
+      basic_lit_pos v.path ()
+    }
+  }
+  d : Ptr ValueSpec -> {
+    let v = Ptr.get d
+    match ident_named obj.name v.names {
+      Some n -> ident_pos n ()
+      None -> token.NoPos
+    }
+  }
+  d : Ptr TypeSpec -> {
+    let v = Ptr.get d
+    if (Ptr.get v.name).name == obj.name { ident_pos v.name () } else { token.NoPos }
+  }
+  d : Ptr FuncDecl -> {
+    let v = Ptr.get d
+    if (Ptr.get v.name).name == obj.name { ident_pos v.name () } else { token.NoPos }
+  }
+  d : Ptr LabeledStmt -> {
+    let v = Ptr.get d
+    if (Ptr.get v.label).name == obj.name { ident_pos v.label () } else { token.NoPos }
+  }
+  d : Ptr AssignStmt -> {
+    let v = Ptr.get d
+    match lhs_ident_named obj.name v.lhs {
+      Some n -> ident_pos n ()
+      None -> token.NoPos
+    }
+  }
+  d : Ptr AstScope -> token.NoPos
+  _ -> token.NoPos
+}
+
+@method(Pos)
+fn (obj: Ptr Object) object_pos () -> token.Pos =
+  if Ptr.is_nil obj { token.NoPos } else { object_pos_impl (Ptr.get obj) }

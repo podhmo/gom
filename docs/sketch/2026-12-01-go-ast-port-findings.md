@@ -1,0 +1,54 @@
+# go/ast 移植メモ (2026-12-01)
+
+go/ast を Gom へ移植する試行の記録。規範ではなく、移植中に見つかった Gom の
+不足・不具合と、逆にうまくいった点を残す。
+
+## うまくいったこと
+
+- `import go "go/token"` で `token.Pos` / `token.Token` / `token.SEMICOLON` などの named type と定数をそのまま参照できた。
+- Gom record を `Ptr.make` 経由で構築し、`@method` で `token.Pos` を返す Go メソッドを生やす基本形はコンパイルできた。
+- `Go.Any` に対する `match x { v : Ptr Ident -> ... }` の type-test pattern は Go の type switch に近い見た目で書けた。
+- 1 フィールド record でも Gom 内部では record literal / field access が使えた。
+
+## 不足・詰まったこと
+
+- Go interface を Gom 側で宣言する手段がない。`go/ast` の `Node` / `Expr` / `Stmt` / `Decl` / `Spec` を exact に再現できないため、第一段は interface 型フィールドを `Go.Any` に逃がす。
+- `@method(Name)` は exported Go 名しか受け付けない。Go の interface 識別用の unexported marker method (`exprNode` など) を Gom から生やせない。
+- 1 フィールド record は Go defined type に emit される。`CommentGroup` / `ExprStmt` / `DeclStmt` のような 1 フィールド struct を exact struct として再現できず、underlying が interface/pointer になるものには Go メソッドも生やせない。
+- record は immutable で、`Ptr T` 経由の field write は named Go struct に限られる。AST node の段階的構築は parser 移植時に苦しくなりそう。
+- `Go.conv` は `List (Ptr <Gom type>)` → `Go.Slice (Ptr <Gom type>)` を要素が Gom 宣言型という理由で拒否する。Go slice を忠実に使うには小さな generic shim が必要そう。
+- uppercase の top-level `let` は constructor namespace 扱いで書けない。Go の `SEND` / `RECV` / `Bad` などの exported const を Gom 宣言として再現できない。
+- `Scope` は Gom builtin の scoped cleanup handle と衝突し、record field に使えない。`go/ast.Scope` は `AstScope` に改名する必要がある。
+- record field 名には `type` / `go` / `if` / `else` / `select` / `for` / `package` などの keyword をそのまま使えない。trailing `_` (`type_` など) にすると generated Go 名は元の exported 名に戻るので、この回避はうまく効く。
+
+## 追記: scope/helper 移植中の観測
+
+うまくいったこと:
+
+- `strings.CutPrefix` / `strings.CutSuffix` の tuple 返りは `let (rest, ok) = ...` で自然に受けられた。
+- 生成コメント判定は Go 側オラクルと同じ文字列（先頭スペースを残す block comment 行を含む）を返した。
+- `map[string]T` 用の小さな extern shim（entries）を足すだけで、Go.Map イテレーション不足を局所的に埋められた。
+
+不足・詰まり:
+
+- トップレベル関数名は小写必須なので、Go 互換の `Walk` / `Inspect` / `NewScope` のような大文字関数を `.gom` から直接 emit できない。Go-facing API は shim wrapper が必要。
+- `@method` は receiver を `fn (recv: Type) name ...` に置く必要がある。Go 風の通常関数シグネチャからの機械的変換では引っかかった。
+- record literal は複数型が同じ field subset を持つと曖昧になり、`TypeName { ... }` の type-prefixed literal が必要。`File` や `ParenExpr` で頻繁に出る。
+- `(Ptr.get x).field` を引数やネストした selector に使う場合、追加の括弧なしでは意図外に parse/infer されるケースが多い。
+- `+` は文字列結合に使えない。`strings.Join` などへ逃がす必要がある。
+- `Go.Slice.fold` は callback 内で型推論が不安定になりやすく、`List` へ変換して再帰したほうが書きやすい場面があった。
+- さらに重要な点として、1-field record の underlying が `Go.Any` だと生成 Go 型が interface へ erase され、record field access も underlying 値そのものへ読み替えられる。`DeclStmt` / `ExprStmt` は struct node として残らないため、今回は `gom_node: Bool` marker field を足して struct 化を選んだ。Go 側 struct shape とはずれるが、node identity が失われるよりは移植しやすい。
+- 反対に、unexported marker method は `.gom` から emit できないが、生成された型は同じ Go package の local type なので、handwritten shim に `func (*Ident) exprNode() {}` などを書けば exact な `Expr` / `Stmt` / `Decl` / `Spec` interface を復元できる。これは Go-facing API 適合ではかなり有効だった。
+- `Walk` adapter で Go の `Visitor` object をそのまま返すと Gom 側の visitor function 型に合わず子孫へ降りない。返すたびに `func(any) any` closure へ包む必要があった。これはテストで検出した。
+- in-place filtering は Gom record field が immutable なので直接写せない。今回は field setter だけを小さな extern shim にし、keep/drop 判定や型再帰などの意味論は `.gom` 側に残した。`filter_slice` は Go slice compaction の primitive として通用した。
+- `fn (x: Go.Any) -> ...` と lambda parameter に型注釈を付けると、generic `filter_slice` 経由でも type-test match が通る。注釈なしだと `a` のまま残り E0306 になる。
+- `CommentGroup` も 1-field record だと named slice に erase されて struct ではなくなる。`DeclStmt` と同じく `gom_node` marker を足した。primitive underlying (`Int`) の 1-field record は named integer としてかえって都合よく生成されるため、erase の是非は underlying type によって違う。
+- `List.sort_by` が既にあり、merge 用 filename sort は extern なしで書けた。
+- `MergePackageFiles` の package position は「doc を持つ file だけ」から最大値を取る Go 仕様で、直感とずれる。最初テスト期待値を 20 と書いて失敗し、Go oracle が 2 を返すことを確認して移植側は一致していた。deprecated API の挙動まで写す価値があった。
+
+## 追記: full API surface に向けた boundary 判断
+
+- `Print` / `Fprint` は arbitrary Go value の reflection が必要で、現在の Gom では実装面がない。`CommentMap` / `SortImports` / `NewPackage` も token.FileSet、in-place mutation、scanner.ErrorList、reflect など Go runtime 依存が強い。第一段ではこれらを Go source からの明示的な boundary adaptation として handwritten Go に置き、型・Walk・filter・directive・merge などの意味論中心は `.gom` に残した。
+- interface field (`Expr`, `Stmt`, `Decl`, `Spec`) は Gom 側で named Go interface を宣言できず `any` になる。public interface と marker method は shim で復元できたが、struct field の静的型までは exact にできない。これは第一段の最大の型表現差分。
+- `@method` は public method に加えて `ScopeInsert` のような uppercase top-level helper function も生成する。Go package surface が stdlib より汚れるので、compile-time implementation detail として整理したい。
+- `gom info` が生成する `.gomi` で、ADT payload の `(Ptr T)`  parentheses が落ちて `Ptr T` になるケースを確認した。そのままでは interface file 自体が `Ptr takes 1 type argument(s), got 0` で compile できない。 hand-written で `(Ptr T)` に直す必要がある。

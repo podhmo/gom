@@ -1,0 +1,99 @@
+package ast
+
+import go "strings"
+import "str"
+
+fn strip_trailing_whitespace (s: String) -> String =
+  strings.TrimRight (s, " \t\n\r")
+
+fn is_alnum_char (c: Char) -> Bool =
+  ('a' <= c && c <= 'z') || ('0' <= c && c <= '9')
+
+fn directive_chars_ok (chars: List Char) (i: Int) (colon: Int) -> Bool =
+  if i > colon + 1 { true } else {
+    match chars {
+      [] -> false
+      [c, ..rest] ->
+        if i == colon || is_alnum_char c {
+          directive_chars_ok rest (i + 1) colon
+        } else { false }
+    }
+  }
+
+fn is_directive (c: String) -> Bool =
+  if strings.HasPrefix (c, "line ") || strings.HasPrefix (c, "extern ") || strings.HasPrefix (c, "export ") {
+    true
+  } else {
+    let colon = strings.Index (c, ":")
+    if colon <= 0 || colon + 1 >= str.length c {
+      false
+    } else {
+      directive_chars_ok (str.runes c) 0 colon
+    }
+  }
+
+fn comment_content (text: String) -> Option String = {
+  let n = str.length text
+  if n < 2 { Some "" } else {
+    let marker = str.slice 1 2 text
+    if marker == "/" {
+      let body0 = str.slice 2 n text
+      if str.length body0 == 0 { Some "" } else {
+        if str.slice 0 1 body0 == " " {
+          Some (str.slice 1 (str.length body0) body0)
+        } else {
+          if is_directive body0 { None } else { Some body0 }
+        }
+      }
+    } else {
+      if marker == "*" && n >= 4 {
+        Some (str.slice 2 (n - 2) text)
+      } else { Some text }
+    }
+  }
+}
+
+fn comment_lines (comment: Ptr Comment) -> List String =
+  match comment_content ((Ptr.get comment).text) {
+    None -> []
+    Some body -> {
+      let lines: List String = strings.Split (body, "\n")
+      List.map strip_trailing_whitespace lines
+    }
+  }
+
+fn compact_comment_lines (input: List String) (rev_acc: List String) -> List String = match input {
+  [] -> List.rev rev_acc
+  [line, ..rest] ->
+    if line != "" {
+      compact_comment_lines rest [line, ..rev_acc]
+    } else {
+      match rev_acc {
+        [] -> compact_comment_lines rest rev_acc
+        [prev, .._] ->
+          if prev != "" {
+            compact_comment_lines rest [line, ..rev_acc]
+          } else {
+            compact_comment_lines rest rev_acc
+          }
+      }
+    }
+}
+
+fn comment_group_text_body (g: CommentGroup) -> String = {
+  let grouped =
+    Go.Slice.to_list g.list
+    |> List.map comment_lines
+    |> List.concat
+  let lines = compact_comment_lines grouped []
+  let with_end =
+    match List.last lines {
+      Some last -> if last == "" { lines } else { List.append lines [""] }
+      None -> []
+    }
+  strings.Join (with_end, "\n")
+}
+
+@method(Text)
+fn (x: Ptr CommentGroup) comment_group_text () -> String =
+  if Ptr.is_nil x { "" } else { comment_group_text_body (Ptr.get x) }

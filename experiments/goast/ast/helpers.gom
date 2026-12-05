@@ -1,0 +1,37 @@
+package ast
+
+import go "strings"
+
+fn generated_line_has_marker (line: String) -> Bool = {
+  let (rest, ok) = strings.CutPrefix (line, "// Code generated ")
+  if ok {
+    let (_gen, ok2) = strings.CutSuffix (rest, " DO NOT EDIT.")
+    ok2
+  } else {
+    false
+  }
+}
+
+fn comment_has_generated_marker (text: String) -> Bool = {
+  let lines: List String = strings.Split (text, "\n")
+  List.fold (fn acc line -> acc || generated_line_has_marker line) false lines
+}
+
+fn is_generated_file (file: File) -> Bool =
+  Go.Slice.fold file.comments (fn found group ->
+    if found { true } else {
+      Go.Slice.fold ((Ptr.get group).list) (fn inner comment ->
+        if inner || comment_pos comment () > file.package_ { inner } else {
+          strings.Contains ((Ptr.get comment).text, "// Code generated ") && comment_has_generated_marker ((Ptr.get comment).text)
+        }
+      ) false
+    }
+  ) false
+
+fn is_generated (file: Ptr File) -> Bool =
+  if Ptr.is_nil file { false } else { is_generated_file (Ptr.get file) }
+
+fn unparen (e: Go.Any) -> Go.Any = match e {
+  p : Ptr ParenExpr -> unparen ((Ptr.get p).x)
+  _ -> e
+}

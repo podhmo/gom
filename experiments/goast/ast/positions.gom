@@ -1,0 +1,1078 @@
+package ast
+
+import go "go/token"
+import "str"
+
+fn pos_plus_len (p: token.Pos) (s: String) -> token.Pos =
+  p + (Go.conv (str.length s) : token.Pos)
+
+fn first_expr_pos (xs: Go.Slice Go.Any) -> token.Pos = match Go.Slice.get xs 0 {
+  Some x -> expr_pos x
+  None -> token.NoPos
+}
+
+fn last_expr_end (xs: Go.Slice Go.Any) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
+  Some x -> expr_end x
+  None -> token.NoPos
+}
+
+fn first_stmt_end (xs: Go.Slice Go.Any) -> token.Pos = match Go.Slice.get xs 0 {
+  Some x -> stmt_end x
+  None -> token.NoPos
+}
+
+fn last_stmt_end (xs: Go.Slice Go.Any) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
+  Some x -> stmt_end x
+  None -> token.NoPos
+}
+
+fn first_spec_end (xs: Go.Slice Go.Any) -> token.Pos = match Go.Slice.get xs 0 {
+  Some x -> spec_end x
+  None -> token.NoPos
+}
+
+fn last_decl_end (xs: Go.Slice Go.Any) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
+  Some x -> decl_end x
+  None -> token.NoPos
+}
+
+fn first_ident_pos (xs: Go.Slice (Ptr Ident)) -> token.Pos = match Go.Slice.get xs 0 {
+  Some x -> ident_pos x ()
+  None -> token.NoPos
+}
+
+fn last_ident_end (xs: Go.Slice (Ptr Ident)) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
+  Some x -> ident_end x ()
+  None -> token.NoPos
+}
+
+fn first_field_pos (xs: Go.Slice (Ptr Field)) -> token.Pos = match Go.Slice.get xs 0 {
+  Some x -> field_pos x ()
+  None -> token.NoPos
+}
+
+fn last_field_end (xs: Go.Slice (Ptr Field)) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
+  Some x -> field_end x ()
+  None -> token.NoPos
+}
+
+fn first_comment_pos (xs: Go.Slice (Ptr Comment)) -> token.Pos = match Go.Slice.get xs 0 {
+  Some x -> comment_pos x ()
+  None -> token.NoPos
+}
+
+fn last_comment_end (xs: Go.Slice (Ptr Comment)) -> token.Pos = match Go.Slice.get xs (Go.Slice.length xs - 1) {
+  Some x -> comment_end x ()
+  None -> token.NoPos
+}
+
+@method(Pos)
+fn (x: Ptr Comment) comment_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.slash
+}
+
+@method(End)
+fn (x: Ptr Comment) comment_end () -> token.Pos = {
+  let v = Ptr.get x
+  pos_plus_len v.slash v.text
+}
+
+
+@method(Pos)
+fn (x: Ptr CommentGroup) comment_group_pos () -> token.Pos = {
+  let v = Ptr.get x
+  first_comment_pos v.list
+}
+
+@method(End)
+fn (x: Ptr CommentGroup) comment_group_end () -> token.Pos = {
+  let v = Ptr.get x
+  last_comment_end v.list
+}
+
+
+@method(Pos)
+fn (x: Ptr Field) field_pos () -> token.Pos = {
+  let v = Ptr.get x
+  if Go.Slice.length v.names > 0 { first_ident_pos v.names } else {
+    if any_is_nil v.type_ { token.NoPos } else { expr_pos v.type_ }
+  }
+}
+
+@method(End)
+fn (x: Ptr Field) field_end () -> token.Pos = {
+  let v = Ptr.get x
+  if not (Ptr.is_nil v.tag) { basic_lit_end v.tag () } else {
+    if not (any_is_nil v.type_) { expr_end v.type_ } else {
+      if Go.Slice.length v.names > 0 { last_ident_end v.names } else { token.NoPos }
+    }
+  }
+}
+
+@method(Pos)
+fn (x: Ptr FieldList) field_list_pos () -> token.Pos = {
+  let v = Ptr.get x
+  if v.opening.IsValid () { v.opening } else {
+    if Go.Slice.length v.list > 0 { first_field_pos v.list } else { token.NoPos }
+  }
+}
+
+@method(End)
+fn (x: Ptr FieldList) field_list_end () -> token.Pos = {
+  let v = Ptr.get x
+  if v.closing.IsValid () { v.closing + 1 } else {
+    if Go.Slice.length v.list > 0 { last_field_end v.list } else { token.NoPos }
+  }
+}
+
+@method(NumFields)
+fn (x: Ptr FieldList) field_list_num_fields () -> Int =
+  if Ptr.is_nil x { 0 } else {
+    let v = Ptr.get x
+    Go.Slice.fold v.list (fn acc f -> {
+      let n = Go.Slice.length ((Ptr.get f).names)
+      acc + (if n == 0 { 1 } else { n })
+    }) 0
+  }
+
+@method(Pos)
+fn (x: Ptr BadExpr) bad_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.from
+}
+
+@method(End)
+fn (x: Ptr BadExpr) bad_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  v.to
+}
+
+
+@method(Pos)
+fn (x: Ptr Ident) ident_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.name_pos
+}
+
+@method(End)
+fn (x: Ptr Ident) ident_end () -> token.Pos = {
+  let v = Ptr.get x
+  pos_plus_len v.name_pos v.name
+}
+
+
+@method(Pos)
+fn (x: Ptr Ellipsis) ellipsis_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.ellipsis
+}
+
+@method(End)
+fn (x: Ptr Ellipsis) ellipsis_end () -> token.Pos = {
+  let v = Ptr.get x
+  if any_is_nil v.elt { v.ellipsis + 3 } else { expr_end v.elt }
+}
+
+
+@method(Pos)
+fn (x: Ptr BasicLit) basic_lit_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.value_pos
+}
+
+@method(End)
+fn (x: Ptr BasicLit) basic_lit_end () -> token.Pos = {
+  let v = Ptr.get x
+  if v.value_end.IsValid () { v.value_end } else { pos_plus_len v.value_pos v.value }
+}
+
+
+@method(Pos)
+fn (x: Ptr FuncLit) func_lit_pos () -> token.Pos = {
+  let v = Ptr.get x
+  func_type_pos v.type_ ()
+}
+
+@method(End)
+fn (x: Ptr FuncLit) func_lit_end () -> token.Pos = {
+  let v = Ptr.get x
+  block_stmt_end v.body ()
+}
+
+
+@method(Pos)
+fn (x: Ptr CompositeLit) composite_lit_pos () -> token.Pos = {
+  let v = Ptr.get x
+  if any_is_nil v.type_ { v.lbrace } else { expr_pos v.type_ }
+}
+
+@method(End)
+fn (x: Ptr CompositeLit) composite_lit_end () -> token.Pos = {
+  let v = Ptr.get x
+  v.rbrace + 1
+}
+
+
+@method(Pos)
+fn (x: Ptr ParenExpr) paren_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.lparen
+}
+
+@method(End)
+fn (x: Ptr ParenExpr) paren_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  v.rparen + 1
+}
+
+
+@method(Pos)
+fn (x: Ptr SelectorExpr) selector_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  expr_pos v.x
+}
+
+@method(End)
+fn (x: Ptr SelectorExpr) selector_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  ident_end v.sel ()
+}
+
+
+@method(Pos)
+fn (x: Ptr IndexExpr) index_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  expr_pos v.x
+}
+
+@method(End)
+fn (x: Ptr IndexExpr) index_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  v.rbrack + 1
+}
+
+
+@method(Pos)
+fn (x: Ptr IndexListExpr) index_list_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  expr_pos v.x
+}
+
+@method(End)
+fn (x: Ptr IndexListExpr) index_list_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  v.rbrack + 1
+}
+
+
+@method(Pos)
+fn (x: Ptr SliceExpr) slice_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  expr_pos v.x
+}
+
+@method(End)
+fn (x: Ptr SliceExpr) slice_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  v.rbrack + 1
+}
+
+
+@method(Pos)
+fn (x: Ptr TypeAssertExpr) type_assert_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  expr_pos v.x
+}
+
+@method(End)
+fn (x: Ptr TypeAssertExpr) type_assert_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  v.rparen + 1
+}
+
+
+@method(Pos)
+fn (x: Ptr CallExpr) call_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  expr_pos v.fun
+}
+
+@method(End)
+fn (x: Ptr CallExpr) call_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  v.rparen + 1
+}
+
+
+@method(Pos)
+fn (x: Ptr StarExpr) star_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.star
+}
+
+@method(End)
+fn (x: Ptr StarExpr) star_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  expr_end v.x
+}
+
+
+@method(Pos)
+fn (x: Ptr UnaryExpr) unary_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.op_pos
+}
+
+@method(End)
+fn (x: Ptr UnaryExpr) unary_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  expr_end v.x
+}
+
+
+@method(Pos)
+fn (x: Ptr BinaryExpr) binary_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  expr_pos v.x
+}
+
+@method(End)
+fn (x: Ptr BinaryExpr) binary_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  expr_end v.y
+}
+
+
+@method(Pos)
+fn (x: Ptr KeyValueExpr) key_value_expr_pos () -> token.Pos = {
+  let v = Ptr.get x
+  expr_pos v.key
+}
+
+@method(End)
+fn (x: Ptr KeyValueExpr) key_value_expr_end () -> token.Pos = {
+  let v = Ptr.get x
+  expr_end v.value
+}
+
+
+@method(Pos)
+fn (x: Ptr ArrayType) array_type_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.lbrack
+}
+
+@method(End)
+fn (x: Ptr ArrayType) array_type_end () -> token.Pos = {
+  let v = Ptr.get x
+  expr_end v.elt
+}
+
+
+@method(Pos)
+fn (x: Ptr StructType) struct_type_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.struct
+}
+
+@method(End)
+fn (x: Ptr StructType) struct_type_end () -> token.Pos = {
+  let v = Ptr.get x
+  field_list_end v.fields ()
+}
+
+
+@method(Pos)
+fn (x: Ptr FuncType) func_type_pos () -> token.Pos = {
+  let v = Ptr.get x
+  if v.func.IsValid () || Ptr.is_nil v.params { v.func } else { field_list_pos v.params () }
+}
+
+@method(End)
+fn (x: Ptr FuncType) func_type_end () -> token.Pos = {
+  let v = Ptr.get x
+  if Ptr.is_nil v.results { field_list_end v.params () } else { field_list_end v.results () }
+}
+
+
+@method(Pos)
+fn (x: Ptr InterfaceType) interface_type_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.interface
+}
+
+@method(End)
+fn (x: Ptr InterfaceType) interface_type_end () -> token.Pos = {
+  let v = Ptr.get x
+  field_list_end v.methods ()
+}
+
+
+@method(Pos)
+fn (x: Ptr MapType) map_type_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.map
+}
+
+@method(End)
+fn (x: Ptr MapType) map_type_end () -> token.Pos = {
+  let v = Ptr.get x
+  expr_end v.value
+}
+
+
+@method(Pos)
+fn (x: Ptr ChanType) chan_type_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.begin
+}
+
+@method(End)
+fn (x: Ptr ChanType) chan_type_end () -> token.Pos = {
+  let v = Ptr.get x
+  expr_end v.value
+}
+
+
+fn new_ident (name: String) -> Ptr Ident =
+  Ptr.make { name_pos = token.NoPos, name = name, obj = Go.nil () }
+
+fn is_exported (name: String) -> Bool = token.IsExported name
+
+@method(IsExported)
+fn (x: Ptr Ident) ident_is_exported () -> Bool = token.IsExported ((Ptr.get x).name)
+
+@method(String)
+fn (x: Ptr Ident) ident_string () -> String =
+  if Ptr.is_nil x { "<nil>" } else { (Ptr.get x).name }
+
+@method(Pos)
+fn (x: Ptr BadStmt) bad_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.from
+}
+
+@method(End)
+fn (x: Ptr BadStmt) bad_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  v.to
+}
+
+
+@method(Pos)
+fn (x: Ptr DeclStmt) decl_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  decl_pos v.decl
+}
+
+@method(End)
+fn (x: Ptr DeclStmt) decl_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  decl_end v.decl
+}
+
+@method(Pos)
+fn (x: Ptr EmptyStmt) empty_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.semicolon
+}
+
+@method(End)
+fn (x: Ptr EmptyStmt) empty_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  if v.implicit { v.semicolon } else { v.semicolon + 1 }
+}
+
+
+@method(Pos)
+fn (x: Ptr LabeledStmt) labeled_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  ident_pos v.label ()
+}
+
+@method(End)
+fn (x: Ptr LabeledStmt) labeled_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  stmt_end v.stmt
+}
+
+
+@method(Pos)
+fn (x: Ptr ExprStmt) expr_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  expr_pos v.x
+}
+
+@method(End)
+fn (x: Ptr ExprStmt) expr_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  expr_end v.x
+}
+
+@method(Pos)
+fn (x: Ptr SendStmt) send_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  expr_pos v.chan
+}
+
+@method(End)
+fn (x: Ptr SendStmt) send_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  expr_end v.value
+}
+
+
+@method(Pos)
+fn (x: Ptr IncDecStmt) inc_dec_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  expr_pos v.x
+}
+
+@method(End)
+fn (x: Ptr IncDecStmt) inc_dec_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  v.tok_pos + 2
+}
+
+
+@method(Pos)
+fn (x: Ptr AssignStmt) assign_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  first_expr_pos v.lhs
+}
+
+@method(End)
+fn (x: Ptr AssignStmt) assign_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  last_expr_end v.rhs
+}
+
+
+@method(Pos)
+fn (x: Ptr GoStmt) go_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.go_
+}
+
+@method(End)
+fn (x: Ptr GoStmt) go_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  call_expr_end v.call ()
+}
+
+
+@method(Pos)
+fn (x: Ptr DeferStmt) defer_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.defer
+}
+
+@method(End)
+fn (x: Ptr DeferStmt) defer_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  call_expr_end v.call ()
+}
+
+
+@method(Pos)
+fn (x: Ptr ReturnStmt) return_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.return
+}
+
+@method(End)
+fn (x: Ptr ReturnStmt) return_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  if Go.Slice.length v.results > 0 { last_expr_end v.results } else { v.return + 6 }
+}
+
+
+@method(Pos)
+fn (x: Ptr BlockStmt) block_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.lbrace
+}
+
+@method(End)
+fn (x: Ptr BlockStmt) block_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  if v.rbrace.IsValid () { v.rbrace + 1 } else { if Go.Slice.length v.list > 0 { last_stmt_end v.list } else { v.lbrace + 1 } }
+}
+
+
+@method(Pos)
+fn (x: Ptr IfStmt) if_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.if_
+}
+
+@method(End)
+fn (x: Ptr IfStmt) if_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  if any_is_nil v.else_ { block_stmt_end v.body () } else { stmt_end v.else_ }
+}
+
+
+@method(Pos)
+fn (x: Ptr CaseClause) case_clause_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.case
+}
+
+@method(End)
+fn (x: Ptr CaseClause) case_clause_end () -> token.Pos = {
+  let v = Ptr.get x
+  if Go.Slice.length v.body > 0 { last_stmt_end v.body } else { v.colon + 1 }
+}
+
+
+@method(Pos)
+fn (x: Ptr SwitchStmt) switch_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.switch
+}
+
+@method(End)
+fn (x: Ptr SwitchStmt) switch_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  block_stmt_end v.body ()
+}
+
+
+@method(Pos)
+fn (x: Ptr TypeSwitchStmt) type_switch_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.switch
+}
+
+@method(End)
+fn (x: Ptr TypeSwitchStmt) type_switch_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  block_stmt_end v.body ()
+}
+
+
+@method(Pos)
+fn (x: Ptr CommClause) comm_clause_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.case
+}
+
+@method(End)
+fn (x: Ptr CommClause) comm_clause_end () -> token.Pos = {
+  let v = Ptr.get x
+  if Go.Slice.length v.body > 0 { last_stmt_end v.body } else { v.colon + 1 }
+}
+
+
+@method(Pos)
+fn (x: Ptr SelectStmt) select_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.select_
+}
+
+@method(End)
+fn (x: Ptr SelectStmt) select_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  block_stmt_end v.body ()
+}
+
+
+@method(Pos)
+fn (x: Ptr ForStmt) for_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.for_
+}
+
+@method(End)
+fn (x: Ptr ForStmt) for_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  block_stmt_end v.body ()
+}
+
+
+@method(Pos)
+fn (x: Ptr RangeStmt) range_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.for_
+}
+
+@method(End)
+fn (x: Ptr RangeStmt) range_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  block_stmt_end v.body ()
+}
+
+
+@method(Pos)
+fn (x: Ptr BranchStmt) branch_stmt_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.tok_pos
+}
+
+@method(End)
+fn (x: Ptr BranchStmt) branch_stmt_end () -> token.Pos = {
+  let v = Ptr.get x
+  if Ptr.is_nil v.label {
+    v.tok_pos + (Go.conv (str.length (v.tok.String ())) : token.Pos)
+  } else {
+    ident_end v.label ()
+  }
+}
+
+@method(Pos)
+fn (x: Ptr ImportSpec) import_spec_pos () -> token.Pos = {
+  let v = Ptr.get x
+  if Ptr.is_nil v.name { basic_lit_pos v.path () } else { ident_pos v.name () }
+}
+
+@method(End)
+fn (x: Ptr ImportSpec) import_spec_end () -> token.Pos = {
+  let v = Ptr.get x
+  if v.end_pos != 0 { v.end_pos } else { basic_lit_end v.path () }
+}
+
+
+@method(Pos)
+fn (x: Ptr ValueSpec) value_spec_pos () -> token.Pos = {
+  let v = Ptr.get x
+  first_ident_pos v.names
+}
+
+@method(End)
+fn (x: Ptr ValueSpec) value_spec_end () -> token.Pos = {
+  let v = Ptr.get x
+  if Go.Slice.length v.values > 0 { last_expr_end v.values } else { if any_is_nil v.type_ { last_ident_end v.names } else { expr_end v.type_ } }
+}
+
+
+@method(Pos)
+fn (x: Ptr TypeSpec) type_spec_pos () -> token.Pos = {
+  let v = Ptr.get x
+  ident_pos v.name ()
+}
+
+@method(End)
+fn (x: Ptr TypeSpec) type_spec_end () -> token.Pos = {
+  let v = Ptr.get x
+  expr_end v.type_
+}
+
+
+@method(Pos)
+fn (x: Ptr BadDecl) bad_decl_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.from
+}
+
+@method(End)
+fn (x: Ptr BadDecl) bad_decl_end () -> token.Pos = {
+  let v = Ptr.get x
+  v.to
+}
+
+
+@method(Pos)
+fn (x: Ptr GenDecl) gen_decl_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.tok_pos
+}
+
+@method(End)
+fn (x: Ptr GenDecl) gen_decl_end () -> token.Pos = {
+  let v = Ptr.get x
+  if v.rparen.IsValid () { v.rparen + 1 } else { first_spec_end v.specs }
+}
+
+
+@method(Pos)
+fn (x: Ptr FuncDecl) func_decl_pos () -> token.Pos = {
+  let v = Ptr.get x
+  func_type_pos v.type_ ()
+}
+
+@method(End)
+fn (x: Ptr FuncDecl) func_decl_end () -> token.Pos = {
+  let v = Ptr.get x
+  if Ptr.is_nil v.body { func_type_end v.type_ () } else { block_stmt_end v.body () }
+}
+
+
+@method(Pos)
+fn (x: Ptr File) file_pos () -> token.Pos = {
+  let v = Ptr.get x
+  v.package_
+}
+
+@method(End)
+fn (x: Ptr File) file_end () -> token.Pos = {
+  let v = Ptr.get x
+  if Go.Slice.length v.decls > 0 { last_decl_end v.decls } else { ident_end v.name () }
+}
+
+
+@method(Pos)
+fn (x: Ptr Package) package_pos () -> token.Pos = {
+  let v = Ptr.get x
+  token.NoPos
+}
+
+@method(End)
+fn (x: Ptr Package) package_end () -> token.Pos = {
+  let v = Ptr.get x
+  token.NoPos
+}
+
+
+fn expr_pos (x: Go.Any) -> token.Pos = match x {
+  v : Ptr BadExpr -> bad_expr_pos v ()
+  v : Ptr Ident -> ident_pos v ()
+  v : Ptr Ellipsis -> ellipsis_pos v ()
+  v : Ptr BasicLit -> basic_lit_pos v ()
+  v : Ptr FuncLit -> func_lit_pos v ()
+  v : Ptr CompositeLit -> composite_lit_pos v ()
+  v : Ptr ParenExpr -> paren_expr_pos v ()
+  v : Ptr SelectorExpr -> selector_expr_pos v ()
+  v : Ptr IndexExpr -> index_expr_pos v ()
+  v : Ptr IndexListExpr -> index_list_expr_pos v ()
+  v : Ptr SliceExpr -> slice_expr_pos v ()
+  v : Ptr TypeAssertExpr -> type_assert_expr_pos v ()
+  v : Ptr CallExpr -> call_expr_pos v ()
+  v : Ptr StarExpr -> star_expr_pos v ()
+  v : Ptr UnaryExpr -> unary_expr_pos v ()
+  v : Ptr BinaryExpr -> binary_expr_pos v ()
+  v : Ptr KeyValueExpr -> key_value_expr_pos v ()
+  v : Ptr ArrayType -> array_type_pos v ()
+  v : Ptr StructType -> struct_type_pos v ()
+  v : Ptr FuncType -> func_type_pos v ()
+  v : Ptr InterfaceType -> interface_type_pos v ()
+  v : Ptr MapType -> map_type_pos v ()
+  v : Ptr ChanType -> chan_type_pos v ()
+  _ -> token.NoPos
+}
+
+fn expr_end (x: Go.Any) -> token.Pos = match x {
+  v : Ptr BadExpr -> bad_expr_end v ()
+  v : Ptr Ident -> ident_end v ()
+  v : Ptr Ellipsis -> ellipsis_end v ()
+  v : Ptr BasicLit -> basic_lit_end v ()
+  v : Ptr FuncLit -> func_lit_end v ()
+  v : Ptr CompositeLit -> composite_lit_end v ()
+  v : Ptr ParenExpr -> paren_expr_end v ()
+  v : Ptr SelectorExpr -> selector_expr_end v ()
+  v : Ptr IndexExpr -> index_expr_end v ()
+  v : Ptr IndexListExpr -> index_list_expr_end v ()
+  v : Ptr SliceExpr -> slice_expr_end v ()
+  v : Ptr TypeAssertExpr -> type_assert_expr_end v ()
+  v : Ptr CallExpr -> call_expr_end v ()
+  v : Ptr StarExpr -> star_expr_end v ()
+  v : Ptr UnaryExpr -> unary_expr_end v ()
+  v : Ptr BinaryExpr -> binary_expr_end v ()
+  v : Ptr KeyValueExpr -> key_value_expr_end v ()
+  v : Ptr ArrayType -> array_type_end v ()
+  v : Ptr StructType -> struct_type_end v ()
+  v : Ptr FuncType -> func_type_end v ()
+  v : Ptr InterfaceType -> interface_type_end v ()
+  v : Ptr MapType -> map_type_end v ()
+  v : Ptr ChanType -> chan_type_end v ()
+  _ -> token.NoPos
+}
+
+fn stmt_pos (x: Go.Any) -> token.Pos = match x {
+  v : Ptr BadStmt -> bad_stmt_pos v ()
+  v : Ptr DeclStmt -> decl_stmt_pos v ()
+  v : Ptr EmptyStmt -> empty_stmt_pos v ()
+  v : Ptr LabeledStmt -> labeled_stmt_pos v ()
+  v : Ptr ExprStmt -> expr_stmt_pos v ()
+  v : Ptr SendStmt -> send_stmt_pos v ()
+  v : Ptr IncDecStmt -> inc_dec_stmt_pos v ()
+  v : Ptr AssignStmt -> assign_stmt_pos v ()
+  v : Ptr GoStmt -> go_stmt_pos v ()
+  v : Ptr DeferStmt -> defer_stmt_pos v ()
+  v : Ptr ReturnStmt -> return_stmt_pos v ()
+  v : Ptr BranchStmt -> branch_stmt_pos v ()
+  v : Ptr BlockStmt -> block_stmt_pos v ()
+  v : Ptr IfStmt -> if_stmt_pos v ()
+  v : Ptr CaseClause -> case_clause_pos v ()
+  v : Ptr SwitchStmt -> switch_stmt_pos v ()
+  v : Ptr TypeSwitchStmt -> type_switch_stmt_pos v ()
+  v : Ptr CommClause -> comm_clause_pos v ()
+  v : Ptr SelectStmt -> select_stmt_pos v ()
+  v : Ptr ForStmt -> for_stmt_pos v ()
+  v : Ptr RangeStmt -> range_stmt_pos v ()
+  _ -> token.NoPos
+}
+
+fn stmt_end (x: Go.Any) -> token.Pos = match x {
+  v : Ptr BadStmt -> bad_stmt_end v ()
+  v : Ptr DeclStmt -> decl_stmt_end v ()
+  v : Ptr EmptyStmt -> empty_stmt_end v ()
+  v : Ptr LabeledStmt -> labeled_stmt_end v ()
+  v : Ptr ExprStmt -> expr_stmt_end v ()
+  v : Ptr SendStmt -> send_stmt_end v ()
+  v : Ptr IncDecStmt -> inc_dec_stmt_end v ()
+  v : Ptr AssignStmt -> assign_stmt_end v ()
+  v : Ptr GoStmt -> go_stmt_end v ()
+  v : Ptr DeferStmt -> defer_stmt_end v ()
+  v : Ptr ReturnStmt -> return_stmt_end v ()
+  v : Ptr BranchStmt -> branch_stmt_end v ()
+  v : Ptr BlockStmt -> block_stmt_end v ()
+  v : Ptr IfStmt -> if_stmt_end v ()
+  v : Ptr CaseClause -> case_clause_end v ()
+  v : Ptr SwitchStmt -> switch_stmt_end v ()
+  v : Ptr TypeSwitchStmt -> type_switch_stmt_end v ()
+  v : Ptr CommClause -> comm_clause_end v ()
+  v : Ptr SelectStmt -> select_stmt_end v ()
+  v : Ptr ForStmt -> for_stmt_end v ()
+  v : Ptr RangeStmt -> range_stmt_end v ()
+  _ -> token.NoPos
+}
+
+fn spec_pos (x: Go.Any) -> token.Pos = match x {
+  v : Ptr ImportSpec -> import_spec_pos v ()
+  v : Ptr ValueSpec -> value_spec_pos v ()
+  v : Ptr TypeSpec -> type_spec_pos v ()
+  _ -> token.NoPos
+}
+
+fn spec_end (x: Go.Any) -> token.Pos = match x {
+  v : Ptr ImportSpec -> import_spec_end v ()
+  v : Ptr ValueSpec -> value_spec_end v ()
+  v : Ptr TypeSpec -> type_spec_end v ()
+  _ -> token.NoPos
+}
+
+fn decl_pos (x: Go.Any) -> token.Pos = match x {
+  v : Ptr BadDecl -> bad_decl_pos v ()
+  v : Ptr GenDecl -> gen_decl_pos v ()
+  v : Ptr FuncDecl -> func_decl_pos v ()
+  _ -> token.NoPos
+}
+
+fn decl_end (x: Go.Any) -> token.Pos = match x {
+  v : Ptr BadDecl -> bad_decl_end v ()
+  v : Ptr GenDecl -> gen_decl_end v ()
+  v : Ptr FuncDecl -> func_decl_end v ()
+  _ -> token.NoPos
+}
+
+fn node_pos (x: Go.Any) -> token.Pos = match x {
+  v : Ptr Comment -> comment_pos v ()
+  v : Ptr CommentGroup -> comment_group_pos v ()
+  v : Ptr Field -> field_pos v ()
+  v : Ptr FieldList -> field_list_pos v ()
+  v : Ptr File -> file_pos v ()
+  v : Ptr Package -> package_pos v ()
+  v : Ptr BadExpr -> bad_expr_pos v ()
+  v : Ptr Ident -> ident_pos v ()
+  v : Ptr Ellipsis -> ellipsis_pos v ()
+  v : Ptr BasicLit -> basic_lit_pos v ()
+  v : Ptr FuncLit -> func_lit_pos v ()
+  v : Ptr CompositeLit -> composite_lit_pos v ()
+  v : Ptr ParenExpr -> paren_expr_pos v ()
+  v : Ptr SelectorExpr -> selector_expr_pos v ()
+  v : Ptr IndexExpr -> index_expr_pos v ()
+  v : Ptr IndexListExpr -> index_list_expr_pos v ()
+  v : Ptr SliceExpr -> slice_expr_pos v ()
+  v : Ptr TypeAssertExpr -> type_assert_expr_pos v ()
+  v : Ptr CallExpr -> call_expr_pos v ()
+  v : Ptr StarExpr -> star_expr_pos v ()
+  v : Ptr UnaryExpr -> unary_expr_pos v ()
+  v : Ptr BinaryExpr -> binary_expr_pos v ()
+  v : Ptr KeyValueExpr -> key_value_expr_pos v ()
+  v : Ptr ArrayType -> array_type_pos v ()
+  v : Ptr StructType -> struct_type_pos v ()
+  v : Ptr FuncType -> func_type_pos v ()
+  v : Ptr InterfaceType -> interface_type_pos v ()
+  v : Ptr MapType -> map_type_pos v ()
+  v : Ptr ChanType -> chan_type_pos v ()
+  v : Ptr BadStmt -> bad_stmt_pos v ()
+  v : Ptr DeclStmt -> decl_stmt_pos v ()
+  v : Ptr EmptyStmt -> empty_stmt_pos v ()
+  v : Ptr LabeledStmt -> labeled_stmt_pos v ()
+  v : Ptr ExprStmt -> expr_stmt_pos v ()
+  v : Ptr SendStmt -> send_stmt_pos v ()
+  v : Ptr IncDecStmt -> inc_dec_stmt_pos v ()
+  v : Ptr AssignStmt -> assign_stmt_pos v ()
+  v : Ptr GoStmt -> go_stmt_pos v ()
+  v : Ptr DeferStmt -> defer_stmt_pos v ()
+  v : Ptr ReturnStmt -> return_stmt_pos v ()
+  v : Ptr BranchStmt -> branch_stmt_pos v ()
+  v : Ptr BlockStmt -> block_stmt_pos v ()
+  v : Ptr IfStmt -> if_stmt_pos v ()
+  v : Ptr CaseClause -> case_clause_pos v ()
+  v : Ptr SwitchStmt -> switch_stmt_pos v ()
+  v : Ptr TypeSwitchStmt -> type_switch_stmt_pos v ()
+  v : Ptr CommClause -> comm_clause_pos v ()
+  v : Ptr SelectStmt -> select_stmt_pos v ()
+  v : Ptr ForStmt -> for_stmt_pos v ()
+  v : Ptr RangeStmt -> range_stmt_pos v ()
+  v : Ptr ImportSpec -> import_spec_pos v ()
+  v : Ptr ValueSpec -> value_spec_pos v ()
+  v : Ptr TypeSpec -> type_spec_pos v ()
+  v : Ptr BadDecl -> bad_decl_pos v ()
+  v : Ptr GenDecl -> gen_decl_pos v ()
+  v : Ptr FuncDecl -> func_decl_pos v ()
+  _ -> token.NoPos
+}
+
+fn node_end (x: Go.Any) -> token.Pos = match x {
+  v : Ptr Comment -> comment_end v ()
+  v : Ptr CommentGroup -> comment_group_end v ()
+  v : Ptr Field -> field_end v ()
+  v : Ptr FieldList -> field_list_end v ()
+  v : Ptr File -> file_end v ()
+  v : Ptr Package -> package_end v ()
+  v : Ptr BadExpr -> bad_expr_end v ()
+  v : Ptr Ident -> ident_end v ()
+  v : Ptr Ellipsis -> ellipsis_end v ()
+  v : Ptr BasicLit -> basic_lit_end v ()
+  v : Ptr FuncLit -> func_lit_end v ()
+  v : Ptr CompositeLit -> composite_lit_end v ()
+  v : Ptr ParenExpr -> paren_expr_end v ()
+  v : Ptr SelectorExpr -> selector_expr_end v ()
+  v : Ptr IndexExpr -> index_expr_end v ()
+  v : Ptr IndexListExpr -> index_list_expr_end v ()
+  v : Ptr SliceExpr -> slice_expr_end v ()
+  v : Ptr TypeAssertExpr -> type_assert_expr_end v ()
+  v : Ptr CallExpr -> call_expr_end v ()
+  v : Ptr StarExpr -> star_expr_end v ()
+  v : Ptr UnaryExpr -> unary_expr_end v ()
+  v : Ptr BinaryExpr -> binary_expr_end v ()
+  v : Ptr KeyValueExpr -> key_value_expr_end v ()
+  v : Ptr ArrayType -> array_type_end v ()
+  v : Ptr StructType -> struct_type_end v ()
+  v : Ptr FuncType -> func_type_end v ()
+  v : Ptr InterfaceType -> interface_type_end v ()
+  v : Ptr MapType -> map_type_end v ()
+  v : Ptr ChanType -> chan_type_end v ()
+  v : Ptr BadStmt -> bad_stmt_end v ()
+  v : Ptr DeclStmt -> decl_stmt_end v ()
+  v : Ptr EmptyStmt -> empty_stmt_end v ()
+  v : Ptr LabeledStmt -> labeled_stmt_end v ()
+  v : Ptr ExprStmt -> expr_stmt_end v ()
+  v : Ptr SendStmt -> send_stmt_end v ()
+  v : Ptr IncDecStmt -> inc_dec_stmt_end v ()
+  v : Ptr AssignStmt -> assign_stmt_end v ()
+  v : Ptr GoStmt -> go_stmt_end v ()
+  v : Ptr DeferStmt -> defer_stmt_end v ()
+  v : Ptr ReturnStmt -> return_stmt_end v ()
+  v : Ptr BranchStmt -> branch_stmt_end v ()
+  v : Ptr BlockStmt -> block_stmt_end v ()
+  v : Ptr IfStmt -> if_stmt_end v ()
+  v : Ptr CaseClause -> case_clause_end v ()
+  v : Ptr SwitchStmt -> switch_stmt_end v ()
+  v : Ptr TypeSwitchStmt -> type_switch_stmt_end v ()
+  v : Ptr CommClause -> comm_clause_end v ()
+  v : Ptr SelectStmt -> select_stmt_end v ()
+  v : Ptr ForStmt -> for_stmt_end v ()
+  v : Ptr RangeStmt -> range_stmt_end v ()
+  v : Ptr ImportSpec -> import_spec_end v ()
+  v : Ptr ValueSpec -> value_spec_end v ()
+  v : Ptr TypeSpec -> type_spec_end v ()
+  v : Ptr BadDecl -> bad_decl_end v ()
+  v : Ptr GenDecl -> gen_decl_end v ()
+  v : Ptr FuncDecl -> func_decl_end v ()
+  _ -> token.NoPos
+}

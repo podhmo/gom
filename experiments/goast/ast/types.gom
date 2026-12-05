@@ -1,0 +1,414 @@
+package ast
+
+import go "go/token"
+
+// ChanDir mirrors go/ast.ChanDir. The exact exported constants cannot be
+// declared in Gom (uppercase top-level let is constructor syntax), so the
+// bit values are supplied by shim.go for the Go-facing experiment API.
+type ChanDir = { value: Int }
+
+// ObjKind mirrors go/ast.ObjKind. Constants live in shim.go for the same reason.
+type ObjKind = { value: Int }
+
+type Comment = {
+  slash: token.Pos,
+  text: String,
+}
+
+type CommentGroup = {
+  list: Go.Slice (Ptr Comment),
+  // Gom erases one-field records to their underlying type. Keep the
+  // group as a struct so its shape and methods match go/ast closely.
+  gom_node: Bool,
+}
+
+type Field = {
+  doc: Ptr CommentGroup,
+  names: Go.Slice (Ptr Ident),
+  type_: Go.Any,
+  tag: Ptr BasicLit,
+  comment: Ptr CommentGroup,
+}
+
+type FieldList = {
+  opening: token.Pos,
+  list: Go.Slice (Ptr Field),
+  closing: token.Pos,
+}
+
+type BadExpr = {
+  from: token.Pos,
+  to: token.Pos,
+}
+
+type Ident = {
+  name_pos: token.Pos,
+  name: String,
+  obj: Ptr Object,
+}
+
+type Ellipsis = {
+  ellipsis: token.Pos,
+  elt: Go.Any,
+}
+
+type BasicLit = {
+  value_pos: token.Pos,
+  value_end: token.Pos,
+  kind: token.Token,
+  value: String,
+}
+
+type FuncLit = {
+  type_: Ptr FuncType,
+  body: Ptr BlockStmt,
+}
+
+type CompositeLit = {
+  type_: Go.Any,
+  lbrace: token.Pos,
+  elts: Go.Slice Go.Any,
+  rbrace: token.Pos,
+  incomplete: Bool,
+}
+
+type ParenExpr = {
+  lparen: token.Pos,
+  x: Go.Any,
+  rparen: token.Pos,
+}
+
+type SelectorExpr = {
+  x: Go.Any,
+  sel: Ptr Ident,
+}
+
+type IndexExpr = {
+  x: Go.Any,
+  lbrack: token.Pos,
+  index: Go.Any,
+  rbrack: token.Pos,
+}
+
+type IndexListExpr = {
+  x: Go.Any,
+  lbrack: token.Pos,
+  indices: Go.Slice Go.Any,
+  rbrack: token.Pos,
+}
+
+type SliceExpr = {
+  x: Go.Any,
+  lbrack: token.Pos,
+  low: Go.Any,
+  high: Go.Any,
+  max: Go.Any,
+  slice3: Bool,
+  rbrack: token.Pos,
+}
+
+type TypeAssertExpr = {
+  x: Go.Any,
+  lparen: token.Pos,
+  type_: Go.Any,
+  rparen: token.Pos,
+}
+
+type CallExpr = {
+  fun: Go.Any,
+  lparen: token.Pos,
+  args: Go.Slice Go.Any,
+  ellipsis: token.Pos,
+  rparen: token.Pos,
+}
+
+type StarExpr = {
+  star: token.Pos,
+  x: Go.Any,
+}
+
+type UnaryExpr = {
+  op_pos: token.Pos,
+  op: token.Token,
+  x: Go.Any,
+}
+
+type BinaryExpr = {
+  x: Go.Any,
+  op_pos: token.Pos,
+  op: token.Token,
+  y: Go.Any,
+}
+
+type KeyValueExpr = {
+  key: Go.Any,
+  colon: token.Pos,
+  value: Go.Any,
+}
+
+type ArrayType = {
+  lbrack: token.Pos,
+  len: Go.Any,
+  elt: Go.Any,
+}
+
+type StructType = {
+  struct: token.Pos,
+  fields: Ptr FieldList,
+  incomplete: Bool,
+}
+
+type FuncType = {
+  func: token.Pos,
+  type_params: Ptr FieldList,
+  params: Ptr FieldList,
+  results: Ptr FieldList,
+}
+
+type InterfaceType = {
+  interface: token.Pos,
+  methods: Ptr FieldList,
+  incomplete: Bool,
+}
+
+type MapType = {
+  map: token.Pos,
+  key: Go.Any,
+  value: Go.Any,
+}
+
+type ChanType = {
+  begin: token.Pos,
+  arrow: token.Pos,
+  dir: ChanDir,
+  value: Go.Any,
+}
+
+type BadStmt = {
+  from: token.Pos,
+  to: token.Pos,
+}
+
+type DeclStmt = {
+  decl: Go.Any,
+  // Gom erases one-field records over Go.Any to the underlying interface.
+  // Keep a private-shaped marker field so the statement node remains a struct.
+  gom_node: Bool,
+}
+
+type EmptyStmt = {
+  semicolon: token.Pos,
+  implicit: Bool,
+}
+
+type LabeledStmt = {
+  label: Ptr Ident,
+  colon: token.Pos,
+  stmt: Go.Any,
+}
+
+type ExprStmt = {
+  x: Go.Any,
+  // See DeclStmt.gom_node.
+  gom_node: Bool,
+}
+
+type SendStmt = {
+  chan: Go.Any,
+  arrow: token.Pos,
+  value: Go.Any,
+}
+
+type IncDecStmt = {
+  x: Go.Any,
+  tok_pos: token.Pos,
+  tok: token.Token,
+}
+
+type AssignStmt = {
+  lhs: Go.Slice Go.Any,
+  tok_pos: token.Pos,
+  tok: token.Token,
+  rhs: Go.Slice Go.Any,
+}
+
+type GoStmt = {
+  go_: token.Pos,
+  call: Ptr CallExpr,
+}
+
+type DeferStmt = {
+  defer: token.Pos,
+  call: Ptr CallExpr,
+}
+
+type ReturnStmt = {
+  return: token.Pos,
+  results: Go.Slice Go.Any,
+}
+
+type BranchStmt = {
+  tok_pos: token.Pos,
+  tok: token.Token,
+  label: Ptr Ident,
+}
+
+type BlockStmt = {
+  lbrace: token.Pos,
+  list: Go.Slice Go.Any,
+  rbrace: token.Pos,
+}
+
+type IfStmt = {
+  if_: token.Pos,
+  init: Go.Any,
+  cond: Go.Any,
+  body: Ptr BlockStmt,
+  else_: Go.Any,
+}
+
+type CaseClause = {
+  case: token.Pos,
+  list: Go.Slice Go.Any,
+  colon: token.Pos,
+  body: Go.Slice Go.Any,
+}
+
+type SwitchStmt = {
+  switch: token.Pos,
+  init: Go.Any,
+  tag: Go.Any,
+  body: Ptr BlockStmt,
+}
+
+type TypeSwitchStmt = {
+  switch: token.Pos,
+  init: Go.Any,
+  assign: Go.Any,
+  body: Ptr BlockStmt,
+}
+
+type CommClause = {
+  case: token.Pos,
+  comm: Go.Any,
+  colon: token.Pos,
+  body: Go.Slice Go.Any,
+}
+
+type SelectStmt = {
+  select_: token.Pos,
+  body: Ptr BlockStmt,
+}
+
+type ForStmt = {
+  for_: token.Pos,
+  init: Go.Any,
+  cond: Go.Any,
+  post: Go.Any,
+  body: Ptr BlockStmt,
+}
+
+type RangeStmt = {
+  for_: token.Pos,
+  key: Go.Any,
+  value: Go.Any,
+  tok_pos: token.Pos,
+  tok: token.Token,
+  range: token.Pos,
+  x: Go.Any,
+  body: Ptr BlockStmt,
+}
+
+type ImportSpec = {
+  doc: Ptr CommentGroup,
+  name: Ptr Ident,
+  path: Ptr BasicLit,
+  comment: Ptr CommentGroup,
+  end_pos: token.Pos,
+}
+
+type ValueSpec = {
+  doc: Ptr CommentGroup,
+  names: Go.Slice (Ptr Ident),
+  type_: Go.Any,
+  values: Go.Slice Go.Any,
+  comment: Ptr CommentGroup,
+}
+
+type TypeSpec = {
+  doc: Ptr CommentGroup,
+  name: Ptr Ident,
+  type_params: Ptr FieldList,
+  assign: token.Pos,
+  type_: Go.Any,
+  comment: Ptr CommentGroup,
+}
+
+type BadDecl = {
+  from: token.Pos,
+  to: token.Pos,
+}
+
+type GenDecl = {
+  doc: Ptr CommentGroup,
+  tok_pos: token.Pos,
+  tok: token.Token,
+  lparen: token.Pos,
+  specs: Go.Slice Go.Any,
+  rparen: token.Pos,
+}
+
+type FuncDecl = {
+  doc: Ptr CommentGroup,
+  recv: Ptr FieldList,
+  name: Ptr Ident,
+  type_: Ptr FuncType,
+  body: Ptr BlockStmt,
+}
+
+type File = {
+  doc: Ptr CommentGroup,
+  package_: token.Pos,
+  name: Ptr Ident,
+  decls: Go.Slice Go.Any,
+  file_start: token.Pos,
+  file_end: token.Pos,
+  scope: Ptr AstScope,
+  imports: Go.Slice (Ptr ImportSpec),
+  unresolved: Go.Slice (Ptr Ident),
+  comments: Go.Slice (Ptr CommentGroup),
+  go_version: String,
+}
+
+type Package = {
+  name: String,
+  scope: Ptr AstScope,
+  imports: Go.Map String (Ptr Object),
+  files: Go.Map String (Ptr File),
+}
+
+type AstScope = {
+  outer: Ptr AstScope,
+  objects: Go.Map String (Ptr Object),
+}
+
+type Object = {
+  kind: ObjKind,
+  name: String,
+  decl: Go.Any,
+  data: Go.Any,
+  type_: Go.Any,
+}
+
+type Directive = {
+  tool: String,
+  name: String,
+  args: String,
+  slash: token.Pos,
+  args_pos: token.Pos,
+}
+
+type DirectiveArg = {
+  arg: String,
+  pos: token.Pos,
+}
