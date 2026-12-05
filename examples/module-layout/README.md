@@ -9,6 +9,7 @@ with the generated artifacts arranged so the boundary can be inspected.
 ```text
 examples/module-layout/
   textkit/   publishable Gom library module
+  cli/       publishable CLI module using the library
   gom-app/   consumer application written in Gom
   go-app/    consumer application written in handwritten Go
 ```
@@ -32,8 +33,9 @@ Generated `.go` files have different roles in this repository:
 | --- | --- | --- |
 | Tutorial outputs | Ignored; the `.gom` inputs are the source of truth | not in this example |
 | Publishable library artifacts | Committed so Go-only consumers do not need the compiler | `textkit/textkit.go` |
+| Publishable CLI artifacts | Committed so `go install MODULE/cmd/NAME@VERSION` works without the compiler | `cli/cmd/slugger/main.go` |
 | Consumer examples | Committed as teaching artifacts and checked for freshness | `gom-app/main.go` |
-| CLI examples | Built into temporary output; generated `.go` is not committed | not in this example |
+| Repository CLI examples | Built into temporary output; generated `.go` is not committed | not in this example |
 
 `go-app/main.go` is handwritten Go, not generated output. Handwritten Go
 backing such as `textkit/shim.go` is source and is committed independently of
@@ -61,10 +63,40 @@ gom info examples/module-layout/textkit
 gom build examples/module-layout/textkit
 ```
 
-Use these exact repository-root commands when checking freshness. Generated
-`//line` paths mirror the input path spelling, so invoking the compiler with
-a different absolute/relative spelling can produce a different generated
-file for the same source.
+Generated `//line` paths are module-root-relative and stable across the
+compiler invocation directory, so freshness can be regenerated from either
+the repository root or the module/package directory.
+
+## `cli`: the publishable command artifact
+
+`cli/cmd/slugger` is a `package main` written in Gom. Its generated
+`main.go` is committed because that file is the publish artifact: once the
+module is tagged at a real module path, a consumer installs it with the
+ordinary Go command:
+
+```sh
+go install example.com/gom-cli/cmd/slugger@VERSION
+```
+
+Replace `example.com/gom-cli` and `VERSION` with the real module path and
+tag. `go install ...@version` ignores the consumer's current module, uses
+the Go module proxy/checksum database, and does not require the Gom compiler
+because the generated `.go` files are already in the module artifact.
+
+The repository-local `go.mod` uses `replace` entries only because the
+example is unpublished and must point at this checkout. Before publishing a
+real CLI module, replace those development entries with normal versioned
+requirements, regenerate artifacts, run the repository/module freshness
+check, and verify a clean `go install MODULE/cmd/NAME@VERSION` after the tag
+reaches the module proxy. Do not commit temporary CLI outputs outside this
+publish-artifact boundary.
+
+Regenerate this example's CLI artifact from the CLI module directory:
+
+```sh
+cd examples/module-layout/cli
+gom build cmd/slugger
+```
 
 ## `gom-app`: consuming from Gom
 
@@ -107,5 +139,6 @@ From the repository root:
 go test ./examples/module-layout
 ```
 
-This validates artifact freshness, the Gom consumer output, the handwritten
-Go consumer test, and compilation of the library module itself.
+This validates library and CLI artifact freshness, the Gom consumer output,
+the handwritten Go consumer test, local `go install` of the committed CLI
+artifact, and compilation of the library module itself.

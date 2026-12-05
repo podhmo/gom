@@ -19,7 +19,7 @@ go test ./internal/stdlib -run TestStdlibGeneratedFilesAreFresh -count=1
 go test ./examples/module-layout -run TestModuleLayout -count=1
 ```
 
-前者は `stdlib/<pkg>` の committed generated `.go` / `__internal_test.go`、後者は publishable library example の `.gomi` / generated `.go` freshness を検査する。module 内の generated `//line` path は module root 基準で安定なので、artifact regenerate は repository root 以外の cwd から行ってもよい（[decision](../decisions/2026-12-05-generated-line-path-stability.md)）。失敗した場合は release commit を進めず、artifact を regenerate した修正 commit を main へ入れてからやり直す。
+前者は `stdlib/<pkg>` の committed generated `.go` / `__internal_test.go`、後者は publishable library/CLI example の `.gomi` / generated `.go` freshness と local `go install` smoke を検査する。module 内の generated `//line` path は module root 基準で安定なので、artifact regenerate は repository root 以外の cwd から行ってもよい（[decision](../decisions/2026-12-05-generated-line-path-stability.md)）。失敗した場合は release commit を進めず、artifact を regenerate した修正 commit を main へ入れてからやり直す。
 
 ## 2. tag を作って push する
 

@@ -51,6 +51,32 @@ mypkg/
 `gomi` was renamed `info` — `gom gomi` prints the pointer and exits
 2. Everything in the table above is implemented.
 
+## Publishable CLI artifacts
+
+A library or command intended for consumers outside the authoring repository
+publishes generated `.go` as part of the module artifact. For a command,
+keep the Gom source in `cmd/NAME/main.gom` and commit the generated
+`cmd/NAME/main.go`; do not commit binaries or temporary build output. A
+consumer then installs the command with the ordinary Go toolchain:
+
+```sh
+go install MODULE/cmd/NAME@VERSION
+```
+
+The command's `go.mod` must resolve the `github.com/podhmo/gom` runtime and
+stdlib dependency as a normal module requirement for the published version.
+A local `replace` is development-only and must not be the published contract.
+Before tagging, regenerate the `.go` artifact from the module/package
+directory (or the documented repository command), verify the committed file
+is fresh, and test installation from a clean module cache. Generated `//line`
+paths are module-root-relative, so regeneration does not depend on whether
+`gom` was invoked at the repository root or inside the module.
+
+This is the v1 distribution path: there is no public `gom install` command.
+Repository examples that are not meant to be installed may still keep
+generated CLI output temporary and uncommitted; the commit boundary applies
+only to artifacts intended for publication.
+
 ## handwritten Go beside generated files
 
 `foo.gom` generates `foo.go` in the same directory. `.gom` file names must not
