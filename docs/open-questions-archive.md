@@ -16,7 +16,7 @@
 
 ### ツール
 
-- [x] 長い関数適用をdirectな`match` scrutineeに置いたときのformatter layoutをどうするか — **決着**: formatterは変えず、complex scrutineeを`let`で名付けるstyle rule（wave90 lane D、[decision](decisions/2026-12-05-complex-match-scrutinee-style.md)）
+- [x] 長い関数適用をdirectな`match` scrutineeに置いたときのformatter layoutをどうするか — **決着**: formatterは変えず、complex scrutineeを`let`で名付けるstyle rule（wave90 lane D、[decision](decisions/2026-12-05-complex-match-scrutinee-style.md)）。その後goast feedbackでfrictionが残ることが確認され、wave93 lane Fで再評価することが採択された（[prompts](sketch/2026-12-05-wave93-prompts.md)）
 - [x] generated Goの`//line` pathをinvocation cwd/argumentから独立させるか — **決着**: 最も近いGo module root基準のstable pathを採用（wave90 lane C、[decision](decisions/2026-12-05-generated-line-path-stability.md)）
 - [x] `gom inspect` subcommand紹介のcoverageは足りているか — **決着**: 発見経路は足りる。concept summaryとdiagnostics guideへ役割差と`compile_ok` caveatを最小補強（wave90 lane I、[decision](decisions/2026-12-05-inspect-coverage-minimal-guide.md)）
 
@@ -251,9 +251,9 @@
 
 ### 開発基盤（CI / テスト）
 
-- [x] CI で `go test` の結果キャッシュを使うか: 現状は `-count=1` で毎回全テストを実行し、テストが子プロセスで回す `go test` にも `-count=1` を付けている（再利用するのはビルド成果物だけ）。永続 GOCACHE は入ったので、`-count=1` を外せば入力が変わらないパッケージは `(cached)` で即終了し、小さい PR では test job がほぼビルド時間だけになる。ただし `-count=1` には経緯がある: コンパイラのテストは、Go の test cache から見て入力が変わっていなくても結果が変わりうる。子プロセス（`gom` バイナリ、生成 Go の `go build`/`go run`）が読むファイルや、生成 Go だけが使う runtime/stdlib は追跡されず、実際に stdlib を壊しても tutorial が cached 成功した（[TODO-archive](../TODO-archive.md) の tutorial runtime/stdlib 追跡 bug、[wave81 round](sketch/2026-12-03-wave81-round.md) の「codegen 変更後は `-count=1`」）。外すなら前提として、`tutorial/tutorial_test.go` の `trackGoInputs` のように入力をテストプロセス側で読んで登録する規約を全 E2E に広げ、漏れを検出する仕組み（例: main push だけは `-count=1`）も要る。漏れると古い成功が再生される — wave92 lane Bとして採択し、現行CIログとローカル計測でcache/race対象分割を比較する（[prompts](sketch/2026-12-05-wave92-prompts.md)）
+- [x] CI で `go test` の結果キャッシュを使うか: 現状は `-count=1` で毎回全テストを実行し、テストが子プロセスで回す `go test` にも `-count=1` を付けている（再利用するのはビルド成果物だけ）。永続 GOCACHE は入ったので、`-count=1` を外せば入力が変わらないパッケージは `(cached)` で即終了し、小さい PR では test job がほぼビルド時間だけになる。ただし `-count=1` には経緯がある: コンパイラのテストは、Go の test cache から見て入力が変わっていなくても結果が変わりうる。子プロセス（`gom` バイナリ、生成 Go の `go build`/`go run`）が読むファイルや、生成 Go だけが使う runtime/stdlib は追跡されず、実際に stdlib を壊しても tutorial が cached 成功した（[TODO-archive](../TODO-archive.md) の tutorial runtime/stdlib 追跡 bug、[wave81 round](sketch/2026-12-03-wave81-round.md) の「codegen 変更後は `-count=1`」）。外すなら前提として、`tutorial/tutorial_test.go` の `trackGoInputs` のように入力をテストプロセス側で読んで登録する規約を全 E2E に広げ、漏れを検出する仕組み（例: main push だけは `-count=1`）も要る。漏れると古い成功が再生される — wave92 lane Bで **`-count=1`は現状維持、child process input tracking共通化後に再評価** と決着（[decision](decisions/2026-12-05-ci-test-cache-race-boundary.md)、[検証](sketch/2026-12-05-wave92-lane-b-ci-cache-race-verify.md)）
 
-- [x] race 検出器を全パッケージに掛け続けるか: 温まった状態のスイートは CPU 律速で、race 計装はインプロセスのコンパイラ実行を 2〜5 倍遅くする（race なし 38s / あり 43s だがパッケージ単位の CPU は数倍）。「全パッケージ race なし + goroutine を使うパッケージ（cmd/gom の並列 compile、goimport の loader、build の worker 群、fuzzutil の sandbox）だけ race あり」に分ければ CPU 時間は大きく減る。前提は「どのパッケージが並行性を持つか」を機械的に保つ方法（並行コードを足したら race 対象に入れ忘れない仕組み） — wave92 lane Bとして採択し、現行CIログとローカル計測でcache/race対象分割を比較する（[prompts](sketch/2026-12-05-wave92-prompts.md)）
+- [x] race 検出器を全パッケージに掛け続けるか: 温まった状態のスイートは CPU 律速で、race 計装はインプロセスのコンパイラ実行を 2〜5 倍遅くする（race なし 38s / あり 43s だがパッケージ単位の CPU は数倍）。「全パッケージ race なし + goroutine を使うパッケージ（cmd/gom の並列 compile、goimport の loader、build の worker 群、fuzzutil の sandbox）だけ race あり」に分ければ CPU 時間は大きく減る。前提は「どのパッケージが並行性を持つか」を機械的に保つ方法（並行コードを足したら race 対象に入れ忘れない仕組み） — wave92 lane Bで **race対象分割はASTベースの機械判定ができるまで保留** と決着（[decision](decisions/2026-12-05-ci-test-cache-race-boundary.md)、[検証](sketch/2026-12-05-wave92-lane-b-ci-cache-race-verify.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 
