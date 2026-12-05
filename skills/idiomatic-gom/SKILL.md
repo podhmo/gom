@@ -110,6 +110,33 @@ fn is_open (delivery: Delivery) -> Bool = match delivery {
 Guards are conditions, not coverage. If the guard is really a state
 distinction, prefer moving that distinction into the type.
 
+Name a complex scrutinee before matching. If the scrutinee is a multi-argument
+or effectful application, bind it with `let` and match the local name. `gom
+fmt` intentionally does not extract bindings, and a long direct application is
+canonicalized as a parenthesized application broken inside the call, which
+makes the `match` head hard to scan:
+
+```gom
+package main
+
+type Start =
+  | A Int
+  | B Int
+
+fn parse_start (x: Int) -> Start = if x == 0 { A x } else { B x }
+
+fn parse_statement (parser_state: Int) -> Int = {
+  let start = parse_start parser_state
+  match start {
+    A n -> n
+    B n -> n
+  }
+}
+```
+
+Keep a direct scrutinee when it is already a small value: a name, field,
+tuple, or short conversion.
+
 Transparency is itself a boundary decision. Export a transparent sum
 when each consumer should make its own variant decision and future
 variant additions should become E0301 at every consumer `match`. Export

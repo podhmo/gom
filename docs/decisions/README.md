@@ -404,6 +404,7 @@
 | [required-labeled-args-why-doc](2026-12-04-required-labeled-args-why-doc.md) | required labeled argumentsの言語価値はdocs/why.mdへ書く | 採用（doc反映済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-e-required-labeled-args-docs.md)） |
 | [stale-test-gom-artifact-cleanup](2026-12-04-stale-test-gom-artifact-cleanup.md) | `_test.gom` 移行のstale generated artifactはgom testが削除する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-g-stale-test-artifact-verify.md)） |
 | [variant-payload-ctor-identity](2026-12-04-variant-payload-ctor-identity.md) | named variant payload slotにconstructor identityを配線する | 採用（prototype検証済み、検証: [sketch](../sketch/2026-12-04-wave85-lane-c-variant-payload-ctor-identity.md)） |
+| [complex-match-scrutinee-style](2026-12-05-complex-match-scrutinee-style.md) | complexな`match` scrutineeは`let`で名付けるstyle ruleにする | 採用 |
 | [generated-line-path-stability](2026-12-05-generated-line-path-stability.md) | generated Go の `//line` path を module root 基準で安定化する | 採用 |
 | [gomi-stale-private-claim-warning](2026-12-05-gomi-stale-private-claim-warning.md) | stale exact private claim は `gom info` が W0005 で報告する | 採用 |
 | [stdlib-str-surface-expansion-deferred](2026-12-05-stdlib-str-surface-expansion-deferred.md) | stdlib `str` の走査/fold系と安全なrange操作の拡張は現時点で追加しない | 不採用（調査済み。需要が集まったら再検討 — [調査](../sketch/2026-12-05-wave89-lane-d-str-surface-investigation.md)） |
