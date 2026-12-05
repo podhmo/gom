@@ -38,6 +38,82 @@ need design work. Design broad structure before local convenience: boundaries,
 ownership, state space, and error flow first; helper records, naming, and
 small formatting patterns after that.
 
+## Put Go interop at ownership boundaries
+
+Direct `import go` is a supported design choice. The design question
+is where Go values are allowed to live and which tool states the
+contract. Prefer the lightest tool that states the contract accurately:
+
+1. Plain `import go` — use the default mapping when `(T, error)`
+   and `(T, Bool)` really are the contract.
+2. `extern go` — refine a Go function signature once: `(T, bool)`
+   as `Option T`, nil-able `*T` as `Option (Ptr T)`, a lone error as
+   `GoError`/`Option GoError`, or clearer labels. The compiler checks
+   the declared shape against the raw Go signature (E0509).
+3. `@extern fn` — put only the signature in Gom and write a small
+   Go body when Gom cannot express the shape. The same tool is appropriate
+   when a measured hot path needs handwritten Go.
+4. `@method` — make a Gom record satisfy a Go interface when a Go
+   API requires one.
+5. `.gomi` — design what other packages, including handwritten Go
+   callers, are allowed to see and construct.
+
+Use a thin boundary when Go objects are mutable, resource-owning, or
+callback-driven:
+
+- construct the Go object close to its use;
+- copy or convert data into Gom values before it enters the core.
+  Conversion copies only the outer container. For example, the inner
+  slices of `List (Go.Slice T)` still share Go storage unless they are
+  converted too;
+- do not share mutable `Ptr`, `Go.Map`, slices, or client objects
+  across goroutines unless Go documents that sharing is safe;
+- convert Go's `(T, error)` to `Result` immediately and use `try` or
+  `|?>` at the operation boundary.
+
+In the other direction, generated Gom APIs do not defend Go callers by
+default. A `List` shares its backing with Go, an exported `let` is a
+writable Go `var`, Go type switches over exported sums are not checked
+for exhaustiveness, and a nil sum value panics as `rt.InvalidVariant`.
+Publish operations or abstract types when those facts would make the
+Go-facing contract unclear.
+
+Direct interop is appropriate for small scripts and CLI edges. A
+separate adapter package earns its cost when the same external object
+crosses several features or when its lifecycle and invariants are
+non-local. For the detailed tool ladder, copy and sharing table, and
+Go-facing API caveats, read
+[references/go-boundary.md](references/go-boundary.md).
+
+## Immutability first; mutation has a scope
+
+Gom values are immutable by default. Shadow a variable rather than
+reassigning it. Use mutable representations only when the scope of
+mutation is clear:
+
+- `Array` for linear construction, then freeze with `Array.to_list`.
+- `Ref` for a local mutable cell.
+- `Ptr` for interoperating with Go objects whose construction or API is
+  mutable.
+- channels for ownership transfer between goroutines, not as a way to
+  make shared mutable state feel safe.
+
+A useful review question is: "Who may mutate this, and when does that
+permission end?" If the answer is unclear, the ownership boundary needs
+to be redesigned or documented.
+
+## Design concurrency around ownership
+
+Gom's channels and `Task` do not remove Go's data-race rules. Prefer
+sending immutable values or transferring ownership clearly. If a worker
+constructs a Go client or buffer, keep that object inside the worker.
+When results must be ordered, carry an index or key through the work
+item. Goroutine scheduling does not provide result ordering.
+
+Panic observers are observability, not recovery. They report structured
+panic information; the original panic still propagates. Do not use them
+as a replacement for `Result`.
+
 ## Model alternatives as sum types
 
 Use a sum type when values are mutually exclusive alternatives: command
@@ -147,6 +223,82 @@ own the representation invariant or centralize the state decisions.
 Matching convenience inside the implementation package is not enough
 reason to make every sum transparent.
 
+## Errors are data flow, not hidden control flow
+
+Use `Result` for expected failure. Go libraries commonly return
+`(T, error)`; handling every step with a separate `match` or `try` makes
+the operation chain disappear into plumbing. Use `try` when the function's own
+contract already returns the same error type; use `|?>` when the step
+chain reads better as a pipeline. Choose the error type by who must
+react:
+
+- `String` when the only consumer is a human-facing CLI message.
+- A sum type when callers distinguish cases programmatically.
+- `GoError` when the Go cause must remain inspectable across interop.
+
+Do not flatten every error to `String` deep in the program. Preserve
+structure while decisions still depend on it; render text at the user
+boundary. Conversely, do not leak `GoError` through a domain API merely
+because the implementation happened to call Go.
+
+`panic` is for broken representation contracts, impossible states, and
+programmer errors. An invalid value entering Gom through Go is a contract
+violation. Do not add defensive runtime branches for states that Gom
+types already make impossible.
+
+## Validate once, then trust the type
+
+Parsing and validation should produce a narrower type. After that, the
+core should not re-check the same fact.
+
+A good pattern is raw input → validated domain input → command/state:
+
+```gomi
+package limits
+
+// Only the operations are public. Callers cannot write `{ value = -5 }`
+// because the representation is abstract outside this package.
+type Limit
+
+fn parse_limit (text: String) -> Result Limit String
+fn limit_value (limit: Limit) -> Int
+```
+
+The implementation can use a one-field record internally. The abstract
+`.gomi` declaration makes the validation constructor the only public way
+to create the type:
+
+```gom
+package main
+
+import go "strconv"
+
+type RawLimit = { text: Option String }
+type Limit = { value: Int }
+
+fn positive_int (s: String) -> Result Int String = match strconv.Atoi s {
+  Ok n -> if n >= 1 { Ok n } else { Err "limit must be >= 1" }
+  Err _ -> Err "limit expects an integer"
+}
+
+fn parse_limit (text: String) -> Result Limit String =
+  Result.map (fn n -> { value = n }) (positive_int text)
+
+fn validate_limit (raw: RawLimit) -> Result (Option Limit) String = match raw.text {
+  None -> Ok None
+  Some text -> Result.map (fn limit -> Some limit) (parse_limit text)
+}
+```
+
+The exact constructors are less important than the direction. Once a
+`Limit` exists, functions accepting `Limit` do not parse or range-check
+it again. If validation is expensive or easy to forget, make the type
+boundary explicit. Use abstract package interfaces for invariants that
+must be impossible to bypass. A transparent one-field record documents
+the invariant but does not enforce it. For a DMMF-style application of
+this boundary — JSON DTOs, bounded-context visibility, and money as integer
+minor units — see the repository's [DMMF boundary guide](https://github.com/podhmo/gom/blob/main/docs/ja/dmmf-boundary-guide.md).
+
 ## Use records for products and newtypes
 
 A record groups facts that belong together in one value. Give fields
@@ -237,155 +389,18 @@ fn has_pointee (p: Ptr Int) -> Bool = if Ptr.is_nil p { false } else { true }
 extraction. `has_pointee` keeps pointer identity, which matters when
 later mutation or sharing is intentional.
 
-## Errors are data flow, not hidden control flow
+## Write flow as pipelines
 
-Use `Result` for expected failure. Use `try` when the function's own
-contract already returns the same error type; use `|?>` when the step
-chain reads better as a pipeline. Choose the error type by who must
-react:
+Prefer a pipeline over nested parentheses when a value flows through several
+operations. `|>` keeps the data on the left and the transformations in reading
+order; the standard library takes the data as its last argument so this shape
+composes directly. Use `<|` when the final argument is a long lambda or block
+and parentheses would hide it. Split pipeline stages across lines; when an
+application cannot be written as a pipeline, parenthesize it and then split it
+across lines.
 
-- `String` when the only consumer is a human-facing CLI message.
-- A sum type when callers distinguish cases programmatically.
-- `GoError` when the Go cause must remain inspectable across interop.
-
-Do not flatten every error to `String` deep in the program. Preserve
-structure while decisions still depend on it; render text at the user
-boundary. Conversely, do not leak `GoError` through a domain API merely
-because the implementation happened to call Go.
-
-`panic` is for broken representation contracts, impossible states, and
-programmer errors. An invalid value entering Gom through Go is a contract
-violation. Do not add defensive runtime branches for states that Gom
-types already make impossible.
-
-## Validate once, then trust the type
-
-Parsing and validation should produce a narrower type. After that, the
-core should not re-check the same fact.
-
-A good pattern is raw input → validated domain input → command/state:
-
-```gomi
-package limits
-
-// Only the operations are public. Callers cannot write `{ value = -5 }`
-// because the representation is abstract outside this package.
-type Limit
-
-fn parse_limit (text: String) -> Result Limit String
-fn limit_value (limit: Limit) -> Int
-```
-
-The implementation can use a one-field record internally. The abstract
-`.gomi` declaration makes the validation constructor the only public way
-to create the type:
-
-```gom
-package main
-
-import go "strconv"
-
-type RawLimit = { text: Option String }
-type Limit = { value: Int }
-
-fn positive_int (s: String) -> Result Int String = match strconv.Atoi s {
-  Ok n -> if n >= 1 { Ok n } else { Err "limit must be >= 1" }
-  Err _ -> Err "limit expects an integer"
-}
-
-fn parse_limit (text: String) -> Result Limit String =
-  Result.map (fn n -> { value = n }) (positive_int text)
-
-fn validate_limit (raw: RawLimit) -> Result (Option Limit) String = match raw.text {
-  None -> Ok None
-  Some text -> Result.map (fn limit -> Some limit) (parse_limit text)
-}
-```
-
-The exact constructors are less important than the direction. Once a
-`Limit` exists, functions accepting `Limit` do not parse or range-check
-it again. If validation is expensive or easy to forget, make the type
-boundary explicit. Use abstract package interfaces for invariants that
-must be impossible to bypass. A transparent one-field record documents
-the invariant but does not enforce it. For a DMMF-style application of
-this boundary — JSON DTOs, bounded-context visibility, and money as integer
-minor units — see the repository's [DMMF boundary guide](https://github.com/podhmo/gom/blob/main/docs/ja/dmmf-boundary-guide.md).
-
-## Put Go interop at ownership boundaries
-
-Direct `import go` is a supported design choice. The design question
-is where Go values are allowed to live and which tool states the
-contract. Prefer the lightest tool that states the contract accurately:
-
-1. Plain `import go` — use the default mapping when `(T, error)`
-   and `(T, Bool)` really are the contract.
-2. `extern go` — refine a Go function signature once: `(T, bool)`
-   as `Option T`, nil-able `*T` as `Option (Ptr T)`, a lone error as
-   `GoError`/`Option GoError`, or clearer labels. The compiler checks
-   the declared shape against the raw Go signature (E0509).
-3. `@extern fn` — put only the signature in Gom and write a small
-   Go body when Gom cannot express the shape. The same tool is appropriate
-   when a measured hot path needs handwritten Go.
-4. `@method` — make a Gom record satisfy a Go interface when a Go
-   API requires one.
-5. `.gomi` — design what other packages, including handwritten Go
-   callers, are allowed to see and construct.
-
-Use a thin boundary when Go objects are mutable, resource-owning, or
-callback-driven:
-
-- construct the Go object close to its use;
-- copy or convert data into Gom values before it enters the core.
-  Conversion copies only the outer container. For example, the inner
-  slices of `List (Go.Slice T)` still share Go storage unless they are
-  converted too;
-- do not share mutable `Ptr`, `Go.Map`, slices, or client objects
-  across goroutines unless Go documents that sharing is safe;
-- convert Go's `(T, error)` to `Result` immediately and use `try` or
-  `|?>` at the operation boundary.
-
-In the other direction, generated Gom APIs do not defend Go callers by
-default. A `List` shares its backing with Go, an exported `let` is a
-writable Go `var`, Go type switches over exported sums are not checked
-for exhaustiveness, and a nil sum value panics as `rt.InvalidVariant`.
-Publish operations or abstract types when those facts would make the
-Go-facing contract unclear.
-
-Direct interop is appropriate for small scripts and CLI edges. A
-separate adapter package earns its cost when the same external object
-crosses several features or when its lifecycle and invariants are
-non-local. For the detailed tool ladder, copy and sharing table, and
-Go-facing API caveats, read
-[references/go-boundary.md](references/go-boundary.md).
-
-## Immutability first; mutation has a scope
-
-Gom values are immutable by default. Shadow a variable rather than
-reassigning it. Use mutable representations only when the scope of
-mutation is clear:
-
-- `Array` for linear construction, then freeze with `Array.to_list`.
-- `Ref` for a local mutable cell.
-- `Ptr` for interoperating with Go objects whose construction or API is
-  mutable.
-- channels for ownership transfer between goroutines, not as a way to
-  make shared mutable state feel safe.
-
-A useful review question is: "Who may mutate this, and when does that
-permission end?" If the answer is unclear, the ownership boundary needs
-to be redesigned or documented.
-
-## Design concurrency around ownership
-
-Gom's channels and `Task` do not remove Go's data-race rules. Prefer
-sending immutable values or transferring ownership clearly. If a worker
-constructs a Go client or buffer, keep that object inside the worker.
-When results must be ordered, carry an index or key through the work
-item. Goroutine scheduling does not provide result ordering.
-
-Panic observers are observability, not recovery. They report structured
-panic information; the original panic still propagates. Do not use them
-as a replacement for `Result`.
+Function composition (`>>` / `<<`) is for naming a reusable transformation,
+not for making every one-off pipeline point-free.
 
 ## Performance: measure generated code, do not guess
 
@@ -448,7 +463,6 @@ boundary that genuinely accepts empty input. Do not add a catch-all empty
 case just to satisfy `match`; that recreates an unreachable state the type
 could have ruled out. A project may reuse this small shape locally, but the
 standard library does not yet claim one universal non-empty list API.
-
 
 ## Decision checklist
 

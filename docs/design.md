@@ -248,7 +248,7 @@ gom/
 ├── rt/               生成コードが import する補助（Tuple、Task、panic reporting、アサーションなど）。stdlib の表現を参照しない葉
 ├── bench/            生成コードと handwritten Go の小さい比較ペアを置くローカル実行専用 benchmark。`scripts/bench-generated.sh` が artifact を再生成して測り、`scripts/bench-ratio.py` が gom/handwritten ratio を出す。CI 実行や閾値 failure は持たない（[decision](decisions/2026-11-29-generated-code-bench-pairs.md)）
 ├── stdlib/           Gom で書いた標準ライブラリ（list, option, result, cmp, str）。各パッケージに .gomi。
-│                     types.go が手書きの Go 表現、.go / _test.go は `gom build` / `gom test` の生成物でコミットする
+│                     types.go が手書きの Go 表現、.go / __internal_test.go は `gom build` / `gom test` の生成物でコミットする
 │                     bench_test.go は生成物を直接測る手書きのベンチ（P5-3、[decision](decisions/2026-11-05-generated-code-benchmark-harness.md)）
 ├── editor/           エディタ同梱物（emacs モード、tree-sitter CLI を使った HTML 出力）
 ├── tree-sitter-gom/  tree-sitter 文法と共有 highlight query（シンタックスハイライト用）
