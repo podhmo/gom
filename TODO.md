@@ -38,7 +38,7 @@
 
 ### 開発基盤
 
-- [ ] **fuzz advisoryをmain push + 週次scheduleへ絞るworkflow変更を入れる** — PR既定実行をやめ、issue起票条件をscheduleへ広げる。`FUZZTIME=25s`は維持。wave94 lane D decision実装（[decision](docs/decisions/2026-12-05-fuzz-advisory-frequency.md)）
+- [x] **fuzz advisoryをmain push + 週次scheduleへ絞るworkflow変更を入れる** — PR既定実行をやめ、issue起票条件をscheduleへ広げる。`FUZZTIME=25s`は維持。wave94 lane D decision実装（[decision](docs/decisions/2026-12-05-fuzz-advisory-frequency.md)）
 
 ### P0 Go 出力の実現可能性の検証
 

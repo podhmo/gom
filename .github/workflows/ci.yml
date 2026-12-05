@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Weekly advisory fuzzing covers periods with no main pushes. The
+  # non-fuzz jobs skip schedule runs; push/PR already audit the tree.
+  schedule:
+    - cron: '0 3 * * 1'
 
 # Read-only CI: the checks below need nothing more.
 permissions:
@@ -37,6 +41,7 @@ jobs:
   # Bump `count` and the shard list together.
   test:
     name: go test -race (shard ${{ matrix.shard }}/2)
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -86,6 +91,7 @@ jobs:
 
   lint:
     name: gofmt + vet + repo checks
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -153,6 +159,7 @@ jobs:
   # experiment ever turns flaky or slow.
   experiments:
     name: experiments modules
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -204,9 +211,12 @@ jobs:
   # each target keeps its full FUZZTIME window and CPU, and the job no
   # longer runs five windows back to back (~2.5 min, the longest job
   # in the workflow). A failing target no longer hides the targets
-  # after it either.
+  # after it either. Runs are limited to main pushes and the weekly
+  # schedule; PR-time exploratory signal is the local `make check-fuzz`
+  # path (docs/decisions/2026-12-05-fuzz-advisory-frequency.md).
   fuzz:
     name: fuzz ${{ matrix.fn }} (advisory)
+    if: github.event_name == 'push' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
@@ -252,11 +262,11 @@ jobs:
           path: ${{ steps.go.outputs.paths }}
           key: ${{ steps.go.outputs.key }}
 
-      # main pushes only: pull_request tokens are read-only, and
-      # one filing channel keeps dedup simple. Non-fatal itself —
-      # a filing failure must not turn the advisory red.
+      # main pushes and scheduled runs only: pull_request tokens are
+      # read-only, and one filing channel keeps dedup simple. Non-fatal
+      # itself — a filing failure must not turn the advisory red.
       - name: file findings as issues
-        if: failure() && github.event_name == 'push'
+        if: failure() && (github.event_name == 'push' || github.event_name == 'schedule')
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
