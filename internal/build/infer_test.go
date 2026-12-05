@@ -93,24 +93,6 @@ func TestGeneratedInfer(t *testing.T) {
 	if err != nil {
 		t.Fatalf("gomgen.LoadGrammar: %v", err)
 	}
-	opts, _ := compileOracles(t)
-	var checkOpts *build.Options
-	if opts != nil {
-		o := *opts
-		o.CheckOnly = true
-		checkOpts = &o
-	} else {
-		checkOpts = &build.Options{CheckOnly: true}
-	}
-
-	// The sandbox run is the same compile-canary contract — it is
-	// what bounds a check panic or hang before the in-process
-	// re-run below sees the typed tree.
-	sb := fuzzutil.NewSandbox("TestFuzzCompileSandbox", sandboxTimeout, 3<<20)
-	sb.SetPhaseTimeout("parse", 1500*time.Millisecond)
-	suspect := map[string]time.Duration{"parse": 500 * time.Millisecond}
-	defer sb.Close()
-
 	seeds := inferSeedCount(t)
 	for _, mode := range []struct {
 		name string
@@ -122,91 +104,114 @@ func TestGeneratedInfer(t *testing.T) {
 		{"typed", gomgen.Options{Typed: true, MinDecls: 3}},
 		{"typed-det", gomgen.Options{Typed: true, Deterministic: true, MinDecls: 3}},
 	} {
-		var accepted, rejected, slipped, checked, contractViol, reported, noWit int
-		for seed := uint64(0); seed < uint64(seeds); seed++ {
-			rng := rand.New(rand.NewPCG(seed, 0x9e3779b9+seed))
-			res := gomgen.GenerateResult(g, rng, mode.opts)
-			src := res.Source
-			if !res.Guaranteed {
-				slipped++
-			}
-			var caps map[string]time.Duration
-			if fuzzutil.LooksHangSuspect([]byte(src)) {
-				caps = suspect
-			}
-			failures := sb.RunCapped(t, []byte(src), caps)
-			var violations []string
-			for _, f := range failures {
-				if bug, ok := fuzzutil.BugOf(f, knownCompileBugs); ok {
-					t.Logf("%s seed %d: contract failure matches known bug %q",
-						mode.name, seed, bug.Desc)
-					continue
-				}
-				if bug, ok := fuzzutil.BugOf(f, knownInferBugs); ok {
-					t.Logf("%s seed %d: contract failure matches known infer bug %q",
-						mode.name, seed, bug.Desc)
-					continue
-				}
-				violations = append(violations, f)
-			}
-			if len(violations) != 0 {
-				t.Errorf("%s seed %d: contract violations\n%s--- program ---\n%s",
-					mode.name, seed, joinAll(violations), src)
-				contractViol++
-				continue
+		// The two modes are independent sweeps: each runs as a parallel
+		// subtest with its own oracles (the loader's caches are plain
+		// maps) and its own sandbox child.
+		t.Run(mode.name, func(t *testing.T) {
+			t.Parallel()
+			opts, _ := compileOracles(t)
+			var checkOpts *build.Options
+			if opts != nil {
+				o := *opts
+				o.CheckOnly = true
+				checkOpts = &o
+			} else {
+				checkOpts = &build.Options{CheckOnly: true}
 			}
 
-			r, err := build.Compile(build.Input{Path: "gen.gom", Src: []byte(src)}, checkOpts)
-			if err != nil || r == nil {
-				t.Fatalf("%s seed %d: build.Compile: %v\n%s", mode.name, seed, err, src)
-			}
-			if len(r.Diagnostics) != 0 {
-				rejected++
-				if res.Guaranteed {
-					// A guaranteed program must carry no
-					// diagnostics — every one here is a finding:
-					// an inference bug or a generator-side gap the
-					// slip flags failed to mark.
-					var codes []string
-					for _, d := range r.Diagnostics {
-						codes = append(codes, fmt.Sprintf("%s %s", d.Code, d.Message))
-					}
-					fail := fmt.Sprintf("%s seed %d: guaranteed program carries diagnostics: %s",
-						mode.name, seed, strings.Join(codes, "; "))
-					if bug, ok := fuzzutil.BugOf(fail, knownInferBugs); ok {
-						t.Logf("%s seed %d: %s — matches %q", mode.name, seed, fail, bug.Desc)
-					} else if reported < 12 {
-						t.Errorf("%s\n--- program ---\n%s", fail, src)
-						reported++
-					}
+			// The sandbox run is the same compile-canary contract — it is
+			// what bounds a check panic or hang before the in-process
+			// re-run below sees the typed tree.
+			sb := fuzzutil.NewSandbox("TestFuzzCompileSandbox", sandboxTimeout, 3<<20)
+			sb.SetPhaseTimeout("parse", 1500*time.Millisecond)
+			suspect := map[string]time.Duration{"parse": 500 * time.Millisecond}
+			defer sb.Close()
+			var accepted, rejected, slipped, checked, contractViol, reported, noWit int
+			for seed := uint64(0); seed < uint64(seeds); seed++ {
+				rng := rand.New(rand.NewPCG(seed, 0x9e3779b9+seed))
+				res := gomgen.GenerateResult(g, rng, mode.opts)
+				src := res.Source
+				if !res.Guaranteed {
+					slipped++
 				}
-				continue
-			}
-			accepted++
-			if !res.Guaranteed {
-				// A slipped program that still typechecks offers no
-				// reliable oracle — the slip's diagnostic may have
-				// left recovery metas behind.
-				continue
-			}
-			checked++
-			if len(res.Witnesses) == 0 {
-				noWit++
-			}
-			for _, failure := range checkWitnesses(r.Typed, res) {
-				if bug, ok := fuzzutil.BugOf(failure, knownInferBugs); ok {
-					t.Logf("%s seed %d: %s — matches %q", mode.name, seed, failure, bug.Desc)
+				var caps map[string]time.Duration
+				if fuzzutil.LooksHangSuspect([]byte(src)) {
+					caps = suspect
+				}
+				failures := sb.RunCapped(t, []byte(src), caps)
+				var violations []string
+				for _, f := range failures {
+					if bug, ok := fuzzutil.BugOf(f, knownCompileBugs); ok {
+						t.Logf("%s seed %d: contract failure matches known bug %q",
+							mode.name, seed, bug.Desc)
+						continue
+					}
+					if bug, ok := fuzzutil.BugOf(f, knownInferBugs); ok {
+						t.Logf("%s seed %d: contract failure matches known infer bug %q",
+							mode.name, seed, bug.Desc)
+						continue
+					}
+					violations = append(violations, f)
+				}
+				if len(violations) != 0 {
+					t.Errorf("%s seed %d: contract violations\n%s--- program ---\n%s",
+						mode.name, seed, joinAll(violations), src)
+					contractViol++
 					continue
 				}
-				if reported >= 12 {
+
+				r, err := build.Compile(build.Input{Path: "gen.gom", Src: []byte(src)}, checkOpts)
+				if err != nil || r == nil {
+					t.Fatalf("%s seed %d: build.Compile: %v\n%s", mode.name, seed, err, src)
+				}
+				if len(r.Diagnostics) != 0 {
+					rejected++
+					if res.Guaranteed {
+						// A guaranteed program must carry no
+						// diagnostics — every one here is a finding:
+						// an inference bug or a generator-side gap the
+						// slip flags failed to mark.
+						var codes []string
+						for _, d := range r.Diagnostics {
+							codes = append(codes, fmt.Sprintf("%s %s", d.Code, d.Message))
+						}
+						fail := fmt.Sprintf("%s seed %d: guaranteed program carries diagnostics: %s",
+							mode.name, seed, strings.Join(codes, "; "))
+						if bug, ok := fuzzutil.BugOf(fail, knownInferBugs); ok {
+							t.Logf("%s seed %d: %s — matches %q", mode.name, seed, fail, bug.Desc)
+						} else if reported < 12 {
+							t.Errorf("%s\n--- program ---\n%s", fail, src)
+							reported++
+						}
+					}
 					continue
 				}
-				t.Errorf("%s\n--- program ---\n%s", failure, src)
-				reported++
+				accepted++
+				if !res.Guaranteed {
+					// A slipped program that still typechecks offers no
+					// reliable oracle — the slip's diagnostic may have
+					// left recovery metas behind.
+					continue
+				}
+				checked++
+				if len(res.Witnesses) == 0 {
+					noWit++
+				}
+				for _, failure := range checkWitnesses(r.Typed, res) {
+					if bug, ok := fuzzutil.BugOf(failure, knownInferBugs); ok {
+						t.Logf("%s seed %d: %s — matches %q", mode.name, seed, failure, bug.Desc)
+						continue
+					}
+					if reported >= 12 {
+						continue
+					}
+					t.Errorf("%s\n--- program ---\n%s", failure, src)
+					reported++
+				}
 			}
-		}
-		t.Logf("%s mode: %d programs — %d accepted (%d witness-checked, %d witness-free), %d rejected, %d slipped, %d contract violations",
-			mode.name, seeds, accepted, checked, noWit, rejected, slipped, contractViol)
+			t.Logf("%s mode: %d programs — %d accepted (%d witness-checked, %d witness-free), %d rejected, %d slipped, %d contract violations",
+				mode.name, seeds, accepted, checked, noWit, rejected, slipped, contractViol)
+		})
 	}
 }
 
