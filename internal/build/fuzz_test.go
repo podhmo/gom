@@ -129,6 +129,11 @@ var knownCompileBugs = map[[32]byte]fuzzutil.KnownBug{
 	// the build withholds the uncompilable package, so the seeds
 	// now exercise the "rejected is fine" path.
 	// testdata/spec/E0608_* pins the diagnostics.)
+	fuzzutil.Sum256Hex("6c3377d8f07972fd0a2f5d7f1d4f20e3878abe314f32845c996b28e325e82222"): {
+		Match: []string{"build.Compile panicked", "escWalk"},
+		TODO:  "[bug] lambda返り値のscope escape解析がnil pointerでpanicする",
+		Desc:  "lambda result scope escape nil-pointer panic; found by local wave93 fuzz verification",
+	},
 }
 
 // fuzzGoPkgs bounds which `import go` paths the loader will resolve
