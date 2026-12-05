@@ -106,7 +106,23 @@ cmd/gom の TestEndToEnd_GoCallsGom（約 12–18s）と TestEndToEnd_RealWorldP
 | 新 H8 | fuzz target の seed corpus 再生（`go test` 時は通常テストとして seed を流す）が直列で、しかも fuzz target はパッケージの全テストの後に走るので純粋な末尾時間だった。`fuzzutil.SandboxPool` で最大 4 子プロセスに分け、seed 入力で `t.Parallel()`（fuzzing 中は 1 子・no-op） | internal/build 単独 25.7s → 17.1s |
 | 新 H9 | sumtype / staticcheck スクリプトが module ごとに `go run tool@ver`（約 23 回）。ツールを一度 `go install` して module 群を並列解析 | warm: sumtype 15s → 9s、staticcheck 3s → 2s |
 | 新 H10 | test job を 2 runner に shard（`scripts/test-shard.sh`、重み付き greedy で全パッケージを必ずどこか 1 つに割当） | ローカル warm: 23.8s / 22.8s（非 shard 約 40s） |
-| 新 H11 | fuzz (advisory) job が 5 target × 25s を直列に回し約 2.5 分で workflow 全体の律速だった。target ごとの matrix job に | 1 job ≈ 25s + setup（予定） |
+| 新 H11 | fuzz (advisory) job が 5 target × 25s を直列に回し約 2.5 分で workflow 全体の律速だった。target ごとの matrix job に | 1 job ≈ 35–40s |
+| 新 H12 | `go test -vet=off`（lint job の `go vet ./...` が上位互換）、TestEvalMatchesCompiled を parallel 化（private loader）、TestGeneratedInfer の 2 mode を parallel subtest 化 | internal/build 単独 16.9s → 15.1s |
+
+### CI 全体の推移（PR #595 の run、warm）
+
+| 時点 | workflow 全体 | test step |
+| --- | --- | --- |
+| main（変更前） | 4m35s | 148s |
+| 永続キャッシュ + job 分割 + GORACE | 1m24s | 75s |
+| + diff timeout / -trimpath / seed 並列 | 1m14s | 52s |
+| + 2 shard + fuzz matrix + 残り | **45s** | 31s / 23s（shard 0 / 1） |
+
+### 検討して見送ったもの
+
+- gom バイナリのビルドを `go run -exec cp` の実行ファイルキャッシュに乗せる: `go build -o` が 0.45s で効果が小さい。しかも `-trimpath` は gom の `compileTimeSourceRoot`（`runtime.Caller` でソースルートを探す）を壊すので gom 自体には使えない
+- internal/build の残り: 非 race のインプロセス CPU は 8.2s 中 3.3s しかなく、残りは子プロセス（sandbox の race バイナリ・`go build`）。race 下ではインプロセス部分が数倍になる。これ以上は race の掛け方（open-questions）か、`goimport` の export data decode / `srcStat` の loader 間共有（problem の P1）が必要
+- sandbox 子プロセスの起動コスト: 約 30ms で無視できる
 
 ### 注意点
 
