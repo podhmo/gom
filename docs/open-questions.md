@@ -6,14 +6,11 @@
 
 ### 言語機能
 
-- [ ] `.gomi` private claim の exact representation drift をどう扱うか: wave87 lane Bではname-only durable private claimを見送ったが、goast parser stage3ではimplementation representation変更時にstale claimが残り、`gom check`成功のままdraft public surfaceへinternal typeが出る再現が得られた。warning、name-only/abstract private claim、draft生成時の理由表示の採否を再評価する。**wave90 lane Aとして採択**（[prompts](sketch/2026-12-05-wave90-prompts.md)）（[goast parser stage3 repros](https://github.com/podhmo/gom/blob/71904f86679136839b5402c0aee55d4f9b0ed2a2/docs/sketch/ja/2026-12-05-goast-parser-stage3-repros.md)、wave87 [decision](decisions/2026-12-04-gomi-value-durable-private-claim-deferred.md)）
 
 ### 最適化
 
 ### ツール
 
-- [ ] 長い関数適用をdirectな`match` scrutineeに置いたときのformatter layoutをどうするか: canonical outputは正しいがapplicationが行をまたぎ読みにくく、stage3では`let`へ手動回避した。formatter layout改善とguide style ruleのどちらにするか未決。**wave90 lane Dとして採択**（[prompts](sketch/2026-12-05-wave90-prompts.md)）（[goast parser stage3 repros](https://github.com/podhmo/gom/blob/71904f86679136839b5402c0aee55d4f9b0ed2a2/docs/sketch/ja/2026-12-05-goast-parser-stage3-repros.md)）
-- [ ] generated Goの`//line` pathをinvocation cwd/argumentから独立させるか: rootから`gom test experiments/goast/parser`した場合と`experiments/goast`内から`gom test parser`した場合で`//line` prefixが変わり、committed generated artifactが全行diffになる。module/repo rootからのstable path正規化やwarningの要否を決める。**wave90 lane Cとして採択**（[prompts](sketch/2026-12-05-wave90-prompts.md)）（[goast parser stage3 repros](https://github.com/podhmo/gom/blob/71904f86679136839b5402c0aee55d4f9b0ed2a2/docs/sketch/ja/2026-12-05-goast-parser-stage3-repros.md)）
 
 ## Future work（v1 では扱わないと決めたもの）
 

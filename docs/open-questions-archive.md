@@ -8,6 +8,18 @@
 
 ## 未決事項
 
+### 言語機能
+
+- [x] `.gomi` private claim の exact representation drift をどう扱うか — **決着**: exact claim driftはfail-openで公開面へ戻し、`gom info`がW0005 warningを出す（wave90 lane A、[decision](decisions/2026-12-05-gomi-stale-private-claim-warning.md)）
+- [x] nonempty list invariantをstdlibへ入れるか — **決着**: 現時点ではstdlibへ入れず、project-local small recordで表す（wave90 lane B、[decision](decisions/2026-12-05-nonempty-list-local-record.md)）
+- [x] OptionをResultへ畳むtraverse系helperを追加するか — **決着**: `Option.traverse_result`を追加（wave90 lane G、[decision](decisions/2026-12-05-option-traverse-result.md)）
+
+### ツール
+
+- [x] 長い関数適用をdirectな`match` scrutineeに置いたときのformatter layoutをどうするか — **決着**: formatterは変えず、complex scrutineeを`let`で名付けるstyle rule（wave90 lane D、[decision](decisions/2026-12-05-complex-match-scrutinee-style.md)）
+- [x] generated Goの`//line` pathをinvocation cwd/argumentから独立させるか — **決着**: 最も近いGo module root基準のstable pathを採用（wave90 lane C、[decision](decisions/2026-12-05-generated-line-path-stability.md)）
+- [x] `gom inspect` subcommand紹介のcoverageは足りているか — **決着**: 発見経路は足りる。concept summaryとdiagnostics guideへ役割差と`compile_ok` caveatを最小補強（wave90 lane I、[decision](decisions/2026-12-05-inspect-coverage-minimal-guide.md)）
+
 ### 言語機能 / 開発体験
 
 - [x] match narrowing の残りの精度化をどこまで入れるか: same-scrutinee root constructor narrowing 以外に、guard 条件解析、literal/field path narrowing、複数 partial payload alternative の合成、interprocedural な絞り込み、alias 解釈を扱うか。contextual E0302 への移行時期・コード、進化検知を促す match スタイル支援も別 decision が要る（[lane D 検証](sketch/2026-11-27-wave50-lane-d-match-precision-verify.md)、[wave51 lane B 検証](sketch/2026-11-27-wave51-lane-b-match-narrowing-verify.md)）。wave88 lane Cとして採択し、特定候補へ先入観を置かず実害例と実装費用の証拠優先で調査する（[prompts](sketch/2026-12-04-wave88-prompts.md)）
