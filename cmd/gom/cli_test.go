@@ -1592,8 +1592,7 @@ func TestFmtListDiffCheck(t *testing.T) {
 // TestFmtStdin feeds "-" a source on stdin and gets the formatted
 // text on stdout, the message stream on stderr.
 func TestFmtStdin(t *testing.T) {
-	t.Parallel()
-
+	// os.Stdin is process-global; keep this test out of the parallel pool.
 	r, w, err := os.Pipe()
 	if err != nil {
 		t.Fatal(err)
