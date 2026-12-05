@@ -1,0 +1,114 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "undefined type `A`",
+      "span": {
+        "file": "recovery_escape_unresolved_lambda.gom",
+        "start": {
+          "line": 3,
+          "col": 9,
+          "offset": 19
+        },
+        "end": {
+          "line": 3,
+          "col": 10,
+          "offset": 20
+        }
+      },
+      "data": {
+        "name": "A",
+        "namespace": "type"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected A, got Unit -> Unit",
+      "span": {
+        "file": "recovery_escape_unresolved_lambda.gom",
+        "start": {
+          "line": 3,
+          "col": 12,
+          "offset": 22
+        },
+        "end": {
+          "line": 3,
+          "col": 31,
+          "offset": 41
+        }
+      },
+      "data": {
+        "actual": "Unit -> Unit",
+        "expected": "A"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "recovery_escape_unresolved_lambda.gom",
+            "start": {
+              "line": 3,
+              "col": 9,
+              "offset": 19
+            },
+            "end": {
+              "line": 3,
+              "col": 10,
+              "offset": 20
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ]
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "the Go callee takes 2 argument(s), got 1",
+      "span": {
+        "file": "recovery_escape_unresolved_lambda.gom",
+        "start": {
+          "line": 3,
+          "col": 18,
+          "offset": 28
+        },
+        "end": {
+          "line": 3,
+          "col": 31,
+          "offset": 41
+        }
+      },
+      "data": {
+        "actual": "1",
+        "expected": "2"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "undefined name `A`",
+      "span": {
+        "file": "recovery_escape_unresolved_lambda.gom",
+        "start": {
+          "line": 3,
+          "col": 30,
+          "offset": 40
+        },
+        "end": {
+          "line": 3,
+          "col": 31,
+          "offset": 41
+        }
+      },
+      "data": {
+        "name": "A",
+        "namespace": "value"
+      }
+    }
+  ]
+}

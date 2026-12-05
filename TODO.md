@@ -54,4 +54,4 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 
 （見つけたバグはここに `- [ ]` で足す）
 
-- [ ] **[bug] lambda返り値のscope escape解析がnil pointerでpanicする**: `fn a()->A=(fn()->Scope.defer A)` 形で、`check.escape` の `escWalk` がnil参照panicする。compilerはinvalid inputでもpanicせずdiagnosticを返す必要がある。wave93 closeout検証中のlocal fuzz detection（corpus `internal/build/testdata/fuzz/FuzzCompile/c7d6f091ed59ecc3`）
+- [x] **[bug] lambda返り値のscope escape解析がnil pointerでpanicする**: `fn a()->A=(fn()->Scope.defer A)` 形で、`check.escape` の `escWalk` がnil参照panicする。compilerはinvalid inputでもpanicせずdiagnosticを返す必要がある。wave93 closeout検証中のlocal fuzz detection（corpus `internal/build/testdata/fuzz/FuzzCompile/c7d6f091ed59ecc3`）
