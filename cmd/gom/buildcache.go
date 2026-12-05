@@ -426,6 +426,25 @@ func canonHash(src []byte, dropTests bool) string {
 	return hex.EncodeToString(sum[:])
 }
 
+// inputHash is the cache fingerprint of one .gom input. The semantic
+// part stays canonical (comments/blanks/columns excluded, test decls
+// dropped), while the line-layout part preserves the artifact-freshness
+// boundary: generated Go carries //line directives, so moving a token
+// to another source line must regenerate even when semantics are
+// unchanged. Test declarations are dropped from the layout too; if a
+// test edit shifts later implementation tokens, those tokens' line
+// numbers still change and the input misses.
+func inputHash(src []byte, dropTests bool) string {
+	h := sha256.New()
+	h.Write([]byte(canonHash(src, dropTests)))
+	var drops []diag.Span
+	if dropTests {
+		drops = syntax.TestDeclSpans(src, "")
+	}
+	h.Write(syntax.CanonicalLineLayout(src, drops))
+	return hex.EncodeToString(h.Sum(nil))
+}
+
 // depSink returns dir's dependency accumulator, creating it —
 // the compile hooks and the interface pass append into the same
 // bucket so every path a package resolves counts.
@@ -465,7 +484,7 @@ func (c *buildCache) commit(dir, out string, outputs []string) {
 		Outputs: slices.Clone(outputs),
 	}
 	for _, in := range ins {
-		m.Inputs = append(m.Inputs, bcHashed{Path: in.Path, Hash: canonHash(in.Src, true)})
+		m.Inputs = append(m.Inputs, bcHashed{Path: in.Path, Hash: inputHash(in.Src, true)})
 	}
 	// Manifests carry compile-time observations. Revalidate each one
 	// before writing: if the dependency changed after the compile read
@@ -594,7 +613,7 @@ func (c *buildCache) Hit(dir, out string, ins []build.Input) (outputs []string, 
 	}
 	for _, in := range ins {
 		wh, ok := byPath[in.Path]
-		if !ok || wh != canonHash(in.Src, true) {
+		if !ok || wh != inputHash(in.Src, true) {
 			return nil, false
 		}
 	}

@@ -56,4 +56,4 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 
 （見つけたバグはここに `- [ ]` で足す）
 
-- [ ] **[bug] incremental cacheがposition-only editでgenerated `//line`を更新しない** — comment/blank追加だけではcanonical token hashが変わらずcache hitするため、generated artifactの`//line file:N`とdebug位置がsemantic regenerationまで古いままになる。cache keyへposition-relevant inputを載せるか、position-only regeneration境界をdecisionして修正する（wave95 lane B、[gap](docs/implementation-gaps.md)、[検証](docs/sketch/2026-12-05-wave94-lane-h-artifact-review-noise-verify.md)）
+- [x] **[bug] incremental cacheがposition-only editでgenerated `//line`を更新しない** — comment/blank追加だけではcanonical token hashが変わらずcache hitするため、generated artifactの`//line file:N`とdebug位置がsemantic regenerationまで古いままになる。cache keyへposition-relevant inputを載せるか、position-only regeneration境界をdecisionして修正する（wave95 lane B、[gap](docs/implementation-gaps.md)、[検証](docs/sketch/2026-12-05-wave94-lane-h-artifact-review-noise-verify.md)）

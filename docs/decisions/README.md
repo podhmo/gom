@@ -195,7 +195,7 @@
 | [golist-export-cache](2026-11-18-golist-export-cache.md) | `go list -export` の process 越し file cache | 採用（実装・検証した — `TestExportCacheSecondLoaderSkipsGoList`（2 台目の Loader は `go list` 0 回）・`TestExportCacheSourceEditInvalidates`（ソース編集で invalidation）・`TestExportCacheDisabled`（NOCACHE 素通り）。実測: `gom check` で `go list` 3 回 ~253ms → cache hit 時 ~7ms に） |
 | [gom-run](2026-11-18-gom-run.md) | `gom run` サブコマンド: go build + temp バイナリ実行（一部を [module-external-run-init](2026-11-27-module-external-run-init.md)、[runtime-panic-position-display](2026-12-03-runtime-panic-position-display.md) で置き換え） | 採択 |
 | [gomi-poly-let](2026-11-18-gomi-poly-let.md) | .gomi の多相 let | 採用 |
-| [incremental-build-cache](2026-11-18-incremental-build-cache.md) | インクリメンタルビルドキャッシュ | 採用 |
+| [incremental-build-cache](2026-11-18-incremental-build-cache.md) | インクリメンタルビルドキャッシュ（[build-cache-line-layout-fingerprint](2026-12-06-build-cache-line-layout-fingerprint.md) で置き換え） | 採用 |
 | [lint-callee-alias](2026-11-18-lint-callee-alias.md) | lint の callee 照合は let の値エイリアスを辿る | 採用 |
 | [list-view](2026-11-18-list-view.md) | List 由来の読み取り専用 View 型 | 採用 |
 | [nary-go-results](2026-11-18-nary-go-results.md) | N-ary Go 結果（3 個以上）の写像 — Tuple および `Result (Tuple) GoError` | 採用（wave20 lane 1 で実装・検証した — `testdata/goiface/nary.go` のフィクスチャと `testdata/golden/nary_results.gom` が全経路の生成コードを pin する） |
@@ -421,4 +421,5 @@
 | [option-traverse-result](2026-12-05-option-traverse-result.md) | Option.traverse_result を stdlib に追加する | 採用 |
 | [race-target-ast-registry](2026-12-05-race-target-ast-registry.md) | race対象判定はAST signal registryで完全性を保つ | 採用（wave94 lane B prototype、[検証](../sketch/2026-12-05-wave94-lane-b-race-target-ast-verify.md)） |
 | [stdlib-str-surface-expansion-deferred](2026-12-05-stdlib-str-surface-expansion-deferred.md) | stdlib `str` の走査/fold系と安全なrange操作の拡張は現時点で追加しない | 不採用（調査済み。需要が集まったら再検討 — [調査](../sketch/2026-12-05-wave89-lane-d-str-surface-investigation.md)） |
+| [build-cache-line-layout-fingerprint](2026-12-06-build-cache-line-layout-fingerprint.md) | build cache line-layout fingerprint | 採用（wave95 lane B、[検証](../sketch/2026-12-06-wave95-lane-b-cache-line-layout-verify.md)） |
 <!-- END GENERATED -->

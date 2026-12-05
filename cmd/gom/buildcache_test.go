@@ -438,6 +438,60 @@ func TestBuildCache_MtimeUnchangedOnIdenticalOutput(t *testing.T) {
 	}
 }
 
+func TestBuildCache_PositionOnlyEditMisses(t *testing.T) {
+	dir := t.TempDir()
+	inputPath := filepath.Join(dir, "main.gom")
+	inputSrc := []byte("package main\n\nfn main () -> Int = 1\n")
+	output := filepath.Join(dir, "main.go")
+	if err := os.WriteFile(output, []byte("package main\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bc := &buildCache{dir: t.TempDir(), notes: map[string][]build.Input{}, seen: map[string]*depSeen{}}
+	bc.note(dir, []build.Input{{Path: inputPath, Src: inputSrc}})
+	bc.commit(dir, "", []string{output})
+
+	edited := []byte("package main\n\n// position-only edit\nfn main () -> Int = 1\n")
+	if _, ok := bc.Hit(dir, "", []build.Input{{Path: inputPath, Src: edited}}); ok {
+		t.Fatal("comment insertion before a declaration stayed cached although generated //line positions shifted")
+	}
+}
+
+func TestBuildCache_SameLineCommentEditHits(t *testing.T) {
+	dir := t.TempDir()
+	inputPath := filepath.Join(dir, "main.gom")
+	inputSrc := []byte("package main\n\nfn main () -> Int = 1\n")
+	output := filepath.Join(dir, "main.go")
+	if err := os.WriteFile(output, []byte("package main\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bc := &buildCache{dir: t.TempDir(), notes: map[string][]build.Input{}, seen: map[string]*depSeen{}}
+	bc.note(dir, []build.Input{{Path: inputPath, Src: inputSrc}})
+	bc.commit(dir, "", []string{output})
+
+	edited := []byte("package main\n\nfn main () -> Int = 1 // same line\n")
+	if _, ok := bc.Hit(dir, "", []build.Input{{Path: inputPath, Src: edited}}); !ok {
+		t.Fatal("same-line trailing comment invalidated the cache although generated //line positions did not move")
+	}
+}
+
+func TestBuildCache_TestOnlyLineShiftMisses(t *testing.T) {
+	dir := t.TempDir()
+	inputPath := filepath.Join(dir, "main.gom")
+	inputSrc := []byte("package main\n\ntest \"x\" {\n  assert true\n}\n\nfn main () -> Int = 1\n")
+	output := filepath.Join(dir, "main.go")
+	if err := os.WriteFile(output, []byte("package main\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bc := &buildCache{dir: t.TempDir(), notes: map[string][]build.Input{}, seen: map[string]*depSeen{}}
+	bc.note(dir, []build.Input{{Path: inputPath, Src: inputSrc}})
+	bc.commit(dir, "", []string{output})
+
+	edited := []byte("package main\n\ntest \"x\" {\n\n  assert true\n}\n\nfn main () -> Int = 1\n")
+	if _, ok := bc.Hit(dir, "", []build.Input{{Path: inputPath, Src: edited}}); ok {
+		t.Fatal("line-shifting edit inside a dropped test declaration stayed cached although implementation //line positions shifted")
+	}
+}
+
 func TestCanonHashDetectsDirectiveDetachingBlockComment(t *testing.T) {
 	attached := []byte("package m\n\n//gom:noescape f 0\nfn f (x: Int) -> Int\n")
 	detached := []byte("package m\n\n//gom:noescape f 0\n/* interrupt */\nfn f (x: Int) -> Int\n")

@@ -26,5 +26,6 @@
 以下は 2026-11-03 の実装・実行検証で発見、または関連資料から確認したもの。
 未解消項目は網羅的な未実装機能一覧ではない。
 
-- [ ] **incremental build cacheがposition-only editでgenerated `//line`を更新しない**: design/decisionはcanonical token hashからcomment・blank・位置情報を除くが、generated artifactは`//line file:N`に位置情報を含む。comment追加だけではcache hitになり、artifact freshnessとdebug位置が次のsemantic regenerationまで古いままになる。wave94 lane Hで確認（[検証](sketch/2026-12-05-wave94-lane-h-artifact-review-noise-verify.md)）。
+- [x] **incremental build cacheがposition-only editでgenerated `//line`を更新しない**: design/decisionはcanonical token hashからcomment・blank・位置情報を除くが、generated artifactは`//line file:N`に位置情報を含む。comment追加だけではcache hitになり、artifact freshnessとdebug位置が次のsemantic regenerationまで古いままになる。wave94 lane Hで確認（[検証](sketch/2026-12-05-wave94-lane-h-artifact-review-noise-verify.md)）。
   [設計](design.md) / [decision](decisions/2026-11-18-incremental-build-cache.md) / [実装](../cmd/gom/buildcache.go)
+  解消: `.gom` input fingerprintへ実tokenの開始/終了行だけを並べたline-layout fingerprintを追加し、行を動かすposition-only editで再生成するようにした。columnや同じ行内のcomment/formattingではcache hitを維持する（[decision](decisions/2026-12-06-build-cache-line-layout-fingerprint.md)、[検証](sketch/2026-12-06-wave95-lane-b-cache-line-layout-verify.md)）。
