@@ -2377,7 +2377,7 @@ func TestEqLowering(t *testing.T) {
 // independent lowerings of the same source mint the same name; two
 // files mint different ones.
 func TestEqDeclNamesTagged(t *testing.T) {
-	listFile := func(path string) *core.File {
+	listFile := func(path string, artifactPath ...string) *core.File {
 		lt := types.List(types.Int)
 		lx, ly := vsym("x", lt), vsym("y", lt)
 		listEq := &check.Binary{Base: b(types.Bool), Op: syntax.BinEq,
@@ -2389,7 +2389,11 @@ func TestEqDeclNamesTagged(t *testing.T) {
 				[]check.Param{param(vpat(lx, lt)), param(vpat(ly, lt))},
 				listEq, nil)},
 		}
-		out, diags := File(f, nil)
+		var env *Env
+		if len(artifactPath) > 0 {
+			env = &Env{ArtifactPath: artifactPath[0]}
+		}
+		out, diags := File(f, env)
 		if out == nil {
 			t.Fatal("File returned nil")
 		}
@@ -2414,6 +2418,11 @@ func TestEqDeclNamesTagged(t *testing.T) {
 	}
 	if !strings.HasPrefix(a1, "gomEq1_") || !strings.HasPrefix(bx, "gomEq1_") {
 		t.Fatalf("names %q, %q lack the gomEq<N>_<filetag> shape", a1, bx)
+	}
+	artifact1 := nameOf(listFile("root/sub/pkg/main.gom", "sub/pkg/main.gom"))
+	artifact2 := nameOf(listFile("pkg/main.gom", "sub/pkg/main.gom"))
+	if artifact1 != artifact2 {
+		t.Fatalf("same artifact path minted %q then %q — helper names must not depend on the input spelling", artifact1, artifact2)
 	}
 }
 
