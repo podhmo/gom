@@ -34,8 +34,10 @@ vet:
 # while -parallel and fixture worker limits bound concurrent cases.
 # GORACE=atexit_sleep_ms=0 drops the race runtime's 1s sleep at every
 # process exit (docs/sketch/ja/2026-12-05-ci-test-bottlenecks.md, H2).
+# -vet=off: `check` runs the full `go vet ./...` (the vet target), a
+# superset of the checks `go test` repeats per package.
 test:
-	GORACE=$${GORACE:-atexit_sleep_ms=0} GOMAXPROCS=$${GOMAXPROCS:-2} $(GO) test -race -p=4 -parallel=4 ./...
+	GORACE=$${GORACE:-atexit_sleep_ms=0} GOMAXPROCS=$${GOMAXPROCS:-2} $(GO) test -race -vet=off -p=4 -parallel=4 ./...
 
 # Bounded fuzz run for the compiler fuzz targets
 # (docs/decisions/2026-11-02-fuzz-strategy.md). NOT part of `check`:

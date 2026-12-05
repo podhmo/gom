@@ -62,13 +62,15 @@ jobs:
           go test ./internal/diag -run TestErrorCodesDocInSync
           go test ./internal/tool/decisionsdoc -run TestDecisionsReadmeInSync
 
+      # -vet=off: the lint job runs the full `go vet ./...`, a superset
+      # of the checks `go test` would repeat per package.
       # -count=1: with a warm GOCACHE `go test` would replay cached
       # results, but several tests read inputs only through child
       # processes (gom / go build) that the test cache does not track.
       # Result caching is an open question (docs/open-questions.md).
       - name: go test -race (root module, this shard)
         if: steps.changes.outputs.docs_only != 'true'
-        run: go test -race -count=1 $(sh scripts/test-shard.sh ${{ matrix.shard }} 2)
+        run: go test -race -count=1 -vet=off $(sh scripts/test-shard.sh ${{ matrix.shard }} 2)
 
       - name: save build cache
         if: (github.event_name == 'push' || steps.go.outputs.matched == '') && steps.go.outputs.hit != 'true'
