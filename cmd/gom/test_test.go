@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/podhmo/gom/internal/testbin"
 )
 
 // Command-level tests of `gom test` (docs/spec.md sections 11–12):
@@ -50,7 +52,11 @@ func TestMain(m *testing.M) {
 	os.Setenv("GOWORK", "off")
 	os.Setenv("GOFLAGS", "-mod=mod")
 	os.Setenv("GOTOOLCHAIN", "local")
-	os.Exit(m.Run())
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		panic(err)
+	}
+	os.Exit(testbin.RunTestMainWithGomRuntime(m, "", root, os.Environ()))
 }
 
 // testModule writes a go.mod pointing at this worktree so the

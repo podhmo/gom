@@ -13,6 +13,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/podhmo/gom/internal/testbin"
 )
 
 // TestCompileSmoke generates the compile fixture, lays it out in a
@@ -84,9 +86,8 @@ func DivMod(x int64) (int64, bool) { return x, x != 0 }
 		{"vet", "./..."},
 		{"test", "./..."},
 	} {
-		cmd := exec.Command(gobin, args...)
-		cmd.Dir = dir
-		cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOWORK=off")
+		env := append(os.Environ(), "GOFLAGS=-mod=mod", "GOWORK=off")
+		cmd := testbin.GoCommand(t, gobin, dir, env, "./...", args...)
 		if b, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("go %s failed: %v\n%s", strings.Join(args, " "), err, b)
 		}

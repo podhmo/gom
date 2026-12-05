@@ -1,5 +1,7 @@
 // Package testbin builds native binaries for compiler integration tests.
-// Gom compilation, program execution, output and test verdicts are never cached.
+// The helper never caches Gom compilation, program execution, output or a
+// child process's own verdict; it only reuses native binaries and registers
+// child-build inputs with the parent Go test cache.
 package testbin
 
 import (
@@ -51,6 +53,9 @@ func Build(ctx context.Context, gobin, dir string, env []string) (Result, error)
 			args = []string{"run", "-trimpath", "-buildvcs=false", "-exec", strconv.Quote(cp), ".", path}
 			reuse = true
 		}
+	}
+	if err := TrackGoInputsError(gobin, dir, env, "."); err != nil {
+		return Result{Path: path}, err
 	}
 	cmd := exec.CommandContext(ctx, gobin, args...)
 	cmd.Dir, cmd.Env = dir, env

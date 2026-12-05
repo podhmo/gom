@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"go/types"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -13,6 +12,7 @@ import (
 	"github.com/podhmo/gom/internal/core"
 	"github.com/podhmo/gom/internal/resolve"
 	"github.com/podhmo/gom/internal/syntax"
+	"github.com/podhmo/gom/internal/testbin"
 	gt "github.com/podhmo/gom/internal/types"
 )
 
@@ -263,9 +263,7 @@ func TestModuleInteropBothDirections(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command("go", "test", "-count=1", "./...")
-	cmd.Dir = dir
-	cmd.Env = trimpathEnv()
+	cmd := testbin.GoCommand(t, "go", dir, trimpathEnv(), "./...", "test", "-count=1", "./...")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated bridge failed: %v\n%s\n%s", err, out, gen)
 	}
@@ -360,9 +358,7 @@ func TestModuleInteropGenerics(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command("go", "test", "-count=1", "./...")
-	cmd.Dir = dir
-	cmd.Env = trimpathEnv()
+	cmd := testbin.GoCommand(t, "go", dir, trimpathEnv(), "./...", "test", "-count=1", "./...")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated bridge failed: %v\n%s\n%s", err, out, gen)
 	}

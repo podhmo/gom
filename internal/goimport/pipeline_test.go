@@ -11,7 +11,6 @@ package goimport
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -24,6 +23,7 @@ import (
 	"github.com/podhmo/gom/internal/pattern"
 	"github.com/podhmo/gom/internal/resolve"
 	"github.com/podhmo/gom/internal/syntax"
+	"github.com/podhmo/gom/internal/testbin"
 )
 
 // compileSource runs the whole pipeline on one source string and
@@ -103,9 +103,7 @@ replace github.com/podhmo/gom => %s
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command("go", "run", ".")
-	cmd.Dir = dir
-	cmd.Env = trimpathEnv()
+	cmd := testbin.GoCommand(t, "go", dir, trimpathEnv(), ".", "run", ".")
 	out, err := cmd.CombinedOutput()
 	return string(out), err
 }

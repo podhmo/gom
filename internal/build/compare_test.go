@@ -2867,8 +2867,7 @@ func runCompiledFilesCmd(t *testing.T, gobin string, files map[string][]byte) (s
 		if mode == "normalize" {
 			args = []string{"run", "-trimpath", "-buildvcs=false", "."}
 		}
-		cmd := exec.Command(gobin, args...)
-		cmd.Dir, cmd.Env = dir, env
+		cmd := testbin.GoCommand(t, gobin, dir, env, ".", args...)
 		out, err := cmd.CombinedOutput()
 		return string(out), err
 	}
@@ -2973,9 +2972,8 @@ test "variants" {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command(gobin, "test", ".")
-	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	env := append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	cmd := testbin.GoCommand(t, gobin, dir, env, ".", "test", ".")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated test file failed: %v\noutput: %s\n---\n%s",
 			err, out, r.Output.TestSource)
@@ -3063,9 +3061,8 @@ fn beq (xs: List Int) (ys: List Int) -> Bool = xs == ys
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command(gobin, "run", ".")
-	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	env := append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	cmd := testbin.GoCommand(t, gobin, dir, env, ".", "run", ".")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("merged package failed: %v\noutput: %s\n---\n%s\n%s",
 			err, out, aSrc, bSrc)

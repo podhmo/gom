@@ -1394,9 +1394,8 @@ func TestEndToEnd_BuildAndRun(t *testing.T) {
 	}
 
 	bin := filepath.Join(outDir, "prog")
-	buildCmd := exec.Command(gobin, "build", "-o", bin, ".")
-	buildCmd.Dir = outDir
-	buildCmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	env := append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	buildCmd := testbin.GoCommand(t, gobin, outDir, env, ".", "build", "-o", bin, ".")
 	if b, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("go build: %v\n%s", err, b)
 	}
@@ -1456,9 +1455,8 @@ fn main () -> Unit = {
 		t.Fatal(err)
 	}
 	bin := filepath.Join(outDir, "panic_policy")
-	buildCmd := exec.Command(gobin, "build", "-o", bin, ".")
-	buildCmd.Dir = outDir
-	buildCmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	env := append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
+	buildCmd := testbin.GoCommand(t, gobin, outDir, env, ".", "build", "-o", bin, ".")
 	if b, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("go build: %v\n%s", err, b)
 	}
@@ -1693,17 +1691,13 @@ func TestEndToEnd_Strconv(t *testing.T) {
 	}
 	env := append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=local")
 
-	vetCmd := exec.Command(gobin, "vet", ".")
-	vetCmd.Dir = outDir
-	vetCmd.Env = env
+	vetCmd := testbin.GoCommand(t, gobin, outDir, env, ".", "vet", ".")
 	if b, err := vetCmd.CombinedOutput(); err != nil {
 		t.Fatalf("go vet: %v\n%s", err, b)
 	}
 
 	bin := filepath.Join(outDir, "prog")
-	buildCmd := exec.Command(gobin, "build", "-o", bin, ".")
-	buildCmd.Dir = outDir
-	buildCmd.Env = env
+	buildCmd := testbin.GoCommand(t, gobin, outDir, env, ".", "build", "-o", bin, ".")
 	if b, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("go build: %v\n%s", err, b)
 	}
