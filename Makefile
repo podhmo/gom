@@ -32,8 +32,10 @@ vet:
 # CPUs multiplies compiler/linker parallelism across packages and fixtures.
 # Keep an explicit GOMAXPROCS override; the default bounds each process,
 # while -parallel and fixture worker limits bound concurrent cases.
+# GORACE=atexit_sleep_ms=0 drops the race runtime's 1s sleep at every
+# process exit (docs/sketch/ja/2026-12-05-ci-test-bottlenecks.md, H2).
 test:
-	GOMAXPROCS=$${GOMAXPROCS:-2} $(GO) test -race -p=4 -parallel=4 ./...
+	GORACE=$${GORACE:-atexit_sleep_ms=0} GOMAXPROCS=$${GOMAXPROCS:-2} $(GO) test -race -p=4 -parallel=4 ./...
 
 # Bounded fuzz run for the compiler fuzz targets
 # (docs/decisions/2026-11-02-fuzz-strategy.md). NOT part of `check`:
