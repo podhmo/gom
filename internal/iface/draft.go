@@ -522,8 +522,7 @@ func (d *drafter) privateTypeReferences(memberName string, body check.TypeBody) 
 			panic("unreachable")
 		}
 	}
-	var walkField func([]check.TField)
-	walkField = func(fields []check.TField) {
+	walkField := func(fields []check.TField) {
 		for _, f := range fields {
 			walkType(f.Type)
 		}
