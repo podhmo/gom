@@ -92,3 +92,24 @@ cmd/gom の TestEndToEnd_GoCallsGom（約 12–18s）と TestEndToEnd_RealWorldP
 5. H5: E2E の子プロセス削減
 
 結果は以下に追記する。
+
+## 4. 実施結果（2026-12-05 追記）
+
+| # | 変更 | 効果（計測） |
+| --- | --- | --- |
+| H2 | CI・`make test` に `GORACE=atexit_sleep_ms=0` | ローカル warm 51.3s → 43.5s |
+| H1 | `.github/actions/setup-go-cached`: job 種別ごとの rolling key で GOCACHE / GOMODCACHE / staticcheck cache を復元、main push（と何も復元できなかった run）で保存 | CI の test step 148s → 75s、vet 30s → 1s（同一コード、warm 復元） |
+| H3 | check job を test / lint / experiments / fuzz の並列 job に分割 | CI 全体 4m35s → 1m24s（warm） |
+| H4 | fuzzutil の vet テストで source importer を共有 | TestVetUnusedResult 22s → パッケージ全体 2.5s（race） |
+| 新 H6 | TestEvalCompiledDiff: 非停止 seed 1 件の native 実行が 4s timeout × 2 回 = 8s を占めていた。timeout した run は繰り返さず、eval 側が既に fuel 切れなら 1s 上限 | 11.1s → 4.7s（race、単独） |
+| 新 H7 | cmd/gom・tutorial・examples の子 `go build/test/run` に `-trimpath`。毎回新しい TempDir に fixture をコピーするため、パスが action ID に入り **コンパイル・リンク・vet・test 結果・`go run` 実行ファイルが run をまたいで一切再利用されていなかった**。realworld は 9 回の `go build -o` を 1 回の `go build -o bin/ ./...` に | RealWorldPrograms 8.5s → 3s、GoCallsGom 8.7s → 5.9s、tutorial 6.8s → 4.7s、examples 各 ~6s → 3.3–4.1s（warm） |
+| 新 H8 | fuzz target の seed corpus 再生（`go test` 時は通常テストとして seed を流す）が直列で、しかも fuzz target はパッケージの全テストの後に走るので純粋な末尾時間だった。`fuzzutil.SandboxPool` で最大 4 子プロセスに分け、seed 入力で `t.Parallel()`（fuzzing 中は 1 子・no-op） | internal/build 単独 25.7s → 17.1s |
+| 新 H9 | sumtype / staticcheck スクリプトが module ごとに `go run tool@ver`（約 23 回）。ツールを一度 `go install` して module 群を並列解析 | warm: sumtype 15s → 9s、staticcheck 3s → 2s |
+| 新 H10 | test job を 2 runner に shard（`scripts/test-shard.sh`、重み付き greedy で全パッケージを必ずどこか 1 つに割当） | ローカル warm: 23.8s / 22.8s（非 shard 約 40s） |
+| 新 H11 | fuzz (advisory) job が 5 target × 25s を直列に回し約 2.5 分で workflow 全体の律速だった。target ごとの matrix job に | 1 job ≈ 25s + setup（予定） |
+
+### 注意点
+
+- PR の run は main のキャッシュを読むだけで保存しない（容量を PR で食わないため）。キャッシュ名を変えた直後の run だけは何も復元できないので、その run は自分で保存して以後の run が温まる
+- `-count=1` を CI でも明示した。永続キャッシュで test 結果キャッシュが効くようになると、子プロセス経由の入力を追跡しない E2E が古い成功を再生しうるため。外すかどうかは open-questions に記録
+- staticcheck の解析キャッシュは実行ファイルのハッシュで salt されるので、`go run` から `go install` に変えた直後は一度ミスする

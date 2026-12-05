@@ -15,6 +15,15 @@
 - [ ] 長い関数適用をdirectな`match` scrutineeに置いたときのformatter layoutをどうするか: canonical outputは正しいがapplicationが行をまたぎ読みにくく、stage3では`let`へ手動回避した。formatter layout改善とguide style ruleのどちらにするか未決。**wave90 lane Dとして採択**（[prompts](sketch/2026-12-05-wave90-prompts.md)）（[goast parser stage3 repros](https://github.com/podhmo/gom/blob/71904f86679136839b5402c0aee55d4f9b0ed2a2/docs/sketch/ja/2026-12-05-goast-parser-stage3-repros.md)）
 - [ ] generated Goの`//line` pathをinvocation cwd/argumentから独立させるか: rootから`gom test experiments/goast/parser`した場合と`experiments/goast`内から`gom test parser`した場合で`//line` prefixが変わり、committed generated artifactが全行diffになる。module/repo rootからのstable path正規化やwarningの要否を決める。**wave90 lane Cとして採択**（[prompts](sketch/2026-12-05-wave90-prompts.md)）（[goast parser stage3 repros](https://github.com/podhmo/gom/blob/71904f86679136839b5402c0aee55d4f9b0ed2a2/docs/sketch/ja/2026-12-05-goast-parser-stage3-repros.md)）
 
+### 開発基盤（CI / テスト）
+
+CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
+
+- [ ] CI で `go test` の結果キャッシュを使うか: 現状は `-count=1` で毎回全テストを実行する。永続 GOCACHE は入ったので、`-count=1` を外せば入力が変わらないパッケージは `(cached)` で即終了し、小さい PR では test job がほぼビルド時間だけになる。前提は「テストの結果が依存する入力を Go の test cache がすべて追跡していること」。子プロセス（`gom` バイナリ、生成 Go の `go build`/`go run`）が読むファイルは追跡されないため、`tutorial/tutorial_test.go` の `trackGoInputs` のように入力をテストプロセス側で読んで登録する規約を全 E2E に広げる必要がある。漏れると古い成功が再生される
+- [ ] race 検出器を全パッケージに掛け続けるか: 温まった状態のスイートは CPU 律速で、race 計装はインプロセスのコンパイラ実行を 2〜5 倍遅くする（race なし 38s / あり 43s だがパッケージ単位の CPU は数倍）。「全パッケージ race なし + goroutine を使うパッケージ（cmd/gom の並列 compile、goimport の loader、build の worker 群、fuzzutil の sandbox）だけ race あり」に分ければ CPU 時間は大きく減る。前提は「どのパッケージが並行性を持つか」を機械的に保つ方法（並行コードを足したら race 対象に入れ忘れない仕組み）
+- [ ] fuzz (advisory) を PR ごとに回すか: 1 target 1 runner にして壁時計は約 25s + setup になったが、CPU 時間（runner 5 台 × 約 40s）は PR ごとに消費する。advisory であり issue 起票は main push だけなので、main push と定期実行だけにする選択肢がある
+- [ ] compile-only の検査を子プロセス `go build` からインプロセスの `go/types` 検査へ寄せるか（[problem](problems/2026-11-05-slow-tests.md) 2026-11-26 節の再掲）。リンクと実行が不要な検査が対象
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - `gom eval` / REPL の公開 — v1では公開しない（wave86 lane C、[decision](decisions/2026-12-04-eval-repl-not-public-v1.md)）。再検討するときは、学習用pure expression・debug用式評価・documentation example runnerなどの具体的需要と、Go interop/並行の境界、REPLならsession semantics/incremental front-endの設計を一緒に提示する
