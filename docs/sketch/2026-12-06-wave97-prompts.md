@@ -1,8 +1,12 @@
 # wave97 prompts
 
 - 日付: 2026-12-06
-- 状態: 草案
+- 状態: 採択済み（2026-12-06、A-C全採用）
 - 入力: [wave96 round](2026-12-06-wave96-round.md)、TODO、open-questions、wave96 decisions
+
+採否: podhmoと対話のうえA-C全採用（2026-12-06）。
+
+実行順（確定）: B → A → C
 
 ## lanes
 
