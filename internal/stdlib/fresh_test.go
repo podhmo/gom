@@ -17,7 +17,7 @@ import (
 )
 
 // This file is the stdlib artifact freshness gate (docs/design.md:
-// `stdlib/<name>` generated `.go`/`_test.go` are gom test artifacts
+// `stdlib/<name>` generated `.go`/`__internal_test.go` are gom test artifacts
 // committed to the repo). Every `stdlib/<pkg>/*.gom` directory is
 // recompiled exactly as `gom test` would compile it — the CLI's
 // loader wiring plus lower.Env.Tests — and the pipeline output is
@@ -127,7 +127,7 @@ func testCompileOptions(t *testing.T, root, relDir string) *build.Options {
 
 // TestStdlibGeneratedFilesAreFresh regenerates every stdlib package
 // and compares the pipeline output with the committed `<name>.go`
-// and `<name>_test.go`. Run `gom test stdlib/<pkg>` and commit to
+// and `<name>__internal_test.go`. Run `gom test stdlib/<pkg>` and commit to
 // fix a diff this reports.
 func TestStdlibGeneratedFilesAreFresh(t *testing.T) {
 	root := repoRoot(t)
@@ -162,7 +162,7 @@ func TestStdlibGeneratedFilesAreFresh(t *testing.T) {
 					baseNoExt(d.inputs[i])+".go")
 				compareFresh(t, want, r.Output.Source)
 				testWant := filepath.Join(root, filepath.ToSlash(d.dir),
-					baseNoExt(d.inputs[i])+"_test.go")
+					baseNoExt(d.inputs[i])+"__internal_test.go")
 				_, statErr := os.Stat(testWant)
 				switch {
 				case statErr == nil:
