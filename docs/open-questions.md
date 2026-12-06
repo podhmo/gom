@@ -10,7 +10,7 @@
 
 ### 最適化
 
-- Go named primitive typeのequality fallback — `token.Token`/`token.Pos`のようなimported named scalarが`rt.Equal`/`reflect.DeepEqual`へ落ち、goparser hot pathで大きい。underlying scalarが分かる型へ限りnative comparisonまたはper-type comparatorへ寄せられるかは未決（gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
+- Go named primitive typeのequality fallback — `token.Token`/`token.Pos`のようなimported named scalarが`rt.Equal`/`reflect.DeepEqual`へ落ち、goparser hot pathで大きい。underlying scalarが分かる型へ限りnative comparisonまたはper-type comparatorへ寄せられるかは未決（gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)。wave99 lane E採択）
 
 ### ツール
 
@@ -20,7 +20,7 @@
 
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
-- PR test cacheのpopulation率低下 — extracted test result cache restoreはhitするが、same-PR runでも7/21 package程度しか`(cached)`にならない。`cmd/gom`はlocal repeatではcacheableなので、CIの初回runでcacheable entryが作られない条件（input tracking・mtime・実行環境・raceなど）を調べる必要がある（wave98 lane C残件）
+- PR test cacheのpopulation率低下 — extracted test result cache restoreはhitするが、same-PR runでも7/21 package程度しか`(cached)`にならない。`cmd/gom`はlocal repeatではcacheableなので、CIの初回runでcacheable entryが作られない条件（input tracking・mtime・実行環境・raceなど）を調べる必要がある（wave98 lane C残件、wave99 lane C採択）
 
 ## Future work（v1 では扱わないと決めたもの）
 

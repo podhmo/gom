@@ -1,12 +1,12 @@
 # wave99 prompts
 
 - 日付: 2026-12-06
-- 状態: 草案（採否未決）
+- 状態: 採択済み（2026-12-06、A-E全採用）
 - 入力: [wave98 round](2026-12-06-wave98-round.md)、TODO、open-questions、implementation-gaps
 
-採否: 未決。lane PR merge後にpodhmoと対話して決める。
+採否: podhmoと対話のうえA-E全採用（2026-12-06）。
 
-実行順（案）: A → B → C → D → E
+実行順（確定）: A → B → C → D → E
 
 ## lanes
 
@@ -42,6 +42,5 @@ gom-usecasesのgap inventoryでは、`token.Token`/`token.Pos`比較が`rt.Equal
 ## 台帳同期メモ
 
 - A/Bは既にTODO化済み。実装laneで`[x]`にする
-- Cは調査laneなので採択時点ではTODO化しない。修正が決まればlane内でdecision/TODO整理する
+- C/Eは調査laneなので採択時点ではTODO化しない。修正や最適化が決まればlane内でdecision/TODO整理する
 - Dは検証lane。gom-usecases側の変更が必要な場合は別repo PRとして扱う
-- Eは調査lane。最適化を採用する場合だけimplementation laneへ分ける
