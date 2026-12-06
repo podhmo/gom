@@ -35,6 +35,7 @@ median比で約1.304倍速（約23.3%時間削減）。prototype生成物では`
 - evaluator/compiled comparison: `time.Duration`のtrue/falseとfloat32-width NaNの`n == n == false`が`true:false:false`で一致
 - golden: `assert_eq`のgenerated Goが`rt.Equal(a, b)`から`a == b`へ変わる
 - `genVersion`を7から8へ上げ、incremental build cacheのgenerated artifactを無効化する
+- review修正: builtin `Result`はpayload native化とは独立に、inactive exported fieldをGo callerが変えられるためnative struct `==`へ寄せない。`Result`は常にtag+active payload comparatorへ戻した（[decision](../decisions/2026-12-06-result-equality-active-payload.md)）
 
 ## 残件
 

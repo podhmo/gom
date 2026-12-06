@@ -2321,6 +2321,22 @@ func TestEqLowering(t *testing.T) {
 		t.Fatalf("List != lowered to %#v, want negated EqCall", fnDeclOf(t, out, 0).Fn.Body.Tail)
 	}
 
+	// Result's flat representation carries the inactive payload as an
+	// exported Go field, so even all-native payloads need the generated
+	// tag-plus-active-payload comparator.
+	resT := types.Result(types.Int, types.String)
+	resX := vsym("x", resT)
+	resY := vsym("y", resT)
+	resEq := &check.Binary{Base: b(types.Bool), Op: syntax.BinEq,
+		X: vr(resX, resT), Y: vr(resY, resT)}
+	out = mustLower(t, decl("f",
+		[]check.Param{param(vpat(resX, resT)), param(vpat(resY, resT))},
+		resEq, nil))
+	eq, ok = fnDeclOf(t, out, 0).Fn.Body.Tail.(*core.Equal)
+	if !ok || eq.How.Kind != core.EqCall || eq.How.Fn.Plan.Kind != core.EqResult {
+		t.Fatalf("Result == lowered to %#v, want result comparator call", fnDeclOf(t, out, 0).Fn.Body.Tail)
+	}
+
 	// A tuple of scalars is a comparable Go struct — native ==.
 	tt := &types.Tuple{Elems: []types.Type{types.Int, types.String}}
 	tx := vsym("x", tt)

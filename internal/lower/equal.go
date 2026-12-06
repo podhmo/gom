@@ -34,7 +34,7 @@ type eqKind int
 const (
 	// eqNative — Go's `==` both compiles and carries Gom's
 	// structural semantics: scalars, identity references,
-	// tuples/records/Results and ADTs built entirely from them
+	// tuples/records and ADTs built entirely from them
 	// (struct == compares fields natively; sealed interfaces
 	// compare (variant, value) dynamically — the same reading).
 	eqNative eqKind = iota + 1
@@ -213,10 +213,17 @@ func (l *lowerer) eqKindOf(w *eqClass, t types.Type) eqKind {
 			case "List", "Array", "View":
 				// Slices never compile under `==`.
 				return eqDecl
-			case "Option", "Result":
+			case "Option":
 				w.seen[key] = true
 				w.steps++
 				return l.eqVariantsKind(w, l.variantsOf(t))
+			case "Result":
+				// Result's flat Go representation stores the inactive
+				// payload too. A Go caller can mutate that exported
+				// inactive field even though it is meaningless, so
+				// struct-wide native `==` is weaker than Gom equality:
+				// always compare Tag plus only the active payload.
+				return eqDecl
 			default:
 				// Undeclared or abstract local name — no body
 				// to expand (abstract decls land here only via

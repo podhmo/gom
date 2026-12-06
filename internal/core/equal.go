@@ -34,7 +34,7 @@ const (
 	// EqNative renders Go's own `==`/`!=`. It is sound exactly where
 	// the representation's native comparison carries Gom's
 	// structural semantics: scalars, identity references (Ref, Ptr,
-	// channels), tuples/records/Results built entirely from those
+	// channels), tuples/records built entirely from those
 	// (Go compares struct fields with `==`, which preserves IEEE
 	// NaN behavior), and ADTs whose payloads are all native —
 	// interface `==` compares (variant, value) pairs, the same

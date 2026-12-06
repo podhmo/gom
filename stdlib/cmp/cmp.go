@@ -1219,7 +1219,7 @@ func gomEq50943da16(a, b list.List[result.Result[int64, string]]) bool {
 //line stdlib/cmp/cmp.gom:268
 	for i := range a {
 //line stdlib/cmp/cmp.gom:268
-		if !(a[i] == b[i]) {
+		if !(gomEq60943da16(a[i], b[i])) {
 //line stdlib/cmp/cmp.gom:268
 			return false
 //line stdlib/cmp/cmp.gom:268
@@ -1231,8 +1231,15 @@ func gomEq50943da16(a, b list.List[result.Result[int64, string]]) bool {
 //line stdlib/cmp/cmp.gom:268
 }
 
+//line stdlib/cmp/cmp.gom:268
+func gomEq60943da16(a, b result.Result[int64, string]) bool {
+//line stdlib/cmp/cmp.gom:268
+	return a.Tag() == b.Tag() && (a.Tag() != result.ResultTagOk || a.Value == b.Value) && (a.Tag() != result.ResultTagErr || a.Error == b.Error)
+//line stdlib/cmp/cmp.gom:268
+}
+
 //line stdlib/cmp/cmp.gom:278
-func gomEq60943da16(a, b list.List[string]) bool {
+func gomEq70943da16(a, b list.List[string]) bool {
 //line stdlib/cmp/cmp.gom:278
 	if len(a) != len(b) {
 //line stdlib/cmp/cmp.gom:278
