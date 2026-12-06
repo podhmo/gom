@@ -71,7 +71,11 @@ chain PRにもかかわらずPR #650ではCIが走り、初回run 47621652358で
 
 full PR cacheだったPR #649の725,255,302 bytesと比べて、初回保存量は約0.87MB（約99.88%削減）だった。抽出logはshard 0が`payloads=53 payload_bytes=20928441 actions=220`、shard 1が`payloads=32 payload_bytes=36542301 actions=76`。uncompressed payloadは大きいが、繰り返しの多いtextなのでcompressed entryは小さい。
 
-same-PR hit率は、この検証更新commitによる2回目runで確認する。
+## 実CI same-PR 2回目run
+
+検証更新commitで走ったrun 47621936454では、両shardとも`gotestcache-test-*-pr-650`のrestoreにhitした。job wallはshard 0が51s、shard 1が64sだった。`go test`出力の`(cached)` package行はshard 0が7/21、shard 1が7/21だった。
+
+このhit率は初回run時点でcacheableだったtest result entriesをそのまま使えた数であり、抽出によってfull GOCACHE比で落ちないことは前節の管理実験（18/22 vs 18/22）で確認済みである。一方、実CIでは多くのpackageが初回runからuncachedなので、cache population自体の粒度はlane Cで別途扱う。
 
 ## 残件
 
