@@ -270,6 +270,23 @@ func TestInspectBatchAcceptsSymlinkedDirectoryAlias(t *testing.T) {
 	}
 }
 
+func TestInspectBatchAcceptsSymlinkedModuleRootAlias(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"real/go.mod":       "module example.com/rootalias\n\ngo 1.27\n",
+		"real/pkg/main.gom": "package main\n\nfn value () -> Int = 1\n",
+	})
+	realMain := filepath.Join(dir, "real", "pkg", "main.gom")
+	aliasMain := filepath.Join(dir, "alias", "pkg", "main.gom")
+	if err := os.Symlink(filepath.Join(dir, "real"), filepath.Join(dir, "alias")); err != nil {
+		t.Fatal(err)
+	}
+
+	code, out, errout := invoke("inspect", "hover", "--loc", realMain+":3:4", "--loc", aliasMain+":3:4", "--json")
+	if code != 0 || strings.TrimSpace(errout) != "" {
+		t.Fatalf("module-root alias batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+}
+
 func TestInspectBatchRejectsDirectoryAliasOutsideTargetModule(t *testing.T) {
 	dir := writeFiles(t, map[string]string{
 		"mod/go.mod":       "module example.com/one\n\ngo 1.27\n",

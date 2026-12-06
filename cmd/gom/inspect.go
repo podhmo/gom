@@ -650,7 +650,7 @@ func inspectModuleContextKey(path string) string {
 		dir = abs
 	}
 	if _, modDir, ok := moduleOf(dir); ok {
-		return "module:" + filepath.Clean(modDir)
+		return "module:" + canonicalDir(modDir)
 	}
 	return "dir:" + filepath.Clean(dir)
 }
