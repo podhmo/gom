@@ -13,7 +13,6 @@
 
 
 - 大きなfileでのsymbol definition/reference navigation改善 — exact `FILE:LINE:COL`指定はdefinition jump自体には強いが、agentが列位置を作る操作はbrittle。declaration名位置の扱い、batch inspect、workspace symbol search/references、query的な入口、gom-usecases wrapper運用のどれで解くかは未決（gom-usecases[inspect-wrapper記録](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-inspect-wrapper.md)、wave98 lane D採択）
-- `.gomi`で既存public fn/let/type aliasがprivate化されたtypeを参照する場合のrepair境界 — wave96のW0007は新規public type draft suppressionに限定した。typeを後からprivate化するとpublic fn signatureがhidden typeを参照するinvalid artifactになり得るが、warningだけにするかpublic member側も抑止するかは未決（wave98 lane A採択）
 
 
 ### 開発基盤（CI / テスト）
