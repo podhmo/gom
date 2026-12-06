@@ -245,6 +245,30 @@ func TestInspectBatchAcceptsMixedRelativeAndAbsolutePaths(t *testing.T) {
 	}
 }
 
+func TestInspectBatchAcceptsSymlinkedDirectoryAlias(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"pkg/main.gom": "package main\n\nfn value () -> Int = 1\n",
+	})
+	realMain := filepath.Join(dir, "pkg", "main.gom")
+	alias := filepath.Join(dir, "alias")
+	if err := os.Symlink(filepath.Dir(realMain), alias); err != nil {
+		t.Fatal(err)
+	}
+	aliasMain := filepath.Join(alias, "main.gom")
+
+	code, out, errout := invoke("inspect", "hover", "--loc", realMain+":3:4", "--loc", aliasMain+":3:4", "--json")
+	if code != 0 || strings.TrimSpace(errout) != "" {
+		t.Fatalf("directory-alias batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+	var rows []inspectResponse
+	if err := json.Unmarshal([]byte("["+strings.ReplaceAll(strings.TrimSpace(out), "\n", ",")+"]"), &rows); err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 2 || !rows[1].Found || rows[1].Loc.File != aliasMain {
+		t.Fatalf("unexpected rows: %#v", rows)
+	}
+}
+
 func TestInspectBatchRejectsSymlinkedFileFromAnotherPackage(t *testing.T) {
 	dir := writeFiles(t, map[string]string{
 		"one/main.gom": "package one\n\nfn value () -> Int = 1\n",

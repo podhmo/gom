@@ -641,16 +641,21 @@ func inspectPosOf(p diag.Pos) inspectPos {
 }
 
 // canonicalInspectPath is only a lookup key for deciding whether two
-// command-line spellings name the same package-unit file. It deliberately
-// does not resolve symlinks: a symlinked file can belong to a different
-// package directory even when it shares bytes with the target. The input's
-// original spelling stays in user-visible `loc` output and in the package
-// compile itself.
+// command-line spellings name the same package-unit file. It resolves
+// symlinks in the containing directory, but not in the file itself: a
+// symlinked file can belong to a different package directory even when it
+// shares bytes with the target. The input's original spelling stays in
+// user-visible `loc` output and in the package compile itself.
 func canonicalInspectPath(path string) string {
 	if abs, err := filepath.Abs(path); err == nil {
 		path = abs
 	}
-	return filepath.Clean(path)
+	path = filepath.Clean(path)
+	dir, base := filepath.Split(path)
+	if resolved, err := filepath.EvalSymlinks(filepath.Clean(dir)); err == nil {
+		path = filepath.Join(resolved, base)
+	}
+	return path
 }
 
 func readInspectUnit(target input) ([]input, error) {
