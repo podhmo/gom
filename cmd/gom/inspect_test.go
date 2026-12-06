@@ -118,6 +118,122 @@ func TestInspectHoverDefinitionPosition(t *testing.T) {
 	}
 }
 
+func TestInspectTypeAndConstructorDeclarationNames(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.gom")
+	src := `package main
+
+/// Shape docs.
+type Shape =
+  | Circle { radius: Int }
+
+fn main () -> Unit = ()
+`
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		name string
+		loc  string
+		kind string
+		sym  string
+	}{
+		{name: "type", loc: path + ":4:6", kind: "type", sym: "Shape"},
+		{name: "constructor", loc: path + ":5:5", kind: "ctor", sym: "Circle"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			code, out, errout := invoke("inspect", "peek-def", "--loc", tc.loc, "--json")
+			if code != 0 || errout != "" {
+				t.Fatalf("peek-def declaration = code %d stderr %q, want success; out=%s", code, errout, out)
+			}
+			var got map[string]any
+			if err := json.Unmarshal([]byte(out), &got); err != nil {
+				t.Fatalf("declaration JSON: %v\n%s", err, out)
+			}
+			if got["found"] != true {
+				t.Fatalf("declaration hit missing: %#v", got)
+			}
+			sym, ok := got["symbol"].(map[string]any)
+			if !ok || sym["kind"] != tc.kind || sym["name"] != tc.sym {
+				t.Fatalf("symbol = %#v, want %s %s (full %#v)", sym, tc.kind, tc.sym, got)
+			}
+			def, ok := sym["definition"].(map[string]any)
+			if !ok || def["file"] != path {
+				t.Fatalf("definition = %#v, want declaration in %s", sym["definition"], path)
+			}
+		})
+	}
+}
+
+func TestInspectBatchRepeatedLocs(t *testing.T) {
+	path := writeInspectProbe(t)
+	helper := filepath.Join(filepath.Dir(path), "helper.gom")
+	useLoc := path + ":3:30"
+	declLoc := helper + ":4:4"
+
+	code, out, errout := invoke("inspect", "hover", "--loc", useLoc, "--loc", declLoc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("batch hover = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("batch output lines = %d, want 2:\n%s", len(lines), out)
+	}
+	var first, second map[string]any
+	if err := json.Unmarshal([]byte(lines[0]), &first); err != nil {
+		t.Fatalf("first batch JSON: %v\n%s", err, lines[0])
+	}
+	if err := json.Unmarshal([]byte(lines[1]), &second); err != nil {
+		t.Fatalf("second batch JSON: %v\n%s", err, lines[1])
+	}
+	if first["found"] != true || first["type"] != "Int -> Int -> Int" {
+		t.Fatalf("first batch response = %#v", first)
+	}
+	if second["found"] != true || second["type"] != "Int -> Int -> Int" {
+		t.Fatalf("second batch response = %#v", second)
+	}
+	loc := second["loc"].(map[string]any)
+	if loc["file"] != helper || loc["line"] != float64(4) || loc["col"] != float64(4) {
+		t.Fatalf("second loc = %#v, want %s:4:4", loc, helper)
+	}
+}
+
+func TestInspectBatchPartialMissOutputsEveryPosition(t *testing.T) {
+	path := writeInspectProbe(t)
+	code, out, errout := invoke("inspect", "hover", "--loc", path+":2:1", "--loc", path+":3:30", "--json")
+	if code != 1 || errout != "" {
+		t.Fatalf("partial batch hover = code %d stderr %q, want exit 1; out=%s", code, errout, out)
+	}
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("partial batch output lines = %d, want 2:\n%s", len(lines), out)
+	}
+	var miss, hit map[string]any
+	if err := json.Unmarshal([]byte(lines[0]), &miss); err != nil {
+		t.Fatalf("miss JSON: %v", err)
+	}
+	if err := json.Unmarshal([]byte(lines[1]), &hit); err != nil {
+		t.Fatalf("hit JSON: %v", err)
+	}
+	if miss["found"] != false || hit["found"] != true {
+		t.Fatalf("partial batch results = %#v / %#v", miss, hit)
+	}
+}
+
+func TestInspectBatchRejectsPositionOutsidePackageUnit(t *testing.T) {
+	path := writeInspectProbe(t)
+	otherDir := t.TempDir()
+	other := filepath.Join(otherDir, "other.gom")
+	if err := os.WriteFile(other, []byte("package main\n\nfn main () -> Unit = ()\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("inspect", "hover", "--loc", path+":3:30", "--loc", other+":3:1", "--json")
+	if code != 2 || out != "" || !strings.Contains(errout, "not in the package unit") {
+		t.Fatalf("outside-unit batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+}
+
 func TestInspectPositionOutsideFile(t *testing.T) {
 	path := writeInspectProbe(t)
 	code, _, errout := invoke("inspect", "hover", "--loc", path+":99:1", "--json")

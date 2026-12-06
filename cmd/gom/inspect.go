@@ -36,28 +36,59 @@ type inspectSymbol struct {
 	Definition *inspectSpan `json:"definition,omitempty"`
 }
 
+type inspectLocation struct {
+	File string `json:"file"`
+	Line int    `json:"line"`
+	Col  int    `json:"col"`
+}
+
+type inspectLocations []inspectLocation
+
+func (l *inspectLocations) String() string {
+	if l == nil || len(*l) == 0 {
+		return ""
+	}
+	parts := make([]string, 0, len(*l))
+	for _, loc := range *l {
+		parts = append(parts, fmt.Sprintf("%s:%d:%d", loc.File, loc.Line, loc.Col))
+	}
+	return strings.Join(parts, ",")
+}
+
+func (l *inspectLocations) Set(text string) error {
+	path, line, col, err := parseInspectLoc(text)
+	if err != nil {
+		return err
+	}
+	*l = append(*l, inspectLocation{File: path, Line: line, Col: col})
+	return nil
+}
+
 type inspectResponse struct {
-	Command   string         `json:"command"`
-	Found     bool           `json:"found"`
-	CompileOk bool           `json:"compile_ok"`
-	Type      string         `json:"type,omitempty"`
-	Doc       string         `json:"doc,omitempty"`
-	Span      *inspectSpan   `json:"span,omitempty"`
-	Symbol    *inspectSymbol `json:"symbol,omitempty"`
+	Command   string          `json:"command"`
+	Loc       inspectLocation `json:"loc"`
+	Found     bool            `json:"found"`
+	CompileOk bool            `json:"compile_ok"`
+	Type      string          `json:"type,omitempty"`
+	Doc       string          `json:"doc,omitempty"`
+	Span      *inspectSpan    `json:"span,omitempty"`
+	Symbol    *inspectSymbol  `json:"symbol,omitempty"`
 }
 
 func runInspect(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("inspect", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	loc := fs.String("loc", "", "exact source position FILE:LINE:COL (1-based line/column)")
+	var locs inspectLocations
+	fs.Var(&locs, "loc", "exact source position FILE:LINE:COL (1-based line/column); repeat for batch inspection")
 	jsonOut := fs.Bool("json", false, "emit JSON (required in this vertical slice)")
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, `Usage of inspect:
 
 	gom inspect hover --loc FILE:LINE:COL --json
 	gom inspect peek-def --loc FILE:LINE:COL --json
+	gom inspect peek-def --loc FILE:LINE:COL --loc FILE:LINE:COL --json
 
-Package-unit exact-position inspection with dependency interface definitions. References, rename, and workspace search are not included.`)
+Package-unit exact-position inspection with dependency interface definitions. Repeated --loc positions share one package-unit compile and produce one JSON object per input position. References, rename, and workspace search are not included.`)
 		fs.PrintDefaults()
 	}
 	if len(args) > 0 && (args[0] == "-h" || args[0] == "--help") {
@@ -76,26 +107,41 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 		fs.Usage()
 		return diag.ExitInternal
 	}
-	path, line, col, err := parseInspectLoc(*loc)
-	if err != nil {
-		fmt.Fprintf(stderr, "gom inspect: %v\n", err)
+	if len(locs) == 0 {
+		fmt.Fprintln(stderr, "gom inspect: --loc is required")
 		return diag.ExitInternal
 	}
-	src, err := os.ReadFile(path)
+	target := locs[0]
+	src, err := os.ReadFile(target.File)
 	if err != nil {
-		fmt.Fprintf(stderr, "gom inspect: read %s: %v\n", path, err)
+		fmt.Fprintf(stderr, "gom inspect: read %s: %v\n", target.File, err)
 		return diag.ExitInternal
 	}
-	off, err := inspectOffset(src, line, col)
-	if err != nil {
-		fmt.Fprintf(stderr, "gom inspect: %v\n", err)
-		return diag.ExitInternal
-	}
-	in := input{path: filepath.Clean(path), src: src}
+	in := input{path: filepath.Clean(target.File), src: src}
 	inputs, err := readInspectUnit(in)
 	if err != nil {
 		fmt.Fprintf(stderr, "gom inspect: %v\n", err)
 		return diag.ExitInternal
+	}
+	srcs := map[string][]byte{}
+	for _, unitIn := range inputs {
+		srcs[unitIn.path] = unitIn.src
+	}
+	offsets := make([]int, len(locs))
+	for i, loc := range locs {
+		loc.File = filepath.Clean(loc.File)
+		locs[i].File = loc.File
+		locSrc, ok := srcs[loc.File]
+		if !ok {
+			fmt.Fprintf(stderr, "gom inspect: %s is not in the package unit of %s\n", loc.File, target.File)
+			return diag.ExitInternal
+		}
+		off, err := inspectOffset(locSrc, loc.Line, loc.Col)
+		if err != nil {
+			fmt.Fprintf(stderr, "gom inspect: %s: %v\n", loc.File, err)
+			return diag.ExitInternal
+		}
+		offsets[i] = off
 	}
 	results, gomi, err := compileInputs(inputs, true, nil, "", nil)
 	if err != nil {
@@ -107,27 +153,13 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 		return diag.ExitInternal
 	}
 	lineIndexes := map[string]*diag.LineIndex{}
-	srcs := map[string][]byte{}
-	for _, unitIn := range inputs {
+	inputIndex := map[string]int{}
+	for i, unitIn := range inputs {
 		lineIndexes[unitIn.path] = diag.NewLineIndex(unitIn.src)
-		srcs[unitIn.path] = unitIn.src
+		inputIndex[unitIn.path] = i
 	}
 	defResolver := newDiskFallbackResolver(diag.NewMapResolver(srcs), gomi)
 	implJumpCache := map[string][]*syntax.File{}
-	hit := findInspectHit(results[0].Typed, in.path, off)
-	if th := findInspectTypeHit(results[0].Resolved, in.path, off); th != nil {
-		// A type-name occurrence carries no typed expression node of
-		// its own — a type-prefixed record literal head (`T { ... }`)
-		// is consumed by the checker, and a type annotation never had
-		// one. When the position lands on such an identifier, any
-		// expression hit covering it is an incidental enclosing node
-		// (the outer application), so the strictly smaller type hit
-		// wins; an equal-or-larger one cannot nest inside a real
-		// expression node and is left to the ordinary hit.
-		if hit == nil || th.Span().Len() < hit.Span().Len() {
-			hit = th
-		}
-	}
 	compileOK := true
 	for _, r := range results {
 		if r != nil && r.Diagnostics.HasError() {
@@ -135,58 +167,92 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 			break
 		}
 	}
-	resp := inspectResponse{Command: command, CompileOk: compileOK}
-	if hit != nil {
-		resp.Found = true
-		sp := inspectSpanOf(lineIndexes[in.path], in.path, hit.Span())
-		resp.Span = &sp
-		if sym := inspectSymbolOf(hit); sym != nil && sym.Kind == resolve.KindModule {
-			// A module qualifier has no meaningful type — omit it rather
-			// than printing a dangling type variable like `?a`.
-		} else if hit.Type() == nil {
-			if sym := inspectSymbolOf(hit); sym != nil {
-				resp.Type = inspectTypeSymbolString(sym)
-			}
-		} else {
-			resp.Type = inspectTypeString(hit.Type())
-		}
-		if sym := inspectSymbolOf(hit); sym != nil {
-			is := inspectSymbol{Name: sym.Name, Kind: sym.Kind.String()}
-			if sym.Def != nil {
-				jumped := false
-				if jt, ok := jumpToImplementation(sym, implJumpCache); ok {
-					if li, err := defResolver.LineIndex(jt.file); err == nil {
-						ds := inspectSpanOf(li, jt.file, jt.sp)
-						is.Definition = &ds
-						jumped = true
-					}
-					resp.Doc = jt.doc
-				}
-				if !jumped {
-					if ds, ok := inspectDefSpan(defResolver, sym.Def); ok {
-						is.Definition = ds
-					}
-				}
-				if resp.Doc == "" {
-					resp.Doc = inspectDoc(sym.Def)
-				}
-			}
-			if resp.Doc == "" {
-				resp.Doc = inspectBuiltinTypeDoc(sym)
-			}
-			resp.Symbol = &is
-		}
-	}
 	enc := json.NewEncoder(stdout)
 	enc.SetEscapeHTML(false)
-	if err := enc.Encode(resp); err != nil {
-		fmt.Fprintf(stderr, "gom inspect: %v\n", err)
-		return diag.ExitInternal
+	allFound := true
+	for i, loc := range locs {
+		result := results[inputIndex[loc.File]]
+		var hit check.Expr
+		var resolved *resolve.Resolved
+		if result != nil {
+			resolved = result.Resolved
+			if result.Typed != nil {
+				hit = findInspectHit(result.Typed, loc.File, offsets[i])
+			}
+		}
+		for _, overlay := range []check.Expr{
+			findInspectTypeHit(resolved, loc.File, offsets[i]),
+			findInspectDeclarationHit(resolved, loc.File, offsets[i]),
+		} {
+			// Type and declaration-name occurrences carry no typed
+			// expression node of their own. When the position lands on
+			// such an identifier, any expression hit covering it is an
+			// incidental enclosing node, so the strictly smaller overlay
+			// hit wins.
+			if overlay != nil && (hit == nil || overlay.Span().Len() < hit.Span().Len()) {
+				hit = overlay
+			}
+		}
+		resp := buildInspectResponse(command, compileOK, loc, hit, lineIndexes, defResolver, implJumpCache)
+		if err := enc.Encode(resp); err != nil {
+			fmt.Fprintf(stderr, "gom inspect: %v\n", err)
+			return diag.ExitInternal
+		}
+		if !resp.Found || (command == "peek-def" && (resp.Symbol == nil || resp.Symbol.Definition == nil)) {
+			allFound = false
+		}
 	}
-	if !resp.Found || (command == "peek-def" && (resp.Symbol == nil || resp.Symbol.Definition == nil)) {
+	if !allFound {
 		return 1
 	}
 	return 0
+}
+
+func buildInspectResponse(command string, compileOK bool, loc inspectLocation, hit check.Expr, lineIndexes map[string]*diag.LineIndex, defResolver diag.Resolver, implJumpCache map[string][]*syntax.File) inspectResponse {
+	resp := inspectResponse{Command: command, Loc: loc, CompileOk: compileOK}
+	if hit == nil {
+		return resp
+	}
+	resp.Found = true
+	sp := inspectSpanOf(lineIndexes[loc.File], loc.File, hit.Span())
+	resp.Span = &sp
+	if sym := inspectSymbolOf(hit); sym != nil && sym.Kind == resolve.KindModule {
+		// A module qualifier has no meaningful type — omit it rather
+		// than printing a dangling type variable like `?a`.
+	} else if hit.Type() == nil {
+		if sym := inspectSymbolOf(hit); sym != nil {
+			resp.Type = inspectTypeSymbolString(sym)
+		}
+	} else {
+		resp.Type = inspectTypeString(hit.Type())
+	}
+	if sym := inspectSymbolOf(hit); sym != nil {
+		is := inspectSymbol{Name: sym.Name, Kind: sym.Kind.String()}
+		if sym.Def != nil {
+			jumped := false
+			if jt, ok := jumpToImplementation(sym, implJumpCache); ok {
+				if li, err := defResolver.LineIndex(jt.file); err == nil {
+					ds := inspectSpanOf(li, jt.file, jt.sp)
+					is.Definition = &ds
+					jumped = true
+				}
+				resp.Doc = jt.doc
+			}
+			if !jumped {
+				if ds, ok := inspectDefSpan(defResolver, sym.Def); ok {
+					is.Definition = ds
+				}
+			}
+			if resp.Doc == "" {
+				resp.Doc = inspectDoc(sym.Def)
+			}
+		}
+		if resp.Doc == "" {
+			resp.Doc = inspectBuiltinTypeDoc(sym)
+		}
+		resp.Symbol = &is
+	}
+	return resp
 }
 
 func parseInspectLoc(s string) (string, int, int, error) {
@@ -380,6 +446,35 @@ func walkInspectPat(p check.Pat, fn func(*resolve.Symbol, diag.Span, types.Type)
 	default:
 		panic("unreachable")
 	}
+}
+
+// findInspectDeclarationHit resolves type and constructor declaration
+// names through resolve's Defs table. These binding occurrences have no
+// typed expression node, but they are part of the same exact-position
+// hit model: the declaration introduces the symbol a use would inspect.
+func findInspectDeclarationHit(res *resolve.Resolved, path string, off int) check.Expr {
+	if res == nil {
+		return nil
+	}
+	var best *syntax.Ident
+	var bestSym *resolve.Symbol
+	for id, sym := range res.Defs {
+		if sym == nil || (sym.Kind != resolve.KindType && sym.Kind != resolve.KindCtor) {
+			continue
+		}
+		sp := id.Span()
+		if sp.File != path || !sp.Contains(off) {
+			continue
+		}
+		if best == nil || sp.Len() < best.Span().Len() {
+			best = id
+			bestSym = sym
+		}
+	}
+	if best == nil {
+		return nil
+	}
+	return &check.Var{Base: check.Base{Sp: best.Span()}, Sym: bestSym}
 }
 
 // findInspectTypeHit is the resolved-syntax overlay for positions that
