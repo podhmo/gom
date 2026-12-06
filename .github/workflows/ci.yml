@@ -56,6 +56,13 @@ jobs:
         id: changes
         run: echo "docs_only=$(sh scripts/ci-docs-only.sh "${{ github.event_name }}" "${{ github.event.pull_request.base.sha }}")" >> "$GITHUB_OUTPUT"
 
+      # Go's test-result cache keys file inputs by size/mode/mtime. A fresh
+      # checkout rewrites all mtimes, so normalize them to deterministic
+      # content-derived values before PR tests; see docs/decisions/2026-12-06-pr-test-cache-deterministic-checkout-mtimes.md.
+      - name: normalize checkout mtimes for PR test cache
+        if: github.event_name == 'pull_request' && steps.changes.outputs.docs_only != 'true'
+        run: python3 scripts/normalize-checkout-mtimes.py .
+
       - id: go
         uses: ./.github/actions/setup-go-cached
         with:
