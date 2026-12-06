@@ -289,3 +289,5 @@
 - [x] goast/parser探索で得られた Gom/toolchain gotchasをどう分類し導線・機能・roadmapへ反映するか — wave74で分類、wave75 lane G2で導線とW0501 precision、wave75 lane Rでv0.1.0判断、wave76 G1〜G4でgoast移植入力のroadmap/decision反映を済ませたためclose（[wave76 round](sketch/2026-12-03-wave76-round.md)）
 
 - [x] `.gomi`で既存public fn/let/type aliasがprivate化されたtypeを参照する場合のrepair境界 — wave98 lane Aで、type/type alias/fn/letを問わずprior public memberはauto-private/auto-publishせず専用errorで再生成を止めると決定（[decision](decisions/2026-12-06-gomi-existing-public-private-reference-error.md)）。実装はTODO化管理
+
+- [x] PR test cacheのquota containment — wave98 lane Bで、full build cacheはcross-PR/main seedからrestoreし、PR cacheには抽出したtest result entriesだけを保存すると決定・実装（[decision](decisions/2026-12-06-pr-test-cache-results-only.md)、[検証](sketch/2026-12-06-wave98-lane-b-pr-test-cache-quota-verify.md)）
