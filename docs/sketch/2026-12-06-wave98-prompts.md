@@ -23,14 +23,14 @@ wave97 lane Cでimmutable PR keyの効果は確認できたが、PRごとにtest
 same-PR cache hit後も`cmd/gom`変更がcritical pathに残りwallが下がらなかった。`cmd/gom`内のtest時間分布を計測し、package分割・test grouping・sharding重み付けのどれが効くかを試す。benefitが小さければ不採用decisionとして記録する。
 
 
-### D. `gom inspect`のquery入口とworkspace search要否を整理する（中・調査+decision）
+### D. 大きなfileでのsymbol definition/reference navigation改善を決める（中・調査+decision）
 
-gom-usecasesの[inspect-wrapper記録](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-inspect-wrapper.md)で、exact `FILE:LINE:COL`指定そのものはdefinition jumpに有効だが、agentが列位置を作る操作はbrittleと分かった。declaration名位置の扱い、batch inspect、workspace symbol search/references、外部wrapper継続を比較し、compiler nativeへ入れる最小query interfaceとwrapperへ残す境界をdecisionする。実装はdecision後の別laneへ分ける。
+gom-usecasesの[inspect-wrapper記録](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-inspect-wrapper.md)で、exact `FILE:LINE:COL`指定そのものはdefinition jumpに有効だが、agentが列位置を作る操作はbrittleと分かった。declaration名位置の扱い、batch inspect、workspace symbol search/references、query的な入口、外部wrapper継続を比較し、問題を解く最小のcompiler native機能とwrapperへ残す境界をdecisionする。queryは回答候補の1つであって前提にしない。実装はdecision後の別laneへ分ける。
 
 ## 明示的な見送り候補
 
 - non-type public member suppressionの自動実装 — repair境界をdecisionする前に実装しない
-- `gom inspect` native query interfaceの実装 — Dのdecision前に実装しない
+- navigation改善の実装 — Dのdecision前にquery interfaceなど具体解へ固定しない
 - cross-PR/main seed cache policyの全面採用 — quota containment計測前に広げない
 - fuzz週次schedule実挙動観測 — 引き続き優先度低
 
