@@ -53,7 +53,9 @@ CI; blocks marked `fail` are verified to produce a diagnostic.
    warns W0005, an exact private claim no longer matches and the member
    returned to the public draft. W0006 means a public declaration and a
    private claim contradict each other; remove one side rather than
-   assuming the claim won; the repair playbook is
+   assuming the claim won. E0006 means an existing public member now
+   references a hidden type; regeneration stops without rewriting the
+   `.gomi` until visibility is made explicit. The repair playbook is
    `references/interface-files.md#private-claim-operations`. Do not rely on
    memorized or copied member inventories — they go stale first.
 3. **Read before writing.** New syntax? Check the matching

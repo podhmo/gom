@@ -72,6 +72,17 @@ type SuppressedPrivateReference struct {
 	Offset    int
 }
 
+// PrivateReferenceConflict is an explicitly public prior member whose
+// typed surface references a private same-package type. Unlike a new
+// public type draft, such a member is neither suppressed nor silently
+// kept: regeneration must fail so the author chooses the visibility
+// repair explicitly.
+type PrivateReferenceConflict struct {
+	Member    string
+	Reference string
+	Span      diag.Span
+}
+
 // DraftWithPriorSurface is Draft with the prior interface's typed
 // surface when the caller can compile it. The typed surface lets
 // regeneration tell whether an author-edited spelling denotes the same
@@ -85,14 +96,14 @@ func DraftWithPriorSurface(srcs []Source, prior []byte, priorSurface *Package) [
 // DraftWithPriorSurfaceDetailed is DraftWithPriorSurface plus the
 // regeneration findings a driver can report next to the draft.
 func DraftWithPriorSurfaceDetailed(srcs []Source, prior []byte, priorSurface *Package) ([]byte, []DroppedPrivateClaim) {
-	text, dropped, _ := DraftWithPriorSurfaceFindings(srcs, prior, priorSurface, false)
+	text, dropped, _, _ := DraftWithPriorSurfaceFindings(srcs, prior, priorSurface, false)
 	return text, dropped
 }
 
 // DraftWithPriorSurfaceFindings is the full draft result: text, dropped
 // private claims, and public type declarations suppressed because they
 // reference private same-package types.
-func DraftWithPriorSurfaceFindings(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference) {
+func DraftWithPriorSurfaceFindings(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference, []PrivateReferenceConflict) {
 	return draftWithPriorSurface(srcs, prior, priorSurface, repairPrivate)
 }
 
@@ -100,15 +111,15 @@ func DraftWithPriorSurfaceFindings(srcs []Source, prior []byte, priorSurface *Pa
 // explicit repair of stale exact private claims. Repair is opt-in because it
 // rewrites author intent metadata instead of surfacing the drift for review.
 func DraftWithPriorSurfaceRepairDetailed(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim) {
-	text, dropped, _ := DraftWithPriorSurfaceFindings(srcs, prior, priorSurface, repairPrivate)
+	text, dropped, _, _ := DraftWithPriorSurfaceFindings(srcs, prior, priorSurface, repairPrivate)
 	return text, dropped
 }
 
-func draftWithPriorSurface(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference) {
+func draftWithPriorSurface(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference, []PrivateReferenceConflict) {
 	return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, nil, true)
 }
 
-func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool, hiddenTypes map[string]bool, detectHidden bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference) {
+func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool, hiddenTypes map[string]bool, detectHidden bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference, []PrivateReferenceConflict) {
 	d := &drafter{
 		hiddenTypes:   hiddenTypes,
 		repairPrivate: repairPrivate,
@@ -269,7 +280,7 @@ func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Packag
 		out.WriteByte('\n')
 	}
 	raw := []byte(out.String())
-	finish := func(text []byte) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference) {
+	finish := func(text []byte) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference, []PrivateReferenceConflict) {
 		if detectHidden {
 			public := priorMemberNames(text)
 			hidden := map[string]bool{}
@@ -282,7 +293,7 @@ func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Packag
 				return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, hidden, true)
 			}
 		}
-		return text, d.droppedPrivate, d.suppressed
+		return text, d.droppedPrivate, d.suppressed, d.conflicts
 	}
 	formatted, diags := format.Source(raw, "<draft>.gomi", true)
 	if !diags.HasError() && len(formatted) != 0 {
@@ -331,7 +342,8 @@ type drafter struct {
 	hiddenTypes    map[string]bool              // implementation types absent from the rendered public surface
 	privateLines   []string                     // claims carried into this draft
 	droppedPrivate []DroppedPrivateClaim        // claims dropped because the implementation drifted or public intent contradicts them
-	suppressed     []SuppressedPrivateReference // invalid public type drafts omitted pending explicit visibility repair
+	suppressed     []SuppressedPrivateReference // invalid new public type drafts omitted pending explicit visibility repair
+	conflicts      []PrivateReferenceConflict   // explicit public members whose typed surface references hidden types
 	abstract       map[string]bool              // attached abstract claims by type
 	priorAbstract  map[string]int               // prior abstract type parameter counts
 	unknownTop     []string                     // unattached unknown directives carried verbatim
@@ -448,12 +460,18 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 				continue
 			}
 		}
-		if !valueMember && memberName != "" && typeBody != nil {
-			if refs := d.privateTypeReferences(memberName, typeBody); len(refs) > 0 {
-				for _, ref := range refs {
-					d.suppressed = append(d.suppressed, SuppressedPrivateReference{Member: memberName, Reference: ref, Offset: decl.Span().Start})
+		if memberName != "" {
+			if refs := d.privateMemberReferences(memberName, typeBody); len(refs) > 0 {
+				if d.priorMembers[memberName] {
+					for _, ref := range refs {
+						d.conflicts = append(d.conflicts, PrivateReferenceConflict{Member: memberName, Reference: ref, Span: decl.Span()})
+					}
+				} else if !valueMember {
+					for _, ref := range refs {
+						d.suppressed = append(d.suppressed, SuppressedPrivateReference{Member: memberName, Reference: ref, Offset: decl.Span().Start})
+					}
+					continue
 				}
-				continue
 			}
 		}
 		writeDoc(w, declDoc(decl))
@@ -487,10 +505,64 @@ func equalStringSets(a, b map[string]bool) bool {
 	return true
 }
 
+// privateMemberReferences returns same-package implementation types hidden
+// from the rendered public surface that one member's typed public surface
+// references. Fn/let signatures are inspected directly. Type declarations
+// inspect their exposed body; a type kept abstract exposes no payload or
+// field types, so it cannot make the interface ill-typed.
+func (d *drafter) privateMemberReferences(memberName string, body check.TypeBody) []string {
+	m := d.implMembers[memberName]
+	if m == nil {
+		return nil
+	}
+	switch m.Kind {
+	case MemberFn, MemberLet:
+		return d.privateTypesInTypes(memberName, m.Type)
+	case MemberType:
+		if d.keepsAbstractType(memberName, m.TParams) {
+			return nil
+		}
+		if body == nil {
+			body = m.Body
+		}
+		return d.privateTypeReferences(memberName, body)
+	default:
+		panic("unreachable")
+	}
+}
+
+func (d *drafter) keepsAbstractType(name string, tparams int) bool {
+	n, ok := d.priorAbstract[name]
+	return d.abstract[name] && ok && n == tparams
+}
+
 // privateTypeReferences returns same-package implementation types hidden by
 // private claims that a public type body references. Self-references are
 // visible through the declaration itself and are not privacy violations.
 func (d *drafter) privateTypeReferences(memberName string, body check.TypeBody) []string {
+	var roots []types.Type
+	walkField := func(fields []check.TField) {
+		for _, f := range fields {
+			roots = append(roots, f.Type)
+		}
+	}
+	switch b := body.(type) {
+	case *check.SumType:
+		for _, v := range b.Variants {
+			walkField(v.Fields)
+		}
+	case *check.RecordType:
+		walkField(b.Fields)
+	case *check.AliasType:
+		roots = append(roots, b.Type)
+	case *check.AbstractType, nil:
+	default:
+		panic("unreachable")
+	}
+	return d.privateTypesInTypes(memberName, roots...)
+}
+
+func (d *drafter) privateTypesInTypes(memberName string, roots ...types.Type) []string {
 	found := map[string]bool{}
 	var walkType func(types.Type)
 	walkType = func(t types.Type) {
@@ -522,23 +594,8 @@ func (d *drafter) privateTypeReferences(memberName string, body check.TypeBody) 
 			panic("unreachable")
 		}
 	}
-	walkField := func(fields []check.TField) {
-		for _, f := range fields {
-			walkType(f.Type)
-		}
-	}
-	switch b := body.(type) {
-	case *check.SumType:
-		for _, v := range b.Variants {
-			walkField(v.Fields)
-		}
-	case *check.RecordType:
-		walkField(b.Fields)
-	case *check.AliasType:
-		walkType(b.Type)
-	case *check.AbstractType:
-	default:
-		panic("unreachable")
+	for _, root := range roots {
+		walkType(root)
 	}
 	out := make([]string, 0, len(found))
 	for name := range found {
@@ -1128,7 +1185,7 @@ func (d *drafter) typeDecl(name string, td *check.TypeDecl) []string {
 		sb.WriteString(d.varName(v))
 	}
 	if d.abstract[name] {
-		if n, ok := d.priorAbstract[name]; ok && n == len(td.TypeParams) {
+		if d.keepsAbstractType(name, len(td.TypeParams)) {
 			lines = append(lines, "//gom:abstract "+name)
 			header := sb.String()
 			if strings.HasPrefix(header, "type alias ") {
