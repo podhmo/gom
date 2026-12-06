@@ -43,9 +43,10 @@ const (
 	EqNative EqKind = iota + 1
 	// EqRuntime renders `rt.Equal(x, y)` — the reflect-based
 	// fallback for Go-view types whose Gom-level recipe does not
-	// exist: named Go types (their layout is opaque), Task, Go.Any,
-	// and the defensive landing spots (Func, unresolved Var/Meta)
-	// that the checker's eq constraint rejects before codegen.
+	// exist: non-basic or unknown named Go types (their layout is
+	// opaque), Task, Go.Any, and the defensive landing spots (Func,
+	// unresolved Var/Meta) that the checker's eq constraint rejects
+	// before codegen.
 	EqRuntime
 	// EqError renders the GoError recipe: nil-aware message-text
 	// comparison, `(x == nil) == (y == nil) && (x == nil ||

@@ -2,6 +2,7 @@ package lower
 
 import (
 	"fmt"
+	gotypes "go/types"
 
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/core"
@@ -19,8 +20,9 @@ import (
 // declaration-aware walk the checker's eq constraint applied:
 // local records and ADTs expand their fields and payloads, the
 // builtin constructors read their Gom-level contract, and Go-view
-// shapes (named Go types, Task, Go.Any, Func, unresolved metas)
-// fall to the rt.Equal fallback. Everything a composite type needs
+// shapes whose representation stays opaque (non-basic/unknown named
+// Go types, Task, Go.Any, Func, unresolved metas) fall to the
+// rt.Equal fallback. Everything a composite type needs
 // — a loop, a type switch, a tag read — is a statement, so its
 // recipe lives on a generated function; operand positions always
 // hold a leaf recipe (==, rt.Equal, the error comparison, or a
@@ -36,9 +38,10 @@ const (
 	// (struct == compares fields natively; sealed interfaces
 	// compare (variant, value) dynamically — the same reading).
 	eqNative eqKind = iota + 1
-	// eqRuntime — the rt.Equal fallback: named Go types (opaque
-	// layout), Task, Go.Any, and the unreachable-in-valid-code
-	// leaves (Func, Var, Meta) the checker rejects with E0409.
+	// eqRuntime — the rt.Equal fallback: non-basic or unknown named Go
+	// types (opaque layout), Task, Go.Any, and the
+	// unreachable-in-valid-code leaves (Func, Var, Meta) the checker
+	// rejects with E0409.
 	eqRuntime
 	// eqError — GoError's nil-aware message-text comparison.
 	eqError
@@ -242,7 +245,21 @@ func (l *lowerer) eqKindOf(w *eqClass, t types.Type) eqKind {
 			}
 		}
 		return eqNative
-	case *types.Go, *types.Func, *types.Var, *types.Meta:
+	case *types.Go:
+		// A named Go type whose underlying is basic is a concrete
+		// machine scalar/pointer in the generated representation.
+		// Go's `==` is therefore both compilable and the same
+		// reading rt.Equal gives it — including IEEE NaN. The only
+		// nil-capable basic underlying is unsafe.Pointer, whose nil
+		// and pointer identity compare the same either way, and no
+		// basic underlying is an interface with a dynamic type.
+		if len(t.Args) == 0 && l.env.GoUnderlyingKind != nil {
+			if kind, ok := l.env.GoUnderlyingKind(t); ok && kind != gotypes.Invalid {
+				return eqNative
+			}
+		}
+		return eqRuntime
+	case *types.Func, *types.Var, *types.Meta:
 		return eqRuntime
 	default:
 		panic("unreachable")

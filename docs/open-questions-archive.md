@@ -14,6 +14,10 @@
 - [x] nonempty list invariantをstdlibへ入れるか — **決着**: 現時点ではstdlibへ入れず、project-local small recordで表す（wave90 lane B、[decision](decisions/2026-12-05-nonempty-list-local-record.md)）
 - [x] OptionをResultへ畳むtraverse系helperを追加するか — **決着**: `Option.traverse_result`を追加（wave90 lane G、[decision](decisions/2026-12-05-option-traverse-result.md)）
 
+### 最適化
+
+- [x] Go named primitive typeのequality fallback — **決着**: underlyingがGo basic typeのnamed Go typeだけnative `==`へ下ろす（wave99 lane E、[decision](decisions/2026-12-06-go-named-basic-equality-native.md)、[検証](sketch/2026-12-06-wave99-lane-e-named-primitive-equality-verify.md)）。non-basic/unknown typeは`rt.Equal`のまま
+
 ### ツール
 
 - [x] 長い関数適用をdirectな`match` scrutineeに置いたときのformatter layoutをどうするか — **決着**: formatterは変えず、complex scrutineeを`let`で名付けるstyle rule（wave90 lane D、[decision](decisions/2026-12-05-complex-match-scrutinee-style.md)）。その後goast feedbackでfrictionが残ることが確認され、wave93 lane Fで再評価することが採択された（[prompts](sketch/2026-12-05-wave93-prompts.md)）
