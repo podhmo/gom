@@ -224,6 +224,27 @@ func TestInspectBatchPartialMissOutputsEveryPosition(t *testing.T) {
 	}
 }
 
+func TestInspectBatchAcceptsMixedRelativeAndAbsolutePaths(t *testing.T) {
+	path := writeInspectProbe(t)
+	helper := filepath.Join(filepath.Dir(path), "helper.gom")
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	relMain, err := filepath.Rel(wd, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	code, out, errout := invoke("inspect", "hover", "--loc", relMain+":3:30", "--loc", helper+":4:4", "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("mixed-path batch = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	if len(strings.Split(strings.TrimSpace(out), "\n")) != 2 {
+		t.Fatalf("mixed-path batch output lines wrong:\n%s", out)
+	}
+}
+
 func TestInspectBatchRejectsPositionOutsidePackageUnit(t *testing.T) {
 	path := writeInspectProbe(t)
 	otherDir := t.TempDir()

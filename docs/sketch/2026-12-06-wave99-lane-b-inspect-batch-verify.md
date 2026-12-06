@@ -14,10 +14,11 @@ batch inspectはrepeated `--loc FILE:LINE:COL`を受け取る。positionsは先�
 CLI testで次を固定した。
 
 - `type Shape`のtype宣言名が`kind:type` / `name:Shape`でhitし、implementation declarationへjumpする
-- sum variant `Circle`のconstructor宣言名が`kind:ctor` / `name:Circle`でhitし、implementation declarationへjumpする
+- sum variant `Circle`のconstructor宣言名が`kind:ctor` / `name:Circle` / `type:Int -> Shape`でhitし、implementation declarationへjumpする
 - sibling `.gom` fileをまたぐ2 positionsを1 invocationで検査し、2 objectsがinput順に返る
 - 一部missでは2 objectsを返してexit 1になる
 - 別package unitのfileを混ぜるとstdoutなしでexit 2になる
+- 同じfileをrelative pathとabsolute pathで混ぜてもcanonical lookupでは同一package unitとして扱う
 
 ## 起動回数の効果
 

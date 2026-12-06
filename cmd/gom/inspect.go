@@ -124,19 +124,23 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 		return diag.ExitInternal
 	}
 	srcs := map[string][]byte{}
+	inputByCanonical := map[string]string{}
 	for _, unitIn := range inputs {
 		srcs[unitIn.path] = unitIn.src
+		inputByCanonical[canonicalInspectPath(unitIn.path)] = unitIn.path
 	}
 	offsets := make([]int, len(locs))
+	hitFiles := make([]string, len(locs))
 	for i, loc := range locs {
 		loc.File = filepath.Clean(loc.File)
 		locs[i].File = loc.File
-		locSrc, ok := srcs[loc.File]
+		inputPath, ok := inputByCanonical[canonicalInspectPath(loc.File)]
 		if !ok {
 			fmt.Fprintf(stderr, "gom inspect: %s is not in the package unit of %s\n", loc.File, target.File)
 			return diag.ExitInternal
 		}
-		off, err := inspectOffset(locSrc, loc.Line, loc.Col)
+		hitFiles[i] = inputPath
+		off, err := inspectOffset(srcs[inputPath], loc.Line, loc.Col)
 		if err != nil {
 			fmt.Fprintf(stderr, "gom inspect: %s: %v\n", loc.File, err)
 			return diag.ExitInternal
@@ -171,7 +175,8 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 	enc.SetEscapeHTML(false)
 	allFound := true
 	for i, loc := range locs {
-		result := results[inputIndex[loc.File]]
+		hitFile := hitFiles[i]
+		result := results[inputIndex[hitFile]]
 		var hit check.Expr
 		var resolved *resolve.Resolved
 		var typed *check.File
@@ -179,12 +184,12 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 			resolved = result.Resolved
 			typed = result.Typed
 			if typed != nil {
-				hit = findInspectHit(typed, loc.File, offsets[i])
+				hit = findInspectHit(typed, hitFile, offsets[i])
 			}
 		}
 		for _, overlay := range []check.Expr{
-			findInspectTypeHit(resolved, loc.File, offsets[i]),
-			findInspectDeclarationHit(resolved, typed, loc.File, offsets[i]),
+			findInspectTypeHit(resolved, hitFile, offsets[i]),
+			findInspectDeclarationHit(resolved, typed, hitFile, offsets[i]),
 		} {
 			// Type and declaration-name occurrences carry no typed
 			// expression node of their own. When the position lands on
@@ -195,7 +200,7 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 				hit = overlay
 			}
 		}
-		resp := buildInspectResponse(command, compileOK, loc, hit, lineIndexes, defResolver, implJumpCache)
+		resp := buildInspectResponse(command, compileOK, loc, hitFile, hit, lineIndexes, defResolver, implJumpCache)
 		if err := enc.Encode(resp); err != nil {
 			fmt.Fprintf(stderr, "gom inspect: %v\n", err)
 			return diag.ExitInternal
@@ -210,13 +215,13 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 	return 0
 }
 
-func buildInspectResponse(command string, compileOK bool, loc inspectLocation, hit check.Expr, lineIndexes map[string]*diag.LineIndex, defResolver diag.Resolver, implJumpCache map[string][]*syntax.File) inspectResponse {
+func buildInspectResponse(command string, compileOK bool, loc inspectLocation, hitFile string, hit check.Expr, lineIndexes map[string]*diag.LineIndex, defResolver diag.Resolver, implJumpCache map[string][]*syntax.File) inspectResponse {
 	resp := inspectResponse{Command: command, Loc: loc, CompileOk: compileOK}
 	if hit == nil {
 		return resp
 	}
 	resp.Found = true
-	sp := inspectSpanOf(lineIndexes[loc.File], loc.File, hit.Span())
+	sp := inspectSpanOf(lineIndexes[hitFile], loc.File, hit.Span())
 	resp.Span = &sp
 	if sym := inspectSymbolOf(hit); sym != nil && sym.Kind == resolve.KindModule {
 		// A module qualifier has no meaningful type — omit it rather
@@ -633,6 +638,20 @@ func inspectSpanOf(li *diag.LineIndex, path string, sp diag.Span) inspectSpan {
 
 func inspectPosOf(p diag.Pos) inspectPos {
 	return inspectPos{Line: p.Line, Col: p.Col, Offset: p.Offset}
+}
+
+// canonicalInspectPath is only a lookup key for deciding whether two
+// command-line spellings name the same package-unit file. The input's
+// original spelling stays in user-visible `loc` output and in the
+// package compile itself.
+func canonicalInspectPath(path string) string {
+	if abs, err := filepath.Abs(path); err == nil {
+		path = abs
+	}
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		path = resolved
+	}
+	return filepath.Clean(path)
 }
 
 func readInspectUnit(target input) ([]input, error) {
