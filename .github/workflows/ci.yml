@@ -61,6 +61,24 @@ jobs:
         with:
           name: test-${{ matrix.shard }}
 
+      # The full build cache is shared from main. The per-PR cache holds
+      # only extracted test-result entries, so it stays small enough that
+      # one immutable entry per PR does not consume the repository quota.
+      - name: restore PR test result cache
+        if: github.event_name == 'pull_request' && steps.changes.outputs.docs_only != 'true'
+        id: pr_test_cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/gom-test-results-${{ matrix.shard }}
+          key: gotestcache-test-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go_version }}-pr-${{ github.event.pull_request.number }}
+
+      - name: merge PR test results into GOCACHE
+        if: github.event_name == 'pull_request' && steps.changes.outputs.docs_only != 'true' && steps.pr_test_cache.outputs.cache-hit == 'true'
+        run: |
+          cache_dir=$(go env GOCACHE)
+          mkdir -p "$cache_dir"
+          cp -a "${{ runner.temp }}/gom-test-results-${{ matrix.shard }}/." "$cache_dir/"
+
       - name: generated docs sync tests (docs-only)
         if: steps.changes.outputs.docs_only == 'true' && matrix.shard == 0
         run: |
@@ -70,10 +88,9 @@ jobs:
       # -vet=off: the lint job runs the full `go vet ./...`, a superset
       # of the checks `go test` would repeat per package.
       # PRs use the test result cache: wave93 lane B made child-process
-      # module inputs visible to the outer test process. PRs also save
-      # the test shard cache once so later pushes to the same PR can reuse
-      # test results; branch scoping keeps that cache out of other PRs,
-      # and the immutable PR-number key bounds the quota cost per PR.
+      # module inputs visible to the outer test process. PRs restore a
+      # small branch-scoped cache holding only extracted test-result
+      # entries; compiled artifacts come from the shared main build cache.
       # Main pushes keep -count=1 as the race/schedule audit and as a
       # backstop against a cache-input tracking miss
       # (docs/decisions/2026-12-05-ci-test-cache-race-boundary.md).
@@ -86,8 +103,22 @@ jobs:
             go test -race -count=1 -vet=off $(sh scripts/test-shard.sh ${{ matrix.shard }} 2)
           fi
 
+      - name: extract PR test result cache
+        if: github.event_name == 'pull_request' && steps.changes.outputs.docs_only != 'true' && steps.pr_test_cache.outputs.cache-hit != 'true'
+        run: |
+          stage="${{ runner.temp }}/gom-test-results-${{ matrix.shard }}"
+          rm -rf "$stage"
+          python3 scripts/extract-test-cache.py "$(go env GOCACHE)" "$stage"
+
+      - name: save PR test result cache
+        if: github.event_name == 'pull_request' && steps.changes.outputs.docs_only != 'true' && steps.pr_test_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/gom-test-results-${{ matrix.shard }}
+          key: gotestcache-test-${{ matrix.shard }}-${{ runner.os }}-${{ runner.arch }}-go${{ steps.go.outputs.go_version }}-pr-${{ github.event.pull_request.number }}
+
       - name: save build cache
-        if: (github.event_name == 'push' || github.event_name == 'pull_request' || steps.go.outputs.matched == '') && steps.go.outputs.hit != 'true'
+        if: github.event_name == 'push' && steps.go.outputs.hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ${{ steps.go.outputs.paths }}

@@ -19,7 +19,6 @@
 
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
-- PR test cacheのquota containment — immutable PR keyで同一PR内の増殖は止まったが、PRごとにtest shard合計約700MB残る。GOCACHE/GOMODCACHE/staticcheck cacheの分離、cross-PR/main seed共有、保存対象削減のどこまでを採用するかは未決（wave97 lane C[検証](sketch/2026-12-06-wave97-lane-c-pr-cache-observe-verify.md)、wave98 lane B採択でTODO化済み）
 - `cmd/gom` test packageの長時間化とtest cache粒度 — same-PR cache hit後も`cmd/gom`変更がcritical pathに残りwallが下がらないことがある。package分割やtest groupingのbenefitを計測するかは未決（wave98 lane C採択）
 
 
