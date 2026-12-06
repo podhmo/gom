@@ -19,8 +19,6 @@
 
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
-- `cmd/gom` test packageの長時間化とtest cache粒度 — same-PR cache hit後も`cmd/gom`変更がcritical pathに残りwallが下がらないことがある。package分割やtest groupingのbenefitを計測するかは未決（wave98 lane C採択）
-
 
 ## Future work（v1 では扱わないと決めたもの）
 
