@@ -3417,6 +3417,205 @@ type Exposed =
 	}
 }
 
+func readFile(t *testing.T, path string) string {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func TestInfoPrivateReferenceSuppressionEdgeCases(t *testing.T) {
+	t.Run("type parameter payload", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{
+			"lib/lib.gom": `package lib
+
+type Hidden a = { value: a }
+
+type Exposed a =
+  | ExposedHidden (Hidden a)
+`,
+			"lib/lib.gomi": `package lib
+
+//gom:private type Hidden
+`,
+		})
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		if !strings.Contains(errout, `"code":"`+"W0007"+`"`) || !strings.Contains(errout, `"reference":"Hidden"`) {
+			t.Fatalf("parameterized private-reference warning missing: %q", errout)
+		}
+		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+		if strings.Contains(text, "type Exposed a =") {
+			t.Fatalf("parameterized invalid public draft was not suppressed:\n%s", text)
+		}
+	})
+
+	t.Run("exact private claim keeps import alias", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{
+			"lib/lib.gom": `package lib
+
+import go tm "time"
+
+type Hidden = { delay: tm.Duration }
+
+type Exposed =
+  | ExposedHidden Hidden
+`,
+			"lib/lib.gomi": `package lib
+
+import go tm "time"
+
+//gom:private type Hidden = { delay: tm.Duration }
+`,
+		})
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		if !strings.Contains(errout, `"code":"`+"W0007"+`"`) {
+			t.Fatalf("imported private-reference warning missing: %q", errout)
+		}
+		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+		if !strings.Contains(text, `import go tm "time"`) || !strings.Contains(text, "//gom:private type Hidden = { delay: tm.Duration }") {
+			t.Fatalf("exact private claim or its import alias was lost:\n%s", text)
+		}
+		if strings.Contains(text, "type Exposed =") {
+			t.Fatalf("imported invalid public draft was not suppressed:\n%s", text)
+		}
+	})
+
+	t.Run("multi file package", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{
+			"lib/hidden.gom": `package lib
+
+type Hidden = { value: Int }
+`,
+			"lib/exposed.gom": `package lib
+
+type Exposed =
+  | ExposedHidden Hidden
+`,
+			"lib/lib.gomi": `package lib
+
+//gom:private type Hidden
+`,
+		})
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		if !strings.Contains(errout, `"code":"`+"W0007"+`"`) {
+			t.Fatalf("multi-file private-reference warning missing: %q", errout)
+		}
+		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+		if strings.Contains(text, "type Exposed =") {
+			t.Fatalf("multi-file invalid public draft was not suppressed:\n%s", text)
+		}
+	})
+
+	t.Run("stale exact claim makes referenced type public", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{
+			"lib/lib.gom": `package lib
+
+type Hidden = { value: Int, other: Int }
+
+type Exposed =
+  | ExposedHidden Hidden
+`,
+			"lib/lib.gomi": `package lib
+
+//gom:private type Hidden = { value: Int }
+`,
+		})
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		if !strings.Contains(errout, `"code":"`+"W0005"+`"`) {
+			t.Fatalf("stale claim warning missing: %q", errout)
+		}
+		if strings.Contains(errout, `"code":"`+"W0007"+`"`) {
+			t.Fatalf("stale public type caused a false private-reference warning: %q", errout)
+		}
+		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+		if strings.Contains(text, "//gom:private type Hidden") {
+			t.Fatalf("stale private claim survived:\n%s", text)
+		}
+		if !strings.Contains(text, "type Hidden =") || !strings.Contains(text, "type Exposed =") {
+			t.Fatalf("public type drafts missing after stale claim:\n%s", text)
+		}
+	})
+
+	t.Run("public declaration wins contradiction", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{
+			"lib/lib.gom": `package lib
+
+type Hidden = { value: Int }
+
+type Exposed =
+  | ExposedHidden Hidden
+`,
+			"lib/lib.gomi": `package lib
+
+//gom:private type Hidden
+
+type Hidden = { value: Int }
+`,
+		})
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		if !strings.Contains(errout, `"code":"`+"W0006"+`"`) {
+			t.Fatalf("contradictory claim warning missing: %q", errout)
+		}
+		if strings.Contains(errout, `"code":"`+"W0007"+`"`) {
+			t.Fatalf("public contradiction winner caused a false private-reference warning: %q", errout)
+		}
+		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+		if strings.Contains(text, "//gom:private type Hidden") {
+			t.Fatalf("contradicted private claim survived:\n%s", text)
+		}
+		if !strings.Contains(text, "type Hidden =") || !strings.Contains(text, "type Exposed =") {
+			t.Fatalf("public type drafts missing after contradictory claim:\n%s", text)
+		}
+	})
+
+	t.Run("suppression cascades", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{
+			"lib/lib.gom": `package lib
+
+type Hidden = { value: Int }
+
+type Middle =
+  | MiddleHidden Hidden
+
+type Outer =
+  | OuterMiddle Middle
+`,
+			"lib/lib.gomi": `package lib
+
+//gom:private type Hidden
+`,
+		})
+		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+		if code != 0 {
+			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+		}
+		if !strings.Contains(errout, `"member":"Middle"`) || !strings.Contains(errout, `"member":"Outer"`) {
+			t.Fatalf("cascade warnings missing: %q", errout)
+		}
+		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+		if strings.Contains(text, "type Middle =") || strings.Contains(text, "type Outer =") {
+			t.Fatalf("cascading invalid public drafts were not suppressed:\n%s", text)
+		}
+	})
+}
+
 func TestInfoRepairPrivateUpdatesStaleExactClaim(t *testing.T) {
 	dir := writeFiles(t, map[string]string{
 		"lib/lib.gom": `package lib
