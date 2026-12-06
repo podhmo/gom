@@ -287,6 +287,25 @@ are supported test-only sources.`,
 	},
 
 	{
+		Code:     "E0006",
+		Severity: SeverityError,
+		Title:    "existing public member references a private type",
+		Phase:    PhaseDriver,
+		Spec:     "7",
+		Explanation: `A member that was explicitly public in the prior interface now has a
+typed public surface referencing a same-package type hidden from that
+interface. Emitting the declaration would make the generated interface file
+ill-typed, while omitting the member would silently change the existing API.
+Regeneration therefore stops without updating the interface file. Expose the
+referenced type as a public or abstract interface member, or hide the
+referencing member's public declaration with an exact
+"//gom:private <declaration>" claim, then run gom info again.`,
+		Example: `//gom:private type Hidden
+
+fn use_hidden (h: Hidden) -> Int`,
+	},
+
+	{
 		Code:     "E0101",
 		Severity: SeverityError,
 		Title:    "syntax error",

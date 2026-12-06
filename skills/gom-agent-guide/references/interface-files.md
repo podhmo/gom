@@ -193,6 +193,24 @@ privacy inference. Choose the visibility explicitly:
 Do not remove the referenced type's private claim merely to silence the
 warning unless broadening API is intended.
 
+### Repairing E0006
+
+E0006 means a member that was explicitly public in the prior `.gomi`
+now references a hidden same-package type in its typed public surface.
+This applies to type declarations, type aliases, `fn`/`let` signatures,
+and `@method` signatures. Regeneration neither suppresses the existing
+API member nor writes the invalid declaration: it fails and leaves the
+`.gomi` unchanged (and `-o -` prints no draft). Choose explicitly:
+
+1. expose the referenced type as a public or abstract interface member,
+   or
+2. replace the referencing member's public declaration with an exact
+   `//gom:private <full canonical declaration>` claim and rerun
+   `gom info`.
+
+Do not use durable `//gom:private type T` for the referencing `fn` or
+`let`: the name-only durable form exists only for implementation types.
+
 ### Repairing W0006
 
 W0006 means the prior `.gomi` contained both a public declaration and

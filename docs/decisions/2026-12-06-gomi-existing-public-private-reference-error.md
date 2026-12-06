@@ -1,6 +1,6 @@
 # 既存public memberがprivate typeを参照するときはdraft生成をerrorで止める
 
-- 状態: 採用（wave98 lane A調査[検証](../sketch/2026-12-06-wave98-lane-a-non-type-private-refs-verify.md)。実装は未着手）
+- 状態: 採用（wave98 lane A調査[検証](../sketch/2026-12-06-wave98-lane-a-non-type-private-refs-verify.md)、wave99 lane A実装[検証](../sketch/2026-12-06-wave99-lane-a-private-reference-error-verify.md)）
 - 日付: 2026-12-06
 - 関連: [gomi-private-reference-draft-suppression](2026-12-06-gomi-private-reference-draft-suppression.md)、[gomi-durable-private-type-claim](2026-12-04-gomi-durable-private-type-claim.md)
 
