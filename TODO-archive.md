@@ -582,3 +582,5 @@
 - [x] **PR test result cache populationをPR branch cacheで成立させる** — PR runでsaveを許可し、同じPRの後続runでcache hit率を観測する。GitHub Actions cacheのbranch scopeとquota影響を確認し、cross-PR/main seed policyには広げない（wave96 lane C採択、[prompts](docs/sketch/2026-12-06-wave96-prompts.md)）
 
 - [x] **private reference suppressionのedge coverageを強化する** — type parameter、import alias、multi-file package、exact stale claim、W0006 contradictionの挙動をCLI testで固定し、誤判定があればtyped surface/rendered surface判定を修正する（wave97 lane B採択、[prompts](docs/sketch/2026-12-06-wave97-prompts.md)）
+
+- [x] **PR test cacheのquota containmentを実装する** — cache entry内訳を測り、PR cacheからGOMODCACHE/staticcheck cacheを外す、GOCACHEと共有dependency cacheを分ける、cross-PR/main seedを使う、のうち最小効果の大きいものをdecisionして実装する（wave98 lane B採択、[prompts](docs/sketch/2026-12-06-wave98-prompts.md)）
