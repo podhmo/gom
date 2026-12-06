@@ -12,11 +12,16 @@
 ### ツール
 
 
+- 大きなfileでのsymbol definition/reference navigation改善 — exact `FILE:LINE:COL`指定はdefinition jump自体には強いが、agentが列位置を作る操作はbrittle。declaration名位置の扱い、batch inspect、workspace symbol search/references、query的な入口、gom-usecases wrapper運用のどれで解くかは未決（gom-usecases[inspect-wrapper記録](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-inspect-wrapper.md)、wave98 lane D採択）
+- `.gomi`で既存public fn/let/type aliasがprivate化されたtypeを参照する場合のrepair境界 — wave96のW0007は新規public type draft suppressionに限定した。typeを後からprivate化するとpublic fn signatureがhidden typeを参照するinvalid artifactになり得るが、warningだけにするかpublic member側も抑止するかは未決（wave98 lane A採択）
+
 
 ### 開発基盤（CI / テスト）
 
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
+- PR test cacheのquota containment — immutable PR keyで同一PR内の増殖は止まったが、PRごとにtest shard合計約700MB残る。GOCACHE/GOMODCACHE/staticcheck cacheの分離、cross-PR/main seed共有、保存対象削減のどこまでを採用するかは未決（wave97 lane C[検証](sketch/2026-12-06-wave97-lane-c-pr-cache-observe-verify.md)、wave98 lane B採択でTODO化済み）
+- `cmd/gom` test packageの長時間化とtest cache粒度 — same-PR cache hit後も`cmd/gom`変更がcritical pathに残りwallが下がらないことがある。package分割やtest groupingのbenefitを計測するかは未決（wave98 lane C採択）
 
 
 ## Future work（v1 では扱わないと決めたもの）

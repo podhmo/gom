@@ -24,7 +24,6 @@
 
 ### compiler
 
-- [x] **private reference suppressionのedge coverageを強化する** — type parameter、import alias、multi-file package、exact stale claim、W0006 contradictionの挙動をCLI testで固定し、誤判定があればtyped surface/rendered surface判定を修正する（wave97 lane B採択、[prompts](docs/sketch/2026-12-06-wave97-prompts.md)）
 
 
 ### examples
@@ -39,6 +38,7 @@
 
 ### 開発基盤
 
+- [ ] **PR test cacheのquota containmentを実装する** — cache entry内訳を測り、PR cacheからGOMODCACHE/staticcheck cacheを外す、GOCACHEと共有dependency cacheを分ける、cross-PR/main seedを使う、のうち最小効果の大きいものをdecisionして実装する（wave98 lane B採択、[prompts](docs/sketch/2026-12-06-wave98-prompts.md)）
 
 ### P0 Go 出力の実現可能性の検証
 
