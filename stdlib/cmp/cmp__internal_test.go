@@ -684,7 +684,7 @@ func TestMinMaxSort(t *testing.T) {
 //line stdlib/cmp/cmp.gom:278
 	tmp386 := list.List[string]{"a", "b"}
 //line stdlib/cmp/cmp.gom:278
-	testutil.AssertEq(t, gomEq60943da16(tmp385, tmp386), gomShow90943da16(tmp385), gomShow90943da16(tmp386), tmp385, tmp386)
+	testutil.AssertEq(t, gomEq70943da16(tmp385, tmp386), gomShow90943da16(tmp385), gomShow90943da16(tmp386), tmp385, tmp386)
 //line stdlib/cmp/cmp.gom:271
 }
 

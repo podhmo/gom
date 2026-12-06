@@ -95,6 +95,30 @@ fn main () -> Unit = { ignore (fmt.Println (answer ())); () }
 		want: "same",
 	},
 	{
+		// wave99 lane E: a named Go basic type compares by native == in
+		// compiled code. The answers are the same scalar reading eval and
+		// rt.Equal already had: equal and unequal integers, and IEEE NaN
+		// unequal to itself at float32 width.
+		name: "go_named_basic_equality_native_semantics",
+		src: `package main
+
+import go "fmt"
+import go "time"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn answer () -> String = {
+  let d1 : time.Duration = 1
+  let d2 : time.Duration = 1
+  let d3 : time.Duration = 2
+  let z : goiface.SmallRatio = 0.0
+  let n = z / z
+  "${d1 == d2}:${d1 == d3}:${n == n}"
+}
+fn main () -> Unit = { ignore (fmt.Println (answer ())); () }
+`,
+		want: "true:false:false",
+	},
+	{
 		// lane C display: a scalar bound through the literal rule at
 		// a 1-field record type renders the RECORD shape — compiled
 		// gomShow is type-driven and never sees how the value was

@@ -34,7 +34,7 @@ const (
 	// EqNative renders Go's own `==`/`!=`. It is sound exactly where
 	// the representation's native comparison carries Gom's
 	// structural semantics: scalars, identity references (Ref, Ptr,
-	// channels), tuples/records/Results built entirely from those
+	// channels), tuples/records built entirely from those
 	// (Go compares struct fields with `==`, which preserves IEEE
 	// NaN behavior), and ADTs whose payloads are all native —
 	// interface `==` compares (variant, value) pairs, the same
@@ -43,9 +43,10 @@ const (
 	EqNative EqKind = iota + 1
 	// EqRuntime renders `rt.Equal(x, y)` — the reflect-based
 	// fallback for Go-view types whose Gom-level recipe does not
-	// exist: named Go types (their layout is opaque), Task, Go.Any,
-	// and the defensive landing spots (Func, unresolved Var/Meta)
-	// that the checker's eq constraint rejects before codegen.
+	// exist: non-basic or unknown named Go types (their layout is
+	// opaque), Task, Go.Any, and the defensive landing spots (Func,
+	// unresolved Var/Meta) that the checker's eq constraint rejects
+	// before codegen.
 	EqRuntime
 	// EqError renders the GoError recipe: nil-aware message-text
 	// comparison, `(x == nil) == (y == nil) && (x == nil ||

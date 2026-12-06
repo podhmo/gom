@@ -215,7 +215,7 @@ func TestTraverseResult(t *testing.T) {
 //line stdlib/option/option.gom:117
 	tmp79 := result.Ok[Option[int64], string](tmp78)
 //line stdlib/option/option.gom:117
-	testutil.AssertEq(t, tmp77 == tmp79, gomShow2932b3742(tmp77), gomShow2932b3742(tmp79), tmp77, tmp79)
+	testutil.AssertEq(t, gomEq1932b3742(tmp77, tmp79), gomShow2932b3742(tmp77), gomShow2932b3742(tmp79), tmp77, tmp79)
 //line stdlib/option/option.gom:118
 	tmp80 := Option[int64](Option_None[int64]{})
 //line stdlib/option/option.gom:118
@@ -225,7 +225,7 @@ func TestTraverseResult(t *testing.T) {
 //line stdlib/option/option.gom:118
 	tmp83 := result.Ok[Option[int64], string](tmp82)
 //line stdlib/option/option.gom:118
-	testutil.AssertEq(t, tmp81 == tmp83, gomShow2932b3742(tmp81), gomShow2932b3742(tmp83), tmp81, tmp83)
+	testutil.AssertEq(t, gomEq1932b3742(tmp81, tmp83), gomShow2932b3742(tmp81), gomShow2932b3742(tmp83), tmp81, tmp83)
 //line stdlib/option/option.gom:119
 	tmp84 := Option[int64](Option_Some[int64]{V0: 0})
 //line stdlib/option/option.gom:119
@@ -233,7 +233,7 @@ func TestTraverseResult(t *testing.T) {
 //line stdlib/option/option.gom:119
 	tmp86 := result.Err[Option[int64], string]("non-positive")
 //line stdlib/option/option.gom:119
-	testutil.AssertEq(t, tmp85 == tmp86, gomShow2932b3742(tmp85), gomShow2932b3742(tmp86), tmp85, tmp86)
+	testutil.AssertEq(t, gomEq1932b3742(tmp85, tmp86), gomShow2932b3742(tmp85), gomShow2932b3742(tmp86), tmp85, tmp86)
 //line stdlib/option/option.gom:115
 }
 
@@ -248,13 +248,13 @@ func TestToResult(t *testing.T) {
 //line stdlib/option/option.gom:124
 	tmp89 := result.Ok[int64, string](1)
 //line stdlib/option/option.gom:124
-	testutil.AssertEq(t, tmp88 == tmp89, gomShow3932b3742(tmp88), gomShow3932b3742(tmp89), tmp88, tmp89)
+	testutil.AssertEq(t, gomEq2932b3742(tmp88, tmp89), gomShow3932b3742(tmp88), gomShow3932b3742(tmp89), tmp88, tmp89)
 //line stdlib/option/option.gom:125
 	tmp90 := ToResult[string, int64]("missing", noneI)
 //line stdlib/option/option.gom:125
 	tmp91 := result.Err[int64, string]("missing")
 //line stdlib/option/option.gom:125
-	testutil.AssertEq(t, tmp90 == tmp91, gomShow3932b3742(tmp90), gomShow3932b3742(tmp91), tmp90, tmp91)
+	testutil.AssertEq(t, gomEq2932b3742(tmp90, tmp91), gomShow3932b3742(tmp90), gomShow3932b3742(tmp91), tmp90, tmp91)
 //line stdlib/option/option.gom:122
 }
 

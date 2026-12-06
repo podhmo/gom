@@ -76,7 +76,7 @@ func TestMapMapErrAndThen(t *testing.T) {
 //line stdlib/result/result.gom:96
 	tmp42 := Map[int64, int64, string](tmp41, ok1)
 //line stdlib/result/result.gom:96
-	testutil.AssertEq(t, tmp42 == ok2, gomShow168abbcd6(tmp42), gomShow168abbcd6(ok2), tmp42, ok2)
+	testutil.AssertEq(t, gomEq168abbcd6(tmp42, ok2), gomShow168abbcd6(tmp42), gomShow168abbcd6(ok2), tmp42, ok2)
 //line stdlib/result/result.gom:97
 	tmp43 := func(x1 int64) int64 {
 //line stdlib/result/result.gom:97
@@ -86,7 +86,7 @@ func TestMapMapErrAndThen(t *testing.T) {
 //line stdlib/result/result.gom:97
 	tmp44 := Map[int64, int64, string](tmp43, errR)
 //line stdlib/result/result.gom:97
-	testutil.AssertEq(t, tmp44 == errR, gomShow168abbcd6(tmp44), gomShow168abbcd6(errR), tmp44, errR)
+	testutil.AssertEq(t, gomEq168abbcd6(tmp44, errR), gomShow168abbcd6(tmp44), gomShow168abbcd6(errR), tmp44, errR)
 //line stdlib/result/result.gom:98
 	tmp46 := func(e string) string {
 //line stdlib/result/result.gom:98
@@ -98,7 +98,7 @@ func TestMapMapErrAndThen(t *testing.T) {
 //line stdlib/result/result.gom:98
 	tmp47 := MapErr[string, string, int64](tmp46, errR)
 //line stdlib/result/result.gom:98
-	testutil.AssertEq(t, tmp47 == errBang, gomShow168abbcd6(tmp47), gomShow168abbcd6(errBang), tmp47, errBang)
+	testutil.AssertEq(t, gomEq168abbcd6(tmp47, errBang), gomShow168abbcd6(tmp47), gomShow168abbcd6(errBang), tmp47, errBang)
 //line stdlib/result/result.gom:99
 	tmp49 := func(e1 string) string {
 //line stdlib/result/result.gom:99
@@ -110,7 +110,7 @@ func TestMapMapErrAndThen(t *testing.T) {
 //line stdlib/result/result.gom:99
 	tmp50 := MapErr[string, string, int64](tmp49, ok1)
 //line stdlib/result/result.gom:99
-	testutil.AssertEq(t, tmp50 == ok1, gomShow168abbcd6(tmp50), gomShow168abbcd6(ok1), tmp50, ok1)
+	testutil.AssertEq(t, gomEq168abbcd6(tmp50, ok1), gomShow168abbcd6(tmp50), gomShow168abbcd6(ok1), tmp50, ok1)
 //line stdlib/result/result.gom:100
 	tmp52 := func(x2 int64) Result[int64, string] {
 //line stdlib/result/result.gom:100
@@ -122,7 +122,7 @@ func TestMapMapErrAndThen(t *testing.T) {
 //line stdlib/result/result.gom:100
 	tmp53 := AndThen[int64, int64, string](tmp52, ok1)
 //line stdlib/result/result.gom:100
-	testutil.AssertEq(t, tmp53 == ok2, gomShow168abbcd6(tmp53), gomShow168abbcd6(ok2), tmp53, ok2)
+	testutil.AssertEq(t, gomEq168abbcd6(tmp53, ok2), gomShow168abbcd6(tmp53), gomShow168abbcd6(ok2), tmp53, ok2)
 //line stdlib/result/result.gom:101
 	tmp55 := func(x3 int64) Result[int64, string] {
 //line stdlib/result/result.gom:101
@@ -134,7 +134,7 @@ func TestMapMapErrAndThen(t *testing.T) {
 //line stdlib/result/result.gom:101
 	tmp56 := AndThen[int64, int64, string](tmp55, errR)
 //line stdlib/result/result.gom:101
-	testutil.AssertEq(t, tmp56 == errR, gomShow168abbcd6(tmp56), gomShow168abbcd6(errR), tmp56, errR)
+	testutil.AssertEq(t, gomEq168abbcd6(tmp56, errR), gomShow168abbcd6(tmp56), gomShow168abbcd6(errR), tmp56, errR)
 //line stdlib/result/result.gom:91
 }
 
@@ -149,11 +149,11 @@ func TestOrElse(t *testing.T) {
 //line stdlib/result/result.gom:108
 	tmp57 := OrElse[int64, string](ok9, ok1)
 //line stdlib/result/result.gom:108
-	testutil.AssertEq(t, tmp57 == ok1, gomShow168abbcd6(tmp57), gomShow168abbcd6(ok1), tmp57, ok1)
+	testutil.AssertEq(t, gomEq168abbcd6(tmp57, ok1), gomShow168abbcd6(tmp57), gomShow168abbcd6(ok1), tmp57, ok1)
 //line stdlib/result/result.gom:109
 	tmp58 := OrElse[int64, string](ok9, errR)
 //line stdlib/result/result.gom:109
-	testutil.AssertEq(t, tmp58 == ok9, gomShow168abbcd6(tmp58), gomShow168abbcd6(ok9), tmp58, ok9)
+	testutil.AssertEq(t, gomEq168abbcd6(tmp58, ok9), gomShow168abbcd6(tmp58), gomShow168abbcd6(ok9), tmp58, ok9)
 //line stdlib/result/result.gom:104
 }
 
