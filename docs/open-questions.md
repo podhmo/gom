@@ -12,6 +12,7 @@
 ### ツール
 
 
+- `gom inspect`のquery入口とworkspace reference search — exact `FILE:LINE:COL`指定はdefinition jump自体には強いが、agentが列位置を作る操作はbrittle。declaration名位置でdefinitionを返すか、batch inspectを持つか、workspace symbol search/referencesをcompiler nativeへ入れるか、gom-usecases wrapper運用で足りるかは未決（gom-usecases[inspect-wrapper記録](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-inspect-wrapper.md)、wave98 prompts候補）
 - `.gomi`で既存public fn/let/type aliasがprivate化されたtypeを参照する場合のrepair境界 — wave96のW0007は新規public type draft suppressionに限定した。typeを後からprivate化するとpublic fn signatureがhidden typeを参照するinvalid artifactになり得るが、warningだけにするかpublic member側も抑止するかは未決（wave98 prompts候補）
 
 
