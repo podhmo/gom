@@ -359,11 +359,13 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 	typed := typedByName(s.Typed)
 	// Member order follows the written declarations; doc comments
 	// ride along from the surface decl.
+decls:
 	for _, decl := range s.AST.Decls {
 		d.vars = map[*types.Var]string{} // names restart per decl
 		d.varCount = 0
 		var lines []string
 		memberName := ""
+		var memberNames []string
 		valueMember := false
 		var typeBody check.TypeBody
 		switch decl := decl.(type) {
@@ -377,6 +379,7 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 				continue
 			}
 			memberName = decl.Name.Name
+			memberNames = []string{memberName}
 			sig := d.fnDecl(decl.Name.Name, td)
 			lines = []string{sig}
 			if ne := d.noescapeForFn(decl.Name.Name, sig, td); ne != "" {
@@ -391,6 +394,7 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 			}
 			valueMember = true
 			names := patNames(decl.Pat)
+			memberNames = names
 			if len(names) == 1 {
 				memberName = names[0]
 			}
@@ -406,6 +410,7 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 				continue
 			}
 			memberName = decl.Name.Name
+			memberNames = []string{memberName}
 			lines = d.typeDecl(decl.Name.Name, td)
 			typeBody = td.Body
 		case *syntax.TestDecl, *syntax.ImportDecl, *syntax.ExternDecl:
@@ -460,17 +465,17 @@ func (d *drafter) file(w *strings.Builder, s Source) {
 				continue
 			}
 		}
-		if memberName != "" {
-			if refs := d.privateMemberReferences(memberName, typeBody); len(refs) > 0 {
-				if d.priorMembers[memberName] {
+		for _, name := range memberNames {
+			if refs := d.privateMemberReferences(name, typeBody); len(refs) > 0 {
+				if d.priorMembers[name] {
 					for _, ref := range refs {
-						d.conflicts = append(d.conflicts, PrivateReferenceConflict{Member: memberName, Reference: ref, Span: decl.Span()})
+						d.conflicts = append(d.conflicts, PrivateReferenceConflict{Member: name, Reference: ref, Span: decl.Span()})
 					}
 				} else if !valueMember {
 					for _, ref := range refs {
-						d.suppressed = append(d.suppressed, SuppressedPrivateReference{Member: memberName, Reference: ref, Offset: decl.Span().Start})
+						d.suppressed = append(d.suppressed, SuppressedPrivateReference{Member: name, Reference: ref, Offset: decl.Span().Start})
 					}
-					continue
+					continue decls
 				}
 			}
 		}

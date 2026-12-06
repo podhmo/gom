@@ -32,3 +32,5 @@
 - [x] **W0007 suppressionがnew draftではなく既存public type/aliasにも適用され、fn/letには適用されない**: specとwave96 decisionは「新しく公開面へ出すtype declaration」を対象とするが、実装はprior public type/aliasも抑止し、prior public fn/letはwarningなしでinvalid宣言を残す。wave98 lane Aで既存public memberはerrorで止める方針をdecision。
   [spec](spec.md) / [実装](../internal/iface/draft.go) / [decision](decisions/2026-12-06-gomi-existing-public-private-reference-error.md) / [検証](sketch/2026-12-06-wave98-lane-a-non-type-private-refs-verify.md)
   解消: existing public memberのhidden type参照をE0006で止め、new public type draftだけをW0007 suppressionへ限定した。type/type alias/fn/let/@method fn、stdout/write modeをCLI testで固定（[検証](sketch/2026-12-06-wave99-lane-a-private-reference-error-verify.md)）。
+- [ ] **複数名を束縛するtop-level `let`ではexact private claimがmember単位で適用されない**: interface生成は`let (a, b)`を`a`/`b`ごとの`let` memberへ展開するが、regenerationのprivate claim判定は単一名`let`だけを見る。E0006のrepairで参照memberを隠す場合、複数名`let`は単一`let`へ分けるか参照先typeを公開する必要がある。wave99 lane AではE0006検出だけをmember単位へ修正。
+  [spec](spec.md) / [実装](../internal/iface/draft.go) / [検証](sketch/2026-12-06-wave99-lane-a-private-reference-error-verify.md)

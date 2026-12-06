@@ -3476,6 +3476,38 @@ fn (w: Worker) use_hidden_method (h: Hidden) -> Int = h.value
 	}
 }
 
+func TestInfoExistingPublicPrivateReferenceConflictMultiLet(t *testing.T) {
+	prior := `package lib
+
+//gom:private type Hidden
+
+let hidden_default : Hidden
+let hidden_other : Hidden
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Hidden = { value: Int }
+
+let (hidden_default, hidden_other) = ({ value = 1 }, { value = 2 })
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	for _, member := range []string{"hidden_default", "hidden_other"} {
+		if !strings.Contains(errout, `"member":"`+member+`"`) {
+			t.Fatalf("conflict for %s missing: %q", member, errout)
+		}
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("write mode updated .gomi despite multi-let conflict:\n%s", got)
+	}
+}
+
 func TestInfoAbstractPublicTypeDoesNotConflictWithPrivateReference(t *testing.T) {
 	dir := writeFiles(t, map[string]string{
 		"lib/lib.gom": `package lib

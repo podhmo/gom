@@ -18,6 +18,7 @@ write modeでは`.gomi`を更新せず、`-o -`ではdraftをstdoutへ出さな�
 - fn `use_hidden`
 - let `hidden_default`
 - `@method` fn `use_hidden_method`
+- 複数名を束縛するtop-level `let`の各bound member
 
 結果:
 
