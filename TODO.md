@@ -26,6 +26,7 @@
 
 - [x] **既存public memberのprivate type参照をerrorで止める** — prior `.gomi`に明示public declarationがあるtype/type alias/fn/letがhidden typeを参照する場合、new draft suppressionと分けて専用errorを出しwrite modeでは`.gomi`を更新しない。typed surface判定、stdout/write mode、member種別をCLI testで固定する（wave99 lane A採択、[prompts](docs/sketch/2026-12-06-wave99-prompts.md)、[decision](docs/decisions/2026-12-06-gomi-existing-public-private-reference-error.md)）
 - [x] **`gom inspect`のdeclaration hitとbatch exact-position inspectを実装する** — type/constructor宣言名をhitにし、同じpackage unit内の複数positionsを1 compileで検査するbatch modeを追加する。spec §12とCLI testを更新し、symbol名query/reference searchは入れない（wave99 lane B採択、[prompts](docs/sketch/2026-12-06-wave99-prompts.md)、[decision](docs/decisions/2026-12-06-inspect-batch-declaration-boundary.md)）
+- [ ] **複数名top-level `let`のexact private claimをmember単位で扱う** — interface生成が`let (a, b)`を`a`/`b`ごとのmemberへ展開するのに合わせ、regenerationのprivate claim判定もbound member単位へ寄せる。E0006 repairで複数名`let`を単一`let`へ分けなくてよい形をCLI testで固定する（wave99 lane A残件、[implementation gap](docs/implementation-gaps.md)）
 
 
 ### examples
