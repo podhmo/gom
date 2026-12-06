@@ -287,3 +287,5 @@
 - [x] immutable record と段階的構築/in-place rewrite の境界をどう設計するか — wave76 lane G4で general record field mutation / core in-place rewrite /専用bracket構文は採用せず、`Ref`・immutable rebuild・adapter層で扱うと決定（[decision](decisions/2026-12-03-goast-mutation-control-runtime-split.md)）
 - [x] cyclic function type、ADT variant metadata の runtime discovery、panic/recover 相当を個別に扱うか — wave76 lane G4で個別化済み。cyclic function type、ADT metadata/adapter generation、panic送出surfaceをlive open questionへ分け、recover相当は非採用候補に留めた（[decision](decisions/2026-12-03-goast-mutation-control-runtime-split.md)）
 - [x] goast/parser探索で得られた Gom/toolchain gotchasをどう分類し導線・機能・roadmapへ反映するか — wave74で分類、wave75 lane G2で導線とW0501 precision、wave75 lane Rでv0.1.0判断、wave76 G1〜G4でgoast移植入力のroadmap/decision反映を済ませたためclose（[wave76 round](sketch/2026-12-03-wave76-round.md)）
+
+- [x] `.gomi`で既存public fn/let/type aliasがprivate化されたtypeを参照する場合のrepair境界 — wave98 lane Aで、type/type alias/fn/letを問わずprior public memberはauto-private/auto-publishせず専用errorで再生成を止めると決定（[decision](decisions/2026-12-06-gomi-existing-public-private-reference-error.md)）。実装はTODO化管理
