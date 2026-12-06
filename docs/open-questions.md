@@ -6,18 +6,21 @@
 
 ### 言語機能
 
+- imported Go named scalarのoperator/conversion ergonomics — `token.Pos`などの大小比較や算術に`Go.conv`が必要で、position-heavyなcodeではnoiseが大きい。underlying scalarが分かる場合にcomparison/arithmetic loweringを許すかは未決。`Char`↔`Int32`のv1明示変換方針とは分けて判断する（gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
 
 ### 最適化
 
+- Go named primitive typeのequality fallback — `token.Token`/`token.Pos`のようなimported named scalarが`rt.Equal`/`reflect.DeepEqual`へ落ち、goparser hot pathで大きい。underlying scalarが分かる型へ限りnative comparisonまたはper-type comparatorへ寄せられるかは未決（gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)。wave99 lane E採択）
+
 ### ツール
 
-
-
+- `.gomi` diffのpublic/private noise分離 — public API変更とprivate claim noiseが混ざり、大規模コードのreviewで読み分けが必要。表示/生成を分ける最小方針は未決。internal type追加時のclaim忘れとfn/let exact claim driftは観測入力だが、name-only durable claimの再検討は含めない（gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
 
 ### 開発基盤（CI / テスト）
 
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
+- PR test cacheのpopulation率低下 — extracted test result cache restoreはhitするが、same-PR runでも7/21 package程度しか`(cached)`にならない。`cmd/gom`はlocal repeatではcacheableなので、CIの初回runでcacheable entryが作られない条件（input tracking・mtime・実行環境・raceなど）を調べる必要がある（wave98 lane C残件、wave99 lane C採択）
 
 ## Future work（v1 では扱わないと決めたもの）
 
