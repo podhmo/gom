@@ -150,3 +150,9 @@ wave98 lane B/CでCI cacheを再計測した。要点:
 - full `GOCACHE`をPRごとに保存するとtest shard合計で約725MB/PRだった。抽出したtest result entriesだけへ変えるとPR #650では約0.87MB/PRになり、quota問題は大きく下がった（[検証](../sketch/2026-12-06-wave98-lane-b-pr-test-cache-quota-verify.md)）
 - same-PR runではextracted cache restore自体はhitしたが、`(cached)` packageは7/21程度に留まった。これはpopulation条件の別問題としてopen questionへ登録した（[wave98 lane C検証](../sketch/2026-12-06-wave98-lane-c-cmd-gom-test-cache-verify.md)）
 - `cmd/gom`のpackage分割・test grouping・sharding重み付けはbenefit不足で不採用。critical path改善はpackage構造よりcache population改善が先
+
+## 2026-12-06: PR test cache populationのmtime原因と残り並行干渉
+
+wave99 lane Cでpopulation残件を調査した。Go test cacheはfile inputをcontentではなくsize/mode/mtimeで追うため、fresh checkoutのmtime差がsame-PR missの主因だった。PR checkoutではmtimeをcontent-derived deterministic値へ正規化する（[decision](../decisions/2026-12-06-pr-test-cache-deterministic-checkout-mtimes.md)、[検証](../sketch/2026-12-06-wave99-lane-c-test-cache-population-verify.md)）。controlled shard 1では19 test package中15 packageが`(cached)`になった。
+
+残る`tutorial`、`internal/format`、`internal/testbin`、`skills`は単独repeatではcacheableだが、shard内並行実行ではgenerated fileの作成・復元やrepo walkがtransient状態を読む。conditional restore、生成fileのrepo外隔離、repo walk対象の縮小、`-p`調整は別問題である。

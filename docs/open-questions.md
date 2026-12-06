@@ -20,8 +20,6 @@
 
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
-- PR test cacheのpopulation率低下 — extracted test result cache restoreはhitするが、same-PR runでも7/21 package程度しか`(cached)`にならない。`cmd/gom`はlocal repeatではcacheableなので、CIの初回runでcacheable entryが作られない条件（input tracking・mtime・実行環境・raceなど）を調べる必要がある（wave98 lane C残件、wave99 lane C採択）
-
 ## Future work（v1 では扱わないと決めたもの）
 
 - `gom eval` / REPL の公開 — v1では公開しない（wave86 lane C、[decision](decisions/2026-12-04-eval-repl-not-public-v1.md)）。再検討するときは、学習用pure expression・debug用式評価・documentation example runnerなどの具体的需要と、Go interop/並行の境界、REPLならsession semantics/incremental front-endの設計を一緒に提示する
