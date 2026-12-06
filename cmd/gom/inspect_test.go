@@ -287,6 +287,26 @@ func TestInspectBatchAcceptsSymlinkedModuleRootAlias(t *testing.T) {
 	}
 }
 
+func TestInspectBatchRejectsModuleAliasFromAnotherWorkspace(t *testing.T) {
+	t.Setenv("GOWORK", "")
+	dir := writeFiles(t, map[string]string{
+		"ws1/go.work":           "go 1.27\n\nuse ./real\n",
+		"ws1/real/go.mod":       "module example.com/wsalias\n\ngo 1.27\n",
+		"ws1/real/pkg/main.gom": "package main\n\nfn value () -> Int = 1\n",
+		"ws2/go.work":           "go 1.27\n\nuse ./alias\n",
+	})
+	realMain := filepath.Join(dir, "ws1", "real", "pkg", "main.gom")
+	alias := filepath.Join(dir, "ws2", "alias")
+	if err := os.Symlink(filepath.Join(dir, "ws1", "real"), alias); err != nil {
+		t.Fatal(err)
+	}
+
+	code, out, errout := invoke("inspect", "hover", "--loc", realMain+":3:4", "--loc", filepath.Join(alias, "pkg", "main.gom")+":3:4", "--json")
+	if code != 2 || out != "" || !strings.Contains(errout, "not in the package unit") {
+		t.Fatalf("cross-workspace alias batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+}
+
 func TestInspectBatchRejectsDirectoryAliasOutsideTargetModule(t *testing.T) {
 	dir := writeFiles(t, map[string]string{
 		"mod/go.mod":       "module example.com/one\n\ngo 1.27\n",

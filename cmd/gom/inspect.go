@@ -642,15 +642,15 @@ func inspectPosOf(p diag.Pos) inspectPos {
 // inspectModuleContextKey is the module lookup context a file spelling
 // would have if it were the batch target. Physical directory equality alone
 // is insufficient for symlink aliases: the same directory reached through a
-// different module or through module-external scratch mode resolves imports
-// differently.
+// different module/workspace or through module-external scratch mode resolves
+// imports differently.
 func inspectModuleContextKey(path string) string {
 	dir := filepath.Dir(filepath.Clean(path))
 	if abs, err := filepath.Abs(dir); err == nil {
 		dir = abs
 	}
 	if _, modDir, ok := moduleOf(dir); ok {
-		return "module:" + canonicalDir(modDir)
+		return "module:" + canonicalDir(modDir) + "|work:" + workFile(dir)
 	}
 	return "dir:" + filepath.Clean(dir)
 }
