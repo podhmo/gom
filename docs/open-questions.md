@@ -12,7 +12,6 @@
 ### ツール
 
 
-- 大きなfileでのsymbol definition/reference navigation改善 — exact `FILE:LINE:COL`指定はdefinition jump自体には強いが、agentが列位置を作る操作はbrittle。declaration名位置の扱い、batch inspect、workspace symbol search/references、query的な入口、gom-usecases wrapper運用のどれで解くかは未決（gom-usecases[inspect-wrapper記録](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-inspect-wrapper.md)、wave98 lane D採択）
 
 
 ### 開発基盤（CI / テスト）
