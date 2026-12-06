@@ -291,3 +291,4 @@
 - [x] `.gomi`で既存public fn/let/type aliasがprivate化されたtypeを参照する場合のrepair境界 — wave98 lane Aで、type/type alias/fn/letを問わずprior public memberはauto-private/auto-publishせず専用errorで再生成を止めると決定（[decision](decisions/2026-12-06-gomi-existing-public-private-reference-error.md)）。実装はTODO化管理
 
 - [x] PR test cacheのquota containment — wave98 lane Bで、full build cacheはcross-PR/main seedからrestoreし、PR cacheには抽出したtest result entriesだけを保存すると決定・実装（[decision](decisions/2026-12-06-pr-test-cache-results-only.md)、[検証](sketch/2026-12-06-wave98-lane-b-pr-test-cache-quota-verify.md)）
+- [x] `cmd/gom` test packageの長時間化とtest cache粒度 — wave98 lane Cで、同package内のtest groupingはtest binary単位cacheにより粒度を細かくできず、package分割とsharding重み付けもbenefit不足として不採用（[decision](decisions/2026-12-06-cmd-gom-test-cache-split-rejected.md)、[検証](sketch/2026-12-06-wave98-lane-c-cmd-gom-test-cache-verify.md)）
