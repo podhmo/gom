@@ -125,7 +125,7 @@ func TestInspectTypeAndConstructorDeclarationNames(t *testing.T) {
 
 /// Shape docs.
 type Shape =
-  | Circle { radius: Int }
+  | Circle Int
 
 fn main () -> Unit = ()
 `
@@ -153,6 +153,9 @@ fn main () -> Unit = ()
 			}
 			if got["found"] != true {
 				t.Fatalf("declaration hit missing: %#v", got)
+			}
+			if tc.kind == "ctor" && got["type"] != "Int -> Shape" {
+				t.Fatalf("constructor declaration type = %#v, want Int -> Shape (full %#v)", got["type"], got)
 			}
 			sym, ok := got["symbol"].(map[string]any)
 			if !ok || sym["kind"] != tc.kind || sym["name"] != tc.sym {

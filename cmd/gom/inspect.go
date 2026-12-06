@@ -174,15 +174,17 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 		result := results[inputIndex[loc.File]]
 		var hit check.Expr
 		var resolved *resolve.Resolved
+		var typed *check.File
 		if result != nil {
 			resolved = result.Resolved
-			if result.Typed != nil {
-				hit = findInspectHit(result.Typed, loc.File, offsets[i])
+			typed = result.Typed
+			if typed != nil {
+				hit = findInspectHit(typed, loc.File, offsets[i])
 			}
 		}
 		for _, overlay := range []check.Expr{
 			findInspectTypeHit(resolved, loc.File, offsets[i]),
-			findInspectDeclarationHit(resolved, loc.File, offsets[i]),
+			findInspectDeclarationHit(resolved, typed, loc.File, offsets[i]),
 		} {
 			// Type and declaration-name occurrences carry no typed
 			// expression node of their own. When the position lands on
@@ -452,7 +454,7 @@ func walkInspectPat(p check.Pat, fn func(*resolve.Symbol, diag.Span, types.Type)
 // names through resolve's Defs table. These binding occurrences have no
 // typed expression node, but they are part of the same exact-position
 // hit model: the declaration introduces the symbol a use would inspect.
-func findInspectDeclarationHit(res *resolve.Resolved, path string, off int) check.Expr {
+func findInspectDeclarationHit(res *resolve.Resolved, typed *check.File, path string, off int) check.Expr {
 	if res == nil {
 		return nil
 	}
@@ -474,7 +476,46 @@ func findInspectDeclarationHit(res *resolve.Resolved, path string, off int) chec
 	if best == nil {
 		return nil
 	}
-	return &check.Var{Base: check.Base{Sp: best.Span()}, Sym: bestSym}
+	return &check.Var{Base: check.Base{Sp: best.Span(), Typ: inspectDeclaredCtorType(typed, bestSym)}, Sym: bestSym}
+}
+
+// inspectDeclaredCtorType reconstructs a locally declared constructor's
+// value signature from its typed owner declaration. Declaration-name
+// hits come from resolve's syntax-side Defs table, so they do not carry
+// the type that a constructor use would have had.
+func inspectDeclaredCtorType(typed *check.File, sym *resolve.Symbol) types.Type {
+	if typed == nil || sym == nil || sym.Kind != resolve.KindCtor {
+		return nil
+	}
+	for _, decl := range typed.Decls {
+		td, ok := decl.(*check.TypeDecl)
+		if !ok {
+			continue
+		}
+		body, ok := td.Body.(*check.SumType)
+		if !ok {
+			continue
+		}
+		for _, variant := range body.Variants {
+			if variant.Sym != sym {
+				continue
+			}
+			args := make([]types.Type, len(td.TypeParams))
+			for i, v := range td.TypeParams {
+				args[i] = v
+			}
+			parent := &types.Con{Qual: td.Sym.Package, Name: td.Sym.Name, Args: args}
+			if len(variant.Fields) == 0 {
+				return parent
+			}
+			params := make([]types.FuncParam, len(variant.Fields))
+			for i, field := range variant.Fields {
+				params[i] = types.FuncParam{Label: field.Label, Type: field.Type}
+			}
+			return types.Fn(parent, params...)
+		}
+	}
+	return nil
 }
 
 // findInspectTypeHit is the resolved-syntax overlay for positions that
