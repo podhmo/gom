@@ -288,6 +288,27 @@ func TestInspectBatchRejectsDirectoryAliasOutsideTargetModule(t *testing.T) {
 	}
 }
 
+func TestInspectBatchResolvesDotDotAfterSymlinks(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"go.mod":         "module example.com/dotdot\n\ngo 1.27\n",
+		"main.gom":       "package main\n\nfn value () -> Int = 1\n",
+		"other/main.gom": "package other\n\nfn value () -> Int = 2\n",
+	})
+	if err := os.Mkdir(filepath.Join(dir, "other", "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(dir, "other", "sub"), filepath.Join(dir, "link")); err != nil {
+		t.Fatal(err)
+	}
+	realMain := filepath.Join(dir, "main.gom")
+	throughLink := filepath.Join(dir, "link") + "/../main.gom"
+
+	code, out, errout := invoke("inspect", "hover", "--loc", realMain+":3:4", "--loc", throughLink+":3:4", "--json")
+	if code != 2 || out != "" || !strings.Contains(errout, "not in the package unit") {
+		t.Fatalf("symlink dotdot batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+}
+
 func TestInspectBatchRejectsSymlinkedFileFromAnotherPackage(t *testing.T) {
 	dir := writeFiles(t, map[string]string{
 		"one/main.gom": "package one\n\nfn value () -> Int = 1\n",

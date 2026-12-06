@@ -133,8 +133,6 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 	hitFiles := make([]string, len(locs))
 	targetContext := inspectModuleContextKey(target.File)
 	for i, loc := range locs {
-		loc.File = filepath.Clean(loc.File)
-		locs[i].File = loc.File
 		inputPath, ok := inputByCanonical[canonicalInspectPath(loc.File)]
 		if !ok || inspectModuleContextKey(loc.File) != targetContext {
 			fmt.Fprintf(stderr, "gom inspect: %s is not in the package unit of %s\n", loc.File, target.File)
@@ -285,7 +283,7 @@ func parseInspectLoc(s string) (string, int, int, error) {
 	if path == "" || line < 1 || col < 1 {
 		return "", 0, 0, fmt.Errorf("invalid --loc %q (line and column are 1-based)", s)
 	}
-	return filepath.Clean(path), line, col, nil
+	return path, line, col, nil
 }
 
 func inspectOffset(src []byte, line, col int) (int, error) {
@@ -661,18 +659,21 @@ func inspectModuleContextKey(path string) string {
 // command-line spellings name the same package-unit file. It resolves
 // symlinks in the containing directory, but not in the file itself: a
 // symlinked file can belong to a different package directory even when it
-// shares bytes with the target. The input's original spelling stays in
-// user-visible `loc` output and in the package compile itself.
+// shares bytes with the target. The directory is evaluated without first
+// cleaning away `..`, since symlink expansion can change what `..` means.
+// The input's original spelling stays in user-visible `loc` output and in
+// the package compile itself.
 func canonicalInspectPath(path string) string {
-	if abs, err := filepath.Abs(path); err == nil {
-		path = abs
+	if !filepath.IsAbs(path) {
+		if cwd, err := os.Getwd(); err == nil {
+			path = cwd + string(os.PathSeparator) + path
+		}
 	}
-	path = filepath.Clean(path)
 	dir, base := filepath.Split(path)
-	if resolved, err := filepath.EvalSymlinks(filepath.Clean(dir)); err == nil {
-		path = filepath.Join(resolved, base)
+	if resolved, err := filepath.EvalSymlinks(dir); err == nil {
+		return filepath.Join(resolved, base)
 	}
-	return path
+	return filepath.Join(filepath.Clean(dir), base)
 }
 
 func readInspectUnit(target input) ([]input, error) {
