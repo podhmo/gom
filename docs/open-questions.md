@@ -18,6 +18,8 @@
 
 CI 高速化の調査（[sketch](sketch/ja/2026-12-05-ci-test-bottlenecks.md)、[problem](problems/2026-11-05-slow-tests.md)）で「これを前提に置けばさらに大胆に削れる」と分かったもの。
 
+- PR test cacheのpopulation率低下 — extracted test result cache restoreはhitするが、same-PR runでも7/21 package程度しか`(cached)`にならない。`cmd/gom`はlocal repeatではcacheableなので、CIの初回runでcacheable entryが作られない条件（input tracking・mtime・実行環境・raceなど）を調べる必要がある（wave98 lane C残件）
+
 
 ## Future work（v1 では扱わないと決めたもの）
 

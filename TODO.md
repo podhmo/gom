@@ -26,7 +26,6 @@
 
 - [ ] **既存public memberのprivate type参照をerrorで止める** — prior `.gomi`に明示public declarationがあるtype/type alias/fn/letがhidden typeを参照する場合、new draft suppressionと分けて専用errorを出しwrite modeでは`.gomi`を更新しない。typed surface判定、stdout/write mode、member種別をCLI testで固定する（wave98 lane A decision、[decision](docs/decisions/2026-12-06-gomi-existing-public-private-reference-error.md)）
 - [ ] **`gom inspect`のdeclaration hitとbatch exact-position inspectを実装する** — type/constructor宣言名をhitにし、同じpackage unit内の複数positionsを1 compileで検査するbatch modeを追加する。spec §12とCLI testを更新し、symbol名query/reference searchは入れない（wave98 lane D decision、[decision](docs/decisions/2026-12-06-inspect-batch-declaration-boundary.md)）
-- [x] **private reference suppressionのedge coverageを強化する** — type parameter、import alias、multi-file package、exact stale claim、W0006 contradictionの挙動をCLI testで固定し、誤判定があればtyped surface/rendered surface判定を修正する（wave97 lane B採択、[prompts](docs/sketch/2026-12-06-wave97-prompts.md)）
 
 
 ### examples

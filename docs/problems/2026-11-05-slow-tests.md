@@ -142,3 +142,11 @@ main 側の2失敗は本計測に影響しない既知のもの: `TestPanicStack
 - 毎回新しい TempDir で `go build/test/run` する E2E は、パスが action ID に入るため GOCACHE を一切再利用していなかった（`-trimpath` で解消）
 - TestEvalCompiledDiff の約 7 割は非停止 seed 1 件の 4s timeout × 2 回だった
 - fuzz target の seed 再生は直列の末尾時間だった（sandbox pool で並列化）
+
+## 2026-12-06: PR test cache quota containmentとpopulation残件
+
+wave98 lane B/CでCI cacheを再計測した。要点:
+
+- full `GOCACHE`をPRごとに保存するとtest shard合計で約725MB/PRだった。抽出したtest result entriesだけへ変えるとPR #650では約0.87MB/PRになり、quota問題は大きく下がった（[検証](../sketch/2026-12-06-wave98-lane-b-pr-test-cache-quota-verify.md)）
+- same-PR runではextracted cache restore自体はhitしたが、`(cached)` packageは7/21程度に留まった。これはpopulation条件の別問題としてopen questionへ登録した（[wave98 lane C検証](../sketch/2026-12-06-wave98-lane-c-cmd-gom-test-cache-verify.md)）
+- `cmd/gom`のpackage分割・test grouping・sharding重み付けはbenefit不足で不採用。critical path改善はpackage構造よりcache population改善が先
