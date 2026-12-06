@@ -59,7 +59,20 @@ shard 0で、同じsource tree・同じ初期cacheから次の2 runを比較し�
 - PR番号keyのimmutable cacheには、抽出したtest result entriesだけを保存する
 - restore時は小さいstaging directoryから`GOCACHE`へmergeしてから`go test`を実行する
 
+## 実CI初回run
+
+chain PRにもかかわらずPR #650ではCIが走り、初回run 47621652358で実際のcache entryを確認できた。test shardのjob wallはshard 0が32s、shard 1が53sで、両方ともmainのshared rolling cacheをrestoreした。保存されたPR cacheは次のとおりだった（GitHub Actions cache APIのcompressed size）。
+
+| cache | bytes |
+| --- | ---: |
+| `gotestcache-test-0-...-pr-650` | 300,105 |
+| `gotestcache-test-1-...-pr-650` | 566,918 |
+| 合計 | 867,023 |
+
+full PR cacheだったPR #649の725,255,302 bytesと比べて、初回保存量は約0.87MB（約99.88%削減）だった。抽出logはshard 0が`payloads=53 payload_bytes=20928441 actions=220`、shard 1が`payloads=32 payload_bytes=36542301 actions=76`。uncompressed payloadは大きいが、繰り返しの多いtextなのでcompressed entryは小さい。
+
+same-PR hit率は、この検証更新commitによる2回目runで確認する。
+
 ## 残件
 
-- このlaneはlane A未mergeのchain PRなのでGitHub Actions CIはbase main向けにならず、実際のGitHub Actions cache entryをこのPRでは観測できない。merge後のbase-main PRで、保存entry sizeとsame-PR hit率を実測確認する
 - 抽出器はGo build cacheのfile layoutへ依存する。Go version更新時にentryがhitしない場合は抽出器を見直す
