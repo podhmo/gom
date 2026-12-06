@@ -247,6 +247,7 @@ func TestInspectBatchAcceptsMixedRelativeAndAbsolutePaths(t *testing.T) {
 
 func TestInspectBatchAcceptsSymlinkedDirectoryAlias(t *testing.T) {
 	dir := writeFiles(t, map[string]string{
+		"go.mod":       "module example.com/alias\n\ngo 1.27\n",
 		"pkg/main.gom": "package main\n\nfn value () -> Int = 1\n",
 	})
 	realMain := filepath.Join(dir, "pkg", "main.gom")
@@ -266,6 +267,24 @@ func TestInspectBatchAcceptsSymlinkedDirectoryAlias(t *testing.T) {
 	}
 	if len(rows) != 2 || !rows[1].Found || rows[1].Loc.File != aliasMain {
 		t.Fatalf("unexpected rows: %#v", rows)
+	}
+}
+
+func TestInspectBatchRejectsDirectoryAliasOutsideTargetModule(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"mod/go.mod":       "module example.com/one\n\ngo 1.27\n",
+		"mod/pkg/main.gom": "package main\n\nfn value () -> Int = 1\n",
+		"other/go.mod":     "module example.com/two\n\ngo 1.27\n",
+	})
+	realMain := filepath.Join(dir, "mod", "pkg", "main.gom")
+	alias := filepath.Join(dir, "other", "alias")
+	if err := os.Symlink(filepath.Dir(realMain), alias); err != nil {
+		t.Fatal(err)
+	}
+
+	code, out, errout := invoke("inspect", "hover", "--loc", realMain+":3:4", "--loc", filepath.Join(alias, "main.gom")+":3:4", "--json")
+	if code != 2 || out != "" || !strings.Contains(errout, "not in the package unit") {
+		t.Fatalf("cross-module directory-alias batch = code %d stdout %q stderr %q", code, out, errout)
 	}
 }
 

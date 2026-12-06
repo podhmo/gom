@@ -131,11 +131,12 @@ Package-unit exact-position inspection with dependency interface definitions. Re
 	}
 	offsets := make([]int, len(locs))
 	hitFiles := make([]string, len(locs))
+	targetContext := inspectModuleContextKey(target.File)
 	for i, loc := range locs {
 		loc.File = filepath.Clean(loc.File)
 		locs[i].File = loc.File
 		inputPath, ok := inputByCanonical[canonicalInspectPath(loc.File)]
-		if !ok {
+		if !ok || inspectModuleContextKey(loc.File) != targetContext {
 			fmt.Fprintf(stderr, "gom inspect: %s is not in the package unit of %s\n", loc.File, target.File)
 			return diag.ExitInternal
 		}
@@ -638,6 +639,22 @@ func inspectSpanOf(li *diag.LineIndex, path string, sp diag.Span) inspectSpan {
 
 func inspectPosOf(p diag.Pos) inspectPos {
 	return inspectPos{Line: p.Line, Col: p.Col, Offset: p.Offset}
+}
+
+// inspectModuleContextKey is the module lookup context a file spelling
+// would have if it were the batch target. Physical directory equality alone
+// is insufficient for symlink aliases: the same directory reached through a
+// different module or through module-external scratch mode resolves imports
+// differently.
+func inspectModuleContextKey(path string) string {
+	dir := filepath.Dir(filepath.Clean(path))
+	if abs, err := filepath.Abs(dir); err == nil {
+		dir = abs
+	}
+	if _, modDir, ok := moduleOf(dir); ok {
+		return "module:" + filepath.Clean(modDir)
+	}
+	return "dir:" + filepath.Clean(dir)
 }
 
 // canonicalInspectPath is only a lookup key for deciding whether two
