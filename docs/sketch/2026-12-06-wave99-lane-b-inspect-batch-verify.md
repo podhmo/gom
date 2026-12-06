@@ -18,7 +18,7 @@ CLI testで次を固定した。
 - sibling `.gom` fileをまたぐ2 positionsを1 invocationで検査し、2 objectsがinput順に返る
 - 一部missでは2 objectsを返してexit 1になる
 - 別package unitのfileを混ぜるとstdoutなしでexit 2になる
-- 同じfileをrelative pathとabsolute pathで混ぜてもcanonical lookupでは同一package unitとして扱う
+- 同じfileをrelative pathとabsolute pathで混ぜてもcanonical lookupでは同一package unitとして扱う。symlink先一致だけでは別package directoryのfileを同一扱いしない
 
 ## 起動回数の効果
 

@@ -245,6 +245,23 @@ func TestInspectBatchAcceptsMixedRelativeAndAbsolutePaths(t *testing.T) {
 	}
 }
 
+func TestInspectBatchRejectsSymlinkedFileFromAnotherPackage(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"one/main.gom": "package one\n\nfn value () -> Int = 1\n",
+		"two/go.mod":   "module example.com/two\n\ngo 1.27\n",
+	})
+	one := filepath.Join(dir, "one", "main.gom")
+	two := filepath.Join(dir, "two", "main.gom")
+	if err := os.Symlink(one, two); err != nil {
+		t.Fatal(err)
+	}
+
+	code, out, errout := invoke("inspect", "hover", "--loc", one+":3:4", "--loc", two+":3:4", "--json")
+	if code != 2 || out != "" || !strings.Contains(errout, "not in the package unit") {
+		t.Fatalf("symlinked cross-package batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+}
+
 func TestInspectBatchRejectsPositionOutsidePackageUnit(t *testing.T) {
 	path := writeInspectProbe(t)
 	otherDir := t.TempDir()
