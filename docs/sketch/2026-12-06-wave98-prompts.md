@@ -1,12 +1,12 @@
 # wave98 prompts
 
 - 日付: 2026-12-06
-- 状態: 草案
+- 状態: 採択済み（2026-12-06、A-D全採用）
 - 入力: [wave97 round](2026-12-06-wave97-round.md)、TODO、open-questions
 
-採否: 未確定。closeout PRより手前のlane PR merge後にpodhmoと対話する。
+採否: podhmoと対話のうえA-D全採用（2026-12-06）。
 
-実行順（草案）: A → B → C → D
+実行順（確定）: A → B → C → D
 
 ## lanes
 
