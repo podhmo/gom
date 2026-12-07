@@ -118,6 +118,264 @@ func TestInspectHoverDefinitionPosition(t *testing.T) {
 	}
 }
 
+func TestInspectTypeAndConstructorDeclarationNames(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "main.gom")
+	src := `package main
+
+/// Shape docs.
+type Shape =
+  | Circle Int
+
+fn main () -> Unit = ()
+`
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		name string
+		loc  string
+		kind string
+		sym  string
+	}{
+		{name: "type", loc: path + ":4:6", kind: "type", sym: "Shape"},
+		{name: "constructor", loc: path + ":5:5", kind: "ctor", sym: "Circle"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			code, out, errout := invoke("inspect", "peek-def", "--loc", tc.loc, "--json")
+			if code != 0 || errout != "" {
+				t.Fatalf("peek-def declaration = code %d stderr %q, want success; out=%s", code, errout, out)
+			}
+			var got map[string]any
+			if err := json.Unmarshal([]byte(out), &got); err != nil {
+				t.Fatalf("declaration JSON: %v\n%s", err, out)
+			}
+			if got["found"] != true {
+				t.Fatalf("declaration hit missing: %#v", got)
+			}
+			if tc.kind == "ctor" && got["type"] != "Int -> Shape" {
+				t.Fatalf("constructor declaration type = %#v, want Int -> Shape (full %#v)", got["type"], got)
+			}
+			sym, ok := got["symbol"].(map[string]any)
+			if !ok || sym["kind"] != tc.kind || sym["name"] != tc.sym {
+				t.Fatalf("symbol = %#v, want %s %s (full %#v)", sym, tc.kind, tc.sym, got)
+			}
+			def, ok := sym["definition"].(map[string]any)
+			if !ok || def["file"] != path {
+				t.Fatalf("definition = %#v, want declaration in %s", sym["definition"], path)
+			}
+		})
+	}
+}
+
+func TestInspectBatchRepeatedLocs(t *testing.T) {
+	path := writeInspectProbe(t)
+	helper := filepath.Join(filepath.Dir(path), "helper.gom")
+	useLoc := path + ":3:30"
+	declLoc := helper + ":4:4"
+
+	code, out, errout := invoke("inspect", "hover", "--loc", useLoc, "--loc", declLoc, "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("batch hover = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("batch output lines = %d, want 2:\n%s", len(lines), out)
+	}
+	var first, second map[string]any
+	if err := json.Unmarshal([]byte(lines[0]), &first); err != nil {
+		t.Fatalf("first batch JSON: %v\n%s", err, lines[0])
+	}
+	if err := json.Unmarshal([]byte(lines[1]), &second); err != nil {
+		t.Fatalf("second batch JSON: %v\n%s", err, lines[1])
+	}
+	if first["found"] != true || first["type"] != "Int -> Int -> Int" {
+		t.Fatalf("first batch response = %#v", first)
+	}
+	if second["found"] != true || second["type"] != "Int -> Int -> Int" {
+		t.Fatalf("second batch response = %#v", second)
+	}
+	loc := second["loc"].(map[string]any)
+	if loc["file"] != helper || loc["line"] != float64(4) || loc["col"] != float64(4) {
+		t.Fatalf("second loc = %#v, want %s:4:4", loc, helper)
+	}
+}
+
+func TestInspectBatchPartialMissOutputsEveryPosition(t *testing.T) {
+	path := writeInspectProbe(t)
+	code, out, errout := invoke("inspect", "hover", "--loc", path+":2:1", "--loc", path+":3:30", "--json")
+	if code != 1 || errout != "" {
+		t.Fatalf("partial batch hover = code %d stderr %q, want exit 1; out=%s", code, errout, out)
+	}
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("partial batch output lines = %d, want 2:\n%s", len(lines), out)
+	}
+	var miss, hit map[string]any
+	if err := json.Unmarshal([]byte(lines[0]), &miss); err != nil {
+		t.Fatalf("miss JSON: %v", err)
+	}
+	if err := json.Unmarshal([]byte(lines[1]), &hit); err != nil {
+		t.Fatalf("hit JSON: %v", err)
+	}
+	if miss["found"] != false || hit["found"] != true {
+		t.Fatalf("partial batch results = %#v / %#v", miss, hit)
+	}
+}
+
+func TestInspectBatchAcceptsMixedRelativeAndAbsolutePaths(t *testing.T) {
+	path := writeInspectProbe(t)
+	helper := filepath.Join(filepath.Dir(path), "helper.gom")
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	relMain, err := filepath.Rel(wd, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	code, out, errout := invoke("inspect", "hover", "--loc", relMain+":3:30", "--loc", helper+":4:4", "--json")
+	if code != 0 || errout != "" {
+		t.Fatalf("mixed-path batch = code %d stderr %q, want success; out=%s", code, errout, out)
+	}
+	if len(strings.Split(strings.TrimSpace(out), "\n")) != 2 {
+		t.Fatalf("mixed-path batch output lines wrong:\n%s", out)
+	}
+}
+
+func TestInspectBatchAcceptsSymlinkedDirectoryAlias(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"go.mod":       "module example.com/alias\n\ngo 1.27\n",
+		"pkg/main.gom": "package main\n\nfn value () -> Int = 1\n",
+	})
+	realMain := filepath.Join(dir, "pkg", "main.gom")
+	alias := filepath.Join(dir, "alias")
+	if err := os.Symlink(filepath.Dir(realMain), alias); err != nil {
+		t.Fatal(err)
+	}
+	aliasMain := filepath.Join(alias, "main.gom")
+
+	code, out, errout := invoke("inspect", "hover", "--loc", realMain+":3:4", "--loc", aliasMain+":3:4", "--json")
+	if code != 0 || strings.TrimSpace(errout) != "" {
+		t.Fatalf("directory-alias batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+	var rows []inspectResponse
+	if err := json.Unmarshal([]byte("["+strings.ReplaceAll(strings.TrimSpace(out), "\n", ",")+"]"), &rows); err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 2 || !rows[1].Found || rows[1].Loc.File != aliasMain {
+		t.Fatalf("unexpected rows: %#v", rows)
+	}
+}
+
+func TestInspectBatchAcceptsSymlinkedModuleRootAlias(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"real/go.mod":       "module example.com/rootalias\n\ngo 1.27\n",
+		"real/pkg/main.gom": "package main\n\nfn value () -> Int = 1\n",
+	})
+	realMain := filepath.Join(dir, "real", "pkg", "main.gom")
+	aliasMain := filepath.Join(dir, "alias", "pkg", "main.gom")
+	if err := os.Symlink(filepath.Join(dir, "real"), filepath.Join(dir, "alias")); err != nil {
+		t.Fatal(err)
+	}
+
+	code, out, errout := invoke("inspect", "hover", "--loc", realMain+":3:4", "--loc", aliasMain+":3:4", "--json")
+	if code != 0 || strings.TrimSpace(errout) != "" {
+		t.Fatalf("module-root alias batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+}
+
+func TestInspectBatchRejectsModuleAliasFromAnotherWorkspace(t *testing.T) {
+	t.Setenv("GOWORK", "")
+	dir := writeFiles(t, map[string]string{
+		"ws1/go.work":           "go 1.27\n\nuse ./real\n",
+		"ws1/real/go.mod":       "module example.com/wsalias\n\ngo 1.27\n",
+		"ws1/real/pkg/main.gom": "package main\n\nfn value () -> Int = 1\n",
+		"ws2/go.work":           "go 1.27\n\nuse ./alias\n",
+	})
+	realMain := filepath.Join(dir, "ws1", "real", "pkg", "main.gom")
+	alias := filepath.Join(dir, "ws2", "alias")
+	if err := os.Symlink(filepath.Join(dir, "ws1", "real"), alias); err != nil {
+		t.Fatal(err)
+	}
+
+	code, out, errout := invoke("inspect", "hover", "--loc", realMain+":3:4", "--loc", filepath.Join(alias, "pkg", "main.gom")+":3:4", "--json")
+	if code != 2 || out != "" || !strings.Contains(errout, "not in the package unit") {
+		t.Fatalf("cross-workspace alias batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+}
+
+func TestInspectBatchRejectsDirectoryAliasOutsideTargetModule(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"mod/go.mod":       "module example.com/one\n\ngo 1.27\n",
+		"mod/pkg/main.gom": "package main\n\nfn value () -> Int = 1\n",
+		"other/go.mod":     "module example.com/two\n\ngo 1.27\n",
+	})
+	realMain := filepath.Join(dir, "mod", "pkg", "main.gom")
+	alias := filepath.Join(dir, "other", "alias")
+	if err := os.Symlink(filepath.Dir(realMain), alias); err != nil {
+		t.Fatal(err)
+	}
+
+	code, out, errout := invoke("inspect", "hover", "--loc", realMain+":3:4", "--loc", filepath.Join(alias, "main.gom")+":3:4", "--json")
+	if code != 2 || out != "" || !strings.Contains(errout, "not in the package unit") {
+		t.Fatalf("cross-module directory-alias batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+}
+
+func TestInspectBatchResolvesDotDotAfterSymlinks(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"go.mod":         "module example.com/dotdot\n\ngo 1.27\n",
+		"main.gom":       "package main\n\nfn value () -> Int = 1\n",
+		"other/main.gom": "package other\n\nfn value () -> Int = 2\n",
+	})
+	if err := os.Mkdir(filepath.Join(dir, "other", "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(dir, "other", "sub"), filepath.Join(dir, "link")); err != nil {
+		t.Fatal(err)
+	}
+	realMain := filepath.Join(dir, "main.gom")
+	throughLink := filepath.Join(dir, "link") + "/../main.gom"
+
+	code, out, errout := invoke("inspect", "hover", "--loc", realMain+":3:4", "--loc", throughLink+":3:4", "--json")
+	if code != 2 || out != "" || !strings.Contains(errout, "not in the package unit") {
+		t.Fatalf("symlink dotdot batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+}
+
+func TestInspectBatchRejectsSymlinkedFileFromAnotherPackage(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"one/main.gom": "package one\n\nfn value () -> Int = 1\n",
+		"two/go.mod":   "module example.com/two\n\ngo 1.27\n",
+	})
+	one := filepath.Join(dir, "one", "main.gom")
+	two := filepath.Join(dir, "two", "main.gom")
+	if err := os.Symlink(one, two); err != nil {
+		t.Fatal(err)
+	}
+
+	code, out, errout := invoke("inspect", "hover", "--loc", one+":3:4", "--loc", two+":3:4", "--json")
+	if code != 2 || out != "" || !strings.Contains(errout, "not in the package unit") {
+		t.Fatalf("symlinked cross-package batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+}
+
+func TestInspectBatchRejectsPositionOutsidePackageUnit(t *testing.T) {
+	path := writeInspectProbe(t)
+	otherDir := t.TempDir()
+	other := filepath.Join(otherDir, "other.gom")
+	if err := os.WriteFile(other, []byte("package main\n\nfn main () -> Unit = ()\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("inspect", "hover", "--loc", path+":3:30", "--loc", other+":3:1", "--json")
+	if code != 2 || out != "" || !strings.Contains(errout, "not in the package unit") {
+		t.Fatalf("outside-unit batch = code %d stdout %q stderr %q", code, out, errout)
+	}
+}
+
 func TestInspectPositionOutsideFile(t *testing.T) {
 	path := writeInspectProbe(t)
 	code, _, errout := invoke("inspect", "hover", "--loc", path+":99:1", "--json")

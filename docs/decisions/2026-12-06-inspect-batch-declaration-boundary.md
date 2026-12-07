@@ -1,6 +1,6 @@
 # `gom inspect`はdeclaration hitとbatch exact-position inspectへ広げ、reference searchはwrapperへ残す
 
-- 状態: 採用（wave98 lane D調査 — 実装は別lane、[検証](../sketch/2026-12-06-wave98-lane-d-navigation-boundary-verify.md)）
+- 状態: 採用（wave98 lane D調査[検証](../sketch/2026-12-06-wave98-lane-d-navigation-boundary-verify.md)、wave99 lane B実装[検証](../sketch/2026-12-06-wave99-lane-b-inspect-batch-verify.md)）
 - 日付: 2026-12-06
 - 関連: [gom-inspect-reference-index-boundary](2026-12-03-gom-inspect-reference-index-boundary.md)、[gom-ide-vertical-slice](2026-12-01-gom-ide-vertical-slice.md)
 
@@ -44,3 +44,7 @@ workspace references/queryはagent体験としては強いが、dependents列挙
 - batchのwire schema（repeated flagまたはJSONL入力、per-position output、一部miss時のexit semantics）は実装laneで最小形に決める。ただしsymbol名を受け取ってcompiler側がoccurrenceを探す形にはしない
 - gom-usecases wrapperはbatch対応へ内部実装を寄せられるが、lexical scanとresult presentationは残る
 - native reference indexは引き続き持たない。wrapper運用でも精度や性能が不足する具体的workflowが集まったら再評価する
+
+## 実装メモ（wave99 lane B）
+
+batch wire schemaはrepeated `--loc FILE:LINE:COL`とする。positionsは先頭fileを含む同じpackage unit内に限り、1回のcompileでinput順に検査する。出力はpositionごと1 objectのJSON Linesで、各objectは入力を示す`loc`を持つ。single `--loc`も長さ1の同じ形であり、従来objectへ`loc` fieldが加わるだけに留める。いずれかのpositionがmissまたは`peek-def`でdefinitionなしでも全positionを出力し、exit 1を返す。usage/input errorは従来どおりexit 2で、batch出力を始めない。
