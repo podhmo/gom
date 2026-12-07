@@ -34,3 +34,6 @@
   解消: existing public memberのhidden type参照をE0006で止め、new public type draftだけをW0007 suppressionへ限定した。type/type alias/fn/let/@method fn、stdout/write modeをCLI testで固定（[検証](sketch/2026-12-06-wave99-lane-a-private-reference-error-verify.md)）。
 - [ ] **複数名を束縛するtop-level `let`ではexact private claimがmember単位で適用されない**: interface生成は`let (a, b)`を`a`/`b`ごとの`let` memberへ展開するが、regenerationのprivate claim判定は単一名`let`だけを見る。E0006のrepairで参照memberを隠す場合、複数名`let`は単一`let`へ分けるか参照先typeを公開する必要がある。wave99 lane AではE0006検出だけをmember単位へ修正。
   [spec](spec.md) / [実装](../internal/iface/draft.go) / [検証](sketch/2026-12-06-wave99-lane-a-private-reference-error-verify.md)
+- [x] **all-native `Result`のnative struct equalityがinactive payloadまで比較する**: specのstructural equalityでは`Ok`/`Err`のactive payloadだけが意味を持つが、生成コードはflat structの`Value`と`Error`両方を`==`で比較し、Go callerがinactive fieldを変えたvalid `Result`で不一致になりえた。wave99 lane E reviewで確認。
+  [spec](spec.md) / [実装](../internal/lower/equal.go) / [decision](decisions/2026-12-06-result-equality-active-payload.md)
+  解消: builtin `Result`はpayloadが全てnativeでもgenerated comparatorへ下ろし、tagとactive payloadだけを比較するようにした。stdlib generated artifactsを再生成（[検証](sketch/2026-12-06-wave99-lane-e-named-primitive-equality-verify.md)）。

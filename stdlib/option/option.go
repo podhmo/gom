@@ -280,3 +280,17 @@ func TraverseResult[A, B, E any](f func(A) result.Result[B, E], o Option[A]) res
 	}
 //line stdlib/option/option.gom:80
 }
+
+//line stdlib/option/option.gom:117
+func gomEq1932b3742(a, b result.Result[Option[int64], string]) bool {
+//line stdlib/option/option.gom:117
+	return a.Tag() == b.Tag() && (a.Tag() != result.ResultTagOk || a.Value == b.Value) && (a.Tag() != result.ResultTagErr || a.Error == b.Error)
+//line stdlib/option/option.gom:117
+}
+
+//line stdlib/option/option.gom:124
+func gomEq2932b3742(a, b result.Result[int64, string]) bool {
+//line stdlib/option/option.gom:124
+	return a.Tag() == b.Tag() && (a.Tag() != result.ResultTagOk || a.Value == b.Value) && (a.Tag() != result.ResultTagErr || a.Error == b.Error)
+//line stdlib/option/option.gom:124
+}

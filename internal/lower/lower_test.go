@@ -2,6 +2,7 @@ package lower
 
 import (
 	"fmt"
+	gotypes "go/types"
 	"strings"
 	"testing"
 
@@ -2320,6 +2321,22 @@ func TestEqLowering(t *testing.T) {
 		t.Fatalf("List != lowered to %#v, want negated EqCall", fnDeclOf(t, out, 0).Fn.Body.Tail)
 	}
 
+	// Result's flat representation carries the inactive payload as an
+	// exported Go field, so even all-native payloads need the generated
+	// tag-plus-active-payload comparator.
+	resT := types.Result(types.Int, types.String)
+	resX := vsym("x", resT)
+	resY := vsym("y", resT)
+	resEq := &check.Binary{Base: b(types.Bool), Op: syntax.BinEq,
+		X: vr(resX, resT), Y: vr(resY, resT)}
+	out = mustLower(t, decl("f",
+		[]check.Param{param(vpat(resX, resT)), param(vpat(resY, resT))},
+		resEq, nil))
+	eq, ok = fnDeclOf(t, out, 0).Fn.Body.Tail.(*core.Equal)
+	if !ok || eq.How.Kind != core.EqCall || eq.How.Fn.Plan.Kind != core.EqResult {
+		t.Fatalf("Result == lowered to %#v, want result comparator call", fnDeclOf(t, out, 0).Fn.Body.Tail)
+	}
+
 	// A tuple of scalars is a comparable Go struct — native ==.
 	tt := &types.Tuple{Elems: []types.Type{types.Int, types.String}}
 	tx := vsym("x", tt)
@@ -2369,6 +2386,45 @@ func TestEqLowering(t *testing.T) {
 	if !ok || eq.How.Kind != core.EqRuntime {
 		t.Fatalf("undeclared record == lowered to %#v, want runtime fallback",
 			fnDeclOf(t, out, 0).Fn.Body.Tail)
+	}
+}
+
+func TestEqGoNamedBasicUsesNativeComparison(t *testing.T) {
+	duration := &types.Go{Ref: types.NamedRef{Path: "time", Name: "Duration"}}
+	xs := vsym("x", duration)
+	ys := vsym("y", duration)
+	eqExpr := &check.Binary{Base: b(types.Bool), Op: syntax.BinEq,
+		X: vr(xs, duration), Y: vr(ys, duration)}
+	f := &check.File{Sp: sp, Package: "p", PkgSp: sp,
+		Decls: []check.Decl{decl("f",
+			[]check.Param{param(vpat(xs, duration)), param(vpat(ys, duration))},
+			eqExpr, nil)}}
+	out, diags := File(f, &Env{GoUnderlyingKind: func(t types.Type) (gotypes.BasicKind, bool) {
+		return gotypes.Int64, true
+	}})
+	if out == nil {
+		t.Fatal("File returned nil")
+	}
+	for _, d := range diags {
+		t.Fatalf("unexpected diagnostic: %v", d)
+	}
+	eq, ok := fnDeclOf(t, out, 0).Fn.Body.Tail.(*core.Equal)
+	if !ok || eq.How.Kind != core.EqNative {
+		t.Fatalf("named basic Go type == lowered to %#v, want native core.Equal", fnDeclOf(t, out, 0).Fn.Body.Tail)
+	}
+
+	out, diags = File(f, &Env{GoUnderlyingKind: func(t types.Type) (gotypes.BasicKind, bool) {
+		return gotypes.Invalid, false
+	}})
+	if out == nil {
+		t.Fatal("File returned nil")
+	}
+	for _, d := range diags {
+		t.Fatalf("unexpected diagnostic: %v", d)
+	}
+	eq, ok = fnDeclOf(t, out, 0).Fn.Body.Tail.(*core.Equal)
+	if !ok || eq.How.Kind != core.EqRuntime {
+		t.Fatalf("opaque Go type == lowered to %#v, want runtime fallback", fnDeclOf(t, out, 0).Fn.Body.Tail)
 	}
 }
 

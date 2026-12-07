@@ -259,3 +259,10 @@ func Iter[A, E any](f func(A) struct{}, r Result[A, E]) struct{} {
 	}
 //line stdlib/result/result.gom:61
 }
+
+//line stdlib/result/result.gom:96
+func gomEq168abbcd6(a, b Result[int64, string]) bool {
+//line stdlib/result/result.gom:96
+	return a.Tag() == b.Tag() && (a.Tag() != ResultTagOk || a.Value == b.Value) && (a.Tag() != ResultTagErr || a.Error == b.Error)
+//line stdlib/result/result.gom:96
+}
