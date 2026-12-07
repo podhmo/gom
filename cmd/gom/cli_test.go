@@ -3417,6 +3417,156 @@ type Exposed =
 	}
 }
 
+func TestInfoExistingPublicPrivateReferenceConflict(t *testing.T) {
+	prior := `package lib
+
+//gom:private type Hidden
+
+type Exposed =
+  | ExposedHidden Hidden
+
+fn use_hidden (h: Hidden) -> Int
+
+type alias HiddenAlias = Hidden
+
+let hidden_default : Hidden
+
+@method
+fn (w: Worker) use_hidden_method (h: Hidden) -> Int
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Hidden = { value: Int }
+
+type Worker = { value: Int }
+
+type Exposed =
+  | ExposedHidden Hidden
+
+fn use_hidden (h: Hidden) -> Int = h.value
+
+type alias HiddenAlias = Hidden
+
+let hidden_default: Hidden = { value = 1 }
+
+@method
+fn (w: Worker) use_hidden_method (h: Hidden) -> Int = h.value
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0006"+`"`) {
+		t.Fatalf("existing-public private-reference error missing: %q", errout)
+	}
+	for _, member := range []string{"Exposed", "use_hidden", "HiddenAlias", "hidden_default", "use_hidden_method"} {
+		if !strings.Contains(errout, `"member":"`+member+`"`) {
+			t.Fatalf("conflict for %s missing: %q", member, errout)
+		}
+	}
+	if strings.Contains(errout, `"code":"`+"W0007"+`"`) {
+		t.Fatalf("existing public member used new-draft suppression warning: %q", errout)
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("write mode updated .gomi despite conflict:\n%s", got)
+	}
+}
+
+func TestInfoExistingPublicPrivateReferenceConflictMultiLet(t *testing.T) {
+	prior := `package lib
+
+//gom:private type Hidden
+
+let hidden_default : Hidden
+let hidden_other : Hidden
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Hidden = { value: Int }
+
+let (hidden_default, hidden_other) = ({ value = 1 }, { value = 2 })
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	for _, member := range []string{"hidden_default", "hidden_other"} {
+		if !strings.Contains(errout, `"member":"`+member+`"`) {
+			t.Fatalf("conflict for %s missing: %q", member, errout)
+		}
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("write mode updated .gomi despite multi-let conflict:\n%s", got)
+	}
+}
+
+func TestInfoAbstractPublicTypeDoesNotConflictWithPrivateReference(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Hidden = { value: Int }
+
+type Exposed =
+  | ExposedHidden Hidden
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private type Hidden
+
+//gom:abstract Exposed
+type Exposed
+`,
+	})
+
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if strings.Contains(errout, `"code":"`+"E0006"+`"`) || strings.Contains(errout, `"code":"`+"W0007"+`"`) {
+		t.Fatalf("abstract public type caused a private-reference diagnostic: %q", errout)
+	}
+	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+	if !strings.Contains(text, "//gom:abstract Exposed\ntype Exposed") {
+		t.Fatalf("abstract public type was not carried:\n%s", text)
+	}
+}
+
+func TestInfoExistingPublicPrivateReferenceConflictStdout(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Hidden = { value: Int }
+
+fn use_hidden (h: Hidden) -> Int = h.value
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private type Hidden
+
+fn use_hidden (h: Hidden) -> Int
+`,
+	})
+
+	code, out, errout := invoke("info", "-o", "-", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info -o -: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0006"+`"`) || !strings.Contains(errout, `"member":"use_hidden"`) {
+		t.Fatalf("stdout-mode conflict diagnostic missing: %q", errout)
+	}
+	if out != "" {
+		t.Fatalf("stdout-mode emitted a draft despite conflict: %q", out)
+	}
+}
+
 func readFile(t *testing.T, path string) string {
 	t.Helper()
 	b, err := os.ReadFile(path)
