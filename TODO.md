@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **複数名top-level `let`のexact private claimをmember単位で扱う** — interface生成が`let (a, b)`を`a`/`b`ごとのmemberへ展開するのに合わせ、regenerationのprivate claim判定もbound member単位へ寄せる。E0006 repairで複数名`let`を単一`let`へ分けなくてよい形をCLI testで固定する（wave99 lane A残件、[implementation gap](docs/implementation-gaps.md)）
+- [ ] **複数名top-level `let`のexact private claimをmember単位で扱う** — interface生成が`let (a, b)`を`a`/`b`ごとのmemberへ展開するのに合わせ、regenerationのprivate claim判定もbound member単位へ寄せる。E0006 repairで複数名`let`を単一`let`へ分けなくてよい形をCLI testで固定する（wave100 lane A採択、[prompts](docs/sketch/2026-12-06-wave100-prompts.md)、[implementation gap](docs/implementation-gaps.md)）
 
 
 ### examples
