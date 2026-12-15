@@ -30,7 +30,6 @@
 
 - intrinsic inspection surfaceの均一化 — `gom info Go.Map`などは出るが`gom info Go`や`Go.Func1`は`stat ... no such file or directory`になり、`Go.funcN`/`Go.fnN` adapterのdiscoveryに失敗する。pseudo-packageやgenerated intrinsicをinfo surfaceに載せるかは未決（[観測](sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
 - `.gomi` diffのpublic/private noise分離 — public API変更とprivate claim noiseが混ざり、大規模コードのreviewで読み分けが必要。表示/生成を分ける最小方針は未決。internal type追加時のclaim忘れとfn/let exact claim driftは観測入力だが、name-only durable claimの再検討は含めない（post-v0.1.0候補、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
-- `gom version` / release binary version 導線 — `gom version` を追加するか、unknown command / help から `go version -m` へ誘導するだけにするかは未決。install 手順の PATH 明示は TODO の DOC-MIG-BOOT-1（[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - `gom fmt` 成功 summary の attribution / quiet 方針 — machine-readable summary に command / phase を含めるか、`fmt` 成功時を消せる `-q` を付けるか、text format の成功表現を変えるかは未決。chained command で fmt 成功と後続 error が混ざる観測あり（[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - concept discovery の `nil` / empty slice coverage — `gom explain --concept nil` が使われた需要実証がある一方、canonical docs と catalog 上限の関係、alias / keyword 追加で足りるか、新規 concept が必要か、zero-hit search を warning にするかは未決。[concept catalog decision](decisions/2026-12-05-concept-discovery-evidence-criteria.md) の基準へ照らして判断する（[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 
