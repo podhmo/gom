@@ -1,7 +1,7 @@
 package main
 
-import go "bufio"
 import go "fmt"
+import go "io"
 import go "os"
 
 fn lookup (name: String) -> String = {
@@ -9,29 +9,26 @@ fn lookup (name: String) -> String = {
   if ok { value } else { "" }
 }
 
-fn expand_line (line: String) -> String = os.Expand (line, Go.func1 lookup)
+fn expand_text (text: String) -> String = os.Expand (text, Go.func1 lookup)
 
-fn loop (s: Ptr bufio.Scanner) -> Result Unit GoError = if s.Scan () {
-  ignore fmt.Println (expand_line (s.Text ()))
-  loop s
-} else {
-  match s.Err () {
-    Ok _ -> Ok ()
-    Err e -> Err e
-  }
+fn expand_stdin () -> Result Unit GoError = {
+  let data = try io.ReadAll os.Stdin
+  ignore try fmt.Fprint (os.Stdout, expand_text (Go.conv data : String))
+  Ok ()
 }
 
 fn main () -> Unit = {
-  match loop (bufio.NewScanner os.Stdin) {
+  match expand_stdin () {
     Ok _ -> ()
     Err e -> { ignore fmt.Fprintln (os.Stderr, "envsub: ${e.Error ()}"); ignore os.Exit 1; () }
   }
 }
 
-test "expand_line" {
+test "expand_text" {
   try os.Setenv ("ENVSUB_TEST", "yes")
   let d = '$'
   let input = "x ${d}{ENVSUB_TEST} ${d}ENVSUB_TEST ${d}${d}"
-  assert_eq (expand_line input) "x yes yes "
+  assert_eq (expand_text input) "x yes yes "
+  assert_eq (expand_text "a\r\nb") "a\r\nb"
   Ok ()
 }
