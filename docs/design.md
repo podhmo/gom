@@ -196,6 +196,8 @@ type-test implementability のように「不明」と「反証」を区別す�
 
 `Go.Any`（Go の `any`）の境界も同じ物質化の形を取る: `conformExpr` は `Go.Any` want への適合を `Ascribe{Conv: true}` で包み、lower は `ConvBoxAny`（`any(x)`、数値は `convBoxSrc` で Gom 表現へ先に物質化）を emit する。ボックスが Core の型として残るので、`-> Go.Any` の宣言結果や `.gomi` の `let x : Go.Any` は `d.Body.Tail.Type()` 経由で宣言型をそのまま拾う（`var X any`）。型引数位置では受理ではなくインスタンス化の選択になる — check の `unify`（値スロット判定）と `unifySub`（構造判定）を分け、`Option Go.Any` 型のもとでは ctor の未解決 meta を `Go.Any` に bind して `Option[any]` の合成を組み立て、concrete な `Option Int` は Go ジェネリックの型不変性どおりに拒否する（[decision](decisions/2026-11-06-go-any-conformance-materialize.md)）。
 
+method-less な Go defined func typeの境界でも、raw `Go.FuncN` から nominal handle への適合は型付きASTへ残す。`conformExpr` は non-conversion `Ascribe` でexpected typeを運び、lowerはそのペアを `core.ConvNamed`（`pkg.F(x)`）へ落とす。Go call引数のようにascriptionを通らない経路では `goConvKindOf` が同じdirectionを `ConvNamed` と判定する。逆方向（named handleからraw `Go.FuncN`）もexplicitなexpected typeでは `(func(...))(x)` をemitしてCoreの静的型を合わせるが、Go call境界ではassignabilityで足りるためnodeを増やさない。container型そのものの比較はinvariantなので、この変換は値位置だけに閉じる（[decision](decisions/2026-12-16-defined-func-implicit-conversion.md)）。
+
 検証と範囲は [HTTP boundary](sketch/2026-11-03-go-http-boundary-verification.md)、決定は [Go interface assignment and fields](decisions/2026-11-03-go-interface-assignment-and-fields.md)。
 
 ### 2.6 Builtin type identity

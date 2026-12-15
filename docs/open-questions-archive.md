@@ -160,6 +160,8 @@
 
 - [x] imported Gom packageのgeneric ADTがtype-only useだけに現れる場合のconstructor metadata overlayを出せるようにするか: wave78 lane M1の残件。type declaration fieldにだけ現れconstructor useがない場合、unit内でowner variant payload shapeを再構成できずoverlayを出せない（schemaはdefining packageのregistrationから見える）。同じconcrete instantiationのproduction重複emitと長い1行registrationはwave81 lane Fで解消。goastではtype-only不足はconcrete `Option` instantiationが同unit内にあったため未観測（[goast適用結果](https://github.com/podhmo/gom/blob/bdcf03592d5f9202bb1c5d118bd6e86eea4a1767/docs/sketch/ja/2026-12-03-goast-main-update-fit.md)、[wave81 lane F検証](sketch/2026-12-03-wave81-lane-f-adt-metadata-emit-verify.md)）。wave82 lane Bで採用・実装済み（[wave82 lane B検証](sketch/2026-12-03-wave82-lane-b-imported-adt-overlay-verify.md)、[decision](decisions/2026-12-03-imported-adt-type-only-overlay.md)）
 
+- [x] variadic defined function type への暗黙変換 — **決着**: raw `Go.FuncN`からmethod-less defined func typeへのimplicit conversionを値位置へ実装。variadic要素・通常引数・annotation/binding・record field・returnを対象にし、container型自体はinvariant、method-bearing defined func typeはexplicit `Go.conv`に残す（wave102 lane D1、[decision](decisions/2026-12-16-defined-func-implicit-conversion.md)、[検証](sketch/2026-12-16-wave102-lane-d1-defined-func-conv-verify.md)）
+
 - [x] 空で非 nil な `Go.Slice` の生成 API — **決着**: `Go.Slice.empty ()` を採用。element typeは`Go.Map.make ()`と同じく期待型から推論し、capacity指定とempty literal構文は持たない（wave102 lane E1、[decision](decisions/2026-12-16-go-slice-empty.md)、[検証](sketch/2026-12-16-wave102-lane-e1-go-slice-empty-verify.md)）
 
 ### 最適化
