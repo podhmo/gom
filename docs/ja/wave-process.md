@@ -141,6 +141,11 @@ Gom の開発は「wave」という単位で回す。1 wave = 複数 lane（細�
   拾えないため、「対象外」の一言だけで済ませない。ただし
   仕様・実装・文書のずれは AGENTS.md どおり発見時に
   `docs/implementation-gaps.md` へ即時登録する。
+- workaround の寿命や実装候補を判定する evidence/audit lane は、その
+  workaround を詳細化する docs lane より先に置く。逆順になった場合でも、
+  次 wave の prompts に実装/decision候補として入りそうな制約へ詳細な
+  暫定 workaround docs は書かない。実装後にも残る制約だけを docs 化し、
+  途中で方針が変わった lane は `[-]` の部分完了として扱う。
 
 ### 4. 締め作業（lane ではない独立作業）
 
