@@ -347,6 +347,8 @@ func TestLexerDiagnostics(t *testing.T) {
 		{"bad escape", `"\q"`, "E0104", "invalid escape sequence"},
 		{"bad escape at EOF", `"\`, "E0104", "invalid escape sequence"},
 		{"bad unicode escape", `"\u{ZZZ}"`, "E0104", "invalid escape sequence"},
+		{"surrogate unicode escape", `"\uD800"`, "E0104", "Unicode range"},
+		{"surrogate braced unicode escape", `"\u{D800}"`, "E0104", "Unicode range"},
 		{"char bad escape", `'\q'`, "E0104", "invalid escape sequence"},
 		{"unterminated char", `'a`, "E0101", "character literal"},
 		{"empty char", `''`, "E0101", "empty character literal"},

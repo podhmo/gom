@@ -424,18 +424,24 @@ func (l *lexer) scanEscape() {
 				return
 			}
 			l.pos++ // '}'
-			if value > utf8.MaxRune {
+			if !utf8.ValidRune(rune(value)) {
 				l.err(start, l.pos, "E0104",
 					"escape sequence is outside the Unicode range")
 			}
 			return
 		}
+		value := 0
 		for range 4 {
 			if l.pos >= len(l.src) || !isHexDigit(l.src[l.pos]) {
 				l.err(start, l.pos, "E0104", "invalid escape sequence")
 				return
 			}
+			value = value*16 + hexVal(l.src[l.pos])
 			l.pos++
+		}
+		if !utf8.ValidRune(rune(value)) {
+			l.err(start, l.pos, "E0104",
+				"escape sequence is outside the Unicode range")
 		}
 		return
 	default:
