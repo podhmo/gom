@@ -127,6 +127,16 @@ wrap; Gom values still box as before.
   with an interface underlying type is rejected at check time (Go
   methods cannot use that receiver base type); use a multi-field
   record wrapper there.
+  Inside the same package, call the emitted plain Gom function
+  (`file_path c name`), not method syntax. A cross-package Gom caller
+  does not get receiver-method syntax for the emitted Go method, and the
+  method is not automatically part of the `.gomi` call surface. When the
+  operation itself may be public, declare the `@method` fn's ordinary
+  signature in `.gomi`; consumers then call `pkg.file_path c name`. Use
+  a thin exported wrapper only when the public name/signature should
+  differ or the method body should stay private (receiver-method syntax
+  and automatic method export remain open questions, gom#673). Keep the
+  wrapper narrow rather than duplicating the method implementation.
   `Result _ GoError` returns are allowed and unwrap —
   `Result T GoError` emits `(T, error)`, `Result Unit GoError` /
   `Result (Option T) GoError` emit `error`/`(T, error)`, covering
