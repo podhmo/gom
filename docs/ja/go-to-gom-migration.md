@@ -115,7 +115,7 @@ fn status (count: Int) (closing: Bool) -> String = if count == 0 { "idle" } else
 }
 ```
 
-初回はテスト用 runtime の依存まで取得する。`go mod tidy` は生成後に実行する。Go からまだ参照されていない依存は整理時に消えるため、次の段階で初めて Gom の `test` を足す場合も `go get` から実行する。
+初回はテスト用 runtime の依存まで取得する。`go mod tidy` は生成後に実行する。Go からまだ参照されていない依存は整理時に消えるため、次の段階で初めて Gom の `test` を足す場合も `go get` から実行する。取得前に `gom test` を実行した場合は、E0001 が `missing go.sum entry for github.com/google/go-cmp/cmp` と実行すべき `go get github.com/podhmo/gom/rt/testutil@...` コマンドを報告する — 表示されたコマンドをその module で実行して再試行する。
 
 ```sh
 go get github.com/podhmo/gom/rt/testutil@v0.1.0

@@ -77,9 +77,13 @@ Type-error clues added by the current checker:
 - `kind` values per command: `diagnostic` + `summary` everywhere;
   `build` adds `outputs` in summary; `fmt --check` adds
   `unformatted`; `test` adds `test`; `fix` adds `applied`.
-- Go toolchain failures on generated code come back mapped to `.gom`
-  positions with `"source": "go"` (E0001) — almost always a compiler
-  bug, not your bug.
+- Go toolchain failures come back with `"source": "go"` (E0001). Many are
+  compiler bugs, but module-resolution failures are actionable consumer
+  setup errors. A missing checksum is reported as
+  `missing go.sum entry for PACKAGE` plus the exact `go get ...`
+  command, and the JSON diagnostic carries `missing_package`,
+  `imported_by` when known, and `add_command`; run that command in the
+  consuming module and retry.
 
 When `gom test` fails before any test binary runs (for example because
 `go test` cannot load the package), `-format text` includes the captured
