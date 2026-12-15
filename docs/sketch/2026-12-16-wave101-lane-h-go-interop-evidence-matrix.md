@@ -117,7 +117,7 @@ exit 1
 E0803: `assert_eq` may only be used inside a test block
 ```
 
-lane Fで追加したcanonical pattern（helperは値/Bool/Resultを返し、test blockでassert）は `skills` testでcompile検証済み。
+値/Bool/Resultを返し、test blockでassertするcanonical patternはprobeでcompile確認した。なお最終lane Fでは、#671を修正候補とする判断によりこの暫定workaroundはdocs化していない。
 
 論点:
 
@@ -213,12 +213,12 @@ func (c *Config) FilePath(name string) (string, error)
 1. **#672の分割**: 単一escape hatchではなく、各互換性要求のsupport/non-goalを個別に決める。まず分割しないと他issueと複雑性を比較できない
 2. **#668のimplicit conversion scope**: checker/lowering不整合の意味もあるため、raw func → defined funcをvariadic限定で許すか、一般assignabilityとして扱うか、現行`Go.conv`必須を明示仕様化するかを決める
 3. **#670の小さいconstructor API**: demandと実害は明確。`Go.Slice.empty`/`make`/literalのsurfaceだけ独立して決められる
-4. **#669/#671/#673のdocs-first評価**: workaroundは存在する。追加実装する場合もそれぞれ別decisionにし、#673はmethod syntaxが必要かどうかへ論点を絞る
+4. **#669/#671/#673の個別評価**: workaroundは存在する。#669/#673はdocs-firstでよいが、#671はcomplexityが高くても修正需要が強いならimplementation candidateとして扱う。追加実装する場合もそれぞれ別decisionにし、#673はmethod syntaxが必要かどうかへ論点を絞る
 
 この順序は採否決定ではない。evidence matrix化の結果、混在していた要求を独立に判断できる単位へ分けたものである。
 
 ## docsで済む残り
 
-- lane Fで `Go.conv`、nil/empty slice、cross-package wrapper/export、E0420/E0803 workaroundはguideへ同期済み
+- lane Fではcross-package `@method` exportとE0420 workaroundだけをguideへ残し、修正候補である`Go.conv`、nil/empty slice、E0803の暫定workaround docsは外した
 - それでも残るのは、strict Go API互換（#672）、empty non-nil constructor不在（#670）、暗黙変換ergonomics（#668）のようなdocsでは消えない差
 - #669/#671/#673は現行制約を受け入れるならdocsでかなり進めるが、workaround costを減らすには言語/ツール変更が要る
