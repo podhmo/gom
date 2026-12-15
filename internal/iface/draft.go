@@ -366,6 +366,7 @@ decls:
 		var lines []string
 		memberName := ""
 		var memberNames []string
+		memberLineMap := map[string][]string{}
 		valueMember := false
 		var typeBody check.TypeBody
 		switch decl := decl.(type) {
@@ -399,7 +400,9 @@ decls:
 				memberName = names[0]
 			}
 			for _, name := range names {
-				lines = append(lines, d.letMember(name, typed[name])...)
+				memberLines := d.letMember(name, typed[name])
+				memberLineMap[name] = memberLines
+				lines = append(lines, memberLines...)
 			}
 		case *syntax.TypeDecl:
 			if decl.Name == nil {
@@ -421,49 +424,52 @@ decls:
 		if len(lines) == 0 {
 			continue
 		}
-		canonicalDeclaration := declarationLines(lines)
-		lines = d.carriedPriorSpelling(memberName, lines)
-		// An explicit public declaration wins over a contradictory
-		// private claim, but the drop is reported: the prior interface
-		// then holds both public and private intent for one member.
-		// Hidden members keep the imports they render with: the private
-		// directive quotes those qualifiers, and the next scan needs the
-		// same import table to canonicalize them.
-		if memberName != "" {
-			if claim, ok := d.private[memberName]; ok {
-				declaration := canonicalDeclaration
-				if d.priorMembers[memberName] {
-					d.droppedPrivate = append(d.droppedPrivate, DroppedPrivateClaim{
-						Name:              memberName,
-						Text:              claim.text,
-						Declaration:       declaration,
-						Offset:            claim.offset,
-						ContradictsPublic: true,
-					})
-				} else if claim.durableType && !valueMember {
-					d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
+		if len(memberNames) > 1 {
+			wroteMember := false
+		memberLoop:
+			for _, name := range memberNames {
+				memberLines := memberLineMap[name]
+				if len(memberLines) == 0 {
 					continue
-				} else if claim.canon == canonicalPrivateText(declaration, d.currentAliases()) {
-					d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
-					continue
-				} else {
-					repaired := d.repairPrivate
-					d.droppedPrivate = append(d.droppedPrivate, DroppedPrivateClaim{
-						Name:        memberName,
-						Text:        claim.text,
-						Declaration: declaration,
-						Offset:      claim.offset,
-						Repaired:    repaired,
-					})
-					if repaired {
-						d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declaration))
-						continue
+				}
+				canonicalMemberDeclaration := declarationLines(memberLines)
+				renderedLines := d.carriedPriorSpelling(name, memberLines)
+				if d.hideByPrivateClaim(name, canonicalMemberDeclaration, valueMember, false) {
+					continue memberLoop
+				}
+				if refs := d.privateMemberReferences(name, nil); len(refs) > 0 && d.priorMembers[name] {
+					for _, ref := range refs {
+						d.conflicts = append(d.conflicts, PrivateReferenceConflict{Member: name, Reference: ref, Span: decl.Span()})
 					}
 				}
-			} else if valueMember && d.priorMembers != nil && !d.priorMembers[memberName] {
-				d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declarationLines(lines)))
-				continue
+				if !wroteMember {
+					writeDoc(w, declDoc(decl))
+					wroteMember = true
+				}
+				if len(d.unknownMember[name]) > 0 {
+					if d.unknownUsed == nil {
+						d.unknownUsed = map[string]bool{}
+					}
+					d.unknownUsed[name] = true
+				}
+				for _, l := range d.unknownMember[name] {
+					w.WriteString(l)
+					w.WriteByte('\n')
+				}
+				for _, l := range renderedLines {
+					w.WriteString(l)
+					w.WriteByte('\n')
+				}
 			}
+			if wroteMember {
+				w.WriteByte('\n')
+			}
+			continue decls
+		}
+		canonicalDeclaration := declarationLines(lines)
+		lines = d.carriedPriorSpelling(memberName, lines)
+		if memberName != "" && d.hideByPrivateClaim(memberName, canonicalDeclaration, valueMember, true) {
+			continue
 		}
 		for _, name := range memberNames {
 			if refs := d.privateMemberReferences(name, typeBody); len(refs) > 0 {
@@ -496,6 +502,53 @@ decls:
 		}
 		w.WriteByte('\n')
 	}
+}
+
+// hideByPrivateClaim applies one member's private visibility claim.
+// An explicit public declaration wins over a contradictory private claim,
+// but the drop is reported: the prior interface then holds both public and
+// private intent for one member. Hidden members keep the imports they render
+// with: the private directive quotes those qualifiers, and the next scan
+// needs the same import table to canonicalize them.
+func (d *drafter) hideByPrivateClaim(name, declaration string, valueMember, usePrivateDefault bool) bool {
+	if claim, ok := d.private[name]; ok {
+		if d.priorMembers[name] {
+			d.droppedPrivate = append(d.droppedPrivate, DroppedPrivateClaim{
+				Name:              name,
+				Text:              claim.text,
+				Declaration:       declaration,
+				Offset:            claim.offset,
+				ContradictsPublic: true,
+			})
+			return false
+		}
+		if claim.durableType && !valueMember {
+			d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
+			return true
+		}
+		if claim.canon == canonicalPrivateText(declaration, d.currentAliases()) {
+			d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
+			return true
+		}
+		repaired := d.repairPrivate
+		d.droppedPrivate = append(d.droppedPrivate, DroppedPrivateClaim{
+			Name:        name,
+			Text:        claim.text,
+			Declaration: declaration,
+			Offset:      claim.offset,
+			Repaired:    repaired,
+		})
+		if repaired {
+			d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declaration))
+			return true
+		}
+		return false
+	}
+	if usePrivateDefault && valueMember && d.priorMembers != nil && !d.priorMembers[name] {
+		d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declaration))
+		return true
+	}
+	return false
 }
 
 func equalStringSets(a, b map[string]bool) bool {
@@ -635,6 +688,9 @@ func (d *drafter) carriedPriorSpelling(name string, lines []string) []string {
 	if !priorSpellingMatches(d.priorSurface.Members[name], d.implMembers[name]) {
 		return lines
 	}
+	if !d.priorQualifierImportsPresent(decl.text) {
+		return lines
+	}
 	var out []string
 	for _, line := range lines {
 		if strings.HasPrefix(line, "//gom:") {
@@ -642,6 +698,142 @@ func (d *drafter) carriedPriorSpelling(name string, lines []string) []string {
 		}
 	}
 	return append(out, d.rewritePriorQualifiers(decl.text))
+}
+
+// priorQualifierImportsPresent reports whether every imported qualifier
+// used by prior declaration text still has its import in the regenerated
+// draft. Fully expanded output can erase a qualifier that appeared only in
+// a phantom alias argument; carrying that spelling without its import would
+// leave the interface ill-formed.
+func (d *drafter) priorQualifierImportsPresent(text string) bool {
+	for qualifier := range qualifierNames(text) {
+		key, ok := d.priorAliases[qualifier]
+		if qualifier == "Go" && !ok { // builtin pseudo-package, not an import
+			continue
+		}
+		if !ok {
+			return false
+		}
+		if _, ok := d.imports[key]; !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func qualifierNames(text string) map[string]bool {
+	out := map[string]bool{}
+	for _, ref := range scanQualifierRefs(text) {
+		out[ref.name] = true
+	}
+	return out
+}
+
+type qualifierRef struct {
+	name       string
+	start, end int
+}
+
+// scanQualifierRefs finds type qualifiers in interface declaration text.
+// It is deliberately small lexical scanning, not parsing, because carried
+// declarations keep author formatting; comments and string literals are
+// skipped so their contents cannot look like type references.
+func scanQualifierRefs(text string) []qualifierRef {
+	var out []qualifierRef
+	for i := 0; i < len(text); {
+		c := text[i]
+		if c == '`' || c == '"' {
+			i = skipQuoted(text, i)
+			continue
+		}
+		if c == '/' && i+1 < len(text) && (text[i+1] == '/' || text[i+1] == '*') {
+			i = skipComment(text, i)
+			continue
+		}
+		if isIdentStart(c) {
+			start := i
+			i++
+			for i < len(text) && isIdentByte(text[i]) {
+				i++
+			}
+			end := i
+			if j := skipTrivia(text, end); j < len(text) && text[j] == '.' {
+				out = append(out, qualifierRef{name: text[start:end], start: start, end: end})
+			}
+			continue
+		}
+		i++
+	}
+	return out
+}
+
+func isIdentStart(c byte) bool {
+	return c == '_' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
+}
+
+func skipTrivia(text string, i int) int {
+	for i < len(text) {
+		switch text[i] {
+		case ' ', '\t', '\r', '\n':
+			i++
+		case '/':
+			if i+1 >= len(text) || text[i+1] != '/' && text[i+1] != '*' {
+				return i
+			}
+			i = skipComment(text, i)
+		default:
+			return i
+		}
+	}
+	return i
+}
+
+func skipComment(text string, i int) int {
+	if i+1 >= len(text) {
+		return len(text)
+	}
+	if text[i+1] == '/' {
+		i += 2
+		for i < len(text) && text[i] != '\n' {
+			i++
+		}
+		return i
+	}
+	i += 2
+	for i+1 < len(text) {
+		if text[i] == '*' && text[i+1] == '/' {
+			return i + 2
+		}
+		i++
+	}
+	return len(text)
+}
+
+func skipQuoted(text string, i int) int {
+	quote := text[i]
+	i++
+	if quote == '`' {
+		for i < len(text) {
+			if text[i] == '`' {
+				return i + 1
+			}
+			i++
+		}
+		return len(text)
+	}
+	escaped := false
+	for i < len(text) {
+		c := text[i]
+		i++
+		if escaped {
+			escaped = false
+		} else if c == '\\' {
+			escaped = true
+		} else if c == '"' {
+			return i
+		}
+	}
+	return i
 }
 
 func (d *drafter) currentAliases() map[string]string {
@@ -682,66 +874,19 @@ func (d *drafter) rewritePriorQualifiers(text string) string {
 // deliberately small lexical rewriting, not parsing: private claims can
 // carry author formatting that the formatter would otherwise rewrite.
 func rewriteQualifierAliases(text string, replacements map[string]string) string {
-	keys := make([]string, 0, len(replacements))
-	for alias := range replacements {
-		keys = append(keys, alias)
-	}
-	slices.SortFunc(keys, func(a, b string) int { return len(b) - len(a) })
-
+	refs := scanQualifierRefs(text)
 	var out strings.Builder
-	inRaw, inString, escaped := false, false, false
-	for i := 0; i < len(text); {
-		c := text[i]
-		if inRaw {
-			out.WriteByte(c)
-			if c == '`' {
-				inRaw = false
-			}
-			i++
+	pos := 0
+	for _, ref := range refs {
+		replacement, ok := replacements[ref.name]
+		if !ok || replacement == ref.name {
 			continue
 		}
-		if inString {
-			out.WriteByte(c)
-			if escaped {
-				escaped = false
-			} else if c == '\\' {
-				escaped = true
-			} else if c == '"' {
-				inString = false
-			}
-			i++
-			continue
-		}
-		if c == '`' {
-			inRaw = true
-			out.WriteByte(c)
-			i++
-			continue
-		}
-		if c == '"' {
-			inString = true
-			out.WriteByte(c)
-			i++
-			continue
-		}
-		matched := false
-		if i == 0 || !isIdentByte(text[i-1]) {
-			for _, alias := range keys {
-				needle := alias + "."
-				if strings.HasPrefix(text[i:], needle) {
-					out.WriteString(replacements[alias])
-					out.WriteByte('.')
-					i += len(needle)
-					matched = true
-					break
-				}
-			}
-		}
-		if !matched {
-			out.WriteByte(c)
-			i++
-		}
+		out.WriteString(text[pos:ref.start])
+		out.WriteString(replacement)
+		pos = ref.end
 	}
+	out.WriteString(text[pos:])
 	return out.String()
 }
 
