@@ -291,11 +291,14 @@ func (l *Loader) load(path string) (*resolve.Package, error) {
 	}
 	gomi, err := oneGomi(dir)
 	if err != nil {
+		if _, ok := err.(*noGomiError); ok {
+			return nil, l.missingGomiError(path, dir, err)
+		}
 		return nil, err
 	}
 	src, err := os.ReadFile(gomi)
 	if err != nil {
-		return nil, err
+		return nil, l.unreadableGomiError(path, dir, err)
 	}
 	if l.cfg.OnLoadGomi != nil {
 		l.cfg.OnLoadGomi(gomi, src)
@@ -743,7 +746,7 @@ func (l *Loader) pkgDir(path string) (string, error) {
 			}
 		}
 		if best == "" {
-			return "", err
+			return "", l.moduleGraphError(path, err)
 		}
 		if best == path {
 			return bdir, nil
@@ -760,7 +763,7 @@ func (l *Loader) pkgDir(path string) (string, error) {
 		}
 	}
 	if best == "" {
-		return "", fmt.Errorf("package %q is not importable from %q — no module in the build list provides it", path, l.cfg.Dir)
+		return "", l.notInModuleGraphError(path)
 	}
 	if dir == "" {
 		dir, err = l.moduleDir(best)
@@ -1097,6 +1100,10 @@ func (l *Loader) module() (string, string, error) {
 	return l.modPath, l.modDir, l.modErr
 }
 
+type noGomiError struct{ dir string }
+
+func (e *noGomiError) Error() string { return "no .gomi interface file in " + e.dir }
+
 // oneGomi returns the single .gomi file directly inside dir — the
 // unit's public interface. Zero or several both fail: a missing one
 // is the ordinary "not a Gom package" case, and several means the
@@ -1108,7 +1115,7 @@ func oneGomi(dir string) (string, error) {
 	}
 	switch len(ms) {
 	case 0:
-		return "", fmt.Errorf("no .gomi interface file in %s", dir)
+		return "", &noGomiError{dir: dir}
 	case 1:
 		return ms[0], nil
 	default:

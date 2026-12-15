@@ -4,7 +4,7 @@
       "kind": "diagnostic",
       "code": "E0203",
       "severity": "error",
-      "message": "cannot resolve import \"no/such/pkg\"",
+      "message": "cannot resolve import \"no/such/pkg\" (not in module graph); add the owning module to the build list (require, replace, or workspace use)",
       "span": {
         "file": "E0203_import_missing.gom",
         "start": {
@@ -19,7 +19,11 @@
         }
       },
       "data": {
+        "class": "not_in_module_graph",
         "go": false,
+        "module_path": "github.com/podhmo/gom",
+        "module_root": "<repo>",
+        "next_action": "add the owning module to the build list (require, replace, or workspace use)",
         "path": "no/such/pkg",
         "reason": "package \"no/such/pkg\" is not importable from \"../..\" — no module in the build list provides it"
       }

@@ -5769,6 +5769,191 @@ fn main () -> Unit = ()
 	})
 }
 
+// TestCheckGomImportDiagnostics: an unresolved plain `import` must
+// distinguish the Gom loader's own failure states — absent/unreadable
+// interface, module graph failure, and no owning module in the graph —
+// instead of hiding them inside one opaque reason string.
+func TestCheckGomImportDiagnostics(t *testing.T) {
+	if testing.Short() {
+		t.Skip("runs the real go toolchain")
+	}
+	haveGo(t)
+	t.Setenv("GOFLAGS", "-mod=readonly")
+
+	t.Run("missing gomi", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{
+			"main.gom": `package main
+
+import "m/lib"
+
+fn main () -> Unit = ()
+`,
+			"lib/lib.gom": `package lib
+
+fn answer () -> Int = 42
+`,
+		})
+		testModule(t, dir)
+		code, out, errout := invoke("check", filepath.Join(dir, "main.gom"))
+		if errout != "" {
+			t.Fatalf("stderr = %q", errout)
+		}
+		if code != 1 {
+			t.Fatalf("exit code = %d, want 1; out=%q", code, out)
+		}
+		dg := diagnosticOfCode(t, out, "E0203")
+		msg, _ := dg["message"].(string)
+		for _, want := range []string{"missing .gomi interface", "run `gom info lib` in module m"} {
+			if !strings.Contains(msg, want) {
+				t.Errorf("message lacks %q: %q", want, msg)
+			}
+		}
+		data, _ := dg["data"].(map[string]any)
+		checks := map[string]any{
+			"class":       "missing_gomi",
+			"module_root": dir,
+			"module_path": "m",
+			"package_dir": filepath.Join(dir, "lib"),
+			"fix_command": "gom info lib",
+			"go":          false,
+			"path":        "m/lib",
+		}
+		for k, want := range checks {
+			if data[k] != want {
+				t.Errorf("data[%q] = %v, want %v; diagnostic=%v", k, data[k], want, dg)
+			}
+		}
+
+		code, out, errout = invoke("check", "-format", "text", filepath.Join(dir, "main.gom"))
+		if errout != "" {
+			t.Fatalf("text stderr = %q", errout)
+		}
+		if code != 1 || !strings.Contains(out, "error[E0203]: cannot resolve import \"m/lib\" (missing .gomi interface); run `gom info lib` in module m") {
+			t.Errorf("text output lacks inline remediation (code %d): %q", code, out)
+		}
+	})
+
+	t.Run("unreadable gomi", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{
+			"main.gom": `package main
+
+import "m/lib"
+
+fn main () -> Unit = ()
+`,
+			"lib/lib.gomi/placeholder.txt": "directory in place of the interface",
+		})
+		testModule(t, dir)
+		code, out, errout := invoke("check", filepath.Join(dir, "main.gom"))
+		if errout != "" {
+			t.Fatalf("stderr = %q", errout)
+		}
+		if code != 1 {
+			t.Fatalf("exit code = %d, want 1; out=%q", code, out)
+		}
+		dg := diagnosticOfCode(t, out, "E0203")
+		msg, _ := dg["message"].(string)
+		if !strings.Contains(msg, "unreadable .gomi interface") || !strings.Contains(msg, "make the .gomi interface readable") {
+			t.Errorf("message lacks unreadable-interface action: %q", msg)
+		}
+		data, _ := dg["data"].(map[string]any)
+		if data["class"] != "unreadable_gomi" || data["package_dir"] != filepath.Join(dir, "lib") || data["next_action"] != "make the .gomi interface readable" {
+			t.Errorf("unexpected data: %v", data)
+		}
+		if underlying, _ := data["underlying_error"].(string); !strings.Contains(underlying, "lib.gomi") {
+			t.Errorf("underlying_error = %q", underlying)
+		}
+	})
+
+	t.Run("not in module graph", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{"main.gom": `package main
+
+import "example.com/notingraph/shapes"
+
+fn main () -> Unit = ()
+`})
+		testModule(t, dir)
+		code, out, errout := invoke("check", filepath.Join(dir, "main.gom"))
+		if errout != "" {
+			t.Fatalf("stderr = %q", errout)
+		}
+		if code != 1 {
+			t.Fatalf("exit code = %d, want 1; out=%q", code, out)
+		}
+		dg := diagnosticOfCode(t, out, "E0203")
+		msg, _ := dg["message"].(string)
+		if !strings.Contains(msg, "not in module graph") || !strings.Contains(msg, "add the owning module to the build list") {
+			t.Errorf("message lacks module-graph action: %q", msg)
+		}
+		data, _ := dg["data"].(map[string]any)
+		if data["class"] != "not_in_module_graph" || data["module_path"] != "m" || data["next_action"] != "add the owning module to the build list (require, replace, or workspace use)" {
+			t.Errorf("unexpected data: %v", data)
+		}
+	})
+
+	t.Run("module graph unavailable", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{"main.gom": `package main
+
+import "example.com/notingraph/shapes"
+
+fn main () -> Unit = ()
+`})
+		testModule(t, dir)
+		gomod := filepath.Join(dir, "go.mod")
+		b, err := os.ReadFile(gomod)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(gomod, append(b, []byte("\nrequire bad\n")...), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		code, out, errout := invoke("check", filepath.Join(dir, "main.gom"))
+		if errout != "" {
+			t.Fatalf("stderr = %q", errout)
+		}
+		if code != 1 {
+			t.Fatalf("exit code = %d, want 1; out=%q", code, out)
+		}
+		dg := diagnosticOfCode(t, out, "E0203")
+		msg, _ := dg["message"].(string)
+		if !strings.Contains(msg, "module graph unavailable") || !strings.Contains(msg, "fix the module graph reported by `go list -m`") {
+			t.Errorf("message lacks go-list action: %q", msg)
+		}
+		data, _ := dg["data"].(map[string]any)
+		if data["class"] != "module_graph_unavailable" || data["module_path"] != "m" || data["next_action"] != "fix the module graph reported by `go list -m` and retry" {
+			t.Errorf("unexpected data: %v", data)
+		}
+		if underlying, _ := data["underlying_error"].(string); !strings.Contains(underlying, "errors parsing go.mod") {
+			t.Errorf("underlying_error = %q", underlying)
+		}
+	})
+
+	t.Run("no go module", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{"main.gom": `package main
+
+import "example.com/notingraph/shapes"
+
+fn main () -> Unit = ()
+`})
+		code, out, errout := invoke("check", filepath.Join(dir, "main.gom"))
+		if errout != "" {
+			t.Fatalf("stderr = %q", errout)
+		}
+		if code != 1 {
+			t.Fatalf("exit code = %d, want 1; out=%q", code, out)
+		}
+		dg := diagnosticOfCode(t, out, "E0203")
+		msg, _ := dg["message"].(string)
+		if !strings.Contains(msg, "no Go module found") || !strings.Contains(msg, "run `gom init` at the intended module root") {
+			t.Errorf("message lacks module initialization action: %q", msg)
+		}
+		data, _ := dg["data"].(map[string]any)
+		if data["class"] != "no_go_module" || data["next_action"] != "run `gom init` at the intended module root" {
+			t.Errorf("unexpected data: %v", data)
+		}
+	})
+}
+
 func diagnosticOfCode(t *testing.T, out string, code string) map[string]any {
 	t.Helper()
 	for _, line := range jsonLines(t, out) {
