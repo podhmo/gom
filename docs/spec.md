@@ -449,7 +449,7 @@ let unit_circle : Shape
 
 ### 8.1 Go を呼ぶ
 
-Go の関数は Go と同じ書き方で呼ぶ: `strconv.Atoi(s)`、`fmt.Println(a, b)`。n 引数の Go 関数は、Gom からは n 要素のタプルを 1 つ受け取る関数に見える。`f(a, b)` は並置の適用 `f (a, b)` そのものである。Go 関数はカリー化しない。`import go` すると、コンパイラがパッケージの型を自動で読み込むので宣言は不要。
+Go の関数は Go と同じ書き方で呼ぶ: `strconv.Atoi(s)`、`fmt.Println(a, b)`。n 引数の Go 関数は、Gom からは n 要素のタプルを 1 つ受け取る関数に見える。`f(a, b)` は並置の適用 `f (a, b)` そのものである。Go 関数はカリー化しない。`import go` すると、コンパイラがパッケージの型を自動で読み込むので宣言は不要。パッケージを解決できないときは E0203。`import go` の E0203 は一般的な失敗を `missing_module` / `missing_go_sum` / `no_such_package` / `no_go_module` に保守的に分類し、分類できた場合は `go get <package>` や `go mod download <module>` のような `fix_command` を message と data に出す。data は `module_root`、`module_path`、`require_state`、`go_sum_state`、raw な `go list` 出力の `underlying_error` も持つ。分類できない toolchain 出力は書き換えず `reason` / `underlying_error` に残す
 
 ```
 import go "strconv"

@@ -452,7 +452,18 @@ fn area (s: Shape) -> Float = ...   // duplicate`,
 a Gom package whose .gomi is missing or unreadable, or a Go package
 that the toolchain cannot find. Symbols inside an importable Go
 package that Gom cannot represent are reported separately (E0501);
-"import go" itself succeeds for them (spec section 8.5).`,
+"import go" itself succeeds for them (spec section 8.5).
+
+For an unresolved "import go", the diagnostic conservatively classifies
+common toolchain failures as "missing_module", "missing_go_sum",
+"no_such_package", or "no_go_module". When the class has a standard
+remediation, the first line names it and structured data carries
+"fix_command" — for example "go get <package>" for a missing module or
+"go mod download <module>" for a missing checksum. Data also carries
+"module_root", "module_path", "require_state", "go_sum_state", and
+"underlying_error" (the raw go list output). Classification is only
+for common exact Go output shapes; unknown output is preserved raw and
+left unclassified.`,
 		Example: `import go "example.com/no/such/pkg"`,
 	},
 	{
