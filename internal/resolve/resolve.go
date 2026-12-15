@@ -81,6 +81,36 @@ func (e *ImportCycleError) Error() string {
 	return "import cycle: " + strings.Join(e.Chain, " -> ")
 }
 
+// Import-resolution failure classes carried in diagnostic data. The
+// strings are part of the JSON diagnostic surface; classify only the
+// Go toolchain shapes the loader recognizes exactly, and leave the
+// class empty otherwise.
+const (
+	ImportFailureMissingModule = "missing_module"
+	ImportFailureMissingGoSum  = "missing_go_sum"
+	ImportFailureNoSuchPackage = "no_such_package"
+	ImportFailureNoGoModule    = "no_go_module"
+)
+
+// ImportResolutionError is the detailed Loader error shape for an
+// import the toolchain cannot resolve. Reason remains the ordinary
+// error text for older consumers; the fields expose the module
+// context and a conservative next command without requiring
+// diagnostics to parse it back out.
+type ImportResolutionError struct {
+	Reason          string
+	UnderlyingError string
+	Class           string
+	ModuleRoot      string
+	ModulePath      string
+	RequireState    string
+	RequiredModule  string
+	GoSumState      string
+	FixCommand      string
+}
+
+func (e *ImportResolutionError) Error() string { return e.Reason }
+
 // MapLoader is a Loader backed by a fixed map of packages — used in
 // tests of this and later phases until internal/goimport lands.
 type MapLoader map[string]*Package
@@ -640,6 +670,40 @@ func (r *resolver) bindFields(fields []syntax.Field, owner *Symbol, ownerCtor *S
 	return table
 }
 
+// importResolutionMessage keeps the ordinary import failure small while
+// lifting a recognized next action onto the first line. Machine-readable
+// class and context travel in data; the message is for the terminal user
+// who does not expand JSON.
+func importResolutionMessage(path string, err error) string {
+	base := fmt.Sprintf("cannot resolve import %q", path)
+	ie, ok := errors.AsType[*ImportResolutionError](err)
+	if !ok {
+		return base
+	}
+	label := map[string]string{
+		ImportFailureMissingModule: "missing module",
+		ImportFailureMissingGoSum:  "missing go.sum entry",
+		ImportFailureNoSuchPackage: "no such package",
+		ImportFailureNoGoModule:    "no Go module found",
+	}[ie.Class]
+	if label == "" {
+		return base
+	}
+	msg := base + " (" + label + ")"
+	if ie.FixCommand != "" {
+		where := ie.ModulePath
+		if where == "" {
+			where = ie.ModuleRoot
+		}
+		if where != "" {
+			msg += fmt.Sprintf("; run `%s` in module %s", ie.FixCommand, where)
+		} else {
+			msg += fmt.Sprintf("; run `%s`", ie.FixCommand)
+		}
+	}
+	return msg
+}
+
 // bindImport binds an import alias into the file scope and loads the
 // package's member table through the configured Loader. The module
 // symbol is bound even when loading fails, so the import's own
@@ -708,11 +772,28 @@ func (r *resolver) loadPackage(decl *syntax.ImportDecl) (members map[string]*Sym
 				Set("go", decl.Go).
 				Set("cycle", strings.Join(cyc.Chain, " -> ")))
 		} else {
-			r.diags.Add(diag.Error("E0203", fmt.Sprintf("cannot resolve import %q", decl.Path)).
+			d := diag.Error("E0203", importResolutionMessage(decl.Path, err)).
 				At(decl.PathSp).
 				Set("path", decl.Path).
 				Set("go", decl.Go).
-				Set("reason", err.Error()))
+				Set("reason", err.Error())
+			if ie, ok := errors.AsType[*ImportResolutionError](err); ok {
+				for key, value := range map[string]string{
+					"underlying_error": ie.UnderlyingError,
+					"class":            ie.Class,
+					"module_root":      ie.ModuleRoot,
+					"module_path":      ie.ModulePath,
+					"require_state":    ie.RequireState,
+					"required_module":  ie.RequiredModule,
+					"go_sum_state":     ie.GoSumState,
+					"fix_command":      ie.FixCommand,
+				} {
+					if value != "" {
+						d = d.Set(key, value)
+					}
+				}
+			}
+			r.diags.Add(d)
 		}
 		r.pkgCache[key] = nil
 		return nil, true
