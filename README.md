@@ -42,8 +42,7 @@ maintain by hand.
 
 ## Install
 
-Go 1.27 or newer is required. After the v0.1.0 tag is published,
-install the toolchain with:
+Go 1.27 or newer is required. Install the v0.1.0 toolchain with:
 
 ```sh
 go install github.com/podhmo/gom/cmd/gom@v0.1.0

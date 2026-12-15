@@ -78,4 +78,4 @@ runbookどおり、closeout merge後のclean main release commitで次を行う�
 
 ## lane内修正
 
-なし。reviewで見つかったalias spelling carryのbrokennessはlane A PR側で修正済み。このlaneではrelease readinessの再確認のみを行った。
+README install節のv0.1.0表現を、tag後の未来条件ではなくrelease対象versionを直接指定する形へ修正した。reviewで見つかったalias spelling carryのbrokennessはlane A PR側で修正済み。その他のコード修正はなし。
