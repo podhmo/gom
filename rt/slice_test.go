@@ -120,3 +120,15 @@ func TestSliceFoldOrder(t *testing.T) {
 		t.Fatalf("SliceFold order = %q, want %q", got, "x 1 2 3")
 	}
 }
+
+// TestSliceEmpty: the empty constructor returns Go's non-nil empty
+// slice (`[]T{}`), not nil — len/cap are both zero.
+func TestSliceEmpty(t *testing.T) {
+	s := rt.SliceEmpty[int64]()
+	if s == nil {
+		t.Fatal("SliceEmpty[int64]() = nil, want non-nil empty slice")
+	}
+	if len(s) != 0 || cap(s) != 0 {
+		t.Fatalf("SliceEmpty[int64]() len/cap = %d/%d, want 0/0", len(s), cap(s))
+	}
+}

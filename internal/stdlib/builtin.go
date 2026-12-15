@@ -303,12 +303,16 @@ var goMapMembers = []builtinMember{
 // the qualified Modules key "Go.Slice"
 // (decisions/2026-11-04-goconv-list-slice-copies — the copy-avoiding
 // read path `Go.conv`'s copy semantics call for; the surface itself
-// is decisions/2026-11-05-go-slice-ops). Every member is a read:
-// `get`/`to_list` mirror `Go.Map`'s vocabulary, `slice` is the
-// `s[lo:hi]` shared sub-view (panics like Go on bad bounds), `append`
-// is Go's append with its backing-sharing rules, and `fold` iterates
-// without copying.
+// is decisions/2026-11-05-go-slice-ops). `empty` is the non-nil
+// constructor; `get`/`to_list` mirror `Go.Map`'s vocabulary, `slice`
+// is the `s[lo:hi]` shared sub-view (panics like Go on bad bounds),
+// `append` is Go's append with its backing-sharing rules, and `fold`
+// iterates without copying.
 var goSliceMembers = []builtinMember{
+	{name: "empty", goSym: "SliceEmpty",
+		sig: genericSig(types.Fn(types.GoSlice(elemTVar))),
+		gosig: lower.GoSig{Arity: 0, Results: core.GoResultsOne,
+			TypeParams: []*types.Var{elemTVar}}},
 	{name: "length", goSym: "SliceLen",
 		sig: genericSig(types.Fn(types.Int, types.P(types.GoSlice(elemTVar)))),
 		gosig: lower.GoSig{Arity: 1, Results: core.GoResultsOne,

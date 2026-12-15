@@ -25,6 +25,11 @@ func SliceGet[T any](s []T, i int64) (T, bool) {
 // inverted bounds panic like Go's own slice expression.
 func SliceSub[T any](s []T, lo, hi int64) []T { return s[lo:hi] }
 
+// SliceEmpty is `Go.Slice.empty ()`: a non-nil empty slice, `[]T{}`.
+// The constructor exists because nil and empty are both valid but
+// observably different Go slices (notably JSON `null` versus `[]`).
+func SliceEmpty[T any]() []T { return []T{} }
+
 // SliceAppend is `Go.Slice.append s x` — Go's append, including its
 // backing-sharing behavior when the slice has spare capacity.
 func SliceAppend[T any](s []T, x T) []T { return append(s, x) }

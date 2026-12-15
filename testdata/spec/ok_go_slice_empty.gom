@@ -1,0 +1,14 @@
+package ex
+
+// `Go.Slice.empty ()` constructs a non-nil empty slice. The element
+// type comes from the expected type, like `Go.Map.make ()`.
+fn empty_string () -> Go.Slice String = Go.Slice.empty ()
+
+fn empty_let () -> Go.Slice Int = {
+  let xs: Go.Slice Int = Go.Slice.empty ()
+  xs
+}
+
+fn consume (xs: Go.Slice String) -> Go.Slice String = xs
+
+fn empty_arg () -> Go.Slice String = consume (Go.Slice.empty ())

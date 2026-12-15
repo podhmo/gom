@@ -5,6 +5,8 @@ package nilable
 
 fn nil_slice () -> Go.Slice Int = Go.nil ()
 
+fn empty_slice () -> Go.Slice Int = Go.Slice.empty ()
+
 fn nil_map () -> Go.Map String Int = Go.nil ()
 
 fn nil_any () -> Go.Any = Go.nil ()

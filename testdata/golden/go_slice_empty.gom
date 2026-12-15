@@ -1,0 +1,10 @@
+package ex
+
+// `Go.Slice.empty ()` lowers to the rt constructor instantiated
+// with the expected element type.
+fn emptyString () -> Go.Slice String = Go.Slice.empty ()
+
+fn emptyInt () -> Go.Slice Int = {
+  let xs: Go.Slice Int = Go.Slice.empty ()
+  xs
+}
