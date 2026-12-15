@@ -1,0 +1,8 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn make_client (client: Int) -> Result (Ptr goiface.Client) GoError = {
+  let opt = goiface.WithHTTPClient client
+  goiface.NewClient opt
+}

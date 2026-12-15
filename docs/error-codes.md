@@ -1251,6 +1251,18 @@ space-separated key:"value" pairs with non-empty keys, like Go's own
 reflect.StructTag surface — e.g. json:"name" is fine but json name
 is not.
 
+### E0516 — unsupported implicit defined function type conversion
+
+**Severity:** error · **Phase:** lower
+
+A raw Go func value passed where a defined function type is
+required inside a container — commonly one element of a variadic
+option parameter — needs an implicit conversion that Gom does not
+currently implement. Convert the value explicitly with
+"Go.conv <value> : <defined function type>" instead. The implicit
+conversion itself is still an open language-design question. The
+diagnostic data carries "actual_type" and "expected_type".
+
 ### W0501 — Go call receives a copied List where mutation may be expected
 
 **Severity:** warning · **Phase:** lint · **Spec:** §8.5
