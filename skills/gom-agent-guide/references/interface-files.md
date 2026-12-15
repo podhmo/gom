@@ -139,9 +139,12 @@ they hide does not. There are two forms:
   `T`.
 - `//gom:private <full canonical declaration>` is exact. It is the
   only private form for `fn` and `let` helpers; there is no durable
-  name-only value claim. Regeneration auto-writes this form for a new
-  lowercase `fn` or single-name `let` absent from the prior public
-  surface and private claims.
+  name-only value claim. An implementation `let` binding multiple names
+  expands to one interface `let` per member, so exact claims also apply
+  per member and may hide only part of that implementation binding.
+  Regeneration auto-writes this form for a new lowercase `fn` or
+  single-name `let` absent from the prior public surface and private
+  claims.
 
 When adding an internal type, write the durable claim before the next
 `gom info` regeneration:
