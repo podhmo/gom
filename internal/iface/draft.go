@@ -724,8 +724,25 @@ func (d *drafter) priorQualifierImportsPresent(text string) bool {
 func qualifierNames(text string) map[string]bool {
 	out := map[string]bool{}
 	inRaw, inString, escaped := false, false, false
+	inLineComment, inBlockComment := false, false
 	for i := 0; i < len(text); {
 		c := text[i]
+		if inLineComment {
+			if c == '\n' {
+				inLineComment = false
+			}
+			i++
+			continue
+		}
+		if inBlockComment {
+			if c == '*' && i+1 < len(text) && text[i+1] == '/' {
+				inBlockComment = false
+				i += 2
+			} else {
+				i++
+			}
+			continue
+		}
 		if inRaw {
 			if c == '`' {
 				inRaw = false
@@ -743,6 +760,18 @@ func qualifierNames(text string) map[string]bool {
 			}
 			i++
 			continue
+		}
+		if c == '/' && i+1 < len(text) {
+			switch text[i+1] {
+			case '/':
+				inLineComment = true
+				i += 2
+				continue
+			case '*':
+				inBlockComment = true
+				i += 2
+				continue
+			}
 		}
 		if c == '`' {
 			inRaw = true

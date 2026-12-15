@@ -3295,6 +3295,33 @@ fn parse (mode: Mode) (at: time.Duration) -> time.Duration
 	}
 }
 
+func TestInfoCarriesAliasSpellingWithCommentedDeclaration(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type alias Mode = Int
+
+type Config = { /* API v1.2 */ mode: Mode }
+`,
+		"lib/lib.gomi": `package lib
+
+type alias Mode = Int
+
+type Config = { /* API v1.2 */ mode: Mode }
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+	if !strings.Contains(text, "type Config = { /* API v1.2 */ mode: Mode }") {
+		t.Fatalf("regenerated draft dropped commented alias spelling:\n%s", text)
+	}
+}
+
 func TestInfoCarriesAliasSpellingWithBuiltinGoAny(t *testing.T) {
 	t.Parallel()
 
