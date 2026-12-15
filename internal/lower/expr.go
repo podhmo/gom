@@ -2,7 +2,6 @@ package lower
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/podhmo/gom/internal/check"
@@ -1048,23 +1047,6 @@ func goNativeArg(t types.Type) bool {
 	default:
 		panic("unreachable")
 	}
-}
-
-// diagType renders a boundary type the way the source file can spell
-// it: full type arguments stay visible, and a Go package's import path
-// is replaced by the file's local import name. The types themselves
-// intentionally carry path identity; this is only diagnostic display.
-func (l *lowerer) diagType(t types.Type) string {
-	s := types.Display(t, nil)
-	paths := make([]string, 0, len(l.goImportAliases))
-	for path := range l.goImportAliases {
-		paths = append(paths, path)
-	}
-	slices.SortFunc(paths, func(a, b string) int { return len(b) - len(a) })
-	for _, path := range paths {
-		s = strings.ReplaceAll(s, path+".", l.goImportAliases[path]+".")
-	}
-	return s
 }
 
 // convBoxSrc materializes a numeric atom before a ConvBoxAny: a bare
