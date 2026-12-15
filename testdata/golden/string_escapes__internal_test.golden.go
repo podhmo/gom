@@ -8,13 +8,13 @@ import (
 	testing "testing"
 )
 
-//line string_escapes.gom:8
-func TestEscapes(t *testing.T) {
-//line string_escapes.gom:9
-	tmp1 := dollar(struct{}{})
-//line string_escapes.gom:9
-	testutil.AssertEq(t, tmp1 == "$NAME", strconv.Quote(tmp1), strconv.Quote("$NAME"), tmp1, "$NAME")
 //line string_escapes.gom:10
+func TestEscapes(t *testing.T) {
+//line string_escapes.gom:11
+	tmp1 := dollar(struct{}{})
+//line string_escapes.gom:11
+	testutil.AssertEq(t, tmp1 == "$NAME", strconv.Quote(tmp1), strconv.Quote("$NAME"), tmp1, "$NAME")
+//line string_escapes.gom:12
 	testutil.AssertEq(t, "$" == "$", strconv.Quote("$"), strconv.Quote("$"), "$", "$")
-//line string_escapes.gom:8
+//line string_escapes.gom:10
 }

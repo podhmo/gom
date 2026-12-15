@@ -20,6 +20,7 @@ go test ./internal/build -run 'TestGolden/string_escapes' -count=1
 - codegen は source lexemeをそのまま Go literalへ使わず、decodeした値を `strconv.Quote` / `strconv.QuoteRune` でvalidなGo literalへrequoteする
 - evaluator も同じ decoder を使うようにし、evaluator と compiled output のescape解釈が分かれないようにした
 - golden fixture では production function と `test` block の両方に `\$` を置いた
+- review で見つかった2件も同じlaneで修正した。surrogate escape（`\uD800` / `\u{D800}`）は lexer が E0104 で拒否する。string literal pattern は value と同じ decoder/requote 経路で generated Goへ出すため、`"\012"` が value では NUL + `12`、pattern では Go octal escapeとして newline に読まれる不一致を防ぐ
 
 ## 検証
 

@@ -29,3 +29,24 @@ func interpolated(_ struct{}) string {
 	return "cost: ${1} / literal $"
 //line string_escapes.gom:6
 }
+
+//line string_escapes.gom:8
+func classify(s string) int64 {
+//line string_escapes.gom:8
+	switch s {
+//line string_escapes.gom:8
+	case "\x0012":
+//line string_escapes.gom:8
+		return 1
+//line string_escapes.gom:8
+	case "$":
+//line string_escapes.gom:8
+		return 2
+//line string_escapes.gom:8
+	default:
+//line string_escapes.gom:8
+		return 0
+//line string_escapes.gom:8
+	}
+//line string_escapes.gom:8
+}
