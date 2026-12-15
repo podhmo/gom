@@ -1,0 +1,16 @@
+package ex
+
+import go "sort"
+import go "net/http"
+
+// Named Go collection types keep their nominal type in Gom. Build the
+// raw empty collection first, then use the explicit conversion.
+fn empty_float_slice () -> sort.Float64Slice = {
+  let raw: Go.Slice Float = Go.Slice.empty ()
+  Go.conv raw : sort.Float64Slice
+}
+
+fn empty_header () -> http.Header = {
+  let raw: Go.Map String (Go.Slice String) = Go.Map.make ()
+  Go.conv raw : http.Header
+}

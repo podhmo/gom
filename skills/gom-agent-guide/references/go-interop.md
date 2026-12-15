@@ -316,7 +316,27 @@ fn slice_ops (gs: Go.Slice Int) -> Int = {
 (`len`/`cap` 0); use `Go.nil ()` only when nil itself is meaningful.
 Like `Go.Map.make ()`, the element type comes from an annotation,
 return type, or argument expectation — an unannotated `let xs =
-Go.Slice.empty ()` is E0407. The read members do not mutate;
+Go.Slice.empty ()` is E0407. That expectation is the raw `Go.Slice`
+shape. A named Go collection type (`type S []T`, `type M map[K]V`)
+does not infer or convert implicitly; build the raw empty value and
+convert it explicitly:
+
+```gom
+import go "sort"
+import go "net/http"
+
+fn empty_float_slice () -> sort.Float64Slice = {
+  let raw: Go.Slice Float = Go.Slice.empty ()
+  Go.conv raw : sort.Float64Slice       // JSON []
+}
+
+fn empty_header () -> http.Header = {
+  let raw: Go.Map String (Go.Slice String) = Go.Map.make ()
+  Go.conv raw : http.Header             // JSON {}
+}
+```
+
+The read members do not mutate;
 `to_list` is the only one that copies. `for x in gs { ... }` iterates
 a `Go.Slice` directly — index order, nil iterates zero times, same as
 Go's `range []T` — so `Go.Slice.append` is Go's `append`: it returns

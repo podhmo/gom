@@ -21,6 +21,7 @@ let xs: Go.Slice String = Go.Slice.empty ()
 2. element typeの明示構文は追加しない。`Go.Map.make ()` や `Ptr.new ()` と同じく、型注釈・戻り値・呼出し引数などの期待型からgeneric type argumentを推論する。期待型から決まらない場合は通常のE0407になる。
 3. capacity指定は持たない。empty constructionがこのAPIの全scopeであり、capacity付きslice builderが必要な場合は別の需要として設計する。
 4. 実装はcompiler-owned member tableに載るrt-backedな `rt.SliceEmpty[T]()` とし、dependency resolutionや `List` ↔ `Go.Slice` boundary copyの規則は変えない。
+5. constructorの結果型はrawでunnamedな `Go.Slice T` のままとする。`type S []T` / `type M map[K]V` のようなnamed Go collection typeを期待型にした推論やimplicit conversionはこのAPIのscope外で、rawなempty collectionを作ってから `Go.conv` する。これはunnamed compositeからnamed collectionへのimplicit conversion一般を認める決定ではない。
 
 ## 却下した形
 
