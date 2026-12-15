@@ -1017,7 +1017,14 @@ a record type declared here (a generic record is rejected — Go
 methods cannot take type parameters), the return type may be
 Result T GoError (it emits the (T, error) pair — any other
 Result payload has no interface counterpart), and
-@method cannot combine with @extern.`,
+@method cannot combine with @extern.
+
+One special case is a one-field record whose emitted Go type is an
+interface underlying type. Go methods cannot use that receiver base, so
+the current workaround is a multi-field record wrapper (a second real
+field when one exists, otherwise a documented marker/dummy field). This
+restriction is a current language limitation, not a decision that the
+one-field adapter shape is impossible.`,
 		Example: `@method
 fn (w: Greeter) hello () -> String = "hi"   // Greeter must be a local record`,
 	},
@@ -1536,7 +1543,12 @@ fn prod () -> Int = helper ()   // helper is test-only`,
 *testing.T a generated test function binds, so they may appear only
 inside a test block (spec section 11.2). Whether assertions will gain
 a meaning in ordinary code is an open question; until then this
-diagnostic reports the restriction.`,
+diagnostic reports the restriction.
+
+The canonical workaround for shared test logic is to make the @test
+helper produce a value, Bool, or Result, then place assert/assert_eq or
+try in the calling test block. Table-driven helpers should return rows
+or computed values rather than assertions.`,
 		Example: `test "ok" {
   assert (1 + 1 == 2)
 }

@@ -24,7 +24,11 @@ toolchain itself can tell you.
 This guide is the syntax/toolchain reference. When the task is design
 judgment — domain modeling, error/nil boundaries, Go interop ownership,
 or performance trade-offs — use
-[`idiomatic-gom`](../idiomatic-gom/SKILL.md) alongside it.
+[`idiomatic-gom`](../idiomatic-gom/SKILL.md) alongside it. The two
+skills are references, not mutually exclusive modes: if the agent
+runtime activates only one, read the other through its file path or
+through `gom guide` in the installed binary. Use this guide for exact
+syntax/tool facts and `idiomatic-gom` for design judgment.
 
 Every `gom`-fenced block in this skill is verified by `gom check` in
 CI; blocks marked `fail` are verified to produce a diagnostic.
@@ -124,6 +128,47 @@ the `go.mod`/`main.gom` pair and never overwrites existing files.
    time); `"safe"` edits are mechanical.
 4. Most newcomer errors are habit collisions — check
    `# Common LLM Mistakes` below before debugging deeply.
+
+## Preserve exit status and logs in shell pipelines
+
+`cmd | head; echo $?` reports the exit status of `head`, not of `cmd`.
+A compiler can print `summary.ok=false` and still look successful when
+truncation was the last pipeline command. Preserve the compiler status
+and the full diagnostic stream:
+
+```sh
+set -o pipefail
+logdir=$(mktemp -d)
+gom check -format text . 2>&1 | tee "$logdir/gom-check.log"
+```
+
+In bash, `PIPESTATUS` is the precise per-command alternative:
+
+```sh
+gom check . 2>&1 | tee "$logdir/gom-check.log"
+test ${PIPESTATUS[0]} -eq 0
+```
+
+Do not discard compiler output in verification loops. Save one log per
+package and print its tail only on failure, so the failing package, the
+compiler diagnostic, and the log path all survive:
+
+```sh
+logdir=$(mktemp -d)
+for pkg in "${packages[@]}"; do
+  echo "== $pkg"
+  log="$logdir/gom-test-${pkg//\//_}.log"
+  if ! gom test "$pkg" >"$log" 2>&1; then
+    tail -80 "$log"
+    exit 1
+  fi
+done
+```
+
+Keep `gom fmt` output separate from the following `gom check`/`gom test`
+run. `fmt` writes its message stream to stderr while stdout carries the
+artifact, so chaining commands into one shell output can make a fmt
+success summary look as if it belonged to the later failure.
 
 ## Read generated Go
 

@@ -7,7 +7,10 @@ description: Use when designing, reviewing, or refactoring Gom application code 
 
 This is the design judgment skill for codebases that have already chosen
 Gom. Read [`gom-agent-guide`](../gom-agent-guide/SKILL.md) first for
-syntax and toolchain facts. This file assumes that reference instead of
+syntax and toolchain facts. The two skills are references, not mutually
+exclusive modes: if the agent runtime activates only one, read the other
+through its file path or through `gom guide` in the installed binary.
+This file assumes that reference instead of
 repeating it. It intentionally does not carry the pre-adoption pitch:
 whether Gom is a good fit for a project or component belongs to the
 user-facing [Why Gom](https://github.com/podhmo/gom/blob/main/docs/why.md)
