@@ -1,15 +1,16 @@
 package main
 
+import go "errors"
 import go "fmt"
 import go "net/url"
 import go "os"
+import go "strings"
 
 fn set_query (raw: String) (key: String) (value: String) -> Result String GoError = {
   let u = try url.Parse raw
-  let q = u.Query ()
-  q.Set (key, value)
-  u.RawQuery = q.Encode ()
-  Ok (u.String ())
+  if strings.Contains (u.RawQuery, ";") {
+    Err (errors.New "query containing semicolon is unsupported")
+  } else { let q = u.Query (); q.Set (key, value); u.RawQuery = q.Encode (); Ok (u.String ()) }
 }
 
 fn describe (raw: String) -> Result String GoError = {
@@ -52,6 +53,10 @@ fn main () -> Unit = {
 test "encode decode" {
   assert_eq (run ["encode", "a b&c"]) (Ok "a+b%26c")
   assert_eq (run ["decode", "a+b%26c"]) (Ok "a b&c")
+}
+
+test "set query rejects semicolon query" {
+  assert (Result.is_err (set_query "https://example.test/path?x=1;y=2" "q" "a b"))
 }
 
 test "set query" {
