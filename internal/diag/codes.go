@@ -1283,6 +1283,19 @@ reflect.StructTag surface — e.g. json:"name" is fine but json name
 is not.`,
 	},
 	{
+		Code:     "E0516",
+		Severity: SeverityError,
+		Title:    "unsupported implicit defined function type conversion",
+		Phase:    PhaseLower,
+		Explanation: `A raw Go func value passed where a defined function type is
+required inside a container — commonly one element of a variadic
+option parameter — needs an implicit conversion that Gom does not
+currently implement. Convert the value explicitly with
+"Go.conv <value> : <defined function type>" instead. The implicit
+conversion itself is still an open language-design question. The
+diagnostic data carries "actual_type" and "expected_type".`,
+	},
+	{
 		Code:     "E0601",
 		Severity: SeverityError,
 		Title:    "missing .gomi interface file",

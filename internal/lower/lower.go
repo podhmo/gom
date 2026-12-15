@@ -207,21 +207,27 @@ type TypeOracle interface {
 //     than silently handing codegen a malformed tree).
 func File(f *check.File, env *Env) (*core.File, []diag.Diagnostic) {
 	l := &lowerer{
-		arity:      map[*resolve.Symbol]int{},
-		declTypes:  map[*resolve.Symbol]*types.Func{},
-		thunks:     map[*resolve.Symbol]bool{},
-		typeD:      map[string]*check.TypeDecl{},
-		ctorT:      map[*resolve.Symbol]*check.TypeDecl{},
-		boundSyms:  map[*resolve.Symbol]bool{},
-		flat:       map[*resolve.Symbol]int{},
-		flatSrc:    map[*resolve.Symbol]core.Expr{},
-		aliasElems: map[*resolve.Symbol]check.Expr{},
-		aliasInit:  map[*resolve.Symbol]bool{},
+		arity:           map[*resolve.Symbol]int{},
+		declTypes:       map[*resolve.Symbol]*types.Func{},
+		thunks:          map[*resolve.Symbol]bool{},
+		typeD:           map[string]*check.TypeDecl{},
+		ctorT:           map[*resolve.Symbol]*check.TypeDecl{},
+		boundSyms:       map[*resolve.Symbol]bool{},
+		flat:            map[*resolve.Symbol]int{},
+		flatSrc:         map[*resolve.Symbol]core.Expr{},
+		aliasElems:      map[*resolve.Symbol]check.Expr{},
+		aliasInit:       map[*resolve.Symbol]bool{},
+		goImportAliases: map[string]string{},
 	}
 	if env == nil {
 		env = &Env{}
 	}
 	l.env = env
+	for _, im := range f.Imports {
+		if im.IsGo && !im.Blank && im.Sym != nil {
+			l.goImportAliases[im.Path] = im.Sym.Name
+		}
+	}
 
 	// First pass: index declarations for oracle, arity, and thunk
 	// lookup — the file's own declarations, then the unit's sibling
@@ -452,6 +458,12 @@ func (l *lowerer) isUnitCon(t types.Type) bool {
 // lowerer is the per-file lowering context.
 type lowerer struct {
 	env *Env
+
+	// goImportAliases maps an imported Go package path to the file's
+	// local module name for user-facing type renderings. types.Go
+	// identity keeps the full import path, which is precise but not a
+	// spellable Gom type in a `Go.conv` workaround.
+	goImportAliases map[string]string
 
 	// arity maps file-local FuncDecl symbols to declared arity.
 	arity map[*resolve.Symbol]int

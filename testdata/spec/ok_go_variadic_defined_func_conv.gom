@@ -1,0 +1,10 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// gom#668 workaround: the raw func result is explicitly converted to
+// the defined function type a variadic option parameter expects.
+fn make_client (client: Int) -> Result (Ptr goiface.Client) GoError = {
+  let opt = Go.conv (goiface.WithHTTPClient client) : goiface.ClientOptionsFunc
+  goiface.NewClient opt
+}

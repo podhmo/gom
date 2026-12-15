@@ -2,6 +2,7 @@ package lower
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/podhmo/gom/internal/check"
@@ -977,6 +978,32 @@ func (l *lowerer) convGoArg(s *seq, sig GoSig, i int, a core.Atom, spreadArg boo
 			typeName(a.Type()), typeName(pt)))
 		return a
 	}
+	if k == 0 {
+		if fn, ok := l.funcNOfNamed(pt); ok && types.Equal(at, fn) {
+			// A variadic parameter of a defined func type keeps the
+			// named handle inside its slice element, while factories
+			// often return the raw func type. Checker's handle/FuncN
+			// equivalence admits the value, but lowering has no
+			// implicit conversion node for it yet (gom#668). Reject
+			// with the explicit conversion instead of manufacturing
+			// the zero ConvKind the core validator would reject.
+			actual := l.diagType(at)
+			expected := l.diagType(pt)
+			d := diag.Error("E0516", fmt.Sprintf(
+				"implicit use of %s as defined function type %s is not supported yet; use `Go.conv <value> : %s`",
+				actual, expected, expected)).
+				At(a.Span()).
+				Set("actual_type", actual).
+				Set("expected_type", expected)
+			l.diags = append(l.diags, d)
+			return a
+		}
+		// Equal representations need no conversion node. The equal
+		// type and named-handle/FuncN direction handled above are
+		// the common cases; this is the same zero-kind contract
+		// goConvKindOf uses for them.
+		return a
+	}
 	if k == core.ConvChanDir {
 		// `chan T` is assignable to `chan<- T`/`<-chan T` in Go —
 		// no conversion is needed, and emitting one here binds the
@@ -1039,6 +1066,23 @@ func goNativeArg(t types.Type) bool {
 	default:
 		panic("unreachable")
 	}
+}
+
+// diagType renders a boundary type the way the source file can spell
+// it: full type arguments stay visible, and a Go package's import path
+// is replaced by the file's local import name. The types themselves
+// intentionally carry path identity; this is only diagnostic display.
+func (l *lowerer) diagType(t types.Type) string {
+	s := types.Display(t, nil)
+	paths := make([]string, 0, len(l.goImportAliases))
+	for path := range l.goImportAliases {
+		paths = append(paths, path)
+	}
+	slices.SortFunc(paths, func(a, b string) int { return len(b) - len(a) })
+	for _, path := range paths {
+		s = strings.ReplaceAll(s, path+".", l.goImportAliases[path]+".")
+	}
+	return s
 }
 
 // convBoxSrc materializes a numeric atom before a ConvBoxAny: a bare
