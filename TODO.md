@@ -29,13 +29,14 @@
 - [x] **R3-3 `gom version`を追加する** — 依存: なし。release後のbug report、CI cache、guide同期でcompiler versionを確認できるようにする。runtime build infoのmodule versionを出す最小形から始める（[観測](docs/sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
 - [x] **DIAG-E0901-1 variadic defined function type 変換失敗を core invariant から改善する**（依存: なし）: `gom check` が通り `gom build` で `E0901 invalid conversion kind 0` になる再現について、少なくとも expected/actual type と `Go.conv` 回避策を持つ利用者向け診断へ変える。variadic parameter での暗黙変換自体は open question で決める（[gom#668](https://github.com/podhmo/gom/issues/668)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - [x] **DIAG-E0203-1 Go import 未解決診断へ module context と次アクションを出す**（依存: なし）: module root、require / go.sum の状態、`go list` underlying error を structured data / text へ載せる。scratch reproduction では `go get <imported-package>@<version>` を先に実行し、generated Go ができるまで `go mod tidy` しないことを案内する。migration guide の該当節も同期する。R3-2 は clean module 初回 test の go-cmp checksum 限定、こちらは `import go` 未解決全般を扱う（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+- [ ] **DIAG-E0203-2 Gom package import未解決診断へloader contextを出す**（依存: なし）: `import "path"` 側のE0203も `.gomi` missing/unreadable、`go list -m` failure、module graph不在を区別できるようにする。lane Eは`import go`側だけを対象にした（[lane E検証](docs/sketch/2026-12-16-wave101-lane-e-e0203-import-context-verify.md)）
 
 
 ### examples
 
 ### ドキュメント
 
-- [ ] **DOC-MIG-BOOT-1 migration guide の gom install 確認を PATH 明示に直す**（依存: なし）: `export PATH="$(go env GOPATH)/bin:$PATH"` または `GOMBIN` 経由で `command -v gom` が空になる失敗を防ぎ、release binary の版確認には `go version -m` を使う手順へ揃える（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+- [x] **DOC-MIG-BOOT-1 migration guide の gom install 確認を PATH 明示に直す**（依存: なし）: `export PATH="$(go env GOPATH)/bin:$PATH"` または `GOMBIN` 経由で `command -v gom` が空になる失敗を防ぎ、release binary の版確認には `go version -m` を使う手順へ揃える（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - [x] **DOC-SKILL-SHELL-1 `gom-agent-guide` に pipeline exit status と log 保存 playbook を追加する**（依存: なし）: `| head` が compiler exit status を隠すこと、`set -o pipefail` / `PIPESTATUS`、診断を `/dev/null` へ捨てないこと、package ごとの log 保存、fmt と check/test の出力分離を書く（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - [-] **DOC-DIAG-WORKAROUND-1 E0420 / E0803 の回避 pattern を explanation / reference へ同期する**（依存: なし）: E0420 には one-field interface underlying case と multi-field wrapper workaroundを追加した。E0803はhelper assertion自体を修正候補にするため現行workaroundはdocs化せず、実装後にも残る制約だけを必要に応じて書く（[gom#669](https://github.com/podhmo/gom/issues/669)、[gom#671](https://github.com/podhmo/gom/issues/671)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - [-] **DOC-GO-BOUNDARY-1 Go interop boundary の migration workaround を guide へ追加する**（依存: なし）: cross-package `@method` の現行 call patternは追加した。variadic defined function typeとempty non-nil sliceは修正候補なので暫定workaroundはdocs化せず、実装後にも残る制約だけを必要に応じて書く（[gom#668](https://github.com/podhmo/gom/issues/668)、[gom#670](https://github.com/podhmo/gom/issues/670)、[gom#673](https://github.com/podhmo/gom/issues/673)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
@@ -65,3 +66,5 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
+
+- [ ] **LINEPATH-1 generated //line pathの直接実行binaryでの二重解決を直す**（依存: なし）: subdirectory packageを直接実行するとstack traceが`cmd/app/cmd/app/main.gom`のような不存在pathになる。generated file directory基準のrelative pathとartifact reproducibility/cwd非依存を両立させ、nested packageと`-o`出力をfixture化する（[gom#679](https://github.com/podhmo/gom/issues/679)）

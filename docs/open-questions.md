@@ -11,6 +11,7 @@
 - application precedence / negative literalのdiagnostic hint — `Err e.Error ()`はE0407/E0401、`assert_eq ... -1`はE0801/E0401になり、必要な括弧へ辿り着きにくい。E0401 provenanceとの重複を避けつつhintを出せるかは未決（[観測](sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
 - format/string assemblyの導線 — interpolation済み文字列を`fmt.Fprintf`へ渡すとvet由来E0001になり、初心者は`fmt.Fprint`へ退避する必要がある。言語側のformat機能、guideでのprintf-style注意、vet診断の翻訳のどこで扱うかは未決（[観測](sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
 - imported Go named scalarのoperator/conversion ergonomics — `token.Pos`などの大小比較や算術に`Go.conv`が必要で、position-heavyなcodeではnoiseが大きい。underlying scalarが分かる場合にcomparison/arithmetic loweringを許すかは未決。`Char`↔`Int32`のv1明示変換方針とは分けて判断する（post-v0.1.0候補、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
+- 同じ値のstring literalを異なるescape spellingで書いた場合のpattern normalization — value側とpattern側はwave101 lane Aで同じdecode/requote経路になったが、`"\012"`のような同値literalをduplicate/exhaustiveness解析で同じものとして扱うかは未決。現行のpattern normalizationと独立に判断する（[lane A検証](sketch/2026-12-16-wave101-lane-a-dollar-escape-verify.md)）
 
 ### Go 相互運用 / generated Go API
 
@@ -21,6 +22,7 @@
 - 空で非 nil な `Go.Slice` の生成 API — `Go.Slice.make` / `Go.Slice.empty` / empty literal のどれにするか、element type と capacity の書き方、nil slice との意味差をどう教えるかは未決。採否判断材料は wave101 lane H で evidence matrix 化する（[gom#670](https://github.com/podhmo/gom/issues/670)、[prompts](sketch/2026-12-15-wave101-prompts.md)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)）
 - 既存 Go 公開 API compatibility の escape hatch — Go interface 宣言、variadic constructor、zero-arg function、package-level multi-return、mixed initialism / unexported field naming を個別に opt-in できるようにするか、移行時の互換需要と言語複雑性のどちらを優先するかは未決。採否判断材料は wave101 lane H で evidence matrix 化する（[gom#672](https://github.com/podhmo/gom/issues/672)、[prompts](sketch/2026-12-15-wave101-prompts.md)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)）
 - `@method` 操作の cross-package Gom call — exported Gom function も生成する option、receiver expression に対する method call 構文、`.gomi` で method を公開する仕組みのどれにするかは未決。wrapper function を増やす現行 workaround の管理コストが観測入力。採否判断材料は wave101 lane H で evidence matrix 化する（[gom#673](https://github.com/podhmo/gom/issues/673)、[prompts](sketch/2026-12-15-wave101-prompts.md)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)）
+- `extern go` overrideのscope — 同じpackage unitのsibling `.gom`へsignature overrideを共有するか、package-wideな置き場所を用意するか、file-localを仕様として明確化して複写workaroundを案内するかは未決。現行はfile-localに見えるが、spec/guideがscopeを明示していない（[gom#680](https://github.com/podhmo/gom/issues/680)）
 
 ### テスト
 
@@ -32,6 +34,8 @@
 - `.gomi` diffのpublic/private noise分離 — public API変更とprivate claim noiseが混ざり、大規模コードのreviewで読み分けが必要。表示/生成を分ける最小方針は未決。internal type追加時のclaim忘れとfn/let exact claim driftは観測入力だが、name-only durable claimの再検討は含めない（post-v0.1.0候補、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
 - `gom fmt` 成功 summary の attribution / quiet 方針 — machine-readable summary に command / phase を含めるか、`fmt` 成功時を消せる `-q` を付けるか、text format の成功表現を変えるかは未決。chained command で fmt 成功と後続 error が混ざる観測あり（[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - concept discovery の `nil` / empty slice coverage — `gom explain --concept nil` が使われた需要実証がある一方、canonical docs と catalog 上限の関係、alias / keyword 追加で足りるか、新規 concept が必要か、zero-hit search を warning にするかは未決。[concept catalog decision](decisions/2026-12-05-concept-discovery-evidence-criteria.md) の基準へ照らして判断する（[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+- `gom init`のtest dependency取得方針 — clean moduleで最初に`gom test`したときのchecksum diagnosticは改善済みだが、`gom init`が`rt/testutil`を事前取得するか、test生成後に`go mod tidy`以外の自動誘導を持つかは未決。依存解決behaviorを変えるため診断改善とは分ける（[lane B検証](sketch/2026-12-16-wave101-lane-b-test-checksum-diagnostic-verify.md)）
+- `gom --version` alias — `gom version`は追加済みだが、Goツール慣習に合わせて`--version` flag aliasを持つか、help divergenceを避けてsubcommandだけにするかは未決。必要ならhelp/spec/testを同時に決める（[lane C検証](sketch/2026-12-16-wave101-lane-c-version-bootstrap-verify.md)）
 
 ### 開発基盤（CI / テスト）
 
