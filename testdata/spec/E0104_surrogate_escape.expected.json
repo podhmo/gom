@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0104",
+      "severity": "error",
+      "message": "escape sequence is outside the Unicode range",
+      "span": {
+        "file": "E0104_surrogate_escape.gom",
+        "start": {
+          "line": 4,
+          "col": 12,
+          "offset": 46
+        },
+        "end": {
+          "line": 4,
+          "col": 18,
+          "offset": 52
+        }
+      }
+    }
+  ]
+}

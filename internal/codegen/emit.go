@@ -844,6 +844,7 @@ func (g *gen) dcaseValue(c core.DCase, subj core.Atom, d dest) {
 	if !ok {
 		panic("codegen: SwitchValue case test is not a DLitTest")
 	}
+	litText := literalText(lt.Kind, lt.Text)
 	g.caseLabel(func() {
 		// An `any` subject compares a boxed value, so the case
 		// literal must carry its Gom type's rep — `int64(42)`, not
@@ -853,11 +854,11 @@ func (g *gen) dcaseValue(c core.DCase, subj core.Atom, d dest) {
 			g.raw("case ")
 			g.expr(&ast.CallExpr{
 				Fun:  g.goType(lt.Typ),
-				Args: []ast.Expr{ast.NewIdent(lt.Text)},
+				Args: []ast.Expr{ast.NewIdent(litText)},
 			})
 			return
 		}
-		g.raw("case " + lt.Text)
+		g.raw("case " + litText)
 	})
 	g.body(c.Body, d)
 }

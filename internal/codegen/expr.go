@@ -82,10 +82,35 @@ func (g *gen) qualRef(sym *resolve.Symbol, targs []types.Type) ast.Expr {
 	}
 }
 
-// lit renders a literal. Int/Float/Str/Char keep the source lexeme —
-// Gom and Go spell them alike. Unit is the zero-size struct value.
-// Two spelling/type mismatches materialize the checked type around
-// the lexeme — Go's default type for a bare literal would be wrong:
+// literalText renders a literal lexeme in Go source. Int/Float/Bool
+// keep the source lexeme — Gom and Go spell them alike. Str/Char are
+// decoded and quoted again because Gom's escape set is not a subset
+// of Go's (`\$`, `\0`, `\u{...}`). Invalid input is unreachable
+// after lexing, so this panics like the other core invariants.
+func literalText(kind syntax.LitKind, text string) string {
+	switch kind {
+	case syntax.LitStr:
+		v, err := syntax.GoStringLiteral(text)
+		if err != nil {
+			panic("unreachable: invalid string literal after syntax checking: " + err.Error())
+		}
+		return v
+	case syntax.LitChar:
+		v, err := syntax.GoCharLiteral(text)
+		if err != nil {
+			panic("unreachable: invalid character literal after syntax checking: " + err.Error())
+		}
+		return v
+	case syntax.LitInt, syntax.LitFloat, syntax.LitBool, syntax.LitUnit:
+		return text
+	default:
+		panic("unreachable")
+	}
+}
+
+// lit renders a literal. Unit is the zero-size struct value. Two
+// spelling/type mismatches materialize the checked type around the
+// lexeme — Go's default type for a bare literal would be wrong:
 //
 //   - an integer literal whose checked type is Float (`let m = 1`
 //     with `m` solving to Float, or `1/2` under a Float binder)
@@ -105,9 +130,9 @@ func (g *gen) lit(l *core.Lit) ast.Expr {
 	case syntax.LitFloat:
 		x = &ast.BasicLit{Kind: token.FLOAT, Value: l.Text}
 	case syntax.LitStr:
-		x = &ast.BasicLit{Kind: token.STRING, Value: l.Text}
+		x = &ast.BasicLit{Kind: token.STRING, Value: literalText(l.Kind, l.Text)}
 	case syntax.LitChar:
-		x = &ast.BasicLit{Kind: token.CHAR, Value: l.Text}
+		x = &ast.BasicLit{Kind: token.CHAR, Value: literalText(l.Kind, l.Text)}
 	case syntax.LitBool:
 		x = ast.NewIdent(l.Text)
 	case syntax.LitUnit:
