@@ -7,14 +7,14 @@ import (
 	option "github.com/podhmo/gom/stdlib/option"
 )
 
-//line stdlib/str/str.gom:5
+//line str.gom:5
 var _ func(string) int64 = Length
 
-//line stdlib/str/str.gom:9
+//line str.gom:9
 var _ func(int64, string) option.Option[byte] = Get
 
-//line stdlib/str/str.gom:13
+//line str.gom:13
 var _ func(int64, int64, string) string = Slice
 
-//line stdlib/str/str.gom:18
+//line str.gom:18
 var _ func(string) list.List[rune] = Runes

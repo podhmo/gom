@@ -1966,7 +1966,7 @@ let result : Box = { length = 3 }
 	}
 }
 
-func TestBuildLinePathsAreModuleRelativeAcrossCwd(t *testing.T) {
+func TestBuildLinePathsAreOutputRelativeAcrossCwd(t *testing.T) {
 	t.Setenv("GOM_BUILD_NOCACHE", "1")
 	dir := writeFiles(t, map[string]string{
 		"go.mod": "module example.com/m\n\ngo 1.27\n",
@@ -2002,8 +2002,136 @@ fn main () -> Unit = ()
 	if string(fromRoot) != string(fromSubdir) {
 		t.Fatalf("generated output depends on invocation cwd\nroot:\n%s\nsubdir:\n%s", fromRoot, fromSubdir)
 	}
-	if !strings.Contains(string(fromSubdir), "//line sub/pkg/main.gom:") {
-		t.Fatalf("generated output does not use the module-relative source path:\n%s", fromSubdir)
+	if !strings.Contains(string(fromSubdir), "//line main.gom:") {
+		t.Fatalf("generated output does not use the output-relative source path:\n%s", fromSubdir)
+	}
+}
+
+func TestBuildOutputLinePathIsRelativeToOutputDirectory(t *testing.T) {
+	t.Setenv("GOM_BUILD_NOCACHE", "1")
+	dir := writeFiles(t, map[string]string{
+		"go.mod": "module example.com/m\n\ngo 1.27\n",
+		"sub/pkg/main.gom": `package main
+
+fn main () -> Unit = ()
+`,
+	})
+	outDir := filepath.Join(dir, "out", "nested")
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	input := filepath.Join(dir, "sub", "pkg", "main.gom")
+	outPath := filepath.Join(outDir, "main.go")
+
+	t.Chdir(dir)
+	code, out, errout := invoke("build", "-o", filepath.Join("out", "nested"), input)
+	if code != 0 {
+		t.Fatalf("gom build -o from module root: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	fromRoot, err := os.ReadFile(outPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Chdir(filepath.Join(dir, "sub"))
+	code, out, errout = invoke("build", "-o", filepath.Join("..", "out", "nested"), filepath.Join("pkg", "main.gom"))
+	if code != 0 {
+		t.Fatalf("gom build -o from subdirectory: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	fromSubdir, err := os.ReadFile(outPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if string(fromRoot) != string(fromSubdir) {
+		t.Fatalf("-o generated output depends on invocation cwd or input spelling\nroot:\n%s\nsubdir:\n%s", fromRoot, fromSubdir)
+	}
+	want := "//line ../../sub/pkg/main.gom:"
+	if !strings.Contains(string(fromSubdir), want) {
+		t.Fatalf("generated output does not use the output-relative source path %q:\n%s", want, fromSubdir)
+	}
+}
+
+func TestBuildLinePathInWorkspaceIsOutputRelative(t *testing.T) {
+	t.Setenv("GOM_BUILD_NOCACHE", "1")
+	dir := writeFiles(t, map[string]string{
+		"go.work":                  "go 1.27\n\nuse ./service\n",
+		"service/go.mod":           "module example.com/service\n\ngo 1.27\n",
+		"service/cmd/app/main.gom": "package main\n\nfn main () -> Unit = ()\n",
+	})
+	t.Chdir(dir)
+	code, out, errout := invoke("build", filepath.Join("service", "cmd", "app"))
+	if code != 0 {
+		t.Fatalf("gom build in workspace: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	generated, err := os.ReadFile(filepath.Join(dir, "service", "cmd", "app", "main.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(generated), "//line main.gom:") {
+		t.Fatalf("workspace generated output does not use the output-relative source path:\n%s", generated)
+	}
+}
+
+func TestBuildLinePathOutsideModuleIsOutputRelative(t *testing.T) {
+	t.Setenv("GOM_BUILD_NOCACHE", "1")
+	dir := writeFiles(t, map[string]string{
+		"sub/main.gom": `package main
+
+fn main () -> Unit = ()
+`,
+	})
+	code, out, errout := invoke("build", filepath.Join(dir, "sub"))
+	if code != 0 {
+		t.Fatalf("gom build outside a module: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	generated, err := os.ReadFile(filepath.Join(dir, "sub", "main.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(generated), "//line main.gom:") || strings.Contains(string(generated), "//line /") {
+		t.Fatalf("outside-module generated output does not use the output-relative source path:\n%s", generated)
+	}
+}
+
+func TestEndToEnd_LinePathDirectBinaryUsesRealSourcePath(t *testing.T) {
+	if testing.Short() {
+		t.Skip("long test: go build + exec, skipping in short mode")
+	}
+	t.Parallel()
+	haveGo(t)
+
+	dir := writeFiles(t, map[string]string{
+		"cmd/app/main.gom": `package main
+
+fn main () -> Unit = todo ()
+`,
+	})
+	testModule(t, dir)
+
+	code, out, errout := invoke("build", filepath.Join(dir, "cmd", "app"))
+	if code != 0 {
+		t.Fatalf("gom build: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	bin := filepath.Join(dir, "app")
+	gobin, err := exec.LookPath("go")
+	if err != nil {
+		t.Skip("no go toolchain on PATH")
+	}
+	buildCmd := testbin.GoCommand(t, gobin, dir, os.Environ(), "./cmd/app", "build", "-o", bin, "./cmd/app")
+	if b, err := buildCmd.CombinedOutput(); err != nil {
+		t.Fatalf("go build: %v\n%s", err, b)
+	}
+	runCmd := testbin.Command(bin)
+	b, err := runCmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("binary unexpectedly succeeded:\n%s", b)
+	}
+	got := string(b)
+	realPath := filepath.Join("cmd", "app", "main.gom")
+	doublePath := filepath.Join("cmd", "app", "cmd", "app", "main.gom")
+	if !strings.Contains(got, realPath+":3") || strings.Contains(got, doublePath) {
+		t.Fatalf("direct binary stack does not use the real .gom path %q without %q:\n%s", realPath, doublePath, got)
 	}
 }
 

@@ -71,23 +71,35 @@ func TestModuleLayout(t *testing.T) {
 		t.Fatalf("textkit.gomi is stale\nwant:\n%s\ngot:\n%s", want, info)
 	}
 
-	genDir := filepath.Join(tmp, "gen")
-	if err := os.Mkdir(genDir, 0o755); err != nil {
+	layoutCopy := filepath.Join(tmp, "layout")
+	if err := os.CopyFS(layoutCopy, os.DirFS(example)); err != nil {
 		t.Fatal(err)
 	}
-	run(t, root, gom, "build", "-o", genDir, "examples/module-layout/textkit")
-	got := readFile(t, filepath.Join(genDir, "textkit.go"))
+	if err := filepath.WalkDir(layoutCopy, func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() || d.Name() != "go.mod" {
+			return err
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		b = []byte(strings.ReplaceAll(string(b), "=> ../../..", "=> "+root))
+		return os.WriteFile(path, b, 0o644)
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	copyTextkit := filepath.Join(layoutCopy, "textkit")
+	run(t, copyTextkit, gom, "build", "textkit.gom")
+	got := readFile(t, filepath.Join(copyTextkit, "textkit.go"))
 	if want := readFile(t, filepath.Join(textkit, "textkit.go")); got != want {
-		t.Fatalf("textkit.go is stale; regenerate from the repository root with `gom build examples/module-layout/textkit`")
+		t.Fatalf("textkit.go is stale; regenerate from its module directory with `gom build textkit.gom`")
 	}
 
 	gomApp := filepath.Join(example, "gom-app")
-	appGenDir := filepath.Join(tmp, "app-gen")
-	if err := os.Mkdir(appGenDir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	run(t, gomApp, gom, "build", "-o", appGenDir, "main.gom")
-	got = readFile(t, filepath.Join(appGenDir, "main.go"))
+	copyGomApp := filepath.Join(layoutCopy, "gom-app")
+	run(t, copyGomApp, gom, "build", "main.gom")
+	got = readFile(t, filepath.Join(copyGomApp, "main.go"))
 	if want := readFile(t, filepath.Join(gomApp, "main.go")); got != want {
 		t.Fatalf("gom-app/main.go is stale; regenerate from its module directory with `gom build main.gom`")
 	}
@@ -98,12 +110,9 @@ func TestModuleLayout(t *testing.T) {
 	}
 
 	cliPkg := filepath.Join(example, "cli", "cmd", "slugger")
-	cliGenDir := filepath.Join(tmp, "cli-gen")
-	if err := os.Mkdir(cliGenDir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	run(t, cliPkg, gom, "build", "-o", cliGenDir, "main.gom")
-	got = readFile(t, filepath.Join(cliGenDir, "main.go"))
+	copyCliPkg := filepath.Join(layoutCopy, "cli", "cmd", "slugger")
+	run(t, copyCliPkg, gom, "build", "main.gom")
+	got = readFile(t, filepath.Join(copyCliPkg, "main.go"))
 	if want := readFile(t, filepath.Join(cliPkg, "main.go")); got != want {
 		t.Fatalf("cli/cmd/slugger/main.go is stale; regenerate from its package directory with `gom build main.gom`")
 	}

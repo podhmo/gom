@@ -44,13 +44,22 @@ type input struct {
 	groupDir string
 }
 
-// generatedLinePath is the artifact-facing source name for path. A
-// source inside a Go module is named relative to that module's root, so
-// the same generated file is byte-identical whether the tool is invoked
-// from the module root or a subdirectory. Outside a module there is no
-// stable root to relativize against; the absolute path is the only
-// cwd-independent spelling.
+// generatedLinePath is the artifact-facing source name for a generated
+// file written beside path. It is the output-relative form used by
+// generatedLinePathForOutput with the input's own directory as the
+// output directory.
 func generatedLinePath(path string) string {
+	return generatedLinePathForOutput(path, path)
+}
+
+// generatedLinePathForOutput is the artifact-facing source name for
+// path when the generated Go file is outputPath. The Go toolchain
+// resolves a relative //line file operand from the generated file's
+// directory, so the operand is the relative path from that directory to
+// the canonical input file. Both sides are absolutized first, making the
+// result independent of invocation cwd and input path spelling; sources
+// on another volume fall back to their absolute path.
+func generatedLinePathForOutput(path, outputPath string) string {
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return filepath.ToSlash(filepath.Clean(path))
@@ -58,23 +67,36 @@ func generatedLinePath(path string) string {
 	if resolved, ok := resolveInputPath(abs); ok {
 		abs = resolved
 	}
-	if _, modDir, ok := moduleOf(filepath.Dir(abs)); ok {
-		if rel, err := filepath.Rel(modDir, abs); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			return filepath.ToSlash(rel)
-		}
+	outDir := filepath.Dir(outputPath)
+	if outAbs, err := filepath.Abs(outDir); err == nil {
+		outDir = outAbs
+	}
+	if resolved, err := filepath.EvalSymlinks(outDir); err == nil {
+		outDir = resolved
+	}
+	if rel, err := filepath.Rel(outDir, abs); err == nil {
+		return filepath.ToSlash(rel)
 	}
 	return filepath.ToSlash(abs)
 }
 
-// noteInputSource registers in-memory source bytes under both the
-// user's spelling and the artifact-facing line path. Compiler diagnostics
-// use the former; go-tool positions folded through generated //line use
-// the latter.
+// generatedLinePathForInput is the artifact-facing source name for one
+// input under the command's output mode. Auto-added dependencies ignore
+// -o exactly like outputPath does.
+func generatedLinePathForInput(in input, outFlag string, nOutInputs int) (string, error) {
+	dst, err := outputPath(in.path, cacheOutForInput(in, outFlag), nOutInputs)
+	if err != nil {
+		return "", err
+	}
+	return generatedLinePathForOutput(in.path, dst), nil
+}
+
+// noteInputSource registers in-memory source bytes under the user's
+// spelling. Compiler diagnostics use that spelling; artifact-facing
+// //line spellings are registered separately in GoPosIndex when a go
+// tool run needs position folding.
 func noteInputSource(srcs map[string][]byte, in input) {
 	srcs[in.path] = in.src
-	if linePath := generatedLinePath(in.path); linePath != in.path {
-		srcs[linePath] = in.src
-	}
 }
 
 // compileOptions builds the driver options for one input: a
@@ -126,6 +148,12 @@ func compileOptions(in input, checkOnly bool, seen *depSeen, gl *goimport.Loader
 func compileInputs(inputs []input, checkOnly bool, bc *buildCache, outFlag string, tweak func(*build.Options)) ([]*build.Result, *gomiSourceCache, error) {
 	gomi := newGomiSourceCache()
 	results := make([]*build.Result, len(inputs))
+	nOutInputs := 0
+	for _, in := range inputs {
+		if !in.auto {
+			nOutInputs++
+		}
+	}
 	groups := map[string][]int{}
 	var order []string
 	for i, in := range inputs {
@@ -335,7 +363,11 @@ func compileInputs(inputs []input, checkOnly bool, bc *buildCache, outFlag strin
 		idxs := groups[dir]
 		ins := make([]build.Input, len(idxs))
 		for j, i := range idxs {
-			ins[j] = build.Input{Path: inputs[i].path, LinePath: generatedLinePath(inputs[i].path), Src: inputs[i].src}
+			linePath, err := generatedLinePathForInput(inputs[i], outFlag, nOutInputs)
+			if err != nil {
+				return err
+			}
+			ins[j] = build.Input{Path: inputs[i].path, LinePath: linePath, Src: inputs[i].src}
 		}
 		if bc != nil {
 			if _, ok := bc.Hit(dir, dirCacheOut(inputs, idxs, outFlag), ins); ok {

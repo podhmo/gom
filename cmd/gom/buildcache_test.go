@@ -438,6 +438,43 @@ func TestBuildCache_MtimeUnchangedOnIdenticalOutput(t *testing.T) {
 	}
 }
 
+func TestBuildCache_OutputLinePathsByOutputMode(t *testing.T) {
+	dir := writeFiles(t, map[string]string{
+		"sub/main.gom": "package main\n\nfn main () -> Unit = ()\n",
+	})
+	t.Setenv(cacheDirEnv, filepath.Join(dir, ".gomcache"))
+	t.Setenv(cacheOffEnv, "")
+	input := filepath.Join(dir, "sub", "main.gom")
+
+	code, out, errout := invoke("build", input)
+	if code != 0 {
+		t.Fatalf("gom build default output: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	colocated, err := os.ReadFile(filepath.Join(dir, "sub", "main.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(colocated), "//line main.gom:") {
+		t.Fatalf("colocated cache seed does not use the output-relative path:\n%s", colocated)
+	}
+
+	outDir := filepath.Join(dir, "out")
+	if err := os.Mkdir(outDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout = invoke("build", "-o", outDir, input)
+	if code != 0 {
+		t.Fatalf("gom build -o after a default cache commit: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	redirected, err := os.ReadFile(filepath.Join(outDir, "main.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(redirected), "//line ../sub/main.gom:") {
+		t.Fatalf("-o output reused the colocated line path despite its output-mode cache key:\n%s", redirected)
+	}
+}
+
 func TestBuildCache_PositionOnlyEditMisses(t *testing.T) {
 	dir := t.TempDir()
 	inputPath := filepath.Join(dir, "main.gom")

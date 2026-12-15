@@ -93,9 +93,10 @@ func stdlibDirs(t *testing.T, root string) []struct {
 // stdlib directory with lower.Env.Tests set — the `gom test` mode
 // that produced the committed artifacts (the committed `.go` files
 // carry the test-mode gomEq helpers `gom build` does not emit).
-// Input paths stay repo-relative so emitted //line operands match
-// the committed files; the filesystem-facing hooks (Exports, the
-// loaders' working dir) get the real absolute directory.
+// Input paths stay repo-relative for diagnostics while LinePath uses
+// the output-relative basename of colocated artifacts; the
+// filesystem-facing hooks (Exports, the loaders' working dir) get the
+// real absolute directory.
 func testCompileOptions(t *testing.T, root, relDir string) *build.Options {
 	t.Helper()
 	dir, err := filepath.Abs(filepath.Join(root, relDir))
@@ -139,7 +140,7 @@ func TestStdlibGeneratedFilesAreFresh(t *testing.T) {
 				if err != nil {
 					t.Fatalf("read %s: %v", rel, err)
 				}
-				ins[i] = build.Input{Path: rel, Src: src}
+				ins[i] = build.Input{Path: rel, LinePath: filepath.Base(rel), Src: src}
 			}
 			rs, err := build.CompileFiles(ins, testCompileOptions(t, root, d.dir))
 			if err != nil {

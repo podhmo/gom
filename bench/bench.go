@@ -7,46 +7,46 @@ import (
 	list "github.com/podhmo/gom/stdlib/list"
 )
 
-//line bench/bench.gom:7
+//line bench.gom:7
 type Shape interface{ isShape() }
 
-//line bench/bench.gom:8
+//line bench.gom:8
 type Shape_Circle struct {
-//line bench/bench.gom:8
+//line bench.gom:8
 	Radius float64
-//line bench/bench.gom:8
+//line bench.gom:8
 }
 
-//line bench/bench.gom:8
+//line bench.gom:8
 func (Shape_Circle) isShape() {}
 
-//line bench/bench.gom:9
+//line bench.gom:9
 type Shape_Rect struct {
-//line bench/bench.gom:9
+//line bench.gom:9
 	W float64
-//line bench/bench.gom:9
+//line bench.gom:9
 	H float64
-//line bench/bench.gom:9
+//line bench.gom:9
 }
 
-//line bench/bench.gom:9
+//line bench.gom:9
 func (Shape_Rect) isShape() {}
 
-//line bench/bench.gom:10
+//line bench.gom:10
 type Shape_Empty struct{}
 
-//line bench/bench.gom:10
+//line bench.gom:10
 func (Shape_Empty) isShape() {}
 
-//line bench/bench.gom:10
+//line bench.gom:10
 func gomShowInit_Shape() {
-//line bench/bench.gom:10
+//line bench.gom:10
 	_ = rt.RegisterShowVariant(rt.TypeOf[Shape_Circle](), "Circle", "radius")
-//line bench/bench.gom:10
+//line bench.gom:10
 	_ = rt.RegisterShowVariant(rt.TypeOf[Shape_Rect](), "Rect", "w", "h")
-//line bench/bench.gom:10
+//line bench.gom:10
 	_ = rt.RegisterShowVariant(rt.TypeOf[Shape_Empty](), "Empty")
-//line bench/bench.gom:10
+//line bench.gom:10
 	_ = rt.RegisterADT(
 		rt.TypeOf[Shape](),
 		0,
@@ -82,38 +82,38 @@ func gomShowInit_Shape() {
 			Construct: func(args ...any) any { return Shape_Empty{} },
 		},
 	)
-//line bench/bench.gom:10
+//line bench.gom:10
 }
 
-//line bench/bench.gom:10
+//line bench.gom:10
 var _ = func() bool { gomShowInit_Shape(); return true }()
 
-//line bench/bench.gom:18
+//line bench.gom:18
 type BenchNested interface{ isBenchNested() }
 
-//line bench/bench.gom:19
+//line bench.gom:19
 type BenchNested_Nest0 struct{}
 
-//line bench/bench.gom:19
+//line bench.gom:19
 func (BenchNested_Nest0) isBenchNested() {}
 
-//line bench/bench.gom:20
+//line bench.gom:20
 type BenchNested_Nest1 struct {
-//line bench/bench.gom:20
+//line bench.gom:20
 	Z int64
-//line bench/bench.gom:20
+//line bench.gom:20
 }
 
-//line bench/bench.gom:20
+//line bench.gom:20
 func (BenchNested_Nest1) isBenchNested() {}
 
-//line bench/bench.gom:20
+//line bench.gom:20
 func gomShowInit_BenchNested() {
-//line bench/bench.gom:20
+//line bench.gom:20
 	_ = rt.RegisterShowVariant(rt.TypeOf[BenchNested_Nest0](), "Nest0")
-//line bench/bench.gom:20
+//line bench.gom:20
 	_ = rt.RegisterShowVariant(rt.TypeOf[BenchNested_Nest1](), "Nest1", "z")
-//line bench/bench.gom:20
+//line bench.gom:20
 	_ = rt.RegisterADT(
 		rt.TypeOf[BenchNested](),
 		0,
@@ -135,34 +135,34 @@ func gomShowInit_BenchNested() {
 			},
 		},
 	)
-//line bench/bench.gom:20
+//line bench.gom:20
 }
 
-//line bench/bench.gom:20
+//line bench.gom:20
 var _ = func() bool { gomShowInit_BenchNested(); return true }()
 
-//line bench/bench.gom:24
+//line bench.gom:24
 type F2P0 interface{ isF2P0() }
 
-//line bench/bench.gom:25
+//line bench.gom:25
 type F2P0_F2P0C0 struct{}
 
-//line bench/bench.gom:25
+//line bench.gom:25
 func (F2P0_F2P0C0) isF2P0() {}
 
-//line bench/bench.gom:26
+//line bench.gom:26
 type F2P0_F2P0C1 struct{}
 
-//line bench/bench.gom:26
+//line bench.gom:26
 func (F2P0_F2P0C1) isF2P0() {}
 
-//line bench/bench.gom:26
+//line bench.gom:26
 func gomShowInit_F2P0() {
-//line bench/bench.gom:26
+//line bench.gom:26
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P0_F2P0C0](), "F2P0C0")
-//line bench/bench.gom:26
+//line bench.gom:26
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P0_F2P0C1](), "F2P0C1")
-//line bench/bench.gom:26
+//line bench.gom:26
 	_ = rt.RegisterADT(
 		rt.TypeOf[F2P0](),
 		0,
@@ -177,42 +177,42 @@ func gomShowInit_F2P0() {
 			Construct: func(args ...any) any { return F2P0_F2P0C1{} },
 		},
 	)
-//line bench/bench.gom:26
+//line bench.gom:26
 }
 
-//line bench/bench.gom:26
+//line bench.gom:26
 var _ = func() bool { gomShowInit_F2P0(); return true }()
 
-//line bench/bench.gom:33
+//line bench.gom:33
 type F2P1 interface{ isF2P1() }
 
-//line bench/bench.gom:34
+//line bench.gom:34
 type F2P1_F2P1C0 struct {
-//line bench/bench.gom:34
+//line bench.gom:34
 	X int64
-//line bench/bench.gom:34
+//line bench.gom:34
 }
 
-//line bench/bench.gom:34
+//line bench.gom:34
 func (F2P1_F2P1C0) isF2P1() {}
 
-//line bench/bench.gom:35
+//line bench.gom:35
 type F2P1_F2P1C1 struct {
-//line bench/bench.gom:35
+//line bench.gom:35
 	X int64
-//line bench/bench.gom:35
+//line bench.gom:35
 }
 
-//line bench/bench.gom:35
+//line bench.gom:35
 func (F2P1_F2P1C1) isF2P1() {}
 
-//line bench/bench.gom:35
+//line bench.gom:35
 func gomShowInit_F2P1() {
-//line bench/bench.gom:35
+//line bench.gom:35
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P1_F2P1C0](), "F2P1C0", "x")
-//line bench/bench.gom:35
+//line bench.gom:35
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P1_F2P1C1](), "F2P1C1", "x")
-//line bench/bench.gom:35
+//line bench.gom:35
 	_ = rt.RegisterADT(
 		rt.TypeOf[F2P1](),
 		0,
@@ -241,46 +241,46 @@ func gomShowInit_F2P1() {
 			},
 		},
 	)
-//line bench/bench.gom:35
+//line bench.gom:35
 }
 
-//line bench/bench.gom:35
+//line bench.gom:35
 var _ = func() bool { gomShowInit_F2P1(); return true }()
 
-//line bench/bench.gom:42
+//line bench.gom:42
 type F2P2 interface{ isF2P2() }
 
-//line bench/bench.gom:43
+//line bench.gom:43
 type F2P2_F2P2C0 struct {
-//line bench/bench.gom:43
+//line bench.gom:43
 	X int64
-//line bench/bench.gom:43
+//line bench.gom:43
 	Y int64
-//line bench/bench.gom:43
+//line bench.gom:43
 }
 
-//line bench/bench.gom:43
+//line bench.gom:43
 func (F2P2_F2P2C0) isF2P2() {}
 
-//line bench/bench.gom:44
+//line bench.gom:44
 type F2P2_F2P2C1 struct {
-//line bench/bench.gom:44
+//line bench.gom:44
 	X int64
-//line bench/bench.gom:44
+//line bench.gom:44
 	Y int64
-//line bench/bench.gom:44
+//line bench.gom:44
 }
 
-//line bench/bench.gom:44
+//line bench.gom:44
 func (F2P2_F2P2C1) isF2P2() {}
 
-//line bench/bench.gom:44
+//line bench.gom:44
 func gomShowInit_F2P2() {
-//line bench/bench.gom:44
+//line bench.gom:44
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P2_F2P2C0](), "F2P2C0", "x", "y")
-//line bench/bench.gom:44
+//line bench.gom:44
 	_ = rt.RegisterShowVariant(rt.TypeOf[F2P2_F2P2C1](), "F2P2C1", "x", "y")
-//line bench/bench.gom:44
+//line bench.gom:44
 	_ = rt.RegisterADT(
 		rt.TypeOf[F2P2](),
 		0,
@@ -313,50 +313,50 @@ func gomShowInit_F2P2() {
 			},
 		},
 	)
-//line bench/bench.gom:44
+//line bench.gom:44
 }
 
-//line bench/bench.gom:44
+//line bench.gom:44
 var _ = func() bool { gomShowInit_F2P2(); return true }()
 
-//line bench/bench.gom:51
+//line bench.gom:51
 type F4P0 interface{ isF4P0() }
 
-//line bench/bench.gom:52
+//line bench.gom:52
 type F4P0_F4P0C0 struct{}
 
-//line bench/bench.gom:52
+//line bench.gom:52
 func (F4P0_F4P0C0) isF4P0() {}
 
-//line bench/bench.gom:53
+//line bench.gom:53
 type F4P0_F4P0C1 struct{}
 
-//line bench/bench.gom:53
+//line bench.gom:53
 func (F4P0_F4P0C1) isF4P0() {}
 
-//line bench/bench.gom:54
+//line bench.gom:54
 type F4P0_F4P0C2 struct{}
 
-//line bench/bench.gom:54
+//line bench.gom:54
 func (F4P0_F4P0C2) isF4P0() {}
 
-//line bench/bench.gom:55
+//line bench.gom:55
 type F4P0_F4P0C3 struct{}
 
-//line bench/bench.gom:55
+//line bench.gom:55
 func (F4P0_F4P0C3) isF4P0() {}
 
-//line bench/bench.gom:55
+//line bench.gom:55
 func gomShowInit_F4P0() {
-//line bench/bench.gom:55
+//line bench.gom:55
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P0_F4P0C0](), "F4P0C0")
-//line bench/bench.gom:55
+//line bench.gom:55
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P0_F4P0C1](), "F4P0C1")
-//line bench/bench.gom:55
+//line bench.gom:55
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P0_F4P0C2](), "F4P0C2")
-//line bench/bench.gom:55
+//line bench.gom:55
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P0_F4P0C3](), "F4P0C3")
-//line bench/bench.gom:55
+//line bench.gom:55
 	_ = rt.RegisterADT(
 		rt.TypeOf[F4P0](),
 		0,
@@ -381,66 +381,66 @@ func gomShowInit_F4P0() {
 			Construct: func(args ...any) any { return F4P0_F4P0C3{} },
 		},
 	)
-//line bench/bench.gom:55
+//line bench.gom:55
 }
 
-//line bench/bench.gom:55
+//line bench.gom:55
 var _ = func() bool { gomShowInit_F4P0(); return true }()
 
-//line bench/bench.gom:64
+//line bench.gom:64
 type F4P1 interface{ isF4P1() }
 
-//line bench/bench.gom:65
+//line bench.gom:65
 type F4P1_F4P1C0 struct {
-//line bench/bench.gom:65
+//line bench.gom:65
 	X int64
-//line bench/bench.gom:65
+//line bench.gom:65
 }
 
-//line bench/bench.gom:65
+//line bench.gom:65
 func (F4P1_F4P1C0) isF4P1() {}
 
-//line bench/bench.gom:66
+//line bench.gom:66
 type F4P1_F4P1C1 struct {
-//line bench/bench.gom:66
+//line bench.gom:66
 	X int64
-//line bench/bench.gom:66
+//line bench.gom:66
 }
 
-//line bench/bench.gom:66
+//line bench.gom:66
 func (F4P1_F4P1C1) isF4P1() {}
 
-//line bench/bench.gom:67
+//line bench.gom:67
 type F4P1_F4P1C2 struct {
-//line bench/bench.gom:67
+//line bench.gom:67
 	X int64
-//line bench/bench.gom:67
+//line bench.gom:67
 }
 
-//line bench/bench.gom:67
+//line bench.gom:67
 func (F4P1_F4P1C2) isF4P1() {}
 
-//line bench/bench.gom:68
+//line bench.gom:68
 type F4P1_F4P1C3 struct {
-//line bench/bench.gom:68
+//line bench.gom:68
 	X int64
-//line bench/bench.gom:68
+//line bench.gom:68
 }
 
-//line bench/bench.gom:68
+//line bench.gom:68
 func (F4P1_F4P1C3) isF4P1() {}
 
-//line bench/bench.gom:68
+//line bench.gom:68
 func gomShowInit_F4P1() {
-//line bench/bench.gom:68
+//line bench.gom:68
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P1_F4P1C0](), "F4P1C0", "x")
-//line bench/bench.gom:68
+//line bench.gom:68
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P1_F4P1C1](), "F4P1C1", "x")
-//line bench/bench.gom:68
+//line bench.gom:68
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P1_F4P1C2](), "F4P1C2", "x")
-//line bench/bench.gom:68
+//line bench.gom:68
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P1_F4P1C3](), "F4P1C3", "x")
-//line bench/bench.gom:68
+//line bench.gom:68
 	_ = rt.RegisterADT(
 		rt.TypeOf[F4P1](),
 		0,
@@ -493,74 +493,74 @@ func gomShowInit_F4P1() {
 			},
 		},
 	)
-//line bench/bench.gom:68
+//line bench.gom:68
 }
 
-//line bench/bench.gom:68
+//line bench.gom:68
 var _ = func() bool { gomShowInit_F4P1(); return true }()
 
-//line bench/bench.gom:77
+//line bench.gom:77
 type F4P2 interface{ isF4P2() }
 
-//line bench/bench.gom:78
+//line bench.gom:78
 type F4P2_F4P2C0 struct {
-//line bench/bench.gom:78
+//line bench.gom:78
 	X int64
-//line bench/bench.gom:78
+//line bench.gom:78
 	Y int64
-//line bench/bench.gom:78
+//line bench.gom:78
 }
 
-//line bench/bench.gom:78
+//line bench.gom:78
 func (F4P2_F4P2C0) isF4P2() {}
 
-//line bench/bench.gom:79
+//line bench.gom:79
 type F4P2_F4P2C1 struct {
-//line bench/bench.gom:79
+//line bench.gom:79
 	X int64
-//line bench/bench.gom:79
+//line bench.gom:79
 	Y int64
-//line bench/bench.gom:79
+//line bench.gom:79
 }
 
-//line bench/bench.gom:79
+//line bench.gom:79
 func (F4P2_F4P2C1) isF4P2() {}
 
-//line bench/bench.gom:80
+//line bench.gom:80
 type F4P2_F4P2C2 struct {
-//line bench/bench.gom:80
+//line bench.gom:80
 	X int64
-//line bench/bench.gom:80
+//line bench.gom:80
 	Y int64
-//line bench/bench.gom:80
+//line bench.gom:80
 }
 
-//line bench/bench.gom:80
+//line bench.gom:80
 func (F4P2_F4P2C2) isF4P2() {}
 
-//line bench/bench.gom:81
+//line bench.gom:81
 type F4P2_F4P2C3 struct {
-//line bench/bench.gom:81
+//line bench.gom:81
 	X int64
-//line bench/bench.gom:81
+//line bench.gom:81
 	Y int64
-//line bench/bench.gom:81
+//line bench.gom:81
 }
 
-//line bench/bench.gom:81
+//line bench.gom:81
 func (F4P2_F4P2C3) isF4P2() {}
 
-//line bench/bench.gom:81
+//line bench.gom:81
 func gomShowInit_F4P2() {
-//line bench/bench.gom:81
+//line bench.gom:81
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P2_F4P2C0](), "F4P2C0", "x", "y")
-//line bench/bench.gom:81
+//line bench.gom:81
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P2_F4P2C1](), "F4P2C1", "x", "y")
-//line bench/bench.gom:81
+//line bench.gom:81
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P2_F4P2C2](), "F4P2C2", "x", "y")
-//line bench/bench.gom:81
+//line bench.gom:81
 	_ = rt.RegisterShowVariant(rt.TypeOf[F4P2_F4P2C3](), "F4P2C3", "x", "y")
-//line bench/bench.gom:81
+//line bench.gom:81
 	_ = rt.RegisterADT(
 		rt.TypeOf[F4P2](),
 		0,
@@ -621,82 +621,82 @@ func gomShowInit_F4P2() {
 			},
 		},
 	)
-//line bench/bench.gom:81
+//line bench.gom:81
 }
 
-//line bench/bench.gom:81
+//line bench.gom:81
 var _ = func() bool { gomShowInit_F4P2(); return true }()
 
-//line bench/bench.gom:90
+//line bench.gom:90
 type F8P0 interface{ isF8P0() }
 
-//line bench/bench.gom:91
+//line bench.gom:91
 type F8P0_F8P0C0 struct{}
 
-//line bench/bench.gom:91
+//line bench.gom:91
 func (F8P0_F8P0C0) isF8P0() {}
 
-//line bench/bench.gom:92
+//line bench.gom:92
 type F8P0_F8P0C1 struct{}
 
-//line bench/bench.gom:92
+//line bench.gom:92
 func (F8P0_F8P0C1) isF8P0() {}
 
-//line bench/bench.gom:93
+//line bench.gom:93
 type F8P0_F8P0C2 struct{}
 
-//line bench/bench.gom:93
+//line bench.gom:93
 func (F8P0_F8P0C2) isF8P0() {}
 
-//line bench/bench.gom:94
+//line bench.gom:94
 type F8P0_F8P0C3 struct{}
 
-//line bench/bench.gom:94
+//line bench.gom:94
 func (F8P0_F8P0C3) isF8P0() {}
 
-//line bench/bench.gom:95
+//line bench.gom:95
 type F8P0_F8P0C4 struct{}
 
-//line bench/bench.gom:95
+//line bench.gom:95
 func (F8P0_F8P0C4) isF8P0() {}
 
-//line bench/bench.gom:96
+//line bench.gom:96
 type F8P0_F8P0C5 struct{}
 
-//line bench/bench.gom:96
+//line bench.gom:96
 func (F8P0_F8P0C5) isF8P0() {}
 
-//line bench/bench.gom:97
+//line bench.gom:97
 type F8P0_F8P0C6 struct{}
 
-//line bench/bench.gom:97
+//line bench.gom:97
 func (F8P0_F8P0C6) isF8P0() {}
 
-//line bench/bench.gom:98
+//line bench.gom:98
 type F8P0_F8P0C7 struct{}
 
-//line bench/bench.gom:98
+//line bench.gom:98
 func (F8P0_F8P0C7) isF8P0() {}
 
-//line bench/bench.gom:98
+//line bench.gom:98
 func gomShowInit_F8P0() {
-//line bench/bench.gom:98
+//line bench.gom:98
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C0](), "F8P0C0")
-//line bench/bench.gom:98
+//line bench.gom:98
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C1](), "F8P0C1")
-//line bench/bench.gom:98
+//line bench.gom:98
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C2](), "F8P0C2")
-//line bench/bench.gom:98
+//line bench.gom:98
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C3](), "F8P0C3")
-//line bench/bench.gom:98
+//line bench.gom:98
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C4](), "F8P0C4")
-//line bench/bench.gom:98
+//line bench.gom:98
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C5](), "F8P0C5")
-//line bench/bench.gom:98
+//line bench.gom:98
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C6](), "F8P0C6")
-//line bench/bench.gom:98
+//line bench.gom:98
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P0_F8P0C7](), "F8P0C7")
-//line bench/bench.gom:98
+//line bench.gom:98
 	_ = rt.RegisterADT(
 		rt.TypeOf[F8P0](),
 		0,
@@ -741,114 +741,114 @@ func gomShowInit_F8P0() {
 			Construct: func(args ...any) any { return F8P0_F8P0C7{} },
 		},
 	)
-//line bench/bench.gom:98
+//line bench.gom:98
 }
 
-//line bench/bench.gom:98
+//line bench.gom:98
 var _ = func() bool { gomShowInit_F8P0(); return true }()
 
-//line bench/bench.gom:111
+//line bench.gom:111
 type F8P1 interface{ isF8P1() }
 
-//line bench/bench.gom:112
+//line bench.gom:112
 type F8P1_F8P1C0 struct {
-//line bench/bench.gom:112
+//line bench.gom:112
 	X int64
-//line bench/bench.gom:112
+//line bench.gom:112
 }
 
-//line bench/bench.gom:112
+//line bench.gom:112
 func (F8P1_F8P1C0) isF8P1() {}
 
-//line bench/bench.gom:113
+//line bench.gom:113
 type F8P1_F8P1C1 struct {
-//line bench/bench.gom:113
+//line bench.gom:113
 	X int64
-//line bench/bench.gom:113
+//line bench.gom:113
 }
 
-//line bench/bench.gom:113
+//line bench.gom:113
 func (F8P1_F8P1C1) isF8P1() {}
 
-//line bench/bench.gom:114
+//line bench.gom:114
 type F8P1_F8P1C2 struct {
-//line bench/bench.gom:114
+//line bench.gom:114
 	X int64
-//line bench/bench.gom:114
+//line bench.gom:114
 }
 
-//line bench/bench.gom:114
+//line bench.gom:114
 func (F8P1_F8P1C2) isF8P1() {}
 
-//line bench/bench.gom:115
+//line bench.gom:115
 type F8P1_F8P1C3 struct {
-//line bench/bench.gom:115
+//line bench.gom:115
 	X int64
-//line bench/bench.gom:115
+//line bench.gom:115
 }
 
-//line bench/bench.gom:115
+//line bench.gom:115
 func (F8P1_F8P1C3) isF8P1() {}
 
-//line bench/bench.gom:116
+//line bench.gom:116
 type F8P1_F8P1C4 struct {
-//line bench/bench.gom:116
+//line bench.gom:116
 	X int64
-//line bench/bench.gom:116
+//line bench.gom:116
 }
 
-//line bench/bench.gom:116
+//line bench.gom:116
 func (F8P1_F8P1C4) isF8P1() {}
 
-//line bench/bench.gom:117
+//line bench.gom:117
 type F8P1_F8P1C5 struct {
-//line bench/bench.gom:117
+//line bench.gom:117
 	X int64
-//line bench/bench.gom:117
+//line bench.gom:117
 }
 
-//line bench/bench.gom:117
+//line bench.gom:117
 func (F8P1_F8P1C5) isF8P1() {}
 
-//line bench/bench.gom:118
+//line bench.gom:118
 type F8P1_F8P1C6 struct {
-//line bench/bench.gom:118
+//line bench.gom:118
 	X int64
-//line bench/bench.gom:118
+//line bench.gom:118
 }
 
-//line bench/bench.gom:118
+//line bench.gom:118
 func (F8P1_F8P1C6) isF8P1() {}
 
-//line bench/bench.gom:119
+//line bench.gom:119
 type F8P1_F8P1C7 struct {
-//line bench/bench.gom:119
+//line bench.gom:119
 	X int64
-//line bench/bench.gom:119
+//line bench.gom:119
 }
 
-//line bench/bench.gom:119
+//line bench.gom:119
 func (F8P1_F8P1C7) isF8P1() {}
 
-//line bench/bench.gom:119
+//line bench.gom:119
 func gomShowInit_F8P1() {
-//line bench/bench.gom:119
+//line bench.gom:119
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C0](), "F8P1C0", "x")
-//line bench/bench.gom:119
+//line bench.gom:119
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C1](), "F8P1C1", "x")
-//line bench/bench.gom:119
+//line bench.gom:119
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C2](), "F8P1C2", "x")
-//line bench/bench.gom:119
+//line bench.gom:119
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C3](), "F8P1C3", "x")
-//line bench/bench.gom:119
+//line bench.gom:119
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C4](), "F8P1C4", "x")
-//line bench/bench.gom:119
+//line bench.gom:119
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C5](), "F8P1C5", "x")
-//line bench/bench.gom:119
+//line bench.gom:119
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C6](), "F8P1C6", "x")
-//line bench/bench.gom:119
+//line bench.gom:119
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P1_F8P1C7](), "F8P1C7", "x")
-//line bench/bench.gom:119
+//line bench.gom:119
 	_ = rt.RegisterADT(
 		rt.TypeOf[F8P1](),
 		0,
@@ -949,130 +949,130 @@ func gomShowInit_F8P1() {
 			},
 		},
 	)
-//line bench/bench.gom:119
+//line bench.gom:119
 }
 
-//line bench/bench.gom:119
+//line bench.gom:119
 var _ = func() bool { gomShowInit_F8P1(); return true }()
 
-//line bench/bench.gom:132
+//line bench.gom:132
 type F8P2 interface{ isF8P2() }
 
-//line bench/bench.gom:133
+//line bench.gom:133
 type F8P2_F8P2C0 struct {
-//line bench/bench.gom:133
+//line bench.gom:133
 	X int64
-//line bench/bench.gom:133
+//line bench.gom:133
 	Y int64
-//line bench/bench.gom:133
+//line bench.gom:133
 }
 
-//line bench/bench.gom:133
+//line bench.gom:133
 func (F8P2_F8P2C0) isF8P2() {}
 
-//line bench/bench.gom:134
+//line bench.gom:134
 type F8P2_F8P2C1 struct {
-//line bench/bench.gom:134
+//line bench.gom:134
 	X int64
-//line bench/bench.gom:134
+//line bench.gom:134
 	Y int64
-//line bench/bench.gom:134
+//line bench.gom:134
 }
 
-//line bench/bench.gom:134
+//line bench.gom:134
 func (F8P2_F8P2C1) isF8P2() {}
 
-//line bench/bench.gom:135
+//line bench.gom:135
 type F8P2_F8P2C2 struct {
-//line bench/bench.gom:135
+//line bench.gom:135
 	X int64
-//line bench/bench.gom:135
+//line bench.gom:135
 	Y int64
-//line bench/bench.gom:135
+//line bench.gom:135
 }
 
-//line bench/bench.gom:135
+//line bench.gom:135
 func (F8P2_F8P2C2) isF8P2() {}
 
-//line bench/bench.gom:136
+//line bench.gom:136
 type F8P2_F8P2C3 struct {
-//line bench/bench.gom:136
+//line bench.gom:136
 	X int64
-//line bench/bench.gom:136
+//line bench.gom:136
 	Y int64
-//line bench/bench.gom:136
+//line bench.gom:136
 }
 
-//line bench/bench.gom:136
+//line bench.gom:136
 func (F8P2_F8P2C3) isF8P2() {}
 
-//line bench/bench.gom:137
+//line bench.gom:137
 type F8P2_F8P2C4 struct {
-//line bench/bench.gom:137
+//line bench.gom:137
 	X int64
-//line bench/bench.gom:137
+//line bench.gom:137
 	Y int64
-//line bench/bench.gom:137
+//line bench.gom:137
 }
 
-//line bench/bench.gom:137
+//line bench.gom:137
 func (F8P2_F8P2C4) isF8P2() {}
 
-//line bench/bench.gom:138
+//line bench.gom:138
 type F8P2_F8P2C5 struct {
-//line bench/bench.gom:138
+//line bench.gom:138
 	X int64
-//line bench/bench.gom:138
+//line bench.gom:138
 	Y int64
-//line bench/bench.gom:138
+//line bench.gom:138
 }
 
-//line bench/bench.gom:138
+//line bench.gom:138
 func (F8P2_F8P2C5) isF8P2() {}
 
-//line bench/bench.gom:139
+//line bench.gom:139
 type F8P2_F8P2C6 struct {
-//line bench/bench.gom:139
+//line bench.gom:139
 	X int64
-//line bench/bench.gom:139
+//line bench.gom:139
 	Y int64
-//line bench/bench.gom:139
+//line bench.gom:139
 }
 
-//line bench/bench.gom:139
+//line bench.gom:139
 func (F8P2_F8P2C6) isF8P2() {}
 
-//line bench/bench.gom:140
+//line bench.gom:140
 type F8P2_F8P2C7 struct {
-//line bench/bench.gom:140
+//line bench.gom:140
 	X int64
-//line bench/bench.gom:140
+//line bench.gom:140
 	Y int64
-//line bench/bench.gom:140
+//line bench.gom:140
 }
 
-//line bench/bench.gom:140
+//line bench.gom:140
 func (F8P2_F8P2C7) isF8P2() {}
 
-//line bench/bench.gom:140
+//line bench.gom:140
 func gomShowInit_F8P2() {
-//line bench/bench.gom:140
+//line bench.gom:140
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C0](), "F8P2C0", "x", "y")
-//line bench/bench.gom:140
+//line bench.gom:140
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C1](), "F8P2C1", "x", "y")
-//line bench/bench.gom:140
+//line bench.gom:140
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C2](), "F8P2C2", "x", "y")
-//line bench/bench.gom:140
+//line bench.gom:140
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C3](), "F8P2C3", "x", "y")
-//line bench/bench.gom:140
+//line bench.gom:140
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C4](), "F8P2C4", "x", "y")
-//line bench/bench.gom:140
+//line bench.gom:140
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C5](), "F8P2C5", "x", "y")
-//line bench/bench.gom:140
+//line bench.gom:140
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C6](), "F8P2C6", "x", "y")
-//line bench/bench.gom:140
+//line bench.gom:140
 	_ = rt.RegisterShowVariant(rt.TypeOf[F8P2_F8P2C7](), "F8P2C7", "x", "y")
-//line bench/bench.gom:140
+//line bench.gom:140
 	_ = rt.RegisterADT(
 		rt.TypeOf[F8P2](),
 		0,
@@ -1189,34 +1189,34 @@ func gomShowInit_F8P2() {
 			},
 		},
 	)
-//line bench/bench.gom:140
+//line bench.gom:140
 }
 
-//line bench/bench.gom:140
+//line bench.gom:140
 var _ = func() bool { gomShowInit_F8P2(); return true }()
 
-//line bench/bench.gom:153
+//line bench.gom:153
 type N2P0 interface{ isN2P0() }
 
-//line bench/bench.gom:154
+//line bench.gom:154
 type N2P0_N2P0C0 struct{}
 
-//line bench/bench.gom:154
+//line bench.gom:154
 func (N2P0_N2P0C0) isN2P0() {}
 
-//line bench/bench.gom:155
+//line bench.gom:155
 type N2P0_N2P0C1 struct{}
 
-//line bench/bench.gom:155
+//line bench.gom:155
 func (N2P0_N2P0C1) isN2P0() {}
 
-//line bench/bench.gom:155
+//line bench.gom:155
 func gomShowInit_N2P0() {
-//line bench/bench.gom:155
+//line bench.gom:155
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P0_N2P0C0](), "N2P0C0")
-//line bench/bench.gom:155
+//line bench.gom:155
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P0_N2P0C1](), "N2P0C1")
-//line bench/bench.gom:155
+//line bench.gom:155
 	_ = rt.RegisterADT(
 		rt.TypeOf[N2P0](),
 		0,
@@ -1231,42 +1231,42 @@ func gomShowInit_N2P0() {
 			Construct: func(args ...any) any { return N2P0_N2P0C1{} },
 		},
 	)
-//line bench/bench.gom:155
+//line bench.gom:155
 }
 
-//line bench/bench.gom:155
+//line bench.gom:155
 var _ = func() bool { gomShowInit_N2P0(); return true }()
 
-//line bench/bench.gom:167
+//line bench.gom:167
 type N2P1 interface{ isN2P1() }
 
-//line bench/bench.gom:168
+//line bench.gom:168
 type N2P1_N2P1C0 struct {
-//line bench/bench.gom:168
+//line bench.gom:168
 	X int64
-//line bench/bench.gom:168
+//line bench.gom:168
 }
 
-//line bench/bench.gom:168
+//line bench.gom:168
 func (N2P1_N2P1C0) isN2P1() {}
 
-//line bench/bench.gom:169
+//line bench.gom:169
 type N2P1_N2P1C1 struct {
-//line bench/bench.gom:169
+//line bench.gom:169
 	X int64
-//line bench/bench.gom:169
+//line bench.gom:169
 }
 
-//line bench/bench.gom:169
+//line bench.gom:169
 func (N2P1_N2P1C1) isN2P1() {}
 
-//line bench/bench.gom:169
+//line bench.gom:169
 func gomShowInit_N2P1() {
-//line bench/bench.gom:169
+//line bench.gom:169
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P1_N2P1C0](), "N2P1C0", "x")
-//line bench/bench.gom:169
+//line bench.gom:169
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P1_N2P1C1](), "N2P1C1", "x")
-//line bench/bench.gom:169
+//line bench.gom:169
 	_ = rt.RegisterADT(
 		rt.TypeOf[N2P1](),
 		0,
@@ -1295,46 +1295,46 @@ func gomShowInit_N2P1() {
 			},
 		},
 	)
-//line bench/bench.gom:169
+//line bench.gom:169
 }
 
-//line bench/bench.gom:169
+//line bench.gom:169
 var _ = func() bool { gomShowInit_N2P1(); return true }()
 
-//line bench/bench.gom:182
+//line bench.gom:182
 type N2P2 interface{ isN2P2() }
 
-//line bench/bench.gom:183
+//line bench.gom:183
 type N2P2_N2P2C0 struct {
-//line bench/bench.gom:183
+//line bench.gom:183
 	X int64
-//line bench/bench.gom:183
+//line bench.gom:183
 	Y int64
-//line bench/bench.gom:183
+//line bench.gom:183
 }
 
-//line bench/bench.gom:183
+//line bench.gom:183
 func (N2P2_N2P2C0) isN2P2() {}
 
-//line bench/bench.gom:184
+//line bench.gom:184
 type N2P2_N2P2C1 struct {
-//line bench/bench.gom:184
+//line bench.gom:184
 	X int64
-//line bench/bench.gom:184
+//line bench.gom:184
 	Y int64
-//line bench/bench.gom:184
+//line bench.gom:184
 }
 
-//line bench/bench.gom:184
+//line bench.gom:184
 func (N2P2_N2P2C1) isN2P2() {}
 
-//line bench/bench.gom:184
+//line bench.gom:184
 func gomShowInit_N2P2() {
-//line bench/bench.gom:184
+//line bench.gom:184
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P2_N2P2C0](), "N2P2C0", "x", "y")
-//line bench/bench.gom:184
+//line bench.gom:184
 	_ = rt.RegisterShowVariant(rt.TypeOf[N2P2_N2P2C1](), "N2P2C1", "x", "y")
-//line bench/bench.gom:184
+//line bench.gom:184
 	_ = rt.RegisterADT(
 		rt.TypeOf[N2P2](),
 		0,
@@ -1367,50 +1367,50 @@ func gomShowInit_N2P2() {
 			},
 		},
 	)
-//line bench/bench.gom:184
+//line bench.gom:184
 }
 
-//line bench/bench.gom:184
+//line bench.gom:184
 var _ = func() bool { gomShowInit_N2P2(); return true }()
 
-//line bench/bench.gom:198
+//line bench.gom:198
 type N4P0 interface{ isN4P0() }
 
-//line bench/bench.gom:199
+//line bench.gom:199
 type N4P0_N4P0C0 struct{}
 
-//line bench/bench.gom:199
+//line bench.gom:199
 func (N4P0_N4P0C0) isN4P0() {}
 
-//line bench/bench.gom:200
+//line bench.gom:200
 type N4P0_N4P0C1 struct{}
 
-//line bench/bench.gom:200
+//line bench.gom:200
 func (N4P0_N4P0C1) isN4P0() {}
 
-//line bench/bench.gom:201
+//line bench.gom:201
 type N4P0_N4P0C2 struct{}
 
-//line bench/bench.gom:201
+//line bench.gom:201
 func (N4P0_N4P0C2) isN4P0() {}
 
-//line bench/bench.gom:202
+//line bench.gom:202
 type N4P0_N4P0C3 struct{}
 
-//line bench/bench.gom:202
+//line bench.gom:202
 func (N4P0_N4P0C3) isN4P0() {}
 
-//line bench/bench.gom:202
+//line bench.gom:202
 func gomShowInit_N4P0() {
-//line bench/bench.gom:202
+//line bench.gom:202
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P0_N4P0C0](), "N4P0C0")
-//line bench/bench.gom:202
+//line bench.gom:202
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P0_N4P0C1](), "N4P0C1")
-//line bench/bench.gom:202
+//line bench.gom:202
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P0_N4P0C2](), "N4P0C2")
-//line bench/bench.gom:202
+//line bench.gom:202
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P0_N4P0C3](), "N4P0C3")
-//line bench/bench.gom:202
+//line bench.gom:202
 	_ = rt.RegisterADT(
 		rt.TypeOf[N4P0](),
 		0,
@@ -1435,66 +1435,66 @@ func gomShowInit_N4P0() {
 			Construct: func(args ...any) any { return N4P0_N4P0C3{} },
 		},
 	)
-//line bench/bench.gom:202
+//line bench.gom:202
 }
 
-//line bench/bench.gom:202
+//line bench.gom:202
 var _ = func() bool { gomShowInit_N4P0(); return true }()
 
-//line bench/bench.gom:216
+//line bench.gom:216
 type N4P1 interface{ isN4P1() }
 
-//line bench/bench.gom:217
+//line bench.gom:217
 type N4P1_N4P1C0 struct {
-//line bench/bench.gom:217
+//line bench.gom:217
 	X int64
-//line bench/bench.gom:217
+//line bench.gom:217
 }
 
-//line bench/bench.gom:217
+//line bench.gom:217
 func (N4P1_N4P1C0) isN4P1() {}
 
-//line bench/bench.gom:218
+//line bench.gom:218
 type N4P1_N4P1C1 struct {
-//line bench/bench.gom:218
+//line bench.gom:218
 	X int64
-//line bench/bench.gom:218
+//line bench.gom:218
 }
 
-//line bench/bench.gom:218
+//line bench.gom:218
 func (N4P1_N4P1C1) isN4P1() {}
 
-//line bench/bench.gom:219
+//line bench.gom:219
 type N4P1_N4P1C2 struct {
-//line bench/bench.gom:219
+//line bench.gom:219
 	X int64
-//line bench/bench.gom:219
+//line bench.gom:219
 }
 
-//line bench/bench.gom:219
+//line bench.gom:219
 func (N4P1_N4P1C2) isN4P1() {}
 
-//line bench/bench.gom:220
+//line bench.gom:220
 type N4P1_N4P1C3 struct {
-//line bench/bench.gom:220
+//line bench.gom:220
 	X int64
-//line bench/bench.gom:220
+//line bench.gom:220
 }
 
-//line bench/bench.gom:220
+//line bench.gom:220
 func (N4P1_N4P1C3) isN4P1() {}
 
-//line bench/bench.gom:220
+//line bench.gom:220
 func gomShowInit_N4P1() {
-//line bench/bench.gom:220
+//line bench.gom:220
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P1_N4P1C0](), "N4P1C0", "x")
-//line bench/bench.gom:220
+//line bench.gom:220
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P1_N4P1C1](), "N4P1C1", "x")
-//line bench/bench.gom:220
+//line bench.gom:220
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P1_N4P1C2](), "N4P1C2", "x")
-//line bench/bench.gom:220
+//line bench.gom:220
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P1_N4P1C3](), "N4P1C3", "x")
-//line bench/bench.gom:220
+//line bench.gom:220
 	_ = rt.RegisterADT(
 		rt.TypeOf[N4P1](),
 		0,
@@ -1547,74 +1547,74 @@ func gomShowInit_N4P1() {
 			},
 		},
 	)
-//line bench/bench.gom:220
+//line bench.gom:220
 }
 
-//line bench/bench.gom:220
+//line bench.gom:220
 var _ = func() bool { gomShowInit_N4P1(); return true }()
 
-//line bench/bench.gom:235
+//line bench.gom:235
 type N4P2 interface{ isN4P2() }
 
-//line bench/bench.gom:236
+//line bench.gom:236
 type N4P2_N4P2C0 struct {
-//line bench/bench.gom:236
+//line bench.gom:236
 	X int64
-//line bench/bench.gom:236
+//line bench.gom:236
 	Y int64
-//line bench/bench.gom:236
+//line bench.gom:236
 }
 
-//line bench/bench.gom:236
+//line bench.gom:236
 func (N4P2_N4P2C0) isN4P2() {}
 
-//line bench/bench.gom:237
+//line bench.gom:237
 type N4P2_N4P2C1 struct {
-//line bench/bench.gom:237
+//line bench.gom:237
 	X int64
-//line bench/bench.gom:237
+//line bench.gom:237
 	Y int64
-//line bench/bench.gom:237
+//line bench.gom:237
 }
 
-//line bench/bench.gom:237
+//line bench.gom:237
 func (N4P2_N4P2C1) isN4P2() {}
 
-//line bench/bench.gom:238
+//line bench.gom:238
 type N4P2_N4P2C2 struct {
-//line bench/bench.gom:238
+//line bench.gom:238
 	X int64
-//line bench/bench.gom:238
+//line bench.gom:238
 	Y int64
-//line bench/bench.gom:238
+//line bench.gom:238
 }
 
-//line bench/bench.gom:238
+//line bench.gom:238
 func (N4P2_N4P2C2) isN4P2() {}
 
-//line bench/bench.gom:239
+//line bench.gom:239
 type N4P2_N4P2C3 struct {
-//line bench/bench.gom:239
+//line bench.gom:239
 	X int64
-//line bench/bench.gom:239
+//line bench.gom:239
 	Y int64
-//line bench/bench.gom:239
+//line bench.gom:239
 }
 
-//line bench/bench.gom:239
+//line bench.gom:239
 func (N4P2_N4P2C3) isN4P2() {}
 
-//line bench/bench.gom:239
+//line bench.gom:239
 func gomShowInit_N4P2() {
-//line bench/bench.gom:239
+//line bench.gom:239
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P2_N4P2C0](), "N4P2C0", "x", "y")
-//line bench/bench.gom:239
+//line bench.gom:239
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P2_N4P2C1](), "N4P2C1", "x", "y")
-//line bench/bench.gom:239
+//line bench.gom:239
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P2_N4P2C2](), "N4P2C2", "x", "y")
-//line bench/bench.gom:239
+//line bench.gom:239
 	_ = rt.RegisterShowVariant(rt.TypeOf[N4P2_N4P2C3](), "N4P2C3", "x", "y")
-//line bench/bench.gom:239
+//line bench.gom:239
 	_ = rt.RegisterADT(
 		rt.TypeOf[N4P2](),
 		0,
@@ -1675,82 +1675,82 @@ func gomShowInit_N4P2() {
 			},
 		},
 	)
-//line bench/bench.gom:239
+//line bench.gom:239
 }
 
-//line bench/bench.gom:239
+//line bench.gom:239
 var _ = func() bool { gomShowInit_N4P2(); return true }()
 
-//line bench/bench.gom:255
+//line bench.gom:255
 type N8P0 interface{ isN8P0() }
 
-//line bench/bench.gom:256
+//line bench.gom:256
 type N8P0_N8P0C0 struct{}
 
-//line bench/bench.gom:256
+//line bench.gom:256
 func (N8P0_N8P0C0) isN8P0() {}
 
-//line bench/bench.gom:257
+//line bench.gom:257
 type N8P0_N8P0C1 struct{}
 
-//line bench/bench.gom:257
+//line bench.gom:257
 func (N8P0_N8P0C1) isN8P0() {}
 
-//line bench/bench.gom:258
+//line bench.gom:258
 type N8P0_N8P0C2 struct{}
 
-//line bench/bench.gom:258
+//line bench.gom:258
 func (N8P0_N8P0C2) isN8P0() {}
 
-//line bench/bench.gom:259
+//line bench.gom:259
 type N8P0_N8P0C3 struct{}
 
-//line bench/bench.gom:259
+//line bench.gom:259
 func (N8P0_N8P0C3) isN8P0() {}
 
-//line bench/bench.gom:260
+//line bench.gom:260
 type N8P0_N8P0C4 struct{}
 
-//line bench/bench.gom:260
+//line bench.gom:260
 func (N8P0_N8P0C4) isN8P0() {}
 
-//line bench/bench.gom:261
+//line bench.gom:261
 type N8P0_N8P0C5 struct{}
 
-//line bench/bench.gom:261
+//line bench.gom:261
 func (N8P0_N8P0C5) isN8P0() {}
 
-//line bench/bench.gom:262
+//line bench.gom:262
 type N8P0_N8P0C6 struct{}
 
-//line bench/bench.gom:262
+//line bench.gom:262
 func (N8P0_N8P0C6) isN8P0() {}
 
-//line bench/bench.gom:263
+//line bench.gom:263
 type N8P0_N8P0C7 struct{}
 
-//line bench/bench.gom:263
+//line bench.gom:263
 func (N8P0_N8P0C7) isN8P0() {}
 
-//line bench/bench.gom:263
+//line bench.gom:263
 func gomShowInit_N8P0() {
-//line bench/bench.gom:263
+//line bench.gom:263
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C0](), "N8P0C0")
-//line bench/bench.gom:263
+//line bench.gom:263
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C1](), "N8P0C1")
-//line bench/bench.gom:263
+//line bench.gom:263
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C2](), "N8P0C2")
-//line bench/bench.gom:263
+//line bench.gom:263
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C3](), "N8P0C3")
-//line bench/bench.gom:263
+//line bench.gom:263
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C4](), "N8P0C4")
-//line bench/bench.gom:263
+//line bench.gom:263
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C5](), "N8P0C5")
-//line bench/bench.gom:263
+//line bench.gom:263
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C6](), "N8P0C6")
-//line bench/bench.gom:263
+//line bench.gom:263
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P0_N8P0C7](), "N8P0C7")
-//line bench/bench.gom:263
+//line bench.gom:263
 	_ = rt.RegisterADT(
 		rt.TypeOf[N8P0](),
 		0,
@@ -1795,114 +1795,114 @@ func gomShowInit_N8P0() {
 			Construct: func(args ...any) any { return N8P0_N8P0C7{} },
 		},
 	)
-//line bench/bench.gom:263
+//line bench.gom:263
 }
 
-//line bench/bench.gom:263
+//line bench.gom:263
 var _ = func() bool { gomShowInit_N8P0(); return true }()
 
-//line bench/bench.gom:281
+//line bench.gom:281
 type N8P1 interface{ isN8P1() }
 
-//line bench/bench.gom:282
+//line bench.gom:282
 type N8P1_N8P1C0 struct {
-//line bench/bench.gom:282
+//line bench.gom:282
 	X int64
-//line bench/bench.gom:282
+//line bench.gom:282
 }
 
-//line bench/bench.gom:282
+//line bench.gom:282
 func (N8P1_N8P1C0) isN8P1() {}
 
-//line bench/bench.gom:283
+//line bench.gom:283
 type N8P1_N8P1C1 struct {
-//line bench/bench.gom:283
+//line bench.gom:283
 	X int64
-//line bench/bench.gom:283
+//line bench.gom:283
 }
 
-//line bench/bench.gom:283
+//line bench.gom:283
 func (N8P1_N8P1C1) isN8P1() {}
 
-//line bench/bench.gom:284
+//line bench.gom:284
 type N8P1_N8P1C2 struct {
-//line bench/bench.gom:284
+//line bench.gom:284
 	X int64
-//line bench/bench.gom:284
+//line bench.gom:284
 }
 
-//line bench/bench.gom:284
+//line bench.gom:284
 func (N8P1_N8P1C2) isN8P1() {}
 
-//line bench/bench.gom:285
+//line bench.gom:285
 type N8P1_N8P1C3 struct {
-//line bench/bench.gom:285
+//line bench.gom:285
 	X int64
-//line bench/bench.gom:285
+//line bench.gom:285
 }
 
-//line bench/bench.gom:285
+//line bench.gom:285
 func (N8P1_N8P1C3) isN8P1() {}
 
-//line bench/bench.gom:286
+//line bench.gom:286
 type N8P1_N8P1C4 struct {
-//line bench/bench.gom:286
+//line bench.gom:286
 	X int64
-//line bench/bench.gom:286
+//line bench.gom:286
 }
 
-//line bench/bench.gom:286
+//line bench.gom:286
 func (N8P1_N8P1C4) isN8P1() {}
 
-//line bench/bench.gom:287
+//line bench.gom:287
 type N8P1_N8P1C5 struct {
-//line bench/bench.gom:287
+//line bench.gom:287
 	X int64
-//line bench/bench.gom:287
+//line bench.gom:287
 }
 
-//line bench/bench.gom:287
+//line bench.gom:287
 func (N8P1_N8P1C5) isN8P1() {}
 
-//line bench/bench.gom:288
+//line bench.gom:288
 type N8P1_N8P1C6 struct {
-//line bench/bench.gom:288
+//line bench.gom:288
 	X int64
-//line bench/bench.gom:288
+//line bench.gom:288
 }
 
-//line bench/bench.gom:288
+//line bench.gom:288
 func (N8P1_N8P1C6) isN8P1() {}
 
-//line bench/bench.gom:289
+//line bench.gom:289
 type N8P1_N8P1C7 struct {
-//line bench/bench.gom:289
+//line bench.gom:289
 	X int64
-//line bench/bench.gom:289
+//line bench.gom:289
 }
 
-//line bench/bench.gom:289
+//line bench.gom:289
 func (N8P1_N8P1C7) isN8P1() {}
 
-//line bench/bench.gom:289
+//line bench.gom:289
 func gomShowInit_N8P1() {
-//line bench/bench.gom:289
+//line bench.gom:289
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C0](), "N8P1C0", "x")
-//line bench/bench.gom:289
+//line bench.gom:289
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C1](), "N8P1C1", "x")
-//line bench/bench.gom:289
+//line bench.gom:289
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C2](), "N8P1C2", "x")
-//line bench/bench.gom:289
+//line bench.gom:289
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C3](), "N8P1C3", "x")
-//line bench/bench.gom:289
+//line bench.gom:289
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C4](), "N8P1C4", "x")
-//line bench/bench.gom:289
+//line bench.gom:289
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C5](), "N8P1C5", "x")
-//line bench/bench.gom:289
+//line bench.gom:289
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C6](), "N8P1C6", "x")
-//line bench/bench.gom:289
+//line bench.gom:289
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P1_N8P1C7](), "N8P1C7", "x")
-//line bench/bench.gom:289
+//line bench.gom:289
 	_ = rt.RegisterADT(
 		rt.TypeOf[N8P1](),
 		0,
@@ -2003,130 +2003,130 @@ func gomShowInit_N8P1() {
 			},
 		},
 	)
-//line bench/bench.gom:289
+//line bench.gom:289
 }
 
-//line bench/bench.gom:289
+//line bench.gom:289
 var _ = func() bool { gomShowInit_N8P1(); return true }()
 
-//line bench/bench.gom:308
+//line bench.gom:308
 type N8P2 interface{ isN8P2() }
 
-//line bench/bench.gom:309
+//line bench.gom:309
 type N8P2_N8P2C0 struct {
-//line bench/bench.gom:309
+//line bench.gom:309
 	X int64
-//line bench/bench.gom:309
+//line bench.gom:309
 	Y int64
-//line bench/bench.gom:309
+//line bench.gom:309
 }
 
-//line bench/bench.gom:309
+//line bench.gom:309
 func (N8P2_N8P2C0) isN8P2() {}
 
-//line bench/bench.gom:310
+//line bench.gom:310
 type N8P2_N8P2C1 struct {
-//line bench/bench.gom:310
+//line bench.gom:310
 	X int64
-//line bench/bench.gom:310
+//line bench.gom:310
 	Y int64
-//line bench/bench.gom:310
+//line bench.gom:310
 }
 
-//line bench/bench.gom:310
+//line bench.gom:310
 func (N8P2_N8P2C1) isN8P2() {}
 
-//line bench/bench.gom:311
+//line bench.gom:311
 type N8P2_N8P2C2 struct {
-//line bench/bench.gom:311
+//line bench.gom:311
 	X int64
-//line bench/bench.gom:311
+//line bench.gom:311
 	Y int64
-//line bench/bench.gom:311
+//line bench.gom:311
 }
 
-//line bench/bench.gom:311
+//line bench.gom:311
 func (N8P2_N8P2C2) isN8P2() {}
 
-//line bench/bench.gom:312
+//line bench.gom:312
 type N8P2_N8P2C3 struct {
-//line bench/bench.gom:312
+//line bench.gom:312
 	X int64
-//line bench/bench.gom:312
+//line bench.gom:312
 	Y int64
-//line bench/bench.gom:312
+//line bench.gom:312
 }
 
-//line bench/bench.gom:312
+//line bench.gom:312
 func (N8P2_N8P2C3) isN8P2() {}
 
-//line bench/bench.gom:313
+//line bench.gom:313
 type N8P2_N8P2C4 struct {
-//line bench/bench.gom:313
+//line bench.gom:313
 	X int64
-//line bench/bench.gom:313
+//line bench.gom:313
 	Y int64
-//line bench/bench.gom:313
+//line bench.gom:313
 }
 
-//line bench/bench.gom:313
+//line bench.gom:313
 func (N8P2_N8P2C4) isN8P2() {}
 
-//line bench/bench.gom:314
+//line bench.gom:314
 type N8P2_N8P2C5 struct {
-//line bench/bench.gom:314
+//line bench.gom:314
 	X int64
-//line bench/bench.gom:314
+//line bench.gom:314
 	Y int64
-//line bench/bench.gom:314
+//line bench.gom:314
 }
 
-//line bench/bench.gom:314
+//line bench.gom:314
 func (N8P2_N8P2C5) isN8P2() {}
 
-//line bench/bench.gom:315
+//line bench.gom:315
 type N8P2_N8P2C6 struct {
-//line bench/bench.gom:315
+//line bench.gom:315
 	X int64
-//line bench/bench.gom:315
+//line bench.gom:315
 	Y int64
-//line bench/bench.gom:315
+//line bench.gom:315
 }
 
-//line bench/bench.gom:315
+//line bench.gom:315
 func (N8P2_N8P2C6) isN8P2() {}
 
-//line bench/bench.gom:316
+//line bench.gom:316
 type N8P2_N8P2C7 struct {
-//line bench/bench.gom:316
+//line bench.gom:316
 	X int64
-//line bench/bench.gom:316
+//line bench.gom:316
 	Y int64
-//line bench/bench.gom:316
+//line bench.gom:316
 }
 
-//line bench/bench.gom:316
+//line bench.gom:316
 func (N8P2_N8P2C7) isN8P2() {}
 
-//line bench/bench.gom:316
+//line bench.gom:316
 func gomShowInit_N8P2() {
-//line bench/bench.gom:316
+//line bench.gom:316
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C0](), "N8P2C0", "x", "y")
-//line bench/bench.gom:316
+//line bench.gom:316
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C1](), "N8P2C1", "x", "y")
-//line bench/bench.gom:316
+//line bench.gom:316
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C2](), "N8P2C2", "x", "y")
-//line bench/bench.gom:316
+//line bench.gom:316
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C3](), "N8P2C3", "x", "y")
-//line bench/bench.gom:316
+//line bench.gom:316
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C4](), "N8P2C4", "x", "y")
-//line bench/bench.gom:316
+//line bench.gom:316
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C5](), "N8P2C5", "x", "y")
-//line bench/bench.gom:316
+//line bench.gom:316
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C6](), "N8P2C6", "x", "y")
-//line bench/bench.gom:316
+//line bench.gom:316
 	_ = rt.RegisterShowVariant(rt.TypeOf[N8P2_N8P2C7](), "N8P2C7", "x", "y")
-//line bench/bench.gom:316
+//line bench.gom:316
 	_ = rt.RegisterADT(
 		rt.TypeOf[N8P2](),
 		0,
@@ -2243,61 +2243,61 @@ func gomShowInit_N8P2() {
 			},
 		},
 	)
-//line bench/bench.gom:316
+//line bench.gom:316
 }
 
-//line bench/bench.gom:316
+//line bench.gom:316
 var _ = func() bool { gomShowInit_N8P2(); return true }()
 
-//line bench/bench.gom:336
+//line bench.gom:336
 type Witness1 int64
 
-//line bench/bench.gom:336
+//line bench.gom:336
 func gomShowInit_Witness1() {
-//line bench/bench.gom:336
+//line bench.gom:336
 	_ = rt.RegisterShowRecord(rt.TypeOf[Witness1](), true, "pos")
-//line bench/bench.gom:336
+//line bench.gom:336
 	_ = rt.RegisterShowUnwrap(rt.TypeOf[Witness1](), rt.TypeOf[int64]())
-//line bench/bench.gom:336
+//line bench.gom:336
 }
 
-//line bench/bench.gom:336
+//line bench.gom:336
 var _ = func() bool { gomShowInit_Witness1(); return true }()
 
-//line bench/bench.gom:338
+//line bench.gom:338
 type TreeW1 interface{ isTreeW1() }
 
-//line bench/bench.gom:339
+//line bench.gom:339
 type TreeW1_TreeW1Leaf struct {
-//line bench/bench.gom:339
+//line bench.gom:339
 	W Witness1
-//line bench/bench.gom:339
+//line bench.gom:339
 }
 
-//line bench/bench.gom:339
+//line bench.gom:339
 func (TreeW1_TreeW1Leaf) isTreeW1() {}
 
-//line bench/bench.gom:340
+//line bench.gom:340
 type TreeW1_TreeW1Bin struct {
-//line bench/bench.gom:340
+//line bench.gom:340
 	Left *TreeW1
-//line bench/bench.gom:340
+//line bench.gom:340
 	Right *TreeW1
-//line bench/bench.gom:340
+//line bench.gom:340
 	W Witness1
-//line bench/bench.gom:340
+//line bench.gom:340
 }
 
-//line bench/bench.gom:340
+//line bench.gom:340
 func (TreeW1_TreeW1Bin) isTreeW1() {}
 
-//line bench/bench.gom:340
+//line bench.gom:340
 func gomShowInit_TreeW1() {
-//line bench/bench.gom:340
+//line bench.gom:340
 	_ = rt.RegisterShowVariant(rt.TypeOf[TreeW1_TreeW1Leaf](), "TreeW1Leaf", "w")
-//line bench/bench.gom:340
+//line bench.gom:340
 	_ = rt.RegisterShowVariant(rt.TypeOf[TreeW1_TreeW1Bin](), "TreeW1Bin", "left", "right", "w")
-//line bench/bench.gom:340
+//line bench.gom:340
 	_ = rt.RegisterADT(
 		rt.TypeOf[TreeW1](),
 		0,
@@ -2330,69 +2330,69 @@ func gomShowInit_TreeW1() {
 			},
 		},
 	)
-//line bench/bench.gom:340
+//line bench.gom:340
 }
 
-//line bench/bench.gom:340
+//line bench.gom:340
 var _ = func() bool { gomShowInit_TreeW1(); return true }()
 
-//line bench/bench.gom:364
+//line bench.gom:364
 type Witness4 struct {
-//line bench/bench.gom:364
+//line bench.gom:364
 	Pos int64
-//line bench/bench.gom:364
+//line bench.gom:364
 	F1 int64
-//line bench/bench.gom:364
+//line bench.gom:364
 	F2 int64
-//line bench/bench.gom:364
+//line bench.gom:364
 	F3 int64
-//line bench/bench.gom:364
+//line bench.gom:364
 }
 
-//line bench/bench.gom:364
+//line bench.gom:364
 func gomShowInit_Witness4() {
-//line bench/bench.gom:364
+//line bench.gom:364
 	_ = rt.RegisterShowRecord(rt.TypeOf[Witness4](), false, "pos", "f1", "f2", "f3")
-//line bench/bench.gom:364
+//line bench.gom:364
 }
 
-//line bench/bench.gom:364
+//line bench.gom:364
 var _ = func() bool { gomShowInit_Witness4(); return true }()
 
-//line bench/bench.gom:366
+//line bench.gom:366
 type TreeW4 interface{ isTreeW4() }
 
-//line bench/bench.gom:367
+//line bench.gom:367
 type TreeW4_TreeW4Leaf struct {
-//line bench/bench.gom:367
+//line bench.gom:367
 	W Witness4
-//line bench/bench.gom:367
+//line bench.gom:367
 }
 
-//line bench/bench.gom:367
+//line bench.gom:367
 func (TreeW4_TreeW4Leaf) isTreeW4() {}
 
-//line bench/bench.gom:368
+//line bench.gom:368
 type TreeW4_TreeW4Bin struct {
-//line bench/bench.gom:368
+//line bench.gom:368
 	Left *TreeW4
-//line bench/bench.gom:368
+//line bench.gom:368
 	Right *TreeW4
-//line bench/bench.gom:368
+//line bench.gom:368
 	W Witness4
-//line bench/bench.gom:368
+//line bench.gom:368
 }
 
-//line bench/bench.gom:368
+//line bench.gom:368
 func (TreeW4_TreeW4Bin) isTreeW4() {}
 
-//line bench/bench.gom:368
+//line bench.gom:368
 func gomShowInit_TreeW4() {
-//line bench/bench.gom:368
+//line bench.gom:368
 	_ = rt.RegisterShowVariant(rt.TypeOf[TreeW4_TreeW4Leaf](), "TreeW4Leaf", "w")
-//line bench/bench.gom:368
+//line bench.gom:368
 	_ = rt.RegisterShowVariant(rt.TypeOf[TreeW4_TreeW4Bin](), "TreeW4Bin", "left", "right", "w")
-//line bench/bench.gom:368
+//line bench.gom:368
 	_ = rt.RegisterADT(
 		rt.TypeOf[TreeW4](),
 		0,
@@ -2425,77 +2425,77 @@ func gomShowInit_TreeW4() {
 			},
 		},
 	)
-//line bench/bench.gom:368
+//line bench.gom:368
 }
 
-//line bench/bench.gom:368
+//line bench.gom:368
 var _ = func() bool { gomShowInit_TreeW4(); return true }()
 
-//line bench/bench.gom:392
+//line bench.gom:392
 type Witness8 struct {
-//line bench/bench.gom:392
+//line bench.gom:392
 	Pos int64
-//line bench/bench.gom:392
+//line bench.gom:392
 	F1 int64
-//line bench/bench.gom:392
+//line bench.gom:392
 	F2 int64
-//line bench/bench.gom:392
+//line bench.gom:392
 	F3 int64
-//line bench/bench.gom:392
+//line bench.gom:392
 	F4 int64
-//line bench/bench.gom:392
+//line bench.gom:392
 	F5 int64
-//line bench/bench.gom:392
+//line bench.gom:392
 	F6 int64
-//line bench/bench.gom:392
+//line bench.gom:392
 	F7 int64
-//line bench/bench.gom:392
+//line bench.gom:392
 }
 
-//line bench/bench.gom:392
+//line bench.gom:392
 func gomShowInit_Witness8() {
-//line bench/bench.gom:392
+//line bench.gom:392
 	_ = rt.RegisterShowRecord(rt.TypeOf[Witness8](), false, "pos", "f1", "f2", "f3", "f4", "f5", "f6", "f7")
-//line bench/bench.gom:392
+//line bench.gom:392
 }
 
-//line bench/bench.gom:392
+//line bench.gom:392
 var _ = func() bool { gomShowInit_Witness8(); return true }()
 
-//line bench/bench.gom:394
+//line bench.gom:394
 type TreeW8 interface{ isTreeW8() }
 
-//line bench/bench.gom:395
+//line bench.gom:395
 type TreeW8_TreeW8Leaf struct {
-//line bench/bench.gom:395
+//line bench.gom:395
 	W Witness8
-//line bench/bench.gom:395
+//line bench.gom:395
 }
 
-//line bench/bench.gom:395
+//line bench.gom:395
 func (TreeW8_TreeW8Leaf) isTreeW8() {}
 
-//line bench/bench.gom:396
+//line bench.gom:396
 type TreeW8_TreeW8Bin struct {
-//line bench/bench.gom:396
+//line bench.gom:396
 	Left *TreeW8
-//line bench/bench.gom:396
+//line bench.gom:396
 	Right *TreeW8
-//line bench/bench.gom:396
+//line bench.gom:396
 	W Witness8
-//line bench/bench.gom:396
+//line bench.gom:396
 }
 
-//line bench/bench.gom:396
+//line bench.gom:396
 func (TreeW8_TreeW8Bin) isTreeW8() {}
 
-//line bench/bench.gom:396
+//line bench.gom:396
 func gomShowInit_TreeW8() {
-//line bench/bench.gom:396
+//line bench.gom:396
 	_ = rt.RegisterShowVariant(rt.TypeOf[TreeW8_TreeW8Leaf](), "TreeW8Leaf", "w")
-//line bench/bench.gom:396
+//line bench.gom:396
 	_ = rt.RegisterShowVariant(rt.TypeOf[TreeW8_TreeW8Bin](), "TreeW8Bin", "left", "right", "w")
-//line bench/bench.gom:396
+//line bench.gom:396
 	_ = rt.RegisterADT(
 		rt.TypeOf[TreeW8](),
 		0,
@@ -2528,1255 +2528,1255 @@ func gomShowInit_TreeW8() {
 			},
 		},
 	)
-//line bench/bench.gom:396
+//line bench.gom:396
 }
 
-//line bench/bench.gom:396
+//line bench.gom:396
 var _ = func() bool { gomShowInit_TreeW8(); return true }()
 
-//line bench/bench.gom:3
+//line bench.gom:3
 func Add(x, y int64) int64 {
-//line bench/bench.gom:3
+//line bench.gom:3
 	return x + y
-//line bench/bench.gom:3
+//line bench.gom:3
 }
 
-//line bench/bench.gom:5
+//line bench.gom:5
 func Plus(tmp1 int64) func(int64) int64 {
-//line bench/bench.gom:5
+//line bench.gom:5
 	tmp4 := func(tmp2 int64) func(int64) int64 {
-//line bench/bench.gom:5
+//line bench.gom:5
 		return func(tmp3 int64) int64 {
-//line bench/bench.gom:5
+//line bench.gom:5
 			return Add(tmp2, tmp3)
-//line bench/bench.gom:5
+//line bench.gom:5
 		}
-//line bench/bench.gom:5
+//line bench.gom:5
 	}
-//line bench/bench.gom:5
+//line bench.gom:5
 	return tmp4(tmp1)
-//line bench/bench.gom:5
+//line bench.gom:5
 }
 
-//line bench/bench.gom:12
+//line bench.gom:12
 func Area(s Shape) float64 {
-//line bench/bench.gom:13
+//line bench.gom:13
 	switch v1 := s.(type) {
-//line bench/bench.gom:13
+//line bench.gom:13
 	case Shape_Circle:
-//line bench/bench.gom:13
+//line bench.gom:13
 		tmp6 := v1.Radius
-//line bench/bench.gom:13
+//line bench.gom:13
 		tmp7 := 3.14159 * tmp6
-//line bench/bench.gom:13
+//line bench.gom:13
 		return tmp7 * tmp6
-//line bench/bench.gom:13
+//line bench.gom:13
 	case Shape_Rect:
-//line bench/bench.gom:14
+//line bench.gom:14
 		return v1.W * v1.H
-//line bench/bench.gom:13
+//line bench.gom:13
 	case Shape_Empty:
-//line bench/bench.gom:15
+//line bench.gom:15
 		return 0.0
-//line bench/bench.gom:15
+//line bench.gom:15
 	default:
-//line bench/bench.gom:12
+//line bench.gom:12
 		panic(rt.InvalidVariant("Shape", s))
-//line bench/bench.gom:13
+//line bench.gom:13
 	}
-//line bench/bench.gom:12
+//line bench.gom:12
 }
 
-//line bench/bench.gom:22
+//line bench.gom:22
 var benchNested BenchNested = BenchNested_Nest1{Z: 7}
 
-//line bench/bench.gom:28
+//line bench.gom:28
 func scoref2p0(v F2P0) int64 {
-//line bench/bench.gom:29
+//line bench.gom:29
 	switch v.(type) {
-//line bench/bench.gom:29
+//line bench.gom:29
 	case F2P0_F2P0C0:
-//line bench/bench.gom:29
+//line bench.gom:29
 		return 0
-//line bench/bench.gom:29
+//line bench.gom:29
 	case F2P0_F2P0C1:
-//line bench/bench.gom:30
+//line bench.gom:30
 		return 1
-//line bench/bench.gom:30
+//line bench.gom:30
 	default:
-//line bench/bench.gom:28
+//line bench.gom:28
 		panic(rt.InvalidVariant("F2P0", v))
-//line bench/bench.gom:29
+//line bench.gom:29
 	}
-//line bench/bench.gom:28
+//line bench.gom:28
 }
 
-//line bench/bench.gom:37
+//line bench.gom:37
 func scoref2p1(v F2P1) int64 {
-//line bench/bench.gom:38
+//line bench.gom:38
 	switch v2 := v.(type) {
-//line bench/bench.gom:38
+//line bench.gom:38
 	case F2P1_F2P1C0:
-//line bench/bench.gom:38
+//line bench.gom:38
 		return v2.X + 0
-//line bench/bench.gom:38
+//line bench.gom:38
 	case F2P1_F2P1C1:
-//line bench/bench.gom:39
+//line bench.gom:39
 		return v2.X + 1
-//line bench/bench.gom:39
+//line bench.gom:39
 	default:
-//line bench/bench.gom:37
+//line bench.gom:37
 		panic(rt.InvalidVariant("F2P1", v))
-//line bench/bench.gom:38
+//line bench.gom:38
 	}
-//line bench/bench.gom:37
+//line bench.gom:37
 }
 
-//line bench/bench.gom:46
+//line bench.gom:46
 func scoref2p2(v F2P2) int64 {
-//line bench/bench.gom:47
+//line bench.gom:47
 	switch v3 := v.(type) {
-//line bench/bench.gom:47
+//line bench.gom:47
 	case F2P2_F2P2C0:
-//line bench/bench.gom:47
+//line bench.gom:47
 		tmp18 := v3.X + v3.Y
-//line bench/bench.gom:47
+//line bench.gom:47
 		return tmp18 + 0
-//line bench/bench.gom:47
+//line bench.gom:47
 	case F2P2_F2P2C1:
-//line bench/bench.gom:48
+//line bench.gom:48
 		tmp22 := v3.X + v3.Y
-//line bench/bench.gom:48
+//line bench.gom:48
 		return tmp22 + 1
-//line bench/bench.gom:48
+//line bench.gom:48
 	default:
-//line bench/bench.gom:46
+//line bench.gom:46
 		panic(rt.InvalidVariant("F2P2", v))
-//line bench/bench.gom:47
+//line bench.gom:47
 	}
-//line bench/bench.gom:46
+//line bench.gom:46
 }
 
-//line bench/bench.gom:57
+//line bench.gom:57
 func scoref4p0(v F4P0) int64 {
-//line bench/bench.gom:58
+//line bench.gom:58
 	switch v.(type) {
-//line bench/bench.gom:58
+//line bench.gom:58
 	case F4P0_F4P0C0:
-//line bench/bench.gom:58
+//line bench.gom:58
 		return 0
-//line bench/bench.gom:58
+//line bench.gom:58
 	case F4P0_F4P0C1:
-//line bench/bench.gom:59
+//line bench.gom:59
 		return 1
-//line bench/bench.gom:58
+//line bench.gom:58
 	case F4P0_F4P0C2:
-//line bench/bench.gom:60
+//line bench.gom:60
 		return 2
-//line bench/bench.gom:58
+//line bench.gom:58
 	case F4P0_F4P0C3:
-//line bench/bench.gom:61
+//line bench.gom:61
 		return 3
-//line bench/bench.gom:61
+//line bench.gom:61
 	default:
-//line bench/bench.gom:57
+//line bench.gom:57
 		panic(rt.InvalidVariant("F4P0", v))
-//line bench/bench.gom:58
+//line bench.gom:58
 	}
-//line bench/bench.gom:57
+//line bench.gom:57
 }
 
-//line bench/bench.gom:70
+//line bench.gom:70
 func scoref4p1(v F4P1) int64 {
-//line bench/bench.gom:71
+//line bench.gom:71
 	switch v4 := v.(type) {
-//line bench/bench.gom:71
+//line bench.gom:71
 	case F4P1_F4P1C0:
-//line bench/bench.gom:71
+//line bench.gom:71
 		return v4.X + 0
-//line bench/bench.gom:71
+//line bench.gom:71
 	case F4P1_F4P1C1:
-//line bench/bench.gom:72
+//line bench.gom:72
 		return v4.X + 1
-//line bench/bench.gom:71
+//line bench.gom:71
 	case F4P1_F4P1C2:
-//line bench/bench.gom:73
+//line bench.gom:73
 		return v4.X + 2
-//line bench/bench.gom:71
+//line bench.gom:71
 	case F4P1_F4P1C3:
-//line bench/bench.gom:74
+//line bench.gom:74
 		return v4.X + 3
-//line bench/bench.gom:74
+//line bench.gom:74
 	default:
-//line bench/bench.gom:70
+//line bench.gom:70
 		panic(rt.InvalidVariant("F4P1", v))
-//line bench/bench.gom:71
+//line bench.gom:71
 	}
-//line bench/bench.gom:70
+//line bench.gom:70
 }
 
-//line bench/bench.gom:83
+//line bench.gom:83
 func scoref4p2(v F4P2) int64 {
-//line bench/bench.gom:84
+//line bench.gom:84
 	switch v5 := v.(type) {
-//line bench/bench.gom:84
+//line bench.gom:84
 	case F4P2_F4P2C0:
-//line bench/bench.gom:84
+//line bench.gom:84
 		tmp34 := v5.X + v5.Y
-//line bench/bench.gom:84
+//line bench.gom:84
 		return tmp34 + 0
-//line bench/bench.gom:84
+//line bench.gom:84
 	case F4P2_F4P2C1:
-//line bench/bench.gom:85
+//line bench.gom:85
 		tmp38 := v5.X + v5.Y
-//line bench/bench.gom:85
+//line bench.gom:85
 		return tmp38 + 1
-//line bench/bench.gom:84
+//line bench.gom:84
 	case F4P2_F4P2C2:
-//line bench/bench.gom:86
+//line bench.gom:86
 		tmp42 := v5.X + v5.Y
-//line bench/bench.gom:86
+//line bench.gom:86
 		return tmp42 + 2
-//line bench/bench.gom:84
+//line bench.gom:84
 	case F4P2_F4P2C3:
-//line bench/bench.gom:87
+//line bench.gom:87
 		tmp46 := v5.X + v5.Y
-//line bench/bench.gom:87
+//line bench.gom:87
 		return tmp46 + 3
-//line bench/bench.gom:87
+//line bench.gom:87
 	default:
-//line bench/bench.gom:83
+//line bench.gom:83
 		panic(rt.InvalidVariant("F4P2", v))
-//line bench/bench.gom:84
+//line bench.gom:84
 	}
-//line bench/bench.gom:83
+//line bench.gom:83
 }
 
-//line bench/bench.gom:100
+//line bench.gom:100
 func scoref8p0(v F8P0) int64 {
-//line bench/bench.gom:101
+//line bench.gom:101
 	switch v.(type) {
-//line bench/bench.gom:101
+//line bench.gom:101
 	case F8P0_F8P0C0:
-//line bench/bench.gom:101
+//line bench.gom:101
 		return 0
-//line bench/bench.gom:101
+//line bench.gom:101
 	case F8P0_F8P0C1:
-//line bench/bench.gom:102
+//line bench.gom:102
 		return 1
-//line bench/bench.gom:101
+//line bench.gom:101
 	case F8P0_F8P0C2:
-//line bench/bench.gom:103
+//line bench.gom:103
 		return 2
-//line bench/bench.gom:101
+//line bench.gom:101
 	case F8P0_F8P0C3:
-//line bench/bench.gom:104
+//line bench.gom:104
 		return 3
-//line bench/bench.gom:101
+//line bench.gom:101
 	case F8P0_F8P0C4:
-//line bench/bench.gom:105
+//line bench.gom:105
 		return 4
-//line bench/bench.gom:101
+//line bench.gom:101
 	case F8P0_F8P0C5:
-//line bench/bench.gom:106
+//line bench.gom:106
 		return 5
-//line bench/bench.gom:101
+//line bench.gom:101
 	case F8P0_F8P0C6:
-//line bench/bench.gom:107
+//line bench.gom:107
 		return 6
-//line bench/bench.gom:101
+//line bench.gom:101
 	case F8P0_F8P0C7:
-//line bench/bench.gom:108
+//line bench.gom:108
 		return 7
-//line bench/bench.gom:108
+//line bench.gom:108
 	default:
-//line bench/bench.gom:100
+//line bench.gom:100
 		panic(rt.InvalidVariant("F8P0", v))
-//line bench/bench.gom:101
+//line bench.gom:101
 	}
-//line bench/bench.gom:100
+//line bench.gom:100
 }
 
-//line bench/bench.gom:121
+//line bench.gom:121
 func scoref8p1(v F8P1) int64 {
-//line bench/bench.gom:122
+//line bench.gom:122
 	switch v6 := v.(type) {
-//line bench/bench.gom:122
+//line bench.gom:122
 	case F8P1_F8P1C0:
-//line bench/bench.gom:122
+//line bench.gom:122
 		return v6.X + 0
-//line bench/bench.gom:122
+//line bench.gom:122
 	case F8P1_F8P1C1:
-//line bench/bench.gom:123
+//line bench.gom:123
 		return v6.X + 1
-//line bench/bench.gom:122
+//line bench.gom:122
 	case F8P1_F8P1C2:
-//line bench/bench.gom:124
+//line bench.gom:124
 		return v6.X + 2
-//line bench/bench.gom:122
+//line bench.gom:122
 	case F8P1_F8P1C3:
-//line bench/bench.gom:125
+//line bench.gom:125
 		return v6.X + 3
-//line bench/bench.gom:122
+//line bench.gom:122
 	case F8P1_F8P1C4:
-//line bench/bench.gom:126
+//line bench.gom:126
 		return v6.X + 4
-//line bench/bench.gom:122
+//line bench.gom:122
 	case F8P1_F8P1C5:
-//line bench/bench.gom:127
+//line bench.gom:127
 		return v6.X + 5
-//line bench/bench.gom:122
+//line bench.gom:122
 	case F8P1_F8P1C6:
-//line bench/bench.gom:128
+//line bench.gom:128
 		return v6.X + 6
-//line bench/bench.gom:122
+//line bench.gom:122
 	case F8P1_F8P1C7:
-//line bench/bench.gom:129
+//line bench.gom:129
 		return v6.X + 7
-//line bench/bench.gom:129
+//line bench.gom:129
 	default:
-//line bench/bench.gom:121
+//line bench.gom:121
 		panic(rt.InvalidVariant("F8P1", v))
-//line bench/bench.gom:122
+//line bench.gom:122
 	}
-//line bench/bench.gom:121
+//line bench.gom:121
 }
 
-//line bench/bench.gom:142
+//line bench.gom:142
 func scoref8p2(v F8P2) int64 {
-//line bench/bench.gom:143
+//line bench.gom:143
 	switch v7 := v.(type) {
-//line bench/bench.gom:143
+//line bench.gom:143
 	case F8P2_F8P2C0:
-//line bench/bench.gom:143
+//line bench.gom:143
 		tmp66 := v7.X + v7.Y
-//line bench/bench.gom:143
+//line bench.gom:143
 		return tmp66 + 0
-//line bench/bench.gom:143
+//line bench.gom:143
 	case F8P2_F8P2C1:
-//line bench/bench.gom:144
+//line bench.gom:144
 		tmp70 := v7.X + v7.Y
-//line bench/bench.gom:144
+//line bench.gom:144
 		return tmp70 + 1
-//line bench/bench.gom:143
+//line bench.gom:143
 	case F8P2_F8P2C2:
-//line bench/bench.gom:145
+//line bench.gom:145
 		tmp74 := v7.X + v7.Y
-//line bench/bench.gom:145
+//line bench.gom:145
 		return tmp74 + 2
-//line bench/bench.gom:143
+//line bench.gom:143
 	case F8P2_F8P2C3:
-//line bench/bench.gom:146
+//line bench.gom:146
 		tmp78 := v7.X + v7.Y
-//line bench/bench.gom:146
+//line bench.gom:146
 		return tmp78 + 3
-//line bench/bench.gom:143
+//line bench.gom:143
 	case F8P2_F8P2C4:
-//line bench/bench.gom:147
+//line bench.gom:147
 		tmp82 := v7.X + v7.Y
-//line bench/bench.gom:147
+//line bench.gom:147
 		return tmp82 + 4
-//line bench/bench.gom:143
+//line bench.gom:143
 	case F8P2_F8P2C5:
-//line bench/bench.gom:148
+//line bench.gom:148
 		tmp86 := v7.X + v7.Y
-//line bench/bench.gom:148
+//line bench.gom:148
 		return tmp86 + 5
-//line bench/bench.gom:143
+//line bench.gom:143
 	case F8P2_F8P2C6:
-//line bench/bench.gom:149
+//line bench.gom:149
 		tmp90 := v7.X + v7.Y
-//line bench/bench.gom:149
+//line bench.gom:149
 		return tmp90 + 6
-//line bench/bench.gom:143
+//line bench.gom:143
 	case F8P2_F8P2C7:
-//line bench/bench.gom:150
+//line bench.gom:150
 		tmp94 := v7.X + v7.Y
-//line bench/bench.gom:150
+//line bench.gom:150
 		return tmp94 + 7
-//line bench/bench.gom:150
+//line bench.gom:150
 	default:
-//line bench/bench.gom:142
+//line bench.gom:142
 		panic(rt.InvalidVariant("F8P2", v))
-//line bench/bench.gom:143
+//line bench.gom:143
 	}
-//line bench/bench.gom:142
+//line bench.gom:142
 }
 
-//line bench/bench.gom:157
+//line bench.gom:157
 func scoren2p0(v N2P0) int64 {
-//line bench/bench.gom:158
+//line bench.gom:158
 	switch v.(type) {
-//line bench/bench.gom:158
+//line bench.gom:158
 	case N2P0_N2P0C0:
-//line bench/bench.gom:158
+//line bench.gom:158
 		return 0
-//line bench/bench.gom:158
+//line bench.gom:158
 	case N2P0_N2P0C1:
-//line bench/bench.gom:161
+//line bench.gom:161
 		var tmp97 int64
-//line bench/bench.gom:162
+//line bench.gom:162
 		switch v8 := benchNested.(type) {
-//line bench/bench.gom:162
+//line bench.gom:162
 		case BenchNested_Nest0:
-//line bench/bench.gom:162
+//line bench.gom:162
 			tmp97 = 0
-//line bench/bench.gom:162
+//line bench.gom:162
 		case BenchNested_Nest1:
-//line bench/bench.gom:163
+//line bench.gom:163
 			tmp97 = v8.Z
-//line bench/bench.gom:163
+//line bench.gom:163
 		default:
-//line bench/bench.gom:161
+//line bench.gom:161
 			panic(rt.InvalidVariant("BenchNested", benchNested))
-//line bench/bench.gom:162
+//line bench.gom:162
 		}
-//line bench/bench.gom:160
+//line bench.gom:160
 		return 1 + tmp97
-//line bench/bench.gom:160
+//line bench.gom:160
 	default:
-//line bench/bench.gom:157
+//line bench.gom:157
 		panic(rt.InvalidVariant("N2P0", v))
-//line bench/bench.gom:158
+//line bench.gom:158
 	}
-//line bench/bench.gom:157
+//line bench.gom:157
 }
 
-//line bench/bench.gom:171
+//line bench.gom:171
 func scoren2p1(v N2P1) int64 {
-//line bench/bench.gom:172
+//line bench.gom:172
 	switch v9 := v.(type) {
-//line bench/bench.gom:172
+//line bench.gom:172
 	case N2P1_N2P1C0:
-//line bench/bench.gom:172
+//line bench.gom:172
 		return v9.X + 0
-//line bench/bench.gom:172
+//line bench.gom:172
 	case N2P1_N2P1C1:
-//line bench/bench.gom:174
+//line bench.gom:174
 		tmp102 := v9.X + 1
-//line bench/bench.gom:176
+//line bench.gom:176
 		var tmp105 int64
-//line bench/bench.gom:177
+//line bench.gom:177
 		switch v10 := benchNested.(type) {
-//line bench/bench.gom:177
+//line bench.gom:177
 		case BenchNested_Nest0:
-//line bench/bench.gom:177
+//line bench.gom:177
 			tmp105 = 0
-//line bench/bench.gom:177
+//line bench.gom:177
 		case BenchNested_Nest1:
-//line bench/bench.gom:178
+//line bench.gom:178
 			tmp105 = v10.Z
-//line bench/bench.gom:178
+//line bench.gom:178
 		default:
-//line bench/bench.gom:176
+//line bench.gom:176
 			panic(rt.InvalidVariant("BenchNested", benchNested))
-//line bench/bench.gom:177
+//line bench.gom:177
 		}
-//line bench/bench.gom:174
+//line bench.gom:174
 		return tmp102 + tmp105
-//line bench/bench.gom:174
+//line bench.gom:174
 	default:
-//line bench/bench.gom:171
+//line bench.gom:171
 		panic(rt.InvalidVariant("N2P1", v))
-//line bench/bench.gom:172
+//line bench.gom:172
 	}
-//line bench/bench.gom:171
+//line bench.gom:171
 }
 
-//line bench/bench.gom:186
+//line bench.gom:186
 func scoren2p2(v N2P2) int64 {
-//line bench/bench.gom:187
+//line bench.gom:187
 	switch v11 := v.(type) {
-//line bench/bench.gom:187
+//line bench.gom:187
 	case N2P2_N2P2C0:
-//line bench/bench.gom:187
+//line bench.gom:187
 		tmp109 := v11.X + v11.Y
-//line bench/bench.gom:187
+//line bench.gom:187
 		return tmp109 + 0
-//line bench/bench.gom:187
+//line bench.gom:187
 	case N2P2_N2P2C1:
-//line bench/bench.gom:189
+//line bench.gom:189
 		tmp113 := v11.X + v11.Y
-//line bench/bench.gom:189
+//line bench.gom:189
 		tmp114 := tmp113 + 1
-//line bench/bench.gom:192
+//line bench.gom:192
 		var tmp117 int64
-//line bench/bench.gom:193
+//line bench.gom:193
 		switch v12 := benchNested.(type) {
-//line bench/bench.gom:193
+//line bench.gom:193
 		case BenchNested_Nest0:
-//line bench/bench.gom:193
+//line bench.gom:193
 			tmp117 = 0
-//line bench/bench.gom:193
+//line bench.gom:193
 		case BenchNested_Nest1:
-//line bench/bench.gom:194
+//line bench.gom:194
 			tmp117 = v12.Z
-//line bench/bench.gom:194
+//line bench.gom:194
 		default:
-//line bench/bench.gom:192
+//line bench.gom:192
 			panic(rt.InvalidVariant("BenchNested", benchNested))
-//line bench/bench.gom:193
+//line bench.gom:193
 		}
-//line bench/bench.gom:189
+//line bench.gom:189
 		return tmp114 + tmp117
-//line bench/bench.gom:189
+//line bench.gom:189
 	default:
-//line bench/bench.gom:186
+//line bench.gom:186
 		panic(rt.InvalidVariant("N2P2", v))
-//line bench/bench.gom:187
+//line bench.gom:187
 	}
-//line bench/bench.gom:186
+//line bench.gom:186
 }
 
-//line bench/bench.gom:204
+//line bench.gom:204
 func scoren4p0(v N4P0) int64 {
-//line bench/bench.gom:205
+//line bench.gom:205
 	switch v.(type) {
-//line bench/bench.gom:205
+//line bench.gom:205
 	case N4P0_N4P0C0:
-//line bench/bench.gom:205
+//line bench.gom:205
 		return 0
-//line bench/bench.gom:205
+//line bench.gom:205
 	case N4P0_N4P0C1:
-//line bench/bench.gom:206
+//line bench.gom:206
 		return 1
-//line bench/bench.gom:205
+//line bench.gom:205
 	case N4P0_N4P0C2:
-//line bench/bench.gom:207
+//line bench.gom:207
 		return 2
-//line bench/bench.gom:205
+//line bench.gom:205
 	case N4P0_N4P0C3:
-//line bench/bench.gom:210
+//line bench.gom:210
 		var tmp120 int64
-//line bench/bench.gom:211
+//line bench.gom:211
 		switch v13 := benchNested.(type) {
-//line bench/bench.gom:211
+//line bench.gom:211
 		case BenchNested_Nest0:
-//line bench/bench.gom:211
+//line bench.gom:211
 			tmp120 = 0
-//line bench/bench.gom:211
+//line bench.gom:211
 		case BenchNested_Nest1:
-//line bench/bench.gom:212
+//line bench.gom:212
 			tmp120 = v13.Z
-//line bench/bench.gom:212
+//line bench.gom:212
 		default:
-//line bench/bench.gom:210
+//line bench.gom:210
 			panic(rt.InvalidVariant("BenchNested", benchNested))
-//line bench/bench.gom:211
+//line bench.gom:211
 		}
-//line bench/bench.gom:209
+//line bench.gom:209
 		return 3 + tmp120
-//line bench/bench.gom:209
+//line bench.gom:209
 	default:
-//line bench/bench.gom:204
+//line bench.gom:204
 		panic(rt.InvalidVariant("N4P0", v))
-//line bench/bench.gom:205
+//line bench.gom:205
 	}
-//line bench/bench.gom:204
+//line bench.gom:204
 }
 
-//line bench/bench.gom:222
+//line bench.gom:222
 func scoren4p1(v N4P1) int64 {
-//line bench/bench.gom:223
+//line bench.gom:223
 	switch v14 := v.(type) {
-//line bench/bench.gom:223
+//line bench.gom:223
 	case N4P1_N4P1C0:
-//line bench/bench.gom:223
+//line bench.gom:223
 		return v14.X + 0
-//line bench/bench.gom:223
+//line bench.gom:223
 	case N4P1_N4P1C1:
-//line bench/bench.gom:224
+//line bench.gom:224
 		return v14.X + 1
-//line bench/bench.gom:223
+//line bench.gom:223
 	case N4P1_N4P1C2:
-//line bench/bench.gom:225
+//line bench.gom:225
 		return v14.X + 2
-//line bench/bench.gom:223
+//line bench.gom:223
 	case N4P1_N4P1C3:
-//line bench/bench.gom:227
+//line bench.gom:227
 		tmp129 := v14.X + 3
-//line bench/bench.gom:229
+//line bench.gom:229
 		var tmp132 int64
-//line bench/bench.gom:230
+//line bench.gom:230
 		switch v15 := benchNested.(type) {
-//line bench/bench.gom:230
+//line bench.gom:230
 		case BenchNested_Nest0:
-//line bench/bench.gom:230
+//line bench.gom:230
 			tmp132 = 0
-//line bench/bench.gom:230
+//line bench.gom:230
 		case BenchNested_Nest1:
-//line bench/bench.gom:231
+//line bench.gom:231
 			tmp132 = v15.Z
-//line bench/bench.gom:231
+//line bench.gom:231
 		default:
-//line bench/bench.gom:229
+//line bench.gom:229
 			panic(rt.InvalidVariant("BenchNested", benchNested))
-//line bench/bench.gom:230
+//line bench.gom:230
 		}
-//line bench/bench.gom:227
+//line bench.gom:227
 		return tmp129 + tmp132
-//line bench/bench.gom:227
+//line bench.gom:227
 	default:
-//line bench/bench.gom:222
+//line bench.gom:222
 		panic(rt.InvalidVariant("N4P1", v))
-//line bench/bench.gom:223
+//line bench.gom:223
 	}
-//line bench/bench.gom:222
+//line bench.gom:222
 }
 
-//line bench/bench.gom:241
+//line bench.gom:241
 func scoren4p2(v N4P2) int64 {
-//line bench/bench.gom:242
+//line bench.gom:242
 	switch v16 := v.(type) {
-//line bench/bench.gom:242
+//line bench.gom:242
 	case N4P2_N4P2C0:
-//line bench/bench.gom:242
+//line bench.gom:242
 		tmp136 := v16.X + v16.Y
-//line bench/bench.gom:242
+//line bench.gom:242
 		return tmp136 + 0
-//line bench/bench.gom:242
+//line bench.gom:242
 	case N4P2_N4P2C1:
-//line bench/bench.gom:243
+//line bench.gom:243
 		tmp140 := v16.X + v16.Y
-//line bench/bench.gom:243
+//line bench.gom:243
 		return tmp140 + 1
-//line bench/bench.gom:242
+//line bench.gom:242
 	case N4P2_N4P2C2:
-//line bench/bench.gom:244
+//line bench.gom:244
 		tmp144 := v16.X + v16.Y
-//line bench/bench.gom:244
+//line bench.gom:244
 		return tmp144 + 2
-//line bench/bench.gom:242
+//line bench.gom:242
 	case N4P2_N4P2C3:
-//line bench/bench.gom:246
+//line bench.gom:246
 		tmp148 := v16.X + v16.Y
-//line bench/bench.gom:246
+//line bench.gom:246
 		tmp149 := tmp148 + 3
-//line bench/bench.gom:249
+//line bench.gom:249
 		var tmp152 int64
-//line bench/bench.gom:250
+//line bench.gom:250
 		switch v17 := benchNested.(type) {
-//line bench/bench.gom:250
+//line bench.gom:250
 		case BenchNested_Nest0:
-//line bench/bench.gom:250
+//line bench.gom:250
 			tmp152 = 0
-//line bench/bench.gom:250
+//line bench.gom:250
 		case BenchNested_Nest1:
-//line bench/bench.gom:251
+//line bench.gom:251
 			tmp152 = v17.Z
-//line bench/bench.gom:251
+//line bench.gom:251
 		default:
-//line bench/bench.gom:249
+//line bench.gom:249
 			panic(rt.InvalidVariant("BenchNested", benchNested))
-//line bench/bench.gom:250
+//line bench.gom:250
 		}
-//line bench/bench.gom:246
+//line bench.gom:246
 		return tmp149 + tmp152
-//line bench/bench.gom:246
+//line bench.gom:246
 	default:
-//line bench/bench.gom:241
+//line bench.gom:241
 		panic(rt.InvalidVariant("N4P2", v))
-//line bench/bench.gom:242
+//line bench.gom:242
 	}
-//line bench/bench.gom:241
+//line bench.gom:241
 }
 
-//line bench/bench.gom:265
+//line bench.gom:265
 func scoren8p0(v N8P0) int64 {
-//line bench/bench.gom:266
+//line bench.gom:266
 	switch v.(type) {
-//line bench/bench.gom:266
+//line bench.gom:266
 	case N8P0_N8P0C0:
-//line bench/bench.gom:266
+//line bench.gom:266
 		return 0
-//line bench/bench.gom:266
+//line bench.gom:266
 	case N8P0_N8P0C1:
-//line bench/bench.gom:267
+//line bench.gom:267
 		return 1
-//line bench/bench.gom:266
+//line bench.gom:266
 	case N8P0_N8P0C2:
-//line bench/bench.gom:268
+//line bench.gom:268
 		return 2
-//line bench/bench.gom:266
+//line bench.gom:266
 	case N8P0_N8P0C3:
-//line bench/bench.gom:269
+//line bench.gom:269
 		return 3
-//line bench/bench.gom:266
+//line bench.gom:266
 	case N8P0_N8P0C4:
-//line bench/bench.gom:270
+//line bench.gom:270
 		return 4
-//line bench/bench.gom:266
+//line bench.gom:266
 	case N8P0_N8P0C5:
-//line bench/bench.gom:271
+//line bench.gom:271
 		return 5
-//line bench/bench.gom:266
+//line bench.gom:266
 	case N8P0_N8P0C6:
-//line bench/bench.gom:272
+//line bench.gom:272
 		return 6
-//line bench/bench.gom:266
+//line bench.gom:266
 	case N8P0_N8P0C7:
-//line bench/bench.gom:275
+//line bench.gom:275
 		var tmp155 int64
-//line bench/bench.gom:276
+//line bench.gom:276
 		switch v18 := benchNested.(type) {
-//line bench/bench.gom:276
+//line bench.gom:276
 		case BenchNested_Nest0:
-//line bench/bench.gom:276
+//line bench.gom:276
 			tmp155 = 0
-//line bench/bench.gom:276
+//line bench.gom:276
 		case BenchNested_Nest1:
-//line bench/bench.gom:277
+//line bench.gom:277
 			tmp155 = v18.Z
-//line bench/bench.gom:277
+//line bench.gom:277
 		default:
-//line bench/bench.gom:275
+//line bench.gom:275
 			panic(rt.InvalidVariant("BenchNested", benchNested))
-//line bench/bench.gom:276
+//line bench.gom:276
 		}
-//line bench/bench.gom:274
+//line bench.gom:274
 		return 7 + tmp155
-//line bench/bench.gom:274
+//line bench.gom:274
 	default:
-//line bench/bench.gom:265
+//line bench.gom:265
 		panic(rt.InvalidVariant("N8P0", v))
-//line bench/bench.gom:266
+//line bench.gom:266
 	}
-//line bench/bench.gom:265
+//line bench.gom:265
 }
 
-//line bench/bench.gom:291
+//line bench.gom:291
 func scoren8p1(v N8P1) int64 {
-//line bench/bench.gom:292
+//line bench.gom:292
 	switch v19 := v.(type) {
-//line bench/bench.gom:292
+//line bench.gom:292
 	case N8P1_N8P1C0:
-//line bench/bench.gom:292
+//line bench.gom:292
 		return v19.X + 0
-//line bench/bench.gom:292
+//line bench.gom:292
 	case N8P1_N8P1C1:
-//line bench/bench.gom:293
+//line bench.gom:293
 		return v19.X + 1
-//line bench/bench.gom:292
+//line bench.gom:292
 	case N8P1_N8P1C2:
-//line bench/bench.gom:294
+//line bench.gom:294
 		return v19.X + 2
-//line bench/bench.gom:292
+//line bench.gom:292
 	case N8P1_N8P1C3:
-//line bench/bench.gom:295
+//line bench.gom:295
 		return v19.X + 3
-//line bench/bench.gom:292
+//line bench.gom:292
 	case N8P1_N8P1C4:
-//line bench/bench.gom:296
+//line bench.gom:296
 		return v19.X + 4
-//line bench/bench.gom:292
+//line bench.gom:292
 	case N8P1_N8P1C5:
-//line bench/bench.gom:297
+//line bench.gom:297
 		return v19.X + 5
-//line bench/bench.gom:292
+//line bench.gom:292
 	case N8P1_N8P1C6:
-//line bench/bench.gom:298
+//line bench.gom:298
 		return v19.X + 6
-//line bench/bench.gom:292
+//line bench.gom:292
 	case N8P1_N8P1C7:
-//line bench/bench.gom:300
+//line bench.gom:300
 		tmp172 := v19.X + 7
-//line bench/bench.gom:302
+//line bench.gom:302
 		var tmp175 int64
-//line bench/bench.gom:303
+//line bench.gom:303
 		switch v20 := benchNested.(type) {
-//line bench/bench.gom:303
+//line bench.gom:303
 		case BenchNested_Nest0:
-//line bench/bench.gom:303
+//line bench.gom:303
 			tmp175 = 0
-//line bench/bench.gom:303
+//line bench.gom:303
 		case BenchNested_Nest1:
-//line bench/bench.gom:304
+//line bench.gom:304
 			tmp175 = v20.Z
-//line bench/bench.gom:304
+//line bench.gom:304
 		default:
-//line bench/bench.gom:302
+//line bench.gom:302
 			panic(rt.InvalidVariant("BenchNested", benchNested))
-//line bench/bench.gom:303
+//line bench.gom:303
 		}
-//line bench/bench.gom:300
+//line bench.gom:300
 		return tmp172 + tmp175
-//line bench/bench.gom:300
+//line bench.gom:300
 	default:
-//line bench/bench.gom:291
+//line bench.gom:291
 		panic(rt.InvalidVariant("N8P1", v))
-//line bench/bench.gom:292
+//line bench.gom:292
 	}
-//line bench/bench.gom:291
+//line bench.gom:291
 }
 
-//line bench/bench.gom:318
+//line bench.gom:318
 func scoren8p2(v N8P2) int64 {
-//line bench/bench.gom:319
+//line bench.gom:319
 	switch v21 := v.(type) {
-//line bench/bench.gom:319
+//line bench.gom:319
 	case N8P2_N8P2C0:
-//line bench/bench.gom:319
+//line bench.gom:319
 		tmp179 := v21.X + v21.Y
-//line bench/bench.gom:319
+//line bench.gom:319
 		return tmp179 + 0
-//line bench/bench.gom:319
+//line bench.gom:319
 	case N8P2_N8P2C1:
-//line bench/bench.gom:320
+//line bench.gom:320
 		tmp183 := v21.X + v21.Y
-//line bench/bench.gom:320
+//line bench.gom:320
 		return tmp183 + 1
-//line bench/bench.gom:319
+//line bench.gom:319
 	case N8P2_N8P2C2:
-//line bench/bench.gom:321
+//line bench.gom:321
 		tmp187 := v21.X + v21.Y
-//line bench/bench.gom:321
+//line bench.gom:321
 		return tmp187 + 2
-//line bench/bench.gom:319
+//line bench.gom:319
 	case N8P2_N8P2C3:
-//line bench/bench.gom:322
+//line bench.gom:322
 		tmp191 := v21.X + v21.Y
-//line bench/bench.gom:322
+//line bench.gom:322
 		return tmp191 + 3
-//line bench/bench.gom:319
+//line bench.gom:319
 	case N8P2_N8P2C4:
-//line bench/bench.gom:323
+//line bench.gom:323
 		tmp195 := v21.X + v21.Y
-//line bench/bench.gom:323
+//line bench.gom:323
 		return tmp195 + 4
-//line bench/bench.gom:319
+//line bench.gom:319
 	case N8P2_N8P2C5:
-//line bench/bench.gom:324
+//line bench.gom:324
 		tmp199 := v21.X + v21.Y
-//line bench/bench.gom:324
+//line bench.gom:324
 		return tmp199 + 5
-//line bench/bench.gom:319
+//line bench.gom:319
 	case N8P2_N8P2C6:
-//line bench/bench.gom:325
+//line bench.gom:325
 		tmp203 := v21.X + v21.Y
-//line bench/bench.gom:325
+//line bench.gom:325
 		return tmp203 + 6
-//line bench/bench.gom:319
+//line bench.gom:319
 	case N8P2_N8P2C7:
-//line bench/bench.gom:327
+//line bench.gom:327
 		tmp207 := v21.X + v21.Y
-//line bench/bench.gom:327
+//line bench.gom:327
 		tmp208 := tmp207 + 7
-//line bench/bench.gom:330
+//line bench.gom:330
 		var tmp211 int64
-//line bench/bench.gom:331
+//line bench.gom:331
 		switch v22 := benchNested.(type) {
-//line bench/bench.gom:331
+//line bench.gom:331
 		case BenchNested_Nest0:
-//line bench/bench.gom:331
+//line bench.gom:331
 			tmp211 = 0
-//line bench/bench.gom:331
+//line bench.gom:331
 		case BenchNested_Nest1:
-//line bench/bench.gom:332
+//line bench.gom:332
 			tmp211 = v22.Z
-//line bench/bench.gom:332
+//line bench.gom:332
 		default:
-//line bench/bench.gom:330
+//line bench.gom:330
 			panic(rt.InvalidVariant("BenchNested", benchNested))
-//line bench/bench.gom:331
+//line bench.gom:331
 		}
-//line bench/bench.gom:327
+//line bench.gom:327
 		return tmp208 + tmp211
-//line bench/bench.gom:327
+//line bench.gom:327
 	default:
-//line bench/bench.gom:318
+//line bench.gom:318
 		panic(rt.InvalidVariant("N8P2", v))
-//line bench/bench.gom:319
+//line bench.gom:319
 	}
-//line bench/bench.gom:318
+//line bench.gom:318
 }
 
-//line bench/bench.gom:342
+//line bench.gom:342
 func rootposw1(t_ TreeW1) int64 {
-//line bench/bench.gom:343
+//line bench.gom:343
 	switch v23 := t_.(type) {
-//line bench/bench.gom:343
+//line bench.gom:343
 	case TreeW1_TreeW1Leaf:
-//line bench/bench.gom:343
+//line bench.gom:343
 		return int64(v23.W)
-//line bench/bench.gom:343
+//line bench.gom:343
 	case TreeW1_TreeW1Bin:
-//line bench/bench.gom:344
+//line bench.gom:344
 		_ = v23.Left
-//line bench/bench.gom:344
+//line bench.gom:344
 		_ = v23.Right
-//line bench/bench.gom:344
+//line bench.gom:344
 		return int64(v23.W)
-//line bench/bench.gom:344
+//line bench.gom:344
 	default:
-//line bench/bench.gom:342
+//line bench.gom:342
 		panic(rt.InvalidVariant("TreeW1", t_))
-//line bench/bench.gom:343
+//line bench.gom:343
 	}
-//line bench/bench.gom:342
+//line bench.gom:342
 }
 
-//line bench/bench.gom:347
+//line bench.gom:347
 func deepposw1(t_ TreeW1) int64 {
-//line bench/bench.gom:347
+//line bench.gom:347
 	for {
-//line bench/bench.gom:348
+//line bench.gom:348
 		switch v24 := t_.(type) {
-//line bench/bench.gom:348
+//line bench.gom:348
 		case TreeW1_TreeW1Leaf:
-//line bench/bench.gom:348
+//line bench.gom:348
 			return int64(v24.W)
-//line bench/bench.gom:348
+//line bench.gom:348
 		case TreeW1_TreeW1Bin:
-//line bench/bench.gom:349
+//line bench.gom:349
 			_ = v24.Right
-//line bench/bench.gom:349
+//line bench.gom:349
 			_ = v24.W
-//line bench/bench.gom:349
+//line bench.gom:349
 			tmp224 := rt.PtrGet[TreeW1](v24.Left)
-//line bench/bench.gom:349
+//line bench.gom:349
 			t_ = tmp224
-//line bench/bench.gom:349
+//line bench.gom:349
 			continue
-//line bench/bench.gom:349
+//line bench.gom:349
 		default:
-//line bench/bench.gom:347
+//line bench.gom:347
 			panic(rt.InvalidVariant("TreeW1", t_))
-//line bench/bench.gom:348
+//line bench.gom:348
 		}
-//line bench/bench.gom:347
+//line bench.gom:347
 	}
-//line bench/bench.gom:347
+//line bench.gom:347
 }
 
-//line bench/bench.gom:352
+//line bench.gom:352
 func buildlazyw1(n int64) TreeW1 {
-//line bench/bench.gom:352
+//line bench.gom:352
 	tmp229 := n == 0
-//line bench/bench.gom:352
+//line bench.gom:352
 	if tmp229 {
-//line bench/bench.gom:352
+//line bench.gom:352
 		tmp230 := Witness1(0)
-//line bench/bench.gom:352
+//line bench.gom:352
 		return TreeW1_TreeW1Leaf{W: tmp230}
-//line bench/bench.gom:352
+//line bench.gom:352
 	} else {
-//line bench/bench.gom:353
+//line bench.gom:353
 		tmp225 := n - 1
-//line bench/bench.gom:353
+//line bench.gom:353
 		child := buildlazyw1(tmp225)
-//line bench/bench.gom:354
+//line bench.gom:354
 		p := rt.PtrMake[TreeW1](child)
-//line bench/bench.gom:355
+//line bench.gom:355
 		tmp226 := rootposw1(child)
-//line bench/bench.gom:355
+//line bench.gom:355
 		tmp227 := tmp226 + 1
-//line bench/bench.gom:355
+//line bench.gom:355
 		tmp228 := Witness1(tmp227)
-//line bench/bench.gom:355
+//line bench.gom:355
 		return TreeW1_TreeW1Bin{Left: p, Right: p, W: tmp228}
-//line bench/bench.gom:352
+//line bench.gom:352
 	}
-//line bench/bench.gom:352
+//line bench.gom:352
 }
 
-//line bench/bench.gom:358
+//line bench.gom:358
 func buildeagerw1(n int64) TreeW1 {
-//line bench/bench.gom:358
+//line bench.gom:358
 	tmp235 := n == 0
-//line bench/bench.gom:358
+//line bench.gom:358
 	if tmp235 {
-//line bench/bench.gom:358
+//line bench.gom:358
 		tmp236 := Witness1(0)
-//line bench/bench.gom:358
+//line bench.gom:358
 		return TreeW1_TreeW1Leaf{W: tmp236}
-//line bench/bench.gom:358
+//line bench.gom:358
 	} else {
-//line bench/bench.gom:359
+//line bench.gom:359
 		tmp231 := n - 1
-//line bench/bench.gom:359
+//line bench.gom:359
 		child := buildeagerw1(tmp231)
-//line bench/bench.gom:360
+//line bench.gom:360
 		p := rt.PtrMake[TreeW1](child)
-//line bench/bench.gom:361
+//line bench.gom:361
 		tmp232 := deepposw1(child)
-//line bench/bench.gom:361
+//line bench.gom:361
 		tmp233 := tmp232 + 1
-//line bench/bench.gom:361
+//line bench.gom:361
 		tmp234 := Witness1(tmp233)
-//line bench/bench.gom:361
+//line bench.gom:361
 		return TreeW1_TreeW1Bin{Left: p, Right: p, W: tmp234}
-//line bench/bench.gom:358
+//line bench.gom:358
 	}
-//line bench/bench.gom:358
+//line bench.gom:358
 }
 
-//line bench/bench.gom:370
+//line bench.gom:370
 func rootposw4(t_ TreeW4) int64 {
-//line bench/bench.gom:371
+//line bench.gom:371
 	switch v25 := t_.(type) {
-//line bench/bench.gom:371
+//line bench.gom:371
 	case TreeW4_TreeW4Leaf:
-//line bench/bench.gom:371
+//line bench.gom:371
 		return v25.W.Pos
-//line bench/bench.gom:371
+//line bench.gom:371
 	case TreeW4_TreeW4Bin:
-//line bench/bench.gom:372
+//line bench.gom:372
 		_ = v25.Left
-//line bench/bench.gom:372
+//line bench.gom:372
 		_ = v25.Right
-//line bench/bench.gom:372
+//line bench.gom:372
 		return v25.W.Pos
-//line bench/bench.gom:372
+//line bench.gom:372
 	default:
-//line bench/bench.gom:370
+//line bench.gom:370
 		panic(rt.InvalidVariant("TreeW4", t_))
-//line bench/bench.gom:371
+//line bench.gom:371
 	}
-//line bench/bench.gom:370
+//line bench.gom:370
 }
 
-//line bench/bench.gom:375
+//line bench.gom:375
 func deepposw4(t_ TreeW4) int64 {
-//line bench/bench.gom:375
+//line bench.gom:375
 	for {
-//line bench/bench.gom:376
+//line bench.gom:376
 		switch v26 := t_.(type) {
-//line bench/bench.gom:376
+//line bench.gom:376
 		case TreeW4_TreeW4Leaf:
-//line bench/bench.gom:376
+//line bench.gom:376
 			return v26.W.Pos
-//line bench/bench.gom:376
+//line bench.gom:376
 		case TreeW4_TreeW4Bin:
-//line bench/bench.gom:377
+//line bench.gom:377
 			_ = v26.Right
-//line bench/bench.gom:377
+//line bench.gom:377
 			_ = v26.W
-//line bench/bench.gom:377
+//line bench.gom:377
 			tmp249 := rt.PtrGet[TreeW4](v26.Left)
-//line bench/bench.gom:377
+//line bench.gom:377
 			t_ = tmp249
-//line bench/bench.gom:377
+//line bench.gom:377
 			continue
-//line bench/bench.gom:377
+//line bench.gom:377
 		default:
-//line bench/bench.gom:375
+//line bench.gom:375
 			panic(rt.InvalidVariant("TreeW4", t_))
-//line bench/bench.gom:376
+//line bench.gom:376
 		}
-//line bench/bench.gom:375
+//line bench.gom:375
 	}
-//line bench/bench.gom:375
+//line bench.gom:375
 }
 
-//line bench/bench.gom:380
+//line bench.gom:380
 func buildlazyw4(n int64) TreeW4 {
-//line bench/bench.gom:380
+//line bench.gom:380
 	tmp254 := n == 0
-//line bench/bench.gom:380
+//line bench.gom:380
 	if tmp254 {
-//line bench/bench.gom:380
+//line bench.gom:380
 		tmp255 := Witness4{Pos: 0, F1: 0, F2: 0, F3: 0}
-//line bench/bench.gom:380
+//line bench.gom:380
 		return TreeW4_TreeW4Leaf{W: tmp255}
-//line bench/bench.gom:380
+//line bench.gom:380
 	} else {
-//line bench/bench.gom:381
+//line bench.gom:381
 		tmp250 := n - 1
-//line bench/bench.gom:381
+//line bench.gom:381
 		child := buildlazyw4(tmp250)
-//line bench/bench.gom:382
+//line bench.gom:382
 		p := rt.PtrMake[TreeW4](child)
-//line bench/bench.gom:383
+//line bench.gom:383
 		tmp251 := rootposw4(child)
-//line bench/bench.gom:383
+//line bench.gom:383
 		tmp252 := tmp251 + 1
-//line bench/bench.gom:383
+//line bench.gom:383
 		tmp253 := Witness4{Pos: tmp252, F1: n, F2: n, F3: n}
-//line bench/bench.gom:383
+//line bench.gom:383
 		return TreeW4_TreeW4Bin{Left: p, Right: p, W: tmp253}
-//line bench/bench.gom:380
+//line bench.gom:380
 	}
-//line bench/bench.gom:380
+//line bench.gom:380
 }
 
-//line bench/bench.gom:386
+//line bench.gom:386
 func buildeagerw4(n int64) TreeW4 {
-//line bench/bench.gom:386
+//line bench.gom:386
 	tmp260 := n == 0
-//line bench/bench.gom:386
+//line bench.gom:386
 	if tmp260 {
-//line bench/bench.gom:386
+//line bench.gom:386
 		tmp261 := Witness4{Pos: 0, F1: 0, F2: 0, F3: 0}
-//line bench/bench.gom:386
+//line bench.gom:386
 		return TreeW4_TreeW4Leaf{W: tmp261}
-//line bench/bench.gom:386
+//line bench.gom:386
 	} else {
-//line bench/bench.gom:387
+//line bench.gom:387
 		tmp256 := n - 1
-//line bench/bench.gom:387
+//line bench.gom:387
 		child := buildeagerw4(tmp256)
-//line bench/bench.gom:388
+//line bench.gom:388
 		p := rt.PtrMake[TreeW4](child)
-//line bench/bench.gom:389
+//line bench.gom:389
 		tmp257 := deepposw4(child)
-//line bench/bench.gom:389
+//line bench.gom:389
 		tmp258 := tmp257 + 1
-//line bench/bench.gom:389
+//line bench.gom:389
 		tmp259 := Witness4{Pos: tmp258, F1: n, F2: n, F3: n}
-//line bench/bench.gom:389
+//line bench.gom:389
 		return TreeW4_TreeW4Bin{Left: p, Right: p, W: tmp259}
-//line bench/bench.gom:386
+//line bench.gom:386
 	}
-//line bench/bench.gom:386
+//line bench.gom:386
 }
 
-//line bench/bench.gom:398
+//line bench.gom:398
 func rootposw8(t_ TreeW8) int64 {
-//line bench/bench.gom:399
+//line bench.gom:399
 	switch v27 := t_.(type) {
-//line bench/bench.gom:399
+//line bench.gom:399
 	case TreeW8_TreeW8Leaf:
-//line bench/bench.gom:399
+//line bench.gom:399
 		return v27.W.Pos
-//line bench/bench.gom:399
+//line bench.gom:399
 	case TreeW8_TreeW8Bin:
-//line bench/bench.gom:400
+//line bench.gom:400
 		_ = v27.Left
-//line bench/bench.gom:400
+//line bench.gom:400
 		_ = v27.Right
-//line bench/bench.gom:400
+//line bench.gom:400
 		return v27.W.Pos
-//line bench/bench.gom:400
+//line bench.gom:400
 	default:
-//line bench/bench.gom:398
+//line bench.gom:398
 		panic(rt.InvalidVariant("TreeW8", t_))
-//line bench/bench.gom:399
+//line bench.gom:399
 	}
-//line bench/bench.gom:398
+//line bench.gom:398
 }
 
-//line bench/bench.gom:403
+//line bench.gom:403
 func deepposw8(t_ TreeW8) int64 {
-//line bench/bench.gom:403
+//line bench.gom:403
 	for {
-//line bench/bench.gom:404
+//line bench.gom:404
 		switch v28 := t_.(type) {
-//line bench/bench.gom:404
+//line bench.gom:404
 		case TreeW8_TreeW8Leaf:
-//line bench/bench.gom:404
+//line bench.gom:404
 			return v28.W.Pos
-//line bench/bench.gom:404
+//line bench.gom:404
 		case TreeW8_TreeW8Bin:
-//line bench/bench.gom:405
+//line bench.gom:405
 			_ = v28.Right
-//line bench/bench.gom:405
+//line bench.gom:405
 			_ = v28.W
-//line bench/bench.gom:405
+//line bench.gom:405
 			tmp274 := rt.PtrGet[TreeW8](v28.Left)
-//line bench/bench.gom:405
+//line bench.gom:405
 			t_ = tmp274
-//line bench/bench.gom:405
+//line bench.gom:405
 			continue
-//line bench/bench.gom:405
+//line bench.gom:405
 		default:
-//line bench/bench.gom:403
+//line bench.gom:403
 			panic(rt.InvalidVariant("TreeW8", t_))
-//line bench/bench.gom:404
+//line bench.gom:404
 		}
-//line bench/bench.gom:403
+//line bench.gom:403
 	}
-//line bench/bench.gom:403
+//line bench.gom:403
 }
 
-//line bench/bench.gom:408
+//line bench.gom:408
 func buildlazyw8(n int64) TreeW8 {
-//line bench/bench.gom:408
+//line bench.gom:408
 	tmp279 := n == 0
-//line bench/bench.gom:408
+//line bench.gom:408
 	if tmp279 {
-//line bench/bench.gom:409
+//line bench.gom:409
 		tmp280 := Witness8{Pos: 0, F1: 0, F2: 0, F3: 0, F4: 0, F5: 0, F6: 0, F7: 0}
-//line bench/bench.gom:409
+//line bench.gom:409
 		return TreeW8_TreeW8Leaf{W: tmp280}
-//line bench/bench.gom:408
+//line bench.gom:408
 	} else {
-//line bench/bench.gom:411
+//line bench.gom:411
 		tmp275 := n - 1
-//line bench/bench.gom:411
+//line bench.gom:411
 		child := buildlazyw8(tmp275)
-//line bench/bench.gom:412
+//line bench.gom:412
 		p := rt.PtrMake[TreeW8](child)
-//line bench/bench.gom:416
+//line bench.gom:416
 		tmp276 := rootposw8(child)
-//line bench/bench.gom:416
+//line bench.gom:416
 		tmp277 := tmp276 + 1
-//line bench/bench.gom:416
+//line bench.gom:416
 		tmp278 := Witness8{Pos: tmp277, F1: n, F2: n, F3: n, F4: n, F5: n, F6: n, F7: n}
-//line bench/bench.gom:413
+//line bench.gom:413
 		return TreeW8_TreeW8Bin{Left: p, Right: p, W: tmp278}
-//line bench/bench.gom:408
+//line bench.gom:408
 	}
-//line bench/bench.gom:408
+//line bench.gom:408
 }
 
-//line bench/bench.gom:419
+//line bench.gom:419
 func buildeagerw8(n int64) TreeW8 {
-//line bench/bench.gom:419
+//line bench.gom:419
 	tmp285 := n == 0
-//line bench/bench.gom:419
+//line bench.gom:419
 	if tmp285 {
-//line bench/bench.gom:420
+//line bench.gom:420
 		tmp286 := Witness8{Pos: 0, F1: 0, F2: 0, F3: 0, F4: 0, F5: 0, F6: 0, F7: 0}
-//line bench/bench.gom:420
+//line bench.gom:420
 		return TreeW8_TreeW8Leaf{W: tmp286}
-//line bench/bench.gom:419
+//line bench.gom:419
 	} else {
-//line bench/bench.gom:422
+//line bench.gom:422
 		tmp281 := n - 1
-//line bench/bench.gom:422
+//line bench.gom:422
 		child := buildeagerw8(tmp281)
-//line bench/bench.gom:423
+//line bench.gom:423
 		p := rt.PtrMake[TreeW8](child)
-//line bench/bench.gom:427
+//line bench.gom:427
 		tmp282 := deepposw8(child)
-//line bench/bench.gom:427
+//line bench.gom:427
 		tmp283 := tmp282 + 1
-//line bench/bench.gom:427
+//line bench.gom:427
 		tmp284 := Witness8{Pos: tmp283, F1: n, F2: n, F3: n, F4: n, F5: n, F6: n, F7: n}
-//line bench/bench.gom:424
+//line bench.gom:424
 		return TreeW8_TreeW8Bin{Left: p, Right: p, W: tmp284}
-//line bench/bench.gom:419
+//line bench.gom:419
 	}
-//line bench/bench.gom:419
+//line bench.gom:419
 }
 
-//line bench/bench.gom:430
+//line bench.gom:430
 func Build(n int64) list.List[int64] {
-//line bench/bench.gom:430
+//line bench.gom:430
 	var cons list.List[int64]
-//line bench/bench.gom:430
+//line bench.gom:430
 	for {
-//line bench/bench.gom:430
+//line bench.gom:430
 		tmp289 := n == 0
-//line bench/bench.gom:430
+//line bench.gom:430
 		if tmp289 {
-//line bench/bench.gom:430
+//line bench.gom:430
 			cons = append(cons, list.List[int64]{}...)
-//line bench/bench.gom:430
+//line bench.gom:430
 		} else {
-//line bench/bench.gom:430
+//line bench.gom:430
 			tmp287 := n - 1
-//line bench/bench.gom:430
+//line bench.gom:430
 			cons = append(cons, n)
-//line bench/bench.gom:430
+//line bench.gom:430
 			n = tmp287
-//line bench/bench.gom:430
+//line bench.gom:430
 			continue
-//line bench/bench.gom:430
+//line bench.gom:430
 		}
-//line bench/bench.gom:430
+//line bench.gom:430
 		return cons
-//line bench/bench.gom:430
+//line bench.gom:430
 	}
-//line bench/bench.gom:430
+//line bench.gom:430
 }
