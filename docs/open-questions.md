@@ -6,10 +6,15 @@
 
 ### 言語機能
 
+- fd / narrow unsigned integer bridgeの公開面 — `os.Stdin.Fd()`は`uintptr`、`syscall.Open`のpermissionは`uint32`でE0501になり、`/dev/tty`中心のterminal UI設計が通常のGoより迂回が多い。`unsafe`を全面公開せず、fd/file-modeだけを橋渡しする狭いintrinsic/helperを設けるかは未決（v0.1.0 clean consumer探索、[観測](sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
+- Byte ergonomics — Enter/Backspace/tabwriter padcharのようなASCII byteを作るのに`str.get`または`Go.conv`が必要で、raw terminal inputやbinary protocolでnoiseが大きい。Byte literal、ascii helper、comparison/print経路のどれを許すかは未決（[byte-type decision](decisions/2026-11-17-byte-type.md)、[観測](sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
+- application precedence / negative literalのdiagnostic hint — `Err e.Error ()`はE0407/E0401、`assert_eq ... -1`はE0801/E0401になり、必要な括弧へ辿り着きにくい。E0401 provenanceとの重複を避けつつhintを出せるかは未決（[観測](sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
+- format/string assemblyの導線 — interpolation済み文字列を`fmt.Fprintf`へ渡すとvet由来E0001になり、初心者は`fmt.Fprint`へ退避する必要がある。言語側のformat機能、guideでのprintf-style注意、vet診断の翻訳のどこで扱うかは未決（[観測](sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
 - imported Go named scalarのoperator/conversion ergonomics — `token.Pos`などの大小比較や算術に`Go.conv`が必要で、position-heavyなcodeではnoiseが大きい。underlying scalarが分かる場合にcomparison/arithmetic loweringを許すかは未決。`Char`↔`Int32`のv1明示変換方針とは分けて判断する（post-v0.1.0候補、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
 
 ### ツール
 
+- intrinsic inspection surfaceの均一化 — `gom info Go.Map`などは出るが`gom info Go`や`Go.Func1`は`stat ... no such file or directory`になり、`Go.funcN`/`Go.fnN` adapterのdiscoveryに失敗する。pseudo-packageやgenerated intrinsicをinfo surfaceに載せるかは未決（[観測](sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
 - `.gomi` diffのpublic/private noise分離 — public API変更とprivate claim noiseが混ざり、大規模コードのreviewで読み分けが必要。表示/生成を分ける最小方針は未決。internal type追加時のclaim忘れとfn/let exact claim driftは観測入力だが、name-only durable claimの再検討は含めない（post-v0.1.0候補、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
 
 ### 開発基盤（CI / テスト）
