@@ -38,3 +38,6 @@
 - [x] **all-native `Result`のnative struct equalityがinactive payloadまで比較する**: specのstructural equalityでは`Ok`/`Err`のactive payloadだけが意味を持つが、生成コードはflat structの`Value`と`Error`両方を`==`で比較し、Go callerがinactive fieldを変えたvalid `Result`で不一致になりえた。wave99 lane E reviewで確認。
   [spec](spec.md) / [実装](../internal/lower/equal.go) / [decision](decisions/2026-12-06-result-equality-active-payload.md)
   解消: builtin `Result`はpayloadが全てnativeでもgenerated comparatorへ下ろし、tagとactive payloadだけを比較するようにした。stdlib generated artifactsを再生成（[検証](sketch/2026-12-06-wave99-lane-e-named-primitive-equality-verify.md)）。
+- [x] **phantom type argumentにだけ現れるimportを使うprior alias spellingが無効な`.gomi`を再生成する**: same-package transparent aliasの型引数がalias展開で消える場合、expanded signatureはそのimportを必要としない。prior declaration spellingだけをcarryすると、修飾子のimportがない無効なinterfaceになる。wave100 lane Aのreviewで確認。
+  [実装](../internal/iface/draft.go) / [既存scopeメモ](sketch/2026-12-04-wave87-lane-a-alias-carry-extension-verify.md)
+  解消: carry前にprior declaration textのimport qualifierがregeneration後のimport tableへ残ることを確認し、残らない場合はexpanded spellingへfallbackするようにした。複数名`let`のmemberでregression testを固定（[検証](sketch/2026-12-15-wave100-lane-a-multi-let-private-claim-verify.md)）。

@@ -688,6 +688,9 @@ func (d *drafter) carriedPriorSpelling(name string, lines []string) []string {
 	if !priorSpellingMatches(d.priorSurface.Members[name], d.implMembers[name]) {
 		return lines
 	}
+	if !d.priorQualifierImportsPresent(decl.text) {
+		return lines
+	}
 	var out []string
 	for _, line := range lines {
 		if strings.HasPrefix(line, "//gom:") {
@@ -695,6 +698,73 @@ func (d *drafter) carriedPriorSpelling(name string, lines []string) []string {
 		}
 	}
 	return append(out, d.rewritePriorQualifiers(decl.text))
+}
+
+// priorQualifierImportsPresent reports whether every imported qualifier
+// used by prior declaration text still has its import in the regenerated
+// draft. Fully expanded output can erase a qualifier that appeared only in
+// a phantom alias argument; carrying that spelling without its import would
+// leave the interface ill-formed.
+func (d *drafter) priorQualifierImportsPresent(text string) bool {
+	for qualifier := range qualifierNames(text) {
+		key, ok := d.priorAliases[qualifier]
+		if !ok {
+			return false
+		}
+		if _, ok := d.imports[key]; !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func qualifierNames(text string) map[string]bool {
+	out := map[string]bool{}
+	inRaw, inString, escaped := false, false, false
+	for i := 0; i < len(text); {
+		c := text[i]
+		if inRaw {
+			if c == '`' {
+				inRaw = false
+			}
+			i++
+			continue
+		}
+		if inString {
+			if escaped {
+				escaped = false
+			} else if c == '\\' {
+				escaped = true
+			} else if c == '"' {
+				inString = false
+			}
+			i++
+			continue
+		}
+		if c == '`' {
+			inRaw = true
+			i++
+			continue
+		}
+		if c == '"' {
+			inString = true
+			i++
+			continue
+		}
+		if isIdentByte(c) && !(c >= '0' && c <= '9') {
+			start := i
+			i++
+			for i < len(text) && isIdentByte(text[i]) {
+				i++
+			}
+			if i < len(text) && text[i] == '.' {
+				out[text[start:i]] = true
+			}
+			continue
+		}
+		i++
+	}
+	return out
 }
 
 func (d *drafter) currentAliases() map[string]string {

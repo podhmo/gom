@@ -3295,6 +3295,39 @@ fn parse (mode: Mode) (at: time.Duration) -> time.Duration
 	}
 }
 
+func TestInfoDoesNotCarryAliasSpellingWithVanishedTypeArgumentImport(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type alias Box a = Int
+
+let (helper, other) = (1, 2)
+`,
+		"lib/lib.gomi": `package lib
+
+import go "time"
+
+type alias Box a = Int
+
+let helper : Box time.Duration
+let other : Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+	if strings.Contains(text, "time.Duration") && !strings.Contains(text, `import go "time"`) {
+		t.Fatalf("carried spelling references an import absent from the regenerated draft:\n%s", text)
+	}
+	if !strings.Contains(text, "let helper: Int") {
+		t.Fatalf("phantom alias argument spelling was not expanded after its import vanished:\n%s", text)
+	}
+}
+
 func TestInfoCarriesMultiLetPrivateClaimsPerMember(t *testing.T) {
 	t.Parallel()
 
