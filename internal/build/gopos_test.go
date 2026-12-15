@@ -7,6 +7,7 @@ package build_test
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/podhmo/gom/internal/build"
@@ -231,6 +232,43 @@ func TestGoToolDiagnosticsContinuationDetails(t *testing.T) {
 	}
 	if ds[1].Message != "go build reported a build error" {
 		t.Fatalf("unpositioned message = %q", ds[1].Message)
+	}
+}
+
+// TestGoToolDiagnosticsMissingGoSumAction: the Go tool prints the
+// remediation as an indented continuation after a dangling "to add:".
+// Folding keeps that continuation, but also lifts the command into
+// the message and structured data so consumers do not read an empty
+// instruction.
+func TestGoToolDiagnosticsMissingGoSumAction(t *testing.T) {
+	idx := build.NewGoPosIndex("", map[string][]byte{"m.gom": []byte(gposSrc)})
+	lines := []string{
+		"/repo/rt/testutil/testutil.go:17:2: missing go.sum entry for module providing package github.com/google/go-cmp/cmp (imported by github.com/podhmo/gom/rt/testutil); to add:\n",
+		"\tgo get github.com/podhmo/gom/rt/testutil@v0.1.0\n",
+	}
+	ds := build.GoToolDiagnostics(lines, "go test", idx)
+	if len(ds) != 1 {
+		t.Fatalf("diagnostics = %d, want 1: %v", len(ds), ds)
+	}
+	wantMsg := "missing go.sum entry for github.com/google/go-cmp/cmp; run `go get github.com/podhmo/gom/rt/testutil@v0.1.0`"
+	if ds[0].Message != wantMsg {
+		t.Fatalf("message = %q, want %q", ds[0].Message, wantMsg)
+	}
+	for key, want := range map[string]any{
+		"missing_package": "github.com/google/go-cmp/cmp",
+		"imported_by":     "github.com/podhmo/gom/rt/testutil",
+		"add_command":     "go get github.com/podhmo/gom/rt/testutil@v0.1.0",
+	} {
+		if got := ds[0].Data[key]; got != want {
+			t.Errorf("data[%s] = %v, want %v", key, got, want)
+		}
+	}
+
+	// Without Go's own remediation line the wording stays raw: gom
+	// must not invent a module command from the package name.
+	ds = build.GoToolDiagnostics(lines[:1], "go test", idx)
+	if len(ds) != 1 || strings.Contains(ds[0].Message, "run `") || ds[0].Data["add_command"] != nil {
+		t.Fatalf("missing-command diagnostic was rewritten: %+v", ds)
 	}
 }
 

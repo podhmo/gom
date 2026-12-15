@@ -153,6 +153,70 @@ func TestTestEmitsStream(t *testing.T) {
 	}
 }
 
+// TestTestMissingGoSumDiagnostic: a clean consumer module's first
+// `gom test` cannot compile rt/testutil until go-cmp's checksum is
+// present. The diagnostic must lift Go's indented remediation into
+// the first line instead of leaving an empty "to add:" instruction.
+func TestTestMissingGoSumDiagnostic(t *testing.T) {
+	if testing.Short() {
+		t.Skip("runs the real go toolchain")
+	}
+
+	haveGo(t)
+	dir := writeFiles(t, map[string]string{"m.gom": `package main
+
+test "smoke" {
+  assert_eq 1 1
+}
+`})
+	testModule(t, dir)
+	src := filepath.Join(dir, "m.gom")
+
+	code, out, errout := invoke("test", src, "--", "-mod=readonly")
+	if errout != "" {
+		t.Fatalf("stderr = %q", errout)
+	}
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1; out=%q", code, out)
+	}
+	lines := jsonLines(t, out)
+	var dg map[string]any
+	for _, l := range lines {
+		if l["kind"] == "diagnostic" && l["code"] == "E0001" {
+			dg = l
+			break
+		}
+	}
+	if dg == nil {
+		t.Fatalf("no E0001 diagnostic: %v", lines)
+	}
+	wantCmd := "go get github.com/podhmo/gom/rt/testutil@v0.0.0"
+	if msg, _ := dg["message"].(string); !strings.Contains(msg, "run `"+wantCmd+"`") {
+		t.Errorf("message lacks inline remediation: %q", msg)
+	}
+	data, _ := dg["data"].(map[string]any)
+	if data["missing_package"] != "github.com/google/go-cmp/cmp" {
+		t.Errorf("missing_package = %v; diagnostic=%v", data["missing_package"], dg)
+	}
+	if data["imported_by"] != "github.com/podhmo/gom/rt/testutil" {
+		t.Errorf("imported_by = %v; diagnostic=%v", data["imported_by"], dg)
+	}
+	if data["add_command"] != wantCmd {
+		t.Errorf("add_command = %v, want %q", data["add_command"], wantCmd)
+	}
+
+	code, out, errout = invoke("test", "-format", "text", src, "--", "-mod=readonly")
+	if errout != "" {
+		t.Fatalf("text stderr = %q", errout)
+	}
+	if code != 1 {
+		t.Fatalf("text exit code = %d, want 1; out=%q", code, out)
+	}
+	if !strings.Contains(out, "error[E0001]: missing go.sum entry for github.com/google/go-cmp/cmp; run `"+wantCmd+"`") {
+		t.Errorf("text output lacks inline remediation: %q", out)
+	}
+}
+
 // TestTestSnapshotUpdate exercises the lane-B snapshot flow: a missing
 // snapshot fails with the update hint, `--update` writes it beside the
 // package, and a later value change fails with a diff.

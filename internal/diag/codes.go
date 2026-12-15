@@ -210,8 +210,15 @@ the .gom position and marked with "source": "go" so it can be told apart
 from diagnostics produced by gom itself (spec section 12 item 6). The
 original tool output is carried in the diagnostic's structured data.
 
-This usually indicates a compiler bug rather than a mistake in the .gom
-source: generated code is expected to always pass Go's own checks.`,
+Some E0001s describe the surrounding Go module rather than generated
+code. When Go reports a missing go.sum entry, the diagnostic message
+lifts the exact remediation ("go get ...") out of the tool's continuation
+line; structured data carries "missing_package", "imported_by" when Go
+reports it, and "add_command". Run the shown command in the consuming
+module and retry.
+
+Other E0001s usually indicate a compiler bug rather than a mistake in the
+.gom source: generated code is expected to always pass Go's own checks.`,
 	},
 
 	{
