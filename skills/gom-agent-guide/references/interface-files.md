@@ -248,3 +248,15 @@ from other modules in the build list and the stdlib short names
 cycle members are blamed); a cycle that exists only between
 `.gomi` files surfaces as an ordinary E0203 import-load failure
 instead.
+
+When a plain `import "path"` fails, read the E0203 `class` before
+editing source: `missing_gomi` means the package has no interface (for
+a main-module package with `.gom` sources the diagnostic usually carries
+`fix_command` such as `gom info lib`); `unreadable_gomi` means the file
+exists but cannot be read; `not_in_module_graph` means the owning module
+is missing from `require`/`replace`/workspace `use`;
+`module_graph_unavailable` means `go list -m` itself failed; and
+`no_go_module` means the project needs `gom init` at the intended module
+root. The raw loader or toolchain error remains in `reason` /
+`underlying_error`; do not treat the classification as a dependency
+resolution change.
