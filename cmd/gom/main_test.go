@@ -67,6 +67,7 @@ func TestSubcommandHelpExplainsPositionalArgs(t *testing.T) {
 		{"explain", "gom explain [flags] [CODE ...]"},
 		{"schema", "takes no positional arguments"},
 		{"guide", "gom guide"},
+		{"version", "gom version"},
 		{"inspect", "gom inspect hover --loc FILE:LINE:COL --json"},
 	}
 	for _, tt := range tests {
@@ -91,10 +92,34 @@ func TestUsageListsAllSubcommands(t *testing.T) {
 	if code := run([]string{"-h"}, &stdout, &strings.Builder{}); code != 0 {
 		t.Fatalf("run(-h) exit code = %d, want 0", code)
 	}
-	for _, c := range []string{"build", "check", "dump", "test", "run", "fmt", "fix", "info", "guide", "init", "list", "explain", "schema", "inspect"} {
+	for _, c := range []string{"build", "check", "dump", "test", "run", "fmt", "fix", "info", "guide", "init", "list", "explain", "schema", "inspect", "version"} {
 		if !strings.Contains(stdout.String(), "\n\t"+c+" ") {
 			t.Errorf("usage text does not list subcommand %q", c)
 		}
+	}
+}
+
+// TestVersionPrintsBuildInfoVersion: bug reports and CI cache keys
+// need a one-line compiler version without shelling out to
+// `go version -m`.
+func TestVersionPrintsBuildInfoVersion(t *testing.T) {
+	t.Parallel()
+
+	var stdout, stderr strings.Builder
+	if code := run([]string{"version"}, &stdout, &stderr); code != 0 {
+		t.Fatalf("gom version exit code = %d, stderr=%q", code, stderr.String())
+	}
+	if !strings.HasPrefix(stdout.String(), "gom version ") || len(strings.TrimSpace(stdout.String())) == len("gom version") {
+		t.Errorf("gom version stdout = %q", stdout.String())
+	}
+	if stderr.String() != "" {
+		t.Errorf("gom version stderr = %q", stderr.String())
+	}
+
+	stdout.Reset()
+	stderr.Reset()
+	if code := run([]string{"version", "extra"}, &stdout, &stderr); code != 2 {
+		t.Errorf("gom version extra exit code = %d, want 2", code)
 	}
 }
 
