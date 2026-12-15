@@ -1,19 +1,45 @@
 package main
 
+import go "errors"
 import go "fmt"
 import go "io"
 import go "os"
+import "str"
 
 fn lookup (name: String) -> String = {
   let (value, ok) = os.LookupEnv name
   if ok { value } else { "" }
 }
 
-fn expand_text (text: String) -> String = os.Expand (text, Go.func1 lookup)
+fn byte_of (n: Int) -> Byte = Go.conv n : Byte
+
+fn unclosed_brace_loop (i: Int) (in_brace: Bool) (text: String) -> Bool = if i >= str.length text {
+  in_brace
+} else {
+  let b = Option.get (str.get i text)
+  if in_brace {
+    if b == byte_of 125 { unclosed_brace_loop (i + 1) false text } else {
+      if b == byte_of 10 || b == byte_of 13 { true } else { unclosed_brace_loop (i + 1) true text }
+    }
+  } else {
+    if b == byte_of 36
+    && i + 1 < str.length text
+    && Option.get (str.get (i + 1) text) == byte_of 123 { unclosed_brace_loop (i + 2) true text } else {
+      unclosed_brace_loop (i + 1) false text
+    }
+  }
+}
+
+fn has_unclosed_brace (text: String) -> Bool = unclosed_brace_loop 0 false text
+
+fn expand_text (text: String) -> Result String GoError = if has_unclosed_brace text {
+  Err (errors.New "unclosed variable reference")
+} else { Ok (os.Expand (text, Go.func1 lookup)) }
 
 fn expand_stdin () -> Result Unit GoError = {
   let data = try io.ReadAll os.Stdin
-  ignore try fmt.Fprint (os.Stdout, expand_text (Go.conv data : String))
+  let expanded = try expand_text (Go.conv data : String)
+  ignore try fmt.Fprint (os.Stdout, expanded)
   Ok ()
 }
 
@@ -28,7 +54,8 @@ test "expand_text" {
   try os.Setenv ("ENVSUB_TEST", "yes")
   let d = '$'
   let input = "x ${d}{ENVSUB_TEST} ${d}ENVSUB_TEST ${d}${d}"
-  assert_eq (expand_text input) "x yes yes "
-  assert_eq (expand_text "a\r\nb") "a\r\nb"
+  assert_eq (Result.get (expand_text input)) "x yes yes "
+  assert_eq (Result.get (expand_text "a\r\nb")) "a\r\nb"
+  assert (Result.is_err (expand_text "x ${d}{BROKEN\nnext} z"))
   Ok ()
 }
