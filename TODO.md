@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **GOSLICE-EMPTY-1 空で非nilな`Go.Slice`生成APIを実装する**（依存: なし、wave102 lane E1として採択）: `Go.Slice.make` / `Go.Slice.empty` / empty literalのどれか1つにsurfaceを絞り、nilとの意味差、`len`/`cap`、JSON `[]`、type inference失敗時診断をfixtureとdocsで固定する（[gom#670](https://github.com/podhmo/gom/issues/670)、[prompts](docs/sketch/2026-12-16-wave102-prompts.md)）
+- [x] **GOSLICE-EMPTY-1 空で非nilな`Go.Slice`生成APIを実装する**（依存: なし、wave102 lane E1として採択）: `Go.Slice.make` / `Go.Slice.empty` / empty literalのどれか1つにsurfaceを絞り、nilとの意味差、`len`/`cap`、JSON `[]`、type inference失敗時診断をfixtureとdocsで固定する（[gom#670](https://github.com/podhmo/gom/issues/670)、[prompts](docs/sketch/2026-12-16-wave102-prompts.md)）
 - [ ] **GOFUNC-DEFINED-CONV-1 raw funcからmethod-less defined function typeへのimplicit conversionを実装する**（依存: なし、wave102 lane D1として採択）: variadic parameter、通常引数、代入/returnのどこまでGo-compatible assignabilityを許すかdecisionし、checker/lowering不整合を解消する。methodを持つdefined function typeやinterface期待値との境界もfixture化する（[gom#668](https://github.com/podhmo/gom/issues/668)、[prompts](docs/sketch/2026-12-16-wave102-prompts.md)）
 - [ ] **TEST-HELPER-ASSERT-1 `@test` helper内assertionを実装する**（依存: なし、wave102 lane F1として採択）: helper呼び出しへtest contextを伝えるcalling convention、helper内/呼び出し元の失敗位置、nested helper、複数assertion、table-driven loopをfixture化し、spec/design/E0803 explanation/guideを更新する（[gom#671](https://github.com/podhmo/gom/issues/671)、[prompts](docs/sketch/2026-12-16-wave102-prompts.md)）
 - [x] **DIAG-E0203-2 Gom package import未解決診断へloader contextを出す**（依存: なし、wave102 lane Bとして採択）: `import "path"` 側のE0203も `.gomi` missing/unreadable、`go list -m` failure、module graph不在を区別できるようにする。lane Eは`import go`側だけを対象にした（[lane E検証](docs/sketch/2026-12-16-wave101-lane-e-e0203-import-context-verify.md)）
@@ -35,7 +35,7 @@
 ### ドキュメント
 
 - [-] **DOC-DIAG-WORKAROUND-1 E0420 / E0803 の回避 pattern を explanation / reference へ同期する**（依存: なし）: E0420 には one-field interface underlying case と multi-field wrapper workaroundを追加した。E0803はhelper assertion自体を修正候補にするため現行workaroundはdocs化せず、実装後にも残る制約だけを必要に応じて書く（[gom#669](https://github.com/podhmo/gom/issues/669)、[gom#671](https://github.com/podhmo/gom/issues/671)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
-- [-] **DOC-GO-BOUNDARY-1 Go interop boundary の migration workaround を guide へ追加する**（依存: なし）: cross-package `@method` の現行 call patternは追加した。variadic defined function typeとempty non-nil sliceは修正候補なので暫定workaroundはdocs化せず、実装後にも残る制約だけを必要に応じて書く（[gom#668](https://github.com/podhmo/gom/issues/668)、[gom#670](https://github.com/podhmo/gom/issues/670)、[gom#673](https://github.com/podhmo/gom/issues/673)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+- [-] **DOC-GO-BOUNDARY-1 Go interop boundary の migration workaround を guide へ追加する**（依存: なし）: cross-package `@method` の現行 call patternは追加した。variadic defined function typeは修正候補なので暫定workaroundはdocs化せず、実装後にも残る制約だけを必要に応じて書く（[gom#668](https://github.com/podhmo/gom/issues/668)、[gom#673](https://github.com/podhmo/gom/issues/673)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 
 
 ### 計測

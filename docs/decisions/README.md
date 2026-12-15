@@ -433,5 +433,6 @@
 | [pr-test-cache-results-only](2026-12-06-pr-test-cache-results-only.md) | PR test cacheはtest result entriesだけ保存しbuild artifactsはmain seedへ寄せる | 採用（wave98 lane B調査・実装[検証](../sketch/2026-12-06-wave98-lane-b-pr-test-cache-quota-verify.md)） |
 | [race-target-split-rejected](2026-12-06-race-target-split-rejected.md) | race対象分割は計測benefit不足のため採用しない | 採用（wave95 lane C計測 — 分割そのものは不採用、[検証](../sketch/2026-12-06-wave95-lane-c-race-split-verify.md)） |
 | [result-equality-active-payload](2026-12-06-result-equality-active-payload.md) | Result equalityはtagとactive payloadだけで比較する | 採用（wave99 lane E review修正） |
+| [go-slice-empty](2026-12-16-go-slice-empty.md) | `Go.Slice.empty ()` を空で非nilなslice constructorにする | 採用（wave102 lane E1実装、[検証](../sketch/2026-12-16-wave102-lane-e1-go-slice-empty-verify.md)） |
 | [output-relative-line-path](2026-12-16-output-relative-line-path.md) | generated Go の `//line` path を generated file 基準の relative path にする | 採用（wave102 lane A実装、[検証](../sketch/2026-12-16-wave102-lane-a-linepath-verify.md)） |
 <!-- END GENERATED -->
