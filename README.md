@@ -161,6 +161,7 @@ Diagnostics are JSON Lines by default; add `-format text` or set
 | --- | --- |
 | Executable language tour | [`tutorial/README.md`](tutorial/README.md) |
 | Adoption fit and weak-fit boundaries | [`docs/why.md`](docs/why.md) |
+| Migrating from Go to Gom (Japanese) | [`docs/ja/go-to-gom-migration.md`](docs/ja/go-to-gom-migration.md) |
 | Practical guide for agents and newcomers (syntax tour, common mistakes) | [`skills/gom-agent-guide/SKILL.md`](skills/gom-agent-guide/SKILL.md) |
 | Post-adoption design judgment guide | [`skills/idiomatic-gom/SKILL.md`](skills/idiomatic-gom/SKILL.md) |
 | Normative language spec (Japanese) | [`docs/spec.md`](docs/spec.md) |
