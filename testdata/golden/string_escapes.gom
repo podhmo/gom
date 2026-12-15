@@ -1,0 +1,11 @@
+package stringescapes
+
+fn dollar () -> String = "\$NAME"
+fn nul () -> String = "\0"
+fn unicode_brace () -> String = "\u{1F600}"
+fn interpolated () -> String = "cost: \${1} / literal \$"
+
+test "escapes" {
+  assert_eq (dollar ()) "$NAME"
+  assert_eq "\$" "$"
+}
