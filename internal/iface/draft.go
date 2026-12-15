@@ -723,80 +723,117 @@ func (d *drafter) priorQualifierImportsPresent(text string) bool {
 
 func qualifierNames(text string) map[string]bool {
 	out := map[string]bool{}
-	inRaw, inString, escaped := false, false, false
-	inLineComment, inBlockComment := false, false
+	for _, ref := range scanQualifierRefs(text) {
+		out[ref.name] = true
+	}
+	return out
+}
+
+type qualifierRef struct {
+	name       string
+	start, end int
+}
+
+// scanQualifierRefs finds type qualifiers in interface declaration text.
+// It is deliberately small lexical scanning, not parsing, because carried
+// declarations keep author formatting; comments and string literals are
+// skipped so their contents cannot look like type references.
+func scanQualifierRefs(text string) []qualifierRef {
+	var out []qualifierRef
 	for i := 0; i < len(text); {
 		c := text[i]
-		if inLineComment {
-			if c == '\n' {
-				inLineComment = false
-			}
-			i++
+		if c == '`' || c == '"' {
+			i = skipQuoted(text, i)
 			continue
 		}
-		if inBlockComment {
-			if c == '*' && i+1 < len(text) && text[i+1] == '/' {
-				inBlockComment = false
-				i += 2
-			} else {
-				i++
-			}
+		if c == '/' && i+1 < len(text) && (text[i+1] == '/' || text[i+1] == '*') {
+			i = skipComment(text, i)
 			continue
 		}
-		if inRaw {
-			if c == '`' {
-				inRaw = false
-			}
-			i++
-			continue
-		}
-		if inString {
-			if escaped {
-				escaped = false
-			} else if c == '\\' {
-				escaped = true
-			} else if c == '"' {
-				inString = false
-			}
-			i++
-			continue
-		}
-		if c == '/' && i+1 < len(text) {
-			switch text[i+1] {
-			case '/':
-				inLineComment = true
-				i += 2
-				continue
-			case '*':
-				inBlockComment = true
-				i += 2
-				continue
-			}
-		}
-		if c == '`' {
-			inRaw = true
-			i++
-			continue
-		}
-		if c == '"' {
-			inString = true
-			i++
-			continue
-		}
-		if isIdentByte(c) && !(c >= '0' && c <= '9') {
+		if isIdentStart(c) {
 			start := i
 			i++
 			for i < len(text) && isIdentByte(text[i]) {
 				i++
 			}
-			if i < len(text) && text[i] == '.' {
-				out[text[start:i]] = true
+			end := i
+			if j := skipTrivia(text, end); j < len(text) && text[j] == '.' {
+				out = append(out, qualifierRef{name: text[start:end], start: start, end: end})
 			}
 			continue
 		}
 		i++
 	}
 	return out
+}
+
+func isIdentStart(c byte) bool {
+	return c == '_' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
+}
+
+func skipTrivia(text string, i int) int {
+	for i < len(text) {
+		switch text[i] {
+		case ' ', '\t', '\r', '\n':
+			i++
+		case '/':
+			if i+1 >= len(text) || text[i+1] != '/' && text[i+1] != '*' {
+				return i
+			}
+			i = skipComment(text, i)
+		default:
+			return i
+		}
+	}
+	return i
+}
+
+func skipComment(text string, i int) int {
+	if i+1 >= len(text) {
+		return len(text)
+	}
+	if text[i+1] == '/' {
+		i += 2
+		for i < len(text) && text[i] != '\n' {
+			i++
+		}
+		return i
+	}
+	i += 2
+	for i+1 < len(text) {
+		if text[i] == '*' && text[i+1] == '/' {
+			return i + 2
+		}
+		i++
+	}
+	return len(text)
+}
+
+func skipQuoted(text string, i int) int {
+	quote := text[i]
+	i++
+	if quote == '`' {
+		for i < len(text) {
+			if text[i] == '`' {
+				return i + 1
+			}
+			i++
+		}
+		return len(text)
+	}
+	escaped := false
+	for i < len(text) {
+		c := text[i]
+		i++
+		if escaped {
+			escaped = false
+		} else if c == '\\' {
+			escaped = true
+		} else if c == '"' {
+			return i
+		}
+	}
+	return i
 }
 
 func (d *drafter) currentAliases() map[string]string {
@@ -837,66 +874,19 @@ func (d *drafter) rewritePriorQualifiers(text string) string {
 // deliberately small lexical rewriting, not parsing: private claims can
 // carry author formatting that the formatter would otherwise rewrite.
 func rewriteQualifierAliases(text string, replacements map[string]string) string {
-	keys := make([]string, 0, len(replacements))
-	for alias := range replacements {
-		keys = append(keys, alias)
-	}
-	slices.SortFunc(keys, func(a, b string) int { return len(b) - len(a) })
-
+	refs := scanQualifierRefs(text)
 	var out strings.Builder
-	inRaw, inString, escaped := false, false, false
-	for i := 0; i < len(text); {
-		c := text[i]
-		if inRaw {
-			out.WriteByte(c)
-			if c == '`' {
-				inRaw = false
-			}
-			i++
+	pos := 0
+	for _, ref := range refs {
+		replacement, ok := replacements[ref.name]
+		if !ok || replacement == ref.name {
 			continue
 		}
-		if inString {
-			out.WriteByte(c)
-			if escaped {
-				escaped = false
-			} else if c == '\\' {
-				escaped = true
-			} else if c == '"' {
-				inString = false
-			}
-			i++
-			continue
-		}
-		if c == '`' {
-			inRaw = true
-			out.WriteByte(c)
-			i++
-			continue
-		}
-		if c == '"' {
-			inString = true
-			out.WriteByte(c)
-			i++
-			continue
-		}
-		matched := false
-		if i == 0 || !isIdentByte(text[i-1]) {
-			for _, alias := range keys {
-				needle := alias + "."
-				if strings.HasPrefix(text[i:], needle) {
-					out.WriteString(replacements[alias])
-					out.WriteByte('.')
-					i += len(needle)
-					matched = true
-					break
-				}
-			}
-		}
-		if !matched {
-			out.WriteByte(c)
-			i++
-		}
+		out.WriteString(text[pos:ref.start])
+		out.WriteString(replacement)
+		pos = ref.end
 	}
+	out.WriteString(text[pos:])
 	return out.String()
 }
 
