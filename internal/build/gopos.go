@@ -585,7 +585,49 @@ func GoToolDiagnostics(lines []string, tool string, idx *GoPosIndex) []diag.Diag
 			From(diag.SourceGo).
 			Set("tool", tool))
 	}
+	liftMissingGoSumAction(out)
 	return out
+}
+
+// missingGoSumMessage is Go's positioned module-resolution error up
+// to its dangling `to add:` colon. The command itself arrives as the
+// following indented continuation line, so leaving the message as-is
+// renders an instruction with no object.
+var missingGoSumMessage = regexp.MustCompile(`^missing go\.sum entry for module providing package ([^ ]+)(?: \(imported by ([^)]+)\))?; to add:$`)
+
+// liftMissingGoSumAction folds Go's two-line missing-checksum error
+// into one actionable diagnostic. The rewrite is deliberately narrow:
+// without the exact `missing go.sum entry` message and an indented
+// `go get` continuation, the raw wording stays untouched.
+func liftMissingGoSumAction(out []diag.Diagnostic) {
+	for i := range out {
+		m := missingGoSumMessage.FindStringSubmatch(out[i].Message)
+		if m == nil {
+			continue
+		}
+		cmd := ""
+		for _, detail := range out[i].Details {
+			for _, line := range detail.Lines {
+				if strings.HasPrefix(line, "go get ") {
+					cmd = line
+					break
+				}
+			}
+			if cmd != "" {
+				break
+			}
+		}
+		if cmd == "" {
+			continue
+		}
+		pkg := m[1]
+		out[i].Message = "missing go.sum entry for " + pkg + "; run `" + cmd + "`"
+		out[i] = out[i].Set("missing_package", pkg).
+			Set("add_command", cmd)
+		if importedBy := m[2]; importedBy != "" {
+			out[i] = out[i].Set("imported_by", importedBy)
+		}
+	}
 }
 
 // appendDetailLine appends one line to the current detail group,
