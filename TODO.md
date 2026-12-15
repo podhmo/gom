@@ -24,7 +24,9 @@
 
 ### compiler
 
-
+- [ ] **R3-1 文字列中の`\$` escapeをgenerated Goで正しく扱う** — 依存: なし。`gom check`は受理するがgenerated Goが`unknown escape sequence`になる。spec fixture/goldenを追加し、escape/scanning/loweringのどこで落とすかを固定する（[implementation gap](docs/implementation-gaps.md)、[観測](docs/sketch/ja/2026-12-16-sandbox-explorer3-recheck.md)）
+- [ ] **R3-2 clean module初回`gom test`のgo-cmp checksum diagnosticを改善する** — 依存: なし。`gom init`直後にtestを書いたconsumerがE0001で止まる。missing `go.sum` entryを検出して`go get github.com/podhmo/gom/rt/testutil@<version>`や`go mod tidy`への誘導を出す（[観測](docs/sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
+- [ ] **R3-3 `gom version`を追加する** — 依存: なし。release後のbug report、CI cache、guide同期でcompiler versionを確認できるようにする。runtime build infoのmodule versionを出す最小形から始める（[観測](docs/sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
 
 ### examples
 

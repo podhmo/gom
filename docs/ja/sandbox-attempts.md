@@ -51,11 +51,22 @@ recheck で成功したら `成功` に更新する（棚卸し時・recheck 実
 - `pscan` — TCP ポートスキャナ（spawn 扇出） — 成功
 - `freq` — 単語頻度カウンタ — 成功
 - `rmv` — 正規表現バッチリネーム — 成功
-- `tabl` — テーブル成形 — 一部断念（`text/tabwriter` は uint で断念、
-  手書きパディングに退避）
+- `tabl` — テーブル成形 — 成功（run 3 recheck で `text/tabwriter` が動作）
 - `passgen` — パスワード生成 — 成功
 - `jsonl2csv` — JSONL → CSV 変換 — 成功
 - `shop/` — DMMF 風ドメインパッケージ（`.gomi` でコンストラクタ封じ）
   — 成功
 - `sandbox/recheck/` — run 1 指摘項目の再検証 probe 群 — 成功
   （大半を解消確認、残る摩擦は recheck.md・gotchas.md に記録）
+
+## run 3（PR #667）
+
+- `envsub` — 環境変数置換（envsubst 風） — 成功
+- `urlx` — URL encode/decode/query 操作 — 成功
+- `pathx` — filepath 操作 CLI — 成功
+- `diffstat` — unified diff の追加/削除行集計 — 成功
+- `dedupe` — 行の順序保持重複除去 — 成功
+- `semverx` — semver parse/compare/sort — 成功
+- `percol` — interactive selector — 一部迂回（fd/uint32/uintptr 境界で tty 中心設計を断念）
+- probes — `\$` escape / fd / syscall / Byte / format — 一部断念（`\$`はcompiler bug候補）
+- `sandbox/recheck/` — tabwriter・推移build・printfn — 成功
