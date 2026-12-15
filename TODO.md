@@ -27,11 +27,20 @@
 - [ ] **R3-1 文字列中の`\$` escapeをgenerated Goで正しく扱う** — 依存: なし。`gom check`は受理するがgenerated Goが`unknown escape sequence`になる。spec fixture/goldenを追加し、escape/scanning/loweringのどこで落とすかを固定する（[implementation gap](docs/implementation-gaps.md)、[観測](docs/sketch/ja/2026-12-16-sandbox-explorer3-recheck.md)）
 - [ ] **R3-2 clean module初回`gom test`のgo-cmp checksum diagnosticを改善する** — 依存: なし。`gom init`直後にtestを書いたconsumerがE0001で止まる。missing `go.sum` entryを検出して`go get github.com/podhmo/gom/rt/testutil@<version>`や`go mod tidy`への誘導を出す（[観測](docs/sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
 - [ ] **R3-3 `gom version`を追加する** — 依存: なし。release後のbug report、CI cache、guide同期でcompiler versionを確認できるようにする。runtime build infoのmodule versionを出す最小形から始める（[観測](docs/sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
+- [ ] **DIAG-E0901-1 variadic defined function type 変換失敗を core invariant から改善する**（依存: なし）: `gom check` が通り `gom build` で `E0901 invalid conversion kind 0` になる再現について、少なくとも expected/actual type と `Go.conv` 回避策を持つ利用者向け診断へ変える。variadic parameter での暗黙変換自体は open question で決める（[gom#668](https://github.com/podhmo/gom/issues/668)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+- [ ] **DIAG-E0203-1 Go import 未解決診断へ module context と次アクションを出す**（依存: なし）: module root、require / go.sum の状態、`go list` underlying error を structured data / text へ載せる。scratch reproduction では `go get <imported-package>@<version>` を先に実行し、generated Go ができるまで `go mod tidy` しないことを案内する。migration guide の該当節も同期する（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+
 
 ### examples
 
 ### ドキュメント
 
+- [ ] **DOC-MIG-BOOT-1 migration guide の gom install 確認を PATH 明示に直す**（依存: なし）: `export PATH="$(go env GOPATH)/bin:$PATH"` または `GOMBIN` 経由で `command -v gom` が空になる失敗を防ぎ、release binary の版確認には `go version -m` を使う手順へ揃える（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+- [ ] **DOC-SKILL-SHELL-1 `gom-agent-guide` に pipeline exit status と log 保存 playbook を追加する**（依存: なし）: `| head` が compiler exit status を隠すこと、`set -o pipefail` / `PIPESTATUS`、診断を `/dev/null` へ捨てないこと、package ごとの log 保存、fmt と check/test の出力分離を書く（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+- [ ] **DOC-DIAG-WORKAROUND-1 E0420 / E0803 の回避 pattern を explanation / reference へ同期する**（依存: なし）: E0420 には one-field interface underlying case と multi-field wrapper workaround、E0803 には helper は値 / Bool / Result を返し assertion は test block に置く canonical pattern を追加する（[gom#669](https://github.com/podhmo/gom/issues/669)、[gom#671](https://github.com/podhmo/gom/issues/671)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+- [ ] **DOC-GO-BOUNDARY-1 Go interop boundary の migration workaround を guide へ追加する**（依存: なし）: variadic option の defined function type には `Go.conv`、nil slice と empty non-nil slice の意味差と現行 workaround、`@method` を cross-package から使うときの wrapper pattern を `go-interop` reference または移行 guide へ書く。機能追加自体は open question 側（[gom#668](https://github.com/podhmo/gom/issues/668)、[gom#670](https://github.com/podhmo/gom/issues/670)、[gom#673](https://github.com/podhmo/gom/issues/673)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+- [ ] **DOC-SKILL-NAV-1 `gom-agent-guide` と `idiomatic-gom` の併用方法を明記する**（依存: なし）: skill activation が 1 つだけでも file path / `gom guide` 経由で両方を読む運用、syntax lookup と design judgment の使い分けを両 skill へ書く（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+- [ ] **DOC-MIG-REPORT-1 移行完了報告の checkpoint 語彙を migration guide へ追加する**（依存: なし）: `忠実移植` / `idiomatic 化` / `広域リファクタ` / `oracle 検証` / `残存リスク` を分けて報告し、安全性に関わる未完了は 1 行で明示する雛形を書く（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 
 
 ### 計測
