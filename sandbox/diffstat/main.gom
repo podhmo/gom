@@ -6,6 +6,8 @@ import go "os"
 import go "strings"
 
 type DiffEvent =
+  | StartDiff
+  | OldFile String
   | NewFile String
   | Added
   | Deleted
@@ -13,20 +15,35 @@ type DiffEvent =
 
 type Stat = { path: String, added: Int, deleted: Int }
 
-fn clean_path (line: String) -> String = {
-  let path = strings.TrimPrefix (line, "+++ ")
-  if strings.HasPrefix (path, "b/") { strings.TrimPrefix (path, "b/") } else { path }
+type ParseState = { in_hunk: Bool, old_path: Option String, current: Option String }
+
+fn strip_prefix (prefix: String) (line: String) -> String = strings.TrimPrefix (line, prefix)
+
+fn strip_ab_prefix (path: String) -> String = {
+  let (after_a, is_a) = strings.CutPrefix (path, "a/")
+  if is_a { after_a } else { let (after_b, _) = strings.CutPrefix (path, "b/"); after_b }
 }
 
-fn classify (line: String) -> DiffEvent = if strings.HasPrefix (line, "+++ ") {
-  NewFile (clean_path line)
+fn clean_new_path (line: String) -> String = strip_ab_prefix (strip_prefix "+++ " line)
+
+fn clean_old_path (line: String) -> String = strip_ab_prefix (strip_prefix "--- " line)
+
+fn classify (in_hunk: Bool) (line: String) -> DiffEvent = if strings.HasPrefix (line, "diff --git ") {
+  StartDiff
 } else {
-  if strings.HasPrefix (line, "--- ") { Other } else {
-    if strings.HasPrefix (line, "+") { Added } else {
-      if strings.HasPrefix (line, "-") { Deleted } else { Other }
+  if not in_hunk && strings.HasPrefix (line, "--- ") { OldFile (clean_old_path line) } else {
+    if not in_hunk && strings.HasPrefix (line, "+++ ") { NewFile (clean_new_path line) } else {
+      if strings.HasPrefix (line, "+") { Added } else {
+        if strings.HasPrefix (line, "-") { Deleted } else { Other }
+      }
     }
   }
 }
+
+fn target_path (new_path: String) (old_path: Option String) -> Option String = if new_path
+== "/dev/null" { old_path } else { Some new_path }
+
+fn initial_state () -> ParseState = { in_hunk = false, old_path = None, current = None }
 
 fn ensure_stat (stats: Go.Map String Stat) (order: Ref (List String)) (path: String) -> Unit = match (Go.Map.get
   stats
@@ -48,26 +65,35 @@ fn bump_deleted (stats: Go.Map String Stat) (path: String) -> Unit = match Go.Ma
   None -> ()
 }
 
-fn loop (s: Ptr bufio.Scanner) (stats: Go.Map String Stat) (order: Ref (List String)) (current: Option String) -> Result Unit GoError = if s.Scan () {
-  let next_current = match classify (s.Text ()) {
-    NewFile path -> { ensure_stat stats order path; Some path }
+fn loop (s: Ptr bufio.Scanner) (stats: Go.Map String Stat) (order: Ref (List String)) (state: ParseState) -> Result Unit GoError = if s.Scan () {
+  let next_state = match classify state.in_hunk (s.Text ()) {
+    StartDiff -> initial_state ()
+    OldFile path -> { state with old_path = Some path }
+    NewFile path -> {
+      let target = target_path path state.old_path
+      match target {
+        Some p -> ensure_stat stats order p
+        None -> ()
+      }
+      { state with in_hunk = true, current = target }
+    }
     Added -> {
-      match current {
+      match state.current {
         Some path -> bump_added stats path
         None -> ()
       }
-      current
+      state
     }
     Deleted -> {
-      match current {
+      match state.current {
         Some path -> bump_deleted stats path
         None -> ()
       }
-      current
+      state
     }
-    Other -> current
+    Other -> state
   }
-  loop s stats order next_current
+  loop s stats order next_state
 } else {
   match s.Err () {
     Ok _ -> Ok ()
@@ -88,15 +114,22 @@ fn print_stats (stats: Go.Map String Stat) (order: List String) -> Unit = {
 fn main () -> Unit = {
   let stats = Go.Map.make ()
   let order = Ref.new []
-  match loop (bufio.NewScanner os.Stdin) stats order None {
+  match loop (bufio.NewScanner os.Stdin) stats order (initial_state ()) {
     Ok _ -> print_stats stats (Ref.get order)
     Err e -> { ignore fmt.Fprintln (os.Stderr, "diffstat: ${e.Error ()}"); ignore os.Exit 1; () }
   }
 }
 
-test "classify" {
-  assert_eq (classify "+++ b/src/main.go") (NewFile "src/main.go")
-  assert_eq (classify "+hello") Added
-  assert_eq (classify "-hello") Deleted
-  assert_eq (classify "--- a/src/main.go") Other
+test "classify headers and content" {
+  assert_eq (classify false "+++ b/src/main.go") (NewFile "src/main.go")
+  assert_eq (classify true "+++ b/src/main.go") Added
+  assert_eq (classify false "--- a/src/main.go") (OldFile "src/main.go")
+  assert_eq (classify true "--- a/src/main.go") Deleted
+  assert_eq (classify true "+hello") Added
+  assert_eq (classify true "-hello") Deleted
+}
+
+test "deleted file target" {
+  assert_eq (target_path "/dev/null" (Some "src/deleted.go")) (Some "src/deleted.go")
+  assert_eq (target_path "src/new.go" (Some "/dev/null")) (Some "src/new.go")
 }
