@@ -43,12 +43,14 @@
 
 ```sh
 go install github.com/podhmo/gom/cmd/gom@v0.1.0
+export PATH="$(go env GOPATH)/bin:$PATH"  # GOBIN を設定している場合はその directory を使う
+gom version
 go version -m "$(command -v gom)"
 gom guide gom-agent-guide/SKILL.md
 gom guide idiomatic-gom/SKILL.md
 ```
 
-Go のインストール先を PATH に入れ、表示されたバイナリの版を確認する。参照だけで運用するなら、移行 Issue や移行先の AGENTS.md に次を残す。
+`gom version` は compiler の module version を1行で確認する。source checkout から build した binary は `(devel)` または未publishのVCS pseudo-versionを表示するため、release binaryの版やVCS revisionを確認するときは `go version -m` も残す。参照だけで運用するなら、移行 Issue や移行先の AGENTS.md に次を残す。
 
 > .gom / .gomi を読む・書く前に `gom guide gom-agent-guide/SKILL.md` を読む。設計・レビュー時は `gom guide idiomatic-gom/SKILL.md` も読む。`gom guide` で参照先を列挙し、必要なファイルを同じコマンドで読む。API は `gom list` と `gom info <標準ライブラリ名>`、診断は `gom explain <コード>` で確認する。
 
