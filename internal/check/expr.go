@@ -355,7 +355,38 @@ func (c *checker) conformExpr(out Expr, want types.Type, sp diag.Span) Expr {
 	if isGoAny(types.Chase(want)) && !isGoAny(types.Chase(out.Type())) {
 		return &Ascribe{Base: baseOf(sp, want), X: out, Conv: true}
 	}
+	// A raw `Go.FuncN`/method-less named func pair carries the
+	// target spelling into lowering. Go's assignability admits the
+	// value in either direction, but the generated declaration must
+	// keep the contract's type.
+	if c.funcNToNamedPair(want, out.Type()) || c.namedToFuncNPair(want, out.Type()) {
+		return &Ascribe{Base: baseOf(sp, want), X: out}
+	}
 	return out
+}
+
+// funcNToNamedPair reports whether got is the raw `Go.FuncN` spelling
+// of the method-less named func type want.
+func (c *checker) funcNToNamedPair(want, got types.Type) bool {
+	w, g := types.Chase(want), types.Chase(got)
+	if !isFuncNCon(g) {
+		return false
+	}
+	fn, ok := c.funcNOfNamed(w)
+	return ok && types.Equal(fn, g)
+}
+
+// namedToFuncNPair is the reverse representation pair: got is a
+// method-less named func handle and want is its raw `Go.FuncN`
+// spelling. Go assignability admits the value, while lowering still
+// needs the target spelling materialized for Core's exact type.
+func (c *checker) namedToFuncNPair(want, got types.Type) bool {
+	w, g := types.Chase(want), types.Chase(got)
+	if !isFuncNCon(w) {
+		return false
+	}
+	fn, ok := c.funcNOfNamed(g)
+	return ok && types.Equal(fn, w)
 }
 
 // scalarLitConv conforms a String/Char/Bool/Unit literal to a

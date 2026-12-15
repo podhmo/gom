@@ -1,0 +1,45 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected github.com/podhmo/gom/testdata/goiface.ClientOptionsFunc, got Go.Func1 (Ptr github.com/podhmo/gom/testdata/goiface.Client)",
+      "span": {
+        "file": "E0401_defined_func_container_invariant.gom",
+        "start": {
+          "line": 9,
+          "col": 3,
+          "offset": 328
+        },
+        "end": {
+          "line": 9,
+          "col": 5,
+          "offset": 330
+        }
+      },
+      "data": {
+        "actual": "Go.Func1 (Ptr github.com/podhmo/gom/testdata/goiface.Client)",
+        "expected": "github.com/podhmo/gom/testdata/goiface.ClientOptionsFunc"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "E0401_defined_func_container_invariant.gom",
+            "start": {
+              "line": 8,
+              "col": 68,
+              "offset": 289
+            },
+            "end": {
+              "line": 8,
+              "col": 102,
+              "offset": 323
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ]
+    }
+  ]
+}

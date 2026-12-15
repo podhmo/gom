@@ -1,0 +1,9 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// The implicit conversion applies at value positions, not inside
+// type constructors: []func(*Client) and []ClientOptionsFunc remain
+// different Go types.
+fn bad_container (xs: Go.Slice (Go.Func1 (Ptr goiface.Client))) -> Go.Slice goiface.ClientOptionsFunc =
+  xs

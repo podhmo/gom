@@ -1,0 +1,10 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// Method-bearing defined func types still use explicit `Go.conv`.
+// The converted value then satisfies the method interface.
+fn explicit_handler () -> Int = {
+  let h = Go.conv (Go.func1 (fn (x: Int) -> x)) : goiface.Handler
+  goiface.TakeFirer h
+}

@@ -220,6 +220,15 @@ func (h Handler) Fire(n int64) int64 { return h(n) }
 // NewHandler returns the method-bearing named func value.
 func NewHandler() Handler { return func(n int64) int64 { return n + 1 } }
 
+// Firer is the interface Handler's method satisfies. A raw func does
+// not implement it; the explicit Handler conversion does.
+type Firer interface {
+	Fire(int64) int64
+}
+
+// TakeFirer consumes the method interface.
+func TakeFirer(f Firer) int64 { return f.Fire(1) }
+
 // ProtectAfter binds its type argument before the callback parameter.
 func ProtectAfter[T any](x T, fn func() (T, error)) (T, error) { return fn() }
 

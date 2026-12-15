@@ -1,0 +1,12 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// An extern signature may spell the method-less defined func type
+// even when the Go factory returns the underlying raw func type.
+extern go "github.com/podhmo/gom/testdata/goiface" {
+  fn WithHTTPClient (client: Int) -> ClientOptionsFunc
+}
+
+fn extern_factory (client: Int) -> goiface.ClientOptionsFunc =
+  goiface.WithHTTPClient client

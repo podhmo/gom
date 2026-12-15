@@ -1,0 +1,42 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// A raw func result is assignable to a method-less defined func type
+// in Go. The conversion is implicit at variadic element, annotated
+// binding, return, and ordinary argument positions.
+let default_option: goiface.ClientOptionsFunc =
+  Go.func1 (fn (c: Ptr goiface.Client) -> ignore c)
+
+fn make_client (client: Int) -> Result (Ptr goiface.Client) GoError = {
+  let opt = goiface.WithHTTPClient client
+  goiface.NewClient opt
+}
+
+fn annotated (client: Int) -> goiface.ClientOptionsFunc = {
+  let opt: goiface.ClientOptionsFunc = goiface.WithHTTPClient client
+  opt
+}
+
+fn returned (client: Int) -> goiface.ClientOptionsFunc =
+  goiface.WithHTTPClient client
+
+fn as_raw (f: goiface.ClientOptionsFunc) -> Go.Func1 (Ptr goiface.Client) = f
+
+type OptionBox = { opt: goiface.ClientOptionsFunc }
+
+fn boxed (client: Int) -> OptionBox =
+  { opt = goiface.WithHTTPClient client }
+
+fn consume_option (f: goiface.ClientOptionsFunc) -> goiface.ClientOptionsFunc = f
+
+fn direct (client: Int) -> goiface.ClientOptionsFunc =
+  consume_option (goiface.WithHTTPClient client)
+
+fn piped (client: Int) -> goiface.ClientOptionsFunc =
+  goiface.WithHTTPClient client |> consume_option
+
+fn append_option (fs: Go.Slice goiface.ClientOptionsFunc) (client: Int) -> Go.Slice goiface.ClientOptionsFunc = {
+  let opt = goiface.WithHTTPClient client
+  Go.Slice.append fs opt
+}
