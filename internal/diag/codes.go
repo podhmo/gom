@@ -1543,12 +1543,7 @@ fn prod () -> Int = helper ()   // helper is test-only`,
 *testing.T a generated test function binds, so they may appear only
 inside a test block (spec section 11.2). Whether assertions will gain
 a meaning in ordinary code is an open question; until then this
-diagnostic reports the restriction.
-
-The canonical workaround for shared test logic is to make the @test
-helper produce a value, Bool, or Result, then place assert/assert_eq or
-try in the calling test block. Table-driven helpers should return rows
-or computed values rather than assertions.`,
+diagnostic reports the restriction.`,
 		Example: `test "ok" {
   assert (1 + 1 == 2)
 }

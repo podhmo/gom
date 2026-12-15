@@ -401,21 +401,6 @@ fn add_res (a: Int) (b: Int) -> Result Int String = Ok (a + b)
   `gom test --update` / `-u` writes or refreshes it.
 - `@test` defs are test-scope-only (E0802), share the package
   namespace, never appear in `.gomi`.
-- An `@test` helper cannot itself call `assert`/`assert_eq` (E0803).
-  Keep the helper value-producing — return the computed value, a `Bool`,
-  or a `Result` — and put the assertion in each `test` block:
-
-```gom
-@test
-fn parse_answer (input: String) -> Result Int String =
-  if input == "answer" { Ok 42 } else { Err "bad input" }
-
-test "helper result is asserted in the test block" {
-  let got = try parse_answer "answer"
-  assert_eq got 42
-  Ok ()
-}
-```
 - `gom build`/`gom check` type-check tests but emit no test code;
   `gom test` writes `<name>_test.go` next to the generated `.go`
   and runs the whole package's tests via `go test -json`.

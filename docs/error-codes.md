@@ -1628,11 +1628,6 @@ inside a test block (spec section 11.2). Whether assertions will gain
 a meaning in ordinary code is an open question; until then this
 diagnostic reports the restriction.
 
-The canonical workaround for shared test logic is to make the @test
-helper produce a value, Bool, or Result, then place assert/assert_eq or
-try in the calling test block. Table-driven helpers should return rows
-or computed values rather than assertions.
-
 ```gom
 test "ok" {
   assert (1 + 1 == 2)

@@ -39,13 +39,6 @@ Key rules:
   into the tail with `f(..xs)` — `..xs` must be the **last** argument
   (E0505). A variadic call through `|>`/`<|` passes one element, not
   the argument list.
-- A variadic option parameter often uses a Go **defined function
-  type**. When the factory returns the raw func type, Gom does not yet
-  insert the implicit conversion into that defined type inside the
-  variadic container (an open question, gom#668). Convert explicitly:
-  `Go.conv (pkg.WithX v) : pkg.XOptionFunc`. Without the conversion the
-  compiler reports E0516 with `actual_type`/`expected_type`; the explicit
-  conversion emits a real Go cast and builds.
 - Methods: `x.M(args)` on Go-typed values only (Gom types have no
   methods — E0502/E0401). Receiver comes from the Go value.
 - Go package vars/consts resolve too: `math.Pi`, `os.Args` —
@@ -315,15 +308,6 @@ fn slice_ops (gs: Go.Slice Int) -> Int = {
   first + total + List.length (Go.Slice.to_list tail)     // snapshot into a List
 }
 ```
-
-Nil and empty non-nil slices are different Go values even though both
-have length 0: JSON encodes them as `null` and `[]`, and some APIs use
-that distinction. `Go.nil ()` produces the nil slice. Gom does not yet
-have a direct empty-non-nil constructor (gom#670 is open); the current
-pure-Gom workaround is to append one dummy element and slice it back to
-empty, for example `Go.Slice.slice (Go.Slice.append (Go.nil ()) "") 0 0`
-for `Go.Slice String`. When the dummy value is costly or unclear, put a
-tiny constructor in a Go adapter instead.
 
 Every member is a read — `to_list` is the only one that copies.
 `for x in gs { ... }` iterates a `Go.Slice` directly — index order,
