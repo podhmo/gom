@@ -1,0 +1,12 @@
+package main
+
+import go "fmt"
+import go "golang.org/x/term"
+import go "syscall"
+
+fn main () -> Unit = {
+  match syscall.Open ("/dev/tty", syscall.O_RDWR, 0) {
+    Ok fd -> { ignore fmt.Println (term.IsTerminal fd); ignore syscall.Close fd; () }
+    Err e -> { ignore fmt.Println (e.Error ()); () }
+  }
+}

@@ -1,0 +1,86 @@
+package main
+
+import go "bufio"
+import go "fmt"
+import go "golang.org/x/term"
+import go "os"
+import "str"
+import go "strings"
+import go "syscall"
+
+fn byte_of (s: String) -> Byte = Option.get (str.get 0 s)
+
+fn filter_candidates (query: String) (candidates: List String) -> List String =
+  List.filter (fn candidate -> strings.Contains (candidate, query)) candidates
+
+fn drop_last_ascii (s: String) -> String = if str.length s == 0 { s } else {
+  str.slice 0 (str.length s - 1) s
+}
+
+fn render (query: String) (matches: List String) -> Unit = {
+  ignore fmt.Fprint (os.Stderr, "percol> ${query} matches=${List.length matches}\r\n")
+  ()
+}
+
+fn read_loop (reader: Ptr bufio.Reader) (query: String) (candidates: List String) -> Result (Option String) GoError = {
+  let matches = filter_candidates query candidates
+  render query matches
+  match reader.ReadByte () {
+    Err e -> Err e
+    Ok b -> if b == byte_of "\r" || b == byte_of "\n" { Ok (List.head matches) } else {
+      if b == byte_of "\u0003" { Ok None } else {
+        if b == byte_of "\u007f" { read_loop reader (drop_last_ascii query) candidates } else {
+          read_loop reader "${query}${Go.conv b : String}" candidates
+        }
+      }
+    }
+  }
+}
+
+fn choose (candidates: List String) -> Result (Option String) GoError = {
+  let old = try term.MakeRaw syscall.Stdin
+  let reader = bufio.NewReader os.Stdin
+  let selected = read_loop reader "" candidates
+  try term.Restore (syscall.Stdin, old)
+  selected
+}
+
+fn scan_lines (s: Ptr bufio.Scanner) (acc: List String) -> Result (List String) GoError = if s.Scan () {
+  scan_lines s [s.Text (), ..acc]
+} else {
+  match s.Err () {
+    Ok _ -> Ok (List.rev acc)
+    Err e -> Err e
+  }
+}
+
+fn read_candidates (path: String) -> Result (List String) GoError = {
+  let file = try os.Open path
+  let lines = try scan_lines (bufio.NewScanner file) []
+  try file.Close ()
+  Ok lines
+}
+
+fn usage () -> Unit = { ignore fmt.Fprintln (os.Stderr, "usage: percol CANDIDATES-FILE"); () }
+
+fn main () -> Unit = {
+  match List.drop 1 os.Args {
+    [path] -> match read_candidates path {
+      Err e -> { ignore fmt.Fprintln (os.Stderr, "percol: ${e.Error ()}"); ignore os.Exit 1; () }
+      Ok candidates -> match choose candidates {
+        Err e -> { ignore fmt.Fprintln (os.Stderr, "percol: ${e.Error ()}"); ignore os.Exit 1; () }
+        Ok selected -> match selected {
+          Some s -> ignore fmt.Println s
+          None -> ignore os.Exit 130
+        }
+      }
+    }
+    _ -> { usage (); ignore os.Exit 2; () }
+  }
+}
+
+test "filter candidates" {
+  assert_eq (filter_candidates "ap" ["apple", "banana", "grape"]) ["apple", "grape"]
+  assert_eq (drop_last_ascii "abc") "ab"
+  assert_eq (drop_last_ascii "") ""
+}

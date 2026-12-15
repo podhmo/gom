@@ -1,0 +1,102 @@
+package main
+
+import go "bufio"
+import go "fmt"
+import go "os"
+import go "strings"
+
+type DiffEvent =
+  | NewFile String
+  | Added
+  | Deleted
+  | Other
+
+type Stat = { path: String, added: Int, deleted: Int }
+
+fn clean_path (line: String) -> String = {
+  let path = strings.TrimPrefix (line, "+++ ")
+  if strings.HasPrefix (path, "b/") { strings.TrimPrefix (path, "b/") } else { path }
+}
+
+fn classify (line: String) -> DiffEvent = if strings.HasPrefix (line, "+++ ") {
+  NewFile (clean_path line)
+} else {
+  if strings.HasPrefix (line, "--- ") { Other } else {
+    if strings.HasPrefix (line, "+") { Added } else {
+      if strings.HasPrefix (line, "-") { Deleted } else { Other }
+    }
+  }
+}
+
+fn ensure_stat (stats: Go.Map String Stat) (order: Ref (List String)) (path: String) -> Unit = match (Go.Map.get
+  stats
+  path) {
+  Some _ -> ()
+  None -> {
+    Go.Map.set stats path { path = path, added = 0, deleted = 0 }
+    Ref.set order [path, ..Ref.get order]
+  }
+}
+
+fn bump_added (stats: Go.Map String Stat) (path: String) -> Unit = match Go.Map.get stats path {
+  Some st -> Go.Map.set stats path { st with added = st.added + 1 }
+  None -> ()
+}
+
+fn bump_deleted (stats: Go.Map String Stat) (path: String) -> Unit = match Go.Map.get stats path {
+  Some st -> Go.Map.set stats path { st with deleted = st.deleted + 1 }
+  None -> ()
+}
+
+fn loop (s: Ptr bufio.Scanner) (stats: Go.Map String Stat) (order: Ref (List String)) (current: Option String) -> Result Unit GoError = if s.Scan () {
+  let next_current = match classify (s.Text ()) {
+    NewFile path -> { ensure_stat stats order path; Some path }
+    Added -> {
+      match current {
+        Some path -> bump_added stats path
+        None -> ()
+      }
+      current
+    }
+    Deleted -> {
+      match current {
+        Some path -> bump_deleted stats path
+        None -> ()
+      }
+      current
+    }
+    Other -> current
+  }
+  loop s stats order next_current
+} else {
+  match s.Err () {
+    Ok _ -> Ok ()
+    Err e -> Err e
+  }
+}
+
+fn print_stats (stats: Go.Map String Stat) (order: List String) -> Unit = {
+  for path in List.rev order {
+    match Go.Map.get stats path {
+      Some st -> ignore fmt.Println "${st.path}\t${st.added}\t${st.deleted}"
+      None -> ()
+    }
+  }
+  ()
+}
+
+fn main () -> Unit = {
+  let stats = Go.Map.make ()
+  let order = Ref.new []
+  match loop (bufio.NewScanner os.Stdin) stats order None {
+    Ok _ -> print_stats stats (Ref.get order)
+    Err e -> { ignore fmt.Fprintln (os.Stderr, "diffstat: ${e.Error ()}"); ignore os.Exit 1; () }
+  }
+}
+
+test "classify" {
+  assert_eq (classify "+++ b/src/main.go") (NewFile "src/main.go")
+  assert_eq (classify "+hello") Added
+  assert_eq (classify "-hello") Deleted
+  assert_eq (classify "--- a/src/main.go") Other
+}

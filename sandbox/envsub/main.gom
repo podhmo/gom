@@ -1,0 +1,37 @@
+package main
+
+import go "bufio"
+import go "fmt"
+import go "os"
+
+fn lookup (name: String) -> String = {
+  let (value, ok) = os.LookupEnv name
+  if ok { value } else { "" }
+}
+
+fn expand_line (line: String) -> String = os.Expand (line, Go.func1 lookup)
+
+fn loop (s: Ptr bufio.Scanner) -> Result Unit GoError = if s.Scan () {
+  ignore fmt.Println (expand_line (s.Text ()))
+  loop s
+} else {
+  match s.Err () {
+    Ok _ -> Ok ()
+    Err e -> Err e
+  }
+}
+
+fn main () -> Unit = {
+  match loop (bufio.NewScanner os.Stdin) {
+    Ok _ -> ()
+    Err e -> { ignore fmt.Fprintln (os.Stderr, "envsub: ${e.Error ()}"); ignore os.Exit 1; () }
+  }
+}
+
+test "expand_line" {
+  try os.Setenv ("ENVSUB_TEST", "yes")
+  let d = '$'
+  let input = "x ${d}{ENVSUB_TEST} ${d}ENVSUB_TEST ${d}${d}"
+  assert_eq (expand_line input) "x yes yes "
+  Ok ()
+}

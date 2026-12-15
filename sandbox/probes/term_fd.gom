@@ -1,0 +1,7 @@
+package main
+
+import go "fmt"
+import go "golang.org/x/term"
+import go "os"
+
+fn main () -> Unit = { let fd = os.Stdin.Fd (); ignore fmt.Println (term.IsTerminal fd); () }

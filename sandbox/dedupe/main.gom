@@ -1,0 +1,26 @@
+package main
+
+import go "bufio"
+import go "fmt"
+import go "os"
+
+fn loop (s: Ptr bufio.Scanner) (seen: Go.Map String Bool) -> Result Unit GoError = if s.Scan () {
+  let line = s.Text ()
+  match Go.Map.get seen line {
+    Some _ -> loop s seen
+    None -> { Go.Map.set seen line true; ignore fmt.Println line; loop s seen }
+  }
+} else {
+  match s.Err () {
+    Ok _ -> Ok ()
+    Err e -> Err e
+  }
+}
+
+fn main () -> Unit = {
+  let result = loop (bufio.NewScanner os.Stdin) (Go.Map.make ())
+  match result {
+    Ok _ -> ()
+    Err e -> { ignore fmt.Fprintln (os.Stderr, "dedupe: ${e.Error ()}"); ignore os.Exit 1; () }
+  }
+}

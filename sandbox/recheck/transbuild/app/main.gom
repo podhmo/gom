@@ -1,0 +1,6 @@
+package main
+
+import "example.com/gom-sandbox/recheck/transbuild/lib"
+import go "fmt"
+
+fn main () -> Unit = { ignore fmt.Println (lib.answer ()); () }

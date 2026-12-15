@@ -1,0 +1,11 @@
+package main
+
+import go "fmt"
+import "str"
+
+fn main () -> Unit = {
+  match str.get 0 "a" {
+    Some b -> { ignore fmt.Println (Go.conv b : String); () }
+    None -> ()
+  }
+}

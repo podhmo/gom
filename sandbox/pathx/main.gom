@@ -1,0 +1,47 @@
+package main
+
+import go "fmt"
+import go "os"
+import go "path/filepath"
+
+fn usage () -> Unit = {
+  ignore fmt.Fprintln (
+    os.Stderr,
+    "usage: pathx abs PATH | rel BASE TARGET | base PATH | dir PATH | ext PATH | clean PATH | join PART...",
+  )
+  ()
+}
+
+fn show_err (e: GoError) -> String = e.Error ()
+
+fn run (args: List String) -> Result String String = match args {
+  ["abs", path] -> match filepath.Abs path {
+    Ok s -> Ok s
+    Err e -> Err (show_err e)
+  }
+  ["rel", base, target] -> match filepath.Rel (base, target) {
+    Ok s -> Ok s
+    Err e -> Err (show_err e)
+  }
+  ["base", path] -> Ok (filepath.Base path)
+  ["dir", path] -> Ok (filepath.Dir path)
+  ["ext", path] -> Ok (filepath.Ext path)
+  ["clean", path] -> Ok (filepath.Clean path)
+  ["join", ..parts] -> Ok (filepath.Join (..parts))
+  _ -> Err "usage"
+}
+
+fn main () -> Unit = {
+  match run (List.drop 1 os.Args) {
+    Ok s -> ignore fmt.Println s
+    Err e -> { usage (); ignore fmt.Fprintln (os.Stderr, "pathx: ${e}"); ignore os.Exit 2; () }
+  }
+}
+
+test "pure path operations" {
+  assert_eq (run ["base", "/tmp/a.txt"]) (Ok "a.txt")
+  assert_eq (run ["dir", "/tmp/a.txt"]) (Ok "/tmp")
+  assert_eq (run ["ext", "/tmp/a.txt"]) (Ok ".txt")
+  assert_eq (run ["clean", "/tmp/../tmp/a.txt"]) (Ok "/tmp/a.txt")
+  assert_eq (run ["join", "a", "b", "c.txt"]) (Ok "a/b/c.txt")
+}

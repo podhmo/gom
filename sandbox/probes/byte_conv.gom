@@ -1,0 +1,5 @@
+package main
+
+import go "fmt"
+
+fn main () -> Unit = { let b = Go.conv 97 : Byte; ignore fmt.Println (Go.conv b : String); () }

@@ -1,0 +1,15 @@
+package main
+
+import go "fmt"
+import go "os"
+import "str"
+import go "text/tabwriter"
+
+fn main () -> Unit = {
+  let pad = Option.get (str.get 0 " ")
+  let w = tabwriter.NewWriter (os.Stdout, 0, 0, 1, pad, 0)
+  ignore fmt.Fprintln (w, "a\tbb")
+  ignore fmt.Fprintln (w, "longer\tc")
+  ignore w.Flush ()
+  ()
+}

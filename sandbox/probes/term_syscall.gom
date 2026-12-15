@@ -1,0 +1,7 @@
+package main
+
+import go "fmt"
+import go "golang.org/x/term"
+import go "syscall"
+
+fn main () -> Unit = { ignore fmt.Println (term.IsTerminal syscall.Stdin); () }
