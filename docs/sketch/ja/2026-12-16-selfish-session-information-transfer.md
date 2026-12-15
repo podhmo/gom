@@ -99,20 +99,23 @@ gom check . 2>&1 | head -80; echo RC=$?
 
 ```sh
 set -o pipefail
-gom check -format text . 2>&1 | tee /tmp/gom-check.log
+logdir=$(mktemp -d)
+gom check -format text . 2>&1 | tee "$logdir/gom-check.log"
 
 # または bash では
-gom check . 2>&1 | tee /tmp/gom-check.log
+gom check . 2>&1 | tee "$logdir/gom-check.log"
 test ${PIPESTATUS[0]} -eq 0
 ```
 
 また verification loop では少なくとも package 名、log path、失敗時の tail を残す。
 
 ```sh
+logdir=$(mktemp -d)
 for pkg in "${packages[@]}"; do
   echo "== $pkg"
-  if ! gom test "$pkg" >"/tmp/gom-test-${pkg//\//_}.log" 2>&1; then
-    tail -80 "/tmp/gom-test-${pkg//\//_}.log"
+  log="$logdir/gom-test-${pkg//\//_}.log"
+  if ! gom test "$pkg" >"$log" 2>&1; then
+    tail -80 "$log"
     exit 1
   fi
 done
