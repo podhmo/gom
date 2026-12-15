@@ -21,7 +21,7 @@ docs-only laneのためcompiler red fixtureは追加しない。対象TODO 5件�
 - Go interop boundary referenceへ現行workaroundを追加
   - variadic optionのdefined function typeは`Go.conv`で明示する（implicit conversionはopen question）
   - nil sliceとempty non-nil sliceの意味差、dummy element + slice-back workaround / Go adapter
-  - cross-packageから`@method`操作を使う場合のthin exported wrapper pattern
+  - cross-packageから`@method`操作を使う場合の`.gomi` export / thin exported wrapper pattern
 - `gom-agent-guide` / `idiomatic-gom` の両方に、activationが1つだけでもfile pathまたは`gom guide`経由で両方読む運用と使い分けを明記
 - migration guideへ完了報告checkpoint語彙（忠実移植 / idiomatic化 / 広域リファクタ / oracle検証 / 残存リスク）を追加
 

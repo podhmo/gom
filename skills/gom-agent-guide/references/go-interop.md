@@ -136,13 +136,14 @@ wrap; Gom values still box as before.
   record wrapper there.
   Inside the same package, call the emitted plain Gom function
   (`file_path c name`), not method syntax. A cross-package Gom caller
-  does not get method-call syntax for the emitted Go method, and the
-  method itself is not part of the `.gomi` call surface. When the
-  operation must cross packages, the current pattern is a thin exported
-  wrapper function in the same package that calls the method body
-  (gom#673 is still an open question). Keep the wrapper narrow and
-  document it as part of the package API rather than duplicating the
-  method implementation.
+  does not get receiver-method syntax for the emitted Go method, and the
+  method is not automatically part of the `.gomi` call surface. When the
+  operation itself may be public, declare the `@method` fn's ordinary
+  signature in `.gomi`; consumers then call `pkg.file_path c name`. Use
+  a thin exported wrapper only when the public name/signature should
+  differ or the method body should stay private (receiver-method syntax
+  and automatic method export remain open questions, gom#673). Keep the
+  wrapper narrow rather than duplicating the method implementation.
   `Result _ GoError` returns are allowed and unwrap —
   `Result T GoError` emits `(T, error)`, `Result Unit GoError` /
   `Result (Option T) GoError` emit `error`/`(T, error)`, covering
