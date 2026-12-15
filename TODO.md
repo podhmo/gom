@@ -31,12 +31,8 @@
 
 ### ドキュメント
 
-- [x] **DOC-MIG-BOOT-1 migration guide の gom install 確認を PATH 明示に直す**（依存: なし）: `export PATH="$(go env GOPATH)/bin:$PATH"` または `GOMBIN` 経由で `command -v gom` が空になる失敗を防ぎ、release binary の版確認には `go version -m` を使う手順へ揃える（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
-- [x] **DOC-SKILL-SHELL-1 `gom-agent-guide` に pipeline exit status と log 保存 playbook を追加する**（依存: なし）: `| head` が compiler exit status を隠すこと、`set -o pipefail` / `PIPESTATUS`、診断を `/dev/null` へ捨てないこと、package ごとの log 保存、fmt と check/test の出力分離を書く（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - [-] **DOC-DIAG-WORKAROUND-1 E0420 / E0803 の回避 pattern を explanation / reference へ同期する**（依存: なし）: E0420 には one-field interface underlying case と multi-field wrapper workaroundを追加した。E0803はhelper assertion自体を修正候補にするため現行workaroundはdocs化せず、実装後にも残る制約だけを必要に応じて書く（[gom#669](https://github.com/podhmo/gom/issues/669)、[gom#671](https://github.com/podhmo/gom/issues/671)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - [-] **DOC-GO-BOUNDARY-1 Go interop boundary の migration workaround を guide へ追加する**（依存: なし）: cross-package `@method` の現行 call patternは追加した。variadic defined function typeとempty non-nil sliceは修正候補なので暫定workaroundはdocs化せず、実装後にも残る制約だけを必要に応じて書く（[gom#668](https://github.com/podhmo/gom/issues/668)、[gom#670](https://github.com/podhmo/gom/issues/670)、[gom#673](https://github.com/podhmo/gom/issues/673)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
-- [x] **DOC-SKILL-NAV-1 `gom-agent-guide` と `idiomatic-gom` の併用方法を明記する**（依存: なし）: skill activation が 1 つだけでも file path / `gom guide` 経由で両方を読む運用、syntax lookup と design judgment の使い分けを両 skill へ書く（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
-- [x] **DOC-MIG-REPORT-1 移行完了報告の checkpoint 語彙を migration guide へ追加する**（依存: なし）: `忠実移植` / `idiomatic 化` / `広域リファクタ` / `oracle 検証` / `残存リスク` を分けて報告し、安全性に関わる未完了は 1 行で明示する雛形を書く（[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 
 
 ### 計測

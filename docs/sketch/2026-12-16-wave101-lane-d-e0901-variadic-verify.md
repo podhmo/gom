@@ -51,5 +51,5 @@ CLI manual verification（scratch module + local replace）:
 ## 残件・scope外
 
 - variadic parameterでのimplicit conversion自体はopen questionのまま。このlaneでは受理せず、現行の失敗を分かりやすくしただけ
-- `Go.conv` workaroundを案内する恒久的なGo boundary docsはlane F側の対象
+- `Go.conv` workaroundを案内する恒久的なGo boundary docsは当初lane F側の対象としたが、lane H/reviewを受けて修正候補の暫定docs化は見送り、実装後に残る制約だけをdocs化する方針へ変わった
 - expected typeをimportしていないfileでは full import path表示にfallbackし得る。利用者がconversionを書くにはそのpackageをimportする必要がある
