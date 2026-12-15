@@ -272,7 +272,7 @@ func goExport(gobin, dir, path string) (export, srcDir string, depDirs []string,
 	out, err := cmd.Output()
 	if err != nil {
 		if ee, ok := err.(*exec.ExitError); ok {
-			return "", "", nil, fmt.Errorf("go list -export %s: %s", path, strings.TrimSpace(string(ee.Stderr)))
+			return "", "", nil, goListImportError(dir, path, string(ee.Stderr))
 		}
 		return "", "", nil, fmt.Errorf("go list -export %s: %w", path, err)
 	}

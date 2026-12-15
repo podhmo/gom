@@ -5517,3 +5517,137 @@ fn answer () -> Int
 		t.Errorf("regenerated draft dropped a hidden member's unknown directive:\n%s", text)
 	}
 }
+
+// TestCheckGoImportDiagnostics: an unresolved `import go` must carry
+// the module context and the conservative next command in the first
+// diagnostic line, not only inside the raw `go list` reason. The three
+// cases cover the common consumer states without depending on network:
+// no requirement, a requirement whose checksum is absent, and a
+// package absent from the standard library.
+func TestCheckGoImportDiagnostics(t *testing.T) {
+	if testing.Short() {
+		t.Skip("runs the real go toolchain")
+	}
+	haveGo(t)
+	t.Setenv("GOFLAGS", "-mod=readonly")
+
+	t.Run("missing module", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{"m.gom": `package main
+
+import go "github.com/google/go-github/v93/github"
+
+fn main () -> Unit = ()
+`})
+		testModule(t, dir)
+		code, out, errout := invoke("check", filepath.Join(dir, "m.gom"))
+		if errout != "" {
+			t.Fatalf("stderr = %q", errout)
+		}
+		if code != 1 {
+			t.Fatalf("exit code = %d, want 1; out=%q", code, out)
+		}
+		dg := diagnosticOfCode(t, out, "E0203")
+		msg, _ := dg["message"].(string)
+		for _, want := range []string{"missing module", "run `go get github.com/google/go-github/v93/github` in module m"} {
+			if !strings.Contains(msg, want) {
+				t.Errorf("message lacks %q: %q", want, msg)
+			}
+		}
+		data, _ := dg["data"].(map[string]any)
+		checks := map[string]any{
+			"class":         "missing_module",
+			"module_root":   dir,
+			"module_path":   "m",
+			"require_state": "missing",
+			"go_sum_state":  "missing",
+			"fix_command":   "go get github.com/google/go-github/v93/github",
+		}
+		for k, want := range checks {
+			if data[k] != want {
+				t.Errorf("data[%q] = %v, want %v; diagnostic=%v", k, data[k], want, dg)
+			}
+		}
+		if underlying, _ := data["underlying_error"].(string); !strings.Contains(underlying, "cannot find module providing package") {
+			t.Errorf("underlying_error = %q", underlying)
+		}
+
+		code, out, errout = invoke("check", "-format", "text", filepath.Join(dir, "m.gom"))
+		if errout != "" {
+			t.Fatalf("text stderr = %q", errout)
+		}
+		if code != 1 || !strings.Contains(out, "error[E0203]: cannot resolve import \"github.com/google/go-github/v93/github\" (missing module); run `go get github.com/google/go-github/v93/github` in module m") {
+			t.Errorf("text output lacks inline remediation (code %d): %q", code, out)
+		}
+	})
+
+	t.Run("missing go sum", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{"m.gom": `package main
+
+import go "github.com/google/go-github/v93/github"
+
+fn main () -> Unit = ()
+`})
+		testModule(t, dir)
+		gomod := filepath.Join(dir, "go.mod")
+		b, err := os.ReadFile(gomod)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(gomod, append(b, []byte("\nrequire github.com/google/go-github/v93 v93.0.0\n")...), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		code, out, errout := invoke("check", filepath.Join(dir, "m.gom"))
+		if errout != "" {
+			t.Fatalf("stderr = %q", errout)
+		}
+		if code != 1 {
+			t.Fatalf("exit code = %d, want 1; out=%q", code, out)
+		}
+		dg := diagnosticOfCode(t, out, "E0203")
+		msg, _ := dg["message"].(string)
+		if !strings.Contains(msg, "missing go.sum entry") || !strings.Contains(msg, "run `go mod download github.com/google/go-github/v93` in module m") {
+			t.Errorf("message lacks missing-sum remediation: %q", msg)
+		}
+		data, _ := dg["data"].(map[string]any)
+		if data["class"] != "missing_go_sum" || data["require_state"] != "present" || data["go_sum_state"] != "missing" || data["required_module"] != "github.com/google/go-github/v93" {
+			t.Errorf("unexpected data: %v", data)
+		}
+	})
+
+	t.Run("no such package", func(t *testing.T) {
+		dir := writeFiles(t, map[string]string{"m.gom": `package main
+
+import go "net/http/nope"
+
+fn main () -> Unit = ()
+`})
+		testModule(t, dir)
+		code, out, errout := invoke("check", filepath.Join(dir, "m.gom"))
+		if errout != "" {
+			t.Fatalf("stderr = %q", errout)
+		}
+		if code != 1 {
+			t.Fatalf("exit code = %d, want 1; out=%q", code, out)
+		}
+		dg := diagnosticOfCode(t, out, "E0203")
+		msg, _ := dg["message"].(string)
+		if !strings.Contains(msg, "no such package") {
+			t.Errorf("message lacks no-such-package class: %q", msg)
+		}
+		data, _ := dg["data"].(map[string]any)
+		if data["class"] != "no_such_package" || data["require_state"] != "not_applicable" || data["go_sum_state"] != "not_applicable" {
+			t.Errorf("unexpected data: %v", data)
+		}
+	})
+}
+
+func diagnosticOfCode(t *testing.T, out string, code string) map[string]any {
+	t.Helper()
+	for _, line := range jsonLines(t, out) {
+		if line["kind"] == "diagnostic" && line["code"] == code {
+			return line
+		}
+	}
+	t.Fatalf("no %s diagnostic: %s", code, out)
+	return nil
+}
