@@ -35,6 +35,9 @@ go test ./cmd/gom -run 'TestInfo(CarriesMultiLetPrivateClaimsPerMember|DefaultsN
 - `TestInfoDoesNotCarryAliasSpellingWithVanishedTypeArgumentImport`: phantom type argumentにだけ現れるimportがregenerationで消える場合、prior alias spellingをcarryせずexpanded spellingへfallbackし、無効な`.gomi`を書かない
 - `TestInfoCarriesAliasSpellingWithBuiltinGoAny`: builtin pseudo-package `Go`はimport不要求なので、`Go.Any`を含むalias spellingをcarryできる
 - `TestInfoCarriesAliasSpellingWithCommentedDeclaration`: declaration内commentの`v1.2`のような表記をimport qualifierと誤認せず、comment付きalias spellingをcarryできる
+- `TestInfoDoesNotCarryQualifiedSpellingSplitByCommentWithoutImport`: `time/*comment*/.Duration`のようにtriviaを挟むqualified typeもimport必須と判定し、importが残らない場合はexpanded spellingへfallbackする
+- `TestInfoCarriedAliasSpellingIgnoresQuotesInComments`: comment内の引用符に惑わされず、alias rewrite後のimport qualifierを使う
+- `TestPriorQualifierImportsPresentDistinguishesImportedGoAlias`: imported alias `Go`とbuiltin pseudo-package `Go`を区別する
 
 対象test:
 
@@ -49,7 +52,7 @@ go test ./cmd/gom -run 'TestInfo' -count=1
 
 Devin Reviewで、複数名`let`のpublic memberがphantom type argumentを持つsame-package alias spellingをcarryすると、type argumentにだけ現れるimportが落ちて無効な`.gomi`になる事例が指摘された。`Box a = Int`と`Box time.Duration`でredを再現し、carry前にprior declarationのimport qualifierがregeneration後のimport tableへ残ることを要求するようにした。残らない場合はspelling carryを諦め、意味上同じexpanded spellingを出力する。
 
-続くreviewでは、このguardがbuiltin pseudo-package `Go`をimport扱いすること、declaration内commentをqualifierと誤認することが分かった。`Go`を exemptし、commentをscannerでskipして修正した。一方、後続declarationで登録されるimportを先のdeclarationのcarry判定から見えない点は、alias spellingがbest-effortのdocumentationでありexpanded spellingも同じ意味を持つため、このlaneでは保守的fallbackを許容する。
+続くreviewでは、このguardがbuiltin pseudo-package `Go`をimport扱いすること、declaration内commentをqualifierと誤認することが分かった。`Go`を exemptし、commentをscannerでskipして修正した。さらにcomment/string-awareなqualifier scannerへ寄せ、修飾子とdotの間のcomment、comment内の引用符、imported alias `Go`とbuiltin `Go`の区別をtestで固定した。一方、後続declarationで登録されるimportを先のdeclarationのcarry判定から見えない点は、alias spellingがbest-effortのdocumentationでありexpanded spellingも同じ意味を持つため、このlaneでは保守的fallbackを許容する。
 
 ## 残件
 
