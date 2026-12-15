@@ -57,6 +57,34 @@ replace github.com/podhmo/gom => /home/ubuntu/repos/gom
 
 このため`go.sum`は残らない。これはrelease binaryの失敗ではなく、local development binaryの期待動作。exact version / checksumについては、file proxyを使う`TestInitReleaseProjectBuildsOutsideWorkspaceReadonly`が`github.com/podhmo/gom v0.0.1`のrequireとchecksum、workspace外readonly runを固定している。実際の`v0.1.0`での確認はtag後smokeが必要。
 
+## wave75-99 README反映 audit
+
+first-read READMEへ入れるべきユーザー可視変更と、詳細文書へ留める変更を分けた。
+
+READMEへ追加したもの:
+
+- `gom explain` のconcept card search（wave89）
+- ordinary `.gom` / `_test.gom` のtest sourceとgenerated test artifact名（wave80/85）
+- `GOM_REPORT_FORMAT=text`（wave87）
+- `gom inspect`のtype/definition inspectionとrepeatable `--loc`（wave75-84/99。存在自体はwave76でREADME入り済み）
+
+既にREADMEへ入っていたもの:
+
+- `gom inspect` command自体（wave76）
+- latest-only/unversioned docs site（wave74）
+- `gom init`中心のquick startとproject layout方針（wave74）
+- generated `.go`の用途別policyとpublishable CLI artifactの`go install`導線（wave93）
+- `gom install`をv1で公開しない方針に沿い、通常の`go install`を使う説明（wave92/93）
+
+READMEへは入れず、spec/guide/decisionへ留めるもの:
+
+- `Go.Slice.append`、`Go.Map.entries`、shallow `List`/`Go.Slice` conversionなどのGo interop詳細（wave76-77）
+- `Option.traverse_result`など個別stdlib helper（wave90）
+- `.gomi` private claim、W0005/W0006/W0007/E0006、`--repair-private`の詳細（wave90/94-99）
+- inspect hit modelやimplementation jumpの細かい境界（wave75-84/99）
+- ADT metadata overlay、error recovery、generated `//line`/cache reproducibilityなどcompiler内部/生成物の詳細（wave78-95）
+- CI/test cache/fuzz/benchmark運用（wave75/89/92-99）
+
 ## release前の台帳・導線
 
 - `TODO.md`にunchecked itemなし
@@ -78,4 +106,4 @@ runbookどおり、closeout merge後のclean main release commitで次を行う�
 
 ## lane内修正
 
-README install節のv0.1.0表現を、tag後の未来条件ではなくrelease対象versionを直接指定する形へ修正した。reviewで見つかったalias spelling carryのbrokennessはlane A PR側で修正済み。その他のコード修正はなし。
+README install節のv0.1.0表現を、tag後の未来条件ではなくrelease対象versionを直接指定する形へ修正した。wave75-99のユーザー可視変更をauditし、`gom explain` concept search、`_test.gom`/test artifact名、`GOM_REPORT_FORMAT`、`gom inspect`の現行能力をREADMEへ反映した。reviewで見つかったalias spelling carryのbrokennessはlane A PR側で修正済み。その他のコード修正はなし。

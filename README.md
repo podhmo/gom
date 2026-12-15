@@ -116,9 +116,11 @@ is **not** a copy template; it is a reference example showing how a publishable
 library, Gom/Go consumers, and committed generated artifacts can be arranged.
 
 `foo.gom` generates `foo.go` beside it. Never edit or hand-write over that
-generated file. A CLI meant for `go install` is the deliberate exception to
-the repository examples' temporary-output practice: commit `cmd/NAME/main.go`,
-keep `go.mod` on a versioned `github.com/podhmo/gom` dependency when publishing,
+generated file. Tests in ordinary `foo.gom` write their internal test half as
+`foo__internal_test.go`; a file-level `foo_test.gom` is test-only source and
+writes the natural `foo_test.go`. A CLI meant for `go install` is the deliberate
+exception to the repository examples' temporary-output practice: commit
+`cmd/NAME/main.go`, keep `go.mod` on a versioned `github.com/podhmo/gom` dependency when publishing,
 and regenerate/check the artifact before tagging. Consumers then run
 `go install MODULE/cmd/NAME@VERSION` without installing the Gom compiler.
 The repository uses generated `.go` differently by purpose:
@@ -137,7 +139,7 @@ The repository uses generated `.go` differently by purpose:
 | --- | --- |
 | `gom build` | Compile `.gom` files to `.go` |
 | `gom check` | Type-check and pattern-check without emitting code |
-| `gom test` | Compile and run `@test` functions in `.gom` files |
+| `gom test` | Compile and run tests in ordinary `.gom` and `_test.gom` files |
 | `gom run` | Compile and execute a `package main` program |
 | `gom init` | Create the initial `go.mod`/`main.gom` pair |
 | `gom fmt` | Format `.gom` files (no configuration) |
@@ -146,12 +148,12 @@ The repository uses generated `.go` differently by purpose:
 | `gom list` | List importable stdlib short names |
 | `gom guide` | Print or copy the embedded language guides |
 | `gom dump` | Print a compiler phase's IR (developer tool) |
-| `gom explain` | Explain an error code |
+| `gom explain` | Explain error codes and search language concept cards |
 | `gom schema` | Print the JSON Schema of the message stream |
-| `gom inspect` | Inspect one exact source position (`hover` / `peek-def`) |
+| `gom inspect` | Inspect types and definitions at exact positions (`hover` / `peek-def`, repeatable `--loc`) |
 
-Diagnostics are JSON Lines by default; add `-format text` for a human-readable
-rendering.
+Diagnostics are JSON Lines by default; add `-format text` or set
+`GOM_REPORT_FORMAT=text` for a human-readable rendering.
 
 ## Where to look
 
