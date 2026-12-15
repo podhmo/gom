@@ -366,6 +366,7 @@ decls:
 		var lines []string
 		memberName := ""
 		var memberNames []string
+		memberLineMap := map[string][]string{}
 		valueMember := false
 		var typeBody check.TypeBody
 		switch decl := decl.(type) {
@@ -399,7 +400,9 @@ decls:
 				memberName = names[0]
 			}
 			for _, name := range names {
-				lines = append(lines, d.letMember(name, typed[name])...)
+				memberLines := d.letMember(name, typed[name])
+				memberLineMap[name] = memberLines
+				lines = append(lines, memberLines...)
 			}
 		case *syntax.TypeDecl:
 			if decl.Name == nil {
@@ -421,49 +424,52 @@ decls:
 		if len(lines) == 0 {
 			continue
 		}
-		canonicalDeclaration := declarationLines(lines)
-		lines = d.carriedPriorSpelling(memberName, lines)
-		// An explicit public declaration wins over a contradictory
-		// private claim, but the drop is reported: the prior interface
-		// then holds both public and private intent for one member.
-		// Hidden members keep the imports they render with: the private
-		// directive quotes those qualifiers, and the next scan needs the
-		// same import table to canonicalize them.
-		if memberName != "" {
-			if claim, ok := d.private[memberName]; ok {
-				declaration := canonicalDeclaration
-				if d.priorMembers[memberName] {
-					d.droppedPrivate = append(d.droppedPrivate, DroppedPrivateClaim{
-						Name:              memberName,
-						Text:              claim.text,
-						Declaration:       declaration,
-						Offset:            claim.offset,
-						ContradictsPublic: true,
-					})
-				} else if claim.durableType && !valueMember {
-					d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
+		if len(memberNames) > 1 {
+			wroteMember := false
+		memberLoop:
+			for _, name := range memberNames {
+				memberLines := memberLineMap[name]
+				if len(memberLines) == 0 {
 					continue
-				} else if claim.canon == canonicalPrivateText(declaration, d.currentAliases()) {
-					d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
-					continue
-				} else {
-					repaired := d.repairPrivate
-					d.droppedPrivate = append(d.droppedPrivate, DroppedPrivateClaim{
-						Name:        memberName,
-						Text:        claim.text,
-						Declaration: declaration,
-						Offset:      claim.offset,
-						Repaired:    repaired,
-					})
-					if repaired {
-						d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declaration))
-						continue
+				}
+				canonicalMemberDeclaration := declarationLines(memberLines)
+				renderedLines := d.carriedPriorSpelling(name, memberLines)
+				if d.hideByPrivateClaim(name, canonicalMemberDeclaration, valueMember, false) {
+					continue memberLoop
+				}
+				if refs := d.privateMemberReferences(name, nil); len(refs) > 0 && d.priorMembers[name] {
+					for _, ref := range refs {
+						d.conflicts = append(d.conflicts, PrivateReferenceConflict{Member: name, Reference: ref, Span: decl.Span()})
 					}
 				}
-			} else if valueMember && d.priorMembers != nil && !d.priorMembers[memberName] {
-				d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declarationLines(lines)))
-				continue
+				if !wroteMember {
+					writeDoc(w, declDoc(decl))
+					wroteMember = true
+				}
+				if len(d.unknownMember[name]) > 0 {
+					if d.unknownUsed == nil {
+						d.unknownUsed = map[string]bool{}
+					}
+					d.unknownUsed[name] = true
+				}
+				for _, l := range d.unknownMember[name] {
+					w.WriteString(l)
+					w.WriteByte('\n')
+				}
+				for _, l := range renderedLines {
+					w.WriteString(l)
+					w.WriteByte('\n')
+				}
 			}
+			if wroteMember {
+				w.WriteByte('\n')
+			}
+			continue decls
+		}
+		canonicalDeclaration := declarationLines(lines)
+		lines = d.carriedPriorSpelling(memberName, lines)
+		if memberName != "" && d.hideByPrivateClaim(memberName, canonicalDeclaration, valueMember, true) {
+			continue
 		}
 		for _, name := range memberNames {
 			if refs := d.privateMemberReferences(name, typeBody); len(refs) > 0 {
@@ -496,6 +502,53 @@ decls:
 		}
 		w.WriteByte('\n')
 	}
+}
+
+// hideByPrivateClaim applies one member's private visibility claim.
+// An explicit public declaration wins over a contradictory private claim,
+// but the drop is reported: the prior interface then holds both public and
+// private intent for one member. Hidden members keep the imports they render
+// with: the private directive quotes those qualifiers, and the next scan
+// needs the same import table to canonicalize them.
+func (d *drafter) hideByPrivateClaim(name, declaration string, valueMember, usePrivateDefault bool) bool {
+	if claim, ok := d.private[name]; ok {
+		if d.priorMembers[name] {
+			d.droppedPrivate = append(d.droppedPrivate, DroppedPrivateClaim{
+				Name:              name,
+				Text:              claim.text,
+				Declaration:       declaration,
+				Offset:            claim.offset,
+				ContradictsPublic: true,
+			})
+			return false
+		}
+		if claim.durableType && !valueMember {
+			d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
+			return true
+		}
+		if claim.canon == canonicalPrivateText(declaration, d.currentAliases()) {
+			d.privateLines = append(d.privateLines, "//gom:private "+d.rewrittenPrivateClaim(claim.text))
+			return true
+		}
+		repaired := d.repairPrivate
+		d.droppedPrivate = append(d.droppedPrivate, DroppedPrivateClaim{
+			Name:        name,
+			Text:        claim.text,
+			Declaration: declaration,
+			Offset:      claim.offset,
+			Repaired:    repaired,
+		})
+		if repaired {
+			d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declaration))
+			return true
+		}
+		return false
+	}
+	if usePrivateDefault && valueMember && d.priorMembers != nil && !d.priorMembers[name] {
+		d.privateLines = append(d.privateLines, "//gom:private "+canonicalSig(declaration))
+		return true
+	}
+	return false
 }
 
 func equalStringSets(a, b map[string]bool) bool {

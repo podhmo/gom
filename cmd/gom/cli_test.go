@@ -3295,6 +3295,121 @@ fn parse (mode: Mode) (at: time.Duration) -> time.Duration
 	}
 }
 
+func TestInfoCarriesMultiLetPrivateClaimsPerMember(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+let (helper, other) = (1, 2)
+
+fn public () -> Int = helper + other
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private let helper : Int
+//gom:private let other : Int
+
+fn public () -> Int
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+	for _, want := range []string{"//gom:private let helper : Int", "//gom:private let other : Int"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("regenerated draft dropped multi-let private claim %q:\n%s", want, text)
+		}
+	}
+	for _, unwanted := range []string{"\nlet helper : Int", "\nlet other : Int"} {
+		if strings.Contains(text, unwanted) {
+			t.Errorf("private multi-let member became public:\n%s", text)
+		}
+	}
+	if !strings.Contains(text, "fn public () -> Int") {
+		t.Errorf("public member missing:\n%s", text)
+	}
+}
+
+func TestInfoMultiLetPrivateClaimsRepairPrivateReferenceConflict(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Hidden = { value: Int }
+
+let (hidden_default, hidden_other) = ({ value = 1 }, { value = 2 })
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private type Hidden
+//gom:private let hidden_default : Hidden
+//gom:private let hidden_other : Hidden
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if strings.Contains(errout, `"code":"`+"E0006"+`"`) {
+		t.Fatalf("repaired multi-let private claims still conflicted: %q", errout)
+	}
+	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+	for _, want := range []string{"//gom:private type Hidden", "//gom:private let hidden_default : Hidden", "//gom:private let hidden_other : Hidden"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("repaired draft dropped private claim %q:\n%s", want, text)
+		}
+	}
+	for _, unwanted := range []string{"\nlet hidden_default: Hidden", "\nlet hidden_other: Hidden"} {
+		if strings.Contains(text, unwanted) {
+			t.Errorf("repaired multi-let member became public:\n%s", text)
+		}
+	}
+}
+
+func TestInfoCarriesMultiLetPrivateClaimsPerMemberStdout(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+let (helper, other) = (1, 2)
+
+fn public () -> Int = helper + other
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:private let helper : Int
+
+let other : Int
+
+fn public () -> Int
+`,
+	})
+	code, out, errout := invoke("info", "-o", "-", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info -o -: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(out, "//gom:private let helper : Int") {
+		t.Errorf("stdout draft dropped multi-let private claim:\n%s", out)
+	}
+	if strings.Contains(out, "\nlet helper: Int") {
+		t.Errorf("private multi-let member became public in stdout draft:\n%s", out)
+	}
+	if !strings.Contains(out, "\nlet other: Int") {
+		t.Errorf("public multi-let member missing from stdout draft:\n%s", out)
+	}
+	if strings.Contains(out, "//gom:private let other") {
+		t.Errorf("public multi-let member became private in stdout draft:\n%s", out)
+	}
+	if !strings.Contains(out, "fn public () -> Int") {
+		t.Errorf("public fn missing from stdout draft:\n%s", out)
+	}
+}
+
 func TestInfoCarriesPrivateClaims(t *testing.T) {
 	t.Parallel()
 
