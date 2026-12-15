@@ -6,11 +6,11 @@
 
 ### 言語機能
 
-- imported Go named scalarのoperator/conversion ergonomics — `token.Pos`などの大小比較や算術に`Go.conv`が必要で、position-heavyなcodeではnoiseが大きい。underlying scalarが分かる場合にcomparison/arithmetic loweringを許すかは未決。`Char`↔`Int32`のv1明示変換方針とは分けて判断する（wave100 lane B採択、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
+- imported Go named scalarのoperator/conversion ergonomics — `token.Pos`などの大小比較や算術に`Go.conv`が必要で、position-heavyなcodeではnoiseが大きい。underlying scalarが分かる場合にcomparison/arithmetic loweringを許すかは未決。`Char`↔`Int32`のv1明示変換方針とは分けて判断する（post-v0.1.0候補、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
 
 ### ツール
 
-- `.gomi` diffのpublic/private noise分離 — public API変更とprivate claim noiseが混ざり、大規模コードのreviewで読み分けが必要。表示/生成を分ける最小方針は未決。internal type追加時のclaim忘れとfn/let exact claim driftは観測入力だが、name-only durable claimの再検討は含めない（wave100 lane C採択、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
+- `.gomi` diffのpublic/private noise分離 — public API変更とprivate claim noiseが混ざり、大規模コードのreviewで読み分けが必要。表示/生成を分ける最小方針は未決。internal type追加時のclaim忘れとfn/let exact claim driftは観測入力だが、name-only durable claimの再検討は含めない（post-v0.1.0候補、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
 
 ### 開発基盤（CI / テスト）
 
