@@ -16,15 +16,15 @@
 
 次の項目はいずれも [selfish Gom 移行セッションの情報伝達分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md) を観測入力とする。
 
-- variadic defined function type への暗黙変換 — variadic option で raw func type から defined func type への変換が必要なとき、implicit conversion を許すかは未決。許すなら variadic parameter 限定か、通常の引数 / 代入へ一般化するかも決める。少なくとも現行 core invariant を利用者向け診断へ変える作業は TODO の DIAG-E0901-1（[gom#668](https://github.com/podhmo/gom/issues/668)）
-- 1 フィールド record の `@method` receiver 表現 — interface underlying へ潰れる 1 フィールド record を named record wrapper として emit するか、`@method` receiver 用途だけ wrapper 化するか、現行制約を維持して docs 強化に留めるかは未決。dummy field workaround と docs 同期は TODO の DOC-DIAG-WORKAROUND-1（[gom#669](https://github.com/podhmo/gom/issues/669)）
-- 空で非 nil な `Go.Slice` の生成 API — `Go.Slice.make` / `Go.Slice.empty` / empty literal のどれにするか、element type と capacity の書き方、nil slice との意味差をどう教えるかは未決（[gom#670](https://github.com/podhmo/gom/issues/670)）
-- 既存 Go 公開 API compatibility の escape hatch — Go interface 宣言、variadic constructor、zero-arg function、package-level multi-return、mixed initialism / unexported field naming を個別に opt-in できるようにするか、移行時の互換需要と言語複雑性のどちらを優先するかは未決（[gom#672](https://github.com/podhmo/gom/issues/672)）
-- `@method` 操作の cross-package Gom call — exported Gom function も生成する option、receiver expression に対する method call 構文、`.gomi` で method を公開する仕組みのどれにするかは未決。wrapper function を増やす現行 workaround の管理コストが観測入力（[gom#673](https://github.com/podhmo/gom/issues/673)）
+- variadic defined function type への暗黙変換 — variadic option で raw func type から defined func type への変換が必要なとき、implicit conversion を許すかは未決。許すなら variadic parameter 限定か、通常の引数 / 代入へ一般化するかも決める。少なくとも現行 core invariant を利用者向け診断へ変える作業は TODO の DIAG-E0901-1。採否判断材料は wave101 lane H で evidence matrix 化する（[gom#668](https://github.com/podhmo/gom/issues/668)、[prompts](sketch/2026-12-15-wave101-prompts.md)）
+- 1 フィールド record の `@method` receiver 表現 — interface underlying へ潰れる 1 フィールド record を named record wrapper として emit するか、`@method` receiver 用途だけ wrapper 化するか、現行制約を維持して docs 強化に留めるかは未決。dummy field workaround と docs 同期は TODO の DOC-DIAG-WORKAROUND-1。採否判断材料は wave101 lane H で evidence matrix 化する（[gom#669](https://github.com/podhmo/gom/issues/669)、[prompts](sketch/2026-12-15-wave101-prompts.md)）
+- 空で非 nil な `Go.Slice` の生成 API — `Go.Slice.make` / `Go.Slice.empty` / empty literal のどれにするか、element type と capacity の書き方、nil slice との意味差をどう教えるかは未決。採否判断材料は wave101 lane H で evidence matrix 化する（[gom#670](https://github.com/podhmo/gom/issues/670)、[prompts](sketch/2026-12-15-wave101-prompts.md)）
+- 既存 Go 公開 API compatibility の escape hatch — Go interface 宣言、variadic constructor、zero-arg function、package-level multi-return、mixed initialism / unexported field naming を個別に opt-in できるようにするか、移行時の互換需要と言語複雑性のどちらを優先するかは未決。採否判断材料は wave101 lane H で evidence matrix 化する（[gom#672](https://github.com/podhmo/gom/issues/672)、[prompts](sketch/2026-12-15-wave101-prompts.md)）
+- `@method` 操作の cross-package Gom call — exported Gom function も生成する option、receiver expression に対する method call 構文、`.gomi` で method を公開する仕組みのどれにするかは未決。wrapper function を増やす現行 workaround の管理コストが観測入力。採否判断材料は wave101 lane H で evidence matrix 化する（[gom#673](https://github.com/podhmo/gom/issues/673)、[prompts](sketch/2026-12-15-wave101-prompts.md)）
 
 ### テスト
 
-- `@test` helper 内 assertion — helper 内で `assert` / `assert_eq` を許すなら失敗位置を helper と呼び出し元のどう表示するか、禁止を維持するなら table-driven test の canonical pattern をどこまで仕様化するかは未決。禁止中の docs pattern は TODO の DOC-DIAG-WORKAROUND-1（[gom#671](https://github.com/podhmo/gom/issues/671)、[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
+- `@test` helper 内 assertion — helper 内で `assert` / `assert_eq` を許すなら失敗位置を helper と呼び出し元のどう表示するか、禁止を維持するなら table-driven test の canonical pattern をどこまで仕様化するかは未決。禁止中の docs pattern は TODO の DOC-DIAG-WORKAROUND-1。採否判断材料は wave101 lane H で evidence matrix 化する（[gom#671](https://github.com/podhmo/gom/issues/671)、[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)、[prompts](sketch/2026-12-15-wave101-prompts.md)）
 
 ### ツール
 
