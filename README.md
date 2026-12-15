@@ -46,7 +46,16 @@ Go 1.27 or newer is required. Install the v0.1.0 toolchain with:
 
 ```sh
 go install github.com/podhmo/gom/cmd/gom@v0.1.0
+export PATH="$(go env GOPATH)/bin:$PATH"  # if GOBIN is set, use that instead
+gom version
 ```
+
+`gom version` prints the main module version recorded in the binary. For a
+release binary it is `v0.1.0`; a binary built from a source checkout prints
+`(devel)` or an unpublished VCS pseudo-version (for example
+`v0.1.1-0.20261215173933-652ca1827241+dirty`). Use
+`go version -m "$(command -v gom)"` when the VCS revision or full build
+settings are needed.
 
 A release-installed binary makes `gom init` and module-less `gom run`
 use the exact `github.com/podhmo/gom v0.1.0` module dependency. A binary
@@ -151,6 +160,7 @@ The repository uses generated `.go` differently by purpose:
 | `gom explain` | Explain error codes and search language concept cards |
 | `gom schema` | Print the JSON Schema of the message stream |
 | `gom inspect` | Inspect types and definitions at exact positions (`hover` / `peek-def`, repeatable `--loc`) |
+| `gom version` | Print the compiler binary's module version |
 
 Diagnostics are JSON Lines by default; add `-format text` or set
 `GOM_REPORT_FORMAT=text` for a human-readable rendering.

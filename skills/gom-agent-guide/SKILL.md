@@ -1062,7 +1062,8 @@ fn main () -> Unit = ()
 # Toolchain
 
 Implemented today: `build`, `check`, `dump`, `test`, `run`, `fmt`,
-`fix`, `info`, `init`, `list`, `guide`, `explain`, `schema`, `inspect`. `gomi` was renamed `info` (`gom gomi`
+`fix`, `info`, `init`, `list`, `guide`, `explain`, `schema`, `inspect`,
+`version`. `gomi` was renamed `info` (`gom gomi`
 prints the pointer and exits 2).
 
 | Command | Use |
@@ -1080,6 +1081,7 @@ prints the pointer and exits 2).
 | `gom explain [CODE]` | Error-code explanations; no argument lists them all. `--concepts` lists the concept index, `--concept NAME` prints one concept card, and `--search QUERY` searches concepts by keyword/alias/related code. |
 | `gom inspect hover\|peek-def --loc FILE:LINE:COL --json` | Exact-position compiler-aware inspection as one JSON object per position; repeat `--loc` for a batch within one package unit, compiling once and returning input-ordered JSON Lines (type/doc/hit span and a same-package or dependency definition span). Hits include value expressions/binders, type/constructor declaration names, type annotations, the written constructor name in constructor patterns, and non-punned field names in record literals/patterns (jumping to the field definition; imported fields jump through their owner type when the name is unique inside that owner; named variant payload slots also use their declaring constructor so same-named slots of sibling variants jump to the exact variant, falling back to `.gomi` when ambiguous). Builtin `Option`/`Result` constructors resolve to the compiler-owned `stdlib/prelude.gom` logical declarations; declarationless builtin types such as `Int`/`List` show a short spec 3.1 hover doc but no definition, and qualified builtin types `Go.Slice`/`Go.Map`/`Go.Any`/`Go.FuncN` show short spec 8.3/8.8 hover docs but no definition. Dependency definitions jump to a matching `.gom` implementation declaration (including function-valued `let`) when available and fall back to `.gomi`; references, rename, and workspace search are out of scope. |
 | `gom schema` | JSON Schema of the diagnostic stream. |
+| `gom version` | Print the compiler binary's main module version. Release-installed binaries print the release version; source-checkout builds print `(devel)` or an unpublished VCS pseudo-version, with full VCS/build settings left to `go version -m BINARY`. |
 | `gom list` | Print the current importable stdlib short names, one per line — query this rather than copying the list into notes. `-external` instead lists importable Gom packages of the working dir's module (main module + build list; walks the FS — module vendoring and workspace vendoring `go work vendor` both honored). |
 | `gom check -format text` | Human rendering instead of JSON Lines. `GOM_REPORT_FORMAT=text` makes text the default when `-format` is absent; explicit `-format` wins, and an invalid env value warns on stderr then falls back to JSON. |
 
