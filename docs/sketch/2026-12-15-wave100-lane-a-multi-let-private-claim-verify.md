@@ -33,6 +33,8 @@ go test ./cmd/gom -run 'TestInfo(CarriesMultiLetPrivateClaimsPerMember|DefaultsN
 - `TestInfoMultiLetPrivateClaimsRepairPrivateReferenceConflict`: private `Hidden`を参照する複数名`let`をmemberごとのexact private claimで隠すrepair形がE0006なしで再生成できる
 - `TestInfoCarriesMultiLetPrivateClaimsPerMemberStdout`: stdout modeで一方をprivate claim、他方をpublic宣言にするmixed visibilityがmember単位で保たれる
 - `TestInfoDoesNotCarryAliasSpellingWithVanishedTypeArgumentImport`: phantom type argumentにだけ現れるimportがregenerationで消える場合、prior alias spellingをcarryせずexpanded spellingへfallbackし、無効な`.gomi`を書かない
+- `TestInfoCarriesAliasSpellingWithBuiltinGoAny`: builtin pseudo-package `Go`はimport不要求なので、`Go.Any`を含むalias spellingをcarryできる
+- `TestInfoCarriesAliasSpellingWithCommentedDeclaration`: declaration内commentの`v1.2`のような表記をimport qualifierと誤認せず、comment付きalias spellingをcarryできる
 
 対象test:
 
@@ -46,6 +48,8 @@ go test ./cmd/gom -run 'TestInfo' -count=1
 ## review対応
 
 Devin Reviewで、複数名`let`のpublic memberがphantom type argumentを持つsame-package alias spellingをcarryすると、type argumentにだけ現れるimportが落ちて無効な`.gomi`になる事例が指摘された。`Box a = Int`と`Box time.Duration`でredを再現し、carry前にprior declarationのimport qualifierがregeneration後のimport tableへ残ることを要求するようにした。残らない場合はspelling carryを諦め、意味上同じexpanded spellingを出力する。
+
+続くreviewでは、このguardがbuiltin pseudo-package `Go`をimport扱いすること、declaration内commentをqualifierと誤認することが分かった。`Go`を exemptし、commentをscannerでskipして修正した。一方、後続declarationで登録されるimportを先のdeclarationのcarry判定から見えない点は、alias spellingがbest-effortのdocumentationでありexpanded spellingも同じ意味を持つため、このlaneでは保守的fallbackを許容する。
 
 ## 残件
 
