@@ -707,6 +707,9 @@ func (d *drafter) carriedPriorSpelling(name string, lines []string) []string {
 // leave the interface ill-formed.
 func (d *drafter) priorQualifierImportsPresent(text string) bool {
 	for qualifier := range qualifierNames(text) {
+		if qualifier == "Go" { // builtin pseudo-package, not an import
+			continue
+		}
 		key, ok := d.priorAliases[qualifier]
 		if !ok {
 			return false

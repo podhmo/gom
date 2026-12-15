@@ -3295,6 +3295,33 @@ fn parse (mode: Mode) (at: time.Duration) -> time.Duration
 	}
 }
 
+func TestInfoCarriesAliasSpellingWithBuiltinGoAny(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type alias Box a = Go.Any
+
+fn use (x: Box Go.Any) -> Unit = ()
+`,
+		"lib/lib.gomi": `package lib
+
+type alias Box a = Go.Any
+
+fn use (x: Box Go.Any) -> Unit
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+	if !strings.Contains(text, "fn use (x: Box Go.Any) -> Unit") {
+		t.Fatalf("regenerated draft dropped alias spelling using builtin Go.Any:\n%s", text)
+	}
+}
+
 func TestInfoDoesNotCarryAliasSpellingWithVanishedTypeArgumentImport(t *testing.T) {
 	t.Parallel()
 
