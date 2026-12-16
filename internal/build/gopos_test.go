@@ -298,6 +298,29 @@ func TestGoToolDiagnosticsMissingGoSumAction(t *testing.T) {
 	}
 }
 
+// TestGoToolDiagnosticsNonConstantFprintfNote: vet's exact printf
+// analyzer shape points at the Gom interpolation misuse. Other
+// non-constant-format callees keep the raw diagnostic because the
+// fmt.Fprint escape is specific to Fprintf.
+func TestGoToolDiagnosticsNonConstantFprintfNote(t *testing.T) {
+	idx := build.NewGoPosIndex("", map[string][]byte{"m.gom": []byte(gposSrc)})
+	lines := []string{
+		"m.gom:5:8: non-constant format string in call to fmt.Fprintf",
+		"m.gom:5:8: non-constant format string in call to fmt.Errorf",
+	}
+	ds := build.GoToolDiagnostics(lines, "go vet", idx)
+	if len(ds) != 2 {
+		t.Fatalf("diagnostics = %d, want 2: %v", len(ds), ds)
+	}
+	want := "an interpolated string is already a runtime string value, not a printf format; pass it to fmt.Fprint, or keep the format string constant and pass values as separate fmt.Fprintf arguments"
+	if len(ds[0].Notes) != 1 || ds[0].Notes[0] != want {
+		t.Fatalf("Fprintf notes = %#v, want %q", ds[0].Notes, want)
+	}
+	if len(ds[1].Notes) != 0 {
+		t.Fatalf("Errorf notes = %#v, want none", ds[1].Notes)
+	}
+}
+
 func TestGoToolDiagnostics(t *testing.T) {
 	idx := build.NewGoPosIndex("", map[string][]byte{"m.gom": []byte(gposSrc)})
 	lines := []string{

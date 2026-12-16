@@ -511,6 +511,11 @@ func ParseGoErrorLine(line string) (file string, lineno, col int, msg string, ok
 	return m[1], lineno, col, m[4], true
 }
 
+const (
+	nonConstantFprintfMessage = "non-constant format string in call to fmt.Fprintf"
+	nonConstantFprintfNote    = "an interpolated string is already a runtime string value, not a printf format; pass it to fmt.Fprint, or keep the format string constant and pass values as separate fmt.Fprintf arguments"
+)
+
 // GoToolDiagnostics folds the diagnostic lines of a go tool run —
 // `go build` or `go vet` stderr, `go test` build-output events — into
 // E0001 diagnostics marked source "go" (docs/spec.md section 12,
@@ -552,6 +557,9 @@ func GoToolDiagnostics(lines []string, tool string, idx *GoPosIndex) []diag.Diag
 			if file, ln, col, msg, ok := ParseGoErrorLine(line); ok {
 				if msg != "" {
 					dg.Message = msg
+				}
+				if msg == nonConstantFprintfMessage {
+					dg = dg.AddNote(nonConstantFprintfNote)
 				}
 				dg = dg.Set("file", file).
 					Set("line", ln)
