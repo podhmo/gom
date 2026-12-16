@@ -60,6 +60,12 @@ line; structured data carries "missing_package", "imported_by" when Go
 reports it, and "add_command". Run the shown command in the consuming
 module and retry.
 
+When go vet reports exactly "non-constant format string in call to
+fmt.Fprintf", the diagnostic adds a note explaining the usual Gom
+string-assembly fix: an interpolated string is already a runtime value,
+so pass it to fmt.Fprint instead, or keep the format string constant
+and pass values as separate fmt.Fprintf arguments.
+
 Other E0001s usually indicate a compiler bug rather than a mistake in the
 .gom source: generated code is expected to always pass Go's own checks.
 

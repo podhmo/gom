@@ -787,6 +787,28 @@ argument itself is a field access, wrap that access in its own parentheses.
 interpolation — `"expected ${msg}"` — or build pieces explicitly rather
 than looking for a concat operator.
 
+An interpolated string is already assembled at runtime; it is not a
+printf format string. Do not pass it as the format argument of
+`fmt.Fprintf`/`fmt.Printf`/`fmt.Sprintf` — Go vet reports the indirect
+string as a non-constant format. Use a non-format print function for an
+already-assembled string, or keep the format string constant and pass
+the values as separate arguments:
+
+```gom
+package main
+
+import go "fmt"
+import go "io"
+
+fn write_greeting (w: io.Writer) (name: String) -> Result Int GoError =
+  fmt.Fprint (w, "hello ${name}\n")
+
+fn write_count (w: io.Writer) (name: String) (count: Int) -> Result Int GoError =
+  fmt.Fprintf (w, "hello %s (%d)\n", name, count)
+
+fn main () -> Unit = ()
+```
+
 ## Method calls on Gom values
 
 ```gom fail=E0401
