@@ -17,3 +17,7 @@ test "numeric subtraction" {
 test "ordinary subtraction" {
   assert_eq (const_neg ()) - 1
 }
+
+test "missing space before subtraction" {
+  assert_eq (const_neg ())- 1
+}

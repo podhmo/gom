@@ -117,6 +117,51 @@
         "actual": "Int -> Unit",
         "expected": "a numeric type"
       }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0801",
+      "severity": "error",
+      "message": "a test body must have type Unit or Result Unit e, got Int -> Unit",
+      "span": {
+        "file": "E0801_negative_literal_paren_hint.gom",
+        "start": {
+          "line": 21,
+          "col": 41,
+          "offset": 334
+        },
+        "end": {
+          "line": 23,
+          "col": 2,
+          "offset": 367
+        }
+      },
+      "data": {
+        "type": "Int -> Unit"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected a numeric type, got Int -> Unit",
+      "span": {
+        "file": "E0801_negative_literal_paren_hint.gom",
+        "start": {
+          "line": 22,
+          "col": 3,
+          "offset": 338
+        },
+        "end": {
+          "line": 22,
+          "col": 30,
+          "offset": 365
+        }
+      },
+      "data": {
+        "actual": "Int -> Unit",
+        "expected": "a numeric type"
+      }
     }
   ]
 }

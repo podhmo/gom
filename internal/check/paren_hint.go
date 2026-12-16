@@ -32,9 +32,10 @@ func negativeLiteralApplicationShape(e *syntax.Binary) bool {
 		return false
 	}
 	// The mistake shape is a positive literal lexed immediately after
-	// the minus (`f x -1`). One byte is the operator; the other is the
-	// single separator before it. `f x - 1` stays ordinary subtraction.
-	if e.Y.Span().Start-e.X.Span().End != 2 {
+	// the minus (`f x -1`): exactly one separator before the operator
+	// and no separator after it. `f x- 1` and `f x - 1` stay ordinary
+	// subtraction.
+	if !e.OpSp.Valid() || e.OpSp.Start-e.X.Span().End != 1 || e.Y.Span().Start != e.OpSp.End {
 		return false
 	}
 	lit, ok := e.Y.(*syntax.Lit)
