@@ -414,6 +414,16 @@ Type/var/const/method members cannot be overridden; generics
 neither. A zero-parameter Go function is declared `fn F () -> T`
 (or `(u: Unit)`), and the call spells `pkg.F ()` like any Go call.
 
+The override is shared by the whole package unit: declare it in one
+sibling `.gom` file and every sibling importing that Go package sees
+the declared signature view. The import alias itself remains
+file-local, so each file that references the member still writes its
+own `import go`. Do not copy the same override into sibling files —
+a duplicate override of the same Go function is E0202 even when the
+spelling is identical, because unqualified names inside the signature
+are resolved in each file's local scope and identical text need not
+mean identical types.
+
 **Standard bindings** are compiler-curated declared views through
 the same admission: `errors.New` and `fmt.Errorf` are `-> GoError`,
 `errors.Join` and `errors.Unwrap` are `-> Option GoError`. An

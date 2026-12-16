@@ -187,6 +187,11 @@ type unit struct {
 	ctorsOf    map[*Symbol]map[string]*Symbol
 	ctorFields map[*Symbol]map[string]*Symbol
 
+	// externs is the unit-wide `extern go` override table: sibling
+	// files share the signature views even though import aliases stay
+	// file-local.
+	externs map[pkgKey]map[string]*Symbol
+
 	// pkgName/pkgSp record the first file's package clause so a
 	// later file declaring a different package reports E0605.
 	pkgName string
@@ -202,6 +207,7 @@ func newUnit() *unit {
 		scope:      pushScope(builtins),
 		ctorsOf:    make(map[*Symbol]map[string]*Symbol),
 		ctorFields: make(map[*Symbol]map[string]*Symbol),
+		externs:    make(map[pkgKey]map[string]*Symbol),
 	}
 	// The builtin Option/Result constructor tables live with the
 	// unit: a file-local `type Option` shadows them only at the
@@ -272,10 +278,9 @@ type resolver struct {
 	// to load (already diagnosed at the import site — member lookups
 	// are suppressed, not re-diagnosed).
 	members map[*Symbol]map[string]*Symbol
-	// externs collects `extern go` entries per package so they can
-	// overlay the loaded member table (spec section 8.4). Keyed like
-	// pkgCache — `extern go` declarations always name a Go package,
-	// so they must not overlay a same-pathed Gom import.
+	// externs is the unit-wide `extern go` signature-view table.
+	// Keyed like pkgCache — `extern go` declarations always name a
+	// Go package, so they must not overlay a same-pathed Gom import.
 	externs map[pkgKey]map[string]*Symbol
 	// pkgCache deduplicates Loader calls per (path, goPkg).
 	pkgCache map[pkgKey]*Package
@@ -372,7 +377,7 @@ func Files(fs []*syntax.File, cfg *Config) ([]*Resolved, diag.List) {
 			ctorsOf:      u.ctorsOf,
 			ctorFields:   u.ctorFields,
 			members:      make(map[*Symbol]map[string]*Symbol),
-			externs:      make(map[pkgKey]map[string]*Symbol),
+			externs:      u.externs,
 			pkgCache:     make(map[pkgKey]*Package),
 			importPaths:  make(map[*syntax.ImportDecl]string),
 		}
@@ -417,9 +422,10 @@ func wireBuiltinCtors(builtins *scope, table map[*Symbol]map[string]*Symbol) {
 }
 
 // collect performs the declaration passes that feed the shared
-// package scope: extern member symbols stay file-local (they overlay
-// only this file's imports), while type names, constructors and their
-// field tables register on the unit so sibling files see them.
+// package scope: extern member symbols register on the unit's
+// signature-view table (they overlay sibling files' imports too),
+// while type names, constructors and their field tables register on
+// the unit so sibling files see them.
 // Sub-passes order the work so that later steps see the names they
 // need:
 //
