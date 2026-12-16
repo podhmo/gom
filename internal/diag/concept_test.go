@@ -55,6 +55,23 @@ func TestLookupAndSearchConcepts(t *testing.T) {
 	if len(got) == 0 || got[0].ID != "nil-and-empty-values" {
 		t.Errorf("non-nil empty search results = %#v", got)
 	}
+	for _, query := range []string{"newline", "block item", "newline between match arms"} {
+		got = diag.SearchConcepts(query)
+		if len(got) == 0 || got[0].ID != "newline-and-block-separation" {
+			t.Errorf("%q search results = %#v", query, got)
+		}
+	}
+	got = diag.SearchConcepts("match arm")
+	found := false
+	for _, c := range got {
+		found = found || c.ID == "newline-and-block-separation"
+	}
+	if !found {
+		t.Errorf("match arm search results = %#v", got)
+	}
+	if c, ok := diag.LookupConcept("record spread"); ok {
+		t.Errorf("record spread lookup = %v, true; replacement target should leave the catalog", c.ID)
+	}
 }
 
 func TestWriteConcepts(t *testing.T) {

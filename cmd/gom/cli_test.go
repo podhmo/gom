@@ -2545,6 +2545,12 @@ func TestExplainConceptSearchAndIndex(t *testing.T) {
 	if !strings.Contains(out, "type-prefixed-record-literal  type-prefixed record literal\n") {
 		t.Errorf("text concept index missing entry: %q", out)
 	}
+	if !strings.Contains(out, "newline-and-block-separation  newline and block separation\n") {
+		t.Errorf("text concept index missing newline entry: %q", out)
+	}
+	if strings.Contains(out, "record-spread-arguments") {
+		t.Errorf("text concept index still has replacement target: %q", out)
+	}
 }
 
 // TestExplainConceptSearchZeroHit: a zero-hit search is still a
