@@ -1427,7 +1427,7 @@ func (c *checker) queueSelectorZeroArgUnitNote(e *syntax.Apply, args []Arg, extr
 	selText := simpleSelectorText(sel)
 	calleeText := simpleCalleeText(e.Fn)
 	note := "a selector argument followed by `()` is parsed as separate application arguments; if the selector was meant as a zero-argument call, wrap the whole call in parentheses, for example `(x.M ())`"
-	if selText != "" && calleeText != "" {
+	if selText != "" && calleeText != "" && len(e.Args) == 2 {
 		note = fmt.Sprintf("`%s` is a zero-argument function value here, so the following `()` is parsed as another application argument; if the call was meant as the argument to `%s`, write `%s (%s ())`", selText, calleeText, calleeText, selText)
 	} else if selText != "" {
 		note = fmt.Sprintf("`%s` is a zero-argument function value here, so the following `()` is parsed as another application argument; if the selector was meant as a zero-argument call, parenthesize that argument as `(%s ())`", selText, selText)

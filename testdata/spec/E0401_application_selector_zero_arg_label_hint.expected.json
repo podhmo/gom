@@ -1,0 +1,10 @@
+{
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "notes": [
+        "`e.Error` is a zero-argument function value here, so the following `()` is parsed as another application argument; if the selector was meant as a zero-argument call, parenthesize that argument as `(e.Error ())`"
+      ]
+    }
+  ]
+}

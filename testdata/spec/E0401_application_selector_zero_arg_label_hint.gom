@@ -1,0 +1,8 @@
+package ex
+
+fn take_prefixed (x: Go.Any) (~prefix: String) -> Unit = ()
+
+// With further arguments present the note must not suggest dropping
+// them: it points at the parenthesized selector argument rather than a
+// complete replacement call.
+fn bad (e: GoError) -> Unit = take_prefixed e.Error () ~prefix: "error"
