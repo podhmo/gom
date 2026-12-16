@@ -1158,7 +1158,10 @@ An "extern" entry must name an exported function of the Go
 package the block overrides, and its declared signature must be a
 redeclaration the Go signature can support: same parameter count and
 view-compatible parameter types, and a result declaration the result
-shape admits — Option over a (T, bool) comma-ok pair, a *T result, or
+shape admits. A raw Go.Slice/Go.Map spelling also pairs with a named Go
+collection whose whole underlying matches, with invariant elements — the
+same backing-sharing conversion ordinary value positions use. Result
+shapes admit — Option over a (T, bool) comma-ok pair, a *T result, or
 a lone error (Option GoError reads nil as None); Result over
 (T, error) — Result (Option T) GoError admitted when the first
 result is nil-able (*T or error); a lone error also takes

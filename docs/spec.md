@@ -565,7 +565,7 @@ extern の scope は Go の import alias とは別に package unit である。`
 
 extern のエントリは `fn` の関数シグネチャだけを持ち、ブロックが名指す Go パッケージのエクスポートされた**関数**メンバーを上書きする。型・変数・定数・メソッドの上書きはできない。宣言は生の Go シグネチャと照合され、合わない場合は E0509 で報告される:
 
-- パラメータ数は一致し、各パラメータ型は 8.3 節の対応表の組（同一型、`Int`/`Int64` ↔ `int`/`int64`、`Uint`/`Uint64` ↔ `uint`/`uint64`、`List` ↔ `Go.Slice` の境界）のどれかでなければならない。
+- パラメータ数は一致し、各パラメータ型は 8.3 節の対応表の組（同一型、`Int`/`Int64` ↔ `int`/`int64`、`Uint`/`Uint64` ↔ `uint`/`uint64`、`List` ↔ `Go.Slice` の境界）のどれかでなければならない。加えて、raw unnamed `Go.Slice T` / `Go.Map K V` とunderlying全体が一致するnamed Go collection typeはextern signature viewでもcompatibleとする。要素・key・valueはinvariantで、container covarianceや数値幅変換は入れない。`List`とのcopy conversionはこのequivalenceへchainしない。
 - 引数を取らない Go 関数は `fn F () -> T`（あるいは `(u: Unit)`）と宣言する。`()` は Unit パターンであり Go の引数として数えない。束縛されたシグネチャは自動導出の場合と同じく引数なしの形になり、呼び出しは `pkg.F ()` と書く。
 - 結果の宣言は Go の結果の形が許すものだけ:
   - `()` → `Unit`
@@ -578,7 +578,7 @@ extern のエントリは `fn` の関数シグネチャだけを持ち、ブロ�
   - 9 つ以上の結果を持つ関数は `extern` の対象外 — 書いても E0509 で照合に落ちる（`extern` は公開面の見え方を変えるだけで、公開範囲そのものは広げない）
 - 宣言に型変数は書けない（Go の関数は多相ではない）。ジェネリックな Go 関数の上書きも現時点ではできない。
 
-宣言した型が Gom 側で見える型になり、生成される呼び出しは生の Go シグネチャのまま `pkg.F(args)` で、結果は宣言した変換規則で物質化される — `(T, bool)` の `Option` は `v, ok := f(...)` の後 `option.FromGo(v, ok)`、`*T` や interface 型への `Option` 宣言は `v := f(...)` の後 `option.FromGo(v, v != nil)`。`Result (T, U, ...) GoError` は `v0, v1, ..., err := f(...)` の後、ペイロードを `rt.TupleN` に詰めて `result.FromGo(t, err)` で物質化し、`Option` 要素はその位置で `option.FromGo(v_i, v_i != nil)` が走る。`error` への `Option GoError` 宣言も同じ `option.FromGo(v, v != nil)` 形で、`GoError` 宣言は `if v == nil { panic(...) }` の境界検査を生成する。`(T, error)` への `Result (Option T) GoError` 宣言はペイロードを `option.FromGo(v, v != nil)` で物質化し、メソッドを持つ interface 第 1 結果への verbatim `Result T GoError` 宣言（`Result GoError GoError` など）は `if err == nil && v == nil { panic(...) }`（`try`/`|?>` では `err` の脱出のあと `if v == nil { panic(...) }`）の境界検査を生成する。
+宣言した型が Gom 側で見える型になり、生成される呼び出しは生の Go シグネチャのまま `pkg.F(args)` で、結果は宣言した変換規則で物質化される — `(T, bool)` の `Option` は `v, ok := f(...)` の後 `option.FromGo(v, ok)`、`*T` や interface 型への `Option` 宣言は `v := f(...)` の後 `option.FromGo(v, v != nil)`。parameter/resultのnamed Go collection declarationも同じ照合を使い、named contractへ入る方向には`pkg.S(x)` / `pkg.M(x)`のGo型変換をemitする。これは`List`↔`Go.Slice`のcopy conversionではなくbackingを共有する型変換である。`Result (T, U, ...) GoError` は `v0, v1, ..., err := f(...)` の後、ペイロードを `rt.TupleN` に詰めて `result.FromGo(t, err)` で物質化し、`Option` 要素はその位置で `option.FromGo(v_i, v_i != nil)` が走る。`error` への `Option GoError` 宣言も同じ `option.FromGo(v, v != nil)` 形で、`GoError` 宣言は `if v == nil { panic(...) }` の境界検査を生成する。`(T, error)` への `Result (Option T) GoError` 宣言はペイロードを `option.FromGo(v, v != nil)` で物質化し、メソッドを持つ interface 第 1 結果への verbatim `Result T GoError` 宣言（`Result GoError GoError` など）は `if err == nil && v == nil { panic(...) }`（`try`/`|?>` では `err` の脱出のあと `if v == nil { panic(...) }`）の境界検査を生成する。
 
 コンパイラが用意する**標準バインディング**は extern と同じ規則で宣言ビューをあてがう既定の上書きである（[decisions/error-result-bindings](decisions/2026-11-05-error-result-bindings.md)）。`errors.New` と `fmt.Errorf` は `-> GoError`（エラーを値として直接組み立てられる）、`errors.Join` と `errors.Unwrap` は `-> Option GoError` と見える。明示的な `extern` は標準バインディングに優先し、生の Go シグネチャと照合される — `extern go "errors" { fn New (msg: String) -> Result Unit GoError }` は型由来の既定に戻せる。
 

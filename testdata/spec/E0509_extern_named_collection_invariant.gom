@@ -1,0 +1,9 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// Collection equivalence does not relax element invariance: the raw
+// underlying of StringMap is map[string][]string, not map[string]string.
+extern go "github.com/podhmo/gom/testdata/goiface" {
+  fn TakeStringMap (m: Go.Map String String) -> Int
+}

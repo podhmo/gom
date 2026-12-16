@@ -1,0 +1,22 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// spec section 8.4: an extern signature may use the same raw/named
+// collection equivalence ordinary value positions use. Parameter and
+// result positions both carry the boundary conversion, including a
+// method-bearing named collection.
+extern go "github.com/podhmo/gom/testdata/goiface" {
+  fn MakeRawFloats () -> Float64s
+  fn TakeFloat64s (xs: Go.Slice Float) -> Int
+  fn MakeRawBearingFloats () -> BearingFloats
+  fn TakeBearingFloats (xs: Go.Slice Float) -> Int
+}
+
+fn make_floats () -> goiface.Float64s = goiface.MakeRawFloats ()
+
+fn take_floats (xs: Go.Slice Float) -> Int = goiface.TakeFloat64s xs
+
+fn make_bearing () -> goiface.BearingFloats = goiface.MakeRawBearingFloats ()
+
+fn take_bearing (xs: Go.Slice Float) -> Int = goiface.TakeBearingFloats xs

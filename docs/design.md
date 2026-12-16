@@ -188,7 +188,7 @@ E0201 typo 候補は member typo と bare value name typo に実装済みであ�
 
 process をまたぐ `go list` の繰り返しは exportCache で吸収する（[file cache](decisions/2026-11-18-golist-export-cache.md)）。key は package path・`Config.Dir`・go binary の identity・GOOS/GOARCH/GOFLAGS/GOWORK・最寄り go.mod/go.sum の mtime、hit 時は export file の stat とソース dir の max mtime で検証する。`GOM_GOIMPORT_CACHE_DIR` / `GOM_GOIMPORT_NOCACHE` で制御し、読み書きの失敗は常に素通りする。cold build cache時の依存 compile 自体は toolchain の責務として許容し、source-based loader・追加の並列 `go list`・init/install prewarm では隠さない（[decision](decisions/2026-12-01-goimport-cold-export-data-cost.md)）。 decoded export dataのprocess-wide共有は採用せず、同一module context内ではCLI schedulerのloader poolでdedupし、moduleをまたぐtype identity/freshnessは共有しない（[decision](decisions/2026-12-03-goimport-decode-sharing.md)）。
 
-表現できない型を含むシンボルも理由を付けて名前解決の表に残し、参照されたときだけ E0501 を出す。パッケージとシンボルはローダー内でキャッシュし、export data は Go のビルドキャッシュを利用する。`extern` 宣言があれば導出したバインディングを上書きする。依存する Gom パッケージについては、実装ではなく `.gomi` だけを読み込む（`internal/gomimport` — 自前の型名は import path 修飾の `types.Con` に付け替え、コンストラクタのフィールド名や宣言 arity も公開する）。
+表現できない型を含むシンボルも理由を付けて名前解決の表に残し、参照されたときだけ E0501 を出す。パッケージとシンボルはローダー内でキャッシュし、export data は Go のビルドキャッシュを利用する。`extern` 宣言があれば導出したバインディングを上書きする。extern signature照合のview compatibilityはloaderが持つnamed func / named collection oracleを使い、method-less defined func typeの`Go.FuncN` expansionと、underlying一致のnamed collection↔raw `Go.Slice`/`Go.Map` pairを認める。loweringは既存の`core.ConvNamed`経路で必要なGo型変換だけをemitする（[decision](decisions/2026-12-16-extern-named-collection-views.md)）。依存する Gom パッケージについては、実装ではなく `.gomi` だけを読み込む（`internal/gomimport` — 自前の型名は import path 修飾の `types.Con` に付け替え、コンストラクタのフィールド名や宣言 arity も公開する）。
 
 **Go interface と struct field の境界（P3-2a）**
 

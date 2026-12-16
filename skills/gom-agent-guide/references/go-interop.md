@@ -436,11 +436,19 @@ raw shape admits — `(T, bool)` → `Option T` or `(T, Bool)`, `*T` →
 default), `Option GoError` (nil-able value, same
 `option.FromGo(v, v != nil)` materialization), or `GoError` (a
 never-nil claim — the call emits `if v == nil { panic(...) }`), and
-`(A, B)` → `(A, B)`. The generated call stays `pkg.F(args)`;
-`Option` over `*T` materializes as `option.FromGo(v, v != nil)`.
-Type/var/const/method members cannot be overridden; generics
-neither. A zero-parameter Go function is declared `fn F () -> T`
-(or `(u: Unit)`), and the call spells `pkg.F ()` like any Go call.
+`(A, B)` → `(A, B)`. Parameter and result positions also admit the
+named/raw collection equivalence of ordinary value positions: a raw
+`Go.Slice T` / `Go.Map K V` spelling pairs with a named Go collection
+whose whole underlying matches, including method-bearing collections.
+Elements, keys and values stay invariant, and the `List` copy
+conversion does not chain through this rule. The generated call stays
+`pkg.F(args)`; `Option` over `*T` materializes as
+`option.FromGo(v, v != nil)`, and a named collection contract emits
+the Go type conversion `pkg.S(x)` / `pkg.M(x)` — a backing-sharing
+type conversion, not a collection copy. Type/var/const/method members
+cannot be overridden; generics neither. A zero-parameter Go function
+is declared `fn F () -> T` (or `(u: Unit)`), and the call spells
+`pkg.F ()` like any Go call.
 
 The override is shared by the whole package unit: declare it in one
 sibling `.gom` file and every sibling importing that Go package sees
