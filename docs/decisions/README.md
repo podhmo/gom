@@ -442,6 +442,7 @@
 | [list-named-collection-chain-conversion](2026-12-16-list-named-collection-chain-conversion.md) | `List` から named Go slice type への chain conversion | 採用（wave104 lane A1実装、[検証](../sketch/2026-12-16-wave104-lane-a1-list-named-chain-verify.md)） |
 | [named-collection-implicit-conversion](2026-12-16-named-collection-implicit-conversion.md) | unnamed compositeからnamed Go collection typeへのimplicit conversion | 採用（wave103 lane C1実装、[検証](../sketch/2026-12-16-wave103-lane-c1-named-collection-conv-verify.md)） |
 | [nil-and-empty-values-concept](2026-12-16-nil-and-empty-values-concept.md) | `nil-and-empty-values` conceptをcatalogへ追加する | 採用（wave105 lane B1実装、[検証](../sketch/2026-12-16-wave105-lane-b1-nil-empty-concept-verify.md)） |
+| [nonconstant-format-e0001-note](2026-12-16-nonconstant-format-e0001-note.md) | non-constant format stringのE0001へfmt.Fprint/constant format noteを付ける | adopted |
 | [ordinary-assertions-test-only](2026-12-16-ordinary-assertions-test-only.md) | ordinary codeのassertionはtest-onlyのまま禁止する | 採用（wave103 lane B1決定、[検証](../sketch/2026-12-16-wave103-lane-b1-ordinary-assertions-verify.md)） |
 | [output-relative-line-path](2026-12-16-output-relative-line-path.md) | generated Go の `//line` path を generated file 基準の relative path にする | 採用（wave102 lane A実装、[検証](../sketch/2026-12-16-wave102-lane-a-linepath-verify.md)） |
 | [test-extern-override-visibility](2026-12-16-test-extern-override-visibility.md) | `_test.gom`のextern overrideはtest-only参照へ限定する | 採用（wave105 lane G実装、[検証](../sketch/2026-12-16-wave105-lane-g-test-extern-visibility-verify.md)） |

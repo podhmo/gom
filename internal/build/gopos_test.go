@@ -338,6 +338,24 @@ func TestGoToolDiagnostics(t *testing.T) {
 	}
 }
 
+func TestGoToolDiagnosticsNonConstantFormatNote(t *testing.T) {
+	lines := []string{
+		"m.gom:5:8: non-constant format string in call to fmt.Fprintf",
+		"m.gom:6:8: non-constant format string in call to fmt.Printf",
+	}
+	ds := build.GoToolDiagnostics(lines, "go vet", nil)
+	if len(ds) != 2 {
+		t.Fatalf("diagnostics = %d, want 2", len(ds))
+	}
+	want := "use fmt.Fprint for an already-assembled string, or keep the format string constant and pass values as arguments"
+	if len(ds[0].Notes) != 1 || ds[0].Notes[0] != want {
+		t.Errorf("fmt.Fprintf notes = %#v", ds[0].Notes)
+	}
+	if len(ds[1].Notes) != 0 {
+		t.Errorf("fmt.Printf notes = %#v, want none in this narrow shape", ds[1].Notes)
+	}
+}
+
 // TestResolveStack: a panic trace whose //line-adjusted frames name
 // the .gom file resolves them to point spans; rt and toolchain
 // frames stay unmapped.
