@@ -524,11 +524,22 @@ Flags:`)
 				fmt.Fprintf(stderr, "gom explain: %v\n", err)
 				return diag.ExitInternal
 			}
+			if len(searches) > 0 && len(cs) == 0 {
+				fmt.Fprintln(stderr, "gom explain: no matching concepts")
+			}
 			return diag.ExitSuccess
 		}
 		if err := diag.WriteConcepts(stdout, *format, cs); err != nil {
 			fmt.Fprintf(stderr, "gom explain: %v\n", err)
 			return diag.ExitInternal
+		}
+		if len(searches) > 0 {
+			sum := (diag.Report{}).Summary()
+			sum.ConceptSearch = &diag.ConceptSearchCounts{
+				Queries: append([]string(nil), []string(searches)...),
+				Results: len(cs),
+			}
+			return writeSummaryObjectLine(stdout, sum)
 		}
 		return writeSummaryLine(stdout)
 	}
@@ -580,7 +591,11 @@ Flags:`)
 // that carries no diagnostics — for gom explain, which processes no
 // source files.
 func writeSummaryLine(w io.Writer) int {
-	raw, err := (diag.Report{}).Summary().MarshalJSON()
+	return writeSummaryObjectLine(w, (diag.Report{}).Summary())
+}
+
+func writeSummaryObjectLine(w io.Writer, sum diag.Summary) int {
+	raw, err := sum.MarshalJSON()
 	if err != nil {
 		return diag.ExitInternal
 	}

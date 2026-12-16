@@ -129,6 +129,19 @@ type Summary struct {
 	// did not run tests, in which case "tests" is absent from the
 	// wire object.
 	Tests *TestCounts
+	// ConceptSearch counts a `gom explain --search` result set — nil
+	// for commands and concept modes that are not search, in which
+	// case "concept_search" is absent from the wire object.
+	ConceptSearch *ConceptSearchCounts
+}
+
+// ConceptSearchCounts is the summary's machine-readable result count
+// for `gom explain --search` (spec section 12).
+type ConceptSearchCounts struct {
+	// Queries are the search strings in command-line order.
+	Queries []string `json:"queries"`
+	// Results is the number of deduplicated concept rows emitted.
+	Results int `json:"results"`
 }
 
 // TestCounts is the summary's per-test tally (gom test).
@@ -147,13 +160,14 @@ type TestCounts struct {
 // marshal as empty arrays, never null.
 func (s Summary) MarshalJSON() ([]byte, error) {
 	type wire struct {
-		Kind     string      `json:"kind"`
-		OK       bool        `json:"ok"`
-		Errors   int         `json:"errors"`
-		Warnings int         `json:"warnings"`
-		Files    []string    `json:"files"`
-		Outputs  []string    `json:"outputs"`
-		Tests    *TestCounts `json:"tests,omitempty"`
+		Kind          string               `json:"kind"`
+		OK            bool                 `json:"ok"`
+		Errors        int                  `json:"errors"`
+		Warnings      int                  `json:"warnings"`
+		Files         []string             `json:"files"`
+		Outputs       []string             `json:"outputs"`
+		Tests         *TestCounts          `json:"tests,omitempty"`
+		ConceptSearch *ConceptSearchCounts `json:"concept_search,omitempty"`
 	}
 	files, outputs := s.Files, s.Outputs
 	if files == nil {
@@ -162,7 +176,7 @@ func (s Summary) MarshalJSON() ([]byte, error) {
 	if outputs == nil {
 		outputs = []string{}
 	}
-	return marshalJSON(wire{string(KindSummary), s.OK, s.Errors, s.Warnings, files, outputs, s.Tests})
+	return marshalJSON(wire{string(KindSummary), s.OK, s.Errors, s.Warnings, files, outputs, s.Tests, s.ConceptSearch})
 }
 
 // sortedUnique returns xs deduplicated and sorted, or an empty slice

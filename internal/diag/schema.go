@@ -150,6 +150,19 @@ const messageSchema = `{
             "skipped": { "type": "integer", "minimum": 0 }
           },
           "description": "Per-test counts; present only when the command ran tests (gom test)."
+        },
+        "concept_search": {
+          "type": "object",
+          "required": ["queries", "results"],
+          "properties": {
+            "queries": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "The --search query strings in command-line order."
+            },
+            "results": { "type": "integer", "minimum": 0 }
+          },
+          "description": "Deduplicated concept-search result count; present only for gom explain --search."
         }
       }
     },

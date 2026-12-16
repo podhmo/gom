@@ -141,6 +141,25 @@ func TestSchemaRequiredFields(t *testing.T) {
 	}
 }
 
+// TestSchemaSummaryConceptSearch pins the optional machine-readable
+// count gom explain --search adds to the closing summary.
+func TestSchemaSummaryConceptSearch(t *testing.T) {
+	doc := loadSchema(t)
+	d := defs(t, doc)
+	props := d["summary"].(map[string]any)["properties"].(map[string]any)
+	cs, ok := props["concept_search"].(map[string]any)
+	if !ok {
+		t.Fatalf("summary schema missing concept_search: %v", props)
+	}
+	required := map[string]bool{}
+	for _, r := range cs["required"].([]any) {
+		required[r.(string)] = true
+	}
+	if len(required) != 2 || !required["queries"] || !required["results"] {
+		t.Errorf("concept_search.required = %v", cs["required"])
+	}
+}
+
 // TestSchemaCodePattern: the code pattern in the schema must agree
 // with diag.WellFormed — every registered code must match, and the
 // classic malformed shapes must not.
