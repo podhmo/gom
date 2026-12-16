@@ -1555,7 +1555,11 @@ the repair.`,
 		Spec:     "11",
 		Explanation: `Definitions marked @test live in a test-only scope: they can be
 referenced only from test declarations and other @test definitions
-(spec section 11.3), and they never appear in the package's .gomi.`,
+(spec section 11.3), and they never appear in the package's .gomi.
+Declarations in _test.gom are test-only too. An extern go
+override there is different because it is only a signature view:
+references from test-only files use it, while production files keep
+the raw Go member instead of receiving E0802 for that overlay.`,
 		Example: `@test
 fn helper () -> Int = 1
 

@@ -1,0 +1,5 @@
+package ex
+
+extern go "flag" {
+  fn Lookup (name: String) -> Option (Ptr Flag)
+}

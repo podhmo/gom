@@ -34,3 +34,7 @@ file-local import namespaceは変えない。overrideを宣言したfile自体�
 - **file-localを仕様化し複写をcanonical workaroundにする（wave103 A2）**: 実装差分は小さいが、issue #680で観測されたboilerplateとdriftが残る。overrideはimport aliasではなくsignature viewなので、package unitで一致している方が読み手のモデルに合う
 - **同じ綴りの重複だけを許す**: 同じ文字列でもfile-local importやtype shadowingで意味が変わり得る。型検査後のsemantic equalityまで持ち込むとresolver/checkerの責務が複雑になる
 - **package-wideな専用置き場所を新設する**: override 1件のための新しいファイル種や宣言形は言語表面を広げすぎる。既存のpackage unitへ載せる方が小さい
+
+## Correction（wave105 lane G）
+
+`_test.gom`で宣言したoverrideをproduction fileへもtest-only symbolとしてoverlayする境界は、[test extern override visibility](2026-12-16-test-extern-override-visibility.md)で置き換えた。package unit共有そのものは維持し、test-only file内のextern overrideだけtest-only fileからの参照へ限定する。

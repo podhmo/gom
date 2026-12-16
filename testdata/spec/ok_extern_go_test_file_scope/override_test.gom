@@ -1,0 +1,9 @@
+package ex
+
+import go "flag"
+
+extern go "flag" {
+  fn Lookup (name: String) -> Option (Ptr Flag)
+}
+
+fn test_lookup (name: String) -> Option (Ptr flag.Flag) = flag.Lookup(name)
