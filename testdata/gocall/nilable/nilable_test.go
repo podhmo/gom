@@ -1,6 +1,7 @@
 package nilable
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/podhmo/gom/stdlib/result"
@@ -18,6 +19,23 @@ func TestGoNilOut(t *testing.T) {
 	}
 	if a := NilAny(struct{}{}); a != nil {
 		t.Fatalf("NilAny(struct{}{}) = %#v, want nil", a)
+	}
+}
+
+func TestGoSliceEmptyOut(t *testing.T) {
+	s := EmptySlice(struct{}{})
+	if s == nil {
+		t.Fatal("EmptySlice(struct{}{}) = nil, want non-nil empty slice")
+	}
+	if len(s) != 0 || cap(s) != 0 {
+		t.Fatalf("EmptySlice(struct{}{}) len/cap = %d/%d, want 0/0", len(s), cap(s))
+	}
+	b, err := json.Marshal(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(b) != "[]" {
+		t.Fatalf("json.Marshal(EmptySlice) = %s, want []", b)
 	}
 }
 

@@ -296,6 +296,9 @@ length work, set panics.
 ## `Go.Slice` ops (read-only)
 
 ```gom
+fn empty_strings () -> Go.Slice String =
+  Go.Slice.empty ()                     // []T{} — non-nil; JSON []
+
 fn slice_ops (gs: Go.Slice Int) -> Int = {
   let n = Go.Slice.length gs            // len(s) — nil is 0
   let first = match Go.Slice.get gs 0 { // None on out-of-bounds / negative
@@ -309,11 +312,35 @@ fn slice_ops (gs: Go.Slice Int) -> Int = {
 }
 ```
 
-Every member is a read — `to_list` is the only one that copies.
-`for x in gs { ... }` iterates a `Go.Slice` directly — index order,
-nil iterates zero times, same as Go's `range []T` — so
-`Go.Slice.append` is Go's `append`: it returns the appended slice and
-shares backing when capacity allows. `Go.Slice.fold` /
+`Go.Slice.empty ()` is the constructor for a non-nil empty slice
+(`len`/`cap` 0); use `Go.nil ()` only when nil itself is meaningful.
+Like `Go.Map.make ()`, the element type comes from an annotation,
+return type, or argument expectation — an unannotated `let xs =
+Go.Slice.empty ()` is E0407. That expectation is the raw `Go.Slice`
+shape. A named Go collection type (`type S []T`, `type M map[K]V`)
+does not infer or convert implicitly; build the raw empty value and
+convert it explicitly:
+
+```gom
+import go "sort"
+import go "net/http"
+
+fn empty_float_slice () -> sort.Float64Slice = {
+  let raw: Go.Slice Float = Go.Slice.empty ()
+  Go.conv raw : sort.Float64Slice       // JSON []
+}
+
+fn empty_header () -> http.Header = {
+  let raw: Go.Map String (Go.Slice String) = Go.Map.make ()
+  Go.conv raw : http.Header             // JSON {}
+}
+```
+
+The read members do not mutate;
+`to_list` is the only one that copies. `for x in gs { ... }` iterates
+a `Go.Slice` directly — index order, nil iterates zero times, same as
+Go's `range []T` — so `Go.Slice.append` is Go's `append`: it returns
+the appended slice and shares backing when capacity allows. `Go.Slice.fold` /
 `Go.Slice.to_list` are needed only for the fold result or a snapshot.
 The exclusions: `Go.Map` stays E0401, named
 Go slice types (`Go.Named`-style handles) are out of scope, and

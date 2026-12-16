@@ -1,0 +1,9 @@
+package ex
+
+// Without an expected `Go.Slice` type the generic constructor's
+// element type is ambiguous; the ordinary open-meta diagnostic asks
+// for an annotation.
+fn bad () -> Unit = {
+  let xs = Go.Slice.empty ()
+  ()
+}
