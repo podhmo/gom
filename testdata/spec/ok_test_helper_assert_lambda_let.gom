@@ -1,0 +1,11 @@
+package ex
+
+@test
+let check = fn (x: Int) -> {
+  assert_eq x x
+  ()
+}
+
+test "uses fixture" {
+  check 1
+}

@@ -330,7 +330,7 @@ func (l *lowerer) funcRefOrFlatten(e *check.Var, sym *resolve.Symbol) core.Expr 
 			flatParams = true
 		}
 	}
-	if decl == 1 && !flatParams {
+	if decl == 1 && !flatParams && !sym.TestContext {
 		return &core.FuncRef{Base: baseOf(e), Sym: sym, Arity: decl,
 			FlatParams: declFlatArities(dps, decl), TypeArgs: e.TypeArgs}
 	}
@@ -339,9 +339,11 @@ func (l *lowerer) funcRefOrFlatten(e *check.Var, sym *resolve.Symbol) core.Expr 
 		return &core.FuncRef{Base: baseOf(e), Sym: sym, Arity: decl,
 			FlatParams: declFlatArities(dps, decl), TypeArgs: e.TypeArgs}
 	}
-	// Declared arity >= 2: the declaration's `func f_(p0, p1, ...)`
-	// is the direct-call shape, not the value representation —
-	// adapt through one arrow per parameter.
+	// Declared arity >= 2 — or any context-needing test helper:
+	// the declaration's direct-call shape is not the value
+	// representation (the helper carries a hidden test context before
+	// its declared parameters), so adapt through one arrow per
+	// parameter.
 	sig := flatSig(e.Type())
 	if sig == nil {
 		l.err(e.Sp, fmt.Sprintf("function %s has non-function type %s", sym.Name, e.Type()))

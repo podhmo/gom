@@ -1,0 +1,65 @@
+package ex
+
+@test
+fn check_case (input: Int) (want: Int) -> Unit = {
+  assert_eq input want
+  assert (input == want)
+}
+
+@test
+fn check_nested (input: Int) -> Unit =
+  check_case input input
+
+@test
+fn check_one () -> Result Unit String = {
+  assert_eq 1 1
+  Ok ()
+}
+
+@test
+fn make_check (input: Int) -> (Int -> Unit) =
+  check_case input
+
+@test
+fn check_collision (gom_test_t: Int) -> Unit =
+  assert (gom_test_t == 8)
+
+@test
+fn check_id (x: a) -> a = {
+  assert true
+  x
+}
+
+@test
+let check_lambda = fn (x: Int) -> {
+  assert_eq x x
+}
+
+@test
+fn assert_value () -> (Bool -> Unit) = assert
+
+fn main () -> Unit = ()
+
+test "uses helpers" {
+  check_case 1 1
+  check_nested 2
+  let check3 = make_check 3
+  check3 3
+  let check6 = check_case 6
+  check6 6
+  let nested_value = check_nested
+  nested_value 7
+  check_collision 8
+  assert_eq (check_id 9) 9
+  check_lambda 10
+  let av = assert_value ()
+  av true
+  for (input, want) in [(4, 4), (5, 5)] {
+    check_case input want
+  }
+}
+
+test "result helper" {
+  try check_one ()
+  Ok ()
+}

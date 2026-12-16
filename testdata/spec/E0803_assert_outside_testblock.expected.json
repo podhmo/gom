@@ -4,7 +4,7 @@
       "kind": "diagnostic",
       "code": "E0803",
       "severity": "error",
-      "message": "`assert` may only be used inside a test block",
+      "message": "`assert` may only be used inside a test block or test helper",
       "span": {
         "file": "E0803_assert_outside_testblock.gom",
         "start": {

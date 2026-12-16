@@ -98,6 +98,7 @@ func Check(res *resolve.Resolved, src SignatureSource) (*File, diag.List) {
 	c.checkScopeEscape()
 	c.lintMutableSharing()
 	c.lintDiscardedFunc()
+	c.analyzeTestContexts()
 
 	f := &File{Sp: res.File.Sp, TestOnly: res.File.TestOnly}
 	if res.File.Package != nil {
@@ -379,11 +380,15 @@ type checker struct {
 	// registered and keep the explicit-conversion rule.
 	goParamWants map[types.Type]bool
 
-	// inTest marks checking inside a `test` declaration's body —
-	// the only place assert and assert_eq may appear (E0803). The
-	// flag is syntactic: a lambda nested in a test still sees the
-	// generated t parameter it captures.
-	inTest bool
+	// inTest marks checking inside a `test` declaration's body;
+	// inTestHelper marks a test-only function body. assert and
+	// assert_eq may appear in either (the helper receives the caller's
+	// hidden test context), while snapshot stays test-block-only
+	// because its namespace is the enclosing test declaration. Both
+	// flags are syntactic: a lambda nested in either context still
+	// captures the same generated context.
+	inTest       bool
+	inTestHelper bool
 
 	// curTScope is the rigid-variable scope of the signature whose
 	// body is being checked — a nested annotation (a local `let`'s
@@ -917,18 +922,25 @@ func (c *checker) valOf(sym *resolve.Symbol, sp diag.Span) (types.Type, []types.
 	if c.hiddenDiag(sym, sp) {
 		return c.quietMeta(sp, fmt.Sprintf("the type of `%s`", sym.Name)), nil
 	}
-	if sym.Kind == resolve.KindBuiltin && !c.inTest &&
+	if sym.Kind == resolve.KindBuiltin &&
 		(sym.Name == "assert" || sym.Name == "assert_eq" || sym.Name == "snapshot") {
-		// assert/assert_eq compile to rt.Assert*(t, ...) — t is
-		// the *testing.T only a generated test function binds.
-		// The restriction is reported here rather than at
-		// lowering so a stray reference (a call, a partial
-		// application, a value-position name) gets a user
-		// diagnostic instead of an internal one; lowering keeps
-		// its own guard as the IR contract.
-		c.diags.Add(diag.Error("E0803",
-			fmt.Sprintf("`%s` may only be used inside a test block", sym.Name)).
-			At(sp).Set("builtin", sym.Name))
+		assertion := sym.Name != "snapshot"
+		allowed := c.inTest || (assertion && c.inTestHelper)
+		if !allowed {
+			// assert/assert_eq compile to rt.Assert*(t, ...) — t is
+			// the *testing.T a generated test function binds or a
+			// context-needing helper receives from its caller. The
+			// restriction is reported here rather than at lowering
+			// so a stray reference (a call, a partial application,
+			// a value-position name) gets a user diagnostic instead
+			// of an internal one; lowering keeps its own guard as
+			// the IR contract.
+			msg := fmt.Sprintf("`%s` may only be used inside a test block", sym.Name)
+			if assertion {
+				msg = fmt.Sprintf("`%s` may only be used inside a test block or test helper", sym.Name)
+			}
+			c.diags.Add(diag.Error("E0803", msg).At(sp).Set("builtin", sym.Name))
+		}
 	}
 	if sig, ok := c.sigOf(sym, sp); ok {
 		if _, local := c.vals[sym]; local && sym.Kind == resolve.KindVar {
@@ -1098,7 +1110,11 @@ func (c *checker) checkFnDecl(d *syntax.FnDecl) {
 	// lambda parameter, an ascription) resolves `a` to this
 	// declaration's own variable.
 	prevScope := c.curTScope
+	prevTestHelper := c.inTestHelper
 	c.curTScope = c.sigScope[sym]
+	if sym.TestOnly && sym.Kind == resolve.KindFunc {
+		c.inTestHelper = true
+	}
 	c.bounds = append(c.bounds, boundary{ret: sig.Ret, sp: d.Sp, goDepth: c.goDepth, kind: "fn"})
 	var body Expr
 	if d.Body != nil {
@@ -1110,6 +1126,7 @@ func (c *checker) checkFnDecl(d *syntax.FnDecl) {
 	}
 	c.bounds = c.bounds[:len(c.bounds)-1]
 	c.curTScope = prevScope
+	c.inTestHelper = prevTestHelper
 	fd := &FnDecl{
 		Sp:         d.Sp,
 		Sym:        sym,
@@ -1196,6 +1213,23 @@ func (c *checker) checkLetDecl(d *syntax.LetDecl) {
 	if annScope != nil {
 		c.curTScope = annScope
 	}
+	// A test-only `let f = fn ...` normally flips to a function
+	// declaration below, so it can use the same hidden test context
+	// as an `@test fn`. If a forward-referenced binding cannot flip
+	// and remains a package initializer, analyzeTestContexts rejects
+	// the context use there instead.
+	testLambdaHelper := false
+	if vp, ok := d.Pat.(*syntax.VarPat); ok {
+		if _, lambda := d.Value.(*syntax.Lambda); lambda {
+			if sym := c.declSym(vp.Name, resolve.KindVar); sym != nil && sym.TestOnly {
+				testLambdaHelper = true
+			}
+		}
+	}
+	prevTestHelper := c.inTestHelper
+	if testLambdaHelper {
+		c.inTestHelper = true
+	}
 	var val Expr
 	if d.Value != nil {
 		if d.Type != nil {
@@ -1208,6 +1242,7 @@ func (c *checker) checkLetDecl(d *syntax.LetDecl) {
 		val = &Lit{Base: baseOf(d.Sp, want), Kind: syntax.LitUnit}
 	}
 	c.curTScope = prevScope
+	c.inTestHelper = prevTestHelper
 	pat := c.checkPat(d.Pat, want)
 
 	// A let-bound name that is a syntactic value — and was not

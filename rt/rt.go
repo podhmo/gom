@@ -102,12 +102,14 @@ func bothEmptySlices(a, b any) bool {
 }
 
 // Assert is the body of the `assert cond` builtin used in test
-// blocks.
-func Assert(t *testing.T, cond bool) {
+// blocks and test helpers. The empty struct result is Gom's Unit,
+// so a helper may put the assertion in tail position.
+func Assert(t *testing.T, cond bool) struct{} {
 	t.Helper()
 	if !cond {
-		t.Error("gom: assertion failed")
+		t.Error(AppendAssertionCallers("gom: assertion failed"))
 	}
+	return struct{}{}
 }
 
 // ShowError renders a GoError value inside a generated display

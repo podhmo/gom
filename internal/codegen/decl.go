@@ -63,6 +63,16 @@ func (g *gen) funcDecl(d *core.FuncDecl) {
 	g.raw("func " + g.symName(d.Sym))
 	g.typeParams(d.TypeParams)
 	g.raw("(")
+	if d.Sym != nil && d.Sym.TestContext {
+		// A context-needing test helper's hidden first parameter is
+		// implementation-only: its Gom type and Core signature keep
+		// the user-declared parameters. The fixed name is reserved
+		// during declaration indexing so user binders cannot collide.
+		g.raw("gomTestT *" + g.pkgQual("testing") + "T")
+		if len(d.Fn.Params) > 0 {
+			g.raw(", ")
+		}
+	}
 	g.paramsFlat(d.Fn.Params)
 	g.raw(") ")
 	g.resultSig(d.Fn.ResidualType(), d.Fn.Body)
@@ -73,7 +83,12 @@ func (g *gen) funcDecl(d *core.FuncDecl) {
 			g.nl()
 		}
 	}
+	savedTName := g.testTName
+	if d.Sym != nil && d.Sym.TestContext {
+		g.testTName = "gomTestT"
+	}
 	g.funcBody(d.Fn, ret)
+	g.testTName = savedTName
 	g.close()
 	g.nl()
 	if d.Method {
@@ -574,8 +589,10 @@ func (g *gen) testDecl(d *core.TestDecl) string {
 	g.open()
 	savedT := g.testFn
 	savedTestName := g.testDeclName
+	savedTName := g.testTName
 	g.testFn = d.Fn
 	g.testDeclName = d.Name
+	g.testTName = "t"
 	res := d.Fn.ResidualType()
 	if isResultCon(res) && !g.localT["Result"] {
 		r := g.fresh("r")
@@ -596,6 +613,7 @@ func (g *gen) testDecl(d *core.TestDecl) string {
 	}
 	g.testFn = savedT
 	g.testDeclName = savedTestName
+	g.testTName = savedTName
 	g.close()
 	g.nl()
 	return name

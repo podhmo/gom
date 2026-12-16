@@ -153,6 +153,171 @@ func TestTestEmitsStream(t *testing.T) {
 	}
 }
 
+// TestTestHelperAssertionPassingShapes: helper assertions compile and
+// pass through direct calls, nested helpers, partial application, a
+// function value, a table-driven loop, and a Result-returning helper.
+func TestTestHelperAssertionPassingShapes(t *testing.T) {
+	if testing.Short() {
+		t.Skip("runs the real go toolchain")
+	}
+
+	t.Parallel()
+
+	haveGo(t)
+	dir := writeFiles(t, map[string]string{
+		"helper_test.gom": `package main
+
+fn check_case (input: Int) (want: Int) -> Unit = {
+  assert_eq input want
+  assert (input == want)
+}
+
+fn check_nested (input: Int) -> Unit =
+  check_case input input
+
+fn check_one () -> Result Unit String = {
+  assert_eq 1 1
+  Ok ()
+}
+
+fn make_check (input: Int) -> (Int -> Unit) =
+  check_case input
+
+fn check_collision (gom_test_t: Int) -> Unit =
+  assert (gom_test_t == 8)
+
+fn check_id (x: a) -> a = {
+  assert true
+  x
+}
+
+let check_lambda = fn (x: Int) -> {
+  assert_eq x x
+}
+
+fn assert_value () -> (Bool -> Unit) = assert
+`,
+		"m.gom": `package main
+
+test "uses helpers" {
+  check_case 1 1
+  check_nested 2
+  let check3 = make_check 3
+  check3 3
+  let check6 = check_case 6
+  check6 6
+  let nested_value = check_nested
+  nested_value 7
+  check_collision 8
+  assert_eq (check_id 9) 9
+  check_lambda 10
+  let av = assert_value ()
+  av true
+  for (input, want) in [(4, 4), (5, 5)] {
+    check_case input want
+  }
+}
+
+test "result helper" {
+  try check_one ()
+  Ok ()
+}
+`})
+	testModule(t, dir)
+
+	code, out, errout := invoke("test", dir)
+	if errout != "" {
+		t.Fatalf("stderr = %q", errout)
+	}
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0; out=%q", code, out)
+	}
+	sum := lastSummary(t, out)
+	tc, _ := sum["tests"].(map[string]any)
+	if tc["run"] != float64(2) || tc["failed"] != float64(0) || sum["ok"] != true {
+		t.Fatalf("unexpected summary: %v\nout=%s", sum, out)
+	}
+}
+
+// TestTestHelperAssertionCallerChain: an assertion inside nested
+// @test helpers reports the helper assertion line as testing's primary
+// position and carries the helper-call chain back to the test block.
+func TestTestHelperAssertionCallerChain(t *testing.T) {
+	if testing.Short() {
+		t.Skip("runs the real go toolchain")
+	}
+
+	t.Parallel()
+
+	haveGo(t)
+	dir := writeFiles(t, map[string]string{"m.gom": `package main
+
+@test
+fn check_case (input: Int) (want: Int) -> Unit = {
+  assert_eq input want
+}
+
+@test
+fn check_nested (input: Int) -> Unit =
+  check_case input (input + 1)
+
+test "uses helper" {
+  check_nested 2
+}
+
+@test
+fn check_condition (input: Int) -> Unit = {
+  assert (input == 2)
+}
+
+test "uses assert helper" {
+  check_condition 3
+}
+`})
+	testModule(t, dir)
+
+	code, out, errout := invoke("test", filepath.Join(dir, "m.gom"))
+	if errout != "" {
+		t.Fatalf("stderr = %q", errout)
+	}
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1 (the helper assertion fails); out=%q", code, out)
+	}
+	lines := jsonLines(t, out)
+	failures := map[string]string{}
+	for _, l := range lines {
+		if l["kind"] == "test" && l["ok"] == false {
+			name, _ := l["name"].(string)
+			output, _ := l["output"].(string)
+			failures[name] = output
+		}
+	}
+	for name, wants := range map[string][]string{
+		"uses helper": {
+			"m.gom:5: gom: assertion failed:",
+			"called from:",
+			"m.gom:10",
+			"m.gom:13",
+		},
+		"uses assert helper": {
+			"m.gom:18: gom: assertion failed",
+			"called from:",
+			"m.gom:22",
+		},
+	} {
+		output, ok := failures[name]
+		if !ok {
+			t.Errorf("failing helper test %q missing: %v", name, lines)
+			continue
+		}
+		for _, want := range wants {
+			if !strings.Contains(output, want) {
+				t.Errorf("%s failure output lacks %q:\n%s", name, want, output)
+			}
+		}
+	}
+}
+
 // TestTestMissingGoSumDiagnostic: a clean consumer module's first
 // `gom test` cannot compile rt/testutil until go-cmp's checksum is
 // present. The diagnostic must lift Go's indented remediation into

@@ -1,0 +1,11 @@
+package ex
+
+@test
+fn check_case (input: Int) (want: Int) -> Unit = assert_eq input want
+
+@test
+let check1 = check_case 1
+
+test "uses fixture" {
+  check1 1
+}
