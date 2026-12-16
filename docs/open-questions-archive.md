@@ -22,6 +22,7 @@
 ### Go 相互運用 / generated Go API
 
 - [x] `extern go` overrideのscope — **決着**: signature viewはpackage unitで共有し、import aliasだけをfile-localに残す。重複overrideは同じ綴りでもE0202とする（wave103 lane A1、[decision](decisions/2026-12-16-extern-go-package-unit-scope.md)、[検証](sketch/2026-12-16-wave103-lane-a1-extern-shared-verify.md)）。file-local明記（A2）は不採択
+- [x] unnamed compositeからnamed Go collection typeへの推論・conversion — **決着**: unnamed `Go.Slice`/`Go.Map`とunderlying全体の一致するnamed Go collection typeを値位置でimplicit conversionする。reverse directionも対象、container covarianceは入れず、method-bearing collectionはcollectionのデータ表現として対象とし、interface expected typeへの連鎖はしない（wave103 lane C1、[decision](decisions/2026-12-16-named-collection-implicit-conversion.md)、[検証](sketch/2026-12-16-wave103-lane-c1-named-collection-conv-verify.md)）。explicit `Go.conv`方針（C2）は不採択
 
 ### ツール
 

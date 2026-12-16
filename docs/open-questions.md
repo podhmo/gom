@@ -12,7 +12,6 @@
 - format/string assemblyの導線 — interpolation済み文字列を`fmt.Fprintf`へ渡すとvet由来E0001になり、初心者は`fmt.Fprint`へ退避する必要がある。言語側のformat機能、guideでのprintf-style注意、vet診断の翻訳のどこで扱うかは未決（[観測](sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
 - imported Go named scalarのoperator/conversion ergonomics — `token.Pos`などの大小比較や算術に`Go.conv`が必要で、position-heavyなcodeではnoiseが大きい。underlying scalarが分かる場合にcomparison/arithmetic loweringを許すかは未決。`Char`↔`Int32`のv1明示変換方針とは分けて判断する（post-v0.1.0候補、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
 - 同じ値のstring literalを異なるescape spellingで書いた場合のpattern normalization — value側とpattern側はwave101 lane Aで同じdecode/requote経路になったが、`"\012"`のような同値literalをduplicate/exhaustiveness解析で同じものとして扱うかは未決。現行のpattern normalizationと独立に判断する（[lane A検証](sketch/2026-12-16-wave101-lane-a-dollar-escape-verify.md)）
-- unnamed compositeからnamed Go collection typeへの推論・conversion — `Go.Slice.empty ()` / `Go.Map.make ()`はraw unnamed collectionへ推論できるが、`sort.Float64Slice`や`http.Header`を期待型に直接渡すとE0401/E0407で、現行はexplicit `Go.conv`。defined func typeではwave102 lane D1でGo assignabilityに沿ったimplicit conversionを入れたが、collectionその他へ同じ方針を広げるかはwave103 lane C1としてimplicit conversion実装が採択された（逆方向のraw expected typeも対象、container covarianceは入れない）。 explicit `Go.conv`方針（C2）は不採択（[gom#670](https://github.com/podhmo/gom/issues/670)、[lane E1検証](sketch/2026-12-16-wave102-lane-e1-go-slice-empty-verify.md)、[PR #691 review](https://github.com/podhmo/gom/pull/691)）
 
 ### Go 相互運用 / generated Go API
 
