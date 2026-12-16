@@ -185,6 +185,16 @@ wrap; Gom values still box as before.
   `Go.fnN` rejects it, its methods work, and `Go.conv f : pkg.F`
   casts a `Go.FuncN` into it; that explicit conversion is also the
   way to satisfy a method interface.
+  Named Go slice/map types follow the same value-position
+  assignability for their whole underlying collection: a raw
+  `Go.Slice T` value converts implicitly to `type S []T`, and a raw
+  `Go.Map K V` to `type M map[K]V` (and back to the raw spelling).
+  Thus `Go.Slice.empty ()` can directly satisfy `sort.Float64Slice`
+  and `Go.Map.make ()` can directly satisfy `http.Header`. This also
+  applies to method-bearing collections, but not inside other type
+  constructors and never with element covariance or width conversion.
+  It does not chain into a method-interface expected type — bind the
+  named collection first or use `Go.conv` there.
   `Go.funcN` is deliberately narrower than "any thunk": only the
   supported `Result _ GoError` shapes remap to Go `(T, error)` results.
   Type variables inside an expected `Go.FuncN` parameter do participate

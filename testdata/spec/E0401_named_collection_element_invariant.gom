@@ -1,0 +1,8 @@
+package ex
+
+import go "sort"
+
+// Collection conversion does not introduce covariance or numeric
+// element conversion: []int64 is not assignable to []float64 in Go.
+
+fn bad (xs: Go.Slice Int) -> sort.Float64Slice = xs

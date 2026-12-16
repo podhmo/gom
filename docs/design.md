@@ -198,6 +198,8 @@ type-test implementability のように「不明」と「反証」を区別す�
 
 method-less な Go defined func typeの境界でも、raw `Go.FuncN` から nominal handle への適合は型付きASTへ残す。`conformExpr` は non-conversion `Ascribe` でexpected typeを運び、lowerはそのペアを `core.ConvNamed`（`pkg.F(x)`）へ落とす。Go call引数のようにascriptionを通らない経路では `goConvKindOf` が同じdirectionを `ConvNamed` と判定する。逆方向（named handleからraw `Go.FuncN`）もexplicitなexpected typeでは `(func(...))(x)` をemitしてCoreの静的型を合わせるが、Go call境界ではassignabilityで足りるためnodeを増やさない。container型そのものの比較はinvariantなので、この変換は値位置だけに閉じる（[decision](decisions/2026-12-16-defined-func-implicit-conversion.md)）。
 
+Named Go collection type（`type S []T` / `type M map[K]V`）にも同じ形を限定して広げる。goimport loaderはhandleのunderlyingからraw `Go.Slice`/`Go.Map` spellingを返し、checkerはraw↔named pairを値位置だけでunifyする。non-conversion `Ascribe`はlowerで `core.ConvNamed` になり、raw→namedは `pkg.S(x)` / `pkg.M(x)`、explicit contractのnamed→rawは `[]T(x)` / `map[K]V(x)` をemitする。Go call引数では `goConvKindOf` がraw→namedを同じくconversion、named→rawをassignability pass-throughと判定する。collection要素・key・valueはinvariantで、interface expected typeへの連鎖はない。func型とは違いmethod-bearing collectionも対象とする — `sort.Float64Slice` / `net/http.Header` が主要な利用例であり、method-bearingを外すとempty collectionのdirect inferenceが成立しないためである（[decision](decisions/2026-12-16-named-collection-implicit-conversion.md)）。
+
 検証と範囲は [HTTP boundary](sketch/2026-11-03-go-http-boundary-verification.md)、決定は [Go interface assignment and fields](decisions/2026-11-03-go-interface-assignment-and-fields.md)。
 
 ### 2.6 Builtin type identity

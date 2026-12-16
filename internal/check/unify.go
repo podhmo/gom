@@ -1031,6 +1031,20 @@ func (c *checker) unify(want, got types.Type, sp diag.Span) bool {
 			return c.unifySub(w, fn, sp)
 		}
 	}
+	// A named Go slice/map and its raw `Go.Slice`/`Go.Map` spelling
+	// are assignable in either direction in Go. Expand only across
+	// the named/raw pair so element types stay invariant and two
+	// distinct named collections never unify with each other.
+	if isRawCollectionCon(g) {
+		if raw, ok := c.collectionOfNamed(w); ok {
+			return c.unifySub(raw, g, sp)
+		}
+	}
+	if isRawCollectionCon(w) {
+		if raw, ok := c.collectionOfNamed(g); ok {
+			return c.unifySub(w, raw, sp)
+		}
+	}
 	return c.unifySub(w, g, sp)
 }
 
@@ -1042,6 +1056,14 @@ func isFuncNCon(t types.Type) bool {
 	}
 	_, ok = goFuncTypeArity(cn.Name)
 	return ok
+}
+
+// isRawCollectionCon reports whether t is an unnamed `Go.Slice` or
+// `Go.Map` constructor type — the raw collection spelling a named Go
+// collection can assign with at a value position.
+func isRawCollectionCon(t types.Type) bool {
+	cn, ok := t.(*types.Con)
+	return ok && cn.Qual == "Go" && (cn.Name == "Slice" || cn.Name == "Map")
 }
 
 // unifySub unifies inside the parameters of a composite type — a Con
@@ -1873,6 +1895,15 @@ func (c *checker) unifyErr(want, got types.Type, sp diag.Span) bool {
 func (c *checker) funcNOfNamed(t types.Type) (types.Type, bool) {
 	if src, ok := c.src.(FuncNSource); ok {
 		return src.FuncNOfNamed(t)
+	}
+	return nil, false
+}
+
+// collectionOfNamed forwards the named/raw collection equivalence to
+// the first signature source that can answer it (see CollectionSource).
+func (c *checker) collectionOfNamed(t types.Type) (types.Type, bool) {
+	if src, ok := c.src.(CollectionSource); ok {
+		return src.CollectionOfNamed(t)
 	}
 	return nil, false
 }

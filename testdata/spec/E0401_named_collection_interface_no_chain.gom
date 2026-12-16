@@ -1,0 +1,9 @@
+package ex
+
+import go "sort"
+
+// A raw unnamed slice does not become a named collection merely
+// because that named collection would satisfy the interface expected
+// type. Interface conversion does not chain through this rule.
+
+fn bad (xs: Go.Slice Float) -> Unit = ignore (sort.Sort xs)

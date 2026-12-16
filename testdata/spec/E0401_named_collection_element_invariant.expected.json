@@ -1,0 +1,45 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Float, got Int",
+      "span": {
+        "file": "E0401_named_collection_element_invariant.gom",
+        "start": {
+          "line": 8,
+          "col": 50,
+          "offset": 215
+        },
+        "end": {
+          "line": 8,
+          "col": 52,
+          "offset": 217
+        }
+      },
+      "data": {
+        "actual": "Int",
+        "expected": "Float"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "E0401_named_collection_element_invariant.gom",
+            "start": {
+              "line": 8,
+              "col": 30,
+              "offset": 195
+            },
+            "end": {
+              "line": 8,
+              "col": 47,
+              "offset": 212
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected sort.Interface, got Go.Slice Float",
+      "span": {
+        "file": "E0401_named_collection_interface_no_chain.gom",
+        "start": {
+          "line": 9,
+          "col": 57,
+          "offset": 286
+        },
+        "end": {
+          "line": 9,
+          "col": 59,
+          "offset": 288
+        }
+      },
+      "data": {
+        "actual": "Go.Slice Float",
+        "expected": "sort.Interface"
+      }
+    }
+  ]
+}

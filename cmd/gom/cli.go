@@ -130,7 +130,7 @@ func compileOptions(in input, checkOnly bool, seen *depSeen, gl *goimport.Loader
 		Sigs:              ml,
 		Modules:           mods,
 		ImportableModules: gomimport.StdlibModulePaths(),
-		Lower:             &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncType: ml.FuncTypeOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
+		Lower:             &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncType: ml.FuncTypeOf, FuncNOfNamed: ml.FuncNOfNamed, CollectionOfNamed: ml.CollectionOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
 		Exports:           iface.ExportNames,
 		AbstractTypes:     iface.AbstractNames,
 		SelfImportPath:    ml.EntryPath(),
