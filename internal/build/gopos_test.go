@@ -7,12 +7,14 @@ package build_test
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/podhmo/gom/internal/build"
 	"github.com/podhmo/gom/internal/diag"
+	"github.com/podhmo/gom/internal/testbin"
 )
 
 const gposSrc = `package m
@@ -342,17 +344,102 @@ func TestGoToolDiagnosticsNonConstantFormatNote(t *testing.T) {
 	lines := []string{
 		"m.gom:5:8: non-constant format string in call to fmt.Fprintf",
 		"m.gom:6:8: non-constant format string in call to fmt.Printf",
+		"m.gom:7:8: non-constant format string in call to fmt.Sprintf",
+		"m.gom:8:8: non-constant format string in call to example.com/p.logf",
 	}
 	ds := build.GoToolDiagnostics(lines, "go vet", nil)
-	if len(ds) != 2 {
-		t.Fatalf("diagnostics = %d, want 2", len(ds))
+	if len(ds) != 4 {
+		t.Fatalf("diagnostics = %d, want 4", len(ds))
 	}
-	want := "use fmt.Fprint for an already-assembled string, or keep the format string constant and pass values as arguments"
-	if len(ds[0].Notes) != 1 || ds[0].Notes[0] != want {
-		t.Errorf("fmt.Fprintf notes = %#v", ds[0].Notes)
+	for i, want := range []string{
+		"use fmt.Fprint for an already-assembled string, or keep the format string constant and pass values as arguments",
+		"use fmt.Print for an already-assembled string, or keep the format string constant and pass values as arguments",
+		"use fmt.Sprint for an already-assembled string, or keep the format string constant and pass values as arguments",
+	} {
+		if len(ds[i].Notes) != 1 || ds[i].Notes[0] != want {
+			t.Errorf("%s notes = %#v, want %q", ds[i].Message, ds[i].Notes, want)
+		}
 	}
-	if len(ds[1].Notes) != 0 {
-		t.Errorf("fmt.Printf notes = %#v, want none in this narrow shape", ds[1].Notes)
+	if len(ds[3].Notes) != 0 {
+		t.Errorf("custom printf wrapper notes = %#v, want none", ds[3].Notes)
+	}
+}
+
+// TestGoToolDiagnosticsNonConstantFormatNoteRealVet pins the exact
+// message shapes against output produced by the installed go vet,
+// including the custom-wrapper shape that must stay noteless.
+func TestGoToolDiagnosticsNonConstantFormatNoteRealVet(t *testing.T) {
+	if testing.Short() {
+		t.Skip("go vet invocation")
+	}
+	gobin, err := exec.LookPath("go")
+	if err != nil {
+		t.Skip("go toolchain not found")
+	}
+	dir := t.TempDir()
+	files := map[string]string{
+		"go.mod": "module example.com/nonconst\n\ngo 1.27\n",
+		"main.go": `package main
+
+import (
+	"fmt"
+	"io"
+	"os"
+)
+
+func logf(format string, args ...any) {
+	fmt.Fprintf(io.Discard, format, args...)
+}
+
+func main() {
+	s := os.Args[0]
+	fmt.Printf(s)
+	fmt.Sprintf(s)
+	fmt.Fprintf(io.Discard, s)
+	logf(s)
+}
+`,
+	}
+	for name, src := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cmd := testbin.GoCommand(t, gobin, dir, os.Environ(), ".", "vet", "./...")
+	output, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("go vet unexpectedly succeeded:\n%s", output)
+	}
+	text := string(output)
+	messages := []string{
+		"non-constant format string in call to fmt.Printf",
+		"non-constant format string in call to fmt.Sprintf",
+		"non-constant format string in call to fmt.Fprintf",
+		"non-constant format string in call to example.com/nonconst.logf",
+	}
+	for _, msg := range messages {
+		if !strings.Contains(text, msg) {
+			t.Fatalf("go vet output missing %q:\n%s", msg, text)
+		}
+	}
+
+	lines := strings.Split(strings.TrimRight(text, "\n"), "\n")
+	ds := build.GoToolDiagnostics(lines, "go vet", nil)
+	notes := map[string][]string{}
+	for _, d := range ds {
+		notes[d.Message] = d.Notes
+	}
+	for msg, want := range map[string]string{
+		"non-constant format string in call to fmt.Printf":  "use fmt.Print for an already-assembled string, or keep the format string constant and pass values as arguments",
+		"non-constant format string in call to fmt.Sprintf": "use fmt.Sprint for an already-assembled string, or keep the format string constant and pass values as arguments",
+		"non-constant format string in call to fmt.Fprintf": "use fmt.Fprint for an already-assembled string, or keep the format string constant and pass values as arguments",
+	} {
+		if got := notes[msg]; len(got) != 1 || got[0] != want {
+			t.Errorf("%s notes = %#v, want %q", msg, got, want)
+		}
+	}
+	if got := notes["non-constant format string in call to example.com/nonconst.logf"]; len(got) != 0 {
+		t.Errorf("custom printf wrapper notes = %#v, want none", got)
 	}
 }
 

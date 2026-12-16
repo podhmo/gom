@@ -446,6 +446,7 @@
 | [newline-concept-catalog-replacement](2026-12-16-newline-concept-catalog-replacement.md) | newline-and-block-separationをrecord-spread-argumentsと入れ替えてconcept catalogへ入れる | 採用（wave106 lane E実装、[検証](../sketch/2026-12-16-wave106-lane-e-newline-concept-verify.md)） |
 | [nil-and-empty-values-concept](2026-12-16-nil-and-empty-values-concept.md) | `nil-and-empty-values` conceptをcatalogへ追加する | 採用（wave105 lane B1実装、[検証](../sketch/2026-12-16-wave105-lane-b1-nil-empty-concept-verify.md)） |
 | [nonconstant-format-e0001-note](2026-12-16-nonconstant-format-e0001-note.md) | non-constant format stringのE0001へfmt.Fprint/constant format noteを付ける | adopted |
+| [nonconstant-format-note-expansion](2026-12-16-nonconstant-format-note-expansion.md) | non-constant format noteをfmt.Printf/fmt.Sprintfへcounterpart付きで拡大する | 採用（wave106 lane F実装、[検証](../sketch/2026-12-16-wave106-lane-f-format-note-verify.md)） |
 | [ordinary-assertions-test-only](2026-12-16-ordinary-assertions-test-only.md) | ordinary codeのassertionはtest-onlyのまま禁止する | 採用（wave103 lane B1決定、[検証](../sketch/2026-12-16-wave103-lane-b1-ordinary-assertions-verify.md)） |
 | [output-relative-line-path](2026-12-16-output-relative-line-path.md) | generated Go の `//line` path を generated file 基準の relative path にする | 採用（wave102 lane A実装、[検証](../sketch/2026-12-16-wave102-lane-a-linepath-verify.md)） |
 | [test-extern-override-visibility](2026-12-16-test-extern-override-visibility.md) | `_test.gom`のextern overrideはtest-only参照へ限定する | 採用（wave105 lane G実装、[検証](../sketch/2026-12-16-wave105-lane-g-test-extern-visibility-verify.md)） |
