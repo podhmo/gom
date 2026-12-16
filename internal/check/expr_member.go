@@ -9,6 +9,14 @@ import (
 	"github.com/podhmo/gom/internal/types"
 )
 
+// newMemberExpr builds the common shape of a member selection: the
+// node spans the whole access, the selector keeps its own precise
+// token, and non-field members start without a payload index. The
+// field-access paths adjust Index, Ctor or GoFieldType afterward.
+func newMemberExpr(e *syntax.Select, typ types.Type, recv Expr, sym *resolve.Symbol, targs []types.Type) *MemberExpr {
+	return &MemberExpr{Base: baseOf(e.Sp, typ), Recv: recv, Sel: e.Sel, Sym: sym, Index: -1, TypeArgs: targs}
+}
+
 // checkSelect types member access: module member selection, record
 // and variant field access, constructor selection (`pkg.V`), and Go
 // method and field selection.
@@ -24,7 +32,7 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 				// checked without cascading a second diagnostic here.
 				recv := &Var{Base: baseOf(id.Sp, c.untypedMeta()), Sym: msym}
 				typ := c.quietMeta(e.Sp, fmt.Sprintf("the type of `%s.%s`", id.Name, nameOfSel(sel, e.Sel)))
-				return &MemberExpr{Base: baseOf(e.Sp, typ), Recv: recv, Sel: e.Sel, Sym: nil, Index: -1}
+				return newMemberExpr(e, typ, recv, nil, nil)
 			}
 			recv := &Var{Base: baseOf(id.Sp, c.untypedMeta()), Sym: msym}
 			var typ types.Type
@@ -91,7 +99,7 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 					targs = ctorADTArgs(typ)
 				}
 			}
-			return &MemberExpr{Base: baseOf(e.Sp, typ), Recv: recv, Sel: e.Sel, Sym: sel, Index: -1, TypeArgs: targs}
+			return newMemberExpr(e, typ, recv, sel, targs)
 		}
 	}
 
@@ -138,14 +146,14 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 				At(e.Sel.Sp).Set("type", rt))
 		}
 		mtyp, mtargs := c.valOf(sel, e.Sel.Sp)
-		return &MemberExpr{Base: baseOf(e.Sp, mtyp), Recv: recv, Sel: e.Sel, Sym: sel, Index: -1, TypeArgs: mtargs}
+		return newMemberExpr(e, mtyp, recv, sel, mtargs)
 	}
 	// A constructor selected through a type or package (`Option.Some`
 	// with the receiver already resolved); the callee checker picks
 	// it up by symbol.
 	if sel != nil && sel.Kind == resolve.KindCtor {
 		ctyp, _ := c.valOf(sel, e.Sel.Sp)
-		return &MemberExpr{Base: baseOf(e.Sp, ctyp), Recv: recv, Sel: e.Sel, Sym: sel, Index: -1, TypeArgs: ctorADTArgs(ctyp)}
+		return newMemberExpr(e, ctyp, recv, sel, ctorADTArgs(ctyp))
 	}
 	// A member of a `Go`-namespace type's operation table
 	// (`Go.Map.make`): resolve reached the symbol through the type's
@@ -154,7 +162,7 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 	// from the member's signature like a constructor would.
 	if sel != nil && namespaceRecv(recv) {
 		typ, targs := c.valOf(sel, e.Sel.Sp)
-		return &MemberExpr{Base: baseOf(e.Sp, typ), Recv: recv, Sel: e.Sel, Sym: sel, Index: -1, TypeArgs: targs}
+		return newMemberExpr(e, typ, recv, sel, targs)
 	}
 	// Field access on a declared record or a variant's uniquely named
 	// payload slot. The owning variant of a sum selection goes on
@@ -166,24 +174,30 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 		if owner != nil {
 			ctor = owner.sym
 		}
-		return &MemberExpr{Base: baseOf(e.Sp, typ), Recv: recv, Sel: e.Sel, Sym: fi.sym, Index: fi.index, Ctor: ctor}
+		me := newMemberExpr(e, typ, recv, fi.sym, nil)
+		me.Index = fi.index
+		me.Ctor = ctor
+		return me
 	}
 	// A field symbol the resolver bound but the declared-type tables
 	// cannot place — a Go struct field or an imported record field
 	// (both carry signatures in the SignatureSource).
 	if sel != nil && sel.Kind == resolve.KindField {
 		ftyp, ftargs := c.valOf(sel, e.Sel.Sp)
-		return &MemberExpr{Base: baseOf(e.Sp, ftyp), Recv: recv, Sel: e.Sel, Sym: sel, Index: -1, TypeArgs: ftargs}
+		return newMemberExpr(e, ftyp, recv, sel, ftargs)
 	}
 	// A method selected on a Go-typed receiver that the resolver
 	// could not see: the SignatureSource's optional MethodSource
 	// looks the name up in the named type's method set (P1-9).
 	if sel == nil {
 		if field, typ, raw, ok := c.goFieldOf(recv.Type(), selName, e.Sel.Sp); ok {
-			return &MemberExpr{Base: baseOf(e.Sp, typ), Recv: recv, Sel: e.Sel, Sym: field, Index: 0, GoFieldType: raw}
+			me := newMemberExpr(e, typ, recv, field, nil)
+			me.Index = 0
+			me.GoFieldType = raw
+			return me
 		}
 		if msym, typ, mtargs, ok := c.methodOf(recv.Type(), selName, e.Sel.Sp); ok {
-			return &MemberExpr{Base: baseOf(e.Sp, typ), Recv: recv, Sel: e.Sel, Sym: msym, Index: -1, TypeArgs: mtargs}
+			return newMemberExpr(e, typ, recv, msym, mtargs)
 		}
 	}
 	if sel == nil && namespaceRecv(recv) {
@@ -191,7 +205,7 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 		// `Shape.Circl` in expression position) is owned by resolution.
 		// The namespace receiver is not a value whose type can later
 		// solve, so deferral would only mint an unanswerable meta.
-		return &MemberExpr{Base: baseOf(e.Sp, c.quietMeta(e.Sp, fmt.Sprintf("the type of `.%s`", selName))), Recv: recv, Sel: e.Sel, Sym: sel, Index: -1}
+		return newMemberExpr(e, c.quietMeta(e.Sp, fmt.Sprintf("the type of `.%s`", selName)), recv, sel, nil)
 	}
 	if hasUnsolvedMeta(recv.Type()) {
 		// The receiver's type is still unknown — either a bare meta
@@ -209,7 +223,7 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 				c.markQuiet(mt)
 			}
 		})
-		me := &MemberExpr{Base: baseOf(e.Sp, mt), Recv: recv, Sel: e.Sel, Sym: sel, Index: -1}
+		me := newMemberExpr(e, mt, recv, sel, nil)
 		if c.resolvedMemberTypes == nil {
 			c.resolvedMemberTypes = map[*MemberExpr]types.Type{}
 		}
@@ -221,7 +235,7 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 	c.diags.Add(diag.Error("E0401",
 		fmt.Sprintf("%s has no field or method `%s`", rtd, selName)).
 		At(e.Sel.Sp).Set("type", rtd).Set("member", selName))
-	return &MemberExpr{Base: baseOf(e.Sp, c.quietMeta(e.Sp, fmt.Sprintf("the type of `.%s`", selName))), Recv: recv, Sel: e.Sel, Sym: sel, Index: -1}
+	return newMemberExpr(e, c.quietMeta(e.Sp, fmt.Sprintf("the type of `.%s`", selName)), recv, sel, nil)
 }
 
 // namespaceRecv reports whether a select's receiver stands for a
