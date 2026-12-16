@@ -12,6 +12,21 @@ type Float64s []float64
 // StringMap is a method-less named map.
 type StringMap map[string][]string
 
+// BearingFloats is a method-bearing named slice — the extern signature
+// view must apply the same collection equivalence as ordinary value
+// positions instead of special-casing method-less types.
+type BearingFloats []float64
+
+// Len keeps BearingFloats method-bearing without importing a larger
+// interface-shaped fixture.
+func (xs BearingFloats) Len() int { return len(xs) }
+
+// MakeRawBearingFloats returns the raw underlying of BearingFloats.
+func MakeRawBearingFloats() []float64 { return []float64{} }
+
+// TakeBearingFloats consumes a method-bearing named slice.
+func TakeBearingFloats(xs BearingFloats) int64 { return int64(len(xs)) }
+
 // TakeFloat64s consumes a method-less named slice.
 func TakeFloat64s(xs Float64s) int64 { return int64(len(xs)) }
 

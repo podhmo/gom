@@ -1,0 +1,29 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0509",
+      "severity": "error",
+      "message": "extern `fn TakeStringMap` declares parameter 0 as Go.Map String String, but `github.com/podhmo/gom/testdata/goiface.TakeStringMap` takes github.com/podhmo/gom/testdata/goiface.StringMap",
+      "span": {
+        "file": "E0509_extern_named_collection_invariant.gom",
+        "start": {
+          "line": 8,
+          "col": 3,
+          "offset": 262
+        },
+        "end": {
+          "line": 8,
+          "col": 52,
+          "offset": 311
+        }
+      },
+      "data": {
+        "declared": "Go.Map String String -> Int",
+        "extern": "TakeStringMap",
+        "go": "func(m github.com/podhmo/gom/testdata/goiface.StringMap) int64",
+        "member": "github.com/podhmo/gom/testdata/goiface.TakeStringMap"
+      }
+    }
+  ]
+}
