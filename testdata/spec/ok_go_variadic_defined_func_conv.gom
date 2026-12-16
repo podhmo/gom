@@ -2,8 +2,9 @@ package ex
 
 import go "github.com/podhmo/gom/testdata/goiface"
 
-// gom#668 workaround: the raw func result is explicitly converted to
-// the defined function type a variadic option parameter expects.
+// The former gom#668 workaround remains accepted: explicit `Go.conv`
+// to the defined function type is valid even though it is no longer
+// needed for this variadic option parameter.
 fn make_client (client: Int) -> Result (Ptr goiface.Client) GoError = {
   let opt = Go.conv (goiface.WithHTTPClient client) : goiface.ClientOptionsFunc
   goiface.NewClient opt

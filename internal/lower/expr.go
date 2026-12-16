@@ -2,7 +2,6 @@ package lower
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/podhmo/gom/internal/check"
@@ -778,15 +777,16 @@ func (l *lowerer) goConvKindOf(from, to types.Type) (core.ConvKind, bool) {
 	if types.Equal(from, to) {
 		return 0, true
 	}
-	// A method-less named func handle and its `Go.FuncN` spell the
-	// same value — Go's assignability pairs them in either
-	// direction, so neither an extern's declared handle result nor
-	// a handle argument needs a conversion node.
+	// A method-less named func handle assigned to its raw `Go.FuncN`
+	// spelling is representation-assignable without a conversion. The
+	// reverse direction carries the named contract: emit the explicit
+	// Go type conversion so the generated declaration or argument has
+	// the handle's type, not merely a value assignable to it.
 	if fn, ok := l.funcNOfNamed(from); ok && types.Equal(fn, to) {
 		return 0, true
 	}
 	if fn, ok := l.funcNOfNamed(to); ok && types.Equal(from, fn) {
-		return 0, true
+		return core.ConvNamed, true
 	}
 	if fc, fok := from.(*types.Con); fok && l.isOptionCon(fc) && len(fc.Args) == 1 &&
 		types.Equal(to, fc.Args[0]) {
@@ -979,25 +979,6 @@ func (l *lowerer) convGoArg(s *seq, sig GoSig, i int, a core.Atom, spreadArg boo
 		return a
 	}
 	if k == 0 {
-		if fn, ok := l.funcNOfNamed(pt); ok && types.Equal(at, fn) {
-			// A variadic parameter of a defined func type keeps the
-			// named handle inside its slice element, while factories
-			// often return the raw func type. Checker's handle/FuncN
-			// equivalence admits the value, but lowering has no
-			// implicit conversion node for it yet (gom#668). Reject
-			// with the explicit conversion instead of manufacturing
-			// the zero ConvKind the core validator would reject.
-			actual := l.diagType(at)
-			expected := l.diagType(pt)
-			d := diag.Error("E0516", fmt.Sprintf(
-				"implicit use of %s as defined function type %s is not supported yet; use `Go.conv <value> : %s`",
-				actual, expected, expected)).
-				At(a.Span()).
-				Set("actual_type", actual).
-				Set("expected_type", expected)
-			l.diags = append(l.diags, d)
-			return a
-		}
 		// Equal representations need no conversion node. The equal
 		// type and named-handle/FuncN direction handled above are
 		// the common cases; this is the same zero-kind contract
@@ -1066,23 +1047,6 @@ func goNativeArg(t types.Type) bool {
 	default:
 		panic("unreachable")
 	}
-}
-
-// diagType renders a boundary type the way the source file can spell
-// it: full type arguments stay visible, and a Go package's import path
-// is replaced by the file's local import name. The types themselves
-// intentionally carry path identity; this is only diagnostic display.
-func (l *lowerer) diagType(t types.Type) string {
-	s := types.Display(t, nil)
-	paths := make([]string, 0, len(l.goImportAliases))
-	for path := range l.goImportAliases {
-		paths = append(paths, path)
-	}
-	slices.SortFunc(paths, func(a, b string) int { return len(b) - len(a) })
-	for _, path := range paths {
-		s = strings.ReplaceAll(s, path+".", l.goImportAliases[path]+".")
-	}
-	return s
 }
 
 // convBoxSrc materializes a numeric atom before a ConvBoxAny: a bare
@@ -3584,6 +3548,12 @@ func (l *lowerer) ascribe(s *seq, e *check.Ascribe) core.Expr {
 		return &core.TryAs{Base: baseOf(e), X: l.atom(s, e.X), Target: target}
 	}
 	if !e.Conv {
+		if fn, ok := l.funcNOfNamed(e.Type()); ok && types.Equal(types.Chase(e.X.Type()), fn) {
+			return &core.Conv{Base: baseOf(e), Kind: core.ConvNamed, X: l.atom(s, e.X)}
+		}
+		if fn, ok := l.funcNOfNamed(e.X.Type()); ok && types.Equal(types.Chase(e.Type()), fn) {
+			return &core.Conv{Base: baseOf(e), Kind: core.ConvNamed, X: l.atom(s, e.X)}
+		}
 		return l.expr(s, e.X)
 	}
 	kind := l.convKind(e.X.Type(), e.Type())

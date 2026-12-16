@@ -119,7 +119,7 @@ func suiteOptionsWith(gl *goimport.Loader) *build.Options {
 	return gomstd.Apply(&build.Options{
 		Loader:        gl,
 		Sigs:          gl,
-		Lower:         &lower.Env{GoSig: gl.GoSigOf, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
+		Lower:         &lower.Env{GoSig: gl.GoSigOf, FuncNOfNamed: gl.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
 		Exports:       iface.ExportNames,
 		AbstractTypes: iface.AbstractNames,
 	})

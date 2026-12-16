@@ -1315,15 +1315,16 @@ is not.`,
 	{
 		Code:     "E0516",
 		Severity: SeverityError,
-		Title:    "unsupported implicit defined function type conversion",
+		Title:    "unsupported implicit defined function type conversion (retired)",
 		Phase:    PhaseLower,
-		Explanation: `A raw Go func value passed where a defined function type is
-required inside a container — commonly one element of a variadic
-option parameter — needs an implicit conversion that Gom does not
-currently implement. Convert the value explicitly with
-"Go.conv <value> : <defined function type>" instead. The implicit
-conversion itself is still an open language-design question. The
-diagnostic data carries "actual_type" and "expected_type".`,
+		Retired:  true,
+		Explanation: `This code was reserved for the former gap in which a raw Go
+func value could not implicitly reach a method-less defined function
+type inside a container — commonly one element of a variadic option
+parameter. It is retired and will never be reassigned: Gom now emits
+that implicit conversion. Method-bearing defined function types still
+use explicit "Go.conv <value> : <defined function type>"
+(decisions/2026-12-16-defined-func-implicit-conversion.md).`,
 	},
 	{
 		Code:     "E0601",

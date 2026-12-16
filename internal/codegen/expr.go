@@ -707,10 +707,12 @@ func (g *gen) conv(e *core.Conv) ast.Expr {
 	switch e.Kind {
 	case core.ConvNum, core.ConvNamed, core.ConvIface:
 		fun := g.goType(e.Type())
-		if _, isStar := fun.(*ast.StarExpr); isStar {
-			// `*T(x)` parses as a dereference — pointer targets
-			// (`type P = {p: Ptr Int}` peels to `Ptr Int`) need
-			// parens in call position.
+		switch fun.(type) {
+		case *ast.StarExpr, *ast.FuncType:
+			// `*T(x)` parses as a dereference, and `func(...)(x)`
+			// parses as a function literal followed by a call —
+			// pointer and unnamed func targets need parens in
+			// conversion position.
 			fun = &ast.ParenExpr{X: fun}
 		}
 		return &ast.CallExpr{Fun: fun, Args: []ast.Expr{x}}

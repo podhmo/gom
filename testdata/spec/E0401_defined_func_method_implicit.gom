@@ -1,0 +1,11 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// A method-bearing defined func type keeps its nominal identity. A
+// raw FuncN value does not implicitly acquire the method set.
+fn bad_annotation () -> goiface.Handler =
+  Go.func1 (fn (x: Int) -> x)
+
+fn bad_interface () -> Int =
+  goiface.TakeFirer (Go.func1 (fn (x: Int) -> x))

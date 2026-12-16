@@ -174,9 +174,17 @@ wrap; Gom values still box as before.
   A method-less named func type (`context.CancelFunc`,
   `fs.WalkDirFunc`) reads as its `Go.FuncN`, so `Go.fn0 stop` calls
   `WithCancel`'s stop directly and a `Go.func0` value feeds a named
-  param; a method-bearing one (`http.HandlerFunc`) stays a named
-  type — `Go.fnN` rejects it, its methods work, and `Go.conv f :
-  pkg.F` casts a `Go.FuncN` into it.
+  param. Where the nominal spelling survives inside a container —
+  commonly a variadic option element such as `opts ...OptionFunc` —
+  a raw `Go.FuncN` value converts implicitly at the value position
+  (arguments, annotations, record fields, returns). The reverse —
+  a method-less named func value at a raw `Go.FuncN` position —
+  also needs no user-written cast. This does not
+  make `[]func(...)` and `[]OptionFunc` the same type. A
+  method-bearing one (`http.HandlerFunc`) stays a named type —
+  `Go.fnN` rejects it, its methods work, and `Go.conv f : pkg.F`
+  casts a `Go.FuncN` into it; that explicit conversion is also the
+  way to satisfy a method interface.
   `Go.funcN` is deliberately narrower than "any thunk": only the
   supported `Result _ GoError` shapes remap to Go `(T, error)` results.
   Type variables inside an expected `Go.FuncN` parameter do participate
