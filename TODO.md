@@ -24,10 +24,10 @@
 
 ### compiler
 
-- [ ] **EXTERN-NAMED-COLLECTION-VIEW-1 named collection conversionをextern signature view照合へ繋ぐか決める**（依存: なし、wave106 lane Aとして採択）: extern result/parameter viewでもcollection equivalenceをcompatibleとしboundary conversionを生成するか、externはexact/raw spelling限定と明記するかをdecisionする。compatibleにする場合はresult/parameter双方、method-bearing collection、copy/ownership、E0509 fixtureをlane内で固定する（[prompts](docs/sketch/2026-12-16-wave106-prompts.md)）
-- [ ] **CONCEPT-ZERO-HIT-WARNING-1 concept search zero-hit warningを実装する**（依存: なし、wave106 lane Dとして採択）: `gom explain --search`が0件のとき、textで無言成功せず`no matching concepts`を出し、JSONでも0件であることをmachine-readableに出す。出力形はwarning diagnostic、summary拡張、text stderrのどれにするかlane内で決め、spec §12とCLI fixtureを同期する（[prompts](docs/sketch/2026-12-16-wave106-prompts.md)）
-- [ ] **CONCEPT-NEWLINE-CATALOG-1 `newline-and-block-separation` conceptのcatalog入替を決める**（依存: なし、wave106 lane Eとして採択）: `record-spread-arguments`を最初の比較対象にfrequency evidenceとstructural coverageを比較し、追加/入替/見送りをdecisionする。採用する場合はcatalog上限20を維持し、入替対象とevidence比較をdecision本文へ書く（[prompts](docs/sketch/2026-12-16-wave106-prompts.md)）
-- [ ] **FORMAT-E0001-NOTE-EXPAND-1 non-constant format noteを`fmt.Printf` / `fmt.Sprintf`へ拡大するか決める**（依存: なし、wave106 lane Fとして採択）: counterpart（`fmt.Print` / `fmt.Sprint`）込みでnoteを拡大するか、`fmt.Fprintf`限定を維持するかを決める。custom printf wrapperまでは広げず、message shape fixtureはgo vet実出力で固定する（[prompts](docs/sketch/2026-12-16-wave106-prompts.md)）
+- [x] **EXTERN-NAMED-COLLECTION-VIEW-1 named collection conversionをextern signature view照合へ繋ぐか決める**（依存: なし、wave106 lane Aとして採択）: extern result/parameter viewでもcollection equivalenceをcompatibleとしboundary conversionを生成するか、externはexact/raw spelling限定と明記するかをdecisionする。compatibleにする場合はresult/parameter双方、method-bearing collection、copy/ownership、E0509 fixtureをlane内で固定する（[prompts](docs/sketch/2026-12-16-wave106-prompts.md)）
+- [x] **CONCEPT-ZERO-HIT-WARNING-1 concept search zero-hit warningを実装する**（依存: なし、wave106 lane Dとして採択）: `gom explain --search`が0件のとき、textで無言成功せず`no matching concepts`を出し、JSONでも0件であることをmachine-readableに出す。出力形はwarning diagnostic、summary拡張、text stderrのどれにするかlane内で決め、spec §12とCLI fixtureを同期する（[prompts](docs/sketch/2026-12-16-wave106-prompts.md)）
+- [x] **CONCEPT-NEWLINE-CATALOG-1 `newline-and-block-separation` conceptのcatalog入替を決める**（依存: なし、wave106 lane Eとして採択）: `record-spread-arguments`を最初の比較対象にfrequency evidenceとstructural coverageを比較し、追加/入替/見送りをdecisionする。採用する場合はcatalog上限20を維持し、入替対象とevidence比較をdecision本文へ書く（[prompts](docs/sketch/2026-12-16-wave106-prompts.md)）
+- [x] **FORMAT-E0001-NOTE-EXPAND-1 non-constant format noteを`fmt.Printf` / `fmt.Sprintf`へ拡大するか決める**（依存: なし、wave106 lane Fとして採択）: counterpart（`fmt.Print` / `fmt.Sprint`）込みでnoteを拡大するか、`fmt.Fprintf`限定を維持するかを決める。custom printf wrapperまでは広げず、message shape fixtureはgo vet実出力で固定する（[prompts](docs/sketch/2026-12-16-wave106-prompts.md)）
 
 
 ### examples
