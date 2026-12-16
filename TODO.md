@@ -24,6 +24,8 @@
 
 ### compiler
 
+- [ ] **LIST-NAMED-COLLECTION-CHAIN-1 imported Go unnamed slice（`List`）からnamed Go collectionへのchain conversionを実装する**（依存: なし、wave104 lane A1として採択）: Go APIが返す`[]T`が`List T`に読まれる値を、`List`→`Go.Slice` materializationとnamed collection conversionのchainで`sort.Float64Slice`などのexpected typeへ置けるようにする。copy costとmutation ownership、container covariance禁止、interface chaining禁止の境界はlane内で固定し、explicit `Go.conv`経路は残す（[prompts](docs/sketch/2026-12-16-wave104-prompts.md)）
+- [ ] **DIAG-NAMED-COLLECTION-PROVENANCE-1 collection conversion mismatchのdiagnostic provenanceを改善する**（依存: なし、wave104 lane Bとして採択）: `Go.Slice Int`→`sort.Float64Slice` mismatchが`expected Float, got Int`だけになりcollection全体のexpected/actualが落ちる問題へ、E0401 message/data/noteのどこへconversion pathやcollection pairを出すか決めて最小改善する。generalなnested type mismatch redesignは入れない（[prompts](docs/sketch/2026-12-16-wave104-prompts.md)）
 
 
 
