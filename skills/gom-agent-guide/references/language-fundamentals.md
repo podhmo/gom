@@ -405,10 +405,13 @@ fn add_res (a: Int) (b: Int) -> Result Int String = Ok (a + b)
   nested helpers, partial application, function values, and
   table-driven loops. A helper assertion failure points at the
   assertion line and adds the caller chain under `called from:`.
-  Ordinary-code use is E0803. A `@test let f = fn ...` helper works
-  when the ordinary top-level lambda-let rule makes it a function;
-  other `@test let` initializers cannot capture a context-needing
-  helper (E0804).
+  Ordinary-code use is E0803: assertions are test oracles, not a
+  validation or error-handling form. Return `Result` for input/state
+  validation, keep `todo` for unfinished holes, and reserve panic for
+  contract failures at representation or Go boundaries. A
+  `@test let f = fn ...` helper works when the ordinary top-level
+  lambda-let rule makes it a function; other `@test let` initializers
+  cannot capture a context-needing helper (E0804).
 - `snapshot value key` stays test-block-only because its namespace is
   the enclosing test name. It records the value's display text in
   `__snapshot__/`; `gom test --update` / `-u` writes or refreshes it.

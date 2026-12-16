@@ -1,13 +1,16 @@
 # `assert`/`assert_eq` always emit `rt.Assert*(t, ...)` — `t` is undefined outside tests
 
-- 状態: 一部解決・意味論は未解決（2026-12-16 追記: `@test fn` /
-  `_test.gom` helper内の `assert`/`assert_eq` は caller のtest contextを
-  hidden parameterで受け取る形へ解決した。ordinary codeでassertionを
-  使えるようにするかという意味論は未解決のまま。
-  2026-11-04 追記: lowering が `test` ブロック外の
+- 状態: 解消（2026-12-16 — ordinary codeの `assert`/`assert_eq` は
+  test oracleの構文をerror handlingへ混ぜるため、E0803で禁止する
+  現行を仕様として確定した。validationは`Result`、未実装の穴は`todo`、
+  contract failureはGo boundaryのpanicに寄せる。
+  [decision](../decisions/2026-12-16-ordinary-assertions-test-only.md)。
+  `@test fn` / `_test.gom` helper内のassertionは別途
+  [test-helper decision](../decisions/2026-12-16-test-helper-assertions.md)
+  で解決済み。2026-11-04 追記: lowering が `test` ブロック外の
   `assert`/`assert_eq` を E0901 "may only be called inside a test
   block" と診断する暫定措置を入れた — 壊れた Go は出ないが、
-  `assert` が普通のコードで使えるかという意味論の決定は未解決のまま。
+  `assert` が普通のコードで使えるかという意味論の決定は未解決だった。
   2026-11-02 再追記: 制約自体は check 層の責務なので、型検査が
   呼び出し・値参照のどちらの用途も E0803 で報告するようになった。
   lowering のガードは IR 契約のバックストップとして残る）
@@ -37,9 +40,10 @@ reached, the output simply does not compile.
 - Until that constraint exists somewhere upstream, codegen's fixed
   table is a landmine: hand-built or mis-lowered IR compiles into
   broken Go with no diagnostic.
-- spec.md section 12 describes assertions as test syntax; whether
-  `assert` in ordinary code is a diagnostic is unwritten (related:
-  problems/unused-let-bindings, same class of missing lint rules).
+- spec.md section 11 now states that assertions are test oracles:
+  ordinary-code use is E0803, validation returns `Result`, unfinished
+  holes use `todo`, and contract failure stays at Go/representation
+  boundaries ([decision](../decisions/2026-12-16-ordinary-assertions-test-only.md)).
 - `@test fn` helpers historically hit the same gap. This part is
   resolved: context-needing test helpers now receive the caller's
   `*testing.T` through an implementation-only hidden parameter
@@ -54,7 +58,7 @@ reached, the output simply does not compile.
 
 ## 考えられる対応
 
-- Enforce "assertions only inside `test`" in `internal/check` and
-  keep codegen's `t`-emitting table as-is.
-- Or lower `assert`/`assert_eq` differently outside tests (e.g.
-  panic on failure), if spec wants them usable in ordinary code.
+- Resolved: enforce "assertions only inside test code" in
+  `internal/check` and keep codegen's `t`-emitting table as the IR
+  backstop. Lowering ordinary assertions as panic was rejected; see
+  [ordinary-assertions-test-only](../decisions/2026-12-16-ordinary-assertions-test-only.md).
