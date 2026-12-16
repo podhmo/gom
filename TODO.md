@@ -24,6 +24,10 @@
 
 ### compiler
 
+- [ ] **EXTERN-GO-SHARED-1 `extern go` overrideをpackage unitのsibling fileへ共有する**（依存: なし、wave103 lane A1として採択）: `extern go`で宣言したGo function signature viewを同じdirectory/package unitのsibling `.gom`でも使えるようにし、複数fileへのextern block複写をなくす。同一内容の重複overrideを許すか常にconflict diagnosticにするかはlane内で固定する。import aliasはfile-localのまま、signature viewだけをpackage unitへ登録し、same-package multi-file fixture、conflict fixture、spec/design/decision/guideを同期する（[gom#680](https://github.com/podhmo/gom/issues/680)、[prompts](docs/sketch/2026-12-16-wave103-prompts.md)）
+- [ ] **ASSERT-TESTONLY-DECISION-1 ordinary codeでのassertion禁止をdecisionしproblemを閉じる**（依存: なし、wave103 lane B1として採択）: ordinary codeの`assert`/`assert_eq`をE0803で禁止する現行を意図した仕様としてdecisionし、`assert`はtest semantic、ordinary codeのvalidationは`Result`返却、panic相当は`todo`やGo boundaryに寄せる語彙を固定する。spec/design/error explanation/problemを同期する。実装は現状維持（[problem](docs/problems/2026-11-02-assert-outside-test.md)、[prompts](docs/sketch/2026-12-16-wave103-prompts.md)）
+- [ ] **NAMED-COLLECTION-CONV-1 unnamed compositeからnamed collection typeへのimplicit conversionを実装する**（依存: なし、wave103 lane C1として採択）: wave102 lane D1のGo assignabilityに沿った値位置conversionをnamed slice/mapへ限定して広げ、`Go.Slice.empty ()` / `Go.Map.make ()`を`sort.Float64Slice` / `http.Header`の期待型へ直接渡せるようにする。逆方向のraw collection expected typeも対象。container covariance、method-bearing named collection、interface expected typeの境界はlane内で決める。direct expected-type inferenceとgenerated conversionをfixture化する（[prompts](docs/sketch/2026-12-16-wave103-prompts.md)）
+
 
 
 ### examples
