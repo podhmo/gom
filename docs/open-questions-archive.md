@@ -28,6 +28,7 @@
 
 ### ツール
 
+- [x] concept searchのzero-hit UX — **決着**: zero-hitはsuccessful queryのまま、JSON Lines summaryへ`concept_search.queries` / `concept_search.results`を追加し、textではstderrへ`gom explain: no matching concepts`を出す。warning diagnostic化や`ok:false`化は不採用（wave106 lane D、[decision](decisions/2026-12-16-explain-concept-search-zero-hit.md)、[検証](sketch/2026-12-16-wave106-lane-d-concept-zero-hit-verify.md)）
 - [x] `gom init`のtest dependency取得方針 — **決着**: `gom init`は`rt/testutil`/go-cmpを事前取得せず、`gom test`もgo.mod/go.sumを自動変更しない。初回testのmissing dependencyはwave101 lane Bのexact command diagnosticとdocs導線で回復する（wave103 lane D、[decision](decisions/2026-12-16-gom-init-test-dependency-resolution.md)、[監査](sketch/2026-12-16-wave103-lane-d-init-testdep-audit-verify.md)）
 - [x] 長い関数適用をdirectな`match` scrutineeに置いたときのformatter layoutをどうするか — **決着**: formatterは変えず、complex scrutineeを`let`で名付けるstyle rule（wave90 lane D、[decision](decisions/2026-12-05-complex-match-scrutinee-style.md)）。その後goast feedbackでfrictionが残ることが確認され、wave93 lane Fで再評価することが採択された（[prompts](sketch/2026-12-05-wave93-prompts.md)）
 - [x] generated Goの`//line` pathをinvocation cwd/argumentから独立させるか — **決着**: 最も近いGo module root基準のstable pathを採用（wave90 lane C、[decision](decisions/2026-12-05-generated-line-path-stability.md)）
