@@ -24,6 +24,10 @@
 
 ### compiler
 
+- [ ] **DIAG-APP-NEG-HINT-1 application precedence / negative literal diagnostic hintを実装する**（依存: なし、wave105 lane Aとして採択）: `Err e.Error ()`と`assert_eq ... -1`の2つのexact parse/type shapeに限定し、必要な括弧を示すdiagnostic hintまたはnoteを実装する。general precedence redesign、自動fixer、E0401 provenance全体の再設計は入れない（[prompts](docs/sketch/2026-12-16-wave105-prompts.md)）
+- [ ] **CONCEPT-NIL-EMPTY-1 `nil-and-empty-values` conceptをcatalogへ追加する**（依存: なし、wave105 lane B1として採択）: `gom explain --concept nil`の需要に対し、`nil` / `null` / `empty slice` / `nil slice` / `zero value`をaliasまたはkeywordとしてcanonical docsへ繋げる。zero-hit warningやsearch algorithm変更は入れない（[prompts](docs/sketch/2026-12-16-wave105-prompts.md)）
+- [ ] **EXTERN-TEST-OVERRIDE-SCOPE-1 `_test.gom` extern overrideのscope semanticsをdecisionし修正する**（依存: なし、wave105 lane Gとして採択）: externをtest-only fileで禁止する、override適用をtest-only fileからの参照へ限定する、package unitへ適用するならtest-only markerを外す、のどれにするかをdecisionし、最小修正とfixtureを入れる。test-only declaration一般やE0802の再設計は入れない（[gom#702](https://github.com/podhmo/gom/issues/702)、[prompts](docs/sketch/2026-12-16-wave105-prompts.md)）
+- [ ] **FORMAT-E0001-GUIDE-1 format/string assemblyのguide recipeとE0001 noteを実装する**（依存: なし、wave105 lane Eとして採択）: interpolation済み文字列を`fmt.Fprintf`へ渡すcaseについて、`fmt.Fprint`またはconstant format+argsをcanonical recipeとしてguideへ追加し、`non-constant format string`のexact shapeに限ってE0001へ同じ回避策のnoteを出す。言語側format機能やprintf-like stdlib helperは入れない（[prompts](docs/sketch/2026-12-16-wave105-prompts.md)）
 
 
 
