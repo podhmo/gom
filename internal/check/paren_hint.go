@@ -1,0 +1,139 @@
+package check
+
+import (
+	"github.com/podhmo/gom/internal/diag"
+	"github.com/podhmo/gom/internal/syntax"
+	"github.com/podhmo/gom/internal/types"
+)
+
+const (
+	selectorCallParenHint    = "the () after a selector argument belongs to the outer application; wrap the selector call in parentheses, for example f (x.M ())"
+	negativeLiteralParenHint = "a negative literal cannot start an application argument; wrap it in parentheses, for example f x (-1)"
+)
+
+type diagnosticNoteCtx struct {
+	sp   diag.Span
+	note string
+}
+
+func (c *checker) pushDiagnosticNote(sp diag.Span, note string) {
+	c.diagnosticNoteCtx = append(c.diagnosticNoteCtx, diagnosticNoteCtx{sp: sp, note: note})
+}
+
+func (c *checker) popDiagnosticNote() {
+	c.diagnosticNoteCtx = c.diagnosticNoteCtx[:len(c.diagnosticNoteCtx)-1]
+}
+
+func negativeLiteralApplicationShape(e *syntax.Binary) bool {
+	if e.Op != syntax.BinSub {
+		return false
+	}
+	if _, ok := e.X.(*syntax.Apply); !ok {
+		return false
+	}
+	// The mistake shape is a positive literal lexed immediately after
+	// the minus (`f x -1`). One byte is the operator; the other is the
+	// single separator before it. `f x - 1` stays ordinary subtraction.
+	if e.Y.Span().Start-e.X.Span().End != 2 {
+		return false
+	}
+	lit, ok := e.Y.(*syntax.Lit)
+	return ok && (lit.Kind == syntax.LitInt || lit.Kind == syntax.LitFloat)
+}
+
+func negativeLiteralTestBodyShape(body syntax.Expr) bool {
+	b, ok := body.(*syntax.Block)
+	if !ok || len(b.Stmts) == 0 {
+		return false
+	}
+	tail, ok := b.Stmts[len(b.Stmts)-1].(*syntax.Binary)
+	return ok && negativeLiteralApplicationShape(tail)
+}
+
+func negativeLiteralTypedBodyShape(body Expr) bool {
+	b, ok := body.(*Block)
+	if !ok || len(b.Stmts) == 0 {
+		return false
+	}
+	tail, ok := b.Stmts[len(b.Stmts)-1].(*Binary)
+	if !ok || tail.Op != syntax.BinSub {
+		return false
+	}
+	_, ok = types.Chase(tail.X.Type()).(*types.Func)
+	return ok
+}
+
+func typeContainsOrEqual(root, needle types.Type) bool {
+	if types.Equal(types.Chase(root), types.Chase(needle)) {
+		return true
+	}
+	return properTypeContains(root, needle)
+}
+
+func properTypeContains(root, needle types.Type) bool {
+	root = types.Chase(root)
+	if types.Equal(root, types.Chase(needle)) {
+		return false
+	}
+	switch t := root.(type) {
+	case *types.Var, *types.Meta:
+		return false
+	case *types.Con:
+		for _, a := range t.Args {
+			if typeContainsOrEqual(a, needle) {
+				return true
+			}
+		}
+		return false
+	case *types.Func:
+		for _, p := range t.Params {
+			if typeContainsOrEqual(p.Type, needle) {
+				return true
+			}
+		}
+		return typeContainsOrEqual(t.Ret, needle)
+	case *types.Tuple:
+		for _, e := range t.Elems {
+			if typeContainsOrEqual(e, needle) {
+				return true
+			}
+		}
+		return false
+	case *types.Go:
+		for _, a := range t.Args {
+			if typeContainsOrEqual(a, needle) {
+				return true
+			}
+		}
+		return false
+	default:
+		panic("unreachable")
+	}
+}
+
+func selectorZeroArgParenHintSpan(e *syntax.Apply, out *Apply, extraIdx []int, ret types.Type) (diag.Span, bool) {
+	if len(e.Args) != len(out.Args) {
+		return diag.Span{}, false
+	}
+	for _, idx := range extraIdx {
+		if idx <= 0 || idx >= len(e.Args) {
+			continue
+		}
+		lit, ok := e.Args[idx].Value.(*syntax.Lit)
+		if !ok || lit.Kind != syntax.LitUnit {
+			continue
+		}
+		if _, ok := e.Args[idx-1].Value.(*syntax.Select); !ok {
+			continue
+		}
+		fn, ok := types.Chase(out.Args[idx-1].Value.Type()).(*types.Func)
+		if !ok || len(fn.Params) != 0 {
+			continue
+		}
+		if !properTypeContains(ret, out.Args[idx-1].Value.Type()) {
+			continue
+		}
+		return e.Args[idx].Value.Span(), true
+	}
+	return diag.Span{}, false
+}

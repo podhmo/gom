@@ -42,13 +42,18 @@ type metaRec struct {
 	span diag.Span // where the meta was created (diagnostic site)
 	desc string    // what the meta stands for ("the operand of +")
 
-	num    bool // constrained to a built-in numeric type
-	ord    bool // constrained to an ordered type
-	eq     bool // must not contain functions or type variables
-	flo    bool // constrained to a floating-point type (Float literals)
-	intg   bool // constrained to an integral type (the `%` operator)
-	quiet  bool // another diagnostic already covers this meta — no E0407
-	silent bool // a failed expectation covers its unsolvedness — no E0407,
+	num  bool // constrained to a built-in numeric type
+	ord  bool // constrained to an ordered type
+	eq   bool // must not contain functions or type variables
+	flo  bool // constrained to a floating-point type (Float literals)
+	intg bool // constrained to an integral type (the `%` operator)
+	// negativeLiteralHint marks the result meta of the exact
+	// application-minus-positive-literal parse shape; if it solves to a
+	// function type, the numeric constraint failure carries the
+	// parenthesization note.
+	negativeLiteralHint bool
+	quiet               bool // another diagnostic already covers this meta — no E0407
+	silent              bool // a failed expectation covers its unsolvedness — no E0407,
 	//   but unlike quiet a later mismatch that mentions it still reports
 	dflt types.Type // default solution, or nil for "ask for an annotation"
 }
@@ -140,6 +145,7 @@ func mergeRec(dst, src *metaRec) {
 	dst.eq = dst.eq || src.eq
 	dst.flo = dst.flo || src.flo
 	dst.intg = dst.intg || src.intg
+	dst.negativeLiteralHint = dst.negativeLiteralHint || src.negativeLiteralHint
 	dst.quiet = dst.quiet || src.quiet
 	dst.silent = dst.silent || src.silent
 	if dst.dflt == nil {
@@ -234,7 +240,15 @@ func (c *checker) satisfies(r *metaRec, t types.Type, sp diag.Span) bool {
 	ord := isOrdered(t) || uOrd || (isGoNamed && (namedIntegral(kind) || namedFloat(kind))) ||
 		(uIsGoNamed && (namedIntegral(ukind) || namedFloat(ukind)))
 	if r.num && !num {
+		_, isFunc := types.Chase(t).(*types.Func)
+		withNote := r.negativeLiteralHint && isFunc
+		if withNote {
+			c.pushDiagnosticNote(sp, negativeLiteralParenHint)
+		}
 		c.mismatch(sp, "a numeric type", t)
+		if withNote {
+			c.popDiagnosticNote()
+		}
 		return false
 	}
 	if r.flo && !flo {
@@ -1467,6 +1481,12 @@ func (c *checker) mismatch(sp diag.Span, want, got any) {
 	}
 	d := diag.Error("E0401", fmt.Sprintf("type mismatch: expected %s, got %s", w, g)).
 		At(sp).Set("expected", w).Set("actual", g)
+	for i := len(c.diagnosticNoteCtx) - 1; i >= 0; i-- {
+		if c.diagnosticNoteCtx[i].sp == sp {
+			d = d.AddNote(c.diagnosticNoteCtx[i].note)
+			break
+		}
+	}
 	if len(c.collectionCtx) > 0 {
 		cx := c.collectionCtx[len(c.collectionCtx)-1]
 		cw, cg := types.Display(cx.want, name), types.Display(cx.got, name)

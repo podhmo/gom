@@ -1,0 +1,19 @@
+package ex
+
+fn const_neg () -> Int = 0 - 1
+
+test "negative argument" {
+  assert_eq (const_neg ()) -1
+}
+
+test "parenthesized negative argument" {
+  assert_eq (const_neg ()) (-1)
+}
+
+test "numeric subtraction" {
+  const_neg () -1
+}
+
+test "ordinary subtraction" {
+  assert_eq (const_neg ()) - 1
+}

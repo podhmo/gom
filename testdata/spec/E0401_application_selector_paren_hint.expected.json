@@ -1,0 +1,75 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0407",
+      "severity": "error",
+      "message": "type annotation required: the type argument for `a` could not be determined",
+      "span": {
+        "file": "E0401_application_selector_paren_hint.gom",
+        "start": {
+          "line": 3,
+          "col": 44,
+          "offset": 55
+        },
+        "end": {
+          "line": 3,
+          "col": 47,
+          "offset": 58
+        }
+      },
+      "data": {
+        "type": "?1"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Result ?1 ( -> String), got Unit -> ?2",
+      "span": {
+        "file": "E0401_application_selector_paren_hint.gom",
+        "start": {
+          "line": 3,
+          "col": 56,
+          "offset": 67
+        },
+        "end": {
+          "line": 3,
+          "col": 58,
+          "offset": 69
+        }
+      },
+      "data": {
+        "actual": "Unit -> ?2",
+        "expected": "Result ?1 ( -> String)"
+      },
+      "notes": [
+        "the () after a selector argument belongs to the outer application; wrap the selector call in parentheses, for example f (x.M ())"
+      ]
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Unit, got Unit -> ?1",
+      "span": {
+        "file": "E0401_application_selector_paren_hint.gom",
+        "start": {
+          "line": 7,
+          "col": 48,
+          "offset": 207
+        },
+        "end": {
+          "line": 7,
+          "col": 50,
+          "offset": 209
+        }
+      },
+      "data": {
+        "actual": "Unit -> ?1",
+        "expected": "Unit"
+      }
+    }
+  ]
+}

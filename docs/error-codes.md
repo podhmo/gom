@@ -619,7 +619,13 @@ named/raw Go collection conversion is compared structurally and the
 mismatch is in an element, key, or value type, those fields keep the inner
 failing pair while data.expected_collection and data.actual_collection carry
 the outer collection pair; the same pair appears in a collection conversion
-context note. When the expected type comes directly from a let or return
+context note. Two narrow parenthesization mistakes also carry repair notes:
+an over-applied unit argument after a zero-argument selector function whose
+type is embedded in the callee result points out the parentheses needed for
+a selector call argument, and an application followed by an immediately
+adjacent positive numeric literal (for example "f x -1") that solves to a
+function type points out the parentheses needed for a negative argument.
+When the expected type comes directly from a let or return
 annotation, or from a record field declaration whose declared type contains
 no type parameter of the declaring type, the diagnostic also labels that
 annotation or field
@@ -1614,7 +1620,11 @@ go { Ref.set counter 1 }   // counter: Ref Int is shared
 
 A test declaration's block must have type Unit or
 "Result Unit e" (spec section 11.1); returning Err fails the test and
-any other type is rejected.
+any other type is rejected. When the invalid body is exactly the
+negative-literal application shape ("assert_eq x -1", parsed as binary
+minus) and that shape also produces the corresponding E0401 note, E0801
+repeats the same parenthesization note so the first diagnostic points at
+the repair.
 
 ```gom
 test "doubling" { 1 + 1 }   // Int is not Unit or Result Unit e

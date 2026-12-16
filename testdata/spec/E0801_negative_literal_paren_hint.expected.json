@@ -1,0 +1,122 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0801",
+      "severity": "error",
+      "message": "a test body must have type Unit or Result Unit e, got Int -> Unit",
+      "span": {
+        "file": "E0801_negative_literal_paren_hint.gom",
+        "start": {
+          "line": 5,
+          "col": 26,
+          "offset": 69
+        },
+        "end": {
+          "line": 7,
+          "col": 2,
+          "offset": 102
+        }
+      },
+      "data": {
+        "type": "Int -> Unit"
+      },
+      "notes": [
+        "a negative literal cannot start an application argument; wrap it in parentheses, for example f x (-1)"
+      ]
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected a numeric type, got Int -> Unit",
+      "span": {
+        "file": "E0801_negative_literal_paren_hint.gom",
+        "start": {
+          "line": 6,
+          "col": 3,
+          "offset": 73
+        },
+        "end": {
+          "line": 6,
+          "col": 30,
+          "offset": 100
+        }
+      },
+      "data": {
+        "actual": "Int -> Unit",
+        "expected": "a numeric type"
+      },
+      "notes": [
+        "a negative literal cannot start an application argument; wrap it in parentheses, for example f x (-1)"
+      ]
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0801",
+      "severity": "error",
+      "message": "a test body must have type Unit or Result Unit e, got Int",
+      "span": {
+        "file": "E0801_negative_literal_paren_hint.gom",
+        "start": {
+          "line": 13,
+          "col": 28,
+          "offset": 207
+        },
+        "end": {
+          "line": 15,
+          "col": 2,
+          "offset": 228
+        }
+      },
+      "data": {
+        "type": "Int"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0801",
+      "severity": "error",
+      "message": "a test body must have type Unit or Result Unit e, got Int -> Unit",
+      "span": {
+        "file": "E0801_negative_literal_paren_hint.gom",
+        "start": {
+          "line": 17,
+          "col": 29,
+          "offset": 258
+        },
+        "end": {
+          "line": 19,
+          "col": 2,
+          "offset": 292
+        }
+      },
+      "data": {
+        "type": "Int -> Unit"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected a numeric type, got Int -> Unit",
+      "span": {
+        "file": "E0801_negative_literal_paren_hint.gom",
+        "start": {
+          "line": 18,
+          "col": 3,
+          "offset": 262
+        },
+        "end": {
+          "line": 18,
+          "col": 31,
+          "offset": 290
+        }
+      },
+      "data": {
+        "actual": "Int -> Unit",
+        "expected": "a numeric type"
+      }
+    }
+  ]
+}
