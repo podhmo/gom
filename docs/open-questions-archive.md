@@ -10,6 +10,7 @@
 
 ### 言語機能
 
+- [x] ordinary codeでのassertion意味論 — **決着**: `assert`/`assert_eq`はtest oracle専用とし、ordinary codeではE0803のまま禁止する。validationは`Result`、未実装の穴は`todo`、contract failureはGo boundaryのpanicに寄せる（wave103 lane B1、[decision](decisions/2026-12-16-ordinary-assertions-test-only.md)、[検証](sketch/2026-12-16-wave103-lane-b1-ordinary-assertions-verify.md)）。panic semantics実装（B2）は不採択
 - [x] `.gomi` private claim の exact representation drift をどう扱うか — **決着**: exact claim driftはfail-openで公開面へ戻し、`gom info`がW0005 warningを出す（wave90 lane A、[decision](decisions/2026-12-05-gomi-stale-private-claim-warning.md)）
 - [x] nonempty list invariantをstdlibへ入れるか — **決着**: 現時点ではstdlibへ入れず、project-local small recordで表す（wave90 lane B、[decision](decisions/2026-12-05-nonempty-list-local-record.md)）
 - [x] OptionをResultへ畳むtraverse系helperを追加するか — **決着**: `Option.traverse_result`を追加（wave90 lane G、[decision](decisions/2026-12-05-option-traverse-result.md)）

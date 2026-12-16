@@ -1634,12 +1634,15 @@ fn prod () -> Int = helper ()   // helper is test-only
 
 **Severity:** error · **Phase:** check · **Spec:** §11
 
-assert and assert_eq compile to test-assertion calls that need the
-*testing.T a generated test function binds. They may appear inside a
-test block or inside a test-only helper function, which receives the
-caller's test context implicitly (spec section 11.2). snapshot stays
-test-block-only because its namespace is the enclosing test
-declaration. Assertions in ordinary code still report this diagnostic.
+assert and assert_eq are test oracles, not ordinary validation or
+error-handling forms. They compile to test-assertion calls that need
+the *testing.T a generated test function binds, so they may appear
+inside a test block or inside a test-only helper function, which
+receives the caller's test context implicitly (spec section 11.2).
+Use Result for input/state validation in ordinary code; use todo for
+an unfinished hole, and reserve panic for Go-boundary or
+representation-contract failures. snapshot stays test-block-only
+because its namespace is the enclosing test declaration.
 
 ```gom
 test "ok" {
