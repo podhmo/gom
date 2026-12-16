@@ -50,7 +50,10 @@ go generate ./internal/tool/decisionsdoc
 
 - spec §12: summaryの`concept_search` shape、zero-hitのtext stderr、exit semanticsを明記
 - `gom schema`のmessage schemaへoptional `concept_search` objectを追加。optional field追加なのでschema versionは据え置き
-- guide `SKILL.md`、`references/project-layout.md`、`references/diagnostics.md`: zero-hit時のJSON/text表示を同期
+
+## review対応
+
+初期commitでは`gom-agent-guide`にもzero-hit時の表示を追記していたが、zero-hitを期待してagentが取る操作はなく、guideは規約ではないためreview指摘で削除した。toolchain挙動の正はspec §12と`gom schema`側に残す。
 
 ## 残件・scope外
 

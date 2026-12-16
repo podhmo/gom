@@ -177,7 +177,7 @@ pass must not mask warnings).
 
 1. `gom check f.gom` → read first error only (phases stop at the
    first error boundary — later messages are often downstream noise).
-2. `gom explain CODE` prints the code's full write-up + example; `gom explain --search QUERY` / `--concept NAME` searches the smaller concept catalog behind related codes. A zero-hit search still exits 0: JSON exposes `concept_search.results: 0` in the summary, and text prints `no matching concepts` on stderr.
+2. `gom explain CODE` prints the code's full write-up + example; `gom explain --search QUERY` / `--concept NAME` searches the smaller concept catalog behind related codes.
 3. If the error doesn't match what this guide promises, trust the
    check — documentation may lag the compiler.
 4. `gom dump -phase=check f.gom` shows the typed AST the checker
