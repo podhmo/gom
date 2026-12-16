@@ -24,6 +24,9 @@
 
 ### compiler
 
+- [ ] **FD-BRIDGE-1 fd取得だけを橋渡しするnarrow bridgeを実装する**（依存: なし、wave107 lane A1として採択）: 全面`uintptr`公開ではなく、fdをsmall integer handleとして扱う専用の狭いbridgeをdecisionしprototypeする。file-mode bridge、general `uintptr`/`uint32`公開、unsafe相当は入れない（[prompts](docs/sketch/2026-12-16-wave107-prompts.md)）
+- [ ] **BYTE-ASCII-HELPER-1 ASCII/control byte constant helperを実装する**（依存: なし、wave107 lane B1として採択）: 言語の`Byte`意味論を変えず、Enter/Backspace/tabwriter padcharなどのASCII/control byte helperをstdlibまたはGo interop面へ追加する。`Byte` ordering/arithmetic、byte literal、integer promotionは入れない（[prompts](docs/sketch/2026-12-16-wave107-prompts.md)）
+- [ ] **STRING-PATTERN-NORMALIZE-1 同値string literalのpattern normalizationをdecisionする**（依存: なし、wave107 lane Eとして採択）: `\012`のような同値literalをduplicate/exhaustiveness解析で同じものとして扱うか、written spellingを保持するかをdecisionし、必要ならfixtureとspecを同期する。escape規則やchar/byte literal追加は入れない（[prompts](docs/sketch/2026-12-16-wave107-prompts.md)）
 
 
 ### examples
