@@ -1554,7 +1554,11 @@ any other type is rejected.`,
 		Spec:     "11",
 		Explanation: `Definitions marked @test live in a test-only scope: they can be
 referenced only from test declarations and other @test definitions
-(spec section 11.3), and they never appear in the package's .gomi.`,
+(spec section 11.3), and they never appear in the package's .gomi.
+Declarations in a _test.gom file are test-only too. An extern go
+override written in _test.gom is not overlaid into production files:
+those files keep the raw Go member view, so the override alone does
+not make their references E0802.`,
 		Example: `@test
 fn helper () -> Int = 1
 

@@ -442,15 +442,24 @@ Type/var/const/method members cannot be overridden; generics
 neither. A zero-parameter Go function is declared `fn F () -> T`
 (or `(u: Unit)`), and the call spells `pkg.F ()` like any Go call.
 
-The override is shared by the whole package unit: declare it in one
-sibling `.gom` file and every sibling importing that Go package sees
-the declared signature view. The import alias itself remains
-file-local, so each file that references the member still writes its
-own `import go`. Do not copy the same override into sibling files —
-a duplicate override of the same Go function is E0202 even when the
-spelling is identical, because unqualified names inside the signature
-are resolved in each file's local scope and identical text need not
-mean identical types.
+An override declared in an ordinary `.gom` file is shared by the
+whole package unit: every sibling importing that Go package sees the
+declared signature view. An override declared in a `_test.gom` file
+applies only to references inside `_test.gom` files; production files
+keep the raw Go signature view and do not become invalid merely
+because a test-only sibling declares the override. This scope is
+file-level, so `test` declarations and `@test` definitions inside an
+ordinary `.gom` file do not see a `_test.gom` override either. Move
+the test reference into `_test.gom`, or move the extern into an
+ordinary `.gom` file when the whole unit should share it.
+
+The import alias itself remains file-local, so each file that
+references the member still writes its own `import go`. Do not copy
+the same override into sibling files — a duplicate override of the
+same Go function is E0202 even when one declaration is in a
+`_test.gom` file or the spelling is identical, because unqualified
+names inside the signature are resolved in each file's local scope
+and identical text need not mean identical types.
 
 **Standard bindings** are compiler-curated declared views through
 the same admission: `errors.New` and `fmt.Errorf` are `-> GoError`,

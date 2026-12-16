@@ -561,7 +561,7 @@ extern go "io" {
 
 `extern` では型だけでなく変換規則も指定できる（`(T, bool)` を comma-ok として `Option` にする、`*T` を `Option (Ptr T)` にする、など）。
 
-extern の scope は Go の import alias とは別に package unit である。`extern go` が上書きするのは Go function signature の見え方であり、同じ directory の sibling `.gom` file が同じ Go packageを importしたときにもその view が適用される。一方で `import go` の alias 自体は従来どおり file-local なので、参照する各 file は必要な import を書く。同じ Go packageの同じ functionに対する extern overrideは package unit内で 1 つだけ — sibling fileでの重複宣言は、たとえ同じ綴りでも E0202 の duplicate definitionとする（extern signature内の非修飾名はfile-local scopeで解決されるため、同じ綴りが同じ型を意味するとは限らない）。
+extern の scope は Go の import alias とは別に package unit である。`extern go` が上書きするのは Go function signature の見え方であり、ordinary `.gom` fileに置いたoverrideは、同じ directory の sibling `.gom` fileが同じ Go packageを importしたときにも適用される。`_test.gom` fileに置いたoverrideはfile-level test-only sourceのscopeを持ち、`_test.gom` file内の参照にだけ適用される。production `.gom` fileは同じGo memberをraw signature viewのまま参照し、test-only externの存在だけではE0802にならない。ordinary `.gom`内の`test` declarationや`@test` definitionも、file自体がproduction fileなので`_test.gom`のoverrideを見ない。そのようなtest codeにoverrideが必要なら、参照するtest codeを`_test.gom`へ置くか、overrideをordinary `.gom`へ置く。一方で `import go` の alias 自体は従来どおり file-local なので、参照する各 file は必要な import を書く。同じ Go packageの同じ functionに対する extern overrideは package unit内で 1 つだけ — ordinary/test fileの組み合わせでも重複宣言は、たとえ同じ綴りでも E0202 の duplicate definitionとする（extern signature内の非修飾名はfile-local scopeで解決されるため、同じ綴りが同じ型を意味するとは限らない）。
 
 extern のエントリは `fn` の関数シグネチャだけを持ち、ブロックが名指す Go パッケージのエクスポートされた**関数**メンバーを上書きする。型・変数・定数・メソッドの上書きはできない。宣言は生の Go シグネチャと照合され、合わない場合は E0509 で報告される:
 
