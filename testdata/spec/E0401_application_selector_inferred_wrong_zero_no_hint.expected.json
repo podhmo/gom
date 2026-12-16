@@ -1,0 +1,52 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected time.Time, got Float -> Float",
+      "span": {
+        "file": "E0401_application_selector_inferred_wrong_zero_no_hint.gom",
+        "start": {
+          "line": 19,
+          "col": 37,
+          "offset": 799
+        },
+        "end": {
+          "line": 19,
+          "col": 42,
+          "offset": 804
+        }
+      },
+      "data": {
+        "actual": "Float -> Float",
+        "expected": "time.Time"
+      },
+      "notes": []
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Box ( -> time.Time), got Unit -> ?1",
+      "span": {
+        "file": "E0401_application_selector_inferred_wrong_zero_no_hint.gom",
+        "start": {
+          "line": 19,
+          "col": 43,
+          "offset": 805
+        },
+        "end": {
+          "line": 19,
+          "col": 45,
+          "offset": 807
+        }
+      },
+      "data": {
+        "actual": "Unit -> ?1",
+        "expected": "Box ( -> time.Time)"
+      },
+      "notes": []
+    }
+  ]
+}

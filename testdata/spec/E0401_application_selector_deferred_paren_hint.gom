@@ -1,0 +1,7 @@
+package ex
+
+// The receiver type of `e` is pinned by the outer Result.map_err call
+// only after the inner application has been checked. The note is judged
+// after that inference settles.
+fn bad (r: Result Int GoError) -> Result Int Unit =
+  Result.map_err (fn e -> Err e.Error ()) r
