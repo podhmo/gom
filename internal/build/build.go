@@ -40,6 +40,32 @@ func IsInterfaceFile(path string) bool {
 	return strings.HasSuffix(path, ".gomi")
 }
 
+// inputPathDiags rejects control characters and invalid UTF-8 in the
+// input paths before anything consumes them: Path is written verbatim
+// into //line operands (gen.line writes sp.File into a //gomsrc
+// sentinel), diagnostic spans and JSON output — a '\n' would split an
+// emitted line and inject a directive, and undecodable bytes would leak
+// into the generated file. The check lives at the driver boundary so
+// library callers get the same guard as the CLI. The first failing
+// gate wins, matching the per-input error boundary.
+func inputPathDiags(in Input) diag.List {
+	if ds := pathDiags(in.Path); len(ds) > 0 {
+		return ds
+	}
+	if in.LinePath != "" && in.LinePath != in.Path {
+		if ds := pathDiags(in.LinePath); len(ds) > 0 {
+			return ds
+		}
+	}
+	if d := platformFileDiag(in.Path); d != nil {
+		return diag.List{*d}
+	}
+	if d := internalTestFileDiag(in.Path); d != nil {
+		return diag.List{*d}
+	}
+	return nil
+}
+
 // Options configures Compile by forwarding the phases' own extension
 // points — the driver interprets none of them (see
 // docs/decisions/2026-11-02-build-driver.md). The zero value compiles
@@ -165,30 +191,8 @@ func Compile(in Input, opts *Options) (*Result, error) {
 	r := &Result{Interface: in.Interface || IsInterfaceFile(in.Path)}
 	defer func() { r.Diagnostics = dedupDiagnostics(r.Diagnostics) }()
 
-	// Reject control characters and invalid UTF-8 in the path before
-	// anything consumes it: Path is written verbatim into //line
-	// operands (gen.line writes sp.File into a //gomsrc sentinel),
-	// diagnostic spans and JSON output — a '\n' would split an
-	// emitted line and inject a directive, and undecodable bytes
-	// would leak into the generated file. The check lives at the
-	// driver boundary so library callers get the same guard as the
-	// CLI.
-	if ds := pathDiags(in.Path); len(ds) > 0 {
+	if ds := inputPathDiags(in); len(ds) > 0 {
 		r.Diagnostics = append(r.Diagnostics, ds...)
-		return r, nil
-	}
-	if in.LinePath != "" && in.LinePath != in.Path {
-		if ds := pathDiags(in.LinePath); len(ds) > 0 {
-			r.Diagnostics = append(r.Diagnostics, ds...)
-			return r, nil
-		}
-	}
-	if d := platformFileDiag(in.Path); d != nil {
-		r.Diagnostics = append(r.Diagnostics, *d)
-		return r, nil
-	}
-	if d := internalTestFileDiag(in.Path); d != nil {
-		r.Diagnostics = append(r.Diagnostics, *d)
 		return r, nil
 	}
 
@@ -636,25 +640,8 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 	for _, i := range impl {
 		in := ins[i]
 		r := results[i]
-		if ds := pathDiags(in.Path); len(ds) > 0 {
+		if ds := inputPathDiags(in); len(ds) > 0 {
 			r.Diagnostics = append(r.Diagnostics, ds...)
-			failed = true
-			continue
-		}
-		if in.LinePath != "" && in.LinePath != in.Path {
-			if ds := pathDiags(in.LinePath); len(ds) > 0 {
-				r.Diagnostics = append(r.Diagnostics, ds...)
-				failed = true
-				continue
-			}
-		}
-		if d := platformFileDiag(in.Path); d != nil {
-			r.Diagnostics = append(r.Diagnostics, *d)
-			failed = true
-			continue
-		}
-		if d := internalTestFileDiag(in.Path); d != nil {
-			r.Diagnostics = append(r.Diagnostics, *d)
 			failed = true
 			continue
 		}
