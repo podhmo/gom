@@ -14,6 +14,7 @@ import (
 
 	"github.com/podhmo/gom/internal/build"
 	"github.com/podhmo/gom/internal/diag"
+	"github.com/podhmo/gom/internal/testbin"
 )
 
 const gposSrc = `package m
@@ -404,8 +405,7 @@ func main() {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command(gobin, "vet", "./...")
-	cmd.Dir = dir
+	cmd := testbin.GoCommand(t, gobin, dir, os.Environ(), ".", "vet", "./...")
 	output, err := cmd.CombinedOutput()
 	if err == nil {
 		t.Fatalf("go vet unexpectedly succeeded:\n%s", output)
