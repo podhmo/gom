@@ -59,7 +59,7 @@ The public copy is <https://podhmo.github.io/gom/tutorial/>, linked from the
 latest-only, unversioned documentation entrypoint at
 <https://podhmo.github.io/gom/>. The Tutorial Pages workflow regenerates it
 from these executable sources on `main` and deploys it when tutorial inputs
-change; generated HTML is not committed, and no v0.1.0-fixed copy is published.
+change; generated HTML is not committed, and no release-fixed copy is published.
 Local generation remains useful for review before pushing.
 
 ## Steps

@@ -1,7 +1,7 @@
 # Module layout reference: publishable Gom library plus consumers
 
 This directory is a **reference example**, not a project template. For a new
-project, use `gom init`; that command is the canonical v0.1.0 template. This
+project, use `gom init`; that command is the canonical project template. This
 example exists to show the module boundary that the CLI examples do not show:
 one publishable Gom library consumed both from Gom and from handwritten Go,
 with the generated artifacts arranged so the boundary can be inspected.
@@ -21,8 +21,8 @@ artifacts into temporary output, compares them, then runs both consumers.
 
 The `example.com` module paths and local `replace` entries are part of that
 repository-local harness. They are not a copy/paste publishing template, and
-v0.1.0 does not document rewriting them for a real publish. The direction for
-real versioned module publishing is recorded in
+this example does not document rewriting them for a real publish. The direction
+for real versioned module publishing is recorded in
 [the module publish workflow decision](../../docs/decisions/2026-11-30-module-publish-workflow-boundary.md).
 
 ## Generated artifact policy
