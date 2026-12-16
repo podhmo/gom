@@ -63,6 +63,12 @@ module and retry.
 Other E0001s usually indicate a compiler bug rather than a mistake in the
 .gom source: generated code is expected to always pass Go's own checks.
 
+When go vet reports exactly "non-constant format string in call to
+fmt.Fprintf", the diagnostic carries a narrower note: use fmt.Fprint
+for an already-assembled string, or keep the format string constant and
+pass values as arguments. Gom string interpolation already assembles
+text, so passing it as a printf format is usually not intended.
+
 ### E0002 — invalid input path
 
 **Severity:** error · **Phase:** driver · **Spec:** §12

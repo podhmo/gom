@@ -526,6 +526,11 @@ func ParseGoErrorLine(line string) (file string, lineno, col int, msg string, ok
 // the tool name recorded in data ("go build", "go vet", "go test")
 // and used in the fallback message when a run produced no
 // parseable line at all.
+const (
+	nonConstantFormatStringMessage = "non-constant format string in call to fmt.Fprintf"
+	nonConstantFormatStringNote    = "use fmt.Fprint for an already-assembled string, or keep the format string constant and pass values as arguments"
+)
+
 func GoToolDiagnostics(lines []string, tool string, idx *GoPosIndex) []diag.Diagnostic {
 	var out []diag.Diagnostic
 	last := -1
@@ -577,6 +582,9 @@ func GoToolDiagnostics(lines []string, tool string, idx *GoPosIndex) []diag.Diag
 				}
 			} else {
 				dg = dg.AddDetail(detailLabel, trimmed)
+			}
+			if dg.Message == nonConstantFormatStringMessage {
+				dg = dg.AddNote(nonConstantFormatStringNote)
 			}
 			out = append(out, dg)
 			last = len(out) - 1

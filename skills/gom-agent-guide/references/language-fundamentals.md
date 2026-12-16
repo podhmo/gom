@@ -108,6 +108,32 @@ fn sign (n: Int) -> Int = {
   at a byte index, `str.slice` takes a byte range (panics out of range
   like Go), and `str.runes` explicitly decodes UTF-8 to `List Char`.
 
+## String assembly and fmt
+
+Gom string interpolation already assembles the final text. Do not pass
+that assembled string as the format argument of `fmt.Fprintf` and
+friends: Go vet reports `non-constant format string` (surfaced as
+E0001), and any `%` in the value would be read as a format verb. Use a
+non-format print function when the string is already complete, or keep
+the format string constant and pass the dynamic values as arguments.
+
+```gom
+package main
+
+import go "fmt"
+import go "os"
+
+fn show (name: String) -> Unit = {
+  let message = "hello ${name}"
+  ignore (fmt.Fprint(os.Stdout, message))                 // already assembled
+  ignore (fmt.Fprintf(os.Stdout, "hello %s", name))       // constant format + args
+}
+```
+
+Gom deliberately has no language format feature, `String + String`
+operator, or printf-like stdlib helper. Use interpolation for display
+text, or the Go `fmt` contract explicitly when a Go API expects it.
+
 ## Functions and currying
 
 ```gom
