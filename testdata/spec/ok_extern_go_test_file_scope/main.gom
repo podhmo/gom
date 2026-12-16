@@ -1,0 +1,11 @@
+package ex
+
+import go "flag"
+
+fn raw_lookup (name: String) -> Ptr flag.Flag = flag.Lookup(name)
+
+fn expects_ptr (p: Ptr flag.Flag) -> Unit = ()
+
+test "ordinary file test keeps raw view" {
+  expects_ptr (flag.Lookup("x"))
+}

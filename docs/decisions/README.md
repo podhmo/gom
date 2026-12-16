@@ -436,7 +436,7 @@
 | [application-selector-negative-literal-paren-hints](2026-12-16-application-selector-negative-literal-paren-hints.md) | application-selectorとnegative literalの括弧hintを診断へ出す | 採用（wave105 lane A実装、[検証](../sketch/2026-12-16-wave105-lane-a-precedence-hint-verify.md)） |
 | [collection-conversion-mismatch-provenance](2026-12-16-collection-conversion-mismatch-provenance.md) | collection conversion mismatch で外側 collection pair を診断へ残す | 採用（wave104 lane B実装、[検証](../sketch/2026-12-16-wave104-lane-b-collection-provenance-verify.md)） |
 | [defined-func-implicit-conversion](2026-12-16-defined-func-implicit-conversion.md) | raw `Go.FuncN` から method-less defined func type への implicit conversion | 採用（wave102 lane D1実装、[検証](../sketch/2026-12-16-wave102-lane-d1-defined-func-conv-verify.md)） |
-| [extern-go-package-unit-scope](2026-12-16-extern-go-package-unit-scope.md) | `extern go` overrideのscopeはpackage unit | 採用（wave103 lane A1実装、[検証](../sketch/2026-12-16-wave103-lane-a1-extern-shared-verify.md)） |
+| [extern-go-package-unit-scope](2026-12-16-extern-go-package-unit-scope.md) | `extern go` overrideのscopeはpackage unit（一部を [test-extern-override-visibility](2026-12-16-test-extern-override-visibility.md) で置き換え） | 採用（wave103 lane A1実装、[検証](../sketch/2026-12-16-wave103-lane-a1-extern-shared-verify.md)） |
 | [go-slice-empty](2026-12-16-go-slice-empty.md) | `Go.Slice.empty ()` を空で非nilなslice constructorにする | 採用（wave102 lane E1実装、[検証](../sketch/2026-12-16-wave102-lane-e1-go-slice-empty-verify.md)） |
 | [gom-init-test-dependency-resolution](2026-12-16-gom-init-test-dependency-resolution.md) | `gom init` は test dependency を事前取得せず、`gom test` は module を自動変更しない | 採用（wave103 lane D audit、[監査](../sketch/2026-12-16-wave103-lane-d-init-testdep-audit-verify.md)） |
 | [list-named-collection-chain-conversion](2026-12-16-list-named-collection-chain-conversion.md) | `List` から named Go slice type への chain conversion | 採用（wave104 lane A1実装、[検証](../sketch/2026-12-16-wave104-lane-a1-list-named-chain-verify.md)） |
@@ -444,5 +444,6 @@
 | [nil-and-empty-values-concept](2026-12-16-nil-and-empty-values-concept.md) | `nil-and-empty-values` conceptをcatalogへ追加する | 採用（wave105 lane B1実装、[検証](../sketch/2026-12-16-wave105-lane-b1-nil-empty-concept-verify.md)） |
 | [ordinary-assertions-test-only](2026-12-16-ordinary-assertions-test-only.md) | ordinary codeのassertionはtest-onlyのまま禁止する | 採用（wave103 lane B1決定、[検証](../sketch/2026-12-16-wave103-lane-b1-ordinary-assertions-verify.md)） |
 | [output-relative-line-path](2026-12-16-output-relative-line-path.md) | generated Go の `//line` path を generated file 基準の relative path にする | 採用（wave102 lane A実装、[検証](../sketch/2026-12-16-wave102-lane-a-linepath-verify.md)） |
+| [test-extern-override-visibility](2026-12-16-test-extern-override-visibility.md) | `_test.gom`のextern overrideはtest-only参照へ限定する | 採用（wave105 lane G実装、[検証](../sketch/2026-12-16-wave105-lane-g-test-extern-visibility-verify.md)） |
 | [test-helper-assertions](2026-12-16-test-helper-assertions.md) | `@test` helper内のassertionとtest context伝播 | 採用（wave102 lane F1実装、[検証](../sketch/2026-12-16-wave102-lane-f1-test-helper-assert-verify.md)） |
 <!-- END GENERATED -->

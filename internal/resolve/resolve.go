@@ -754,7 +754,15 @@ func (r *resolver) bindImport(decl *syntax.ImportDecl, file *scope) {
 	if overlay, ok := r.externs[pkgKey{path: decl.Path, go_: decl.Go}]; ok {
 		merged := make(map[string]*Symbol, len(members)+len(overlay))
 		maps.Copy(merged, members)
-		maps.Copy(merged, overlay)
+		for name, sym := range overlay {
+			// A `_test.gom` extern is a test-only signature view. Production
+			// files keep the raw Go member instead of resolving through a
+			// declaration they cannot reference.
+			if sym.TestOnly && !r.fileTestOnly {
+				continue
+			}
+			merged[name] = sym
+		}
 		members = merged
 	}
 	r.members[sym] = members

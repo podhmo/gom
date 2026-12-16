@@ -444,13 +444,22 @@ neither. A zero-parameter Go function is declared `fn F () -> T`
 
 The override is shared by the whole package unit: declare it in one
 sibling `.gom` file and every sibling importing that Go package sees
-the declared signature view. The import alias itself remains
-file-local, so each file that references the member still writes its
-own `import go`. Do not copy the same override into sibling files —
-a duplicate override of the same Go function is E0202 even when the
-spelling is identical, because unqualified names inside the signature
-are resolved in each file's local scope and identical text need not
-mean identical types.
+the declared signature view. An override declared in a `_test.gom`
+file is the test-only exception: only references from test-only files
+use it, while production files keep the raw Go signature and do not
+fail with E0802 merely because the test file declared the override.
+This is file-based rather than test-context-based: a `test` block or
+`@test` helper in an ordinary `.gom` file does not use the `_test.gom`
+override either. If production code needs the adjusted signature,
+declare the override in an ordinary `.gom` file.
+The import alias itself remains file-local, so each file that
+references the member still writes its own `import go`. Do not copy
+the same override into sibling files — a duplicate override of the
+same Go function is E0202 even when the spelling is identical,
+because unqualified names inside the signature are resolved in each
+file's local scope and identical text need not mean identical types.
+The one-override-per-package-unit rule also applies across ordinary
+and test-only files.
 
 **Standard bindings** are compiler-curated declared views through
 the same admission: `errors.New` and `fmt.Errorf` are `-> GoError`,
