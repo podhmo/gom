@@ -27,7 +27,6 @@
 - `.gomi` diffのpublic/private noise分離 — public API変更とprivate claim noiseが混ざり、大規模コードのreviewで読み分けが必要。表示/生成を分ける最小方針は未決。internal type追加時のclaim忘れとfn/let exact claim driftは観測入力だが、name-only durable claimの再検討は含めない（post-v0.1.0候補、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
 - `gom fmt` 成功 summary の attribution / quiet 方針 — machine-readable summary に command / phase を含めるか、`fmt` 成功時を消せる `-q` を付けるか、text format の成功表現を変えるかは未決。chained command で fmt 成功と後続 error が混ざる観測あり（[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - concept discovery の `nil` / empty slice coverage — `gom explain --concept nil` が使われた需要実証がある一方、canonical docs と catalog 上限の関係、alias / keyword 追加で足りるか、新規 concept が必要か、zero-hit search を warning にするかは未決。[concept catalog decision](decisions/2026-12-05-concept-discovery-evidence-criteria.md) の基準へ照らして判断する（[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
-- `gom init`のtest dependency取得方針 — clean moduleで最初に`gom test`したときのchecksum diagnosticは改善済みだが、`gom init`が`rt/testutil`を事前取得するか、test生成後に`go mod tidy`以外の自動誘導を持つかは未決。依存解決behaviorを変えるため診断改善とは分ける（[lane B検証](sketch/2026-12-16-wave101-lane-b-test-checksum-diagnostic-verify.md)）
 - `gom --version` alias — `gom version`は追加済みだが、Goツール慣習に合わせて`--version` flag aliasを持つか、help divergenceを避けてsubcommandだけにするかは未決。必要ならhelp/spec/testを同時に決める（[lane C検証](sketch/2026-12-16-wave101-lane-c-version-bootstrap-verify.md)）
 
 ### 開発基盤（CI / テスト）

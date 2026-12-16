@@ -422,6 +422,12 @@ fn add_res (a: Int) (b: Int) -> Result Int String = Ok (a + b)
 - `gom build`/`gom check` type-check tests but emit no test code;
   `gom test` writes `<name>_test.go` next to the generated `.go`
   and runs the whole package's tests via `go test -json`.
+- Generated tests import `rt/testutil`, whose go-cmp dependency is
+  fetched once per module. If the first `gom test` reports a missing
+  go.sum entry, run the exact `go get
+  github.com/podhmo/gom/rt/testutil@...` command from that module;
+  `gom init` does not pre-fetch this test-only dependency and `gom
+  test` does not mutate `go.mod`/`go.sum` itself.
 
 ## Compiler-registered helpers
 

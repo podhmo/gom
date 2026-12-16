@@ -26,6 +26,7 @@
 
 ### ツール
 
+- [x] `gom init`のtest dependency取得方針 — **決着**: `gom init`は`rt/testutil`/go-cmpを事前取得せず、`gom test`もgo.mod/go.sumを自動変更しない。初回testのmissing dependencyはwave101 lane Bのexact command diagnosticとdocs導線で回復する（wave103 lane D、[decision](decisions/2026-12-16-gom-init-test-dependency-resolution.md)、[監査](sketch/2026-12-16-wave103-lane-d-init-testdep-audit-verify.md)）
 - [x] 長い関数適用をdirectな`match` scrutineeに置いたときのformatter layoutをどうするか — **決着**: formatterは変えず、complex scrutineeを`let`で名付けるstyle rule（wave90 lane D、[decision](decisions/2026-12-05-complex-match-scrutinee-style.md)）。その後goast feedbackでfrictionが残ることが確認され、wave93 lane Fで再評価することが採択された（[prompts](sketch/2026-12-05-wave93-prompts.md)）
 - [x] generated Goの`//line` pathをinvocation cwd/argumentから独立させるか — **決着**: 最も近いGo module root基準のstable pathを採用（wave90 lane C、[decision](decisions/2026-12-05-generated-line-path-stability.md)）
 - [x] `gom inspect` subcommand紹介のcoverageは足りているか — **決着**: 発見経路は足りる。concept summaryとdiagnostics guideへ役割差と`compile_ok` caveatを最小補強（wave90 lane I、[decision](decisions/2026-12-05-inspect-coverage-minimal-guide.md)）
