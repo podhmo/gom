@@ -5,3 +5,11 @@ fn good (e: GoError) -> Result Int String = Err (e.Error ())
 
 fn drop (x: a) -> Unit = ()
 fn control (e: GoError) -> Unit = drop e.Error ()
+
+type Opts = { seed: Int, extra: Int }
+
+fn wrap (~seed: Int) (~extra: Int) (value: a) -> Result a String = Err "x"
+fn spread_hint (e: GoError) -> Result Int String = wrap ~..(Opts { seed = 1, extra = 2 }) e.Error ()
+
+fn wrap_labeled (~value: a) -> Result a String = Err "x"
+fn labeled_control (e: GoError) -> Result Int String = wrap_labeled ~value: e.Error ()

@@ -112,29 +112,61 @@ func properTypeContains(root, needle types.Type) bool {
 	}
 }
 
-func selectorZeroArgParenHintSpan(e *syntax.Apply, out *Apply, extraIdx []int, ret types.Type) (diag.Span, bool) {
-	if len(e.Args) != len(out.Args) {
-		return diag.Span{}, false
+func syntaxArgIndexByValueSpan(args []syntax.Arg, sp diag.Span) int {
+	for i, a := range args {
+		if a.Value != nil && a.Value.Span() == sp {
+			return i
+		}
 	}
+	return -1
+}
+
+func typedArgIndexByValueSpan(args []Arg, sp diag.Span) int {
+	for i, a := range args {
+		if a.Value != nil && a.Value.Span() == sp {
+			return i
+		}
+	}
+	return -1
+}
+
+func selectorZeroArgParenHintSpan(e *syntax.Apply, out *Apply, extraIdx []int, ret types.Type) (diag.Span, bool) {
 	for _, idx := range extraIdx {
-		if idx <= 0 || idx >= len(e.Args) {
+		if idx < 0 || idx >= len(out.Args) || out.Args[idx].Label != "" || out.Args[idx].Spread {
 			continue
 		}
-		lit, ok := e.Args[idx].Value.(*syntax.Lit)
+		// Record spread expansion changes the typed argument count, so map
+		// the semantic extra argument back to its surface argument by the
+		// value span before looking at the adjacent selector.
+		synIdx := syntaxArgIndexByValueSpan(e.Args, out.Args[idx].Value.Span())
+		if synIdx <= 0 {
+			continue
+		}
+		extraArg := e.Args[synIdx]
+		prevArg := e.Args[synIdx-1]
+		if extraArg.Label != nil || extraArg.Spread || prevArg.Label != nil || prevArg.Spread {
+			continue
+		}
+		lit, ok := extraArg.Value.(*syntax.Lit)
 		if !ok || lit.Kind != syntax.LitUnit {
 			continue
 		}
-		if _, ok := e.Args[idx-1].Value.(*syntax.Select); !ok {
+		if _, ok := prevArg.Value.(*syntax.Select); !ok {
 			continue
 		}
-		fn, ok := types.Chase(out.Args[idx-1].Value.Type()).(*types.Func)
+		typedPrevIdx := typedArgIndexByValueSpan(out.Args, prevArg.Value.Span())
+		if typedPrevIdx < 0 {
+			continue
+		}
+		prev := out.Args[typedPrevIdx]
+		fn, ok := types.Chase(prev.Value.Type()).(*types.Func)
 		if !ok || len(fn.Params) != 0 {
 			continue
 		}
-		if !properTypeContains(ret, out.Args[idx-1].Value.Type()) {
+		if !properTypeContains(ret, prev.Value.Type()) {
 			continue
 		}
-		return e.Args[idx].Value.Span(), true
+		return extraArg.Value.Span(), true
 	}
 	return diag.Span{}, false
 }

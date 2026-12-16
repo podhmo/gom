@@ -70,6 +70,55 @@
         "actual": "Unit -> ?1",
         "expected": "Unit"
       }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Result ( -> String) String, got Unit -> ?1",
+      "span": {
+        "file": "E0401_application_selector_paren_hint.gom",
+        "start": {
+          "line": 12,
+          "col": 99,
+          "offset": 423
+        },
+        "end": {
+          "line": 12,
+          "col": 101,
+          "offset": 425
+        }
+      },
+      "data": {
+        "actual": "Unit -> ?1",
+        "expected": "Result ( -> String) String"
+      },
+      "notes": [
+        "the () after a selector argument belongs to the outer application; wrap the selector call in parentheses, for example f (x.M ())"
+      ]
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Result ( -> String) String, got Unit -> ?1",
+      "span": {
+        "file": "E0401_application_selector_paren_hint.gom",
+        "start": {
+          "line": 15,
+          "col": 85,
+          "offset": 568
+        },
+        "end": {
+          "line": 15,
+          "col": 87,
+          "offset": 570
+        }
+      },
+      "data": {
+        "actual": "Unit -> ?1",
+        "expected": "Result ( -> String) String"
+      }
     }
   ]
 }

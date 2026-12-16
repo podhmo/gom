@@ -12,7 +12,7 @@
 
 2つのexact parse/type shapeに限り、E0401へ人間向けのrepair noteを付ける。error codeは増やさず、自動fixも付けない。
 
-1. application-selector shapeでは、over-applied positional argumentがunit literal `()`、その直前の positional argumentが0引数function typeを持つselector、calleeのresidual result typeがそのfunction typeをproperに含む場合に限り、over-application mismatchのE0401へ次のnoteを付ける。
+1. application-selector shapeでは、over-applied positional argumentがunit literal `()`、その直前の positional argumentが0引数function typeを持つselector、calleeのresidual result typeがそのfunction typeをproperに含む場合に限り、over-application mismatchのE0401へ次のnoteを付ける。直前はsurface source orderで見る。それより前にrecord spreadがありtyped argument数が変わっていても、対象の2引数自体がpositionalならshapeを保つ。
 
    `the () after a selector argument belongs to the outer application; wrap the selector call in parentheses, for example f (x.M ())`
 
@@ -29,7 +29,7 @@
 1. 対象はこの2 shapeに限る。general precedence redesign、parserのapplication規則変更、自動fixer、E0401 provenance全体の再設計には入らない。
 2. noteはhintであって型判断を変えない。over-applicationやnumeric constraintが成立する場合は診断もnoteも出ない。
 3. 機械可読な`data`は増やさない。既存のexpected/actual型が正で、noteはtext rendererでも読める人間向けの修復方向だけを持つ。
-4. negative literal shapeは空白位置まで限定する。`f x  -1`のような複数空白や、`(f x)-1`のような明示的なsubtraction spellingは対象外または保証外とし、noiseを増やさない。
+4. negative literal shapeは空白位置まで限定する。`f x  -1`のような複数空白、`f x- 1`や`f x - 1`のようなsubtraction spelling、`(f x)-1`のような明示的なsubtraction spellingは対象外または保証外とし、noiseを増やさない。
 
 ## 実装方針
 
