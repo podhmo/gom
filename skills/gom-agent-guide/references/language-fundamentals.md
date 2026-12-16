@@ -113,9 +113,11 @@ fn sign (n: Int) -> Int = {
 Gom string interpolation already assembles the final text. Do not pass
 that assembled string as the format argument of `fmt.Fprintf` and
 friends: Go vet reports `non-constant format string` (surfaced as
-E0001), and any `%` in the value would be read as a format verb. Use a
-non-format print function when the string is already complete, or keep
-the format string constant and pass the dynamic values as arguments.
+E0001), and any `%` in the value would be read as a format verb. Use
+the matching non-format function when the string is already complete —
+`fmt.Fprint` for `fmt.Fprintf`, `fmt.Print` for `fmt.Printf`, and
+`fmt.Sprint` for `fmt.Sprintf` — or keep the format string constant and
+pass the dynamic values as arguments.
 
 ```gom
 package main
