@@ -47,6 +47,13 @@ Type-error clues added by the current checker:
   more deeply, even across blank lines or comments. Use `|>` or
   parenthesize the whole application; indentation itself has no
   language meaning.
+- E0401 adds a parenthesization note for two narrow shapes: an
+  over-applied `()` after a zero-argument selector function whose type is
+  embedded in the callee result (write `f (x.M ())`), and an application
+  followed by an immediately adjacent positive numeric literal such as
+  `f x -1` that type-checks as a function-valued subtraction (write
+  `f x (-1)`). E0801 repeats the negative-literal note when the whole
+  test body has that same shape.
 - E0407 ambiguous record literals list up to five candidate record
   declarations as secondary labels and put the full deterministic
   candidate list in `data.candidates` (`name`/`qual`). Overflow is

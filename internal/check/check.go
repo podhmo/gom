@@ -311,6 +311,11 @@ type checker struct {
 	// only — conversion semantics remain in the unify expansion itself.
 	collectionCtx []collectionConversionCtx
 
+	// diagnosticNoteCtx is the stack of exact parse/type shapes whose
+	// mismatch should carry a targeted repair note. It is diagnostic
+	// context only.
+	diagnosticNoteCtx []diagnosticNoteCtx
+
 	diags diag.List
 
 	// vals maps every value-level symbol — top-level functions,
@@ -1928,6 +1933,7 @@ func (c *checker) checkTestDecl(d *syntax.TestDecl) {
 			c.markQuiet(ret)
 		}
 	}
+	negativeLiteralHint := negativeLiteralTestBodyShape(d.Body) && negativeLiteralTypedBodyShape(body)
 	switch t := types.Chase(body.Type()).(type) {
 	case *types.Con:
 		if c.isBuiltinCon(t, "Unit") {
@@ -1943,17 +1949,17 @@ func (c *checker) checkTestDecl(d *syntax.TestDecl) {
 			}
 			break
 		}
-		c.testBodyError(body.Span(), body.Type())
+		c.testBodyError(body.Span(), body.Type(), negativeLiteralHint)
 	case *types.Meta:
 		// An unconstrained unknown may still be Unit; a constrained
 		// one can never be Unit-or-Result — that is E0801's shape.
 		if r := c.recOf(t); r != nil && (r.num || r.flo || r.intg || r.ord) {
-			c.testBodyError(body.Span(), body.Type())
+			c.testBodyError(body.Span(), body.Type(), negativeLiteralHint)
 		} else {
 			c.bind(t, types.Unit, body.Span())
 		}
 	case *types.Var, *types.Func, *types.Tuple, *types.Go:
-		c.testBodyError(body.Span(), body.Type())
+		c.testBodyError(body.Span(), body.Type(), negativeLiteralHint)
 	default:
 		panic("unreachable")
 	}
@@ -1969,16 +1975,20 @@ func (c *checker) checkTestDecl(d *syntax.TestDecl) {
 // When the body spells a file-local `type Unit`/`type Result` the
 // rule's complaint is the shadowing instead (E0415) — "got Result"
 // would read as a tautology for the declaration the file wrote.
-func (c *checker) testBodyError(sp diag.Span, t types.Type) {
+func (c *checker) testBodyError(sp diag.Span, t types.Type, negativeLiteralHint bool) {
 	if con, ok := types.Chase(t).(*types.Con); ok && con.Qual == "" &&
 		(con.Name == "Unit" || con.Name == "Result") && c.shadowedBuiltin(con.Name) {
 		c.shadowedErr(sp, "a test body (it must produce the builtin Unit or `Result Unit e`)", con.Name)
 		return
 	}
 	td := types.Display(t, metaNamer())
-	c.diags.Add(diag.Error("E0801",
+	d := diag.Error("E0801",
 		fmt.Sprintf("a test body must have type Unit or Result Unit e, got %s", td)).
-		At(sp).Set("type", td))
+		At(sp).Set("type", td)
+	if negativeLiteralHint {
+		d = d.AddNote(negativeLiteralParenHint)
+	}
+	c.diags.Add(d)
 }
 
 // isCon reports whether t is the nullary builtin constructor name.

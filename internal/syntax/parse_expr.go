@@ -195,7 +195,8 @@ func (p *parser) parseAdd(nb bool) Expr {
 	x := p.parseMul(nb)
 	for {
 		var op BinOp
-		switch p.kind() {
+		t := p.cur()
+		switch t.kind {
 		case tokPlus:
 			op = BinAdd
 		case tokMinus:
@@ -207,9 +208,10 @@ func (p *parser) parseAdd(nb bool) Expr {
 		default:
 			return x
 		}
+		opSp := p.spanOf(t)
 		p.next()
 		y := p.parseMul(nb)
-		x = &Binary{Sp: p.span(x.Span().Start, y.Span().End), Op: op, X: x, Y: y}
+		x = &Binary{Sp: p.span(x.Span().Start, y.Span().End), Op: op, OpSp: opSp, X: x, Y: y}
 	}
 }
 

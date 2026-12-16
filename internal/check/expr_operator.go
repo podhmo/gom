@@ -156,7 +156,20 @@ func (c *checker) checkArith(e *syntax.Binary, constrain func(*metaRec)) Expr {
 	x := c.checkExpr(e.X, nil)
 	y := c.checkExpr(e.Y, nil)
 	out := &Binary{Base: baseOf(e.Sp, x.Type()), Op: e.Op, X: x, Y: y}
-	if c.unify(x.Type(), y.Type(), e.Sp) {
+	negativeLiteralHint := false
+	if negativeLiteralApplicationShape(e) {
+		xt := types.Chase(x.Type())
+		if m, ok := xt.(*types.Meta); ok {
+			c.recOf(m).negativeLiteralHint = true
+		} else if _, ok := xt.(*types.Func); ok {
+			negativeLiteralHint = true
+		}
+	}
+	if negativeLiteralHint {
+		c.pushDiagnosticNote(e.Sp, negativeLiteralParenHint)
+	}
+	unified := c.unify(x.Type(), y.Type(), e.Sp)
+	if unified {
 		c.constrain(x.Type(), e.Sp, "the operands of an arithmetic operator", constrain)
 		// A constant-zero divisor is always wrong — for an integer
 		// division Go itself rejects `x / 0` (there is no integer
@@ -173,6 +186,9 @@ func (c *checker) checkArith(e *syntax.Binary, constrain func(*metaRec)) Expr {
 		if (e.Op == syntax.BinDiv || e.Op == syntax.BinMod) && !c.isQuiet(x.Type()) {
 			c.pendingDivs = append(c.pendingDivs, out)
 		}
+	}
+	if negativeLiteralHint {
+		c.popDiagnosticNote()
 	}
 	return out
 }

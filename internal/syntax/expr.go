@@ -335,8 +335,12 @@ func (o BinOp) Sugared() bool {
 
 // Binary is a binary operation `x op y`.
 type Binary struct {
-	Sp   diag.Span
-	Op   BinOp
+	Sp diag.Span
+	Op BinOp
+	// OpSp is the operator token's own span when the parser can identify
+	// it. Diagnostic-only shape checks use it to distinguish whitespace
+	// placement that the operand spans alone cannot represent.
+	OpSp diag.Span
 	X, Y Expr
 }
 

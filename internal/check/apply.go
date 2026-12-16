@@ -1229,7 +1229,14 @@ func (c *checker) checkGomApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol
 	// remains.
 	var res types.Type
 	if len(extras) > 0 {
+		selectorHintSpan, selectorHint := selectorZeroArgParenHintSpan(e, out, extraIdx, ret)
+		if selectorHint {
+			c.pushDiagnosticNote(selectorHintSpan, selectorCallParenHint)
+		}
 		res = c.overApply(ret, extras, extraIdx, out.Args, e.Sp)
+		if selectorHint {
+			c.popDiagnosticNote()
+		}
 	} else {
 		res = applyResidual(fn.Type(), used, 0)
 	}
