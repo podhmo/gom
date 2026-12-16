@@ -40,7 +40,7 @@ main.go:16:2: result of fmt.Sprintf call not used
 ## fixture / test evidence
 
 - `internal/build/gopos_test.go`の`TestGoToolDiagnosticsNonConstantFormatNote`: 3つのstd `fmt` exact messageにcounterpart別noteが付き、`example.com/p.logf`のcustom wrapper shapeには付かないことを固定
-- 同じfileの`TestGoToolDiagnosticsNonConstantFormatNoteRealVet`: installed `go vet`の実出力を生成し、std `fmt` 3件とmodule-local wrapperのmessage shapeが現行Goと一致することを確認したうえで、同じnote規則を固定
+- 同じfileの`TestGoToolDiagnosticsNonConstantFormatNoteRealVet`: installed `go vet`の実出力を生成し、std `fmt` 3件とmodule-local wrapperのmessage shapeが現行Goと一致することを確認したうえで、同じnote規則を固定。child processは`testbin.GoCommand`経由にし、temp module inputをGo test cacheへ追跡させる
 
 ## 検証
 
