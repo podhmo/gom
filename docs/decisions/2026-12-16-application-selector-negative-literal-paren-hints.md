@@ -33,7 +33,7 @@
 
 ## 実装方針
 
-checkerはexact shapeを認めた位置だけ、span付きのtransient diagnostic-note contextを積む。E0401を作る`mismatch`は同じspanのcontextがあるときだけnoteを追加する。negative literal側はleft operand typeがまだmetaのことがあるため、meta constraint recordへ候補フラグを残し、constraint failure時にfinal typeがfunction typeの場合だけnoteへ昇格する。E0801側はsyntax shapeとtyped body shapeの両方が合うときだけ同じnoteを足す。
+application-selector側はexact surface shapeをapplication checking時にqueueし、inference後にselector argument自身の型とresidual result typeを再判定して、同じspanに残ったover-application mismatchへだけnoteを追加する。deferred memberのstanding metaはuse siteに先へ束縛されることがあるため、member resolutionで得た実signatureをhint判定へ使う。negative literal側はleft operand typeがまだmetaのことがあるため、meta constraint recordへ候補フラグを残し、constraint failure時にfinal typeがfunction typeの場合だけnoteへ昇格する。E0801側はsyntax shapeとtyped body shapeの両方が合うときだけ同じnoteを足す。
 
 ## 却下した形
 

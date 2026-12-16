@@ -99,6 +99,7 @@ func Check(res *resolve.Resolved, src SignatureSource) (*File, diag.List) {
 	c.lintMutableSharing()
 	c.lintDiscardedFunc()
 	c.analyzeTestContexts()
+	c.addSelectorZeroArgParenHints()
 
 	f := &File{Sp: res.File.Sp, TestOnly: res.File.TestOnly}
 	if res.File.Package != nil {
@@ -239,6 +240,18 @@ type deferredState struct {
 	// element meta is minted provisionally and finishIters
 	// reconciles it once the iterable settles at finalize.
 	pendingIters []*pendingIter
+
+	// pendingSelectorHints are exact `f x.M ()` surface shapes whose
+	// zero-parameter-function judgment waits for inference. The
+	// selector may be a deferred member whose receiver only settles
+	// through the enclosing application.
+	pendingSelectorHints []selectorZeroArgParenHint
+	// resolvedMemberTypes records the member signature a deferred
+	// selection resolved to. The MemberExpr's own type is a standing
+	// meta a use site may pin to a conflicting type, so post-inference
+	// parse-shape hints must not read it as the member's signature. A
+	// nil entry means the selection never resolved.
+	resolvedMemberTypes map[*MemberExpr]types.Type
 
 	// pendingIfaces keep numeric and selector inference independent of interface assignment.
 	pendingIfaces []*Ascribe

@@ -257,6 +257,10 @@ func (c *checker) unifySlicePair(want, got types.Type, sp diag.Span) int {
 // `Go.Slice` claim over a `List` member marks the read: lowering
 // emits the copy the List view promises.
 func (c *checker) unifyMember(me *MemberExpr, typ types.Type) {
+	if c.resolvedMemberTypes == nil {
+		c.resolvedMemberTypes = map[*MemberExpr]types.Type{}
+	}
+	c.resolvedMemberTypes[me] = typ
 	switch c.unifySlicePair(me.Type(), typ, me.Sel.Sp) {
 	case 0:
 		c.unify(me.Type(), typ, me.Sel.Sp)

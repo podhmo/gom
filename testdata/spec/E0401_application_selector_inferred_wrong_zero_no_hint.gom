@@ -1,0 +1,19 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+import go "time"
+
+type Box a = | Box a
+
+fn samebox (x: a) (~y: a) -> Box a = Box x
+
+// `w.CallF` is not a zero-argument function. The receiver type of `w`
+// is pinned by the outer Result.map_err call only after the inner
+// application has been checked. Even when `~y` pins the deferred
+// member's standing meta to time.Now's zero-argument function type
+// first, the member-resolution mismatch must suppress the
+// missing-parentheses note on the over-application error. The callee
+// result contains the shared type argument, so using the pinned standing
+// meta rather than the resolved member type would cause that false note.
+fn bad (r: Result Int (Ptr goiface.WithFloat)) -> Result Int Int =
+  Result.map_err (fn w -> samebox w.CallF () ~y: time.Now) r

@@ -130,9 +130,19 @@ func typedArgIndexByValueSpan(args []Arg, sp diag.Span) int {
 	return -1
 }
 
-func selectorZeroArgParenHintSpan(e *syntax.Apply, out *Apply, extraIdx []int, ret types.Type) (diag.Span, bool) {
+// selectorZeroArgParenHint is the surface application shape
+// `f x.M ()` whose type judgment waits for inference. value is the
+// typed form of the selector argument; ret is the callee result the
+// extra unit argument over-applies.
+type selectorZeroArgParenHint struct {
+	sp    diag.Span
+	value Expr
+	ret   types.Type
+}
+
+func selectorZeroArgParenHintCandidate(e *syntax.Apply, out *Apply, extraIdx []int, ret types.Type) (selectorZeroArgParenHint, bool) {
 	for _, idx := range extraIdx {
-		if idx < 0 || idx >= len(out.Args) || out.Args[idx].Label != "" || out.Args[idx].Spread {
+		if idx < 0 || idx >= len(out.Args) || out.Args[idx].Label != "" || out.Args[idx].Spread || out.Args[idx].Value == nil {
 			continue
 		}
 		// Record spread expansion changes the typed argument count, so map
@@ -155,18 +165,72 @@ func selectorZeroArgParenHintSpan(e *syntax.Apply, out *Apply, extraIdx []int, r
 			continue
 		}
 		typedPrevIdx := typedArgIndexByValueSpan(out.Args, prevArg.Value.Span())
-		if typedPrevIdx < 0 {
+		if typedPrevIdx < 0 || out.Args[typedPrevIdx].Value == nil {
 			continue
 		}
-		prev := out.Args[typedPrevIdx]
-		fn, ok := types.Chase(prev.Value.Type()).(*types.Func)
+		return selectorZeroArgParenHint{
+			sp:    extraArg.Value.Span(),
+			value: out.Args[typedPrevIdx].Value,
+			ret:   ret,
+		}, true
+	}
+	return selectorZeroArgParenHint{}, false
+}
+
+// selectorHintValueType judges the selector's own type rather than the
+// conformance view an application parameter wrapped around it. A
+// deferred member keeps a standing meta that the use site may pin to a
+// conflicting type, so its resolved member signature is recorded
+// separately when revisitSelects discovers it.
+func (c *checker) selectorHintValueType(x Expr) types.Type {
+	for {
+		as, ok := x.(*Ascribe)
+		if !ok {
+			break
+		}
+		x = as.X
+	}
+	if me, ok := x.(*MemberExpr); ok {
+		if typ, deferred := c.resolvedMemberTypes[me]; deferred {
+			if typ == nil {
+				return nil
+			}
+			return typ
+		}
+	}
+	return x.Type()
+}
+
+// noteMismatchAt adds note to the most recent E0401 at sp. The
+// selector hint is attached only when the over-application mismatch
+// actually survived recovery; otherwise there is no orphaned hint.
+func (c *checker) noteMismatchAt(sp diag.Span, note string) {
+	for i := len(c.diags) - 1; i >= 0; i-- {
+		if c.diags[i].Code == "E0401" && c.diags[i].Span == sp {
+			c.diags[i] = c.diags[i].AddNote(note)
+			return
+		}
+	}
+}
+
+// addSelectorZeroArgParenHints attaches the selector application hint
+// after inference has settled. The exact surface shape is recognized
+// while checking the application; the zero-parameter-function judgment
+// waits here because a deferred member's receiver may be pinned only by
+// the enclosing call.
+func (c *checker) addSelectorZeroArgParenHints() {
+	for _, h := range c.pendingSelectorHints {
+		typ := c.selectorHintValueType(h.value)
+		if typ == nil {
+			continue
+		}
+		fn, ok := types.Chase(typ).(*types.Func)
 		if !ok || len(fn.Params) != 0 {
 			continue
 		}
-		if !properTypeContains(ret, prev.Value.Type()) {
+		if !properTypeContains(h.ret, typ) {
 			continue
 		}
-		return extraArg.Value.Span(), true
+		c.noteMismatchAt(h.sp, selectorCallParenHint)
 	}
-	return diag.Span{}, false
 }
