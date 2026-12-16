@@ -306,6 +306,11 @@ type checker struct {
 	// secondary diagnostic label.
 	expectedFrom diag.Span
 
+	// collectionCtx is the stack of named/raw collection conversions
+	// currently being compared structurally. It is diagnostic context
+	// only — conversion semantics remain in the unify expansion itself.
+	collectionCtx []collectionConversionCtx
+
 	diags diag.List
 
 	// vals maps every value-level symbol — top-level functions,

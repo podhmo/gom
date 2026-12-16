@@ -1,0 +1,11 @@
+package ex
+
+import go "net/http"
+import go "sort"
+
+// The leaf type mismatch keeps its precise element pair, while the
+// diagnostic data/note preserves the outer named/raw collection pair.
+
+fn reverse_bad (xs: sort.IntSlice) -> Go.Slice Float = xs
+
+fn map_bad (m: Go.Map String (Go.Slice Int)) -> http.Header = m

@@ -1037,12 +1037,12 @@ func (c *checker) unify(want, got types.Type, sp diag.Span) bool {
 	// distinct named collections never unify with each other.
 	if isRawCollectionCon(g) {
 		if raw, ok := c.collectionOfNamed(w); ok {
-			return c.unifySub(raw, g, sp)
+			return c.unifyCollectionConversion(w, g, raw, g, sp)
 		}
 	}
 	if isRawCollectionCon(w) {
 		if raw, ok := c.collectionOfNamed(g); ok {
-			return c.unifySub(w, raw, sp)
+			return c.unifyCollectionConversion(w, g, w, raw, sp)
 		}
 	}
 	return c.unifySub(w, g, sp)
@@ -1064,6 +1064,22 @@ func isFuncNCon(t types.Type) bool {
 func isRawCollectionCon(t types.Type) bool {
 	cn, ok := t.(*types.Con)
 	return ok && cn.Qual == "Go" && (cn.Name == "Slice" || cn.Name == "Map")
+}
+
+// collectionConversionCtx is the outer named/raw collection pair whose
+// expansion is being compared. mismatch uses it to keep the conversion
+// provenance beside the smaller element type that actually failed.
+type collectionConversionCtx struct {
+	want types.Type
+	got  types.Type
+}
+
+// unifyCollectionConversion compares the expanded raw collection types
+// while remembering the original named/raw pair for nested diagnostics.
+func (c *checker) unifyCollectionConversion(want, got, rawWant, rawGot types.Type, sp diag.Span) bool {
+	c.collectionCtx = append(c.collectionCtx, collectionConversionCtx{want: want, got: got})
+	defer func() { c.collectionCtx = c.collectionCtx[:len(c.collectionCtx)-1] }()
+	return c.unifySub(rawWant, rawGot, sp)
 }
 
 // unifySub unifies inside the parameters of a composite type — a Con
@@ -1451,6 +1467,12 @@ func (c *checker) mismatch(sp diag.Span, want, got any) {
 	}
 	d := diag.Error("E0401", fmt.Sprintf("type mismatch: expected %s, got %s", w, g)).
 		At(sp).Set("expected", w).Set("actual", g)
+	if len(c.collectionCtx) > 0 {
+		cx := c.collectionCtx[len(c.collectionCtx)-1]
+		cw, cg := types.Display(cx.want, name), types.Display(cx.got, name)
+		d = d.Set("expected_collection", cw).Set("actual_collection", cg).
+			AddNote(fmt.Sprintf("collection conversion context: expected %s, got %s", cw, cg))
+	}
 	// Constraint failures name a requirement ("a numeric type") rather
 	// than the annotated type, so only concrete type expectations are
 	// provenance-labelled.

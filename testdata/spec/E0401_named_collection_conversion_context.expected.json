@@ -1,0 +1,96 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Float, got Go.Int",
+      "span": {
+        "file": "E0401_named_collection_conversion_context.gom",
+        "start": {
+          "line": 9,
+          "col": 56,
+          "offset": 246
+        },
+        "end": {
+          "line": 9,
+          "col": 58,
+          "offset": 248
+        }
+      },
+      "data": {
+        "actual": "Go.Int",
+        "actual_collection": "sort.IntSlice",
+        "expected": "Float",
+        "expected_collection": "Go.Slice Float"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "E0401_named_collection_conversion_context.gom",
+            "start": {
+              "line": 9,
+              "col": 39,
+              "offset": 229
+            },
+            "end": {
+              "line": 9,
+              "col": 53,
+              "offset": 243
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ],
+      "notes": [
+        "collection conversion context: expected Go.Slice Float, got sort.IntSlice"
+      ]
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected String, got Int",
+      "span": {
+        "file": "E0401_named_collection_conversion_context.gom",
+        "start": {
+          "line": 11,
+          "col": 63,
+          "offset": 312
+        },
+        "end": {
+          "line": 11,
+          "col": 64,
+          "offset": 313
+        }
+      },
+      "data": {
+        "actual": "Int",
+        "actual_collection": "Go.Map String (Go.Slice Int)",
+        "expected": "String",
+        "expected_collection": "net/http.Header"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "E0401_named_collection_conversion_context.gom",
+            "start": {
+              "line": 11,
+              "col": 49,
+              "offset": 298
+            },
+            "end": {
+              "line": 11,
+              "col": 60,
+              "offset": 309
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ],
+      "notes": [
+        "collection conversion context: expected net/http.Header, got Go.Map String (Go.Slice Int)"
+      ]
+    }
+  ]
+}
