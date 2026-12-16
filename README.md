@@ -42,23 +42,23 @@ maintain by hand.
 
 ## Install
 
-Go 1.27 or newer is required. Install the v0.1.0 toolchain with:
+Go 1.27 or newer is required. Install the v0.1.1 toolchain with:
 
 ```sh
-go install github.com/podhmo/gom/cmd/gom@v0.1.0
+go install github.com/podhmo/gom/cmd/gom@v0.1.1
 export PATH="$(go env GOPATH)/bin:$PATH"  # if GOBIN is set, use that instead
 gom version
 ```
 
 `gom version` prints the main module version recorded in the binary. For a
-release binary it is `v0.1.0`; a binary built from a source checkout prints
-`(devel)` or an unpublished VCS pseudo-version (for example
-`v0.1.1-0.20261215173933-652ca1827241+dirty`). Use
+release binary it is `v0.1.1`; a binary built from a source checkout prints
+`(devel)` or an unpublished VCS pseudo-version derived from the nearest prior
+release tag. Use
 `go version -m "$(command -v gom)"` when the VCS revision or full build
 settings are needed.
 
 A release-installed binary makes `gom init` and module-less `gom run`
-use the exact `github.com/podhmo/gom v0.1.0` module dependency. A binary
+use the exact `github.com/podhmo/gom v0.1.1` module dependency. A binary
 built from a source checkout instead uses a local `replace` to that
 checkout (or `GOM_TOOLCHAIN_ROOT`), which is intended for development.
 
@@ -84,7 +84,7 @@ gom run main.gom
 ```
 
 For a project, create its module files with `gom init` — the canonical project
-template for v0.1.0:
+template for v0.1.1:
 
 ```sh
 gom init -dir hello example.com/hello
@@ -113,7 +113,7 @@ directive that points generated code at this repository.
 The public documentation entrypoint is <https://podhmo.github.io/gom/>, which
 links to the rendered tutorial at <https://podhmo.github.io/gom/tutorial/>.
 It is the latest-only, unversioned documentation site generated from `main`;
-there is no v0.1.0-fixed or hybrid versioned documentation site for v0.1.0
+there is no release-fixed or hybrid versioned documentation site
 ([decision](docs/decisions/2026-12-02-public-docs-latest-only.md)). The tutorial
 is regenerated and deployed by the Tutorial Pages workflow when tutorial inputs
 change on `main`; generated HTML is not committed.

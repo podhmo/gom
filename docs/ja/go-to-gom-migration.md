@@ -39,10 +39,10 @@
 
 ### ツールとエージェントの準備
 
-以下は Go 1.27 以上、Gom v0.1.0 の例。既存の Go module のルートで作業する。コンパイラ、生成 Go が使う runtime・標準ライブラリ、エージェントが読むスキルの版を揃える。
+以下は Go 1.27 以上、Gom v0.1.1 の例。既存の Go module のルートで作業する。コンパイラ、生成 Go が使う runtime・標準ライブラリ、エージェントが読むスキルの版を揃える。
 
 ```sh
-go install github.com/podhmo/gom/cmd/gom@v0.1.0
+go install github.com/podhmo/gom/cmd/gom@v0.1.1
 export PATH="$(go env GOPATH)/bin:$PATH"  # GOBIN を設定している場合はその directory を使う
 gom version
 go version -m "$(command -v gom)"
@@ -122,7 +122,7 @@ fn status (count: Int) (closing: Bool) -> String = if count == 0 { "idle" } else
 `import go` で外部 Go package を使う場合も同じ順序にする。E0203 が missing module を報告したら、まず module root で `go get <imported-package>@<version>` を実行する。require 済みで checksum だけ足りない missing go.sum なら、診断の `go mod download <module>` を実行する。`go mod tidy` は generated Go ができるまで実行しない — tidy は `.gom` を読まず、まだ生成物に現れない依存を落とす。E0203 の data にある `require_state` / `go_sum_state` / `underlying_error` は、不足しているのが require なのか checksum なのか、package 自体なのかを切り分けるためのものである。
 
 ```sh
-go get github.com/podhmo/gom/rt/testutil@v0.1.0
+go get github.com/podhmo/gom/rt/testutil@v0.1.1
 gom fmt -w internal/batch
 gom check internal/batch
 gom build internal/batch
