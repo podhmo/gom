@@ -27,18 +27,41 @@
       "kind": "diagnostic",
       "code": "W0501",
       "severity": "warning",
+      "message": "`goiface.MutateFloat64s` returns Unit and receives its `List Float` argument as a copied []T — a callee that mutates the slice in place has no effect on the Gom value",
+      "span": {
+        "file": "W0501_go_slice_copy.gom",
+        "start": {
+          "line": 23,
+          "col": 26,
+          "offset": 787
+        },
+        "end": {
+          "line": 23,
+          "col": 28,
+          "offset": 789
+        }
+      },
+      "data": {
+        "argument": "List Float",
+        "callee": "goiface.MutateFloat64s"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "W0501",
+      "severity": "warning",
       "message": "`sort.Strings` returns Unit and receives its `List String` argument as a copied []T — a callee that mutates the slice in place has no effect on the Gom value",
       "span": {
         "file": "W0501_go_slice_copy.gom",
         "start": {
-          "line": 24,
+          "line": 25,
           "col": 16,
-          "offset": 804
+          "offset": 832
         },
         "end": {
-          "line": 24,
+          "line": 25,
           "col": 18,
-          "offset": 806
+          "offset": 834
         }
       },
       "data": {
@@ -54,14 +77,14 @@
       "span": {
         "file": "W0501_go_slice_copy.gom",
         "start": {
-          "line": 34,
+          "line": 35,
           "col": 17,
-          "offset": 1278
+          "offset": 1306
         },
         "end": {
-          "line": 34,
+          "line": 35,
           "col": 45,
-          "offset": 1306
+          "offset": 1334
         }
       },
       "data": {
@@ -77,14 +100,14 @@
       "span": {
         "file": "W0501_go_slice_copy.gom",
         "start": {
-          "line": 47,
+          "line": 48,
           "col": 21,
-          "offset": 1809
+          "offset": 1837
         },
         "end": {
-          "line": 47,
+          "line": 48,
           "col": 27,
-          "offset": 1815
+          "offset": 1843
         }
       },
       "data": {

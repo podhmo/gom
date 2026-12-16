@@ -39,6 +39,16 @@ fn take_go_slice () -> Int = goiface.TakeSortFloats (Go.Slice.empty ())
 fn take_go_map () -> Int = goiface.TakeHeader (Go.Map.make ())
 
 fn return_named_map () -> http.Header = goiface.MakeRawHeader ()
+
+fn return_named_floats () -> sort.Float64Slice = goiface.MakeRawFloats ()
+
+fn take_imported_floats () -> Int = goiface.TakeSortFloats (goiface.MakeRawFloats ())
+
+fn copied_mutation () -> List Float = {
+  let xs = [2.0, 1.0]
+  goiface.MutateFloat64s xs
+  xs
+}
 `
 	r := compile(t, src, suiteOptions())
 	for _, d := range r.Diagnostics {
@@ -77,6 +87,11 @@ func main() {
 	if takeGoMap(struct{}{}) != 0 { panic("takeGoMap") }
 	m := returnNamedMap(struct{}{})
 	if m == nil || len(m) != 0 { panic("returnNamedMap") }
+	rfs := returnNamedFloats(struct{}{})
+	if rfs == nil || len(rfs) != 0 { panic("returnNamedFloats") }
+	if takeImportedFloats(struct{}{}) != 0 { panic("takeImportedFloats") }
+	kept := copiedMutation(struct{}{})
+	if kept[0] != 2 || kept[1] != 1 { panic("copiedMutation") }
 	println("ok")
 }
 `

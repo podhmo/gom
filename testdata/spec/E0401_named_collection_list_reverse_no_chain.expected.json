@@ -1,0 +1,45 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected List Float, got sort.Float64Slice",
+      "span": {
+        "file": "E0401_named_collection_list_reverse_no_chain.gom",
+        "start": {
+          "line": 9,
+          "col": 48,
+          "offset": 231
+        },
+        "end": {
+          "line": 9,
+          "col": 50,
+          "offset": 233
+        }
+      },
+      "data": {
+        "actual": "sort.Float64Slice",
+        "expected": "List Float"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "E0401_named_collection_list_reverse_no_chain.gom",
+            "start": {
+              "line": 9,
+              "col": 35,
+              "offset": 218
+            },
+            "end": {
+              "line": 9,
+              "col": 45,
+              "offset": 228
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ]
+    }
+  ]
+}

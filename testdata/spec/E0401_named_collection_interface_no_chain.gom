@@ -1,9 +1,14 @@
 package ex
 
 import go "sort"
+import go "github.com/podhmo/gom/testdata/goiface"
 
 // A raw unnamed slice does not become a named collection merely
 // because that named collection would satisfy the interface expected
 // type. Interface conversion does not chain through this rule.
 
 fn bad (xs: Go.Slice Float) -> Unit = ignore (sort.Sort xs)
+
+// The imported unnamed slice result is a List in Gom. It likewise
+// does not chain through a named collection into the interface.
+fn bad_list () -> Unit = ignore (sort.Sort (goiface.MakeRawFloats ()))

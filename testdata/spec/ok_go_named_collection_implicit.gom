@@ -44,3 +44,20 @@ fn take_go_map () -> Int = goiface.TakeHeader (Go.Map.make ())
 
 
 fn return_named_map () -> http.Header = goiface.MakeRawHeader ()
+
+fn return_named_floats () -> sort.Float64Slice = goiface.MakeRawFloats ()
+
+fn annotated_imported_floats () -> sort.Float64Slice = {
+  let xs: sort.Float64Slice = goiface.MakeRawFloats ()
+  xs
+}
+
+fn take_imported_floats () -> Int = goiface.TakeSortFloats (goiface.MakeRawFloats ())
+
+type FloatBox = { xs: sort.Float64Slice }
+
+fn record_imported_floats () -> FloatBox = { xs = goiface.MakeRawFloats () }
+
+fn pass_imported_floats () -> Unit = consume_slice (goiface.MakeRawFloats ())
+
+fn empty_list_to_named () -> sort.Float64Slice = []

@@ -33,3 +33,11 @@ func MakeRawFloats() []float64 { return []float64{} }
 // MakeRawHeader returns an unnamed map that a Gom caller may use at a
 // named-collection result position.
 func MakeRawHeader() map[string][]string { return map[string][]string{} }
+
+// MutateFloat64s mutates a method-less named slice in place. It is the
+// Unit-result shape the copied-List lint warns about.
+func MutateFloat64s(xs Float64s) {
+	if len(xs) != 0 {
+		xs[0] = 99
+	}
+}

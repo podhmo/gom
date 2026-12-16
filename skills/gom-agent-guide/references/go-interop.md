@@ -190,11 +190,18 @@ wrap; Gom values still box as before.
   `Go.Slice T` value converts implicitly to `type S []T`, and a raw
   `Go.Map K V` to `type M map[K]V` (and back to the raw spelling).
   Thus `Go.Slice.empty ()` can directly satisfy `sort.Float64Slice`
-  and `Go.Map.make ()` can directly satisfy `http.Header`. This also
-  applies to method-bearing collections, but not inside other type
-  constructors and never with element covariance or width conversion.
-  It does not chain into a method-interface expected type — bind the
-  named collection first or use `Go.conv` there.
+  and `Go.Map.make ()` can directly satisfy `http.Header`. A `List T`
+  value — commonly the Gom view of a Go `[]T` result — also converts
+  one way into a named Go slice type whose whole underlying is `[]T`;
+  the compiler first copies it across the `List` → `Go.Slice`
+  boundary, then applies the named conversion, so mutation of the
+  named slice cannot reach the original `List`. This also applies to
+  method-bearing collections, but not inside other type constructors
+  and never with element covariance or width conversion. Neither the
+  raw nor the `List` chain converts into a method-interface expected
+  type — bind the named collection first or use `Go.conv` there. The
+  reverse named-slice → `List` chain is not implicit; write `Go.conv`
+  when that copy is intentional.
   `Go.funcN` is deliberately narrower than "any thunk": only the
   supported `Result _ GoError` shapes remap to Go `(T, error)` results.
   Type variables inside an expected `Go.FuncN` parameter do participate
@@ -334,24 +341,33 @@ fn slice_ops (gs: Go.Slice Int) -> Int = {
 (`len`/`cap` 0); use `Go.nil ()` only when nil itself is meaningful.
 Like `Go.Map.make ()`, the element type comes from an annotation,
 return type, or argument expectation — an unannotated `let xs =
-Go.Slice.empty ()` is E0407. That expectation is the raw `Go.Slice`
-shape. A named Go collection type (`type S []T`, `type M map[K]V`)
-does not infer or convert implicitly; build the raw empty value and
-convert it explicitly:
+Go.Slice.empty ()` is E0407. A named Go collection expected type
+(`type S []T`, `type M map[K]V`) also supplies that element type
+through its underlying collection, so the empty constructors satisfy
+it directly:
 
 ```gom
 import go "sort"
 import go "net/http"
 
-fn empty_float_slice () -> sort.Float64Slice = {
-  let raw: Go.Slice Float = Go.Slice.empty ()
-  Go.conv raw : sort.Float64Slice       // JSON []
-}
+fn empty_float_slice () -> sort.Float64Slice =
+  Go.Slice.empty ()                         // JSON []
 
-fn empty_header () -> http.Header = {
-  let raw: Go.Map String (Go.Slice String) = Go.Map.make ()
-  Go.conv raw : http.Header             // JSON {}
-}
+fn empty_header () -> http.Header =
+  Go.Map.make ()                            // JSON {}
+```
+
+When a Go API returns an unnamed `[]T`, Gom reads the result as
+`List T`. That value can be passed where a named Go slice type is
+expected; the conversion copies the list before handing the mutable
+named slice to Go. When the value came directly from a Go `[]T` result, both boundary copies happen: the import first materializes an immutable `List`, and the chain copies it back into a Go-owned slice:
+
+```gom
+import go "sort"
+import go "strings"
+
+fn imported_strings () -> sort.StringSlice =
+  strings.Split "a,b" ","                   // []string result → copy → sort.StringSlice
 ```
 
 The read members do not mutate;
@@ -376,7 +392,9 @@ Go call that could only matter by mutating that parameter
 at the argument. Read-only consumers return values
 (`strings.Join`), so they stay silent; `signal.Notify`-style
 Unit-but-non-mutating calls can still warn (wording is
-conditional). The escape hatch is verbatim `Go.Slice`: declare the
+conditional). The same warning applies when a `List` chains into a
+named Go slice parameter: that conversion also hands over a copy.
+The escape hatch is verbatim `Go.Slice`: declare the
 parameter `Go.Slice` via `extern` and pass a `Go.Slice` value, or
 spread/fill with `..gs` / `...[]T` element — bare `Go.Slice`
 arguments never copy. A `List` argument warns even into a

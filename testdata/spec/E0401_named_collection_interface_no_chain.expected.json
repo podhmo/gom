@@ -8,18 +8,41 @@
       "span": {
         "file": "E0401_named_collection_interface_no_chain.gom",
         "start": {
-          "line": 9,
+          "line": 10,
           "col": 57,
-          "offset": 286
+          "offset": 337
         },
         "end": {
-          "line": 9,
+          "line": 10,
           "col": 59,
-          "offset": 288
+          "offset": 339
         }
       },
       "data": {
         "actual": "Go.Slice Float",
+        "expected": "sort.Interface"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected sort.Interface, got List Float",
+      "span": {
+        "file": "E0401_named_collection_interface_no_chain.gom",
+        "start": {
+          "line": 14,
+          "col": 45,
+          "offset": 518
+        },
+        "end": {
+          "line": 14,
+          "col": 69,
+          "offset": 542
+        }
+      },
+      "data": {
+        "actual": "List Float",
         "expected": "sort.Interface"
       }
     }
