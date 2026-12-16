@@ -33,8 +33,8 @@ func TestConceptTableShape(t *testing.T) {
 			}
 		}
 	}
-	if n := len(diag.ConceptTable()); n < 10 || n > 20 {
-		t.Errorf("seed catalog size = %d, want roughly ten entries", n)
+	if n := len(diag.ConceptTable()); n != 20 {
+		t.Errorf("concept catalog size = %d, want the full curated catalog of 20 entries", n)
 	}
 }
 
@@ -42,9 +42,18 @@ func TestLookupAndSearchConcepts(t *testing.T) {
 	if c, ok := diag.LookupConcept("type prefixed literal"); !ok || c.ID != "type-prefixed-record-literal" {
 		t.Errorf("alias lookup = %v, %v", c.ID, ok)
 	}
+	for _, name := range []string{"nil", "null", "empty slice", "nil slice", "zero value"} {
+		if c, ok := diag.LookupConcept(name); !ok || c.ID != "nil-and-empty-values" {
+			t.Errorf("%q lookup = %v, %v", name, c.ID, ok)
+		}
+	}
 	got := diag.SearchConcepts("CURRIED")
 	if len(got) == 0 || got[0].ID != "curried-application" {
 		t.Errorf("search results = %#v", got)
+	}
+	got = diag.SearchConcepts("non-nil empty")
+	if len(got) == 0 || got[0].ID != "nil-and-empty-values" {
+		t.Errorf("non-nil empty search results = %#v", got)
 	}
 }
 
