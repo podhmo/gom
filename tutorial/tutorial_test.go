@@ -70,7 +70,7 @@ func compileStep(t *testing.T, root, src string, checkOnly bool, outputDir strin
 	}
 	compiled, err := build.Compile(build.Input{Path: src, LinePath: linePath, Src: source}, gomstd.Apply(&build.Options{
 		Loader: ml, Sigs: ml, Modules: mods,
-		Lower:          &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncType: ml.FuncTypeOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
+		Lower:          &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncType: ml.FuncTypeOf, FuncNOfNamed: ml.FuncNOfNamed, CollectionOfNamed: ml.CollectionOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
 		SelfImportPath: ml.EntryPath(),
 		CheckOnly:      checkOnly,
 	}))

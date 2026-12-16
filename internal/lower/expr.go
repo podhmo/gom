@@ -790,6 +790,15 @@ func (l *lowerer) goConvKindOf(from, to types.Type) (core.ConvKind, bool) {
 	if fn, ok := l.funcNOfNamed(to); ok && types.Equal(from, fn) {
 		return core.ConvNamed, true
 	}
+	// A named Go collection assigned to its raw spelling needs no
+	// conversion at a Go call boundary (assignability suffices). The
+	// reverse direction materializes the named contract with `T(x)`.
+	if raw, ok := l.collectionOfNamed(from); ok && types.Equal(raw, to) {
+		return 0, true
+	}
+	if raw, ok := l.collectionOfNamed(to); ok && types.Equal(from, raw) {
+		return core.ConvNamed, true
+	}
 	if fc, fok := from.(*types.Con); fok && l.isOptionCon(fc) && len(fc.Args) == 1 &&
 		types.Equal(to, fc.Args[0]) {
 		// The Gom→Go half of the `(T, error)` boundary: an `Option
@@ -913,6 +922,16 @@ func (l *lowerer) namedGoSliceOrArrayPtr(t types.Type) bool {
 func isGoAny(t types.Type) bool {
 	c, ok := types.Chase(t).(*types.Con)
 	return ok && c.Qual == "Go" && c.Name == "Any"
+}
+
+// collectionOfNamed expands a named Go collection type's handle to
+// its raw `Go.Slice`/`Go.Map` spelling — the same equivalence the
+// checker's CollectionSource gives unify.
+func (l *lowerer) collectionOfNamed(t types.Type) (types.Type, bool) {
+	if l.env.CollectionOfNamed == nil {
+		return nil, false
+	}
+	return l.env.CollectionOfNamed(t)
 }
 
 // convGoArgs wraps arguments whose lowered value type differs from
@@ -3554,6 +3573,12 @@ func (l *lowerer) ascribe(s *seq, e *check.Ascribe) core.Expr {
 			return &core.Conv{Base: baseOf(e), Kind: core.ConvNamed, X: l.atom(s, e.X)}
 		}
 		if fn, ok := l.funcNOfNamed(e.X.Type()); ok && types.Equal(types.Chase(e.Type()), fn) {
+			return &core.Conv{Base: baseOf(e), Kind: core.ConvNamed, X: l.atom(s, e.X)}
+		}
+		if raw, ok := l.collectionOfNamed(e.Type()); ok && types.Equal(types.Chase(e.X.Type()), raw) {
+			return &core.Conv{Base: baseOf(e), Kind: core.ConvNamed, X: l.atom(s, e.X)}
+		}
+		if raw, ok := l.collectionOfNamed(e.X.Type()); ok && types.Equal(types.Chase(e.Type()), raw) {
 			return &core.Conv{Base: baseOf(e), Kind: core.ConvNamed, X: l.atom(s, e.X)}
 		}
 		return l.expr(s, e.X)

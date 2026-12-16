@@ -362,6 +362,13 @@ func (c *checker) conformExpr(out Expr, want types.Type, sp diag.Span) Expr {
 	if c.funcNToNamedPair(want, out.Type()) || c.namedToFuncNPair(want, out.Type()) {
 		return &Ascribe{Base: baseOf(sp, want), X: out}
 	}
+	// A raw unnamed collection and a named Go collection likewise
+	// need the target spelling materialized even though Go admits
+	// the assignment. This is what makes `-> sort.Float64Slice` emit
+	// the named type rather than the raw slice of the constructor.
+	if c.rawToNamedCollectionPair(want, out.Type()) || c.namedToRawCollectionPair(want, out.Type()) {
+		return &Ascribe{Base: baseOf(sp, want), X: out}
+	}
 	return out
 }
 
@@ -387,6 +394,29 @@ func (c *checker) namedToFuncNPair(want, got types.Type) bool {
 	}
 	fn, ok := c.funcNOfNamed(g)
 	return ok && types.Equal(fn, w)
+}
+
+// rawToNamedCollectionPair reports whether got is the raw collection
+// spelling of the named Go collection type want.
+func (c *checker) rawToNamedCollectionPair(want, got types.Type) bool {
+	w, g := types.Chase(want), types.Chase(got)
+	if !isRawCollectionCon(g) {
+		return false
+	}
+	raw, ok := c.collectionOfNamed(w)
+	return ok && types.Equal(raw, g)
+}
+
+// namedToRawCollectionPair is the reverse representation pair: got is
+// a named Go collection and want is its raw `Go.Slice`/`Go.Map`
+// spelling.
+func (c *checker) namedToRawCollectionPair(want, got types.Type) bool {
+	w, g := types.Chase(want), types.Chase(got)
+	if !isRawCollectionCon(w) {
+		return false
+	}
+	raw, ok := c.collectionOfNamed(g)
+	return ok && types.Equal(raw, w)
 }
 
 // scalarLitConv conforms a String/Char/Bool/Unit literal to a

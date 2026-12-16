@@ -419,6 +419,53 @@ func (l *Loader) funcNOfNamed(t gt.Type) (gt.Type, bool) {
 	return ft, true
 }
 
+// CollectionOfNamed gives the raw unnamed collection a named Go
+// slice/map type is assignable with at a value position —
+// `sort.Float64Slice` → `Go.Slice Float`, `net/http.Header` →
+// `Go.Map String (Go.Slice String)`. Method-bearing collections are
+// admitted: unlike a func handle, the collection's methods are data
+// operations of the explicitly named target rather than a separate
+// capability conversion the user should have to spell. Generic named
+// collections stay out because the handle does not carry enough type
+// arguments for reconstruction here.
+func (l *Loader) CollectionOfNamed(t gt.Type) (gt.Type, bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.collectionOfNamed(t)
+}
+
+// collectionOfNamed is CollectionOfNamed without the lock — for call
+// sites already running inside a member load.
+func (l *Loader) collectionOfNamed(t gt.Type) (gt.Type, bool) {
+	g, ok := gt.Chase(t).(*gt.Go)
+	if !ok || len(g.Args) != 0 {
+		return nil, false
+	}
+	named, ok := l.named[g.Ref]
+	if !ok {
+		return nil, false
+	}
+	switch u := named.Underlying().(type) {
+	case *types.Slice:
+		el, reason := l.mapType(u.Elem(), true, false)
+		if reason != "" {
+			return nil, false
+		}
+		return gt.GoSlice(el), true
+	case *types.Map:
+		k, reason := l.mapType(u.Key(), true, false)
+		if reason != "" {
+			return nil, false
+		}
+		v, reason := l.mapType(u.Elem(), true, false)
+		if reason != "" {
+			return nil, false
+		}
+		return gt.GoMap(k, v), true
+	}
+	return nil, false
+}
+
 // GoComparable reports whether t's Go representation satisfies the
 // `comparable` constraint — the check.ComparableSource entry the
 // generic-call constraint check consults for *types.Go handles.

@@ -1,0 +1,46 @@
+package ex
+
+import go "net/http"
+import go "sort"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// Unnamed Go collections implicitly convert to named collection
+// types at value positions when the whole underlying collection shape
+// matches. The named type may carry methods (sort.Float64Slice and
+// http.Header do): the expected type itself is the contract.
+
+fn empty_float_slice () -> sort.Float64Slice = Go.Slice.empty ()
+
+fn empty_header () -> http.Header = Go.Map.make ()
+
+fn annotated_slice () -> sort.Float64Slice = {
+  let xs: sort.Float64Slice = Go.Slice.empty ()
+  xs
+}
+
+fn as_raw_slice (xs: sort.Float64Slice) -> Go.Slice Float = xs
+
+fn as_raw_map (h: http.Header) -> Go.Map String (Go.Slice String) = h
+
+fn consume_slice (xs: sort.Float64Slice) -> Unit = ignore xs
+
+fn pass_slice () -> Unit = consume_slice (Go.Slice.empty ())
+
+fn consume_header (h: http.Header) -> Unit = ignore h
+
+fn pass_header () -> Unit = consume_header (Go.Map.make ())
+
+fn empty_plain_slice () -> goiface.Float64s = Go.Slice.empty ()
+
+fn empty_plain_map () -> goiface.StringMap = Go.Map.make ()
+
+fn take_plain_slice () -> Int = goiface.TakeFloat64s (Go.Slice.empty ())
+
+fn take_plain_map () -> Int = goiface.TakeStringMap (Go.Map.make ())
+
+fn take_go_slice () -> Int = goiface.TakeSortFloats (Go.Slice.empty ())
+
+fn take_go_map () -> Int = goiface.TakeHeader (Go.Map.make ())
+
+
+fn return_named_map () -> http.Header = goiface.MakeRawHeader ()

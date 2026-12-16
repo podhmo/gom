@@ -69,6 +69,13 @@ type Env struct {
 	// falls back to the ordinary conversion table.
 	FuncNOfNamed func(t types.Type) (types.Type, bool)
 
+	// CollectionOfNamed expands a named Go slice/map type's handle
+	// (`*types.Go` naming `sort.Float64Slice` or `net/http.Header`)
+	// to the raw `Go.Slice`/`Go.Map` it is assignable with at value
+	// positions — the equivalence check's CollectionSource gives
+	// unify. Nil: handles never expand.
+	CollectionOfNamed func(t types.Type) (types.Type, bool)
+
 	// FuncType reports a Gom function symbol's *declared* signature —
 	// the type with its own type parameters still rigid. The
 	// flat-fn-param convention (docs/decisions/

@@ -119,7 +119,7 @@ func suiteOptionsWith(gl *goimport.Loader) *build.Options {
 	return gomstd.Apply(&build.Options{
 		Loader:        gl,
 		Sigs:          gl,
-		Lower:         &lower.Env{GoSig: gl.GoSigOf, FuncNOfNamed: gl.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
+		Lower:         &lower.Env{GoSig: gl.GoSigOf, FuncNOfNamed: gl.FuncNOfNamed, CollectionOfNamed: gl.CollectionOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
 		Exports:       iface.ExportNames,
 		AbstractTypes: iface.AbstractNames,
 	})
@@ -200,7 +200,7 @@ func specCompile(gl *goimport.Loader) func([]gomtest.File) ([]diag.Diagnostic, e
 		Sigs:              ml,
 		Modules:           mods,
 		ImportableModules: gomimport.StdlibModulePaths(),
-		Lower:             &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
+		Lower:             &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncNOfNamed: ml.FuncNOfNamed, CollectionOfNamed: ml.CollectionOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
 		Exports:           iface.ExportNames,
 		AbstractTypes:     iface.AbstractNames,
 	})

@@ -1450,6 +1450,14 @@ func (l *Loader) FuncNOfNamed(t types.Type) (types.Type, bool) {
 	return nil, false
 }
 
+// CollectionOfNamed defers check.CollectionSource to Config.Sigs.
+func (l *Loader) CollectionOfNamed(t types.Type) (types.Type, bool) {
+	if cs, ok := l.cfg.Sigs.(check.CollectionSource); ok {
+		return cs.CollectionOfNamed(t)
+	}
+	return nil, false
+}
+
 // FieldOf defers check.FieldSource to Config.Sigs.
 func (l *Loader) FieldOf(recv types.Type, name string) (*resolve.Symbol, check.Signature, types.Type, bool) {
 	if fs, ok := l.cfg.Sigs.(check.FieldSource); ok {

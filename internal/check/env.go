@@ -426,6 +426,21 @@ type FuncNSource interface {
 	FuncNOfNamed(t types.Type) (types.Type, bool)
 }
 
+// CollectionSource answers which raw unnamed collection type a named
+// Go slice/map type is assignable with — `sort.Float64Slice` reads as
+// `Go.Slice Float` and `net/http.Header` as
+// `Go.Map String (Go.Slice String)` at a value position. Unlike the
+// func-handle oracle, methods do not exclude the named collection:
+// collection types are data representations whose method sets are part
+// of the explicitly expected named type.
+type CollectionSource interface {
+	// CollectionOfNamed reports the raw `Go.Slice`/`Go.Map` spelling
+	// of the named collection behind t, or ok=false for a non-collection
+	// named type, a generic instantiation the source cannot reconstruct,
+	// and anything else.
+	CollectionOfNamed(t types.Type) (types.Type, bool)
+}
+
 // FieldSource exposes exported Go struct selectors and their raw Go types.
 type FieldSource interface {
 	FieldOf(recv types.Type, name string) (*resolve.Symbol, Signature, types.Type, bool)
@@ -541,6 +556,17 @@ func (c chain) FuncNOfNamed(t types.Type) (types.Type, bool) {
 		if src, ok := s.(FuncNSource); ok {
 			if fn, ok2 := src.FuncNOfNamed(t); ok2 {
 				return fn, true
+			}
+		}
+	}
+	return nil, false
+}
+
+func (c chain) CollectionOfNamed(t types.Type) (types.Type, bool) {
+	for _, s := range c {
+		if src, ok := s.(CollectionSource); ok {
+			if raw, ok2 := src.CollectionOfNamed(t); ok2 {
+				return raw, true
 			}
 		}
 	}
