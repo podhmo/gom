@@ -293,7 +293,17 @@ func (g *gen) simpleExpr(e core.Expr) ast.Expr {
 	case *core.Equal:
 		return g.equalExpr(e)
 	case *core.CallDirect:
-		return &ast.CallExpr{Fun: g.qualRef(e.Callee, e.TypeArgs), Args: g.atoms(e.Args)}
+		args := g.atoms(e.Args)
+		if e.Callee != nil && e.Callee.TestContext {
+			if g.testTName == "" {
+				panic("codegen: test-context callee emitted outside a test context")
+			}
+			// The hidden context travels only through direct calls;
+			// value uses of the helper are canonical closures that
+			// lexically capture this same identifier.
+			args = append([]ast.Expr{ast.NewIdent(g.testTName)}, args...)
+		}
+		return &ast.CallExpr{Fun: g.qualRef(e.Callee, e.TypeArgs), Args: args}
 	case *core.CallFunc:
 		return &ast.CallExpr{Fun: g.atom(e.Fn), Args: g.atoms(e.Args)}
 	case *core.CallGo:
@@ -406,7 +416,7 @@ func (g *gen) callBuiltin(c *core.CallBuiltin) ast.Expr {
 			eq = &ast.CallExpr{Fun: ast.NewIdent(g.pkgQual(rtPath) + "Equal"),
 				Args: g.atoms(c.Args)}
 		}
-		args := []ast.Expr{ast.NewIdent("t"), eq}
+		args := []ast.Expr{ast.NewIdent(g.testTName), eq}
 		for _, a := range c.Args {
 			args = append(args, g.showExpr(c.Show, g.atom(a)))
 		}
@@ -420,11 +430,11 @@ func (g *gen) callBuiltin(c *core.CallBuiltin) ast.Expr {
 	case "assert":
 		// rt.Assert(t, cond)
 		return &ast.CallExpr{Fun: ast.NewIdent(g.pkgQual(rtPath) + "Assert"),
-			Args: append([]ast.Expr{ast.NewIdent("t")}, g.atoms(c.Args)...)}
+			Args: append([]ast.Expr{ast.NewIdent(g.testTName)}, g.atoms(c.Args)...)}
 	case "snapshot":
 		// testutil.Snapshot(t, key, rendered value)
 		return &ast.CallExpr{Fun: ast.NewIdent(g.pkgQual(testutilPath) + "Snapshot"),
-			Args: []ast.Expr{ast.NewIdent("t"), strLit(g.testDeclName), g.atom(c.Args[1]), g.showExpr(c.Show, g.atom(c.Args[0]))}}
+			Args: []ast.Expr{ast.NewIdent(g.testTName), strLit(g.testDeclName), g.atom(c.Args[1]), g.showExpr(c.Show, g.atom(c.Args[0]))}}
 	case "todo":
 		// rt.Todo[T](pos) panics at the hole; pos keeps the exact
 		// .gom column even when the runtime's traceback cannot carry one.

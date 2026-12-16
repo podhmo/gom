@@ -15,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/podhmo/gom/rt"
 )
 
 // AssertEq is the body of the `assert_eq actual expected` builtin
@@ -25,11 +26,12 @@ import (
 // answer, including native comparisons' IEEE NaN verdict. actual and
 // expected arrive already rendered to text by the compiler-generated
 // display functions of docs/design.md section 4.8 (fmt's %v for
-// Go-view values, spec section 11).
-func AssertEq(t *testing.T, eq bool, actual, expected string, raw ...any) {
+// Go-view values, spec section 11). The empty struct result is Gom's
+// Unit, so a test helper may put the assertion in tail position.
+func AssertEq(t *testing.T, eq bool, actual, expected string, raw ...any) struct{} {
 	t.Helper()
 	if eq {
-		return
+		return struct{}{}
 	}
 	msg := fmt.Sprintf("gom: assertion failed:\n  actual:   %s\n  expected: %s", actual, expected)
 	if len(raw) >= 2 {
@@ -37,7 +39,8 @@ func AssertEq(t *testing.T, eq bool, actual, expected string, raw ...any) {
 			msg += "\n  diff (-expected +actual):\n" + indent(diff, "    ")
 		}
 	}
-	t.Error(msg)
+	t.Error(rt.AppendAssertionCallers(msg))
+	return struct{}{}
 }
 
 // cmpDiff renders a go-cmp diff, falling back when a Go-view value

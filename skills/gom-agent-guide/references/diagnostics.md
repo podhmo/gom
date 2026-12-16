@@ -141,7 +141,7 @@ marked).
 | `05xx` | Go interop | E0501 unrepresentable symbol, E0502 method on Gom value, E0504 misplaced `_`, E0505 misplaced `..`, E0506 generic constraint, E0507 bad `Go.conv`, E0508 unsatisfied Go constraint, E0509 extern signature mismatch, E0510 bad `Go.funcN` input; W0501 copied-`List` into a mutating Go param, W0502 `errors.As` target fails Go's contract |
 | `06xx` | packages/.gomi | E0601 missing `.gomi`, E0602 disallowed decl in `.gomi`, E0603 impl↔iface mismatch, E0604 stray `.gomi`, E0605 package-name conflict, E0606 import cycle, E0607 emitted-name collision |
 | `07xx` | concurrency | E0701 `go` non-Unit, E0702 `try` across `go`, E0703 double default, E0704 recv-arm pattern, E0705 empty select; W0701/2 mutable sharing |
-| `08xx` | tests | E0801 test body type, E0802 `@test` leak, E0803 assert outside test |
+| `08xx` | tests | E0801 test body type, E0802 `@test` leak, E0803 assert outside test code, E0804 fixture captures test context |
 | `09xx` | lowering | E0901 IR invariant (compiler bug), E0902–E0905 `@tailrec` violations, E0906 eq-comparator budget, E0907 initialization cycle; W0901 discarded function value |
 | `90xx` | evaluator | E9001–E9006 interpreter limits/invariants (test harness) |
 

@@ -1,6 +1,10 @@
 # `assert`/`assert_eq` always emit `rt.Assert*(t, ...)` — `t` is undefined outside tests
 
-- 状態: 未解決（2026-11-04 追記: lowering が `test` ブロック外の
+- 状態: 一部解決・意味論は未解決（2026-12-16 追記: `@test fn` /
+  `_test.gom` helper内の `assert`/`assert_eq` は caller のtest contextを
+  hidden parameterで受け取る形へ解決した。ordinary codeでassertionを
+  使えるようにするかという意味論は未解決のまま。
+  2026-11-04 追記: lowering が `test` ブロック外の
   `assert`/`assert_eq` を E0901 "may only be called inside a test
   block" と診断する暫定措置を入れた — 壊れた Go は出ないが、
   `assert` が普通のコードで使えるかという意味論の決定は未解決のまま。
@@ -36,10 +40,10 @@ reached, the output simply does not compile.
 - spec.md section 12 describes assertions as test syntax; whether
   `assert` in ordinary code is a diagnostic is unwritten (related:
   problems/unused-let-bindings, same class of missing lint rules).
-- `@test fn` helpers hit the same gap: they lower as ordinary
-  functions with no `t` parameter, so an `assert` inside a
-  `@test fn` reports E0901 today — test helpers cannot assert
-  until the `gom test` design decides how `t` reaches them.
+- `@test fn` helpers historically hit the same gap. This part is
+  resolved: context-needing test helpers now receive the caller's
+  `*testing.T` through an implementation-only hidden parameter
+  ([decision](../decisions/2026-12-16-test-helper-assertions.md)).
 
 ## 関連
 

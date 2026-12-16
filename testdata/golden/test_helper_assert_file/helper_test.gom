@@ -1,0 +1,8 @@
+package ex
+
+fn check_positive (x: Int) -> Unit = assert (x > 0)
+
+fn check_small_positive (x: Int) -> Unit = {
+  check_positive x
+  assert (x < 10)
+}

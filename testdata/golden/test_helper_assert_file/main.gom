@@ -1,0 +1,8 @@
+package ex
+
+fn main () -> Unit = ()
+
+test "uses test file assertion helpers" {
+  check_positive 1
+  check_small_positive 2
+}

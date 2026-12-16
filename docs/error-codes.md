@@ -1630,15 +1630,16 @@ fn helper () -> Int = 1
 fn prod () -> Int = helper ()   // helper is test-only
 ```
 
-### E0803 — assert outside a test block
+### E0803 — assert outside test code
 
 **Severity:** error · **Phase:** check · **Spec:** §11
 
 assert and assert_eq compile to test-assertion calls that need the
-*testing.T a generated test function binds, so they may appear only
-inside a test block (spec section 11.2). Whether assertions will gain
-a meaning in ordinary code is an open question; until then this
-diagnostic reports the restriction.
+*testing.T a generated test function binds. They may appear inside a
+test block or inside a test-only helper function, which receives the
+caller's test context implicitly (spec section 11.2). snapshot stays
+test-block-only because its namespace is the enclosing test
+declaration. Assertions in ordinary code still report this diagnostic.
 
 ```gom
 test "ok" {
@@ -1646,6 +1647,26 @@ test "ok" {
 }
 
 fn prod () -> Unit = assert true   // no test function binds t
+```
+
+### E0804 — test context captured by fixture initializer
+
+**Severity:** error · **Phase:** check · **Spec:** §11
+
+A test helper that asserts (or reaches an asserting helper)
+receives *testing.T as a hidden parameter at each call. A top-level
+@test let initializer has no test context unless it is a lambda-let
+that the ordinary binding rule emits as a function declaration;
+other initializers cannot capture that helper as a function value.
+Call the helper from a test block or another test helper instead,
+or keep the fixture free of assertion helpers.
+
+```gom
+@test
+fn check (x: Int) -> Unit = assert_eq x x
+
+@test
+let check1 = check 1   // no test context exists in a package initializer
 ```
 
 ### W0801 — list accumulation shape is quadratic (cons-loop specialization does not apply)

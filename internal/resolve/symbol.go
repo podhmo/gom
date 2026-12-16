@@ -67,6 +67,12 @@ type Symbol struct {
 	IsGo     bool // defined by a Go package (import go)
 	TestOnly bool // lives in the test-only scope (@test, docs/spec.md section 11)
 
+	// TestContext marks a test-only function whose implementation needs
+	// the caller's *testing.T because it asserts or references another
+	// context-needing helper. check's fixed-point analysis fills it;
+	// codegen uses it for the hidden test-context parameter.
+	TestContext bool
+
 	// Thunk marks a member loaded through a .gomi member table whose
 	// `let name : T` signature quantified type variables: the member
 	// denotes a generalized value, types at T, and emits the call

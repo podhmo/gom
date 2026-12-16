@@ -71,6 +71,7 @@
 
 ### テスト / パッケージ構成
 
+- [x] `@test` helper 内 assertion — helper内で `assert` / `assert_eq` を許す場合の失敗位置と table-driven test のcanonical patternが課題だった（[gom#671](https://github.com/podhmo/gom/issues/671)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)、[review](https://github.com/podhmo/gom/pull/685#discussion_r4936774857)）。**決着**: test-only helperへcallerのtest contextをimplementation-onlyなhidden parameterで伝え、failure primary positionはhelper内assertion、messageの `called from:` はcaller chainとする。`snapshot`はtest名namespaceのためtest block専用、function declarationにならないtop-level `@test let` initializerのcontext captureはE0804として残す（wave102 lane F1、[decision](decisions/2026-12-16-test-helper-assertions.md)、[検証](sketch/2026-12-16-wave102-lane-f1-test-helper-assert-verify.md)）
 - [x] Go の external test package（同じディレクトリに `package foo_test` を置く black-box test）へ対応するか: wave80 lane Aで `_test.gom` をfile-level test-only sourceとして受け入れたが、現行modelは「1 directory = 1 Gom package」のまま。Goの `foo_test` package相当を許すには package grouping、`.gomi`、generated Go、dependency/import解決の設計が必要。需要とblack-box testの価値を評価して採否を決める。wave82 lane Cで不採用と決定（PR #516 review、[wave82 lane C検証](sketch/2026-12-03-wave82-lane-c-external-test-verify.md)、[decision](decisions/2026-12-03-external-test-package-boundary.md)）
 
 ### 開発体験 / 診断

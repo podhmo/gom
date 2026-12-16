@@ -1,0 +1,26 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0804",
+      "severity": "error",
+      "message": "`check_case` needs a test context and cannot be referenced from a top-level test fixture initializer",
+      "span": {
+        "file": "E0804_test_fixture_capture.gom",
+        "start": {
+          "line": 7,
+          "col": 14,
+          "offset": 108
+        },
+        "end": {
+          "line": 7,
+          "col": 24,
+          "offset": 118
+        }
+      },
+      "data": {
+        "helper": "check_case"
+      }
+    }
+  ]
+}

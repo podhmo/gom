@@ -119,6 +119,7 @@ type gen struct {
 
 	testFn       *core.Func // the test's fn: escapes targeting it call t.Errorf
 	testDeclName string     // the source test name used as snapshot namespace
+	testTName    string     // the lexical *testing.T identifier in scope ("t" or a helper's hidden parameter)
 
 	// showInitTypes are the unit type names whose registration functions
 	// a generic runtime-display function calls before rendering.
@@ -527,6 +528,12 @@ func (g *gen) indexDecls(f *core.File) {
 			continue
 		}
 		g.fnames = map[string]bool{}
+		if fd, ok := d.(*core.FuncDecl); ok && fd.Sym != nil && fd.Sym.TestContext {
+			// The hidden test-context parameter is not a Core binder,
+			// but it shares the Go function's scope. Reserve its
+			// fixed name before user binders claim names.
+			g.fnames["gomTestT"] = true
+		}
 		walkDeclBinders(d, func(b *core.Bind) {
 			if b != nil && !b.Discard && b.Sym != nil {
 				g.bindSymName(b.Sym)

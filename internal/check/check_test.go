@@ -530,7 +530,7 @@ func TestBuiltinValue(t *testing.T) {
 			b.block(b.letStmt(vp, b.ref(assertSym)), b.ulit()))
 		_, diags := b.check(nil, main)
 		requireCodes(t, diags, "E0803")
-		if got := diags[0].Message; got != "`assert` may only be used inside a test block" {
+		if got := diags[0].Message; got != "`assert` may only be used inside a test block or test helper" {
 			t.Errorf("message = %q", got)
 		}
 	})

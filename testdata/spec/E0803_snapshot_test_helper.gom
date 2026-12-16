@@ -1,0 +1,6 @@
+package ex
+
+@test
+fn bad () -> Unit = snapshot 1 "x"
+
+test "ok" { () }
