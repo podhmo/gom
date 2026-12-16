@@ -348,110 +348,7 @@ func (p *scopeDeferPass) tryRun(e core.Expr, b *core.Body, i int, ctx *scopeCtx)
 			return false
 		}
 	}
-	if len(regs) > 0 {
-		var res, errs, failed *core.Bind
-		if resultScope {
-			if hasErr || hasOnErr {
-				// Result-observing cleanups name the body
-				// function's own result.
-				res = p.l.tmpBind(call.Sp, call.Typ)
-				fn.Body.ResBind = res
-			}
-			if hasErr {
-				errs = p.l.tmpBind(call.Sp, types.GoSlice(types.GoError))
-			}
-		}
-		if hasOnErr {
-			failed = p.l.tmpBind(call.Sp, types.Bool)
-		}
-		// Registration sites rewrite in descending let-index order
-		// so inserts never shift an index not yet rewritten. Each
-		// site's callable atom binds to its own let first: rt.Push
-		// evaluates it at registration, so a field read inside it
-		// must not defer to cleanup time.
-		letRegs := regs[:0:0]
-		var tailRegs []*reg
-		for _, r := range regs {
-			if r.tail {
-				tailRegs = append(tailRegs, r)
-			} else {
-				letRegs = append(letRegs, r)
-			}
-		}
-		slices.SortFunc(letRegs, func(a, b *reg) int { return b.index - a.index })
-		for _, r := range append(letRegs, tailRegs...) {
-			kind := core.DeferPlain
-			switch r.callee {
-			case "ScopeDeferErr":
-				if resultScope {
-					kind = core.DeferErr
-				} else {
-					kind = core.DeferErrDrop
-				}
-			case "ScopeOnErr":
-				kind = core.DeferOnErr
-			}
-			cf := p.l.tmpBind(r.call.Sp, r.call.Args[1].Type())
-			d := &core.Defer{
-				Base: core.Base{Sp: r.call.Sp, Typ: types.Unit},
-				Kind: kind, F: varOf(r.call.Sp, cf),
-				Res: res, Errs: errs, Failed: failed,
-			}
-			cfLet := &core.Let{Sp: r.call.Sp, Name: cf, X: r.call.Args[1]}
-			if r.tail {
-				r.body.Lets = append(r.body.Lets,
-					cfLet,
-					&core.Let{
-						Sp:   call.Sp,
-						Name: p.l.discardBind(call.Sp, types.Unit),
-						X:    d,
-					})
-				r.body.Tail = p.l.litUnit(call.Sp)
-			} else {
-				r.body.Lets = slices.Insert(r.body.Lets, r.index, cfLet)
-				r.body.Lets[r.index+1].X = d
-			}
-		}
-		var prelude []*core.Let
-		if failed != nil {
-			// `var failed bool` heads the scope so every cleanup
-			// defer can read it.
-			prelude = append(prelude, &core.Let{
-				Sp:   call.Sp,
-				Name: p.l.discardBind(call.Sp, types.Unit),
-				X: &core.Defer{
-					Base: core.Base{Sp: call.Sp, Typ: types.Unit},
-					Kind: core.DeferScopeHead, Failed: failed,
-				},
-			})
-		}
-		if errs != nil {
-			// The fold registers first so its defer runs last — the
-			// scope's outermost close step.
-			prelude = append(prelude, &core.Let{
-				Sp:   call.Sp,
-				Name: p.l.discardBind(call.Sp, types.Unit),
-				X: &core.Defer{
-					Base: core.Base{Sp: call.Sp, Typ: types.Unit},
-					Kind: core.DeferErrFold, Res: res, Errs: errs,
-				},
-			})
-		}
-		fn.Body.Lets = append(prelude, fn.Body.Lets...)
-		if failed != nil {
-			// The failure decider defers last so it runs before
-			// every cleanup — a body panic marks failure; a
-			// cleanup's own panic does not.
-			fn.Body.Lets = append(fn.Body.Lets, &core.Let{
-				Sp:   call.Sp,
-				Name: p.l.discardBind(call.Sp, types.Unit),
-				X: &core.Defer{
-					Base: core.Base{Sp: call.Sp, Typ: types.Unit},
-					Kind: core.DeferScopeFailed, Res: res, Failed: failed,
-				},
-			})
-		}
-	}
+	p.rewriteRegs(fn, regs, call, resultScope, hasErr, hasOnErr)
 
 	// The run call becomes an ordinary `body(NewScope())` — the
 	// body's own defers are its close machinery.
@@ -473,6 +370,117 @@ func (p *scopeDeferPass) tryRun(e core.Expr, b *core.Body, i int, ctx *scopeCtx)
 	b.Lets[i].X = p.invokeRun(call, s2)
 	b.Lets = slices.Insert(b.Lets, i, &core.Let{Sp: call.Sp, Name: s2, X: mk})
 	return true
+}
+
+// rewriteRegs rewrites registration sites inside a runner body into
+// defer nodes. Eligibility has already been decided by tryRun; this
+// helper only performs the body surgery.
+func (p *scopeDeferPass) rewriteRegs(fn *core.Func, regs []*reg, call *core.CallGo, resultScope, hasErr, hasOnErr bool) {
+	if len(regs) == 0 {
+		return
+	}
+	var res, errs, failed *core.Bind
+	if resultScope {
+		if hasErr || hasOnErr {
+			// Result-observing cleanups name the body
+			// function's own result.
+			res = p.l.tmpBind(call.Sp, call.Typ)
+			fn.Body.ResBind = res
+		}
+		if hasErr {
+			errs = p.l.tmpBind(call.Sp, types.GoSlice(types.GoError))
+		}
+	}
+	if hasOnErr {
+		failed = p.l.tmpBind(call.Sp, types.Bool)
+	}
+	// Registration sites rewrite in descending let-index order
+	// so inserts never shift an index not yet rewritten. Each
+	// site's callable atom binds to its own let first: rt.Push
+	// evaluates it at registration, so a field read inside it
+	// must not defer to cleanup time.
+	letRegs := regs[:0:0]
+	var tailRegs []*reg
+	for _, r := range regs {
+		if r.tail {
+			tailRegs = append(tailRegs, r)
+		} else {
+			letRegs = append(letRegs, r)
+		}
+	}
+	slices.SortFunc(letRegs, func(a, b *reg) int { return b.index - a.index })
+	for _, r := range append(letRegs, tailRegs...) {
+		kind := core.DeferPlain
+		switch r.callee {
+		case "ScopeDeferErr":
+			if resultScope {
+				kind = core.DeferErr
+			} else {
+				kind = core.DeferErrDrop
+			}
+		case "ScopeOnErr":
+			kind = core.DeferOnErr
+		}
+		cf := p.l.tmpBind(r.call.Sp, r.call.Args[1].Type())
+		d := &core.Defer{
+			Base: core.Base{Sp: r.call.Sp, Typ: types.Unit},
+			Kind: kind, F: varOf(r.call.Sp, cf),
+			Res: res, Errs: errs, Failed: failed,
+		}
+		cfLet := &core.Let{Sp: r.call.Sp, Name: cf, X: r.call.Args[1]}
+		if r.tail {
+			r.body.Lets = append(r.body.Lets,
+				cfLet,
+				&core.Let{
+					Sp:   call.Sp,
+					Name: p.l.discardBind(call.Sp, types.Unit),
+					X:    d,
+				})
+			r.body.Tail = p.l.litUnit(call.Sp)
+		} else {
+			r.body.Lets = slices.Insert(r.body.Lets, r.index, cfLet)
+			r.body.Lets[r.index+1].X = d
+		}
+	}
+	var prelude []*core.Let
+	if failed != nil {
+		// `var failed bool` heads the scope so every cleanup
+		// defer can read it.
+		prelude = append(prelude, &core.Let{
+			Sp:   call.Sp,
+			Name: p.l.discardBind(call.Sp, types.Unit),
+			X: &core.Defer{
+				Base: core.Base{Sp: call.Sp, Typ: types.Unit},
+				Kind: core.DeferScopeHead, Failed: failed,
+			},
+		})
+	}
+	if errs != nil {
+		// The fold registers first so its defer runs last — the
+		// scope's outermost close step.
+		prelude = append(prelude, &core.Let{
+			Sp:   call.Sp,
+			Name: p.l.discardBind(call.Sp, types.Unit),
+			X: &core.Defer{
+				Base: core.Base{Sp: call.Sp, Typ: types.Unit},
+				Kind: core.DeferErrFold, Res: res, Errs: errs,
+			},
+		})
+	}
+	fn.Body.Lets = append(prelude, fn.Body.Lets...)
+	if failed != nil {
+		// The failure decider defers last so it runs before
+		// every cleanup — a body panic marks failure; a
+		// cleanup's own panic does not.
+		fn.Body.Lets = append(fn.Body.Lets, &core.Let{
+			Sp:   call.Sp,
+			Name: p.l.discardBind(call.Sp, types.Unit),
+			X: &core.Defer{
+				Base: core.Base{Sp: call.Sp, Typ: types.Unit},
+				Kind: core.DeferScopeFailed, Res: res, Failed: failed,
+			},
+		})
+	}
 }
 
 // invokeRun is the rewritten run site `body(s)` — a direct call for
