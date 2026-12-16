@@ -158,6 +158,18 @@ var conceptTable = []Concept{
 		Example:      "Go.try_as x : Option Int",
 	},
 	{
+		ID:           "nil-and-empty-values",
+		Title:        "nil and empty values",
+		Category:     "go-interop",
+		Summary:      "Use Go.nil only when nil itself is meaningful; use Ptr.is_nil/to_option for pointer reads, and Go.Slice.empty/Go.Map.make for non-nil empty collections.",
+		Spec:         []string{"8"},
+		Guide:        []string{"references/go-interop.md"},
+		RelatedCodes: []Code{"E0407", "E0513"},
+		Keywords:     []string{"Go.nil", "Ptr.nil", "empty collection", "non-nil empty slice", "JSON null", "Option"},
+		Aliases:      []string{"nil", "null", "empty slice", "nil slice", "zero value"},
+		Example:      "let xs : Go.Slice String = Go.Slice.empty ()",
+	},
+	{
 		ID:           "package-interface",
 		Title:        "package interface (.gomi)",
 		Category:     "packages",

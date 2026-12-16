@@ -42,6 +42,17 @@ func TestLookupAndSearchConcepts(t *testing.T) {
 	if c, ok := diag.LookupConcept("type prefixed literal"); !ok || c.ID != "type-prefixed-record-literal" {
 		t.Errorf("alias lookup = %v, %v", c.ID, ok)
 	}
+	for _, alias := range []string{"nil", "null", "empty slice", "nil slice", "zero value"} {
+		if c, ok := diag.LookupConcept(alias); !ok || c.ID != "nil-and-empty-values" {
+			t.Errorf("alias lookup %q = %v, %v", alias, c.ID, ok)
+		}
+	}
+	for _, query := range []string{"nil", "empty slice", "zero value"} {
+		got := diag.SearchConcepts(query)
+		if len(got) == 0 || got[0].ID != "nil-and-empty-values" {
+			t.Errorf("search %q results = %#v", query, got)
+		}
+	}
 	got := diag.SearchConcepts("CURRIED")
 	if len(got) == 0 || got[0].ID != "curried-application" {
 		t.Errorf("search results = %#v", got)

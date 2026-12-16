@@ -2495,6 +2495,15 @@ func TestExplainConcept(t *testing.T) {
 	if got := jsonLines(t, out)[0]["id"]; got != "type-prefixed-record-literal" {
 		t.Errorf("alias lookup id = %v", got)
 	}
+
+	code, out, errout = invoke("explain", "--concept", "nil")
+	if code != 0 {
+		t.Fatalf("gom explain --concept nil: exit %d; stderr=%q", code, errout)
+	}
+	c = jsonLines(t, out)[0]
+	if c["id"] != "nil-and-empty-values" || c["category"] != "go-interop" {
+		t.Errorf("nil concept = %v", c)
+	}
 }
 
 // TestExplainConceptSearchAndIndex: --search is deterministic
