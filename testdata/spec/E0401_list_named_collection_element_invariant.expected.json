@@ -1,0 +1,45 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected sort.Float64Slice, got List Int",
+      "span": {
+        "file": "E0401_list_named_collection_element_invariant.gom",
+        "start": {
+          "line": 9,
+          "col": 46,
+          "offset": 229
+        },
+        "end": {
+          "line": 9,
+          "col": 48,
+          "offset": 231
+        }
+      },
+      "data": {
+        "actual": "List Int",
+        "expected": "sort.Float64Slice"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "E0401_list_named_collection_element_invariant.gom",
+            "start": {
+              "line": 9,
+              "col": 26,
+              "offset": 209
+            },
+            "end": {
+              "line": 9,
+              "col": 43,
+              "offset": 226
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ]
+    }
+  ]
+}

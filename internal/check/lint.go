@@ -223,6 +223,15 @@ func (c *checker) lintGoSliceCopy(ap *Apply, aliases map[*resolve.Symbol]*resolv
 		if as, ok := got.(*Ascribe); ok && as.Slice {
 			got = as.X
 			materialized = true
+		} else if as, ok := got.(*Ascribe); ok {
+			// A `List` → named Go slice chain is a plain outer
+			// Ascribe around the Slice-marked boundary copy. Peel
+			// both layers so the copy question sees the original
+			// List rather than the named collection wrapper.
+			if inner, ok := as.X.(*Ascribe); ok && inner.Slice {
+				got = inner.X
+				materialized = true
+			}
 		}
 		gotT := types.Chase(got.Type())
 		want := types.Chase(params[pi].Type)
@@ -242,6 +251,11 @@ func (c *checker) lintGoSliceCopy(ap *Apply, aliases map[*resolve.Symbol]*resolv
 		gotSlice := isGoSliceCon(gotT) && materialized
 		wantList := c.isBuiltinCon(want, "List")
 		wantSlice := isGoSliceCon(want)
+		if !wantSlice {
+			if raw, ok := c.collectionOfNamed(want); ok {
+				wantSlice = isGoSliceCon(types.Chase(raw))
+			}
+		}
 		// An inline `Go.conv xs : Go.Slice T` copies a `List`
 		// operand into a fresh slice at the call site — the same
 		// miss the implicit boundary conversion warns for, in the

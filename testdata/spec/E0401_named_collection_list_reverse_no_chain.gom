@@ -1,0 +1,9 @@
+package ex
+
+import go "sort"
+
+// wave104 lane A1 is one-way: a named Go slice does not implicitly
+// materialize as an immutable List. Use `Go.conv` when that copy is
+// intentional.
+
+fn bad (xs: sort.Float64Slice) -> List Float = xs

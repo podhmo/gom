@@ -1,0 +1,9 @@
+package ex
+
+import go "sort"
+
+// The List → named collection chain does not introduce covariance or
+// numeric element conversion: List Int is not a []float64-backed
+// collection.
+
+fn bad (xs: List Int) -> sort.Float64Slice = xs

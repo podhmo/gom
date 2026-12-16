@@ -20,6 +20,7 @@ extern go "sort" {
 fn calls () -> Unit = {
   let fs = [2.0, 1.0]
   sort.Float64s fs
+  goiface.MutateFloat64s fs
   let xs = ["b", "a", "c"]
   sort.Strings xs
   ignore strings.Join xs ","

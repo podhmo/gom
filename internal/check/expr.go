@@ -312,6 +312,9 @@ func (c *checker) conformExpr(out Expr, want types.Type, sp diag.Span) Expr {
 		if conv := c.sliceConv(want, out.Type(), out, sp); conv != nil {
 			return conv
 		}
+		if conv := c.listToNamedCollectionConv(want, out.Type(), out, sp); conv != nil {
+			return conv
+		}
 		if conv := c.chanDirConv(want, out, sp); conv != nil {
 			return conv
 		}
@@ -417,6 +420,53 @@ func (c *checker) namedToRawCollectionPair(want, got types.Type) bool {
 	}
 	raw, ok := c.collectionOfNamed(g)
 	return ok && types.Equal(raw, w)
+}
+
+// listToNamedCollectionConv checks the one-way `List T` → named Go
+// slice chain conversion. The inner Slice-marked Ascribe is the spec
+// 8.5 boundary copy into raw `Go.Slice T`; the outer plain Ascribe is
+// the named/raw pair lowering already knows how to materialize. The
+// element comparison is the same one the direct List ↔ Go.Slice copy
+// uses, including metas and the `Go.Any` element boxing case.
+func (c *checker) listToNamedCollectionConv(want, got types.Type, x Expr, sp diag.Span) Expr {
+	gc, ok := types.Chase(got).(*types.Con)
+	if !ok || gc.Qual != "" || gc.Name != "List" || len(gc.Args) != 1 || c.shadowedBuiltin("List") {
+		return nil
+	}
+	raw, ok := c.collectionOfNamed(want)
+	if !ok {
+		return nil
+	}
+	rc, ok := types.Chase(raw).(*types.Con)
+	if !ok || rc.Qual != "Go" || rc.Name != "Slice" || len(rc.Args) != 1 {
+		return nil
+	}
+	we, ge := types.Chase(rc.Args[0]), types.Chase(gc.Args[0])
+	if !types.Equal(we, ge) {
+		// Do not speculate through unify here: a concrete element
+		// mismatch must fall back to the outer collection mismatch
+		// without first emitting the nested element mismatch. Metas
+		// still bind so constructors such as list literals can use
+		// the named collection as their element context.
+		switch {
+		case isGoAny(we):
+			// The direct boundary copy boxes elements into []any.
+		default:
+			if wm, ok := we.(*types.Meta); ok {
+				if !c.bindWantMeta(wm, ge, sp) {
+					return nil
+				}
+			} else if gm, ok := ge.(*types.Meta); ok {
+				if !c.bind(gm, we, sp) {
+					return nil
+				}
+			} else {
+				return nil
+			}
+		}
+	}
+	inner := &Ascribe{Base: baseOf(sp, raw), X: x, Conv: true, Slice: true}
+	return &Ascribe{Base: baseOf(sp, want), X: inner}
 }
 
 // scalarLitConv conforms a String/Char/Bool/Unit literal to a

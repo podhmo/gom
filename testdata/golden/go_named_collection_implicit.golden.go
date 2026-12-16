@@ -4,10 +4,26 @@ package ex
 
 import (
 	rt "github.com/podhmo/gom/rt"
+	list "github.com/podhmo/gom/stdlib/list"
 	goiface "github.com/podhmo/gom/testdata/goiface"
 	http "net/http"
 	sort "sort"
 )
+
+//line go_named_collection_implicit.gom:57
+type floatBox sort.Float64Slice
+
+//line go_named_collection_implicit.gom:57
+func gomShowInit_floatBox() {
+//line go_named_collection_implicit.gom:57
+	_ = rt.RegisterShowRecord(rt.TypeOf[floatBox](), true, "xs")
+//line go_named_collection_implicit.gom:57
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[floatBox](), rt.TypeOf[sort.Float64Slice]())
+//line go_named_collection_implicit.gom:57
+}
+
+//line go_named_collection_implicit.gom:57
+var _ = func() bool { gomShowInit_floatBox(); return true }()
 
 //line go_named_collection_implicit.gom:12
 func emptyFloatSlice(_ struct{}) sort.Float64Slice {
@@ -161,4 +177,88 @@ func returnNamedMap(_ struct{}) http.Header {
 //line go_named_collection_implicit.gom:46
 	return http.Header(tmp18)
 //line go_named_collection_implicit.gom:46
+}
+
+//line go_named_collection_implicit.gom:48
+func returnNamedFloats(_ struct{}) sort.Float64Slice {
+//line go_named_collection_implicit.gom:48
+	tmp19 := goiface.MakeRawFloats()
+//line go_named_collection_implicit.gom:48
+	tmp20 := list.FromSlice(tmp19)
+//line go_named_collection_implicit.gom:48
+	tmp21 := tmp20.ToSlice()
+//line go_named_collection_implicit.gom:48
+	return sort.Float64Slice(tmp21)
+//line go_named_collection_implicit.gom:48
+}
+
+//line go_named_collection_implicit.gom:50
+func annotatedImportedFloats(_ struct{}) sort.Float64Slice {
+//line go_named_collection_implicit.gom:51
+	tmp22 := goiface.MakeRawFloats()
+//line go_named_collection_implicit.gom:51
+	tmp23 := list.FromSlice(tmp22)
+//line go_named_collection_implicit.gom:51
+	tmp24 := tmp23.ToSlice()
+//line go_named_collection_implicit.gom:51
+	xs := sort.Float64Slice(tmp24)
+//line go_named_collection_implicit.gom:52
+	return xs
+//line go_named_collection_implicit.gom:50
+}
+
+//line go_named_collection_implicit.gom:55
+func takeImportedFloats(_ struct{}) int64 {
+//line go_named_collection_implicit.gom:55
+	tmp25 := goiface.MakeRawFloats()
+//line go_named_collection_implicit.gom:55
+	tmp26 := list.FromSlice(tmp25)
+//line go_named_collection_implicit.gom:55
+	tmp27 := tmp26.ToSlice()
+//line go_named_collection_implicit.gom:55
+	tmp28 := sort.Float64Slice(tmp27)
+//line go_named_collection_implicit.gom:55
+	return goiface.TakeSortFloats(tmp28)
+//line go_named_collection_implicit.gom:55
+}
+
+//line go_named_collection_implicit.gom:59
+func recordImportedFloats(_ struct{}) floatBox {
+//line go_named_collection_implicit.gom:59
+	tmp29 := goiface.MakeRawFloats()
+//line go_named_collection_implicit.gom:59
+	tmp30 := list.FromSlice(tmp29)
+//line go_named_collection_implicit.gom:59
+	tmp31 := tmp30.ToSlice()
+//line go_named_collection_implicit.gom:59
+	tmp32 := sort.Float64Slice(tmp31)
+//line go_named_collection_implicit.gom:59
+	return floatBox(tmp32)
+//line go_named_collection_implicit.gom:59
+}
+
+//line go_named_collection_implicit.gom:61
+func passImportedFloats(_ struct{}) struct{} {
+//line go_named_collection_implicit.gom:61
+	tmp33 := goiface.MakeRawFloats()
+//line go_named_collection_implicit.gom:61
+	tmp34 := list.FromSlice(tmp33)
+//line go_named_collection_implicit.gom:61
+	tmp35 := tmp34.ToSlice()
+//line go_named_collection_implicit.gom:61
+	tmp36 := sort.Float64Slice(tmp35)
+//line go_named_collection_implicit.gom:61
+	return consumeSlice(tmp36)
+//line go_named_collection_implicit.gom:61
+}
+
+//line go_named_collection_implicit.gom:63
+func emptyListToNamed(_ struct{}) sort.Float64Slice {
+//line go_named_collection_implicit.gom:63
+	tmp37 := list.List[float64]{}
+//line go_named_collection_implicit.gom:63
+	tmp38 := tmp37.ToSlice()
+//line go_named_collection_implicit.gom:63
+	return sort.Float64Slice(tmp38)
+//line go_named_collection_implicit.gom:63
 }
