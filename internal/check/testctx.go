@@ -7,6 +7,16 @@ import (
 	"github.com/podhmo/gom/internal/resolve"
 )
 
+func exprSymbol(e Expr) *resolve.Symbol {
+	if e, ok := e.(*Var); ok {
+		return e.Sym
+	}
+	if e, ok := e.(*MemberExpr); ok {
+		return e.Sym
+	}
+	return nil
+}
+
 // analyzeTestContexts marks the test-only helper functions whose
 // generated implementation needs the caller's *testing.T. The need is
 // transitive: a helper that calls — or merely captures as a value —
@@ -30,13 +40,7 @@ func (c *checker) analyzeTestContexts() {
 	needs := map[*resolve.Symbol]bool{}
 	for sym, fn := range helpers {
 		WalkExpr(fn.Body, func(e Expr) {
-			var ref *resolve.Symbol
-			switch e := e.(type) {
-			case *Var:
-				ref = e.Sym
-			case *MemberExpr:
-				ref = e.Sym
-			}
+			ref := exprSymbol(e)
 			if ref == nil {
 				return
 			}
@@ -78,8 +82,7 @@ func (c *checker) analyzeTestContexts() {
 	for _, d := range c.decls {
 		testFixture := false
 		permittedLambdaFixture := false
-		switch d := d.(type) {
-		case *LetDecl:
+		if d, ok := d.(*LetDecl); ok {
 			for _, sym := range patBoundSyms(d.Pat) {
 				if sym != nil && sym.TestOnly {
 					testFixture = true
@@ -91,7 +94,8 @@ func (c *checker) analyzeTestContexts() {
 			// assertions in its body need E0804 here; assertions in any
 			// other initializer were already rejected as ordinary E0803.
 			_, permittedLambdaFixture = unascribe(d.Value).(*Lambda)
-		case *FnDecl:
+		}
+		if d, ok := d.(*FnDecl); ok {
 			// A generalized non-lambda @test let becomes a thunk: a
 			// niladic function whose body is still a package-level
 			// initializer value, not a helper invoked with a test
@@ -103,13 +107,7 @@ func (c *checker) analyzeTestContexts() {
 			continue
 		}
 		WalkDecl(d, func(e Expr) {
-			var ref *resolve.Symbol
-			switch e := e.(type) {
-			case *Var:
-				ref = e.Sym
-			case *MemberExpr:
-				ref = e.Sym
-			}
+			ref := exprSymbol(e)
 			if ref == nil {
 				return
 			}
