@@ -110,13 +110,15 @@ func (x *GoPosIndex) AddSourceMap(path string, gen []byte, m *diag.SourceMap) {
 // AddLineAlias registers the artifact-facing `//line` spelling of an
 // input. Generated artifacts may use an invocation-independent path while
 // diagnostics keep the input spelling; positions printed through that
-// artifact path resolve to path here.
+// artifact path, or through the absolute path the Go toolchain resolves it
+// to, resolve to path here.
 func (x *GoPosIndex) AddLineAlias(linePath, path string) {
 	if linePath == "" || linePath == path {
 		return
 	}
 	x.aliases[linePath] = path
 	x.aliases["./"+linePath] = path
+	x.aliases[x.abs(linePath)] = path
 }
 
 // LineIndex returns the line index of the input file names — the

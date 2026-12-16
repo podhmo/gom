@@ -8,664 +8,664 @@ import (
 	result "github.com/podhmo/gom/stdlib/result"
 )
 
-//line stdlib/list/list.gom:9
+//line list.gom:9
 func Of[A any](x A) List[A] {
-//line stdlib/list/list.gom:9
+//line list.gom:9
 	return List[A]{x}
-//line stdlib/list/list.gom:9
+//line list.gom:9
 }
 
-//line stdlib/list/list.gom:11
+//line list.gom:11
 func Cons[A any](x A, xs List[A]) List[A] {
-//line stdlib/list/list.gom:11
+//line list.gom:11
 	return append(List[A]{x}, xs...)
-//line stdlib/list/list.gom:11
+//line list.gom:11
 }
 
-//line stdlib/list/list.gom:16
+//line list.gom:16
 func gomExternWitnessAppend[A any]() {
-//line stdlib/list/list.gom:16
+//line list.gom:16
 	var _ func(List[A], List[A]) List[A] = Append
-//line stdlib/list/list.gom:16
+//line list.gom:16
 }
 
-//line stdlib/list/list.gom:20
+//line list.gom:20
 func RevAppend[A any](xs, onto List[A]) List[A] {
-//line stdlib/list/list.gom:20
+//line list.gom:20
 	for {
-//line stdlib/list/list.gom:21
+//line list.gom:21
 		switch {
-//line stdlib/list/list.gom:21
+//line list.gom:21
 		case len(xs) == 0:
-//line stdlib/list/list.gom:21
+//line list.gom:21
 			return onto
-//line stdlib/list/list.gom:21
+//line list.gom:21
 		case len(xs) != 0:
-//line stdlib/list/list.gom:21
+//line list.gom:21
 			tmp1 := xs[0]
-//line stdlib/list/list.gom:21
+//line list.gom:21
 			tmp2 := xs[1:]
-//line stdlib/list/list.gom:21
+//line list.gom:21
 			tmp3 := tmp1
-//line stdlib/list/list.gom:21
+//line list.gom:21
 			tmp4 := tmp2
-//line stdlib/list/list.gom:22
+//line list.gom:22
 			tmp5 := append(List[A]{tmp3}, onto...)
-//line stdlib/list/list.gom:22
+//line list.gom:22
 			xs, onto = tmp4, tmp5
-//line stdlib/list/list.gom:22
+//line list.gom:22
 			continue
-//line stdlib/list/list.gom:22
+//line list.gom:22
 		default:
-//line stdlib/list/list.gom:20
+//line list.gom:20
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:21
+//line list.gom:21
 		}
-//line stdlib/list/list.gom:20
+//line list.gom:20
 	}
-//line stdlib/list/list.gom:20
+//line list.gom:20
 }
 
-//line stdlib/list/list.gom:27
+//line list.gom:27
 func gomExternWitnessRev[A any]() {
-//line stdlib/list/list.gom:27
+//line list.gom:27
 	var _ func(List[A]) List[A] = Rev
-//line stdlib/list/list.gom:27
+//line list.gom:27
 }
 
-//line stdlib/list/list.gom:29
+//line list.gom:29
 func IsEmpty[A any](xs List[A]) bool {
-//line stdlib/list/list.gom:30
+//line list.gom:30
 	switch {
-//line stdlib/list/list.gom:30
+//line list.gom:30
 	case len(xs) == 0:
-//line stdlib/list/list.gom:30
+//line list.gom:30
 		return true
-//line stdlib/list/list.gom:30
+//line list.gom:30
 	case len(xs) != 0:
-//line stdlib/list/list.gom:31
+//line list.gom:31
 		return false
-//line stdlib/list/list.gom:31
+//line list.gom:31
 	default:
-//line stdlib/list/list.gom:29
+//line list.gom:29
 		panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:30
+//line list.gom:30
 	}
-//line stdlib/list/list.gom:29
+//line list.gom:29
 }
 
-//line stdlib/list/list.gom:34
+//line list.gom:34
 func Length[A any](xs List[A]) int64 {
-//line stdlib/list/list.gom:34
+//line list.gom:34
 	return LengthGo[A](0, xs)
-//line stdlib/list/list.gom:34
+//line list.gom:34
 }
 
-//line stdlib/list/list.gom:36
+//line list.gom:36
 func Head[A any](xs List[A]) option.Option[A] {
-//line stdlib/list/list.gom:37
+//line list.gom:37
 	switch {
-//line stdlib/list/list.gom:37
+//line list.gom:37
 	case len(xs) == 0:
-//line stdlib/list/list.gom:37
+//line list.gom:37
 		return option.Option_None[A]{}
-//line stdlib/list/list.gom:37
+//line list.gom:37
 	case len(xs) != 0:
-//line stdlib/list/list.gom:37
+//line list.gom:37
 		tmp8 := xs[0]
-//line stdlib/list/list.gom:37
+//line list.gom:37
 		tmp9 := xs[1:]
-//line stdlib/list/list.gom:37
+//line list.gom:37
 		tmp10 := tmp8
-//line stdlib/list/list.gom:37
+//line list.gom:37
 		_ = tmp9
-//line stdlib/list/list.gom:38
+//line list.gom:38
 		return option.Option_Some[A]{V0: tmp10}
-//line stdlib/list/list.gom:38
+//line list.gom:38
 	default:
-//line stdlib/list/list.gom:36
+//line list.gom:36
 		panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:37
+//line list.gom:37
 	}
-//line stdlib/list/list.gom:36
+//line list.gom:36
 }
 
-//line stdlib/list/list.gom:41
+//line list.gom:41
 func Tail[A any](xs List[A]) option.Option[List[A]] {
-//line stdlib/list/list.gom:42
+//line list.gom:42
 	switch {
-//line stdlib/list/list.gom:42
+//line list.gom:42
 	case len(xs) == 0:
-//line stdlib/list/list.gom:42
+//line list.gom:42
 		return option.Option_None[List[A]]{}
-//line stdlib/list/list.gom:42
+//line list.gom:42
 	case len(xs) != 0:
-//line stdlib/list/list.gom:42
+//line list.gom:42
 		tmp12 := xs[0]
-//line stdlib/list/list.gom:42
+//line list.gom:42
 		tmp13 := xs[1:]
-//line stdlib/list/list.gom:42
+//line list.gom:42
 		_ = tmp12
-//line stdlib/list/list.gom:42
+//line list.gom:42
 		tmp15 := tmp13
-//line stdlib/list/list.gom:43
+//line list.gom:43
 		return option.Option_Some[List[A]]{V0: tmp15}
-//line stdlib/list/list.gom:43
+//line list.gom:43
 	default:
-//line stdlib/list/list.gom:41
+//line list.gom:41
 		panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:42
+//line list.gom:42
 	}
-//line stdlib/list/list.gom:41
+//line list.gom:41
 }
 
-//line stdlib/list/list.gom:47
+//line list.gom:47
 func Get[A any](n int64, xs List[A]) option.Option[A] {
-//line stdlib/list/list.gom:47
+//line list.gom:47
 	for {
-//line stdlib/list/list.gom:48
+//line list.gom:48
 		switch {
-//line stdlib/list/list.gom:48
+//line list.gom:48
 		case len(xs) == 0:
-//line stdlib/list/list.gom:48
+//line list.gom:48
 			return option.Option_None[A]{}
-//line stdlib/list/list.gom:48
+//line list.gom:48
 		case len(xs) != 0:
-//line stdlib/list/list.gom:48
+//line list.gom:48
 			tmp16 := xs[0]
-//line stdlib/list/list.gom:48
+//line list.gom:48
 			tmp17 := xs[1:]
-//line stdlib/list/list.gom:48
+//line list.gom:48
 			tmp18 := tmp16
-//line stdlib/list/list.gom:48
+//line list.gom:48
 			tmp19 := tmp17
-//line stdlib/list/list.gom:49
+//line list.gom:49
 			tmp21 := n == 0
-//line stdlib/list/list.gom:49
+//line list.gom:49
 			if tmp21 {
-//line stdlib/list/list.gom:49
+//line list.gom:49
 				return option.Option_Some[A]{V0: tmp18}
-//line stdlib/list/list.gom:49
+//line list.gom:49
 			} else {
-//line stdlib/list/list.gom:49
+//line list.gom:49
 				tmp20 := n - 1
-//line stdlib/list/list.gom:49
+//line list.gom:49
 				n, xs = tmp20, tmp19
-//line stdlib/list/list.gom:49
+//line list.gom:49
 				continue
-//line stdlib/list/list.gom:49
+//line list.gom:49
 			}
-//line stdlib/list/list.gom:49
+//line list.gom:49
 		default:
-//line stdlib/list/list.gom:47
+//line list.gom:47
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:48
+//line list.gom:48
 		}
-//line stdlib/list/list.gom:47
+//line list.gom:47
 	}
-//line stdlib/list/list.gom:47
+//line list.gom:47
 }
 
-//line stdlib/list/list.gom:55
+//line list.gom:55
 func gomExternWitnessTake[A any]() {
-//line stdlib/list/list.gom:55
+//line list.gom:55
 	var _ func(int64, List[A]) List[A] = Take
-//line stdlib/list/list.gom:55
+//line list.gom:55
 }
 
-//line stdlib/list/list.gom:60
+//line list.gom:60
 func Drop[A any](n int64, xs List[A]) List[A] {
-//line stdlib/list/list.gom:60
+//line list.gom:60
 	for {
-//line stdlib/list/list.gom:61
+//line list.gom:61
 		switch {
-//line stdlib/list/list.gom:61
+//line list.gom:61
 		case len(xs) == 0:
-//line stdlib/list/list.gom:61
+//line list.gom:61
 			return List[A]{}
-//line stdlib/list/list.gom:61
+//line list.gom:61
 		case len(xs) != 0:
-//line stdlib/list/list.gom:61
+//line list.gom:61
 			tmp23 := xs[1:]
-//line stdlib/list/list.gom:61
+//line list.gom:61
 			tmp24 := tmp23
-//line stdlib/list/list.gom:62
+//line list.gom:62
 			tmp26 := n <= 0
-//line stdlib/list/list.gom:62
+//line list.gom:62
 			if tmp26 {
-//line stdlib/list/list.gom:62
+//line list.gom:62
 				return xs
-//line stdlib/list/list.gom:62
+//line list.gom:62
 			} else {
-//line stdlib/list/list.gom:62
+//line list.gom:62
 				tmp25 := n - 1
-//line stdlib/list/list.gom:62
+//line list.gom:62
 				n, xs = tmp25, tmp24
-//line stdlib/list/list.gom:62
+//line list.gom:62
 				continue
-//line stdlib/list/list.gom:62
+//line list.gom:62
 			}
-//line stdlib/list/list.gom:62
+//line list.gom:62
 		default:
-//line stdlib/list/list.gom:60
+//line list.gom:60
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:61
+//line list.gom:61
 		}
-//line stdlib/list/list.gom:60
+//line list.gom:60
 	}
-//line stdlib/list/list.gom:60
+//line list.gom:60
 }
 
-//line stdlib/list/list.gom:67
+//line list.gom:67
 func Last[A any](xs List[A]) option.Option[A] {
-//line stdlib/list/list.gom:67
+//line list.gom:67
 	for {
-//line stdlib/list/list.gom:68
+//line list.gom:68
 		switch {
-//line stdlib/list/list.gom:68
+//line list.gom:68
 		case len(xs) == 0:
-//line stdlib/list/list.gom:68
+//line list.gom:68
 			return option.Option_None[A]{}
-//line stdlib/list/list.gom:68
+//line list.gom:68
 		case len(xs) != 0:
-//line stdlib/list/list.gom:68
+//line list.gom:68
 			tmp27 := xs[0]
-//line stdlib/list/list.gom:68
+//line list.gom:68
 			tmp28 := xs[1:]
-//line stdlib/list/list.gom:69
+//line list.gom:69
 			switch {
-//line stdlib/list/list.gom:69
+//line list.gom:69
 			case len(tmp28) == 0:
-//line stdlib/list/list.gom:68
+//line list.gom:68
 				tmp29 := tmp27
-//line stdlib/list/list.gom:69
+//line list.gom:69
 				return option.Option_Some[A]{V0: tmp29}
-//line stdlib/list/list.gom:69
+//line list.gom:69
 			case len(tmp28) != 0:
-//line stdlib/list/list.gom:68
+//line list.gom:68
 				tmp32 := tmp28
-//line stdlib/list/list.gom:70
+//line list.gom:70
 				xs = tmp32
-//line stdlib/list/list.gom:70
+//line list.gom:70
 				continue
-//line stdlib/list/list.gom:70
+//line list.gom:70
 			default:
-//line stdlib/list/list.gom:68
+//line list.gom:68
 				panic(rt.InvalidVariant("List", tmp28))
-//line stdlib/list/list.gom:69
+//line list.gom:69
 			}
-//line stdlib/list/list.gom:69
+//line list.gom:69
 		default:
-//line stdlib/list/list.gom:67
+//line list.gom:67
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:68
+//line list.gom:68
 		}
-//line stdlib/list/list.gom:67
+//line list.gom:67
 	}
-//line stdlib/list/list.gom:67
+//line list.gom:67
 }
 
-//line stdlib/list/list.gom:75
+//line list.gom:75
 func LastN[A any](n int64, xs List[A]) List[A] {
-//line stdlib/list/list.gom:75
+//line list.gom:75
 	tmp33 := Length[A](xs)
-//line stdlib/list/list.gom:75
+//line list.gom:75
 	tmp34 := tmp33 - n
-//line stdlib/list/list.gom:75
+//line list.gom:75
 	return Drop[A](tmp34, xs)
-//line stdlib/list/list.gom:75
+//line list.gom:75
 }
 
-//line stdlib/list/list.gom:80
+//line list.gom:80
 func gomExternWitnessMap[A, B any]() {
-//line stdlib/list/list.gom:80
+//line list.gom:80
 	var _ func(func(A) B, List[A]) List[B] = Map
-//line stdlib/list/list.gom:80
+//line list.gom:80
 }
 
-//line stdlib/list/list.gom:85
+//line list.gom:85
 func gomExternWitnessFilter[A any]() {
-//line stdlib/list/list.gom:85
+//line list.gom:85
 	var _ func(func(A) bool, List[A]) List[A] = Filter
-//line stdlib/list/list.gom:85
+//line list.gom:85
 }
 
-//line stdlib/list/list.gom:89
+//line list.gom:89
 func Fold[B, A any](f func(B, A) B, acc B, xs List[A]) B {
-//line stdlib/list/list.gom:89
+//line list.gom:89
 	for {
-//line stdlib/list/list.gom:90
+//line list.gom:90
 		switch {
-//line stdlib/list/list.gom:90
+//line list.gom:90
 		case len(xs) == 0:
-//line stdlib/list/list.gom:90
+//line list.gom:90
 			return acc
-//line stdlib/list/list.gom:90
+//line list.gom:90
 		case len(xs) != 0:
-//line stdlib/list/list.gom:90
+//line list.gom:90
 			tmp35 := xs[0]
-//line stdlib/list/list.gom:90
+//line list.gom:90
 			tmp36 := xs[1:]
-//line stdlib/list/list.gom:90
+//line list.gom:90
 			tmp37 := tmp35
-//line stdlib/list/list.gom:90
+//line list.gom:90
 			tmp38 := tmp36
-//line stdlib/list/list.gom:91
+//line list.gom:91
 			tmp39 := f(acc, tmp37)
-//line stdlib/list/list.gom:91
+//line list.gom:91
 			acc, xs = tmp39, tmp38
-//line stdlib/list/list.gom:91
+//line list.gom:91
 			continue
-//line stdlib/list/list.gom:91
+//line list.gom:91
 		default:
-//line stdlib/list/list.gom:89
+//line list.gom:89
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:90
+//line list.gom:90
 		}
-//line stdlib/list/list.gom:89
+//line list.gom:89
 	}
-//line stdlib/list/list.gom:89
+//line list.gom:89
 }
 
-//line stdlib/list/list.gom:94
+//line list.gom:94
 func Iter[A any](f func(A) struct{}, xs List[A]) struct{} {
-//line stdlib/list/list.gom:94
+//line list.gom:94
 	for _, x := range xs {
-//line stdlib/list/list.gom:94
+//line list.gom:94
 		f(x)
-//line stdlib/list/list.gom:94
+//line list.gom:94
 		_ = struct{}{}
-//line stdlib/list/list.gom:94
+//line list.gom:94
 	}
-//line stdlib/list/list.gom:94
+//line list.gom:94
 	return struct{}{}
-//line stdlib/list/list.gom:94
+//line list.gom:94
 }
 
-//line stdlib/list/list.gom:97
+//line list.gom:97
 func Find[A any](f func(A) bool, xs List[A]) option.Option[A] {
-//line stdlib/list/list.gom:97
+//line list.gom:97
 	for {
-//line stdlib/list/list.gom:98
+//line list.gom:98
 		switch {
-//line stdlib/list/list.gom:98
+//line list.gom:98
 		case len(xs) == 0:
-//line stdlib/list/list.gom:98
+//line list.gom:98
 			return option.Option_None[A]{}
-//line stdlib/list/list.gom:98
+//line list.gom:98
 		case len(xs) != 0:
-//line stdlib/list/list.gom:98
+//line list.gom:98
 			tmp40 := xs[0]
-//line stdlib/list/list.gom:98
+//line list.gom:98
 			tmp41 := xs[1:]
-//line stdlib/list/list.gom:98
+//line list.gom:98
 			tmp42 := tmp40
-//line stdlib/list/list.gom:98
+//line list.gom:98
 			tmp43 := tmp41
-//line stdlib/list/list.gom:99
+//line list.gom:99
 			tmp44 := f(tmp42)
-//line stdlib/list/list.gom:99
+//line list.gom:99
 			if tmp44 {
-//line stdlib/list/list.gom:99
+//line list.gom:99
 				return option.Option_Some[A]{V0: tmp42}
-//line stdlib/list/list.gom:99
+//line list.gom:99
 			} else {
-//line stdlib/list/list.gom:99
+//line list.gom:99
 				xs = tmp43
-//line stdlib/list/list.gom:99
+//line list.gom:99
 				continue
-//line stdlib/list/list.gom:99
+//line list.gom:99
 			}
-//line stdlib/list/list.gom:99
+//line list.gom:99
 		default:
-//line stdlib/list/list.gom:97
+//line list.gom:97
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:98
+//line list.gom:98
 		}
-//line stdlib/list/list.gom:97
+//line list.gom:97
 	}
-//line stdlib/list/list.gom:97
+//line list.gom:97
 }
 
-//line stdlib/list/list.gom:105
+//line list.gom:105
 func gomExternWitnessFilterMap[A, B any]() {
-//line stdlib/list/list.gom:105
+//line list.gom:105
 	var _ func(func(A) option.Option[B], List[A]) List[B] = FilterMap
-//line stdlib/list/list.gom:105
+//line list.gom:105
 }
 
-//line stdlib/list/list.gom:110
+//line list.gom:110
 func gomExternWitnessFindMap[A, B any]() {
-//line stdlib/list/list.gom:110
+//line list.gom:110
 	var _ func(func(A) option.Option[B], List[A]) option.Option[B] = FindMap
-//line stdlib/list/list.gom:110
+//line list.gom:110
 }
 
-//line stdlib/list/list.gom:116
+//line list.gom:116
 func gomExternWitnessTraverseResult[A, B, E any]() {
-//line stdlib/list/list.gom:116
+//line list.gom:116
 	var _ func(func(A) result.Result[B, E], List[A]) result.Result[List[B], E] = TraverseResult
-//line stdlib/list/list.gom:116
+//line list.gom:116
 }
 
-//line stdlib/list/list.gom:122
+//line list.gom:122
 func gomExternWitnessConcat[A any]() {
-//line stdlib/list/list.gom:122
+//line list.gom:122
 	var _ func(List[List[A]]) List[A] = Concat
-//line stdlib/list/list.gom:122
+//line list.gom:122
 }
 
-//line stdlib/list/list.gom:133
+//line list.gom:133
 func gomExternWitnessSortBy[A any]() {
-//line stdlib/list/list.gom:133
+//line list.gom:133
 	var _ func(func(A, A) bool, List[A]) List[A] = SortBy
-//line stdlib/list/list.gom:133
+//line list.gom:133
 }
 
-//line stdlib/list/list.gom:138
+//line list.gom:138
 func Sum(xs List[float64]) float64 {
-//line stdlib/list/list.gom:138
+//line list.gom:138
 	return SumGo(0.0, xs)
-//line stdlib/list/list.gom:138
+//line list.gom:138
 }
 
-//line stdlib/list/list.gom:143
+//line list.gom:143
 func SumInt(xs List[int64]) int64 {
-//line stdlib/list/list.gom:143
+//line list.gom:143
 	return SumiGo(0, xs)
-//line stdlib/list/list.gom:143
+//line list.gom:143
 }
 
-//line stdlib/list/list.gom:148
+//line list.gom:148
 var _ func(int64, int64) List[int64] = Range
 
-//line stdlib/list/list.gom:152
+//line list.gom:152
 func LengthGo[A any](acc int64, xs List[A]) int64 {
-//line stdlib/list/list.gom:152
+//line list.gom:152
 	for {
-//line stdlib/list/list.gom:153
+//line list.gom:153
 		switch {
-//line stdlib/list/list.gom:153
+//line list.gom:153
 		case len(xs) == 0:
-//line stdlib/list/list.gom:153
+//line list.gom:153
 			return acc
-//line stdlib/list/list.gom:153
+//line list.gom:153
 		case len(xs) != 0:
-//line stdlib/list/list.gom:153
+//line list.gom:153
 			tmp46 := xs[1:]
-//line stdlib/list/list.gom:153
+//line list.gom:153
 			tmp47 := tmp46
-//line stdlib/list/list.gom:154
+//line list.gom:154
 			tmp48 := acc + 1
-//line stdlib/list/list.gom:154
+//line list.gom:154
 			acc, xs = tmp48, tmp47
-//line stdlib/list/list.gom:154
+//line list.gom:154
 			continue
-//line stdlib/list/list.gom:154
+//line list.gom:154
 		default:
-//line stdlib/list/list.gom:152
+//line list.gom:152
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:153
+//line list.gom:153
 		}
-//line stdlib/list/list.gom:152
+//line list.gom:152
 	}
-//line stdlib/list/list.gom:152
+//line list.gom:152
 }
 
-//line stdlib/list/list.gom:158
+//line list.gom:158
 func SumGo(acc float64, xs List[float64]) float64 {
-//line stdlib/list/list.gom:158
+//line list.gom:158
 	for {
-//line stdlib/list/list.gom:159
+//line list.gom:159
 		switch {
-//line stdlib/list/list.gom:159
+//line list.gom:159
 		case len(xs) == 0:
-//line stdlib/list/list.gom:159
+//line list.gom:159
 			return acc
-//line stdlib/list/list.gom:159
+//line list.gom:159
 		case len(xs) != 0:
-//line stdlib/list/list.gom:159
+//line list.gom:159
 			tmp49 := xs[0]
-//line stdlib/list/list.gom:159
+//line list.gom:159
 			tmp50 := xs[1:]
-//line stdlib/list/list.gom:159
+//line list.gom:159
 			tmp51 := tmp49
-//line stdlib/list/list.gom:159
+//line list.gom:159
 			tmp52 := tmp50
-//line stdlib/list/list.gom:160
+//line list.gom:160
 			tmp53 := acc + tmp51
-//line stdlib/list/list.gom:160
+//line list.gom:160
 			acc, xs = tmp53, tmp52
-//line stdlib/list/list.gom:160
+//line list.gom:160
 			continue
-//line stdlib/list/list.gom:160
+//line list.gom:160
 		default:
-//line stdlib/list/list.gom:158
+//line list.gom:158
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:159
+//line list.gom:159
 		}
-//line stdlib/list/list.gom:158
+//line list.gom:158
 	}
-//line stdlib/list/list.gom:158
+//line list.gom:158
 }
 
-//line stdlib/list/list.gom:164
+//line list.gom:164
 func SumiGo(acc int64, xs List[int64]) int64 {
-//line stdlib/list/list.gom:164
+//line list.gom:164
 	for {
-//line stdlib/list/list.gom:165
+//line list.gom:165
 		switch {
-//line stdlib/list/list.gom:165
+//line list.gom:165
 		case len(xs) == 0:
-//line stdlib/list/list.gom:165
+//line list.gom:165
 			return acc
-//line stdlib/list/list.gom:165
+//line list.gom:165
 		case len(xs) != 0:
-//line stdlib/list/list.gom:165
+//line list.gom:165
 			tmp54 := xs[0]
-//line stdlib/list/list.gom:165
+//line list.gom:165
 			tmp55 := xs[1:]
-//line stdlib/list/list.gom:165
+//line list.gom:165
 			tmp56 := tmp54
-//line stdlib/list/list.gom:165
+//line list.gom:165
 			tmp57 := tmp55
-//line stdlib/list/list.gom:166
+//line list.gom:166
 			tmp58 := acc + tmp56
-//line stdlib/list/list.gom:166
+//line list.gom:166
 			acc, xs = tmp58, tmp57
-//line stdlib/list/list.gom:166
+//line list.gom:166
 			continue
-//line stdlib/list/list.gom:166
+//line list.gom:166
 		default:
-//line stdlib/list/list.gom:164
+//line list.gom:164
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/list/list.gom:165
+//line list.gom:165
 		}
-//line stdlib/list/list.gom:164
+//line list.gom:164
 	}
-//line stdlib/list/list.gom:164
+//line list.gom:164
 }
 
-//line stdlib/list/list.gom:169
-func gomEq17fd05b20(a, b List[int64]) bool {
-//line stdlib/list/list.gom:169
+//line list.gom:169
+func gomEq18e53285a(a, b List[int64]) bool {
+//line list.gom:169
 	if len(a) != len(b) {
-//line stdlib/list/list.gom:169
+//line list.gom:169
 		return false
-//line stdlib/list/list.gom:169
+//line list.gom:169
 	}
-//line stdlib/list/list.gom:169
+//line list.gom:169
 	for i := range a {
-//line stdlib/list/list.gom:169
+//line list.gom:169
 		if !(a[i] == b[i]) {
-//line stdlib/list/list.gom:169
+//line list.gom:169
 			return false
-//line stdlib/list/list.gom:169
+//line list.gom:169
 		}
-//line stdlib/list/list.gom:169
+//line list.gom:169
 	}
-//line stdlib/list/list.gom:169
+//line list.gom:169
 	return true
-//line stdlib/list/list.gom:169
+//line list.gom:169
 }
 
-//line stdlib/list/list.gom:188
-func gomEq27fd05b20(a, b option.Option[List[int64]]) bool {
-//line stdlib/list/list.gom:188
+//line list.gom:188
+func gomEq28e53285a(a, b option.Option[List[int64]]) bool {
+//line list.gom:188
 	if a == nil || b == nil {
-//line stdlib/list/list.gom:188
+//line list.gom:188
 		return a == nil && b == nil
-//line stdlib/list/list.gom:188
+//line list.gom:188
 	}
-//line stdlib/list/list.gom:188
+//line list.gom:188
 	switch av := a.(type) {
-//line stdlib/list/list.gom:188
+//line list.gom:188
 	case option.Option_Some[List[int64]]:
-//line stdlib/list/list.gom:188
+//line list.gom:188
 		bv, ok := b.(option.Option_Some[List[int64]])
-//line stdlib/list/list.gom:188
-		return ok && gomEq17fd05b20(av.V0, bv.V0)
-//line stdlib/list/list.gom:188
+//line list.gom:188
+		return ok && gomEq18e53285a(av.V0, bv.V0)
+//line list.gom:188
 	case option.Option_None[List[int64]]:
-//line stdlib/list/list.gom:188
+//line list.gom:188
 		_, ok := b.(option.Option_None[List[int64]])
-//line stdlib/list/list.gom:188
+//line list.gom:188
 		return ok
-//line stdlib/list/list.gom:188
+//line list.gom:188
 	default:
-//line stdlib/list/list.gom:188
+//line list.gom:188
 		return false
-//line stdlib/list/list.gom:188
+//line list.gom:188
 	}
-//line stdlib/list/list.gom:188
+//line list.gom:188
 }
 
-//line stdlib/list/list.gom:235
-func gomEq37fd05b20(a, b List[string]) bool {
-//line stdlib/list/list.gom:235
+//line list.gom:235
+func gomEq38e53285a(a, b List[string]) bool {
+//line list.gom:235
 	if len(a) != len(b) {
-//line stdlib/list/list.gom:235
+//line list.gom:235
 		return false
-//line stdlib/list/list.gom:235
+//line list.gom:235
 	}
-//line stdlib/list/list.gom:235
+//line list.gom:235
 	for i := range a {
-//line stdlib/list/list.gom:235
+//line list.gom:235
 		if !(a[i] == b[i]) {
-//line stdlib/list/list.gom:235
+//line list.gom:235
 			return false
-//line stdlib/list/list.gom:235
+//line list.gom:235
 		}
-//line stdlib/list/list.gom:235
+//line list.gom:235
 	}
-//line stdlib/list/list.gom:235
+//line list.gom:235
 	return true
-//line stdlib/list/list.gom:235
+//line list.gom:235
 }
 
-//line stdlib/list/list.gom:258
-func gomEq47fd05b20(a, b result.Result[List[int64], string]) bool {
-//line stdlib/list/list.gom:258
-	return a.Tag() == b.Tag() && (a.Tag() != result.ResultTagOk || gomEq17fd05b20(a.Value, b.Value)) && (a.Tag() != result.ResultTagErr || a.Error == b.Error)
-//line stdlib/list/list.gom:258
+//line list.gom:258
+func gomEq48e53285a(a, b result.Result[List[int64], string]) bool {
+//line list.gom:258
+	return a.Tag() == b.Tag() && (a.Tag() != result.ResultTagOk || gomEq18e53285a(a.Value, b.Value)) && (a.Tag() != result.ResultTagErr || a.Error == b.Error)
+//line list.gom:258
 }

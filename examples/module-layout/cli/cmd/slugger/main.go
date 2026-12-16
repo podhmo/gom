@@ -8,21 +8,21 @@ import (
 	result "github.com/podhmo/gom/stdlib/result"
 )
 
-//line cmd/slugger/main.gom:6
+//line main.gom:6
 func main() {
-//line cmd/slugger/main.gom:7
+//line main.gom:7
 	tmp1 := textkit.CaseStyle(textkit.CaseStyle_Lower{})
-//line cmd/slugger/main.gom:7
+//line main.gom:7
 	slug := textkit.MakeSlug(tmp1, "Publishable CLI artifacts")
-//line cmd/slugger/main.gom:8
+//line main.gom:8
 	tmp2 := textkit.SlugText(slug)
-//line cmd/slugger/main.gom:8
+//line main.gom:8
 	tmp3 := any(tmp2)
-//line cmd/slugger/main.gom:8
+//line main.gom:8
 	v, err := fmt.Println(tmp3)
-//line cmd/slugger/main.gom:8
+//line main.gom:8
 	_ = result.FromGo(int64(v), err)
-//line cmd/slugger/main.gom:9
+//line main.gom:9
 	_ = struct{}{}
-//line cmd/slugger/main.gom:6
+//line main.gom:6
 }

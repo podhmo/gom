@@ -61,4 +61,4 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 
 （見つけたバグはここに `- [ ]` で足す）
 
-- [ ] **LINEPATH-1 generated //line pathの直接実行binaryでの二重解決を直す**（依存: なし、wave102 lane Aとして採択）: subdirectory packageを直接実行するとstack traceが`cmd/app/cmd/app/main.gom`のような不存在pathになる。generated file directory基準のrelative pathとartifact reproducibility/cwd非依存を両立させ、nested packageと`-o`出力をfixture化する（[gom#679](https://github.com/podhmo/gom/issues/679)）
+- [x] **LINEPATH-1 generated //line pathの直接実行binaryでの二重解決を直す**（依存: なし、wave102 lane Aとして採択）: subdirectory packageを直接実行するとstack traceが`cmd/app/cmd/app/main.gom`のような不存在pathになる。generated file directory基準のrelative pathとartifact reproducibility/cwd非依存を両立させ、nested packageと`-o`出力をfixture化する（[gom#679](https://github.com/podhmo/gom/issues/679)）

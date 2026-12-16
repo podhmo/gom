@@ -24,8 +24,8 @@ type Input struct {
 	Path string
 	// LinePath is the source name written to generated Go `//line`
 	// directives. Empty means Path. Keeping it separate from Path lets
-	// diagnostics preserve the user's spelling while committed generated
-	// artifacts carry an invocation-independent module-relative name.
+	// diagnostics preserve the user's spelling while generated artifacts
+	// carry an invocation-independent output-relative name.
 	LinePath string
 	// Src is the file's contents.
 	Src []byte

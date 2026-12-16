@@ -70,7 +70,8 @@ A local `replace` is development-only and must not be the published contract.
 Before tagging, regenerate the `.go` artifact from the module/package
 directory (or the documented repository command), verify the committed file
 is fresh, and test installation from a clean module cache. Generated `//line`
-paths are module-root-relative, so regeneration does not depend on whether
+paths are relative from the generated file to the source (usually just the
+basename for colocated output), so regeneration does not depend on whether
 `gom` was invoked at the repository root or inside the module.
 
 This is the v1 distribution path: there is no public `gom install` command.

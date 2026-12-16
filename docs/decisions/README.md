@@ -411,7 +411,7 @@
 | [diagnostic-concept-auto-guidance](2026-12-05-diagnostic-concept-auto-guidance.md) | compile error textからconcept自動提示は行わず `gom explain` のcurated説明に留める | 採用（wave91 lane C調査 — 実装なし、[検証](../sketch/2026-12-05-wave91-lane-c-concept-auto-guidance-verify.md)） |
 | [fuzz-advisory-frequency](2026-12-05-fuzz-advisory-frequency.md) | fuzz advisoryはmain pushと週次scheduleへ絞りPRごとの実行をやめる | 採用（wave94 lane D調査 + wave95 lane A workflow反映、[検証](../sketch/2026-12-05-wave94-lane-d-fuzz-frequency-verify.md)） |
 | [generated-artifact-review-noise](2026-12-05-generated-artifact-review-noise.md) | generated artifact review noiseはcompiler出力ではなくreviewer toolingで扱う | 採用（wave94 lane H調査 — compiler出力変更なし、[検証](../sketch/2026-12-05-wave94-lane-h-artifact-review-noise-verify.md)） |
-| [generated-line-path-stability](2026-12-05-generated-line-path-stability.md) | generated Go の `//line` path を module root 基準で安定化する | 採用 |
+| [generated-line-path-stability](2026-12-05-generated-line-path-stability.md) | generated Go の `//line` path を module root 基準で安定化する（[output-relative-line-path](2026-12-16-output-relative-line-path.md) で置き換え） | 採用 |
 | [gom-install-v1-scope](2026-12-05-gom-install-v1-scope.md) | v1では`gom install`を公開せず`go install`向けartifact契約を優先する | 採用（wave92 lane C調査 — 実装なし、[検証](../sketch/2026-12-05-wave92-lane-c-gom-install-verify.md)） |
 | [gomi-contradictory-private-claim-warning](2026-12-05-gomi-contradictory-private-claim-warning.md) | contradictory private claim は `gom info` が W0006 で報告する | 採用 |
 | [gomi-private-claim-repair-boundary](2026-12-05-gomi-private-claim-repair-boundary.md) | exact private claim repairはstructured diagnosticと`gom info -o -`の境界に置く（[gomi-private-claim-repair-assistant](2026-12-06-gomi-private-claim-repair-assistant.md) で置き換え） | 採用 |
@@ -433,4 +433,5 @@
 | [pr-test-cache-results-only](2026-12-06-pr-test-cache-results-only.md) | PR test cacheはtest result entriesだけ保存しbuild artifactsはmain seedへ寄せる | 採用（wave98 lane B調査・実装[検証](../sketch/2026-12-06-wave98-lane-b-pr-test-cache-quota-verify.md)） |
 | [race-target-split-rejected](2026-12-06-race-target-split-rejected.md) | race対象分割は計測benefit不足のため採用しない | 採用（wave95 lane C計測 — 分割そのものは不採用、[検証](../sketch/2026-12-06-wave95-lane-c-race-split-verify.md)） |
 | [result-equality-active-payload](2026-12-06-result-equality-active-payload.md) | Result equalityはtagとactive payloadだけで比較する | 採用（wave99 lane E review修正） |
+| [output-relative-line-path](2026-12-16-output-relative-line-path.md) | generated Go の `//line` path を generated file 基準の relative path にする | 採用（wave102 lane A実装、[検証](../sketch/2026-12-16-wave102-lane-a-linepath-verify.md)） |
 <!-- END GENERATED -->

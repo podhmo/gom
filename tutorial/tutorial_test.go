@@ -32,7 +32,7 @@ import (
 // compileStep gives the test actual compiler dependencies and also checks
 // the real CLI's pipeline wiring. Chapters share the repository's module;
 // the scratch module each `go run` needs is synthesized, as in run.sh.
-func compileStep(t *testing.T, root, src string, checkOnly bool) *build.Result {
+func compileStep(t *testing.T, root, src string, checkOnly bool, outputDir string) *build.Result {
 	t.Helper()
 	source, err := os.ReadFile(src)
 	if err != nil {
@@ -46,7 +46,28 @@ func compileStep(t *testing.T, root, src string, checkOnly bool) *build.Result {
 	// mirror it or a plain `import` reports E0203.
 	mods := map[string]map[string]*resolve.Symbol{}
 	ml := gomimport.New(&gomimport.Config{Dir: dir, Go: gl, Sigs: gl, Modules: mods})
-	linePath := filepath.ToSlash(filepath.Join("tutorial", src))
+	linePath := filepath.Base(src)
+	if outputDir != "" {
+		absSrc, err := filepath.Abs(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if resolved, err := filepath.EvalSymlinks(absSrc); err == nil {
+			absSrc = resolved
+		}
+		absOut, err := filepath.Abs(outputDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if resolved, err := filepath.EvalSymlinks(absOut); err == nil {
+			absOut = resolved
+		}
+		rel, err := filepath.Rel(absOut, absSrc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		linePath = filepath.ToSlash(rel)
+	}
 	compiled, err := build.Compile(build.Input{Path: src, LinePath: linePath, Src: source}, gomstd.Apply(&build.Options{
 		Loader: ml, Sigs: ml, Modules: mods,
 		Lower:          &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncType: ml.FuncTypeOf, FuncNOfNamed: ml.FuncNOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
@@ -269,7 +290,7 @@ func runStep(t *testing.T, gom, gobin, root, dir string) {
 	}
 	mod := t.TempDir()
 	src := filepath.Join(dir, "main.gom")
-	compiled := compileStep(t, root, src, false)
+	compiled := compileStep(t, root, src, false, mod)
 	if compiled.Diagnostics.HasError() || compiled.Output == nil {
 		t.Fatalf("compiler API failed: %+v", compiled.Diagnostics)
 	}
@@ -401,7 +422,7 @@ func checkStep(t *testing.T, gom, root, dir string) {
 		t.Fatalf("%s: no .gom files", dir)
 	}
 	for _, src := range matches {
-		compiled := compileStep(t, root, src, true)
+		compiled := compileStep(t, root, src, true, "")
 		found := false
 		for _, diagnostic := range compiled.Diagnostics {
 			if string(diagnostic.Code) == strings.TrimSpace(string(wantCode)) {

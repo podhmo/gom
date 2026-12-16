@@ -6,6 +6,7 @@ package build_test
 // byte offsets through the generated files' //line names.
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -99,6 +100,31 @@ func TestGoPosIndexResolve(t *testing.T) {
 	for _, name := range []string{"z.go", "other.gom", "/usr/local/go/src/runtime/panic.go"} {
 		if _, ok := idx.Resolve(name, 1, 1); ok {
 			t.Errorf("Resolve(%q) matched an unknown file", name)
+		}
+	}
+}
+
+func TestGoPosIndexLineAliasResolvesAbsoluteToolchainPath(t *testing.T) {
+	root := t.TempDir()
+	outDir := filepath.Join(root, "out")
+	if err := os.MkdirAll(filepath.Join(root, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(outDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	idx := build.NewGoPosIndex(outDir, map[string][]byte{
+		"sub/main.gom": []byte(gposSrc),
+	})
+	idx.AddLineAlias("../sub/main.gom", "sub/main.gom")
+
+	for _, name := range []string{"../sub/main.gom", filepath.Join(root, "sub", "main.gom")} {
+		sp, ok := idx.Resolve(name, 3, 5)
+		if !ok {
+			t.Fatalf("Resolve(%q) unmatched", name)
+		}
+		if sp.File != "sub/main.gom" {
+			t.Errorf("Resolve(%q) file = %q, want the input spelling", name, sp.File)
 		}
 	}
 }

@@ -9,1254 +9,1254 @@ import (
 	result "github.com/podhmo/gom/stdlib/result"
 )
 
-//line stdlib/cmp/cmp.gom:14
+//line cmp.gom:14
 type Eq[A any] func(A) func(A) bool
 
-//line stdlib/cmp/cmp.gom:14
+//line cmp.gom:14
 func gomShowInit_Eq() {
-//line stdlib/cmp/cmp.gom:14
+//line cmp.gom:14
 	_ = rt.RegisterShowRecord(rt.TypeOf[Eq[any]](), true, "eq")
-//line stdlib/cmp/cmp.gom:14
+//line cmp.gom:14
 }
 
-//line stdlib/cmp/cmp.gom:14
+//line cmp.gom:14
 var _ = func() bool { gomShowInit_Eq(); return true }()
 
-//line stdlib/cmp/cmp.gom:18
+//line cmp.gom:18
 type Ord[A any] func(A) func(A) bool
 
-//line stdlib/cmp/cmp.gom:18
+//line cmp.gom:18
 func gomShowInit_Ord() {
-//line stdlib/cmp/cmp.gom:18
+//line cmp.gom:18
 	_ = rt.RegisterShowRecord(rt.TypeOf[Ord[any]](), true, "lt")
-//line stdlib/cmp/cmp.gom:18
+//line cmp.gom:18
 }
 
-//line stdlib/cmp/cmp.gom:18
+//line cmp.gom:18
 var _ = func() bool { gomShowInit_Ord(); return true }()
 
-//line stdlib/cmp/cmp.gom:20
+//line cmp.gom:20
 var IntEq Eq[int64] = func() Eq[int64] {
-//line stdlib/cmp/cmp.gom:20
+//line cmp.gom:20
 	tmp1 := func(a int64) func(int64) bool {
-//line stdlib/cmp/cmp.gom:20
+//line cmp.gom:20
 		return func(b int64) bool {
-//line stdlib/cmp/cmp.gom:20
+//line cmp.gom:20
 			return a == b
-//line stdlib/cmp/cmp.gom:20
+//line cmp.gom:20
 		}
-//line stdlib/cmp/cmp.gom:20
+//line cmp.gom:20
 	}
-//line stdlib/cmp/cmp.gom:20
+//line cmp.gom:20
 	return Eq[int64](tmp1)
-//line stdlib/cmp/cmp.gom:20
+//line cmp.gom:20
 }()
 
-//line stdlib/cmp/cmp.gom:21
+//line cmp.gom:21
 var IntOrd Ord[int64] = func() Ord[int64] {
-//line stdlib/cmp/cmp.gom:21
+//line cmp.gom:21
 	tmp2 := func(a int64) func(int64) bool {
-//line stdlib/cmp/cmp.gom:21
+//line cmp.gom:21
 		return func(b int64) bool {
-//line stdlib/cmp/cmp.gom:21
+//line cmp.gom:21
 			return a < b
-//line stdlib/cmp/cmp.gom:21
+//line cmp.gom:21
 		}
-//line stdlib/cmp/cmp.gom:21
+//line cmp.gom:21
 	}
-//line stdlib/cmp/cmp.gom:21
+//line cmp.gom:21
 	return Ord[int64](tmp2)
-//line stdlib/cmp/cmp.gom:21
+//line cmp.gom:21
 }()
 
-//line stdlib/cmp/cmp.gom:22
+//line cmp.gom:22
 var FloatEq Eq[float64] = func() Eq[float64] {
-//line stdlib/cmp/cmp.gom:22
+//line cmp.gom:22
 	tmp3 := func(a float64) func(float64) bool {
-//line stdlib/cmp/cmp.gom:22
+//line cmp.gom:22
 		return func(b float64) bool {
-//line stdlib/cmp/cmp.gom:22
+//line cmp.gom:22
 			return a == b
-//line stdlib/cmp/cmp.gom:22
+//line cmp.gom:22
 		}
-//line stdlib/cmp/cmp.gom:22
+//line cmp.gom:22
 	}
-//line stdlib/cmp/cmp.gom:22
+//line cmp.gom:22
 	return Eq[float64](tmp3)
-//line stdlib/cmp/cmp.gom:22
+//line cmp.gom:22
 }()
 
-//line stdlib/cmp/cmp.gom:27
+//line cmp.gom:27
 var FloatOrd Ord[float64] = func() Ord[float64] {
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 	tmp6 := func(a float64) func(float64) bool {
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 		return func(b float64) bool {
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 			tmp4 := a < b
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 			if tmp4 {
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 				return true
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 			} else {
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 				tmp5 := a != a
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 				if tmp5 {
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 					return b == b
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 				} else {
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 					return false
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 				}
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 			}
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 		}
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 	}
-//line stdlib/cmp/cmp.gom:28
+//line cmp.gom:28
 	return Ord[float64](tmp6)
-//line stdlib/cmp/cmp.gom:27
+//line cmp.gom:27
 }()
 
-//line stdlib/cmp/cmp.gom:29
+//line cmp.gom:29
 var StringEq Eq[string] = func() Eq[string] {
-//line stdlib/cmp/cmp.gom:29
+//line cmp.gom:29
 	tmp7 := func(a string) func(string) bool {
-//line stdlib/cmp/cmp.gom:29
+//line cmp.gom:29
 		return func(b string) bool {
-//line stdlib/cmp/cmp.gom:29
+//line cmp.gom:29
 			return a == b
-//line stdlib/cmp/cmp.gom:29
+//line cmp.gom:29
 		}
-//line stdlib/cmp/cmp.gom:29
+//line cmp.gom:29
 	}
-//line stdlib/cmp/cmp.gom:29
+//line cmp.gom:29
 	return Eq[string](tmp7)
-//line stdlib/cmp/cmp.gom:29
+//line cmp.gom:29
 }()
 
-//line stdlib/cmp/cmp.gom:30
+//line cmp.gom:30
 var StringOrd Ord[string] = func() Ord[string] {
-//line stdlib/cmp/cmp.gom:30
+//line cmp.gom:30
 	tmp8 := func(a string) func(string) bool {
-//line stdlib/cmp/cmp.gom:30
+//line cmp.gom:30
 		return func(b string) bool {
-//line stdlib/cmp/cmp.gom:30
+//line cmp.gom:30
 			return a < b
-//line stdlib/cmp/cmp.gom:30
+//line cmp.gom:30
 		}
-//line stdlib/cmp/cmp.gom:30
+//line cmp.gom:30
 	}
-//line stdlib/cmp/cmp.gom:30
+//line cmp.gom:30
 	return Ord[string](tmp8)
-//line stdlib/cmp/cmp.gom:30
+//line cmp.gom:30
 }()
 
-//line stdlib/cmp/cmp.gom:31
+//line cmp.gom:31
 var BoolEq Eq[bool] = func() Eq[bool] {
-//line stdlib/cmp/cmp.gom:31
+//line cmp.gom:31
 	tmp9 := func(a bool) func(bool) bool {
-//line stdlib/cmp/cmp.gom:31
+//line cmp.gom:31
 		return func(b bool) bool {
-//line stdlib/cmp/cmp.gom:31
+//line cmp.gom:31
 			return a == b
-//line stdlib/cmp/cmp.gom:31
+//line cmp.gom:31
 		}
-//line stdlib/cmp/cmp.gom:31
+//line cmp.gom:31
 	}
-//line stdlib/cmp/cmp.gom:31
+//line cmp.gom:31
 	return Eq[bool](tmp9)
-//line stdlib/cmp/cmp.gom:31
+//line cmp.gom:31
 }()
 
-//line stdlib/cmp/cmp.gom:32
+//line cmp.gom:32
 var ByteEq Eq[byte] = func() Eq[byte] {
-//line stdlib/cmp/cmp.gom:32
+//line cmp.gom:32
 	tmp10 := func(a byte) func(byte) bool {
-//line stdlib/cmp/cmp.gom:32
+//line cmp.gom:32
 		return func(b byte) bool {
-//line stdlib/cmp/cmp.gom:32
+//line cmp.gom:32
 			return a == b
-//line stdlib/cmp/cmp.gom:32
+//line cmp.gom:32
 		}
-//line stdlib/cmp/cmp.gom:32
+//line cmp.gom:32
 	}
-//line stdlib/cmp/cmp.gom:32
+//line cmp.gom:32
 	return Eq[byte](tmp10)
-//line stdlib/cmp/cmp.gom:32
+//line cmp.gom:32
 }()
 
-//line stdlib/cmp/cmp.gom:33
+//line cmp.gom:33
 var CharEq Eq[rune] = func() Eq[rune] {
-//line stdlib/cmp/cmp.gom:33
+//line cmp.gom:33
 	tmp11 := func(a rune) func(rune) bool {
-//line stdlib/cmp/cmp.gom:33
+//line cmp.gom:33
 		return func(b rune) bool {
-//line stdlib/cmp/cmp.gom:33
+//line cmp.gom:33
 			return a == b
-//line stdlib/cmp/cmp.gom:33
+//line cmp.gom:33
 		}
-//line stdlib/cmp/cmp.gom:33
+//line cmp.gom:33
 	}
-//line stdlib/cmp/cmp.gom:33
+//line cmp.gom:33
 	return Eq[rune](tmp11)
-//line stdlib/cmp/cmp.gom:33
+//line cmp.gom:33
 }()
 
-//line stdlib/cmp/cmp.gom:34
+//line cmp.gom:34
 var CharOrd Ord[rune] = func() Ord[rune] {
-//line stdlib/cmp/cmp.gom:34
+//line cmp.gom:34
 	tmp12 := func(a rune) func(rune) bool {
-//line stdlib/cmp/cmp.gom:34
+//line cmp.gom:34
 		return func(b rune) bool {
-//line stdlib/cmp/cmp.gom:34
+//line cmp.gom:34
 			return a < b
-//line stdlib/cmp/cmp.gom:34
+//line cmp.gom:34
 		}
-//line stdlib/cmp/cmp.gom:34
+//line cmp.gom:34
 	}
-//line stdlib/cmp/cmp.gom:34
+//line cmp.gom:34
 	return Ord[rune](tmp12)
-//line stdlib/cmp/cmp.gom:34
+//line cmp.gom:34
 }()
 
-//line stdlib/cmp/cmp.gom:37
+//line cmp.gom:37
 func Desc[A any](ord Ord[A]) Ord[A] {
-//line stdlib/cmp/cmp.gom:37
+//line cmp.gom:37
 	tmp14 := func(x A) func(A) bool {
-//line stdlib/cmp/cmp.gom:37
+//line cmp.gom:37
 		return func(y A) bool {
-//line stdlib/cmp/cmp.gom:37
+//line cmp.gom:37
 			tmp13 := (func(A) func(A) bool)(ord)(y)
-//line stdlib/cmp/cmp.gom:37
+//line cmp.gom:37
 			return tmp13(x)
-//line stdlib/cmp/cmp.gom:37
+//line cmp.gom:37
 		}
-//line stdlib/cmp/cmp.gom:37
+//line cmp.gom:37
 	}
-//line stdlib/cmp/cmp.gom:37
+//line cmp.gom:37
 	return Ord[A](tmp14)
-//line stdlib/cmp/cmp.gom:37
+//line cmp.gom:37
 }
 
-//line stdlib/cmp/cmp.gom:41
+//line cmp.gom:41
 func EqOf[A any](ord Ord[A]) Eq[A] {
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 	tmp20 := func(x A) func(A) bool {
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 		return func(y A) bool {
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 			tmp15 := (func(A) func(A) bool)(ord)(x)
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 			tmp16 := tmp15(y)
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 			tmp17 := !tmp16
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 			if tmp17 {
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 				tmp18 := (func(A) func(A) bool)(ord)(y)
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 				tmp19 := tmp18(x)
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 				return !tmp19
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 			} else {
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 				return false
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 			}
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 		}
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 	}
-//line stdlib/cmp/cmp.gom:42
+//line cmp.gom:42
 	return Eq[A](tmp20)
-//line stdlib/cmp/cmp.gom:41
+//line cmp.gom:41
 }
 
-//line stdlib/cmp/cmp.gom:46
+//line cmp.gom:46
 func Member[A any](e Eq[A], x A, xs list.List[A]) bool {
-//line stdlib/cmp/cmp.gom:46
+//line cmp.gom:46
 	for {
-//line stdlib/cmp/cmp.gom:47
+//line cmp.gom:47
 		switch {
-//line stdlib/cmp/cmp.gom:47
+//line cmp.gom:47
 		case len(xs) == 0:
-//line stdlib/cmp/cmp.gom:47
+//line cmp.gom:47
 			return false
-//line stdlib/cmp/cmp.gom:47
+//line cmp.gom:47
 		case len(xs) != 0:
-//line stdlib/cmp/cmp.gom:47
+//line cmp.gom:47
 			tmp21 := xs[0]
-//line stdlib/cmp/cmp.gom:47
+//line cmp.gom:47
 			tmp22 := xs[1:]
-//line stdlib/cmp/cmp.gom:47
+//line cmp.gom:47
 			tmp23 := tmp21
-//line stdlib/cmp/cmp.gom:47
+//line cmp.gom:47
 			tmp24 := tmp22
-//line stdlib/cmp/cmp.gom:48
+//line cmp.gom:48
 			tmp25 := (func(A) func(A) bool)(e)(x)
-//line stdlib/cmp/cmp.gom:48
+//line cmp.gom:48
 			tmp26 := tmp25(tmp23)
-//line stdlib/cmp/cmp.gom:48
+//line cmp.gom:48
 			if tmp26 {
-//line stdlib/cmp/cmp.gom:48
+//line cmp.gom:48
 				return true
-//line stdlib/cmp/cmp.gom:48
+//line cmp.gom:48
 			} else {
-//line stdlib/cmp/cmp.gom:48
+//line cmp.gom:48
 				xs = tmp24
-//line stdlib/cmp/cmp.gom:48
+//line cmp.gom:48
 				continue
-//line stdlib/cmp/cmp.gom:48
+//line cmp.gom:48
 			}
-//line stdlib/cmp/cmp.gom:48
+//line cmp.gom:48
 		default:
-//line stdlib/cmp/cmp.gom:46
+//line cmp.gom:46
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/cmp/cmp.gom:47
+//line cmp.gom:47
 		}
-//line stdlib/cmp/cmp.gom:46
+//line cmp.gom:46
 	}
-//line stdlib/cmp/cmp.gom:46
+//line cmp.gom:46
 }
 
-//line stdlib/cmp/cmp.gom:52
+//line cmp.gom:52
 func Min[A any](ord Ord[A], xs list.List[A]) option.Option[A] {
-//line stdlib/cmp/cmp.gom:53
+//line cmp.gom:53
 	switch {
-//line stdlib/cmp/cmp.gom:53
+//line cmp.gom:53
 	case len(xs) == 0:
-//line stdlib/cmp/cmp.gom:53
+//line cmp.gom:53
 		return option.Option_None[A]{}
-//line stdlib/cmp/cmp.gom:53
+//line cmp.gom:53
 	case len(xs) != 0:
-//line stdlib/cmp/cmp.gom:53
+//line cmp.gom:53
 		tmp27 := xs[0]
-//line stdlib/cmp/cmp.gom:53
+//line cmp.gom:53
 		tmp28 := xs[1:]
-//line stdlib/cmp/cmp.gom:53
+//line cmp.gom:53
 		tmp29 := tmp27
-//line stdlib/cmp/cmp.gom:53
+//line cmp.gom:53
 		tmp30 := tmp28
-//line stdlib/cmp/cmp.gom:54
+//line cmp.gom:54
 		tmp31 := func(p0, p1 A) bool {
-//line stdlib/cmp/cmp.gom:54
+//line cmp.gom:54
 			u0 := (func(A) func(A) bool)(ord)(p0)
-//line stdlib/cmp/cmp.gom:54
+//line cmp.gom:54
 			return u0(p1)
-//line stdlib/cmp/cmp.gom:54
+//line cmp.gom:54
 		}
-//line stdlib/cmp/cmp.gom:54
+//line cmp.gom:54
 		tmp32 := FoldMin[A](tmp31, tmp29, tmp30)
-//line stdlib/cmp/cmp.gom:54
+//line cmp.gom:54
 		return option.Option_Some[A]{V0: tmp32}
-//line stdlib/cmp/cmp.gom:54
+//line cmp.gom:54
 	default:
-//line stdlib/cmp/cmp.gom:52
+//line cmp.gom:52
 		panic(rt.InvalidVariant("List", xs))
-//line stdlib/cmp/cmp.gom:53
+//line cmp.gom:53
 	}
-//line stdlib/cmp/cmp.gom:52
+//line cmp.gom:52
 }
 
-//line stdlib/cmp/cmp.gom:58
+//line cmp.gom:58
 func Max[A any](ord Ord[A], xs list.List[A]) option.Option[A] {
-//line stdlib/cmp/cmp.gom:59
+//line cmp.gom:59
 	switch {
-//line stdlib/cmp/cmp.gom:59
+//line cmp.gom:59
 	case len(xs) == 0:
-//line stdlib/cmp/cmp.gom:59
+//line cmp.gom:59
 		return option.Option_None[A]{}
-//line stdlib/cmp/cmp.gom:59
+//line cmp.gom:59
 	case len(xs) != 0:
-//line stdlib/cmp/cmp.gom:59
+//line cmp.gom:59
 		tmp33 := xs[0]
-//line stdlib/cmp/cmp.gom:59
+//line cmp.gom:59
 		tmp34 := xs[1:]
-//line stdlib/cmp/cmp.gom:59
+//line cmp.gom:59
 		tmp35 := tmp33
-//line stdlib/cmp/cmp.gom:59
+//line cmp.gom:59
 		tmp36 := tmp34
-//line stdlib/cmp/cmp.gom:60
+//line cmp.gom:60
 		tmp37 := func(p01, p11 A) bool {
-//line stdlib/cmp/cmp.gom:60
+//line cmp.gom:60
 			u01 := (func(A) func(A) bool)(ord)(p01)
-//line stdlib/cmp/cmp.gom:60
+//line cmp.gom:60
 			return u01(p11)
-//line stdlib/cmp/cmp.gom:60
+//line cmp.gom:60
 		}
-//line stdlib/cmp/cmp.gom:60
+//line cmp.gom:60
 		tmp38 := FoldMax[A](tmp37, tmp35, tmp36)
-//line stdlib/cmp/cmp.gom:60
+//line cmp.gom:60
 		return option.Option_Some[A]{V0: tmp38}
-//line stdlib/cmp/cmp.gom:60
+//line cmp.gom:60
 	default:
-//line stdlib/cmp/cmp.gom:58
+//line cmp.gom:58
 		panic(rt.InvalidVariant("List", xs))
-//line stdlib/cmp/cmp.gom:59
+//line cmp.gom:59
 	}
-//line stdlib/cmp/cmp.gom:58
+//line cmp.gom:58
 }
 
-//line stdlib/cmp/cmp.gom:64
+//line cmp.gom:64
 func FoldMin[A any](lt func(A, A) bool, best A, xs list.List[A]) A {
-//line stdlib/cmp/cmp.gom:64
+//line cmp.gom:64
 	for {
-//line stdlib/cmp/cmp.gom:65
+//line cmp.gom:65
 		switch {
-//line stdlib/cmp/cmp.gom:65
+//line cmp.gom:65
 		case len(xs) == 0:
-//line stdlib/cmp/cmp.gom:65
+//line cmp.gom:65
 			return best
-//line stdlib/cmp/cmp.gom:65
+//line cmp.gom:65
 		case len(xs) != 0:
-//line stdlib/cmp/cmp.gom:65
+//line cmp.gom:65
 			tmp39 := xs[0]
-//line stdlib/cmp/cmp.gom:65
+//line cmp.gom:65
 			tmp40 := xs[1:]
-//line stdlib/cmp/cmp.gom:65
+//line cmp.gom:65
 			tmp41 := tmp39
-//line stdlib/cmp/cmp.gom:65
+//line cmp.gom:65
 			tmp42 := tmp40
-//line stdlib/cmp/cmp.gom:66
+//line cmp.gom:66
 			tmp43 := lt(tmp41, best)
-//line stdlib/cmp/cmp.gom:66
+//line cmp.gom:66
 			var tmp44 A
-//line stdlib/cmp/cmp.gom:66
+//line cmp.gom:66
 			if tmp43 {
-//line stdlib/cmp/cmp.gom:66
+//line cmp.gom:66
 				tmp44 = tmp41
-//line stdlib/cmp/cmp.gom:66
+//line cmp.gom:66
 			} else {
-//line stdlib/cmp/cmp.gom:66
+//line cmp.gom:66
 				tmp44 = best
-//line stdlib/cmp/cmp.gom:66
+//line cmp.gom:66
 			}
-//line stdlib/cmp/cmp.gom:66
+//line cmp.gom:66
 			best, xs = tmp44, tmp42
-//line stdlib/cmp/cmp.gom:66
+//line cmp.gom:66
 			continue
-//line stdlib/cmp/cmp.gom:66
+//line cmp.gom:66
 		default:
-//line stdlib/cmp/cmp.gom:64
+//line cmp.gom:64
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/cmp/cmp.gom:65
+//line cmp.gom:65
 		}
-//line stdlib/cmp/cmp.gom:64
+//line cmp.gom:64
 	}
-//line stdlib/cmp/cmp.gom:64
+//line cmp.gom:64
 }
 
-//line stdlib/cmp/cmp.gom:70
+//line cmp.gom:70
 func FoldMax[A any](lt func(A, A) bool, best A, xs list.List[A]) A {
-//line stdlib/cmp/cmp.gom:70
+//line cmp.gom:70
 	for {
-//line stdlib/cmp/cmp.gom:71
+//line cmp.gom:71
 		switch {
-//line stdlib/cmp/cmp.gom:71
+//line cmp.gom:71
 		case len(xs) == 0:
-//line stdlib/cmp/cmp.gom:71
+//line cmp.gom:71
 			return best
-//line stdlib/cmp/cmp.gom:71
+//line cmp.gom:71
 		case len(xs) != 0:
-//line stdlib/cmp/cmp.gom:71
+//line cmp.gom:71
 			tmp45 := xs[0]
-//line stdlib/cmp/cmp.gom:71
+//line cmp.gom:71
 			tmp46 := xs[1:]
-//line stdlib/cmp/cmp.gom:71
+//line cmp.gom:71
 			tmp47 := tmp45
-//line stdlib/cmp/cmp.gom:71
+//line cmp.gom:71
 			tmp48 := tmp46
-//line stdlib/cmp/cmp.gom:72
+//line cmp.gom:72
 			tmp49 := lt(best, tmp47)
-//line stdlib/cmp/cmp.gom:72
+//line cmp.gom:72
 			var tmp50 A
-//line stdlib/cmp/cmp.gom:72
+//line cmp.gom:72
 			if tmp49 {
-//line stdlib/cmp/cmp.gom:72
+//line cmp.gom:72
 				tmp50 = tmp47
-//line stdlib/cmp/cmp.gom:72
+//line cmp.gom:72
 			} else {
-//line stdlib/cmp/cmp.gom:72
+//line cmp.gom:72
 				tmp50 = best
-//line stdlib/cmp/cmp.gom:72
+//line cmp.gom:72
 			}
-//line stdlib/cmp/cmp.gom:72
+//line cmp.gom:72
 			best, xs = tmp50, tmp48
-//line stdlib/cmp/cmp.gom:72
+//line cmp.gom:72
 			continue
-//line stdlib/cmp/cmp.gom:72
+//line cmp.gom:72
 		default:
-//line stdlib/cmp/cmp.gom:70
+//line cmp.gom:70
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/cmp/cmp.gom:71
+//line cmp.gom:71
 		}
-//line stdlib/cmp/cmp.gom:70
+//line cmp.gom:70
 	}
-//line stdlib/cmp/cmp.gom:70
+//line cmp.gom:70
 }
 
-//line stdlib/cmp/cmp.gom:77
+//line cmp.gom:77
 func OptionEq[A any](e Eq[A]) Eq[option.Option[A]] {
-//line stdlib/cmp/cmp.gom:78
+//line cmp.gom:78
 	tmp57 := func(x option.Option[A]) func(option.Option[A]) bool {
-//line stdlib/cmp/cmp.gom:78
+//line cmp.gom:78
 		return func(y option.Option[A]) bool {
-//line stdlib/cmp/cmp.gom:79
+//line cmp.gom:79
 			switch v := x.(type) {
-//line stdlib/cmp/cmp.gom:79
+//line cmp.gom:79
 			case option.Option_Some[A]:
-//line stdlib/cmp/cmp.gom:84
+//line cmp.gom:84
 				switch v1 := y.(type) {
-//line stdlib/cmp/cmp.gom:84
+//line cmp.gom:84
 				case option.Option_Some[A]:
-//line stdlib/cmp/cmp.gom:84
+//line cmp.gom:84
 					tmp55 := (func(A) func(A) bool)(e)(v.V0)
-//line stdlib/cmp/cmp.gom:84
+//line cmp.gom:84
 					return tmp55(v1.V0)
-//line stdlib/cmp/cmp.gom:84
+//line cmp.gom:84
 				case option.Option_None[A]:
-//line stdlib/cmp/cmp.gom:85
+//line cmp.gom:85
 					return false
-//line stdlib/cmp/cmp.gom:85
+//line cmp.gom:85
 				default:
-//line stdlib/cmp/cmp.gom:83
+//line cmp.gom:83
 					panic(rt.InvalidVariant("Option", y))
-//line stdlib/cmp/cmp.gom:84
+//line cmp.gom:84
 				}
-//line stdlib/cmp/cmp.gom:79
+//line cmp.gom:79
 			case option.Option_None[A]:
-//line stdlib/cmp/cmp.gom:80
+//line cmp.gom:80
 				switch y.(type) {
-//line stdlib/cmp/cmp.gom:80
+//line cmp.gom:80
 				case option.Option_Some[A]:
-//line stdlib/cmp/cmp.gom:81
+//line cmp.gom:81
 					return false
-//line stdlib/cmp/cmp.gom:80
+//line cmp.gom:80
 				case option.Option_None[A]:
-//line stdlib/cmp/cmp.gom:80
+//line cmp.gom:80
 					return true
-//line stdlib/cmp/cmp.gom:80
+//line cmp.gom:80
 				default:
-//line stdlib/cmp/cmp.gom:79
+//line cmp.gom:79
 					panic(rt.InvalidVariant("Option", y))
-//line stdlib/cmp/cmp.gom:80
+//line cmp.gom:80
 				}
-//line stdlib/cmp/cmp.gom:80
+//line cmp.gom:80
 			default:
-//line stdlib/cmp/cmp.gom:78
+//line cmp.gom:78
 				panic(rt.InvalidVariant("Option", x))
-//line stdlib/cmp/cmp.gom:79
+//line cmp.gom:79
 			}
-//line stdlib/cmp/cmp.gom:78
+//line cmp.gom:78
 		}
-//line stdlib/cmp/cmp.gom:78
+//line cmp.gom:78
 	}
-//line stdlib/cmp/cmp.gom:78
+//line cmp.gom:78
 	return Eq[option.Option[A]](tmp57)
-//line stdlib/cmp/cmp.gom:77
+//line cmp.gom:77
 }
 
-//line stdlib/cmp/cmp.gom:91
+//line cmp.gom:91
 func OptionOrd[A any](o Ord[A]) Ord[option.Option[A]] {
-//line stdlib/cmp/cmp.gom:92
+//line cmp.gom:92
 	tmp64 := func(x option.Option[A]) func(option.Option[A]) bool {
-//line stdlib/cmp/cmp.gom:92
+//line cmp.gom:92
 		return func(y option.Option[A]) bool {
-//line stdlib/cmp/cmp.gom:93
+//line cmp.gom:93
 			switch v2 := x.(type) {
-//line stdlib/cmp/cmp.gom:93
+//line cmp.gom:93
 			case option.Option_Some[A]:
-//line stdlib/cmp/cmp.gom:98
+//line cmp.gom:98
 				switch v3 := y.(type) {
-//line stdlib/cmp/cmp.gom:98
+//line cmp.gom:98
 				case option.Option_Some[A]:
-//line stdlib/cmp/cmp.gom:98
+//line cmp.gom:98
 					tmp62 := (func(A) func(A) bool)(o)(v2.V0)
-//line stdlib/cmp/cmp.gom:98
+//line cmp.gom:98
 					return tmp62(v3.V0)
-//line stdlib/cmp/cmp.gom:98
+//line cmp.gom:98
 				case option.Option_None[A]:
-//line stdlib/cmp/cmp.gom:99
+//line cmp.gom:99
 					return false
-//line stdlib/cmp/cmp.gom:99
+//line cmp.gom:99
 				default:
-//line stdlib/cmp/cmp.gom:97
+//line cmp.gom:97
 					panic(rt.InvalidVariant("Option", y))
-//line stdlib/cmp/cmp.gom:98
+//line cmp.gom:98
 				}
-//line stdlib/cmp/cmp.gom:93
+//line cmp.gom:93
 			case option.Option_None[A]:
-//line stdlib/cmp/cmp.gom:94
+//line cmp.gom:94
 				switch y.(type) {
-//line stdlib/cmp/cmp.gom:94
+//line cmp.gom:94
 				case option.Option_Some[A]:
-//line stdlib/cmp/cmp.gom:95
+//line cmp.gom:95
 					return true
-//line stdlib/cmp/cmp.gom:94
+//line cmp.gom:94
 				case option.Option_None[A]:
-//line stdlib/cmp/cmp.gom:94
+//line cmp.gom:94
 					return false
-//line stdlib/cmp/cmp.gom:94
+//line cmp.gom:94
 				default:
-//line stdlib/cmp/cmp.gom:93
+//line cmp.gom:93
 					panic(rt.InvalidVariant("Option", y))
-//line stdlib/cmp/cmp.gom:94
+//line cmp.gom:94
 				}
-//line stdlib/cmp/cmp.gom:94
+//line cmp.gom:94
 			default:
-//line stdlib/cmp/cmp.gom:92
+//line cmp.gom:92
 				panic(rt.InvalidVariant("Option", x))
-//line stdlib/cmp/cmp.gom:93
+//line cmp.gom:93
 			}
-//line stdlib/cmp/cmp.gom:92
+//line cmp.gom:92
 		}
-//line stdlib/cmp/cmp.gom:92
+//line cmp.gom:92
 	}
-//line stdlib/cmp/cmp.gom:92
+//line cmp.gom:92
 	return Ord[option.Option[A]](tmp64)
-//line stdlib/cmp/cmp.gom:91
+//line cmp.gom:91
 }
 
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 func ListEq[A any](e Eq[A]) Eq[list.List[A]] {
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 	tmp65 := func(p02, p12 A) bool {
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 		u02 := (func(A) func(A) bool)(e)(p02)
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 		return u02(p12)
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 	}
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 	tmp68 := func(tmp66 list.List[A]) func(list.List[A]) bool {
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 		return func(tmp67 list.List[A]) bool {
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 			return ListEqLoop[A](tmp65, tmp66, tmp67)
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 		}
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 	}
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 	return Eq[list.List[A]](tmp68)
-//line stdlib/cmp/cmp.gom:104
+//line cmp.gom:104
 }
 
-//line stdlib/cmp/cmp.gom:106
+//line cmp.gom:106
 func ListEqLoop[A any](eq func(A, A) bool, xs, ys list.List[A]) bool {
-//line stdlib/cmp/cmp.gom:106
+//line cmp.gom:106
 	for {
-//line stdlib/cmp/cmp.gom:107
+//line cmp.gom:107
 		switch {
-//line stdlib/cmp/cmp.gom:107
+//line cmp.gom:107
 		case len(xs) == 0:
-//line stdlib/cmp/cmp.gom:108
+//line cmp.gom:108
 			switch {
-//line stdlib/cmp/cmp.gom:108
+//line cmp.gom:108
 			case len(ys) == 0:
-//line stdlib/cmp/cmp.gom:108
+//line cmp.gom:108
 				return true
-//line stdlib/cmp/cmp.gom:108
+//line cmp.gom:108
 			case len(ys) != 0:
-//line stdlib/cmp/cmp.gom:109
+//line cmp.gom:109
 				return false
-//line stdlib/cmp/cmp.gom:109
+//line cmp.gom:109
 			default:
-//line stdlib/cmp/cmp.gom:107
+//line cmp.gom:107
 				panic(rt.InvalidVariant("List", ys))
-//line stdlib/cmp/cmp.gom:108
+//line cmp.gom:108
 			}
-//line stdlib/cmp/cmp.gom:107
+//line cmp.gom:107
 		case len(xs) != 0:
-//line stdlib/cmp/cmp.gom:107
+//line cmp.gom:107
 			tmp71 := xs[0]
-//line stdlib/cmp/cmp.gom:107
+//line cmp.gom:107
 			tmp72 := xs[1:]
-//line stdlib/cmp/cmp.gom:107
+//line cmp.gom:107
 			tmp73 := tmp71
-//line stdlib/cmp/cmp.gom:107
+//line cmp.gom:107
 			tmp74 := tmp72
-//line stdlib/cmp/cmp.gom:112
+//line cmp.gom:112
 			switch {
-//line stdlib/cmp/cmp.gom:112
+//line cmp.gom:112
 			case len(ys) == 0:
-//line stdlib/cmp/cmp.gom:112
+//line cmp.gom:112
 				return false
-//line stdlib/cmp/cmp.gom:112
+//line cmp.gom:112
 			case len(ys) != 0:
-//line stdlib/cmp/cmp.gom:112
+//line cmp.gom:112
 				tmp75 := ys[0]
-//line stdlib/cmp/cmp.gom:112
+//line cmp.gom:112
 				tmp76 := ys[1:]
-//line stdlib/cmp/cmp.gom:112
+//line cmp.gom:112
 				tmp77 := tmp75
-//line stdlib/cmp/cmp.gom:112
+//line cmp.gom:112
 				tmp78 := tmp76
-//line stdlib/cmp/cmp.gom:113
+//line cmp.gom:113
 				tmp79 := eq(tmp73, tmp77)
-//line stdlib/cmp/cmp.gom:113
+//line cmp.gom:113
 				if tmp79 {
-//line stdlib/cmp/cmp.gom:113
+//line cmp.gom:113
 					xs, ys = tmp74, tmp78
-//line stdlib/cmp/cmp.gom:113
+//line cmp.gom:113
 					continue
-//line stdlib/cmp/cmp.gom:113
+//line cmp.gom:113
 				} else {
-//line stdlib/cmp/cmp.gom:113
+//line cmp.gom:113
 					return false
-//line stdlib/cmp/cmp.gom:113
+//line cmp.gom:113
 				}
-//line stdlib/cmp/cmp.gom:113
+//line cmp.gom:113
 			default:
-//line stdlib/cmp/cmp.gom:111
+//line cmp.gom:111
 				panic(rt.InvalidVariant("List", ys))
-//line stdlib/cmp/cmp.gom:112
+//line cmp.gom:112
 			}
-//line stdlib/cmp/cmp.gom:112
+//line cmp.gom:112
 		default:
-//line stdlib/cmp/cmp.gom:106
+//line cmp.gom:106
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/cmp/cmp.gom:107
+//line cmp.gom:107
 		}
-//line stdlib/cmp/cmp.gom:106
+//line cmp.gom:106
 	}
-//line stdlib/cmp/cmp.gom:106
+//line cmp.gom:106
 }
 
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 func ListOrd[A any](o Ord[A]) Ord[list.List[A]] {
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 	tmp80 := func(p03, p13 A) bool {
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 		u03 := (func(A) func(A) bool)(o)(p03)
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 		return u03(p13)
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 	}
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 	tmp83 := func(tmp81 list.List[A]) func(list.List[A]) bool {
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 		return func(tmp82 list.List[A]) bool {
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 			return ListLtLoop[A](tmp80, tmp81, tmp82)
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 		}
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 	}
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 	return Ord[list.List[A]](tmp83)
-//line stdlib/cmp/cmp.gom:119
+//line cmp.gom:119
 }
 
-//line stdlib/cmp/cmp.gom:121
+//line cmp.gom:121
 func ListLtLoop[A any](lt func(A, A) bool, xs, ys list.List[A]) bool {
-//line stdlib/cmp/cmp.gom:121
+//line cmp.gom:121
 	for {
-//line stdlib/cmp/cmp.gom:122
+//line cmp.gom:122
 		switch {
-//line stdlib/cmp/cmp.gom:122
+//line cmp.gom:122
 		case len(xs) == 0:
-//line stdlib/cmp/cmp.gom:123
+//line cmp.gom:123
 			switch {
-//line stdlib/cmp/cmp.gom:123
+//line cmp.gom:123
 			case len(ys) == 0:
-//line stdlib/cmp/cmp.gom:123
+//line cmp.gom:123
 				return false
-//line stdlib/cmp/cmp.gom:123
+//line cmp.gom:123
 			case len(ys) != 0:
-//line stdlib/cmp/cmp.gom:124
+//line cmp.gom:124
 				return true
-//line stdlib/cmp/cmp.gom:124
+//line cmp.gom:124
 			default:
-//line stdlib/cmp/cmp.gom:122
+//line cmp.gom:122
 				panic(rt.InvalidVariant("List", ys))
-//line stdlib/cmp/cmp.gom:123
+//line cmp.gom:123
 			}
-//line stdlib/cmp/cmp.gom:122
+//line cmp.gom:122
 		case len(xs) != 0:
-//line stdlib/cmp/cmp.gom:122
+//line cmp.gom:122
 			tmp86 := xs[0]
-//line stdlib/cmp/cmp.gom:122
+//line cmp.gom:122
 			tmp87 := xs[1:]
-//line stdlib/cmp/cmp.gom:122
+//line cmp.gom:122
 			tmp88 := tmp86
-//line stdlib/cmp/cmp.gom:122
+//line cmp.gom:122
 			tmp89 := tmp87
-//line stdlib/cmp/cmp.gom:127
+//line cmp.gom:127
 			switch {
-//line stdlib/cmp/cmp.gom:127
+//line cmp.gom:127
 			case len(ys) == 0:
-//line stdlib/cmp/cmp.gom:127
+//line cmp.gom:127
 				return false
-//line stdlib/cmp/cmp.gom:127
+//line cmp.gom:127
 			case len(ys) != 0:
-//line stdlib/cmp/cmp.gom:127
+//line cmp.gom:127
 				tmp90 := ys[0]
-//line stdlib/cmp/cmp.gom:127
+//line cmp.gom:127
 				tmp91 := ys[1:]
-//line stdlib/cmp/cmp.gom:127
+//line cmp.gom:127
 				tmp92 := tmp90
-//line stdlib/cmp/cmp.gom:127
+//line cmp.gom:127
 				tmp93 := tmp91
-//line stdlib/cmp/cmp.gom:128
+//line cmp.gom:128
 				tmp95 := lt(tmp88, tmp92)
-//line stdlib/cmp/cmp.gom:128
+//line cmp.gom:128
 				if tmp95 {
-//line stdlib/cmp/cmp.gom:128
+//line cmp.gom:128
 					return true
-//line stdlib/cmp/cmp.gom:128
+//line cmp.gom:128
 				} else {
-//line stdlib/cmp/cmp.gom:129
+//line cmp.gom:129
 					tmp94 := lt(tmp92, tmp88)
-//line stdlib/cmp/cmp.gom:129
+//line cmp.gom:129
 					if tmp94 {
-//line stdlib/cmp/cmp.gom:129
+//line cmp.gom:129
 						return false
-//line stdlib/cmp/cmp.gom:129
+//line cmp.gom:129
 					} else {
-//line stdlib/cmp/cmp.gom:129
+//line cmp.gom:129
 						xs, ys = tmp89, tmp93
-//line stdlib/cmp/cmp.gom:129
+//line cmp.gom:129
 						continue
-//line stdlib/cmp/cmp.gom:129
+//line cmp.gom:129
 					}
-//line stdlib/cmp/cmp.gom:128
+//line cmp.gom:128
 				}
-//line stdlib/cmp/cmp.gom:128
+//line cmp.gom:128
 			default:
-//line stdlib/cmp/cmp.gom:126
+//line cmp.gom:126
 				panic(rt.InvalidVariant("List", ys))
-//line stdlib/cmp/cmp.gom:127
+//line cmp.gom:127
 			}
-//line stdlib/cmp/cmp.gom:127
+//line cmp.gom:127
 		default:
-//line stdlib/cmp/cmp.gom:121
+//line cmp.gom:121
 			panic(rt.InvalidVariant("List", xs))
-//line stdlib/cmp/cmp.gom:122
+//line cmp.gom:122
 		}
-//line stdlib/cmp/cmp.gom:121
+//line cmp.gom:121
 	}
-//line stdlib/cmp/cmp.gom:121
+//line cmp.gom:121
 }
 
-//line stdlib/cmp/cmp.gom:135
+//line cmp.gom:135
 func PairEq[A, B any](ea Eq[A], eb Eq[B]) Eq[rt.Tuple2[A, B]] {
-//line stdlib/cmp/cmp.gom:136
+//line cmp.gom:136
 	tmp103 := func(x rt.Tuple2[A, B]) func(rt.Tuple2[A, B]) bool {
-//line stdlib/cmp/cmp.gom:136
+//line cmp.gom:136
 		return func(y rt.Tuple2[A, B]) bool {
-//line stdlib/cmp/cmp.gom:137
+//line cmp.gom:137
 			tmp96 := x.V0
-//line stdlib/cmp/cmp.gom:137
+//line cmp.gom:137
 			tmp97 := x.V1
-//line stdlib/cmp/cmp.gom:138
+//line cmp.gom:138
 			tmp98 := y.V0
-//line stdlib/cmp/cmp.gom:138
+//line cmp.gom:138
 			tmp99 := y.V1
-//line stdlib/cmp/cmp.gom:138
+//line cmp.gom:138
 			tmp100 := (func(A) func(A) bool)(ea)(tmp96)
-//line stdlib/cmp/cmp.gom:138
+//line cmp.gom:138
 			tmp101 := tmp100(tmp98)
-//line stdlib/cmp/cmp.gom:138
+//line cmp.gom:138
 			if tmp101 {
-//line stdlib/cmp/cmp.gom:138
+//line cmp.gom:138
 				tmp102 := (func(B) func(B) bool)(eb)(tmp97)
-//line stdlib/cmp/cmp.gom:138
+//line cmp.gom:138
 				return tmp102(tmp99)
-//line stdlib/cmp/cmp.gom:138
+//line cmp.gom:138
 			} else {
-//line stdlib/cmp/cmp.gom:138
+//line cmp.gom:138
 				return false
-//line stdlib/cmp/cmp.gom:138
+//line cmp.gom:138
 			}
-//line stdlib/cmp/cmp.gom:136
+//line cmp.gom:136
 		}
-//line stdlib/cmp/cmp.gom:136
+//line cmp.gom:136
 	}
-//line stdlib/cmp/cmp.gom:136
+//line cmp.gom:136
 	return Eq[rt.Tuple2[A, B]](tmp103)
-//line stdlib/cmp/cmp.gom:135
+//line cmp.gom:135
 }
 
-//line stdlib/cmp/cmp.gom:144
+//line cmp.gom:144
 func PairOrd[A, B any](oa Ord[A], ob Ord[B]) Ord[rt.Tuple2[A, B]] {
-//line stdlib/cmp/cmp.gom:145
+//line cmp.gom:145
 	tmp113 := func(x rt.Tuple2[A, B]) func(rt.Tuple2[A, B]) bool {
-//line stdlib/cmp/cmp.gom:145
+//line cmp.gom:145
 		return func(y rt.Tuple2[A, B]) bool {
-//line stdlib/cmp/cmp.gom:146
+//line cmp.gom:146
 			tmp104 := x.V0
-//line stdlib/cmp/cmp.gom:146
+//line cmp.gom:146
 			tmp105 := x.V1
-//line stdlib/cmp/cmp.gom:147
+//line cmp.gom:147
 			tmp106 := y.V0
-//line stdlib/cmp/cmp.gom:147
+//line cmp.gom:147
 			tmp107 := y.V1
-//line stdlib/cmp/cmp.gom:147
+//line cmp.gom:147
 			tmp111 := (func(A) func(A) bool)(oa)(tmp104)
-//line stdlib/cmp/cmp.gom:147
+//line cmp.gom:147
 			tmp112 := tmp111(tmp106)
-//line stdlib/cmp/cmp.gom:147
+//line cmp.gom:147
 			if tmp112 {
-//line stdlib/cmp/cmp.gom:147
+//line cmp.gom:147
 				return true
-//line stdlib/cmp/cmp.gom:147
+//line cmp.gom:147
 			} else {
-//line stdlib/cmp/cmp.gom:148
+//line cmp.gom:148
 				tmp109 := (func(A) func(A) bool)(oa)(tmp106)
-//line stdlib/cmp/cmp.gom:148
+//line cmp.gom:148
 				tmp110 := tmp109(tmp104)
-//line stdlib/cmp/cmp.gom:148
+//line cmp.gom:148
 				if tmp110 {
-//line stdlib/cmp/cmp.gom:148
+//line cmp.gom:148
 					return false
-//line stdlib/cmp/cmp.gom:148
+//line cmp.gom:148
 				} else {
-//line stdlib/cmp/cmp.gom:148
+//line cmp.gom:148
 					tmp108 := (func(B) func(B) bool)(ob)(tmp105)
-//line stdlib/cmp/cmp.gom:148
+//line cmp.gom:148
 					return tmp108(tmp107)
-//line stdlib/cmp/cmp.gom:148
+//line cmp.gom:148
 				}
-//line stdlib/cmp/cmp.gom:147
+//line cmp.gom:147
 			}
-//line stdlib/cmp/cmp.gom:145
+//line cmp.gom:145
 		}
-//line stdlib/cmp/cmp.gom:145
+//line cmp.gom:145
 	}
-//line stdlib/cmp/cmp.gom:145
+//line cmp.gom:145
 	return Ord[rt.Tuple2[A, B]](tmp113)
-//line stdlib/cmp/cmp.gom:144
+//line cmp.gom:144
 }
 
-//line stdlib/cmp/cmp.gom:155
+//line cmp.gom:155
 func ResultEq[A, E any](ea Eq[A], ee Eq[E]) Eq[result.Result[A, E]] {
-//line stdlib/cmp/cmp.gom:156
+//line cmp.gom:156
 	tmp126 := func(x result.Result[A, E]) func(result.Result[A, E]) bool {
-//line stdlib/cmp/cmp.gom:156
+//line cmp.gom:156
 		return func(y result.Result[A, E]) bool {
-//line stdlib/cmp/cmp.gom:157
+//line cmp.gom:157
 			switch x.Tag() {
-//line stdlib/cmp/cmp.gom:157
+//line cmp.gom:157
 			case result.ResultTagOk:
-//line stdlib/cmp/cmp.gom:157
+//line cmp.gom:157
 				tmp114 := x.Value
-//line stdlib/cmp/cmp.gom:157
+//line cmp.gom:157
 				tmp115 := tmp114
-//line stdlib/cmp/cmp.gom:158
+//line cmp.gom:158
 				switch y.Tag() {
-//line stdlib/cmp/cmp.gom:158
+//line cmp.gom:158
 				case result.ResultTagOk:
-//line stdlib/cmp/cmp.gom:158
+//line cmp.gom:158
 					tmp116 := y.Value
-//line stdlib/cmp/cmp.gom:158
+//line cmp.gom:158
 					tmp117 := tmp116
-//line stdlib/cmp/cmp.gom:158
+//line cmp.gom:158
 					tmp118 := (func(A) func(A) bool)(ea)(tmp115)
-//line stdlib/cmp/cmp.gom:158
+//line cmp.gom:158
 					return tmp118(tmp117)
-//line stdlib/cmp/cmp.gom:158
+//line cmp.gom:158
 				case result.ResultTagErr:
-//line stdlib/cmp/cmp.gom:159
+//line cmp.gom:159
 					return false
-//line stdlib/cmp/cmp.gom:159
+//line cmp.gom:159
 				default:
-//line stdlib/cmp/cmp.gom:157
+//line cmp.gom:157
 					panic(rt.InvalidVariant("Result", y))
-//line stdlib/cmp/cmp.gom:158
+//line cmp.gom:158
 				}
-//line stdlib/cmp/cmp.gom:157
+//line cmp.gom:157
 			case result.ResultTagErr:
-//line stdlib/cmp/cmp.gom:157
+//line cmp.gom:157
 				tmp120 := x.Error
-//line stdlib/cmp/cmp.gom:157
+//line cmp.gom:157
 				tmp121 := tmp120
-//line stdlib/cmp/cmp.gom:162
+//line cmp.gom:162
 				switch y.Tag() {
-//line stdlib/cmp/cmp.gom:162
+//line cmp.gom:162
 				case result.ResultTagOk:
-//line stdlib/cmp/cmp.gom:163
+//line cmp.gom:163
 					return false
-//line stdlib/cmp/cmp.gom:162
+//line cmp.gom:162
 				case result.ResultTagErr:
-//line stdlib/cmp/cmp.gom:162
+//line cmp.gom:162
 					tmp123 := y.Error
-//line stdlib/cmp/cmp.gom:162
+//line cmp.gom:162
 					tmp124 := tmp123
-//line stdlib/cmp/cmp.gom:162
+//line cmp.gom:162
 					tmp125 := (func(E) func(E) bool)(ee)(tmp121)
-//line stdlib/cmp/cmp.gom:162
+//line cmp.gom:162
 					return tmp125(tmp124)
-//line stdlib/cmp/cmp.gom:162
+//line cmp.gom:162
 				default:
-//line stdlib/cmp/cmp.gom:161
+//line cmp.gom:161
 					panic(rt.InvalidVariant("Result", y))
-//line stdlib/cmp/cmp.gom:162
+//line cmp.gom:162
 				}
-//line stdlib/cmp/cmp.gom:162
+//line cmp.gom:162
 			default:
-//line stdlib/cmp/cmp.gom:156
+//line cmp.gom:156
 				panic(rt.InvalidVariant("Result", x))
-//line stdlib/cmp/cmp.gom:157
+//line cmp.gom:157
 			}
-//line stdlib/cmp/cmp.gom:156
+//line cmp.gom:156
 		}
-//line stdlib/cmp/cmp.gom:156
+//line cmp.gom:156
 	}
-//line stdlib/cmp/cmp.gom:156
+//line cmp.gom:156
 	return Eq[result.Result[A, E]](tmp126)
-//line stdlib/cmp/cmp.gom:155
+//line cmp.gom:155
 }
 
-//line stdlib/cmp/cmp.gom:169
+//line cmp.gom:169
 func ResultOrd[A, E any](oa Ord[A], oe Ord[E]) Ord[result.Result[A, E]] {
-//line stdlib/cmp/cmp.gom:170
+//line cmp.gom:170
 	tmp139 := func(x result.Result[A, E]) func(result.Result[A, E]) bool {
-//line stdlib/cmp/cmp.gom:170
+//line cmp.gom:170
 		return func(y result.Result[A, E]) bool {
-//line stdlib/cmp/cmp.gom:171
+//line cmp.gom:171
 			switch x.Tag() {
-//line stdlib/cmp/cmp.gom:171
+//line cmp.gom:171
 			case result.ResultTagOk:
-//line stdlib/cmp/cmp.gom:171
+//line cmp.gom:171
 				tmp127 := x.Value
-//line stdlib/cmp/cmp.gom:171
+//line cmp.gom:171
 				tmp128 := tmp127
-//line stdlib/cmp/cmp.gom:172
+//line cmp.gom:172
 				switch y.Tag() {
-//line stdlib/cmp/cmp.gom:172
+//line cmp.gom:172
 				case result.ResultTagOk:
-//line stdlib/cmp/cmp.gom:172
+//line cmp.gom:172
 					tmp129 := y.Value
-//line stdlib/cmp/cmp.gom:172
+//line cmp.gom:172
 					tmp130 := tmp129
-//line stdlib/cmp/cmp.gom:172
+//line cmp.gom:172
 					tmp131 := (func(A) func(A) bool)(oa)(tmp128)
-//line stdlib/cmp/cmp.gom:172
+//line cmp.gom:172
 					return tmp131(tmp130)
-//line stdlib/cmp/cmp.gom:172
+//line cmp.gom:172
 				case result.ResultTagErr:
-//line stdlib/cmp/cmp.gom:173
+//line cmp.gom:173
 					return true
-//line stdlib/cmp/cmp.gom:173
+//line cmp.gom:173
 				default:
-//line stdlib/cmp/cmp.gom:171
+//line cmp.gom:171
 					panic(rt.InvalidVariant("Result", y))
-//line stdlib/cmp/cmp.gom:172
+//line cmp.gom:172
 				}
-//line stdlib/cmp/cmp.gom:171
+//line cmp.gom:171
 			case result.ResultTagErr:
-//line stdlib/cmp/cmp.gom:171
+//line cmp.gom:171
 				tmp133 := x.Error
-//line stdlib/cmp/cmp.gom:171
+//line cmp.gom:171
 				tmp134 := tmp133
-//line stdlib/cmp/cmp.gom:176
+//line cmp.gom:176
 				switch y.Tag() {
-//line stdlib/cmp/cmp.gom:176
+//line cmp.gom:176
 				case result.ResultTagOk:
-//line stdlib/cmp/cmp.gom:177
+//line cmp.gom:177
 					return false
-//line stdlib/cmp/cmp.gom:176
+//line cmp.gom:176
 				case result.ResultTagErr:
-//line stdlib/cmp/cmp.gom:176
+//line cmp.gom:176
 					tmp136 := y.Error
-//line stdlib/cmp/cmp.gom:176
+//line cmp.gom:176
 					tmp137 := tmp136
-//line stdlib/cmp/cmp.gom:176
+//line cmp.gom:176
 					tmp138 := (func(E) func(E) bool)(oe)(tmp134)
-//line stdlib/cmp/cmp.gom:176
+//line cmp.gom:176
 					return tmp138(tmp137)
-//line stdlib/cmp/cmp.gom:176
+//line cmp.gom:176
 				default:
-//line stdlib/cmp/cmp.gom:175
+//line cmp.gom:175
 					panic(rt.InvalidVariant("Result", y))
-//line stdlib/cmp/cmp.gom:176
+//line cmp.gom:176
 				}
-//line stdlib/cmp/cmp.gom:176
+//line cmp.gom:176
 			default:
-//line stdlib/cmp/cmp.gom:170
+//line cmp.gom:170
 				panic(rt.InvalidVariant("Result", x))
-//line stdlib/cmp/cmp.gom:171
+//line cmp.gom:171
 			}
-//line stdlib/cmp/cmp.gom:170
+//line cmp.gom:170
 		}
-//line stdlib/cmp/cmp.gom:170
+//line cmp.gom:170
 	}
-//line stdlib/cmp/cmp.gom:170
+//line cmp.gom:170
 	return Ord[result.Result[A, E]](tmp139)
-//line stdlib/cmp/cmp.gom:169
+//line cmp.gom:169
 }
 
-//line stdlib/cmp/cmp.gom:182
+//line cmp.gom:182
 func Sort[A any](ord Ord[A], xs list.List[A]) list.List[A] {
-//line stdlib/cmp/cmp.gom:182
+//line cmp.gom:182
 	tmp140 := func(p04, p14 A) bool {
-//line stdlib/cmp/cmp.gom:182
+//line cmp.gom:182
 		u04 := (func(A) func(A) bool)(ord)(p04)
-//line stdlib/cmp/cmp.gom:182
+//line cmp.gom:182
 		return u04(p14)
-//line stdlib/cmp/cmp.gom:182
+//line cmp.gom:182
 	}
-//line stdlib/cmp/cmp.gom:182
+//line cmp.gom:182
 	return SortBy[A](tmp140, xs)
-//line stdlib/cmp/cmp.gom:182
+//line cmp.gom:182
 }
 
-//line stdlib/cmp/cmp.gom:188
+//line cmp.gom:188
 func gomExternWitnessSortBy[A any]() {
-//line stdlib/cmp/cmp.gom:188
+//line cmp.gom:188
 	var _ func(func(A, A) bool, list.List[A]) list.List[A] = SortBy
-//line stdlib/cmp/cmp.gom:188
+//line cmp.gom:188
 }
 
-//line stdlib/cmp/cmp.gom:225
-func gomEq10943da16(a, b list.List[option.Option[int64]]) bool {
-//line stdlib/cmp/cmp.gom:225
+//line cmp.gom:225
+func gomEq16c27aa74(a, b list.List[option.Option[int64]]) bool {
+//line cmp.gom:225
 	if len(a) != len(b) {
-//line stdlib/cmp/cmp.gom:225
+//line cmp.gom:225
 		return false
-//line stdlib/cmp/cmp.gom:225
+//line cmp.gom:225
 	}
-//line stdlib/cmp/cmp.gom:225
+//line cmp.gom:225
 	for i := range a {
-//line stdlib/cmp/cmp.gom:225
+//line cmp.gom:225
 		if !(a[i] == b[i]) {
-//line stdlib/cmp/cmp.gom:225
+//line cmp.gom:225
 			return false
-//line stdlib/cmp/cmp.gom:225
+//line cmp.gom:225
 		}
-//line stdlib/cmp/cmp.gom:225
+//line cmp.gom:225
 	}
-//line stdlib/cmp/cmp.gom:225
+//line cmp.gom:225
 	return true
-//line stdlib/cmp/cmp.gom:225
+//line cmp.gom:225
 }
 
-//line stdlib/cmp/cmp.gom:241
-func gomEq20943da16(a, b list.List[list.List[int64]]) bool {
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
+func gomEq26c27aa74(a, b list.List[list.List[int64]]) bool {
+//line cmp.gom:241
 	if len(a) != len(b) {
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 		return false
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 	}
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 	for i := range a {
-//line stdlib/cmp/cmp.gom:241
-		if !(gomEq30943da16(a[i], b[i])) {
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
+		if !(gomEq36c27aa74(a[i], b[i])) {
+//line cmp.gom:241
 			return false
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 		}
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 	}
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 	return true
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 }
 
-//line stdlib/cmp/cmp.gom:241
-func gomEq30943da16(a, b list.List[int64]) bool {
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
+func gomEq36c27aa74(a, b list.List[int64]) bool {
+//line cmp.gom:241
 	if len(a) != len(b) {
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 		return false
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 	}
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 	for i := range a {
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 		if !(a[i] == b[i]) {
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 			return false
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 		}
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 	}
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 	return true
-//line stdlib/cmp/cmp.gom:241
+//line cmp.gom:241
 }
 
-//line stdlib/cmp/cmp.gom:254
-func gomEq40943da16(a, b list.List[rt.Tuple2[int64, string]]) bool {
-//line stdlib/cmp/cmp.gom:254
+//line cmp.gom:254
+func gomEq46c27aa74(a, b list.List[rt.Tuple2[int64, string]]) bool {
+//line cmp.gom:254
 	if len(a) != len(b) {
-//line stdlib/cmp/cmp.gom:254
+//line cmp.gom:254
 		return false
-//line stdlib/cmp/cmp.gom:254
+//line cmp.gom:254
 	}
-//line stdlib/cmp/cmp.gom:254
+//line cmp.gom:254
 	for i := range a {
-//line stdlib/cmp/cmp.gom:254
+//line cmp.gom:254
 		if !(a[i] == b[i]) {
-//line stdlib/cmp/cmp.gom:254
+//line cmp.gom:254
 			return false
-//line stdlib/cmp/cmp.gom:254
+//line cmp.gom:254
 		}
-//line stdlib/cmp/cmp.gom:254
+//line cmp.gom:254
 	}
-//line stdlib/cmp/cmp.gom:254
+//line cmp.gom:254
 	return true
-//line stdlib/cmp/cmp.gom:254
+//line cmp.gom:254
 }
 
-//line stdlib/cmp/cmp.gom:268
-func gomEq50943da16(a, b list.List[result.Result[int64, string]]) bool {
-//line stdlib/cmp/cmp.gom:268
+//line cmp.gom:268
+func gomEq56c27aa74(a, b list.List[result.Result[int64, string]]) bool {
+//line cmp.gom:268
 	if len(a) != len(b) {
-//line stdlib/cmp/cmp.gom:268
+//line cmp.gom:268
 		return false
-//line stdlib/cmp/cmp.gom:268
+//line cmp.gom:268
 	}
-//line stdlib/cmp/cmp.gom:268
+//line cmp.gom:268
 	for i := range a {
-//line stdlib/cmp/cmp.gom:268
-		if !(gomEq60943da16(a[i], b[i])) {
-//line stdlib/cmp/cmp.gom:268
+//line cmp.gom:268
+		if !(gomEq66c27aa74(a[i], b[i])) {
+//line cmp.gom:268
 			return false
-//line stdlib/cmp/cmp.gom:268
+//line cmp.gom:268
 		}
-//line stdlib/cmp/cmp.gom:268
+//line cmp.gom:268
 	}
-//line stdlib/cmp/cmp.gom:268
+//line cmp.gom:268
 	return true
-//line stdlib/cmp/cmp.gom:268
+//line cmp.gom:268
 }
 
-//line stdlib/cmp/cmp.gom:268
-func gomEq60943da16(a, b result.Result[int64, string]) bool {
-//line stdlib/cmp/cmp.gom:268
+//line cmp.gom:268
+func gomEq66c27aa74(a, b result.Result[int64, string]) bool {
+//line cmp.gom:268
 	return a.Tag() == b.Tag() && (a.Tag() != result.ResultTagOk || a.Value == b.Value) && (a.Tag() != result.ResultTagErr || a.Error == b.Error)
-//line stdlib/cmp/cmp.gom:268
+//line cmp.gom:268
 }
 
-//line stdlib/cmp/cmp.gom:278
-func gomEq70943da16(a, b list.List[string]) bool {
-//line stdlib/cmp/cmp.gom:278
+//line cmp.gom:278
+func gomEq76c27aa74(a, b list.List[string]) bool {
+//line cmp.gom:278
 	if len(a) != len(b) {
-//line stdlib/cmp/cmp.gom:278
+//line cmp.gom:278
 		return false
-//line stdlib/cmp/cmp.gom:278
+//line cmp.gom:278
 	}
-//line stdlib/cmp/cmp.gom:278
+//line cmp.gom:278
 	for i := range a {
-//line stdlib/cmp/cmp.gom:278
+//line cmp.gom:278
 		if !(a[i] == b[i]) {
-//line stdlib/cmp/cmp.gom:278
+//line cmp.gom:278
 			return false
-//line stdlib/cmp/cmp.gom:278
+//line cmp.gom:278
 		}
-//line stdlib/cmp/cmp.gom:278
+//line cmp.gom:278
 	}
-//line stdlib/cmp/cmp.gom:278
+//line cmp.gom:278
 	return true
-//line stdlib/cmp/cmp.gom:278
+//line cmp.gom:278
 }

@@ -7,290 +7,290 @@ import (
 	result "github.com/podhmo/gom/stdlib/result"
 )
 
-//line stdlib/option/option.gom:7
+//line option.gom:7
 func IsSome[A any](o Option[A]) bool {
-//line stdlib/option/option.gom:8
+//line option.gom:8
 	switch o.(type) {
-//line stdlib/option/option.gom:8
+//line option.gom:8
 	case Option_Some[A]:
-//line stdlib/option/option.gom:8
+//line option.gom:8
 		return true
-//line stdlib/option/option.gom:8
+//line option.gom:8
 	case Option_None[A]:
-//line stdlib/option/option.gom:9
+//line option.gom:9
 		return false
-//line stdlib/option/option.gom:9
+//line option.gom:9
 	default:
-//line stdlib/option/option.gom:7
+//line option.gom:7
 		panic(rt.InvalidVariant("Option", o))
-//line stdlib/option/option.gom:8
+//line option.gom:8
 	}
-//line stdlib/option/option.gom:7
+//line option.gom:7
 }
 
-//line stdlib/option/option.gom:12
+//line option.gom:12
 func IsNone[A any](o Option[A]) bool {
-//line stdlib/option/option.gom:13
+//line option.gom:13
 	switch o.(type) {
-//line stdlib/option/option.gom:13
+//line option.gom:13
 	case Option_Some[A]:
-//line stdlib/option/option.gom:13
+//line option.gom:13
 		return false
-//line stdlib/option/option.gom:13
+//line option.gom:13
 	case Option_None[A]:
-//line stdlib/option/option.gom:14
+//line option.gom:14
 		return true
-//line stdlib/option/option.gom:14
+//line option.gom:14
 	default:
-//line stdlib/option/option.gom:12
+//line option.gom:12
 		panic(rt.InvalidVariant("Option", o))
-//line stdlib/option/option.gom:13
+//line option.gom:13
 	}
-//line stdlib/option/option.gom:12
+//line option.gom:12
 }
 
-//line stdlib/option/option.gom:19
+//line option.gom:19
 func Get[A any](o Option[A]) A {
-//line stdlib/option/option.gom:20
+//line option.gom:20
 	switch v := o.(type) {
-//line stdlib/option/option.gom:20
+//line option.gom:20
 	case Option_Some[A]:
-//line stdlib/option/option.gom:20
+//line option.gom:20
 		return v.V0
-//line stdlib/option/option.gom:20
+//line option.gom:20
 	case Option_None[A]:
-//line stdlib/option/option.gom:21
+//line option.gom:21
 		return rt.Todo[A]("stdlib/option/option.gom:21:11")
-//line stdlib/option/option.gom:21
+//line option.gom:21
 	default:
-//line stdlib/option/option.gom:19
+//line option.gom:19
 		panic(rt.InvalidVariant("Option", o))
-//line stdlib/option/option.gom:20
+//line option.gom:20
 	}
-//line stdlib/option/option.gom:19
+//line option.gom:19
 }
 
-//line stdlib/option/option.gom:25
+//line option.gom:25
 func GetOrElse[A any](fallback A, o Option[A]) A {
-//line stdlib/option/option.gom:26
+//line option.gom:26
 	switch v1 := o.(type) {
-//line stdlib/option/option.gom:26
+//line option.gom:26
 	case Option_Some[A]:
-//line stdlib/option/option.gom:26
+//line option.gom:26
 		return v1.V0
-//line stdlib/option/option.gom:26
+//line option.gom:26
 	case Option_None[A]:
-//line stdlib/option/option.gom:27
+//line option.gom:27
 		return fallback
-//line stdlib/option/option.gom:27
+//line option.gom:27
 	default:
-//line stdlib/option/option.gom:25
+//line option.gom:25
 		panic(rt.InvalidVariant("Option", o))
-//line stdlib/option/option.gom:26
+//line option.gom:26
 	}
-//line stdlib/option/option.gom:25
+//line option.gom:25
 }
 
-//line stdlib/option/option.gom:30
+//line option.gom:30
 func Map[A, B any](f func(A) B, o Option[A]) Option[B] {
-//line stdlib/option/option.gom:31
+//line option.gom:31
 	switch v2 := o.(type) {
-//line stdlib/option/option.gom:31
+//line option.gom:31
 	case Option_Some[A]:
-//line stdlib/option/option.gom:31
+//line option.gom:31
 		tmp9 := f(v2.V0)
-//line stdlib/option/option.gom:31
+//line option.gom:31
 		return Option_Some[B]{V0: tmp9}
-//line stdlib/option/option.gom:31
+//line option.gom:31
 	case Option_None[A]:
-//line stdlib/option/option.gom:32
+//line option.gom:32
 		return Option_None[B]{}
-//line stdlib/option/option.gom:32
+//line option.gom:32
 	default:
-//line stdlib/option/option.gom:30
+//line option.gom:30
 		panic(rt.InvalidVariant("Option", o))
-//line stdlib/option/option.gom:31
+//line option.gom:31
 	}
-//line stdlib/option/option.gom:30
+//line option.gom:30
 }
 
-//line stdlib/option/option.gom:36
+//line option.gom:36
 func AndThen[A, B any](f func(A) Option[B], o Option[A]) Option[B] {
-//line stdlib/option/option.gom:37
+//line option.gom:37
 	switch v3 := o.(type) {
-//line stdlib/option/option.gom:37
+//line option.gom:37
 	case Option_Some[A]:
-//line stdlib/option/option.gom:37
+//line option.gom:37
 		return f(v3.V0)
-//line stdlib/option/option.gom:37
+//line option.gom:37
 	case Option_None[A]:
-//line stdlib/option/option.gom:38
+//line option.gom:38
 		return Option_None[B]{}
-//line stdlib/option/option.gom:38
+//line option.gom:38
 	default:
-//line stdlib/option/option.gom:36
+//line option.gom:36
 		panic(rt.InvalidVariant("Option", o))
-//line stdlib/option/option.gom:37
+//line option.gom:37
 	}
-//line stdlib/option/option.gom:36
+//line option.gom:36
 }
 
-//line stdlib/option/option.gom:42
+//line option.gom:42
 func OrElse[A any](fallback, o Option[A]) Option[A] {
-//line stdlib/option/option.gom:43
+//line option.gom:43
 	switch o.(type) {
-//line stdlib/option/option.gom:43
+//line option.gom:43
 	case Option_Some[A]:
-//line stdlib/option/option.gom:43
+//line option.gom:43
 		return o
-//line stdlib/option/option.gom:43
+//line option.gom:43
 	case Option_None[A]:
-//line stdlib/option/option.gom:44
+//line option.gom:44
 		return fallback
-//line stdlib/option/option.gom:44
+//line option.gom:44
 	default:
-//line stdlib/option/option.gom:42
+//line option.gom:42
 		panic(rt.InvalidVariant("Option", o))
-//line stdlib/option/option.gom:43
+//line option.gom:43
 	}
-//line stdlib/option/option.gom:42
+//line option.gom:42
 }
 
-//line stdlib/option/option.gom:49
+//line option.gom:49
 func Filter[A any](f func(A) bool, o Option[A]) Option[A] {
-//line stdlib/option/option.gom:50
+//line option.gom:50
 	switch v4 := o.(type) {
-//line stdlib/option/option.gom:50
+//line option.gom:50
 	case Option_Some[A]:
-//line stdlib/option/option.gom:50
+//line option.gom:50
 		tmp14 := v4.V0
-//line stdlib/option/option.gom:50
+//line option.gom:50
 		tmp15 := f(tmp14)
-//line stdlib/option/option.gom:50
+//line option.gom:50
 		if tmp15 {
-//line stdlib/option/option.gom:50
+//line option.gom:50
 			return Option_Some[A]{V0: tmp14}
-//line stdlib/option/option.gom:50
+//line option.gom:50
 		} else {
-//line stdlib/option/option.gom:50
+//line option.gom:50
 			return Option_None[A]{}
-//line stdlib/option/option.gom:50
+//line option.gom:50
 		}
-//line stdlib/option/option.gom:50
+//line option.gom:50
 	case Option_None[A]:
-//line stdlib/option/option.gom:51
+//line option.gom:51
 		return Option_None[A]{}
-//line stdlib/option/option.gom:51
+//line option.gom:51
 	default:
-//line stdlib/option/option.gom:49
+//line option.gom:49
 		panic(rt.InvalidVariant("Option", o))
-//line stdlib/option/option.gom:50
+//line option.gom:50
 	}
-//line stdlib/option/option.gom:49
+//line option.gom:49
 }
 
-//line stdlib/option/option.gom:55
+//line option.gom:55
 func Flatten[A any](oo Option[Option[A]]) Option[A] {
-//line stdlib/option/option.gom:56
+//line option.gom:56
 	switch v5 := oo.(type) {
-//line stdlib/option/option.gom:56
+//line option.gom:56
 	case Option_Some[Option[A]]:
-//line stdlib/option/option.gom:56
+//line option.gom:56
 		return v5.V0
-//line stdlib/option/option.gom:56
+//line option.gom:56
 	case Option_None[Option[A]]:
-//line stdlib/option/option.gom:57
+//line option.gom:57
 		return Option_None[A]{}
-//line stdlib/option/option.gom:57
+//line option.gom:57
 	default:
-//line stdlib/option/option.gom:55
+//line option.gom:55
 		panic(rt.InvalidVariant("Option", oo))
-//line stdlib/option/option.gom:56
+//line option.gom:56
 	}
-//line stdlib/option/option.gom:55
+//line option.gom:55
 }
 
-//line stdlib/option/option.gom:61
+//line option.gom:61
 func Iter[A any](f func(A) struct{}, o Option[A]) struct{} {
-//line stdlib/option/option.gom:62
+//line option.gom:62
 	switch v6 := o.(type) {
-//line stdlib/option/option.gom:62
+//line option.gom:62
 	case Option_Some[A]:
-//line stdlib/option/option.gom:62
+//line option.gom:62
 		return f(v6.V0)
-//line stdlib/option/option.gom:62
+//line option.gom:62
 	case Option_None[A]:
-//line stdlib/option/option.gom:63
+//line option.gom:63
 		return struct{}{}
-//line stdlib/option/option.gom:63
+//line option.gom:63
 	default:
-//line stdlib/option/option.gom:61
+//line option.gom:61
 		panic(rt.InvalidVariant("Option", o))
-//line stdlib/option/option.gom:62
+//line option.gom:62
 	}
-//line stdlib/option/option.gom:61
+//line option.gom:61
 }
 
-//line stdlib/option/option.gom:73
+//line option.gom:73
 func ToResult[E, A any](err E, o Option[A]) result.Result[A, E] {
-//line stdlib/option/option.gom:74
+//line option.gom:74
 	switch v7 := o.(type) {
-//line stdlib/option/option.gom:74
+//line option.gom:74
 	case Option_Some[A]:
-//line stdlib/option/option.gom:74
+//line option.gom:74
 		return result.Ok[A, E](v7.V0)
-//line stdlib/option/option.gom:74
+//line option.gom:74
 	case Option_None[A]:
-//line stdlib/option/option.gom:75
+//line option.gom:75
 		return result.Err[A, E](err)
-//line stdlib/option/option.gom:75
+//line option.gom:75
 	default:
-//line stdlib/option/option.gom:73
+//line option.gom:73
 		panic(rt.InvalidVariant("Option", o))
-//line stdlib/option/option.gom:74
+//line option.gom:74
 	}
-//line stdlib/option/option.gom:73
+//line option.gom:73
 }
 
-//line stdlib/option/option.gom:80
+//line option.gom:80
 func TraverseResult[A, B, E any](f func(A) result.Result[B, E], o Option[A]) result.Result[Option[B], E] {
-//line stdlib/option/option.gom:81
+//line option.gom:81
 	switch v8 := o.(type) {
-//line stdlib/option/option.gom:81
+//line option.gom:81
 	case Option_Some[A]:
-//line stdlib/option/option.gom:81
+//line option.gom:81
 		tmp24 := f(v8.V0)
-//line stdlib/option/option.gom:81
+//line option.gom:81
 		return result.Map[B, Option[B], E](func(v0 B) Option[B] {
-//line stdlib/option/option.gom:81
+//line option.gom:81
 			return Option_Some[B]{V0: v0}
-//line stdlib/option/option.gom:81
+//line option.gom:81
 		}, tmp24)
-//line stdlib/option/option.gom:81
+//line option.gom:81
 	case Option_None[A]:
-//line stdlib/option/option.gom:82
+//line option.gom:82
 		tmp25 := Option[B](Option_None[B]{})
-//line stdlib/option/option.gom:82
+//line option.gom:82
 		return result.Ok[Option[B], E](tmp25)
-//line stdlib/option/option.gom:82
+//line option.gom:82
 	default:
-//line stdlib/option/option.gom:80
+//line option.gom:80
 		panic(rt.InvalidVariant("Option", o))
-//line stdlib/option/option.gom:81
+//line option.gom:81
 	}
-//line stdlib/option/option.gom:80
+//line option.gom:80
 }
 
-//line stdlib/option/option.gom:117
-func gomEq1932b3742(a, b result.Result[Option[int64], string]) bool {
-//line stdlib/option/option.gom:117
+//line option.gom:117
+func gomEq183ca1993(a, b result.Result[Option[int64], string]) bool {
+//line option.gom:117
 	return a.Tag() == b.Tag() && (a.Tag() != result.ResultTagOk || a.Value == b.Value) && (a.Tag() != result.ResultTagErr || a.Error == b.Error)
-//line stdlib/option/option.gom:117
+//line option.gom:117
 }
 
-//line stdlib/option/option.gom:124
-func gomEq2932b3742(a, b result.Result[int64, string]) bool {
-//line stdlib/option/option.gom:124
+//line option.gom:124
+func gomEq283ca1993(a, b result.Result[int64, string]) bool {
+//line option.gom:124
 	return a.Tag() == b.Tag() && (a.Tag() != result.ResultTagOk || a.Value == b.Value) && (a.Tag() != result.ResultTagErr || a.Error == b.Error)
-//line stdlib/option/option.gom:124
+//line option.gom:124
 }
