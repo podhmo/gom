@@ -308,8 +308,10 @@ Go defined function type; construct with `{ visit = ... }` and call
   lowers to a Go loop; `@tailrec` on a `fn` *requires* it and
   errors otherwise.
 - **Tests live in the same file:** `test "name" { ... }` body is
-  `Unit` or `Result Unit e`; `assert`/`assert_eq`/`snapshot` exist
-  only inside `test`; `@test` marks test-only helpers. `@method` on a `fn`
+  `Unit` or `Result Unit e`; `assert`/`assert_eq` work inside `test`
+  and test-only helper functions (the caller's test context is passed
+  implicitly); `snapshot` exists only inside `test`; `@test` marks
+  test-only helpers. `@method` on a `fn`
   adds a Go method to the receiver record so it satisfies Go
   interfaces, including `error`-returning signatures — a
   `Result _ GoError` return unwraps to `(T, error)`/`error`
@@ -319,7 +321,8 @@ Go defined function type; construct with `{ visit = ... }` and call
   see go-interop). `gom test FILE|DIR ...`
   writes the `.go` plus a `_test.go` beside each input and runs the
   package's tests through `go test -json`; a failed `assert_eq`
-  reports both values plus a go-cmp structural diff when available.
+  reports both values plus a go-cmp structural diff when available;
+  helper failures also carry the `called from:` chain.
   `snapshot value key` records the value's display text under
   `__snapshot__/`; use `gom test --update` (or `-u`) to write or
   refresh snapshot files.

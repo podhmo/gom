@@ -22,10 +22,6 @@
 - `@method` 操作の cross-package Gom call — exported Gom function も生成する option、receiver expression に対する method call 構文、`.gomi` で method を公開する仕組みのどれにするかは未決。wrapper function を増やす現行 workaround の管理コストが観測入力。採否判断材料は wave101 lane H で evidence matrix 化する（[gom#673](https://github.com/podhmo/gom/issues/673)、[prompts](sketch/2026-12-15-wave101-prompts.md)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)）
 - `extern go` overrideのscope — 同じpackage unitのsibling `.gom`へsignature overrideを共有するか、package-wideな置き場所を用意するか、file-localを仕様として明確化して複写workaroundを案内するかは未決。現行はfile-localに見えるが、spec/guideがscopeを明示していない（[gom#680](https://github.com/podhmo/gom/issues/680)）
 
-### テスト
-
-- `@test` helper 内 assertion — helper 内で `assert` / `assert_eq` を許すなら失敗位置を helper と呼び出し元のどう表示するか、禁止を維持するなら table-driven test の canonical pattern をどこまで仕様化するかは未決。修正候補なのでlane Fでは暫定workaroundをdocs化せず、実装後に残る制約だけを必要に応じてdocs化する。採否判断材料は wave101 lane H で evidence matrix 化する。PR #685 reviewではdocs化より修正対象ではないかというフィードバックがあり、wave102ではF1（helper内assertion実装）を採択し、failure position/calling conventionのdecision recordはlane F1で確定する（[gom#671](https://github.com/podhmo/gom/issues/671)、[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)、[prompts](sketch/2026-12-16-wave102-prompts.md)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)、[review](https://github.com/podhmo/gom/pull/685#discussion_r4936774857)）
-
 ### ツール
 
 - intrinsic inspection surfaceの均一化 — `gom info Go.Map`などは出るが`gom info Go`や`Go.Func1`は`stat ... no such file or directory`になり、`Go.funcN`/`Go.fnN` adapterのdiscoveryに失敗する。pseudo-packageやgenerated intrinsicをinfo surfaceに載せるかは未決（[観測](sketch/ja/2026-12-16-sandbox-explorer3-log.md)）

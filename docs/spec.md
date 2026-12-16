@@ -780,8 +780,13 @@ import した宣言型の本体は import 側から見えない（抽象の `typ
 @test
 fn unit_square () -> Shape = Rect 1.0 1.0
 
+@test
+fn assert_positive_area (shape: Shape) -> Unit =
+  assert ((area shape) > 0.0)
+
 test "rect area" {
   assert_eq (area (Rect 2.0 3.0)) 6.0
+  assert_positive_area (Rect 2.0 3.0)
 }
 
 test "parse then sum" {
@@ -798,8 +803,8 @@ test "rendered items" {
 1. `test "名前" { ... }` はトップレベルの宣言。ブロックの型は `Unit` か `Result Unit e`。`Err` を返すと失敗
 2. テストは `.gomi` で公開していない定義も呼べる
 3. `@test` を付けた定義はテスト用のスコープに入り、テストと他の `@test` 定義からしか参照できない。名前空間はパッケージと共有するので、通常の定義と同じ名前は付けられない
-4. アサーションは `assert cond` と `assert_eq actual expected`。`assert_eq` は `==` が使える型（関数を含まない型）にだけ使える。失敗すると両方の値を表示し、構造比較できる値では go-cmp の `diff (-expected +actual)` を添える（Go 由来の値は `fmt` の `%v` で表示するが、underlying が numeric / bool / string の named scalar は underlying scalar の表示に従い、type-erased composite の runtime fallback は [decision](decisions/2026-11-25-type-erased-runtime-display.md) の representation canonical に従う）。どちらも `test` ブロックの中でだけ使える（外で呼ぶ・値として参照するのは E0803）
-5. スナップショットは `snapshot value key`。`value` を `assert_eq` と同じ表示形式に描き、生成された test file のあるディレクトリの `__snapshot__/` に key ごとの `.snap` ファイルとして比較する。`gom test --update`（または `-u`）のときだけ期待値ファイルを書き込み、通常実行では missing / mismatch がテスト失敗になる。`snapshot` も `test` ブロックの中でだけ使える（外では E0803）。key は test 名ごとの namespace で一意に選ぶ
+4. アサーションは `assert cond` と `assert_eq actual expected`。`assert_eq` は `==` が使える型（関数を含まない型）にだけ使える。失敗すると両方の値を表示し、構造比較できる値では go-cmp の `diff (-expected +actual)` を添える（Go 由来の値は `fmt` の `%v` で表示するが、underlying が numeric / bool / string の named scalar は underlying scalar の表示に従い、type-erased composite の runtime fallback は [decision](decisions/2026-11-25-type-erased-runtime-display.md) の representation canonical に従う）。どちらも `test` ブロックの中、または `@test fn` / `_test.gom` の test-only function / function declarationになる `@test let f = fn ...` の本体で使える。ordinary codeで呼ぶ・値として参照するのは E0803。assertionを使うhelper、またはそのようなhelperを参照するhelperは、呼出し元のtest contextをimplementation-onlyなhidden parameterとして受け取る。saturated call、nested helper、partial application、function value、table-driven loopで同じ規則が使える。helper内で失敗したときのprimary positionはhelper内のassertion位置で、failure messageの `called from:` がhelper callからtest blockまでの位置を辿る。function declarationにならないトップレベルの `@test let` initializerはtest contextを持たないため、contextを必要とするhelperをcaptureするとE0804になる（[decision](decisions/2026-12-16-test-helper-assertions.md)）
+5. スナップショットは `snapshot value key`。`value` を `assert_eq` と同じ表示形式に描き、生成された test file のあるディレクトリの `__snapshot__/` に key ごとの `.snap` ファイルとして比較する。`gom test --update`（または `-u`）のときだけ期待値ファイルを書き込み、通常実行では missing / mismatch がテスト失敗になる。`snapshot` は `test` ブロックの中でだけ使える（外では E0803）。snapshotのnamespaceはtest名なので、assertionが使えるtest-only helper内でも使えない。key は test 名ごとの namespace で一意に選ぶ
 6. テストと `@test` 定義はインターフェースに含まれない
 7. `gom build` でもテストの型検査とパターン検査は行う。テストのコードは `gom test` のときだけ出力される
 8. ordinary `.gom` file の test half は `<base>__internal_test.go` に書く。`<base>_test.gom` は file 全体が test-only source で、すべての宣言を自然な `<base>_test.go` に書く。production code は `<base>_test.gom` の宣言を参照できない

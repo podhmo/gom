@@ -377,9 +377,14 @@ fn add (a: Int) (b: Int) -> Int = a + b
 @test
 fn fixture () -> Int = 3          // visible only to tests/@test defs
 
+@test
+fn assert_sum (a: Int) (b: Int) (want: Int) -> Unit =
+  assert_eq (add a b) want        // helpers receive *testing.T implicitly
+
 test "add works" {
   assert (add 1 1 == 2)
   assert_eq (add 1 (fixture ())) 4
+  assert_sum 1 1 2
   snapshot [1, 2] "items"
 }
 
@@ -394,11 +399,21 @@ fn add_res (a: Int) (b: Int) -> Result Int String = Ok (a + b)
 
 - `test "name" { ... }`: body type `Unit` or `Result Unit e`
   (`Err` fails the test); anything else is E0801.
-- `assert cond`, `assert_eq actual expected`, `snapshot value key` —
-  only inside `test` (E0803); `assert_eq` needs `==`-able types and
-  adds a go-cmp diff on failure when the raw values are inspectable.
-  `snapshot` records the value's display text in `__snapshot__/`;
-  `gom test --update` / `-u` writes or refreshes it.
+- `assert cond` and `assert_eq actual expected` work inside `test`
+  and inside test-only helper functions; the helper receives the
+  caller's `*testing.T` through a hidden parameter, including through
+  nested helpers, partial application, function values, and
+  table-driven loops. A helper assertion failure points at the
+  assertion line and adds the caller chain under `called from:`.
+  Ordinary-code use is E0803. A `@test let f = fn ...` helper works
+  when the ordinary top-level lambda-let rule makes it a function;
+  other `@test let` initializers cannot capture a context-needing
+  helper (E0804).
+- `snapshot value key` stays test-block-only because its namespace is
+  the enclosing test name. It records the value's display text in
+  `__snapshot__/`; `gom test --update` / `-u` writes or refreshes it.
+  `assert_eq` needs `==`-able types and adds a go-cmp diff on failure
+  when the raw values are inspectable.
 - `@test` defs are test-scope-only (E0802), share the package
   namespace, never appear in `.gomi`.
 - `gom build`/`gom check` type-check tests but emit no test code;
