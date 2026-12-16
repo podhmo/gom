@@ -1,0 +1,7 @@
+package ex
+
+// A selector argument followed by `()` is two application arguments.
+// For a zero-argument Go method the intended payload is usually the
+// parenthesized call `(e.Error ())`, so the over-application mismatch
+// carries a targeted note.
+fn bad (e: GoError) -> Result Int String = Err e.Error ()

@@ -99,6 +99,7 @@ func Check(res *resolve.Resolved, src SignatureSource) (*File, diag.List) {
 	c.lintMutableSharing()
 	c.lintDiscardedFunc()
 	c.analyzeTestContexts()
+	c.addNegativeAssertEqNotes()
 
 	f := &File{Sp: res.File.Sp, TestOnly: res.File.TestOnly}
 	if res.File.Package != nil {
@@ -128,6 +129,55 @@ func (c *checker) pos(sp diag.Span) diag.Span {
 		return c.res.File.Sp
 	}
 	return sp
+}
+
+// noteMismatchAt adds note to the most recent E0401 at sp. Targeted
+// parse-shape hints are attached only after the underlying type error
+// has actually been reported; when recovery suppresses that mismatch
+// there is no orphaned hint.
+func (c *checker) noteMismatchAt(sp diag.Span, note string) {
+	for i := len(c.diags) - 1; i >= 0; i-- {
+		if c.diags[i].Code == "E0401" && c.diags[i].Span == sp {
+			c.diags[i] = c.diags[i].AddNote(note)
+			return
+		}
+	}
+}
+
+// addNegativeAssertEqNotes attaches the negative-literal hint after
+// inference has settled. The exact shape is a subtraction whose left
+// operand is a partial builtin assert_eq application and whose right
+// operand is a positive numeric literal: `assert_eq x -1`. During the
+// first operator check the partial application's type may still be a
+// meta, so judging there would miss the shape; the typed tree preserves
+// the parse while Chase sees the final function type.
+func (c *checker) addNegativeAssertEqNotes() {
+	for _, d := range c.decls {
+		WalkDecl(d, func(e Expr) {
+			b, ok := e.(*Binary)
+			if !ok || b.Op != syntax.BinSub {
+				return
+			}
+			app, ok := b.X.(*Apply)
+			if !ok {
+				return
+			}
+			sym := exprSymbol(app.Fn)
+			if sym == nil || sym.Kind != resolve.KindBuiltin || sym.Name != "assert_eq" {
+				return
+			}
+			if _, ok := types.Chase(b.X.Type()).(*types.Func); !ok {
+				return
+			}
+			lit, ok := b.Y.(*Lit)
+			if !ok || (lit.Kind != syntax.LitInt && lit.Kind != syntax.LitFloat) {
+				return
+			}
+			neg := "-" + lit.Text
+			note := fmt.Sprintf("`assert_eq x %s` parses as binary subtraction from the partial application `assert_eq x`; write a negative argument as `(%s)`", neg, neg)
+			c.noteMismatchAt(b.Span(), note)
+		})
+	}
 }
 
 // typeTables groups the declaration-side lookup tables. They are

@@ -1,0 +1,52 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0407",
+      "severity": "error",
+      "message": "type annotation required: the type argument for `a` could not be determined",
+      "span": {
+        "file": "E0401_application_selector_zero_arg_hint.gom",
+        "start": {
+          "line": 7,
+          "col": 44,
+          "offset": 293
+        },
+        "end": {
+          "line": 7,
+          "col": 47,
+          "offset": 296
+        }
+      },
+      "data": {
+        "type": "?1"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Result ?1 ( -> String), got Unit -> ?2",
+      "span": {
+        "file": "E0401_application_selector_zero_arg_hint.gom",
+        "start": {
+          "line": 7,
+          "col": 56,
+          "offset": 305
+        },
+        "end": {
+          "line": 7,
+          "col": 58,
+          "offset": 307
+        }
+      },
+      "data": {
+        "actual": "Unit -> ?2",
+        "expected": "Result ?1 ( -> String)"
+      },
+      "notes": [
+        "`e.Error` is a zero-argument function value here, so the following `()` is parsed as another application argument; if the call was meant as the argument to `Err`, write `Err (e.Error ())`"
+      ]
+    }
+  ]
+}

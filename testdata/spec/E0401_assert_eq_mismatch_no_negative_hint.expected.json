@@ -1,0 +1,28 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected a numeric type, got String",
+      "span": {
+        "file": "E0401_assert_eq_mismatch_no_negative_hint.gom",
+        "start": {
+          "line": 6,
+          "col": 15,
+          "offset": 137
+        },
+        "end": {
+          "line": 6,
+          "col": 18,
+          "offset": 140
+        }
+      },
+      "data": {
+        "actual": "String",
+        "expected": "a numeric type"
+      },
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+package ex
+
+// The application-precedence note is limited to the selector + unit
+// shape: an ordinary over-applied argument mismatch stays plain.
+fn bad () -> Result Int String = Err "x" ()

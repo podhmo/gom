@@ -1,0 +1,9 @@
+package ex
+
+fn const_neg () -> Int = -1
+
+// `assert_eq x -1` parses as binary subtraction from the partial
+// application `assert_eq x`. The intended negative argument is `(-1)`.
+test "negative argument" {
+  assert_eq (const_neg ()) -1
+}

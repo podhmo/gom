@@ -1,0 +1,7 @@
+package ex
+
+// Ordinary assert_eq operand mismatches do not carry the negative
+// literal hint.
+test "ordinary mismatch" {
+  assert_eq 1 "x"
+}

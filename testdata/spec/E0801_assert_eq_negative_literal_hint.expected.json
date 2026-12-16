@@ -1,0 +1,52 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0801",
+      "severity": "error",
+      "message": "a test body must have type Unit or Result Unit e, got Int -> Unit",
+      "span": {
+        "file": "E0801_assert_eq_negative_literal_hint.gom",
+        "start": {
+          "line": 7,
+          "col": 26,
+          "offset": 204
+        },
+        "end": {
+          "line": 9,
+          "col": 2,
+          "offset": 237
+        }
+      },
+      "data": {
+        "type": "Int -> Unit"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected a numeric type, got Int -> Unit",
+      "span": {
+        "file": "E0801_assert_eq_negative_literal_hint.gom",
+        "start": {
+          "line": 8,
+          "col": 3,
+          "offset": 208
+        },
+        "end": {
+          "line": 8,
+          "col": 30,
+          "offset": 235
+        }
+      },
+      "data": {
+        "actual": "Int -> Unit",
+        "expected": "a numeric type"
+      },
+      "notes": [
+        "`assert_eq x -1` parses as binary subtraction from the partial application `assert_eq x`; write a negative argument as `(-1)`"
+      ]
+    }
+  ]
+}
