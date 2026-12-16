@@ -1,0 +1,7 @@
+package ex
+
+import go "flag"
+
+// An ordinary production-file extern override keeps its package-unit
+// scope and is visible from test-only files.
+fn lookup_in_test (name: String) -> Option (Ptr flag.Flag) = flag.Lookup(name)

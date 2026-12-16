@@ -187,9 +187,10 @@ type unit struct {
 	ctorsOf    map[*Symbol]map[string]*Symbol
 	ctorFields map[*Symbol]map[string]*Symbol
 
-	// externs is the unit-wide `extern go` override table: sibling
-	// files share the signature views even though import aliases stay
-	// file-local.
+	// externs is the unit-wide `extern go` override table. Entries
+	// declared by ordinary files overlay every sibling's imports;
+	// entries declared by `_test.gom` overlay only test-only files'
+	// imports. Import aliases themselves stay file-local.
 	externs map[pkgKey]map[string]*Symbol
 
 	// pkgName/pkgSp record the first file's package clause so a
@@ -754,7 +755,15 @@ func (r *resolver) bindImport(decl *syntax.ImportDecl, file *scope) {
 	if overlay, ok := r.externs[pkgKey{path: decl.Path, go_: decl.Go}]; ok {
 		merged := make(map[string]*Symbol, len(members)+len(overlay))
 		maps.Copy(merged, members)
-		maps.Copy(merged, overlay)
+		for name, sym := range overlay {
+			// A test-only extern overrides the view only for test-only
+			// files. Overlaying it into production files would hide the
+			// raw Go member behind a symbol those files may not reference.
+			if sym.TestOnly && !r.fileTestOnly {
+				continue
+			}
+			merged[name] = sym
+		}
 		members = merged
 	}
 	r.members[sym] = members

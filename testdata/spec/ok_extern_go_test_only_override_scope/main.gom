@@ -1,0 +1,13 @@
+package ex
+
+import go "flag"
+
+// The production file keeps the raw Go member view even when a
+// test-only sibling declares an extern override for the same function.
+fn lookup_in_production (name: String) -> Ptr flag.Flag = flag.Lookup(name)
+
+fn expect_raw (v: Ptr flag.Flag) -> Unit = ()
+
+test "ordinary test declarations keep the production file view" {
+  expect_raw (flag.Lookup "verbose")
+}

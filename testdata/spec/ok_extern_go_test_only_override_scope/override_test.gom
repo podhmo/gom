@@ -1,0 +1,11 @@
+package ex
+
+import go "flag"
+
+extern go "flag" {
+  fn Lookup (name: String) -> Option (Ptr Flag)
+}
+
+// Test-only files still see the override declared in this test-only
+// half of the package unit.
+fn lookup_in_test (name: String) -> Option (Ptr flag.Flag) = flag.Lookup(name)
