@@ -1230,9 +1230,7 @@ func (c *checker) checkGomApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol
 	var res types.Type
 	if len(extras) > 0 {
 		res = c.overApply(ret, extras, extraIdx, out.Args, e.Sp)
-		if note, ok := selectorZeroArgUnitNote(e, out.Args, extraIdx); ok {
-			c.noteMismatchAt(e.Args[1].Span(), note)
-		}
+		c.queueSelectorZeroArgUnitNote(e, out.Args, extraIdx)
 	} else {
 		res = applyResidual(fn.Type(), used, 0)
 	}
@@ -1393,38 +1391,52 @@ func labelSpan(labelSp, argSp diag.Span) diag.Span {
 	return labelSp
 }
 
-// selectorZeroArgUnitNote recognizes `f x.M ()` when `x.M` is a
-// zero-argument function value and `()` over-applies the result of
-// `f x.M`. That exact shape is commonly the missing-parentheses form
-// of `f (x.M ())`: application arguments are juxtaposed, so the unit
-// call marker does not attach to the selector inside the argument.
-// The hint stays conditional because the same surface shape can also be
-// an ordinary over-application mistake.
-func selectorZeroArgUnitNote(e *syntax.Apply, args []Arg, extraIdx []int) (string, bool) {
+// selectorZeroArgUnitHint is a surface application shape whose
+// diagnostic note must be judged after inference. value is the typed
+// form of the selector argument; conversions inserted while matching
+// the callee parameter are peeled only for this shape test.
+type selectorZeroArgUnitHint struct {
+	sp    diag.Span
+	value Expr
+	note  string
+}
+
+// queueSelectorZeroArgUnitNote recognizes `f x.M ()` when the unit
+// literal over-applies the result of `f x.M`. That exact shape is
+// commonly the missing-parentheses form of `f (x.M ())`: application
+// arguments are juxtaposed, so the unit call marker does not attach to
+// the selector inside the argument. The type judgment is deferred
+// because the selector can still be a meta here, and parameter
+// conformance can wrap it in a compiler-generated conversion.
+func (c *checker) queueSelectorZeroArgUnitNote(e *syntax.Apply, args []Arg, extraIdx []int) {
 	if len(e.Args) < 2 || len(args) < 2 || !slices.Contains(extraIdx, 1) {
-		return "", false
+		return
 	}
 	if e.Args[0].Label != nil || e.Args[1].Label != nil || e.Args[0].Spread || e.Args[1].Spread {
-		return "", false
+		return
 	}
 	sel, ok := e.Args[0].Value.(*syntax.Select)
 	if !ok {
-		return "", false
+		return
 	}
 	lit, ok := e.Args[1].Value.(*syntax.Lit)
 	if !ok || lit.Kind != syntax.LitUnit || args[0].Value == nil {
-		return "", false
+		return
 	}
-	ft, ok := types.Chase(args[0].Value.Type()).(*types.Func)
-	if !ok || len(ft.Params) != 0 {
-		return "", false
-	}
+
 	selText := simpleSelectorText(sel)
 	calleeText := simpleCalleeText(e.Fn)
+	note := "a selector argument followed by `()` is parsed as separate application arguments; if the selector was meant as a zero-argument call, wrap the whole call in parentheses, for example `(x.M ())`"
 	if selText != "" && calleeText != "" {
-		return fmt.Sprintf("`%s` is a zero-argument function value here, so the following `()` is parsed as another application argument; if the call was meant as the argument to `%s`, write `%s (%s ())`", selText, calleeText, calleeText, selText), true
+		note = fmt.Sprintf("`%s` is a zero-argument function value here, so the following `()` is parsed as another application argument; if the call was meant as the argument to `%s`, write `%s (%s ())`", selText, calleeText, calleeText, selText)
+	} else if selText != "" {
+		note = fmt.Sprintf("`%s` is a zero-argument function value here, so the following `()` is parsed as another application argument; if the selector was meant as a zero-argument call, parenthesize that argument as `(%s ())`", selText, selText)
 	}
-	return "a selector argument followed by `()` is parsed as separate application arguments; if the selector was meant as a zero-argument call, wrap the whole call in parentheses, for example `(x.M ())`", true
+	c.pendingSelectorHints = append(c.pendingSelectorHints, &selectorZeroArgUnitHint{
+		sp:    e.Args[1].Span(),
+		value: args[0].Value,
+		note:  note,
+	})
 }
 
 func simpleSelectorText(sel *syntax.Select) string {

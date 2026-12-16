@@ -1,0 +1,8 @@
+package ex
+
+fn take_any (x: Go.Any) -> Unit = ()
+
+// The selector note also applies when the first argument is implicitly
+// converted to Go.Any; the conversion wrapper must not hide the original
+// zero-argument function value.
+fn bad (e: GoError) -> Unit = take_any e.Error ()

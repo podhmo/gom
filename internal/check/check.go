@@ -99,6 +99,7 @@ func Check(res *resolve.Resolved, src SignatureSource) (*File, diag.List) {
 	c.lintMutableSharing()
 	c.lintDiscardedFunc()
 	c.analyzeTestContexts()
+	c.addSelectorZeroArgUnitNotes()
 	c.addNegativeAssertEqNotes()
 
 	f := &File{Sp: res.File.Sp, TestOnly: res.File.TestOnly}
@@ -141,6 +142,33 @@ func (c *checker) noteMismatchAt(sp diag.Span, note string) {
 			c.diags[i] = c.diags[i].AddNote(note)
 			return
 		}
+	}
+}
+
+// addSelectorZeroArgUnitNotes attaches the selector application hint
+// after inference has settled. The exact surface shape was recognized
+// when the over-application was checked; only the zero-argument-function
+// judgment is repeated here because conformance may wrap the selector in
+// an Ascribe and a deferred receiver may leave its type as a meta during
+// the first pass.
+func (c *checker) addSelectorZeroArgUnitNotes() {
+	for _, h := range c.pendingSelectorHints {
+		if h.value == nil {
+			continue
+		}
+		v := h.value
+		for {
+			as, ok := v.(*Ascribe)
+			if !ok {
+				break
+			}
+			v = as.X
+		}
+		ft, ok := types.Chase(v.Type()).(*types.Func)
+		if !ok || len(ft.Params) != 0 {
+			continue
+		}
+		c.noteMismatchAt(h.sp, h.note)
 	}
 }
 
@@ -324,6 +352,12 @@ type deferredState struct {
 	// nil-ability obligation — validateNils judges each solved type
 	// after inference (decision 2026-11-23-nil-spelling).
 	pendingNils []*pendingNil
+
+	// pendingSelectorHints are exact `f x.M ()` application shapes whose
+	// zero-argument-function judgment waits for inference. The first
+	// argument can still carry a meta, or a compiler-inserted conversion
+	// wrapper, when the outer over-application is checked.
+	pendingSelectorHints []*selectorZeroArgUnitHint
 
 	// pendingLits are the integer and float literals (expressions and
 	// patterns) whose range judgment waits for their metas to solve or
