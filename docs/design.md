@@ -200,6 +200,8 @@ method-less な Go defined func typeの境界でも、raw `Go.FuncN` から nomi
 
 Named Go collection type（`type S []T` / `type M map[K]V`）にも同じ形を限定して広げる。goimport loaderはhandleのunderlyingからraw `Go.Slice`/`Go.Map` spellingを返し、checkerはraw↔named pairを値位置だけでunifyする。non-conversion `Ascribe`はlowerで `core.ConvNamed` になり、raw→namedは `pkg.S(x)` / `pkg.M(x)`、explicit contractのnamed→rawは `[]T(x)` / `map[K]V(x)` をemitする。Go call引数では `goConvKindOf` がraw→namedを同じくconversion、named→rawをassignability pass-throughと判定する。collection要素・key・valueはinvariantで、interface expected typeへの連鎖はない。func型とは違いmethod-bearing collectionも対象とする — `sort.Float64Slice` / `net/http.Header` が主要な利用例であり、method-bearingを外すとempty collectionのdirect inferenceが成立しないためである（[decision](decisions/2026-12-16-named-collection-implicit-conversion.md)）。
 
+`List T`からnamed Go slice typeへのchain conversionは、このraw↔named pairの手前にspec 8.5のboundary copyを1段足す。checkerは`List`とnamed sliceの要素が合うとき、raw `Go.Slice T`を型に持つ`Conv+Slice`のinner `Ascribe`と、named typeを型に持つplain outer `Ascribe`のnested nodeを作る。lowerはinnerを`core.ConvSliceToGo`、outerを`core.ConvNamed`へ落とすため、生成Goは`pkg.S(xs.ToSlice())`となる。chainは一方向で、checkerは要素mismatchを先にunifyして報告せず、concrete mismatchは外側のcollection pairのE0401へ落とす。W0501のcopied-List lintもnested `Ascribe`を剥がし、named slice parameterをunderlyingのslice parameterとして扱う（[decision](decisions/2026-12-16-list-named-collection-chain-conversion.md)）。
+
 検証と範囲は [HTTP boundary](sketch/2026-11-03-go-http-boundary-verification.md)、決定は [Go interface assignment and fields](decisions/2026-11-03-go-interface-assignment-and-fields.md)。
 
 ### 2.6 Builtin type identity
