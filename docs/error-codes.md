@@ -614,10 +614,15 @@ cannot be made equal to the type its context requires. This covers
 wrong operand and argument types, arms of if/match/select that
 disagree, "|?>" pipelines whose value or step is not a matching
 Result, and Go assignments that violate the interop typing rules.
-The structured data carries the expected and actual types. When the
-expected type comes directly from a let or return annotation, or from a
-record field declaration whose declared type contains no type parameter of
-the declaring type, the diagnostic also labels that annotation or field
+The structured data carries the expected and actual types. When a
+named/raw Go collection conversion is compared structurally and the
+mismatch is in an element, key, or value type, those fields keep the inner
+failing pair while data.expected_collection and data.actual_collection carry
+the outer collection pair; the same pair appears in a collection conversion
+context note. When the expected type comes directly from a let or return
+annotation, or from a record field declaration whose declared type contains
+no type parameter of the declaring type, the diagnostic also labels that
+annotation or field
 declaration as "expected type declared here". The same label follows the
 expected type through if/match arms, including block tail expressions on
 that path; independent mismatches inside an arm (for example an operator

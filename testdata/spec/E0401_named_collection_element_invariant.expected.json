@@ -20,7 +20,9 @@
       },
       "data": {
         "actual": "Int",
-        "expected": "Float"
+        "expected": "Float",
+        "expected_collection": "sort.Float64Slice",
+        "actual_collection": "Go.Slice Int"
       },
       "labels": [
         {
@@ -39,6 +41,9 @@
           },
           "message": "expected type declared here"
         }
+      ],
+      "notes": [
+        "collection conversion context: expected sort.Float64Slice, got Go.Slice Int"
       ]
     }
   ]
