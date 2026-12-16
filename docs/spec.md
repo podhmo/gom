@@ -557,6 +557,8 @@ extern go "io" {
 
 `extern` では型だけでなく変換規則も指定できる（`(T, bool)` を comma-ok として `Option` にする、`*T` を `Option (Ptr T)` にする、など）。
 
+extern の scope は Go の import alias とは別に package unit である。`extern go` が上書きするのは Go function signature の見え方であり、同じ directory の sibling `.gom` file が同じ Go packageを importしたときにもその view が適用される。一方で `import go` の alias 自体は従来どおり file-local なので、参照する各 file は必要な import を書く。同じ Go packageの同じ functionに対する extern overrideは package unit内で 1 つだけ — sibling fileでの重複宣言は、たとえ同じ綴りでも E0202 の duplicate definitionとする（extern signature内の非修飾名はfile-local scopeで解決されるため、同じ綴りが同じ型を意味するとは限らない）。
+
 extern のエントリは `fn` の関数シグネチャだけを持ち、ブロックが名指す Go パッケージのエクスポートされた**関数**メンバーを上書きする。型・変数・定数・メソッドの上書きはできない。宣言は生の Go シグネチャと照合され、合わない場合は E0509 で報告される:
 
 - パラメータ数は一致し、各パラメータ型は 8.3 節の対応表の組（同一型、`Int`/`Int64` ↔ `int`/`int64`、`Uint`/`Uint64` ↔ `uint`/`uint64`、`List` ↔ `Go.Slice` の境界）のどれかでなければならない。

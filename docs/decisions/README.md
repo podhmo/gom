@@ -434,6 +434,7 @@
 | [race-target-split-rejected](2026-12-06-race-target-split-rejected.md) | race対象分割は計測benefit不足のため採用しない | 採用（wave95 lane C計測 — 分割そのものは不採用、[検証](../sketch/2026-12-06-wave95-lane-c-race-split-verify.md)） |
 | [result-equality-active-payload](2026-12-06-result-equality-active-payload.md) | Result equalityはtagとactive payloadだけで比較する | 採用（wave99 lane E review修正） |
 | [defined-func-implicit-conversion](2026-12-16-defined-func-implicit-conversion.md) | raw `Go.FuncN` から method-less defined func type への implicit conversion | 採用（wave102 lane D1実装、[検証](../sketch/2026-12-16-wave102-lane-d1-defined-func-conv-verify.md)） |
+| [extern-go-package-unit-scope](2026-12-16-extern-go-package-unit-scope.md) | `extern go` overrideのscopeはpackage unit | 採用（wave103 lane A1実装、[検証](../sketch/2026-12-16-wave103-lane-a1-extern-shared-verify.md)） |
 | [go-slice-empty](2026-12-16-go-slice-empty.md) | `Go.Slice.empty ()` を空で非nilなslice constructorにする | 採用（wave102 lane E1実装、[検証](../sketch/2026-12-16-wave102-lane-e1-go-slice-empty-verify.md)） |
 | [output-relative-line-path](2026-12-16-output-relative-line-path.md) | generated Go の `//line` path を generated file 基準の relative path にする | 採用（wave102 lane A実装、[検証](../sketch/2026-12-16-wave102-lane-a-linepath-verify.md)） |
 | [test-helper-assertions](2026-12-16-test-helper-assertions.md) | `@test` helper内のassertionとtest context伝播 | 採用（wave102 lane F1実装、[検証](../sketch/2026-12-16-wave102-lane-f1-test-helper-assert-verify.md)） |
