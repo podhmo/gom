@@ -24,18 +24,16 @@
 
 ### compiler
 
-- [x] **GOSLICE-EMPTY-1 空で非nilな`Go.Slice`生成APIを実装する**（依存: なし、wave102 lane E1として採択）: `Go.Slice.make` / `Go.Slice.empty` / empty literalのどれか1つにsurfaceを絞り、nilとの意味差、`len`/`cap`、JSON `[]`、type inference失敗時診断をfixtureとdocsで固定する（[gom#670](https://github.com/podhmo/gom/issues/670)、[prompts](docs/sketch/2026-12-16-wave102-prompts.md)）
-- [x] **GOFUNC-DEFINED-CONV-1 raw funcからmethod-less defined function typeへのimplicit conversionを実装する**（依存: なし、wave102 lane D1として採択）: variadic parameter、通常引数、代入/returnのどこまでGo-compatible assignabilityを許すかdecisionし、checker/lowering不整合を解消する。methodを持つdefined function typeやinterface期待値との境界もfixture化する（[gom#668](https://github.com/podhmo/gom/issues/668)、[prompts](docs/sketch/2026-12-16-wave102-prompts.md)）
-- [x] **TEST-HELPER-ASSERT-1 `@test` helper内assertionを実装する**（依存: なし、wave102 lane F1として採択）: helper呼び出しへtest contextを伝えるcalling convention、helper内/呼び出し元の失敗位置、nested helper、複数assertion、table-driven loopをfixture化し、spec/design/E0803 explanation/guideを更新する（[gom#671](https://github.com/podhmo/gom/issues/671)、[prompts](docs/sketch/2026-12-16-wave102-prompts.md)）
-- [x] **DIAG-E0203-2 Gom package import未解決診断へloader contextを出す**（依存: なし、wave102 lane Bとして採択）: `import "path"` 側のE0203も `.gomi` missing/unreadable、`go list -m` failure、module graph不在を区別できるようにする。lane Eは`import go`側だけを対象にした（[lane E検証](docs/sketch/2026-12-16-wave101-lane-e-e0203-import-context-verify.md)）
+- [ ] **EXTERN-GO-SHARED-1 `extern go` overrideをpackage unitのsibling fileへ共有する**（依存: なし、wave103 lane A1として採択）: `extern go`で宣言したGo function signature viewを同じdirectory/package unitのsibling `.gom`でも使えるようにし、複数fileへのextern block複写をなくす。同一内容の重複overrideを許すか常にconflict diagnosticにするかはlane内で固定する。import aliasはfile-localのまま、signature viewだけをpackage unitへ登録し、same-package multi-file fixture、conflict fixture、spec/design/decision/guideを同期する（[gom#680](https://github.com/podhmo/gom/issues/680)、[prompts](docs/sketch/2026-12-16-wave103-prompts.md)）
+- [ ] **ASSERT-TESTONLY-DECISION-1 ordinary codeでのassertion禁止をdecisionしproblemを閉じる**（依存: なし、wave103 lane B1として採択）: ordinary codeの`assert`/`assert_eq`をE0803で禁止する現行を意図した仕様としてdecisionし、`assert`はtest semantic、ordinary codeのvalidationは`Result`返却、panic相当は`todo`やGo boundaryに寄せる語彙を固定する。spec/design/error explanation/problemを同期する。実装は現状維持（[problem](docs/problems/2026-11-02-assert-outside-test.md)、[prompts](docs/sketch/2026-12-16-wave103-prompts.md)）
+- [ ] **NAMED-COLLECTION-CONV-1 unnamed compositeからnamed collection typeへのimplicit conversionを実装する**（依存: なし、wave103 lane C1として採択）: wave102 lane D1のGo assignabilityに沿った値位置conversionをnamed slice/mapへ限定して広げ、`Go.Slice.empty ()` / `Go.Map.make ()`を`sort.Float64Slice` / `http.Header`の期待型へ直接渡せるようにする。逆方向のraw collection expected typeも対象。container covariance、method-bearing named collection、interface expected typeの境界はlane内で決める。direct expected-type inferenceとgenerated conversionをfixture化する（[prompts](docs/sketch/2026-12-16-wave103-prompts.md)）
+
 
 
 ### examples
 
 ### ドキュメント
 
-- [x] **DOC-DIAG-WORKAROUND-1 E0420 / E0803 の回避 pattern を explanation / reference へ同期する**（依存: なし）: E0420 には one-field interface underlying case と multi-field wrapper workaroundを追加した。E0803はhelper assertionを実装し、残る制約（snapshotはtest block専用、function declarationにならないtop-level `@test` letのcontext captureはE0804）だけをdocs化した（[gom#669](https://github.com/podhmo/gom/issues/669)、[gom#671](https://github.com/podhmo/gom/issues/671)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
-- [x] **DOC-GO-BOUNDARY-1 Go interop boundary の migration workaround を guide へ追加する**（依存: なし）: cross-package `@method` の現行 call patternは追加した。variadic defined function typeは修正候補なので暫定workaroundはdocs化せず、実装後にも残る制約だけを必要に応じて書く（[gom#668](https://github.com/podhmo/gom/issues/668)、[gom#673](https://github.com/podhmo/gom/issues/673)、[分析](docs/sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 
 
 ### 計測
@@ -60,5 +58,3 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
-
-- [x] **LINEPATH-1 generated //line pathの直接実行binaryでの二重解決を直す**（依存: なし、wave102 lane Aとして採択）: subdirectory packageを直接実行するとstack traceが`cmd/app/cmd/app/main.gom`のような不存在pathになる。generated file directory基準のrelative pathとartifact reproducibility/cwd非依存を両立させ、nested packageと`-o`出力をfixture化する（[gom#679](https://github.com/podhmo/gom/issues/679)）
