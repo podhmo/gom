@@ -2520,6 +2520,8 @@ func TestExplainConceptSearchAndIndex(t *testing.T) {
 	}
 	if sum := lastSummary(t, out); sum["ok"] != true {
 		t.Errorf("summary = %v", sum)
+	} else if search, ok := sum["concept_search"].(map[string]any); !ok || search["results"] != float64(len(lines)-1) {
+		t.Errorf("concept_search = %v, want results %d", sum["concept_search"], len(lines)-1)
 	}
 
 	code, out, errout = invoke("explain", "--concepts")
@@ -2542,6 +2544,48 @@ func TestExplainConceptSearchAndIndex(t *testing.T) {
 	}
 	if !strings.Contains(out, "type-prefixed-record-literal  type-prefixed record literal\n") {
 		t.Errorf("text concept index missing entry: %q", out)
+	}
+}
+
+// TestExplainConceptSearchZeroHit: a zero-hit search is still a
+// successful query, but JSON makes the empty result machine-readable in
+// the closing summary and text says so instead of exiting silently.
+func TestExplainConceptSearchZeroHit(t *testing.T) {
+	t.Parallel()
+
+	code, out, errout := invoke("explain", "--search", "definitely-no-such-concept")
+	if code != 0 {
+		t.Fatalf("gom explain --search zero-hit: exit %d; stderr=%q", code, errout)
+	}
+	lines := jsonLines(t, out)
+	if len(lines) != 1 || lines[0]["kind"] != "summary" {
+		t.Fatalf("zero-hit JSON stream = %v, want summary only", lines)
+	}
+	sum := lines[0]
+	search, ok := sum["concept_search"].(map[string]any)
+	if !ok {
+		t.Fatalf("summary missing concept_search: %v", sum)
+	}
+	if search["results"] != float64(0) {
+		t.Errorf("concept_search.results = %v, want 0", search["results"])
+	}
+	queries, ok := search["queries"].([]any)
+	if !ok || len(queries) != 1 || queries[0] != "definitely-no-such-concept" {
+		t.Errorf("concept_search.queries = %v", search["queries"])
+	}
+	if errout != "" {
+		t.Errorf("zero-hit JSON stderr = %q, want empty", errout)
+	}
+
+	code, out, errout = invoke("explain", "--search", "definitely-no-such-concept", "-format", "text")
+	if code != 0 {
+		t.Fatalf("gom explain --search zero-hit text: exit %d; stderr=%q", code, errout)
+	}
+	if out != "" {
+		t.Errorf("zero-hit text stdout = %q, want empty", out)
+	}
+	if !strings.Contains(errout, "no matching concepts") {
+		t.Errorf("zero-hit text stderr = %q, want no matching concepts", errout)
 	}
 }
 
