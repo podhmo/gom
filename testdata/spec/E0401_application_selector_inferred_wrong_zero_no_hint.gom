@@ -1,0 +1,13 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+import go "time"
+
+fn same (x: a) (~y: a) -> Unit = ()
+fn accept (f: Ptr goiface.WithFloat -> Unit) -> Unit = ()
+
+// `w.CallF` is not a zero-argument function. Even when `~y` pins the
+// deferred member's standing meta to time.Now's zero-argument function
+// type first, the member-resolution mismatch must suppress the
+// missing-parentheses note on the over-application error.
+fn bad () -> Unit = accept (fn w -> same w.CallF () ~y: time.Now)

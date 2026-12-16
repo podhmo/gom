@@ -210,6 +210,10 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 			}
 		})
 		me := &MemberExpr{Base: baseOf(e.Sp, mt), Recv: recv, Sel: e.Sel, Sym: sel, Index: -1}
+		if c.resolvedMemberTypes == nil {
+			c.resolvedMemberTypes = map[*MemberExpr]types.Type{}
+		}
+		c.resolvedMemberTypes[me] = nil
 		c.pendingSels = append(c.pendingSels, me)
 		return me
 	}

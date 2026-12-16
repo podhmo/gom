@@ -164,7 +164,16 @@ func (c *checker) addSelectorZeroArgUnitNotes() {
 			}
 			v = as.X
 		}
-		ft, ok := types.Chase(v.Type()).(*types.Func)
+		vt := v.Type()
+		if me, ok := v.(*MemberExpr); ok {
+			if rt, deferred := c.resolvedMemberTypes[me]; deferred {
+				if rt == nil {
+					continue
+				}
+				vt = rt
+			}
+		}
+		ft, ok := types.Chase(vt).(*types.Func)
 		if !ok || len(ft.Params) != 0 {
 			continue
 		}
@@ -358,6 +367,12 @@ type deferredState struct {
 	// argument can still carry a meta, or a compiler-inserted conversion
 	// wrapper, when the outer over-application is checked.
 	pendingSelectorHints []*selectorZeroArgUnitHint
+	// resolvedMemberTypes keeps the member type a deferred selection
+	// actually resolved to. The MemberExpr's own type is a standing meta
+	// that a use site may already have pinned to a conflicting type, so
+	// post-inference parse-shape hints must not read it as the member's
+	// signature.
+	resolvedMemberTypes map[*MemberExpr]types.Type
 
 	// pendingLits are the integer and float literals (expressions and
 	// patterns) whose range judgment waits for their metas to solve or
