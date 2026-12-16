@@ -217,7 +217,46 @@ func specCompile(gl *goimport.Loader) func([]gomtest.File) ([]diag.Diagnostic, e
 		for _, r := range rs {
 			out = append(out, r.Diagnostics...)
 		}
-		return out, nil
+		return sanitizeSpecDataPaths(out), nil
+	}
+}
+
+// sanitizeSpecDataPaths makes loader-context strings portable in spec
+// fixtures. Production diagnostics may legitimately name the importing
+// module root or package directory; the suite compiles against this
+// repository itself, so the checkout prefix would otherwise leak into
+// expected JSON.
+func sanitizeSpecDataPaths(ds []diag.Diagnostic) []diag.Diagnostic {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		return ds
+	}
+	for i := range ds {
+		if ds[i].Data != nil {
+			ds[i].Data = sanitizeSpecDataValue(ds[i].Data, root).(map[string]any)
+		}
+	}
+	return ds
+}
+
+func sanitizeSpecDataValue(v any, root string) any {
+	switch x := v.(type) {
+	case string:
+		return strings.ReplaceAll(x, root, "<repo>")
+	case map[string]any:
+		out := make(map[string]any, len(x))
+		for k, v := range x {
+			out[k] = sanitizeSpecDataValue(v, root)
+		}
+		return out
+	case []any:
+		out := make([]any, len(x))
+		for i, v := range x {
+			out[i] = sanitizeSpecDataValue(v, root)
+		}
+		return out
+	default:
+		return v
 	}
 }
 

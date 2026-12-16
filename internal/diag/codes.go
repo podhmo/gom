@@ -463,7 +463,19 @@ remediation, the first line names it and structured data carries
 "module_root", "module_path", "require_state", "go_sum_state", and
 "underlying_error" (the raw go list output). Classification is only
 for common exact Go output shapes; unknown output is preserved raw and
-left unclassified.`,
+left unclassified.
+
+For an unresolved plain "import" of a Gom package, the diagnostic uses
+loader-specific classes instead: "missing_gomi" and "unreadable_gomi"
+when the package directory/interface file is the problem,
+"not_in_module_graph" when no module in the build list owns the import
+path, "module_graph_unavailable" when go list -m itself fails, and
+"no_go_module" when there is no enclosing Go module. Data carries
+"module_root", "module_path", "package_dir", "underlying_error", and a
+human-oriented "next_action"; a main-module package with .gom sources
+also carries "fix_command" such as "gom info lib". Raw loader/toolchain
+errors remain in "reason"/"underlying_error" and unusual shapes stay
+unclassified.`,
 		Example: `import go "example.com/no/such/pkg"`,
 	},
 	{

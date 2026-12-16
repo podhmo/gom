@@ -83,13 +83,17 @@ func (e *ImportCycleError) Error() string {
 
 // Import-resolution failure classes carried in diagnostic data. The
 // strings are part of the JSON diagnostic surface; classify only the
-// Go toolchain shapes the loader recognizes exactly, and leave the
-// class empty otherwise.
+// toolchain or loader states the implementation recognizes exactly, and
+// leave the class empty otherwise.
 const (
-	ImportFailureMissingModule = "missing_module"
-	ImportFailureMissingGoSum  = "missing_go_sum"
-	ImportFailureNoSuchPackage = "no_such_package"
-	ImportFailureNoGoModule    = "no_go_module"
+	ImportFailureMissingModule          = "missing_module"
+	ImportFailureMissingGoSum           = "missing_go_sum"
+	ImportFailureNoSuchPackage          = "no_such_package"
+	ImportFailureNoGoModule             = "no_go_module"
+	ImportFailureMissingGomi            = "missing_gomi"
+	ImportFailureUnreadableGomi         = "unreadable_gomi"
+	ImportFailureModuleGraphUnavailable = "module_graph_unavailable"
+	ImportFailureNotInModuleGraph       = "not_in_module_graph"
 )
 
 // ImportResolutionError is the detailed Loader error shape for an
@@ -107,6 +111,8 @@ type ImportResolutionError struct {
 	RequiredModule  string
 	GoSumState      string
 	FixCommand      string
+	NextAction      string
+	PackageDir      string
 }
 
 func (e *ImportResolutionError) Error() string { return e.Reason }
@@ -681,10 +687,14 @@ func importResolutionMessage(path string, err error) string {
 		return base
 	}
 	label := map[string]string{
-		ImportFailureMissingModule: "missing module",
-		ImportFailureMissingGoSum:  "missing go.sum entry",
-		ImportFailureNoSuchPackage: "no such package",
-		ImportFailureNoGoModule:    "no Go module found",
+		ImportFailureMissingModule:          "missing module",
+		ImportFailureMissingGoSum:           "missing go.sum entry",
+		ImportFailureNoSuchPackage:          "no such package",
+		ImportFailureNoGoModule:             "no Go module found",
+		ImportFailureMissingGomi:            "missing .gomi interface",
+		ImportFailureUnreadableGomi:         "unreadable .gomi interface",
+		ImportFailureModuleGraphUnavailable: "module graph unavailable",
+		ImportFailureNotInModuleGraph:       "not in module graph",
 	}[ie.Class]
 	if label == "" {
 		return base
@@ -700,6 +710,8 @@ func importResolutionMessage(path string, err error) string {
 		} else {
 			msg += fmt.Sprintf("; run `%s`", ie.FixCommand)
 		}
+	} else if ie.NextAction != "" {
+		msg += "; " + ie.NextAction
 	}
 	return msg
 }
@@ -787,6 +799,8 @@ func (r *resolver) loadPackage(decl *syntax.ImportDecl) (members map[string]*Sym
 					"required_module":  ie.RequiredModule,
 					"go_sum_state":     ie.GoSumState,
 					"fix_command":      ie.FixCommand,
+					"next_action":      ie.NextAction,
+					"package_dir":      ie.PackageDir,
 				} {
 					if value != "" {
 						d = d.Set(key, value)
