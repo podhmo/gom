@@ -630,6 +630,15 @@ constraint) do not receive it. Numeric-literal constraint failures such as
 "expected a numeric type, got String" do not receive it either, because the
 annotation or field declaration is not the constraint source.
 
+Two narrow parse shapes add a conditional note to this ordinary mismatch.
+When a zero-argument function value selected as "x.M" is followed by "()" in
+one application ("f x.M ()"), the note explains that "()" is a separate
+application argument and points at the parenthesized call form "f (x.M ())".
+When "assert_eq x -1" parses as subtraction from the partial application
+"assert_eq x", the note points at the negative argument form "(-1)". These
+notes do not change the precedence rules and are not attached to ordinary
+operator or over-application mismatches outside those exact shapes.
+
 To inspect the inferred type at the mismatch, run "gom inspect hover --loc FILE:LINE:COL --json"
 at the operand, argument, or subexpression rather than the enclosing
 expression. A result from a failed compile is best-effort ("compile_ok"

@@ -442,5 +442,6 @@
 | [named-collection-implicit-conversion](2026-12-16-named-collection-implicit-conversion.md) | unnamed compositeからnamed Go collection typeへのimplicit conversion | 採用（wave103 lane C1実装、[検証](../sketch/2026-12-16-wave103-lane-c1-named-collection-conv-verify.md)） |
 | [ordinary-assertions-test-only](2026-12-16-ordinary-assertions-test-only.md) | ordinary codeのassertionはtest-onlyのまま禁止する | 採用（wave103 lane B1決定、[検証](../sketch/2026-12-16-wave103-lane-b1-ordinary-assertions-verify.md)） |
 | [output-relative-line-path](2026-12-16-output-relative-line-path.md) | generated Go の `//line` path を generated file 基準の relative path にする | 採用（wave102 lane A実装、[検証](../sketch/2026-12-16-wave102-lane-a-linepath-verify.md)） |
+| [parse-shape-diagnostic-hints](2026-12-16-parse-shape-diagnostic-hints.md) | application precedence / negative literal の exact shapeに診断noteを付ける | 採用（wave105 lane A実装、[検証](../sketch/2026-12-16-wave105-lane-a-parse-shape-diagnostic-hints-verify.md)） |
 | [test-helper-assertions](2026-12-16-test-helper-assertions.md) | `@test` helper内のassertionとtest context伝播 | 採用（wave102 lane F1実装、[検証](../sketch/2026-12-16-wave102-lane-f1-test-helper-assert-verify.md)） |
 <!-- END GENERATED -->
