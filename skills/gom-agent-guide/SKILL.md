@@ -550,7 +550,8 @@ field-writes pattern replaces Go composite literals; anything else
 as the target is E0511. Other mutable state is explicit: `Array a`
 is the build buffer (`Array.make`/`get`/`set`, freeze with
 `Array.to_list`); `Ref a` is the mutable cell (`Ref.new`/`get`/
-`set`). Imported types whose implementation is invisible
+`set`, or explicit sharing as a Go pointer with `Ref.as_ptr`).
+Imported types whose implementation is invisible
 (extern-backed or abstract-exported) are marked mutable via a
 `//gom:mutable Name` directive in their `.gomi` (spec §10).
 Default to immutability.
