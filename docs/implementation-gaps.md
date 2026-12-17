@@ -23,5 +23,8 @@
 
 ## 記録
 
-以下は 2026-11-03 の実装・実行検証で発見、または関連資料から確認したもの。
+以下は実装・実行検証で発見、または関連資料から確認したもの。
 未解消項目は網羅的な未実装機能一覧ではない。
+
+- [ ] **abstract type の説明が Go consumer 側の表現露出をまたいでいる**: `skills/idiomatic-gom/SKILL.md` は `.gomi` が handwritten Go callers が見て構築できるものも決める境界として説明しつつ、abstract type を「bypass できない」invariant 境界のように案内する。一方 spec 8.7 は record field を exported field として公開し、1 field record は conversion 可能な defined type とする。Gom consumer には隠れても Go consumer には隠れない。調査メモ: [visibility exploration](sketch/ja/2026-12-17-visibility-control-exploration.md)。
+- [ ] **`@method` と `.gomi` private claim の Go method surface が未明確**: spec 8.9 は `.gomi` で宣言された method 名が契約になると述べるが、`.gomi` から外した `@method` implementation が generated Go method を export し続けるかは明確でない。selfish#52 では private claim 化しても generated Go method が残り、Gom importer 側の interface satisfaction だけが失われた。visibility list と Go interop type oracle のどちらを `.gomi` の責務とみなすかを仕様化する必要がある。調査メモ: [visibility exploration](sketch/ja/2026-12-17-visibility-control-exploration.md)。
