@@ -1,0 +1,13 @@
+package ex
+
+import go "flag"
+
+// `Ref.as_ptr` makes a deliberately shared cell fit a Go `*T`
+// parameter — the flag registration writes through the same cell.
+fn parse_delete_flag () -> Bool = {
+  let r: Ref Bool = Ref.new false
+  let fs = flag.NewFlagSet ("x", flag.ContinueOnError)
+  fs.BoolVar (Ref.as_ptr r, "delete", false, "")
+  ignore (fs.Parse ["-delete"])
+  Ref.get r
+}

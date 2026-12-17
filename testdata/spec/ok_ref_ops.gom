@@ -20,6 +20,17 @@ fn counter () -> Int = {
   bump r
 }
 
+// `Ref.as_ptr` explicitly shares a cell as a `Ptr`; both views then
+// observe the same mutation.
+fn shared () -> Int = {
+  let r: Ref Int = Ref.new 1
+  let p: Ptr Int = Ref.as_ptr r
+  Ptr.set p 3
+  Ref.get r
+}
+
+fn share_generic (r: Ref a) -> Ptr a = Ref.as_ptr r
+
 // A cell can hold any value — including another Ref or a record.
 fn nested () -> Int = {
   let rr = Ref.new (Ref.new 7)

@@ -197,6 +197,9 @@ var refMembers = []builtinMember{
 	{name: "set", goSym: "RefSet",
 		sig:   genericSig(types.Fn(types.Unit, types.P(types.Ref(elemTVar)), types.P(elemTVar))),
 		gosig: lower.GoSig{Arity: 2, Results: core.GoResultsNone}},
+	{name: "as_ptr", goSym: "RefAsPtr",
+		sig:   genericSig(types.Fn(types.Ptr(elemTVar), types.P(types.Ref(elemTVar)))),
+		gosig: lower.GoSig{Arity: 1, Results: core.GoResultsOne}},
 }
 
 // scopeMembers is the `Scope` module's operation surface — scoped
