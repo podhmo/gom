@@ -110,6 +110,17 @@ Go では unexported method 名が package identity を持つため、別 packag
 
 実装上の注意もある。現在の interface conformance は method name を文字列で照合している。lowercase method を足すなら、unexported method の package identity まで見ないと、外部 package が sealing のために持つ `m()` を同名の local `m()` で満たしたかのような false positive になりうる。external interface の unexported method は常に適合不可、same-package handwritten interface は Gom の oracle 対象外で Go compiler に委ねる、という分離が必要である。
 
+さらに、interface 実装とは独立した問題がある。**公開された型の helper method を隠せない**ことである。Go では、exported type に対してでも、同一パッケージ内の実装詳細でしか使わない手続きを unexported method にしておくことが普通にある。これは cross-package interface の話ではなく、単に Go の公開 API を汚さないための定石である。現行の `@method` は uppercase 限定なので、Gom で書かれた公開型の method は Go 側ではすべて exported になり、この選択肢がない。
+
+ただし、この問題は Gom の構造上、緩和要因がある。`@method` implementation は必ず package-level function を伴うので、helper の処理本体は method ではなく `.gomi` に書かない private な package-level function に置けば、Gom/Go 両側で隠せる。困るのは「method 呼び出し構文で書きたい」「receiver の内部状態へ触る手続きを method として生やしたい」という表現上の要請であり、helper ロジックそのものを公開せざるを得ないわけではない。それでも、method として書けることが Go の読み味に直結するなら、lowercase method emit の動機は interface 適合よりもこちらの方が強いかもしれない。
+
+つまり lowercase method emit の需要は 2 層ある。
+
+1. same-package の handwritten Go interface（unexported method 持ち）への適合 — 稀、shim workaround あり
+2. exported type の helper method を Go の公開 API から外す — Go の定石に沿った日常的な需要、現行は method を諦めて private function に下ろす workaround しかない
+
+2 を取るなら、interface 適合の議論とは独立に feature 化の価値がある。一方で 2 だけなら「package-level function で十分」と割り切る言語設計もあり得る。
+
 したがって「シンボル名のチェックを足す」だけでは公開面の問題は解けない。必要なのは名前の正誤ではなく、surface policy の確認である。例えば hidden receiver の exported method は、外部から直接型名を書けなくても、public function 経由で値が出れば method call できるし、Go interface へ適合させるために intentional な場合もある。`http.RoundTripper` のような標準 interface へ内部実装を適合させる case では、receiver type を隠したまま exported method が必要になる。だから blanket に warning/error にするのではなく、少なくとも次の matrix を report して review できる形がよい。
 
 - receiver type が `.gomi` に公開されているか
