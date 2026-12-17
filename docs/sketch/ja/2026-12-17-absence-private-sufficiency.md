@@ -73,6 +73,8 @@ compile-time には absence と private claim が同じなら、理想形では 
 
 ここで前回のメモより少し修正したいのは、**negative cache を必ずしも永続 artifact として保存する必要はない**という点である。hidden intent を `.gomhidden` のような別ファイルへ移す案もあったが、candidate report が「公開 API diff」ではなく「implementation-only inventory + 参照情報」を出すなら、審査済みかどうかを言語 artifact に保存しなくても運用できる可能性が高い。特に application layer では、VCS diff 上の新規 member と参照元が分かれば足りる。
 
+ただし、positive-only regeneration が入った後でも、既存 private claim を tool が勝手に消すのは避けるべきである。「新しく negative cache 機構を作る必要があるか」と「既存の記録を無断削除してよいか」は別問題である。compile-time には消しても同じでも、現行では regeneration input であり、人間または前回の migration が残した hidden intent の記録でもある。特に `@method` のように「Gom consumer には見せないが Go interop のためには必要な実装」を示す材料になりうる。削除するなら `gom info --drop-private-claims` のような explicit migration command、または repository ごとの明示的な移行作業にすべきである。通常の regeneration で黙って消すものではない。
+
 ### 3. public signature が hidden type を参照すると interface が成立しない
 
 absence-private は、hidden type を public signature から隠す魔法ではない。public `fn` が hidden type を引数・戻り値に使うなら、その型も公開か抽象公開するか、関数自体を公開しないかを選ぶ必要がある。
@@ -93,6 +95,15 @@ absence-private は、hidden type を public signature から隠す魔法では�
 
 現行はこの 3 つが 1 つの `@method` + `.gomi` declaration に潰れている。absence-private だけでは、この分解を表現できない。
 
+なお `@method` の名前指定は、現状「Go 側の公開/非公開を選ぶ機能」ではない。`@method(GoName)` の引数は uppercase identifier だけを受け、lowercase は E0101 である。引数を省略した場合も `ExportName` 由来の exported method 名になる。つまり `@method` を付けた時点で、generated Go method は exported 前提である。`.gomi` 側に宣言された method 名と実装の emit 名がずれる場合も、すでに E0609 で検査される。
+
+したがって「シンボル名のチェックを足す」だけではこの問題は解けない。必要なのは名前の正誤ではなく、surface policy の確認である。例えば hidden receiver の exported method は、外部から直接型名を書けなくても、public function 経由で値が出れば method call できるし、Go interface へ適合させるために intentional な場合もある。`http.RoundTripper` のような標準 interface へ内部実装を適合させる case では、receiver type を隠したまま exported method が必要になる。だから blanket に warning/error にするのではなく、少なくとも次の matrix を report して review できる形がよい。
+
+- receiver type が `.gomi` に公開されているか
+- package-level function が `.gomi` に公開されているか
+- method が `.gomi` の method set へ入っているか
+- generated Go method が emit されるか、その名前は何か
+
 ### 5. generated Go surface は `.gomi` だけでは決まらない
 
 前回のメモと重複するが、Go consumer まで含めるなら次の差が残る。
@@ -103,6 +114,24 @@ absence-private は、hidden type を public signature から隠す魔法では�
 - abstract record は Gom consumer には表現を隠しても、Go consumer には表現を隠さない
 
 このため、「`.gomi` 未記載は private で十分」は **Gom package boundary の話としては yes** だが、**Go API encapsulation の話としては no** である。Go 側まで厳密に隠したいなら、generated package を内部側へ置くか、handwritten/generated Go facade を別に置く必要がある。
+
+### 6. Go surface inventory は generated Go を parse しなくても compiler が出せる
+
+`go doc -all` 相当のことを generated `.go` だけから行うなら、Go source の parse / package loading が必要である。特に method と struct field は package-level identifier ではないので、単純なトップレベル名の scan では取れない。
+
+ただし、主データ source を generated Go の再解析にする必要はない。compiler/codegen は `@method` による method emit、record field、variant constructor、one-field record collapse をすでに知っている。現行の `gom dump -phase=emit` は package-scope identifier の ledger なので method/field が出ないが、これは「情報がない」というより「inventory の粒度が package-scope だけ」という問題である。
+
+したがって surface report は、generated Go を parse する external tool より先に、compiler 側の emit inventory を拡張する形がよい。少なくとも次の階層を出せるとよい。
+
+```text
+type Secret (exported, abstract-in-gomi)
+  field Token string (exported)
+  field Rotation int64 (exported)
+  method Validate() error (exported; from @method)
+fn make_secret ... -> Secret (exported)
+```
+
+generated Go の parse/typecheck は、compiler inventory の oracle/integration test としては有用である。ただし一次情報は compiler が持っている。
 
 ## 設計上の整理
 
@@ -122,7 +151,7 @@ absence-private は、hidden type を public signature から隠す魔法では�
 
 1. **compile-time visibility は現行のまま固定する**: `.gomi` 未記載は private。新しい visibility keyword は足さない
 2. **`gom info` を positive-only regeneration へ寄せる**: 新規 member を勝手に public draft へ出さない。private claim も新規 emit しない
-3. **surface report / reverse-reference index を作る**: public/hidden/candidate、generated Go export、`@method` surface、参照元 file/line を見る
+3. **surface report / reverse-reference index を作る**: public/hidden/candidate、generated Go export、`@method` surface、参照元 file/line を見る。method/field を含む nested emit inventory は generated Go の再解析ではなく compiler から出す
 4. **method surface を明示する**: `.gomi` method contract、generated Go method、package-level function の対応を report し、必要なら将来の制御構文を分離する
 5. **Go encapsulation が必要な箇所は facade/adapter にする**: abstract `.gomi` を Go 側の information hiding と混同しない
 
@@ -138,9 +167,10 @@ absence-private は、hidden type を public signature から隠す魔法では�
 ## 残る問い
 
 - positive-only regeneration で既存 public member の signature 更新をどこまで自動化するか
-- private claim を読む互換期間をどれくらい置くか
+- private claim を読む互換期間をどれくらい置くか。削除は explicit migration にするか、読み続けて diff から隠すだけにするか
 - candidate report は compiler が VCS diff を知らなくても useful に作れるか
 - `@method` の「Gom importer の method set」「package-level function」「Go method emit」を分ける必要があるか
+- lowercase の Go method を emit する用途があるか。あっても unexported interface method は package 外から実装できない Go 制約を受けるため、exported method とは別の設計になる
 - `.gomi` から外した `@method` が generated Go method を export し続ける現行挙動を、仕様として固定するか warning にするか
 
 ## 関連
