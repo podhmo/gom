@@ -97,7 +97,20 @@ absence-private は、hidden type を public signature から隠す魔法では�
 
 なお `@method` の名前指定は、現状「Go 側の公開/非公開を選ぶ機能」ではない。`@method(GoName)` の引数は uppercase identifier だけを受け、lowercase は E0101 である。引数を省略した場合も `ExportName` 由来の exported method 名になる。つまり `@method` を付けた時点で、generated Go method は exported 前提である。`.gomi` 側に宣言された method 名と実装の emit 名がずれる場合も、すでに E0609 で検査される。
 
-したがって「シンボル名のチェックを足す」だけではこの問題は解けない。必要なのは名前の正誤ではなく、surface policy の確認である。例えば hidden receiver の exported method は、外部から直接型名を書けなくても、public function 経由で値が出れば method call できるし、Go interface へ適合させるために intentional な場合もある。`http.RoundTripper` のような標準 interface へ内部実装を適合させる case では、receiver type を隠したまま exported method が必要になる。だから blanket に warning/error にするのではなく、少なくとも次の matrix を report して review できる形がよい。
+ただし、この uppercase 限定は Go interface の全対象をカバーしない。Go には unexported method を持つ interface があり、現行の `@method` ではそれを実装できない。小さい Go probe では次を確認した。
+
+| interface の宣言場所と実装場所 | 結果 |
+| --- | --- |
+| 同じ package で `type I interface { m() }` / `func (T) m()` | 適合する |
+| 別 package の `p.I` に対して consumer package で `func (T) m()` | 適合しない。`T does not implement p.I (unexported method m)` |
+
+Go では unexported method 名が package identity を持つため、別 package の unexported method はそもそも実装できない。これは sealing のための Go 側の仕組みである。したがって uppercase 限定で困るのは、**handwritten Go interface と generated Gom 実装を同じ Go package に混ぜる場合**にほぼ限定される。外部 dependency が unexported method を要求するなら、Gom 以前に Go でも実装できない。
+
+この用途を言語で受けるなら、lowercase の verbatim name を明示指定だけ許す形が考えられる。例えば `@method(m)` のような implementation-only な指定で、default は従来どおり exported `ExportName` にする。`.gomi` に書く意味は薄い。unexported method は cross-package contract にならず、same-package の Go compiler が最終検査をする境界だからである。一方、現行でも同じ package にある handwritten Go shim へ method 自体か forwarding wrapper を書けば回避できる。頻度が低ければ compiler feature より shim workaround で十分である。
+
+実装上の注意もある。現在の interface conformance は method name を文字列で照合している。lowercase method を足すなら、unexported method の package identity まで見ないと、外部 package が sealing のために持つ `m()` を同名の local `m()` で満たしたかのような false positive になりうる。external interface の unexported method は常に適合不可、same-package handwritten interface は Gom の oracle 対象外で Go compiler に委ねる、という分離が必要である。
+
+したがって「シンボル名のチェックを足す」だけでは公開面の問題は解けない。必要なのは名前の正誤ではなく、surface policy の確認である。例えば hidden receiver の exported method は、外部から直接型名を書けなくても、public function 経由で値が出れば method call できるし、Go interface へ適合させるために intentional な場合もある。`http.RoundTripper` のような標準 interface へ内部実装を適合させる case では、receiver type を隠したまま exported method が必要になる。だから blanket に warning/error にするのではなく、少なくとも次の matrix を report して review できる形がよい。
 
 - receiver type が `.gomi` に公開されているか
 - package-level function が `.gomi` に公開されているか
@@ -152,7 +165,7 @@ generated Go の parse/typecheck は、compiler inventory の oracle/integration
 1. **compile-time visibility は現行のまま固定する**: `.gomi` 未記載は private。新しい visibility keyword は足さない
 2. **`gom info` を positive-only regeneration へ寄せる**: 新規 member を勝手に public draft へ出さない。private claim も新規 emit しない
 3. **surface report / reverse-reference index を作る**: public/hidden/candidate、generated Go export、`@method` surface、参照元 file/line を見る。method/field を含む nested emit inventory は generated Go の再解析ではなく compiler から出す
-4. **method surface を明示する**: `.gomi` method contract、generated Go method、package-level function の対応を report し、必要なら将来の制御構文を分離する
+4. **method surface を明示する**: `.gomi` method contract、generated Go method、package-level function の対応を report し、必要なら将来の制御構文を分離する。lowercase method emit は same-package 混在用途に限定されるので、まず handwritten Go shim workaround で様子を見る
 5. **Go encapsulation が必要な箇所は facade/adapter にする**: abstract `.gomi` を Go 側の information hiding と混同しない
 
 ### 採らないもの
@@ -170,7 +183,7 @@ generated Go の parse/typecheck は、compiler inventory の oracle/integration
 - private claim を読む互換期間をどれくらい置くか。削除は explicit migration にするか、読み続けて diff から隠すだけにするか
 - candidate report は compiler が VCS diff を知らなくても useful に作れるか
 - `@method` の「Gom importer の method set」「package-level function」「Go method emit」を分ける必要があるか
-- lowercase の Go method を emit する用途があるか。あっても unexported interface method は package 外から実装できない Go 制約を受けるため、exported method とは別の設計になる
+- lowercase の Go method emit を implementation-only で許すか。用途は same-package の handwritten Go interface との混在に限定され、現行は handwritten Go shim で回避できる
 - `.gomi` から外した `@method` が generated Go method を export し続ける現行挙動を、仕様として固定するか warning にするか
 
 ## 関連

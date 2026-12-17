@@ -13,11 +13,12 @@
 
 ### Go 相互運用 / generated Go API
 
-次の項目はいずれも [selfish Gom 移行セッションの情報伝達分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md) を観測入力とする。
+次の項目の多くは [selfish Gom 移行セッションの情報伝達分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md) を観測入力とする。
 
 - 1 フィールド record の `@method` receiver 表現 — interface underlying へ潰れる 1 フィールド record を named record wrapper として emit するか、`@method` receiver 用途だけ wrapper 化するか、現行制約を維持して docs 強化に留めるかは未決。dummy field workaroundのE0420説明はlane Fで追加済み。採否判断材料は wave101 lane H で evidence matrix 化する。wave107 lane Cは今回不採択（[gom#669](https://github.com/podhmo/gom/issues/669)、[prompts](sketch/2026-12-15-wave101-prompts.md)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)、[wave107 prompts](sketch/2026-12-16-wave107-prompts.md)）
 - 既存 Go 公開 API compatibility の escape hatch — Go interface 宣言、variadic constructor、zero-arg function、package-level multi-return、mixed initialism / unexported field naming を個別に opt-in できるようにするか、移行時の互換需要と言語複雑性のどちらを優先するかは未決。採否判断材料は wave101 lane H で evidence matrix 化する。wave105 audit I、wave106 audit Gは不採択だったが、wave107 audit Hとして採択（[gom#672](https://github.com/podhmo/gom/issues/672)、[prompts](sketch/2026-12-15-wave101-prompts.md)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)、[wave105 prompts](sketch/2026-12-16-wave105-prompts.md)、[wave107 prompts](sketch/2026-12-16-wave107-prompts.md)）
 - `@method` 操作の cross-package Gom call — exported Gom function も生成する option、receiver expression に対する method call 構文、`.gomi` で method を公開する仕組みのどれにするかは未決。wrapper function を増やす現行 workaround の管理コストが観測入力。採否判断材料は wave101 lane H で evidence matrix 化する。wave107 lane Dは今回不採択（[gom#673](https://github.com/podhmo/gom/issues/673)、[prompts](sketch/2026-12-15-wave101-prompts.md)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)、[wave107 prompts](sketch/2026-12-16-wave107-prompts.md)）
+- lowercase / unexported Go method の `@method` emit — 現行 `@method(GoName)` は uppercase 限定で、unexported method を持つ Go interface を実装できない。ただし Go の package identity 上、この制約が実害になるのは handwritten Go interface と generated Gom 実装を同じ package に混ぜる場合にほぼ限定される。implementation-only の lowercase verbatim emit を許すか、同 package の handwritten Go shim workaround に留めるかは未決。導入するなら external interface の unexported method を同名 local method と誤照合しない package identity 処理が前提になる（[visibility exploration](sketch/ja/2026-12-17-absence-private-sufficiency.md)）
 
 ### ツール
 
