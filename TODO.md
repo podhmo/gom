@@ -27,6 +27,8 @@
 - [ ] **FD-BRIDGE-1 fd取得だけを橋渡しするnarrow bridgeを実装する**（依存: なし、wave107 lane A1として採択）: 全面`uintptr`公開ではなく、fdをsmall integer handleとして扱う専用の狭いbridgeをdecisionしprototypeする。file-mode bridge、general `uintptr`/`uint32`公開、unsafe相当は入れない（[prompts](docs/sketch/2026-12-16-wave107-prompts.md)）
 - [ ] **BYTE-ASCII-HELPER-1 ASCII/control byte constant helperを実装する**（依存: なし、wave107 lane B1として採択）: 言語の`Byte`意味論を変えず、Enter/Backspace/tabwriter padcharなどのASCII/control byte helperをstdlibまたはGo interop面へ追加する。`Byte` ordering/arithmetic、byte literal、integer promotionは入れない（[prompts](docs/sketch/2026-12-16-wave107-prompts.md)）
 - [ ] **STRING-PATTERN-NORMALIZE-1 同値string literalのpattern normalizationをdecisionする**（依存: なし、wave107 lane Eとして採択）: `\012`のような同値literalをduplicate/exhaustiveness解析で同じものとして扱うか、written spellingを保持するかをdecisionし、必要ならfixtureとspecを同期する。escape規則やchar/byte literal追加は入れない（[prompts](docs/sketch/2026-12-16-wave107-prompts.md)）
+- [ ] **GOMI-POSITIVE-ONLY-1 positive-only regenerationをprototypeする**（依存: なし、wave候補）: draft decisionに従い、再生成が公開集合・型の抽象性・method契約を保存し、新規メンバを自動公開もprivate claim生成もしないopt-in実装を作る。stale claim drift時の再公開防止と、公開signatureが非公開型を必要とするときの診断・更新停止（absenceベースの参照解析を含む）も対象。selfish・goparserで公開API同一性・内部変更無差分・冪等を検証する（[decision draft](docs/decisions/2026-12-17-gomi-positive-only-regeneration.md)、[memo](docs/sketch/ja/2026-12-17-absence-private-sufficiency.md)、[gom#734](https://github.com/podhmo/gom/issues/734)）
+- [ ] **GOMI-PRIVATE-CLAIM-MIGRATION-1 private claim廃止のexplicit migrationを実装する**（依存: GOMI-POSITIVE-ONLY-1）: `--drop-private-claims`相当の明示的な移行コマンドと、移行前後で公開API（名前集合・signature・抽象性・method契約）が同一であることの検査。旧バージョン`gom info`による大量再公開を防ぐtoolchain version下限の明記も含む（[decision draft](docs/decisions/2026-12-17-gomi-positive-only-regeneration.md)）
 
 
 ### examples
