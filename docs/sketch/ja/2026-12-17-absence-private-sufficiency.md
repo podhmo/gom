@@ -119,7 +119,7 @@ Go では unexported method 名が package identity を持つため、別 packag
 1. same-package の handwritten Go interface（unexported method 持ち）への適合 — 稀、shim workaround あり
 2. exported type の helper method を Go の公開 API から外す — Go の定石に沿った日常的な需要、現行は method を諦めて private function に下ろす workaround しかない
 
-2 を取るなら、interface 適合の議論とは独立に feature 化の価値がある。一方で 2 だけなら「package-level function で十分」と割り切る言語設計もあり得る。実際、same-package 混在で method 構文が要る場面を仮定しなければ、引数ですべてを受け取る unexported function で足りる。receiver を先頭引数として明示的に渡すだけで、隠蔽性は変わらない。つまり lowercase method emit の価値は隠蔽そのものではなく、**method 構文の表現力（dot call、receiver ベースの読み味）を private な手続きにも使いたいか**という一点に収斂する。これは言語の表現方針の問題であり、visibility 機構の欠陥ではない。
+2 を取るなら、interface 適合の議論とは独立に feature 化の価値がある。一方で 2 だけなら「package-level function で十分」と割り切る言語設計もあり得る。実際、same-package 混在で method 構文が要る場面を仮定しなければ、引数ですべてを受け取る unexported function で足りる。receiver を先頭引数として明示的に渡すだけで、隠蔽性は変わらない。つまり lowercase method emit の価値は隠蔽そのものではなく、**method 構文の表現力（dot call、receiver ベースの読み味）を private な手続きにも使いたいか**という一点に収斂する。これは言語の表現方針の問題であり、visibility 機構の欠陥ではない。実害の大きさで見れば、exported method が増える影響は主に `go doc -all` の見た目と公開面レビューのノイズであり、機能的な欠落ではない。優先度は高くなく、surface report があれば「意図しない exported method」を検出する側で吸収できる可能性もある。
 
 したがって「シンボル名のチェックを足す」だけでは公開面の問題は解けない。必要なのは名前の正誤ではなく、surface policy の確認である。例えば hidden receiver の exported method は、外部から直接型名を書けなくても、public function 経由で値が出れば method call できるし、Go interface へ適合させるために intentional な場合もある。`http.RoundTripper` のような標準 interface へ内部実装を適合させる case では、receiver type を隠したまま exported method が必要になる。だから blanket に warning/error にするのではなく、少なくとも次の matrix を report して review できる形がよい。
 
