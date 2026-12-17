@@ -451,6 +451,6 @@
 | [output-relative-line-path](2026-12-16-output-relative-line-path.md) | generated Go の `//line` path を generated file 基準の relative path にする | 採用（wave102 lane A実装、[検証](../sketch/2026-12-16-wave102-lane-a-linepath-verify.md)） |
 | [test-extern-override-visibility](2026-12-16-test-extern-override-visibility.md) | `_test.gom`のextern overrideはtest-only参照へ限定する | 採用（wave105 lane G実装、[検証](../sketch/2026-12-16-wave105-lane-g-test-extern-visibility-verify.md)） |
 | [test-helper-assertions](2026-12-16-test-helper-assertions.md) | `@test` helper内のassertionとtest context伝播 | 採用（wave102 lane F1実装、[検証](../sketch/2026-12-16-wave102-lane-f1-test-helper-assert-verify.md)） |
-| [gomi-positive-only-regeneration](2026-12-17-gomi-positive-only-regeneration.md) | `.gomi` の再生成は公開集合を保存する positive-only に寄せる | draft |
+| [gomi-positive-only-regeneration](2026-12-17-gomi-positive-only-regeneration.md) | `.gomi` の再生成は既存のインターフェースを尊重する positive-only に寄せる | draft |
 | [ref-as-ptr](2026-12-17-ref-as-ptr.md) | `Ref.as_ptr`: `Ref` から `Ptr` への明示的な共有変換 | 採用 |
 <!-- END GENERATED -->
