@@ -317,7 +317,7 @@
 | [generated-code-bench-pairs](2026-11-29-generated-code-bench-pairs.md) | generated code benchmark pair を bench/ に置く | 採用 |
 | [generated-code-next-benchmark-workload](2026-11-29-generated-code-next-benchmark-workload.md) | generated code benchmark の次 workload は match constructor matrix | 採用 |
 | [generated-go-placement-boundary](2026-11-29-generated-go-placement-boundary.md) | generated `.go` placement / ephemeral build 境界 | 採用 |
-| [gom-info-new-helper-private-default](2026-11-29-gom-info-new-helper-private-default.md) | `gom info` 再生成の新規 lowercase value は private default にする | 採用 |
+| [gom-info-new-helper-private-default](2026-11-29-gom-info-new-helper-private-default.md) | `gom info` 再生成の新規 lowercase value は private default にする（一部を [gomi-positive-only-regeneration](2026-12-17-gomi-positive-only-regeneration.md) で置き換え） | 採用 |
 | [runtime-value-shape](2026-11-29-runtime-value-shape.md) | 値表示・幅丸め・structural equality を rt.Shape へ集約する | 採用 |
 | [tutorial-examples-freshness](2026-11-29-tutorial-examples-freshness.md) | tutorial/examples freshness audit と更新方針 | 採用（監査済み・wave61 lane A–E として採択済み） |
 | [tutorial-html-generation](2026-11-29-tutorial-html-generation.md) | tutorial HTML 化は small Go generator 方式にする | 採用 |
@@ -325,8 +325,8 @@
 | [d3-d4-split-boundary](2026-11-30-d3-d4-split-boundary.md) | D-3 README 最終化と D-4 module 配置整理の分割境界 | 採用 |
 | [dist-guide-and-builtin-index](2026-11-30-dist-guide-and-builtin-index.md) | 配布版 guide は binary embedded resource、compiler-registered 索引は `gom info` に置く | 採用 |
 | [gom-info-canonical-formatting](2026-11-30-gom-info-canonical-formatting.md) | `gom info` の `.gomi` 出力は `gom fmt` の canonical form に合わせる | 採用 |
-| [gom-info-default-scope-unchanged](2026-11-30-gom-info-default-scope-unchanged.md) | `gom info` の新規 member private default は lowercase 単一名 value に限定したままにする | 採用 |
-| [gomi-type-export-visibility](2026-11-30-gomi-type-export-visibility.md) | `.gomi` 未記載の型は generated Go でも package-private にする | 採用（方針決定。実装は後続 lane） |
+| [gom-info-default-scope-unchanged](2026-11-30-gom-info-default-scope-unchanged.md) | `gom info` の新規 member private default は lowercase 単一名 value に限定したままにする（一部を [gomi-positive-only-regeneration](2026-12-17-gomi-positive-only-regeneration.md) で置き換え） | 採用 |
+| [gomi-type-export-visibility](2026-11-30-gomi-type-export-visibility.md) | `.gomi` 未記載の型は generated Go でも package-private にする（一部を [gomi-positive-only-regeneration](2026-12-17-gomi-positive-only-regeneration.md) で置き換え） | 採用（方針決定。実装は後続 lane） |
 | [guide-dist-split](2026-11-30-guide-dist-split.md) | gom-agent-guide の配布対象と repo 専用記述の分離 | 採用 |
 | [invalid-variant-lazy-error](2026-11-30-invalid-variant-lazy-error.md) | invalid variant panic は遅延 format の error 値にする | 採用 |
 | [local-toolchain-bootstrap](2026-11-30-local-toolchain-bootstrap.md) | local development binary の toolchain bootstrap は source checkout replace にする | 採用（prototype 検証済み） |
@@ -451,5 +451,6 @@
 | [output-relative-line-path](2026-12-16-output-relative-line-path.md) | generated Go の `//line` path を generated file 基準の relative path にする | 採用（wave102 lane A実装、[検証](../sketch/2026-12-16-wave102-lane-a-linepath-verify.md)） |
 | [test-extern-override-visibility](2026-12-16-test-extern-override-visibility.md) | `_test.gom`のextern overrideはtest-only参照へ限定する | 採用（wave105 lane G実装、[検証](../sketch/2026-12-16-wave105-lane-g-test-extern-visibility-verify.md)） |
 | [test-helper-assertions](2026-12-16-test-helper-assertions.md) | `@test` helper内のassertionとtest context伝播 | 採用（wave102 lane F1実装、[検証](../sketch/2026-12-16-wave102-lane-f1-test-helper-assert-verify.md)） |
+| [gomi-positive-only-regeneration](2026-12-17-gomi-positive-only-regeneration.md) | `.gomi` の再生成は公開集合を保存する positive-only に寄せる | draft |
 | [ref-as-ptr](2026-12-17-ref-as-ptr.md) | `Ref.as_ptr`: `Ref` から `Ptr` への明示的な共有変換 | 採用 |
 <!-- END GENERATED -->
