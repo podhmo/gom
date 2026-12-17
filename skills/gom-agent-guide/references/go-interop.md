@@ -285,6 +285,13 @@ contract. Passing a `Ptr` to an `any`/`Go.Any`
 parameter is verbatim — `Ptr.new ()` + an annotation is the
 `errors.As` target shape.
 
+`Ref.as_ptr r` is the explicit one-way bridge from a Gom mutable
+cell to this pointer surface. It is an identity conversion, not a
+copy: use it when a Go `*T` API must write through the same cell,
+and keep using `Ref.get`/`Ref.set` for the Gom-side view. It does
+not make `Ref` implicitly assignable to `Ptr`, and there is no
+reverse `Ptr` → `Ref` conversion.
+
 ## `Go.Any` extraction
 
 ```gom

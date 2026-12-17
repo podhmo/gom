@@ -19,3 +19,10 @@ func RefGet[T any](r *T) T { return *r }
 
 // RefSet writes v into the cell — `Ref.set r v`.
 func RefSet[T any](r *T, v T) { *r = v }
+
+// RefAsPtr shares the cell as a pointer — `Ref.as_ptr r`. The
+// conversion is the identity: writes through either view reach the
+// same cell.
+//
+//go:fix inline
+func RefAsPtr[T any](r *T) *T { return r }

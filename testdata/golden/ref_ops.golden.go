@@ -35,3 +35,38 @@ func swap(a, b *int64) struct{} {
 	return struct{}{}
 //line ref_ops.gom:11
 }
+
+//line ref_ops.gom:17
+func shared(_ struct{}) int64 {
+//line ref_ops.gom:18
+	r := rt.RefNew[int64](1)
+//line ref_ops.gom:19
+	p := rt.RefAsPtr[int64](r)
+//line ref_ops.gom:20
+	rt.PtrSet[int64](p, 3)
+//line ref_ops.gom:21
+	return rt.RefGet[int64](r)
+//line ref_ops.gom:17
+}
+
+//line ref_ops.gom:24
+func shareGeneric[A any](r *A) *A {
+//line ref_ops.gom:24
+	return rt.RefAsPtr[A](r)
+//line ref_ops.gom:24
+}
+
+//line ref_ops.gom:26
+func asValue(_ struct{}) int64 {
+//line ref_ops.gom:27
+	r := rt.RefNew[int64](1)
+//line ref_ops.gom:28
+	c := rt.RefAsPtr[int64]
+//line ref_ops.gom:29
+	p := c(r)
+//line ref_ops.gom:30
+	rt.PtrSet[int64](p, 4)
+//line ref_ops.gom:31
+	return rt.RefGet[int64](r)
+//line ref_ops.gom:26
+}

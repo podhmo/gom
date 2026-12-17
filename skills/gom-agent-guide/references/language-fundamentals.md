@@ -472,6 +472,9 @@ Their important semantic constraints are:
   ADT elements have no zero value, so `Array.make n init` copies the
   supplied initial value into every slot.
 - **`Ref a`** is the mutable cell: always initialized, no nil form.
+  `Ref.as_ptr r` explicitly shares the same cell as `Ptr a` for a Go
+  `*T` boundary; writes through either view reach the cell. There is
+  no implicit `Ref` → `Ptr` conversion and no reverse conversion.
 
 Some cross-layer conversions are compiler-registered for the same
 layering reason and do not appear in `.gomi`: `List.view`,
