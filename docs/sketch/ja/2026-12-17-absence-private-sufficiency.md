@@ -197,6 +197,31 @@ generated Go の parse/typecheck は、compiler inventory の oracle/integration
 - lowercase の Go method emit を implementation-only で許すか。用途は same-package の handwritten Go interface との混在に限定され、現行は handwritten Go shim で回避できる
 - `.gomi` から外した `@method` が generated Go method を export し続ける現行挙動を、仕様として固定するか warning にするか
 
+## セカンドオピニオンの評価(2026-12-17 追記)
+
+別系統のレビューで「#733/#738 の方向を採用し、`.gomi` は公開契約だけを記述し、`gom info` の再生成は公開集合を保存する、を正式な設計判断にする」という提案があった。内容は本メモの方向と大部分で一致するが、事実関係の修正が要る点と、トレードオフが隠れている点がある。
+
+### 同意できる点
+
+1. `.gomi` positive contract に固定し、`pub` / case visibility / `@private` を導入しない — probe 結果と一致する
+2. 「公開契約に影響しない内部リファクタリングでは `.gomi` に一切差分が生じない」を原則にする — positive-only regeneration の success criterion として明確でよい。ただし適用範囲は implementation-only の変更であり、公開関数のシグネチャ変更や abstract/transparent の切替は公開契約の変更なので `.gomi` に現れて当然である
+3. private claim の段階的廃止(読み込み継続 → 新規生成停止 → explicit migration → API 同一性検査) — 本メモの無断削除禁止と整合し、終着点まで決めるならこの形が自然である
+4. `gom api impact` の発想、つまり仮の `.gomi` で consumer を再型検査して影響を調べる方式 — reverse-reference の文字列検索より強く、abstract 化の影響(field access / record construction の壊れ)まで取れる。`.gomi` が oracle であることを活かす Gom 独自の開発体験になりうる、提案中で最も価値が高いアイデアだと考える
+5. Go surface を独立した問題として分離し、lowercase method と強い隠蔽を保留する — 本メモと一致する
+
+### 批判・見落とし
+
+1. **事実関係: 「自動公開」は部分的にはすでに廃止済みである**。現行 `gom info` は、公開宣言にも private claim にもない新規 lowercase `fn` / 単一名 `let` を private 側へ置く(decisions 2026-11-29/2026-11-30)。残る gap は型宣言・複数名 `let`・初回の maximal seed だけである。「廃止」ではなく「残り 3 経路を塞ぐ」が正確な作業量である
+2. **型の private default には既存 decision で明示的に先送りされた難しさがある**。公開 signature が参照する型を隠すと interface が壊れるので、closure 解析が要る。オピニオンの「非公開型が必要になったら診断を出して更新を止める」はこの closure 問題への一つの答えだが、その代償として author が公開連鎖を手で辿る運用負荷が生じる。採用するなら 2026-11-30 の decision を supersede する形で、このトレードオフを明示すべきである
+3. **初回公開集合を空にするのは破壊的な UX 変更である**。新規プロジェクトで `.gomi` が空だと cross-package からは何も見えず、tutorial とオンボーディング導線の再設計が必要になる。`--all` で全部出せるなら実害は小さいかもしれないが、「空が default」にするかは別途検証が要る
+4. **CLI 再編は breaking change である**。現行の bare `gom info` は `.gomi` を再生成して書き込むのが default の動作である。read-only 表示に変えると、selfish の `make verify-gom` のような既存の再生成導線が全て壊れる。flag 追加ではなく意味の入れ替えなので、移行期間または新サブコマンド名が必要である
+5. **「`.gomi` は公開契約だけを記述する」はやや強すぎる**。`.gomi` は importer の型検査 oracle でもある。Gom consumer については visibility と oracle は一致するが、selfish#52 のように「Go interop のため method 契約が必要だが、人には見せたくない」ケースでは両者が分かれる。positive-only 原則を取る以上、そのような method は「書けば公開される」か「書かなければ Gom 側の interface satisfaction が壊れる」の二者択一になる。この帰結を受け入れるのか、method 契約に oracle-only の区別を設けるのかは、オピニオンが触れていない論点である
+6. **impact 分析は workspace 内の consumer しか見えない**。module proxy 経由の外部 consumer は原理的に未知であり、library 用途では「No affected consumers」は既知 consumer に限る保証である。オピニオンも注意書きしているが、合格条件にするならスコープを明記すべきである
+
+### 総評
+
+方向性は同意できるし、特に positive-only regeneration を「内部リファクタで `.gomi` が無変更」という検査可能な原則に落とした点と、仮 `.gomi` 再型検査の impact 分析は採用価値が高い。ただし decision 化するなら、上記 1-5 の事実修正とトレードオフを decision 本文に織り込むべきである。特に 2(型の closure)と 5(oracle との分離)は、一文の原則では隠れてしまう設計上の中核である。
+
 ## 関連
 
 - [公開シンボル制御を模索する](2026-12-17-visibility-control-exploration.md)
