@@ -13,7 +13,8 @@
 - `.gomi` がない初回 draft は、全トップレベル定義を公開する maximal seed
 - 再生成では新規 `fn` / 単一名 `let` は private claim になるが、**型宣言と複数名 `let` は公開面へ出る**
 - 一度 `.gomi` に入った public member は、helper だったとしても explicit public intent として残る
-- `.gomi` にない宣言は generated Go でも小文字始まりになる。ただし public record の field は generated Go では exported field であり、abstract type も Go 側の表現隠蔽にはならない
+- `.gomi` にない宣言の package-level Go symbol は generated Go でも小文字始まりになる。ただし `@method` implementation は generated Go method として exported に残ることがあり、public record の field も exported field である。abstract type も Go 側の表現隠蔽にはならない
+- `.gomi` は visibility list であると同時に Gom importer の型情報 oracle なので、method を外すと generated Go method が残っていても Gom consumer 側の interface satisfaction を壊しうる
 
 したがって、主な問題は「言語の公開規則」そのものより、
 
@@ -31,7 +32,7 @@ spec 5 章・7 章の現行モデルは次の通り（[spec](../../spec.md)）�
 
 | 対象 | Gom の公開規則 | generated Go |
 | --- | --- | --- |
-| `fn` / `let` | `.gomi` に書いたものだけ公開 | 公開なら PascalCase export、未記載なら lowercase private |
+| `fn` / `let` | `.gomi` に書いたものだけ公開 | package-level symbol は公開なら PascalCase export、未記載なら lowercase private。ただし `@method` implementation の Go method は `.gomi` から外れても export されうる |
 | 型 | `.gomi` に書いたものだけ公開 | 公開なら exported type、未記載なら package-private type |
 | transparent sum | constructor まで `.gomi` に書くと公開 | variant struct も exported |
 | abstract sum | 型名だけ公開 | variant struct は package-private |
@@ -142,6 +143,21 @@ type FakeTransport = { w: io.Writer, marker: Bool }
 `FakeTransport` は test helper 的な内部型に見えるが、型は private default の対象外なので、再生成をそのまま commit すると公開 API に入る。これは wave66 で「型を private default にするには type reference closure が要る」と保留された問題が、実アプリでそのまま現れた例である。
 
 なお、今回の probe で使った current main には W0007/E0006 の hidden type reference 解析がすでに入っている。wave66 当時の技術的障害は一部解消されているので、型の private default は再評価できる状態になっている。
+
+### selfish #52: privatize は tool と build だけでは完結しなかった例
+
+[selfish#52](https://github.com/podhmo/selfish/pull/52) の「公開面を整理する」では、実際に `.gomi` を狭めたうえで、作業が tool と build だけでは完結しなかったと報告されている。`gom info -o -` は private claim を含む draft を出し、`gom check` / `gom build` / `gom test` は変更後の整合を検査できた。一方、次は人手の読解が必要だった。
+
+- public member の逆参照ツールがなく、package 外利用を grep と読解で追った
+- `gom info` は外部 package の alias spelling を保持しない。意味が同じでも、公開面で意図した名前かどうかは diff を読んで判断した
+- 「使えるが公開意図がないもの」と「旧 Go API として意図的に公開していたもの」の区別は tool 出力にない
+- `.gomi` の private claim は Gom の公開面を隠すが、implementation に残った `@method` は generated Go method を export し続ける。generated Go を見ないと全体の export surface が分からない
+- selfish の abstract `App` では `@method` 公開との組み合わせが E0420 になり、ordinary function signature への書き換えが必要だった
+- `UnmarshalText` / `MarshalText` を private claim 側へ移すと、generated Go method が残っていても importer 側の型検査で interface satisfaction を失い E0401 になった。Go interface 経由で使う method は `.gomi` の公開面へ残す必要がある
+
+最後の 2 点は重要である。`.gomi` は単なる generated Go export list ではなく、**Gom importer へ供給する型情報の oracle** でもある。逆に generated Go method は `@method` implementation から物理的に生えるため、`.gomi` だけを見ても Go surface は決まらない。privatize は「compile が通るまで減らす」作業ではなく、Gom consumer・Go consumer・Go interface satisfaction・旧 API 互換意図を別々に確認する semantic operation だった。
+
+また、method を `.gomi` へ公開すると package-level function と Go method の両方が見える。Go interface のために method だけを公開する指定は現状ない。これは「公開する/しない」の boolean だけでは表せない公開面設計の例である。
 
 ### goparser: private claim が公開面を埋める例
 
@@ -259,6 +275,8 @@ Go のように uppercase export / lowercase unexported とする案は、すで
 - implementation-only members（candidate/hidden）
 - private claim の状態（active/stale/contradictory）
 - generated Go の exported names
+- `@method` から生える Go method 名と package-level function の有無
+- Go interface satisfaction に関わる method かどうか
 - exported record fields / variant constructors
 
 現状でも `gom dump -phase=emit` は emitted package-scope names を出す。probe では次が見えた。
@@ -282,6 +300,7 @@ committed `.gomi` どうし、または git baseline と working tree の public
 - transparent → abstract / abstract → transparent
 - type exported / unexported
 - generated Go exported name added / removed
+- Go method / package-level function の surface added / removed
 - record field exposure added / removed
 - private claim noise（public surface ではない）
 
@@ -308,7 +327,7 @@ MoonBit の `moon ide analyze` には public API ごとの dependent 内 usage c
 - publish library では外部 consumer を見えないので、zero-use は証拠であって判定ではない
 - Go consumer の利用は `.gomi` を通らないので、Gom usage と Go usage を分ける必要がある
 
-これは second phase でよい。まず surface report / diff の方が小さい。
+selfish#52 では逆参照の欠如が主要な手作業だった。したがって full usage analysis までは後回しにできても、package 内の公開 member から参照元 file/line へ引ける粗い reverse-reference index は surface report と同じくらい優先度が高い。初版は型精度を下げた syntactic scan でも、privatize の候補出しには役立つ。
 
 ## 方向 3: 言語機構を変えずに決める運用
 
@@ -323,9 +342,10 @@ MoonBit の `moon ide analyze` には public API ごとの dependent 内 usage c
 5. library package のトップレベルで複数名 `let` を避ける。どうしても使うなら member ごとの visibility を review する
 6. transparent/abstract を API design として決める。consumer に construct/match させたいときだけ transparent にする
 7. `.gomi` または record/type を変えた PR では、`go doc -all <pkg>` か `gom dump -phase=emit` の公開面も確認する
-8. Go consumer に invariant まで強制したい場合は、abstract `.gomi` に頼らず、generated packageを internal 側へ置いて handwritten Go facade/adapterを公開する
-9. test のためだけに公開しない。同じ package の `_test.gom` は `.gomi` にない定義も呼べる
-10. `*.gomi` への変更は CODEOWNERS か review checklist で API owner review にする
+8. method を private 側へ移す前に、Go interface satisfaction と package 外からの利用を確認する。generated Go method が残っていても、`.gomi` から外すと Gom importer 側の型情報は失われる
+9. Go consumer に invariant まで強制したい場合は、abstract `.gomi` に頼らず、generated packageを internal 側へ置いて handwritten Go facade/adapterを公開する
+10. test のためだけに公開しない。同じ package の `_test.gom` は `.gomi` にない定義も呼べる
+11. `*.gomi` への変更は CODEOWNERS か review checklist で API owner review にする
 
 ### regeneration workflow を選ぶ場合
 
@@ -349,15 +369,15 @@ MoonBit の `moon ide analyze` には public API ごとの dependent 内 usage c
 | generated Go opacity | 表現漏れのみ | なし | 高 | JSON/tags/1-field representation |
 | surface report | 直接は減らないが気づける | なし | 小〜中 | output design が要る |
 | API diff gate | 高い（review経由） | なし | 中 | noisy diff の分類が前提 |
-| usage analysis | 中 | なし | 高 | 外部 consumer が見えない |
+| usage / reverse-reference analysis | 高い（privatize 判断を支援） | なし | 中〜高 | 外部 consumer・Go consumer が見えない |
 | curated workflow | 中〜高 | 増える | なし | 人の運用に依存する |
 
 ## 提案する次の一手
 
 まず言語仕様を大きく変えるより、次の順で検証するのがよい。
 
-1. **運用規約を先に書く**: application layer では curated positive interface workflow を使う。特に「`gom info` の出力をそのまま commit しない」「内部型は durable claim」「Go surface も見る」を明文化する
-2. **surface report prototype**: public/hidden/candidate と generated Go export が見える最小 JSON を作る
+1. **運用規約を先に書く**: application layer では curated positive interface workflow を使う。特に「`gom info` の出力をそのまま commit しない」「内部型は durable claim」「Go surface と Go interface method も見る」を明文化する
+2. **surface report + reverse-reference prototype**: public/hidden/candidate、generated Go export、`@method` surface、参照元 file/line が見える最小 JSON を作る。selfish#52 が示すように、surface 一覧だけでは privatize の判断材料が足りない
 3. **positive-interface regeneration prototype**: `gom info --private-default` のような opt-in flag で試し、selfish と goparser に適用して diffを比較する
 4. **API diff gate prototype**: public surface の追加/削除/transparent変更だけを分類し、private claim noiseと分ける
 5. Go opacity が本当に必要な事例を集めてから、representation mode を設計する。それまでは adapter/facade を正規 workaround とする
@@ -370,6 +390,8 @@ MoonBit の `moon ide analyze` には public API ごとの dependent 内 usage c
 - 既存 `//gom:private` を永久に読むだけにするか、deprecated migration 期間を設けるか
 - candidate report を diagnostics、stdout artifact、別ファイルのどれにするか
 - `.gomi` の public declaration と generated Go exported surface の差をどこまで 1 つの API diff に統合するか
+- Go interface satisfaction のための method を、package-level function と分けて公開する手段が要るか
+- `@method` implementation が残っているときの「Gom consumer には見せないが generated Go method は export される」状態を許容設計とみなすか、warning/制御対象にするか
 - abstract record の Go field exposure を「仕様どおりの FFI リスク」として document 強化で止めるか、opt-in opacity を設けるか
 
 ## 関連
