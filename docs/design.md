@@ -94,7 +94,7 @@
 
 1. **評価順序の ANF 正規化**: 全部分式を評価順の束縛列（ANF）へ変換済みとする（ラベル付き引数のソース順評価→宣言順渡し、`_` プレースホルダの先行評価、`select` 腕、パイプ展開を含む）。
 2. **Arity と呼び出し規約の分類**: 全適用を「既知関数の飽和呼び出し」「部分適用（生成クロージャ明示）」「未知関数値への残余 arity 呼び出し」「Go 関数呼び出し」に分類済みとする。
-3. **Go 境界変換の明示化**: `(T, error)` → `Result`、数値幅変換、`any` ボックス化、スライスコピー、interface 代入をすべて明示ノード化する。Go 戻り値数は、0 個を `GoResultsNone`（discard 文 + 明示 `Unit` 値、[decision](decisions/2026-11-03-void-go-call-results.md)）、3 個以上を `GoResultsNary`（タプル物質化）および `GoResultsTupErr`（末尾 `error` → `Result Tuple GoError`、要素別変換は `ResultFromGo.ElemConv` が保持、[decision](decisions/2026-11-18-nary-go-results.md)）として 1・2 戻り値と明確に区別する。
+3. **Go 境界変換の明示化**: `(T, error)` → `Result`、数値幅変換、`any` ボックス化、スライスコピー、interface 代入をすべて明示ノード化する。Go 戻り値数は、0 個を `GoResultsNone`（discard 文 + 明示 `Unit` 値、[decision](decisions/2026-11-03-void-go-call-results.md)）、3 個以上を `GoResultsNary`（タプル物質化）および `GoResultsTupErr`（末尾 `error` → `Result (T, U, ...) GoError`、要素別変換は `ResultFromGo.ElemConv` が保持、[decision](decisions/2026-11-18-nary-go-results.md)）として 1・2 戻り値と明確に区別する。
 4. **パターンマッチの決定木化**: 表層パターンを完全消去し、Go 由来不正値に対する `default` panic 分岐も明示する。
 5. **脱出境界の明示**: `try` は最内の利用者関数境界、`|?>` は `lower` が導入するパイプ局所クロージャ境界への脱出ノードとする（unguarded `try` を含むパイプの区間分割融合は §4.6）。
 6. **多相定義の単相化と関数値分離**: 多相定義と実行時関数値を区別し、値参照箇所では型引数具体化とアダプタ生成を確定する（[function-value-representation](decisions/2026-11-02-function-value-representation.md)、[function-representation](decisions/2026-11-01-function-representation.md)）。ADT コンストラクタの具体化型引数はノード結果型 `Typ` の終端 `Con.Args` を唯一の正とし、別個の `TypeArgs` フィールドは持たない（[ctor-typeargs-removed](decisions/2026-11-19-ctor-typeargs-removed.md)）。
@@ -139,7 +139,7 @@ call transfer(t2, t3, t1)
 **外部 `go` ツール起動規約**:
 - `gom build`: 外部起動は opt-in とし、`-go` で出力ディレクトリ単位の `go build`、`-vet` で `go vet` を実行（併用可）して出力を上記 fold で逆写像する（[cli-gotool-invocation](decisions/2026-11-17-cli-gotool-invocation.md)、[build-vet-flag](decisions/2026-11-18-build-vet-flag.md)）。
 - `gom test`: `go test -json` のビルドエラーおよび panic スタックを同経路で畳み込む。
-- `gom run`: 子プロセスの終了コードを透過返却するため `go run` は使わず、一時バイナリへ `go build`（リンク失敗のみ同 fold を適用）して直接起動する（[gom-run](decisions/2026-11-18-gom-run.md)）。stderr は通常どおりストリーミングし、終了時に panic / fatal 塊のみ `RenderStackInPlace` で `.gom` 位置へ補正する（[decision](decisions/2026-12-03-runtime-panic-position-display.md)）。`go.mod` 非存在ディレクトリでは `gom.local/scratch` を module path とする起動スコープの一時 `go.mod` を `O_EXCL` で作成・終了時削除し、ツールチェーン依存は release build info / ソース checkout / `GOM_TOOLCHAIN_ROOT` から解決する（専用キャッシュなし、[module-external-run-init](decisions/2026-11-27-module-external-run-init.md)）。
+- `gom run`: 子プロセスの終了コードを透過返却するため `go run` は使わず、一時バイナリへ `go build`（リンク失敗のみ同 fold を適用）して直接起動する（[gom-run](decisions/2026-11-18-gom-run.md)）。stderr は通常どおりストリーミングし、終了時に panic / fatal 塊のみ `RenderStackInPlace` で `.gom` 位置へ補正する（[decision](decisions/2026-12-03-runtime-panic-position-display.md)）。`go.mod` 非存在ディレクトリでは `GOWORK=off` で workspace 解決を無効化し、`gom.local/scratch` を module path とする起動スコープの一時 `go.mod` を `O_EXCL` で作成・終了時削除する（同ディレクトリに利用者所有の `go.work` がある場合は拒否）。ツールチェーン依存は release build info / ソース checkout / `GOM_TOOLCHAIN_ROOT` から解決する（専用キャッシュなし、[module-external-run-init](decisions/2026-11-27-module-external-run-init.md)）。
 
 ### 2.3 診断の内部表現
 
@@ -203,12 +203,14 @@ call transfer(t2, t3, t1)
 
 ## 3. ディレクトリ構成
 
+コンパイラ本体・生成物・検証基盤に関わる構成を次に示す（README、TODO archive、CI / エージェント設定等のリポジトリメタデータは対象外）。
+
 ```
 gom/
 ├── go.mod
 ├── AGENTS.md / CLAUDE.md
 ├── TODO.md
-├── cmd/gom/          CLI（build, check, test, run, dump, fmt, fix, info, explain, schema）
+├── cmd/gom/          CLI driver（build, check, dump, test, run, fmt, fix, info, guide, init, list, explain, schema, inspect, version。`gomi` は `info` への rename 通知のみ）。module-local 依存展開・並列スケジュール・永続 build cache・`.gomi` 再生成オーケストレーションを持つ
 ├── internal/
 │   ├── syntax/       字句解析・構文解析・表層 AST（trivia・Layout 保持）
 │   ├── format/       gom fmt（Wadler 流プリティプリンタ）
@@ -224,7 +226,7 @@ gom/
 │   ├── lower/        脱糖、決定木コンパイル、arity 解析、末尾再帰変換、テスト分離
 │   ├── codegen/      Core IR → 生成 Go ソース（DPS、ADT、_test.go、hybrid emission）
 │   ├── diag/         診断型、JSON / text レンダラ、エラーコード表、JSON Schema
-│   ├── build/        パッケージグラフ、増分キャッシュ、go build / go vet / go test 連携
+│   ├── build/        単一パッケージ単位のコンパイルパイプライン、SourceMap / Go 位置逆引き、go build / go vet / go test 起動プリミティブ
 │   ├── eval/         意味論オラクルの tree-walking 評価器（§7。v1 では `gom eval` / REPL 非公開 — [decision](decisions/2026-12-04-eval-repl-not-public-v1.md)）
 │   ├── gomtest/      testdata 配下のファイルベーステストハーネス
 │   ├── gomgen/       grammar.ebnf からのランダム .gom 生成器（fuzz シード・プロパティテスト用）
@@ -233,12 +235,13 @@ gom/
 │   ├── treedump/     `gom dump` 各フェーズ IR 表示
 │   ├── stdlib/       埋め込み .gomi からの組み込みモジュール表配線（gomstd.Apply）＋手書き builtin 表（`Chan`/`Task` — [decision](decisions/2026-11-04-builtin-chan-task-rt.md)）
 │   └── tool/         リポジトリ保守ツール（同期ジェネレータ、tutorialsite 等）
-├── rt/               生成コードが import するランタイム補助（Tuple、Task、Scope、panic reporting、Shape、アサーション等）。stdlib 非依存の葉パッケージ
+├── rt/               生成コードが import するランタイム補助（Tuple、Task、Scope、panic reporting、Shape、アサーション等）。生成コードから import するため `internal/` の外に置く stdlib 非依存の葉パッケージ（Go 標準 `runtime` との衝突を避ける命名）
+├── spec/             ツールチェーンの暗黙状態機械を写した Quint モデル（`buildcache.qnt`）
 ├── bench/            生成コード対手書き Go のローカル比較ベンチマーク（`scripts/bench-generated.sh` で再生成計測、`scripts/bench-ratio.py` で比率算出。CI 閾値判定なし — [decision](decisions/2026-11-29-generated-code-bench-pairs.md)）
-├── stdlib/           Gom 実装の標準ライブラリ（list, option, result, cmp, str）。各パッケージに .gomi と手書き Go 表現 types.go、コミット済み生成物 .go / __internal_test.go、手書き bench_test.go（[decision](decisions/2026-11-05-generated-code-benchmark-harness.md)）を配置
+├── stdlib/           Gom 実装の標準ライブラリ（list, option, result, cmp, str）。各パッケージは公開面 .gomi・Gom 実装 .gom・コミット済み生成物 .go を持ち、テスト宣言があるパッケージは生成物の internal test ファイルもコミットする。手書きの Go 表現・裏付け・bench/boundary test も対象パッケージ内に置く（[decision](decisions/2026-11-05-generated-code-benchmark-harness.md)）
 ├── editor/           エディタ連携（Emacs モード、tree-sitter HTML 出力）
 ├── tree-sitter-gom/  tree-sitter 文法と共有 highlight query
-├── examples/         実用ユースケース（gist-cli — §7）および公開ライブラリ/利用側/生成物配置の参照構成 `module-layout`（[decision](decisions/2026-12-02-v010-project-template-and-module-layout.md)）
+├── examples/         実用ユースケース（gist-cli / linkcheck / rgrep — §7）および公開ライブラリ/利用側/生成物配置の参照構成 `module-layout`（[decision](decisions/2026-12-02-v010-project-template-and-module-layout.md)）
 ├── tutorial/         実行可能チュートリアル（§7）。`tutorial/_site/` は非コミット、公開 Pages は main 由来の latest-only 構成（[decision](decisions/2026-12-02-public-docs-latest-only.md)）
 ├── experiments/      設計検証用スクラッチ
 ├── skills/           エージェント向けスキル（gom-agent-guide 等。規範と落とし穴のみ記述し、API 一覧は `gom list` / `gom info` 照会を正とする — [decision](decisions/2026-11-27-agent-skill-tool-inventory.md)）
@@ -251,16 +254,18 @@ gom/
 │   ├── gocall/       Go から Gom 生成 API を呼ぶ E2E フィクスチャ
 │   ├── goiface/      goimport・境界テストの Go 側フィクスチャ
 │   ├── multifile/    複数 .gom パッケージ + .gomi import の E2E フィクスチャ
+│   ├── collide/      同名 Go package/type の import path 同一性フィクスチャ
+│   ├── mutiface/     `//gom:mutable` 付き抽象型を公開する `.gomi` フィクスチャ
 │   ├── realworld/    実用規模 package main 群（check → build → go build → run）
 │   ├── sumtype/      go-check-sumtype カナリア（nonexhaustive の継続的失敗を検証）
 │   └── voidhost/     0 戻り値 Go 呼び出しのホスト側フィクスチャ
-└── docs/             spec.md, design.md, open-questions.md, implementation-gaps.md, error-codes.md, grammar.ebnf, decisions/, problems/, sketch/
+└── docs/             spec.md, design.md, why.md, open-questions.md / open-questions-archive.md, implementation-gaps.md / implementation-gaps-archive.md, error-codes.md, grammar.ebnf, ja/, decisions/, problems/, sketch/
 ```
 
 **依存制約**:
-- コンパイラ内部はパイプライン順の単方向依存（`syntax` → `resolve` → `check` → `pattern` → `lower` → `codegen`）とし、`diag`・`types` を共通基盤、`build` をオーケストレータ、`cmd/gom` を薄い CLI 層とする。
+- コンパイラ内部はパイプライン順の単方向依存（`syntax` → `resolve` → `check` → `pattern` → `lower` → `codegen`）とし、`diag`・`types` を共通基盤とする。`internal/build` は単一パッケージのパイプライン実行と外部 Go ツール起動プリミティブを担い、複数パッケージの依存グラフ・並列スケジュール・永続キャッシュは driver 責務として `cmd/gom` に置く（[decision](decisions/2026-11-18-incremental-build-cache.md)）。
 - Go 境界ヘルパ（`result.FromGo` / `result.FromErr` / `result.AssertOk` / `option.FromGo`）は対象 `stdlib` パッケージ側に置き、`rt` は `stdlib` 非依存の葉に保つ（生成 `stdlib` 自身が `rt` を import 可能）。
-- `stdlib` パッケージ間依存は DAG に固定する（`result` ← `option` ← `list` ← `cmp`。`str` の byte 操作面はコンパイラ組み込みにせず `@extern` の薄い Go 実装で供給、[decision](decisions/2026-11-26-string-byte-surface.md)）。組み込みモジュール参照（`List.map` 等）は `internal/stdlib` が `.gomi` を単回コンパイルして構築したメンバ表で解決し、公開名を `build.Options.Exports` → `core.Decl.Exported` へ渡す（[stdlib-packaging](decisions/2026-11-03-stdlib-packaging.md)）。DAG 逆方向の層変換メンバ（`Result.to_option`・`Result.sequence`・`Option.to_list`）は下層 `.gomi` に置けないため、`internal/stdlib` の `conversionModules` で下層モジュールのメンバ表へ手組み追記し、`builtinMember.pkg` 上書きで上層の手書き Go 実装（`option.ResultToOption` / `list.ResultSequence` / `list.OptionToList`、`Array.to_list` → `list.ArrayFreeze` と同型）へ転送する（[stdlib-conv-placement](decisions/2026-11-18-stdlib-conv-placement.md)）。
+- `stdlib` パッケージ間依存は DAG に固定する（import 辺は `option`→`result`、`list`→`option`/`result`、`cmp`→`list`/`option`/`result`、`str`→`list`/`option`。`str` の byte 操作面はコンパイラ組み込みにせず `@extern` の薄い Go 実装で供給、[decision](decisions/2026-11-26-string-byte-surface.md)）。組み込みモジュール参照（`List.map` 等）は `internal/stdlib` が `.gomi` を単回コンパイルして構築したメンバ表で解決し、公開名を `build.Options.Exports` → `core.Decl.Exported` へ渡す（[stdlib-packaging](decisions/2026-11-03-stdlib-packaging.md)）。DAG 逆方向の層変換メンバ（`Result.to_option`・`Result.sequence`・`Option.to_list`）は下層 `.gomi` に置けないため、`internal/stdlib` の `conversionModules` で下層モジュールのメンバ表へ手組み追記し、`builtinMember.pkg` 上書きで上層の手書き Go 実装（`option.ResultToOption` / `list.ResultSequence` / `list.OptionToList`、`Array.to_list` → `list.ArrayFreeze` と同型）へ転送する（[stdlib-conv-placement](decisions/2026-11-18-stdlib-conv-placement.md)）。
 
 ---
 
@@ -283,19 +288,19 @@ func (o Option_Some[A]) isOption() A { return o.V0 }
 func (Option_None[A]) isOption() A   { var z A; return z }
 ```
 
-**組み込み `List`・`Result`**: sealed interface ではなく専用表現を用いる。`List a` はスライス `type List[A] []A`、`Result a e` は失敗し得る呼び出し規約のコスト最小化のため非公開 3 状態タグ付き `struct { state ResultTag; Value T; Error E }`（§4.6）とする（[value-representation](decisions/2026-11-01-value-representation.md)）。
+**組み込み `List`・`Result`**: sealed interface ではなく専用表現を用いる。`List a` はスライス `type List[A] []A`、`Result a e` は言語上は stdlib の sum type だが、Go 側では失敗し得る呼び出し規約のコスト最小化のため非公開 3 状態タグ付き `struct { state ResultTag; Value T; Error E }`（§4.6）とする（[value-representation](decisions/2026-11-01-value-representation.md)）。
 
-**タプル**: 要素数 $\le 8$ は `rt.TupleN[A, ...]`（フィールド `V0..Vn`）、9 要素以上は同一フィールド命名の匿名 `struct{ V0 A; ... }` とする（[decision](decisions/2026-11-24-wide-tuple-anon-struct.md)）。
+**タプル**: 要素数 ≤ 8 は `rt.TupleN[A, ...]`（フィールド `V0..Vn`）、9 要素以上は同一フィールド命名の匿名 `struct{ V0 A; ... }` とする（[decision](decisions/2026-11-24-wide-tuple-anon-struct.md)）。
 
 **レコードと単一フィールド newtype 表現**: 通常レコードは `type X struct{ F T; ... }` とするが、単一フィールドかつそのフィールド型が裸の型パラメータでないレコードは Go の defined type `type X F`（newtype 相当）とする（`type Box a = { item: a }` は Go が `type Box[A any] A` を拒否するため struct へフォールバック）。表現選択は `lower` の `singleField` が `check.DefinedField`（ローカル）と `TypeOracle.DefinedField`（インポート）から一元決定し、Core IR 上で射影を `core.FieldGet{Unwrap: true}`（`F(r)`）、構築・更新を `core.Conv{ConvNamed}`（`X(v)`）、等価/表示射影を `EqField`/`ShowField.Unwrap`（`F(v)`）に確定する（[decision](decisions/2026-11-21-record-single-field-defined-type.md)）。
 
 ### 4.2 パターン検査と決定木コンパイル
 
-**網羅性・冗長性検査**: 型付き AST に対し Maranget (2007) の usefulness アルゴリズム $U(P, q)$ を適用する。
-1. 網羅性: $U(P, \_)$ が真なら非網羅（**E0301**）とし、同一再帰で反例パターンを最大 5 件構築する。
-2. 冗長性: 各腕 $i$ について $U(P[0..i), p_i)$ が偽なら到達不能（**E0302**）とする。
+**網羅性・冗長性検査**: 型付き AST に対し Maranget (2007) の usefulness アルゴリズム U(P, q) を適用する。
+1. 網羅性: U(P, _) が真なら非網羅（**E0301**）とし、同一再帰で反例パターンを最大 5 件構築する。
+2. 冗長性: 各腕 i について U(P[0..i), p_i) が偽なら到達不能（**E0302**）とする。
 3. `Int` / `String` 等の無限コンストラクタ型は不完全シグネチャとしてデフォルト行列へ進める。
-4. ガード付き腕は恒真保証がないため、後続腕を被覆する行列 $P$ から除外して判定する。
+4. ガード付き腕は恒真保証がないため、後続腕を被覆する行列 P から除外して判定する。
 5. 安定なソース定義変数（`@extern let`・Go 変数を除く）に対する `match` 腕本体へ入る際、ルートコンストラクタの残余ドメインを字句スコープとして追跡し、入れ子 `match` の **E0301** に限りルート列のシグネチャのみをその残余ドメインへ絞り込む（ペイロード以降の再帰列と **E0302** は通常シグネチャを維持、[decision](decisions/2026-11-27-match-nested-narrowing.md)）。
 
 **決定木変換とコピー省略**: パターン行列を Maranget (2008) により決定木へコンパイルし、各分岐を `switch s := v.(type)` または値 `switch` として出力する（`default` は `rt.InvalidVariant` panic）。`codegen` は type switch の guard 変数を再代入せず直接参照し、単一参照の直接ペイロード射影を使用箇所へインライン展開する（複数参照されるペイロードは一時変数へ束縛し、評価順と参照回数を保存する）。
@@ -315,20 +320,20 @@ func (Option_None[A]) isOption() A   { var z A; return z }
 | 既知関数への過飽和適用 | 直接呼び出しの結果関数値へ残余引数を 1 引数ずつ逐次適用 |
 | 未知の関数値への適用 | カリー化呼び出し `f(x)(y)` |
 
-**正規関数値表現**: `types.Equal` が矢印鎖を平坦化して同一視（`Int -> Int -> Int` $\equiv$ `Int -> (Int -> Int)`）するため、実行時関数値は平坦化済み矢印鎖ごとに 1 引数関数をネストした完全カリー化型 `func(T1) func(T2) ... R` に統一する（[function-value-representation](decisions/2026-11-02-function-value-representation.md)）。直接値参照できるのは宣言 arity 1 の関数のみであり、宣言 arity $\ge 2$ の関数を値参照する箇所では最内矢印で宣言関数全体を起動する η アダプタを生成する（本体副作用の発火順序は不変）。
+**正規関数値表現**: `types.Equal` が矢印鎖を平坦化して同一視（`Int -> Int -> Int` ≡ `Int -> (Int -> Int)`）するため、実行時関数値は平坦化済み矢印鎖ごとに 1 引数関数をネストした完全カリー化型 `func(T1) func(T2) ... R` に統一する（[function-value-representation](decisions/2026-11-02-function-value-representation.md)）。直接値参照できるのは宣言 arity 1 の関数のみであり、宣言 arity ≥ 2 の関数を値参照する箇所では最内矢印で宣言関数全体を起動する η アダプタを生成する（本体副作用の発火順序は不変）。
 
-**高階関数仮引数の平坦化例外**（[flat-fn-params](decisions/2026-11-18-flat-fn-params.md)）: `Fold` 等の反復ごとのクロージャ確保を排除するため、宣言 `FuncDecl` の仮引数のうち矢印数 $k \ge 2$ の関数型は多引数型 `func(T1, ..., Tk) R` として出力する。飽和呼び出しは `CallFunc{FlatArity: k}`、正規カリー化値からの変換は `Uncurry`、値参照時の正規形復元は `curryEta` としてすべて Core IR で確定する（平坦仮引数への部分適用は残余引数到達まで呼び出し全体を遅延する）。
+**高階関数仮引数の平坦化例外**（[flat-fn-params](decisions/2026-11-18-flat-fn-params.md)）: `Fold` 等の反復ごとのクロージャ確保を排除するため、宣言 `FuncDecl` の仮引数のうち矢印数 k ≥ 2 の関数型は多引数型 `func(T1, ..., Tk) R` として出力する。飽和呼び出しは `CallFunc{FlatArity: k}`、正規カリー化値からの変換は `Uncurry`、値参照時の正規形復元は `curryEta` としてすべて Core IR で確定する（平坦仮引数への部分適用は残余引数到達まで呼び出し全体を遅延する）。
 
 ### 4.5 制御構造・再帰最適化・多相出力
 
 - **Go 呼び出し・プレースホルダ・ラベル・パイプ**: Go 呼び出しはタプルを介さず境界変換を伴う `pkg.F(a, b)` へ直接変換する。`_` プレースホルダは非 `_` 引数を一時変数へ正格評価したのち捕捉クロージャを生成する。ラベルは消去し一時変数で評価順を保って宣言順へ並べ替える。パイプ・関数合成は通常適用へ脱糖する（`>>` の値渡しのみクロージャ化）。
-- **`try e`**: `r := e` の `r.Tag()` で分岐し、`ResultTag_Err` は最内関数からの `return result.Err[...](r.Error)`、`ResultTag_Ok` は `r.Value` 継続、`default`（不正タグ 0 を含む）は `rt.InvalidVariant` panic とする。
+- **`try e`**: `r := e` の `r.Tag()` で分岐し、`result.ResultTagOk` は `r.Value` 継続、`result.ResultTagErr` は最内関数からの `return result.Err[...](r.Error)`、`default`（不正タグ 0 を含む）は `rt.InvalidVariant` panic とする。
 - **自己末尾再帰のループ化**: 型パラメータが恒等具体化（`TypeArgs` が宣言 `TypeParams` と位置ごとに一致）の自己末尾 `CallDirect` を、引数再代入 + `for` ループへ変換する（型引数置換を伴う呼び出しや相互再帰は通常再帰として出力）。入れ子の `Closure` または `Spawn` が捕捉し得る仮引数は、最終反復値の誤参照を防ぐためループ本体先頭でイテレーション別束縛へスナップショットコピーして参照を張り替える（`internal/lower/tail.go` `snapshotCapturedParams`、[problem](problems/2026-11-02-tailloop-param-capture.md)）。
 - **Modulo-cons 再帰の特殊化**（`internal/lower/consrec.go`、[decision](decisions/2026-11-18-cons-recursion-specialization.md)）: 分岐葉の末尾が `ListNew`（`[h..., ..rest]`）であり、(1) `rest` が同葉末尾の `let` で束縛された `Var`、(2) その右辺が宣言 arity・恒等具体化・非 `Adapter` の自己 `CallDirect`、(3) 葉内の同 `Var` 参照がその `..rest` の 1 箇所のみ、(4) 全先頭要素 atom が読み出し時点非依存（Go パッケージ変数等の再代入可能な読み出しを含まない）の 4 条件をすべて満たす場合、当該 `let` を除去して末尾を `TailCall{Prepend: heads}` に置換し `Func.ConsLoop` を立てる（不充足時は無診断で通常再帰に留まる）。`codegen` はループ前に蓄積スライス `var consN List` を宣言し、`Prepend` 付き `TailCall` では引数再代入前に `consN = append(consN, h...)`、基底葉では `consN = append(consN, tail...)` を出力する（素の `TailCall` との混在可。ANF が先頭要素の先行評価を固定するため構築順は再帰版と等価）。`@tailrec` 検査でもスタック非消費の `TailCall` に算入する。
 - **`@tailrec` 静的検査**（`internal/lower/tailrec.go`）: ファイル全体の `lower` と `markTailCalls` 実行後に検証する（ANF で `let` に落ちた非末尾呼び出しは自動的に除外。`Spawn` 内自己呼び出しは別スタック実行のため R2/R4 の違反にも R1 の根拠にも算入しない）。
   - **E0905** (R1, ファイル単位): ループ変換可能な自己末尾呼び出しが存在しない。
   - **E0902** (R2, ファイル単位): 未変換の自己 `CallDirect`（非 `Adapter`）が残存。
-  - **E0903** (R3, ファイル単位): `FuncRef` または宣言 arity $\ge 2$ の η アダプタ末端 `CallDirect{Adapter: true}` による関数値参照が存在（ゴルーチン外へ漏出し得るため `go` 内も免除なし）。
+  - **E0903** (R3, ファイル単位): `FuncRef` または宣言 arity ≥ 2 の η アダプタ末端 `CallDirect{Adapter: true}` による関数値参照が存在（ゴルーチン外へ漏出し得るため `go` 内も免除なし）。
   - **E0904** (R4, 単位全体の `CheckTailRecMutual`): 全ファイルの `FuncDecl`・`VarDecl` を頂点とする直接参照グラフの強連結成分（SCC）に自身以外の頂点が存在。辺は `CallDirect`・`FuncRef`・`VarDecl` 参照 `Var`（`CallFunc` 被呼出を含む）とするが、`VarDecl` 本体トップレベルの `CallDirect` はパッケージ初期化時の単発実行にすぎないため除外し、`VarDecl` 内の `Closure` 内呼び出しのみを辺とする（`FuncRef` と `Var` は位置を問わず辺とする）。
 - **ラムダ**: 不変変数を捕捉する Go 関数リテラルへ変換する（唯一の再束縛レジスタである末尾再帰ループ変数は上記スナップショットで保護）。
 - **多相宣言・多相 `let`・具体化サイクル・型変数漏出**:
@@ -339,11 +344,11 @@ func (Option_None[A]) isOption() A   { var z A; return z }
 
 ### 4.6 エラー伝播パイプ `|?>`
 
-`|?>` はパイプ外の後続処理を中断せず `Result` 値を返す式である（spec 9.2）。`lower` は連続チェーンを即時適用される `Unit` 引数の局所クロージャへ変換し、各段の失敗を**局所クロージャ境界からの早期リターン**と `rt.StepErr(step, err)`（`*rt.StepError{Step, Err}`：`Error()` は `"<step>: <message>"`、`Unwrap()` と `errors.As` に対応、[decision](decisions/2026-11-05-result-pipe-wrap-frame.md)）による自動ラップへ展開する。
+`|?>` はパイプ外の後続処理を中断せず `Result` 値を返す式である（spec 9.2）。`lower` は連続チェーンを即時適用される `Unit` 引数の局所クロージャへ変換し、各段の失敗を**局所クロージャ境界からの早期リターン**へ展開する。エラー型が組み込み `GoError` のときだけ、失敗したステップで 1 回だけ `rt.StepErr(step, err)`（`*rt.StepError{Step, Err}`：`Error()` は `"<step>: <message>"`、`Unwrap()` と `errors.As` に対応、[decision](decisions/2026-11-05-result-pipe-wrap-frame.md)）による自動ラップを挿入する。後続ステップは既存の `Err` を素通しし、最初の `|?>` より前の Go 呼び出しの失敗は包まない。
 
-既知の単項 Go `(T, error)` ステップと直接呼び出しは `EscapeCall` に融合し、中間の `Result` 構築を省く。任意の Gom 関数が返す `Result`（`stdlib/result` の `struct { state ResultTag; Value T; Error E }`、0=invalid / 1=Ok / 2=Err、構築は `result.Ok`/`result.Err`、判定は `r.Tag()`）は、不正タグ 0 を Ok 側へ素通りさせないよう必ず `default` panic を含む 3 分岐 `switch` で検査する。
+既知の単項 Go `(T, error)` ステップと直接呼び出しは `EscapeCall` に融合し、中間の `Result` 構築を省く。任意の Gom 関数・関数値が返す `Result`（`stdlib/result` の `struct { state ResultTag; Value T; Error E }`、0=invalid / 1=Ok / 2=Err、構築は `result.Ok`/`result.Err`、判定は `r.Tag()`）は、不正タグ 0 を Ok 側へ素通りさせないよう必ず `default` panic を含む 3 分岐 `switch` で検査する。
 
-ラムダに遮蔽されない明示 `try`（unguarded `try`）を含むチェーンは当該ステップを境界として区間分割する。`try` を含むステップは利用者関数側の列で評価して脱出先を保存し、前後の `try` 非含有区間をそれぞれ局所クロージャとして融合、区間境界は `Ok`/`Err` 決定木で接続する。unguarded ステップ自体が Go `(T, error)` 呼び出しの場合は、引数評価のみ利用者関数側に残し呼び出し本体を次区間の `EscapeCall` に融合する（ラムダ内 `try` はラムダ自身が境界となるため分割しない。[result-pipe-local-boundary](decisions/2026-11-03-result-pipe-local-boundary.md)、[pipe-try-segmented-fusion](decisions/2026-11-03-pipe-try-segmented-fusion.md)）。
+ラムダに遮蔽されない明示 `try`（unguarded `try`）を含むチェーンは当該ステップを境界として区間分割する。`try` を含むステップは利用者関数側の列で評価して脱出先を保存し、前後の `try` 非含有区間をそれぞれ局所クロージャとして融合、区間境界は `Ok`/`Err` 決定木で接続する。unguarded ステップ自体が Go `(T, error)` 呼び出しの場合は、引数評価のみ利用者関数側に残し呼び出し本体を次区間の `EscapeCall` に融合する（ラムダ内 `try` はラムダ自身が境界となるため分割せず、ラムダのみのチェーンは単一区間とする。[result-pipe-local-boundary](decisions/2026-11-03-result-pipe-local-boundary.md)、[pipe-try-segmented-fusion](decisions/2026-11-03-pipe-try-segmented-fusion.md)）。
 
 ```go
 b, err := os.ReadFile(path)
@@ -352,9 +357,9 @@ if err != nil {
 }
 r := parseToml(b)
 switch r.Tag() {
-case result.ResultTag_Ok:
+case result.ResultTagOk:
 	// r.Value で次段へ継続
-case result.ResultTag_Err:
+case result.ResultTagErr:
 	return result.Err[Config, error](rt.StepErr("parse_toml", r.Error))
 default:
 	panic(rt.InvalidVariant("result.Result", r))
@@ -363,15 +368,15 @@ default:
 
 ### 4.7 並行処理・外部裏付け検証・スコープ・Panic 観測
 
-**ゴルーチン・チャネル・`select`**: `go { e }` は `go func() { ... }()`、`Chan a` / `RecvChan a` / `SendChan a` は `chan A` / `<-chan A` / `chan<- A`、`Chan.recv` は `v, ok := <-ch` + `Option` 構築へ変換する。`select` 式は Core IR でチャネル式・送信値を評価順に束縛した上で宛先渡しの Go `select` 文へ 1:1 変換する。
+**ゴルーチン・チャネル・`select`**: `go { e }` は `go func() { ... }()`、`Chan a` / `RecvChan a` / `SendChan a` は `chan A` / `<-chan A` / `chan<- A`、`Chan.recv` は `v, ok := <-ch` + `Option` 構築へ変換する。`select` 式は Core IR でチャネル式・送信値を評価順に束縛した上で宛先渡しの Go `select` 文へ 1:1 変換し、束縛を使う receive arm では `case v, ok := <-ch:` から `option.FromGo(v, ok)` で腕の `Option` 束縛を作る。
 
 #### 4.7.0 `@extern` 裏付け検証 witness
 
-`@extern fn` および非 embed の `@extern let`（コンパイラ自身が裏付けを生成する `//gom:embed` は対象外）に対し、未使用宣言でも裏付け欠落やシグネチャ乖離を Go コンパイラに検出させるため、本体側出力へ型代入専用の空変数 witness（単相宣言はパッケージスコープの `var _ = ...`、多相宣言は生成ジェネリック関数内の `var _ = ...`）を出力する。witness 型は `fn` では宣言 arity + $k \ge 2$ 矢印仮引数平坦表現、`let` では正規値表現を用いる（[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)）。
+`@extern fn` および非 embed の `@extern let`（コンパイラ自身が裏付けを生成する `//gom:embed` は対象外）に対し、未使用宣言でも裏付け欠落やシグネチャ乖離を Go コンパイラに検出させるため、本体側出力へ型代入専用の空変数 witness（単相宣言はパッケージスコープの `var _ = ...`、多相宣言は生成ジェネリック関数内の `var _ = ...`）を出力する。witness 型は `fn` では宣言 arity + k ≥ 2 矢印仮引数平坦表現、`let` では正規値表現を用いる（[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)）。
 
 #### 4.7.1 `Scope`
 
-`Scope` はクリーンアップスタック `*rt.Scope`（終了時に逆順の個別 `defer` を登録実行しエラーを `errors.Join` で集約）に写像する。`run` / `defer` / `on_err` は `rt.Scope*`、`Result` を扱う `run_result` / `defer_err` は `result.Scope*` を呼ぶ。
+`Scope` はクリーンアップスタック `*rt.Scope`（終了時に逆順の個別 `defer` を登録実行しエラーを `errors.Join` で集約）に写像する。`run` / `defer` / `on_err` はそれぞれ `rt.ScopeRun` / `rt.ScopeDefer` / `rt.ScopeOnErr`、`Result` を扱う `run_result` / `defer_err` は `result.ScopeRunResult` / `result.ScopeDeferErr` を呼ぶ。本体終了・`try` 脱出・panic の区別は Go の関数境界と `defer` に任せる。
 
 **ネイティブ `defer` 最適化（SC-3）**（`internal/lower/scopedefer.go`、[decision](decisions/2026-11-22-sc3-native-defer.md)）: 本体関数が scope ハンドルを登録呼び出しの引数以外に逃がさない（クロージャ捕捉や他関数渡しがない）場合、`lower` で登録点を `core.Defer` ノードへ書き換え、呼び出し側を `f(rt.NewScope())` に置換する。`run_result` で `defer_err` / `on_err` を伴う場合は `Body.ResBind` で結果を変数束縛し、本体先頭にエラー集約用 `DeferErrFold` を配置する。
 
@@ -379,7 +384,7 @@ default:
 
 `Panic.install`（`rt.InstallPanicPolicyGom`、内部 Go API は `rt.InstallPanicPolicy` / `rt.PanicReport`、JSONL 補助 `rt.PanicReportJSONL`）はプロセス全体の atomic ポインタへ観測コールバック `func(rt.Tuple6[any, string, string, string, string, string]) struct{}`（`(payload, message, payload_type, stack, goroutine, spawn)`、Gom 側で `payload` は不透明）を登録する。コールバックは直列化せず並行進入を許容し、観測後は必ず再 panic する（回復継続は行わない、[decision](decisions/2026-11-28-goroutine-panic-reporting-policy.md)）。
 
-- **計装と二重報告防止**: `go { ... }` 先頭に `if rt.PanicPolicyInstalled() { defer rt.ObservePanic("<file>:<line>:<col>") }` を出力する（未登録時は `defer` 自体を実行しない）。`Task.spawn` は捕捉境界で `reportPanic` を直接呼び、観測済みの場合は `Error()` を元 payload 表示へ委譲する内部 `propagatedPanic` で包んで `Task.await` へ伝播させ、外側 `go {}` / `Task` ルートでの二重報告を抑止する。
+- **計装と二重報告防止**: `go { ... }` 先頭に `if rt.PanicPolicyInstalled() { defer rt.ObservePanic("<file>:<line>:<col>") }` を出力する（未登録時は `defer` 自体を実行しない）。`Task.spawn` は捕捉境界で `reportPanic` を直接呼び、policy 登録時は `Error()` を元 payload 表示へ委譲する内部 `propagatedPanic` で包んで `Task.await` へ伝播させ、外側 `go {}` / `Task` ルートでの二重報告を抑止する。
 - **安全境界**: `message` 生成は `error` / `fmt.Stringer` を panic 隔離付きで試行し、複合値リフレクションは深さ 6・各コンテナ 4 要素・各文字列 128 rune・エスケープ後全体 512 rune 上限に制限する（`map` は並行書込 fatal 回避のため走査せず型名のみ出力）。コールバックは子ゴルーチンで実行・待機して `runtime.Goexit` やコールバック自身の panic（stderr fallback 出力）から元 panic を保護する（コールバックのデッドロックは契約違反）。
 
 ### 4.8 テストと値表示機構
@@ -391,7 +396,7 @@ default:
 
 **アサーションとテストコンテキスト伝播**:
 - `assert` / `assert_eq` はテストオラクル専用とし、通常コードでの呼び出し・値参照は **E0803** で拒否する（入力検証は `Result`、契約違反は `todo` または Go 境界 panic を用いる、[decision](decisions/2026-12-16-ordinary-assertions-test-only.md)）。
-- `@test fn` および `_test.gom` 内のテストヘルパ関数が `assert` / `assert_eq` を直接または推移的に使用する場合、`check` が参照グラフの不動点計算で `Symbol.TestContext` を記録し、`codegen` が利用者仮引数の先頭に予約名 `gomTestT *testing.T` を隠れ追加する。飽和直接呼び出しでは現在のコンテキスト（`t` または `gomTestT`）を先頭挿入し、関数値参照・部分適用では字句的に捕捉する正規クロージャへ適合させるため Gom 側の型は不変に保たれる。関数宣言化されないトップレベル `@test let` 初期化子でのコンテキスト捕捉は **E0804** で拒否する。`snapshot` はテスト名を名前空間とするため `test` ブロック直下専用とする（[decision](decisions/2026-12-16-test-helper-assertions.md)）。
+- `@test fn` および `_test.gom` 内のテストヘルパ関数が `assert` / `assert_eq` を直接または推移的に使用する場合、`check` が参照グラフの不動点計算で `Symbol.TestContext` を記録し、`codegen` が利用者仮引数の先頭に予約名 `gomTestT *testing.T` を隠れ追加する。飽和直接呼び出しでは現在のコンテキスト（`t` または `gomTestT`）を先頭挿入し、関数値参照・部分適用では字句的に捕捉する正規クロージャへ適合させるため Gom 側の型は不変に保たれる。`gomTestT` は Core binder ではないため、`codegen` の宣言索引で予約し利用者 binder との衝突を防ぐ。関数宣言化されないトップレベル `@test let` 初期化子でのコンテキスト捕捉は **E0804** で拒否する。`snapshot` はテスト名を名前空間とするため `test` ブロック直下専用とする（[decision](decisions/2026-12-16-test-helper-assertions.md)）。
 - `rt.Assert` および `testutil.AssertEq(t, eq, actualStr, expectedStr, rawActual, rawExpected) struct{}` は `Unit`（`struct{}`）を返す。`assert_eq` は §4.9 の等価判定 `eq` と描画済み文字列に加え、失敗時の `go-cmp` 差分出力用に生オペランドも渡す。ヘルパ内失敗時はアサーション行を主位置とし、ランタイムがスタックから呼び出し元 `.gom` 位置を辿って `called from:` に付記する。`snapshot value key` はテストバイナリ起動時のパッケージ cwd 基準で `__snapshot__/` を読み書きする `testutil.Snapshot` に降ろす（`eval` オラクルは `key` 型確認と `Unit` 返却のみ行う、[decision](decisions/2026-11-25-test-snapshots-go-cmp.md)）。
 
 **`gom test` ランナ連携**:
@@ -413,6 +418,8 @@ default:
 3. `EqRuntime`: Gom が内部表現を持たない型（非 basic / 不明基底の名前付き Go 型、`Task`、`Go.Any`）→ `rt.Equal`。
 4. `EqCall`: 上記以外の複合型（非アクティブ payload フィールドを保持する組み込み `Result` は payload がすべて native でも常にここへ分類、[decision](decisions/2026-12-06-result-equality-active-payload.md)）→ 型別比較関数 `gomEq<N>_<filetag>`（`filetag` は `//line` と同一の成果物相対パスの FNV-32a ハッシュ、`File.EqDecls` に集約出力。再帰型は関数間の相互再帰呼び出しで表現）。
 
+`assert_eq` は常に `==` と同じ判定を報告する。`eval` オラクルは生成比較関数を実行せず、値を representation-independent な `rt.Shape` へ変換して `rt.EqualShape` で同一の構造的等価を評価する（[decision](decisions/2026-11-29-runtime-value-shape.md)）。
+
 ### 4.10 生成名の台帳と衝突検査
 
 `indexDecls`（`internal/codegen/names.go`）はパッケージスコープの全生成名を `gen.emitLog` / `emitOwner` に記録し、`Output.EmitNames`（`gom dump -phase=emit` で `kind・Gom 名・emit 名` を印字）へ格納する（`gom check` は `codegen` 未到達のため対象外、[decision](decisions/2026-11-23-emit-name-collision-check.md)）。
@@ -433,14 +440,14 @@ default:
 2. 依存 `.gomi` の正規化 AST 意味ハッシュ（sum type へのコンストラクタ追加時も依存側を再コンパイルし網羅性を再検査）
 3. 解決済み Go 依存パッケージのソースディレクトリ統計情報（`go list -export` の依存 dir を含む）
 4. 最寄り `go.mod`/`go.sum` および `go.work` の stat
-5. コード生成規約バージョン（`genVersion` + バイナリ識別子）、`rt`/stdlib ABI、相互運用規則、対象 Go 環境（`go env GOOS GOARCH GOFLAGS GOWORK`）
+5. コード生成規約バージョン（`genVersion` + `runtime.Version()` + バイナリ識別子）、`rt`/stdlib ABI、相互運用規則、対象 Go 環境（`go env GOOS GOARCH GOFLAGS GOWORK`）
 
 TOCTOU 防止のため、依存 fingerprint はコンパイル時観測値（`.gomi` 読込バイト列、Go dep dir 解決時 stat、モジュールファイル開始前 stat）を記録し、コミット直前の現在値と一致しない場合は manifest を書き込まない。
 
 **モジュール内推移展開・並列スケジュール・`.gomi` 再生成**:
 - `gom build` / `gom run` はコンパイル前に `expandModuleLocalDeps` で同一 main module 内の依存ディレクトリ直下の `.gom` を自動収集する（外部モジュールは除外。自動収集分は `-o` を適用せずソース隣接出力、[decision](decisions/2026-11-26-module-local-transitive-emit.md)）。
 - `compileInputs` が `import` 宣言（短縮名は正規パスへ展開）から Kahn 法でトポロジカル層を構築し、同一層内を最大 `GOMAXPROCS` ワーカーで並列 `CompileFiles` する（循環残存分は引数順直列にフォールバックし各単位が **E0606** を報告）。
-- 同期境界: `goimport.Loader` は `(go.mod dir, go.work)` 単位で共有し内部 mutex で全公開メソッドを直列化する（Go dep 無効化集合も同単位で集約）。`gomimport.Loader` は自己 import と **E0606** 判定の起点 `cfg.Dir` を担うためディレクトリ別に分離する。`buildCache` は専用 mutex で直列化する。
+- 同期境界: トポロジカル層は読み取り順序を安定させる保守的スケジュールであり、並列実行の正しさは共有ローダとキャッシュの同期が担う。`goimport.Loader` は `(go.mod dir, go.work)` 単位で共有し内部 mutex で全公開メソッドを直列化する（Go dep 無効化集合も同単位で集約）。`gomimport.Loader` は自己 import と **E0606** 判定の起点 `cfg.Dir` を担うためディレクトリ別に分離する。`buildCache` は専用 mutex で直列化する。
 - `.gomi` はコンパイル中は読み取り専用とし、再生成は `gom info`（全コンパイル完了後の `runInfo`）のみが行う。本体付き宣言の `//gom:noescape` / `//gom:result-notaint` は現本体から再推論し、`@extern fn` と関数型 `@extern let` は同一ディレクトリ内で正規シグネチャ不変の同名メンバに限り既存ディレクティブを引き継ぐ（[decision](decisions/2026-11-25-gomi-extern-directive-carry.md)）。既存 `.gomi` がインターフェースとしてコンパイル可能な場合、`iface.DraftWithPriorSurface` は同一パッケージの透過型エイリアス（型パラメータ付きおよび `@method` 付き `fn` を含む、外部 import エイリアスは対象外）を用いた公開宣言が実装と同一の型契約を示す限り、既存の宣言表記と属性行を保持する（Core へエイリアス由来を持ち込まず `iface` 層で完結、[decision](decisions/2026-12-04-gomi-prior-alias-spelling-carry.md)、[decision](decisions/2026-12-04-gomi-alias-carry-parameterized-method.md)）。生成 Go ABI の安定性方針は [open-questions.md](open-questions.md) で扱う。
 
 ---
@@ -458,7 +465,10 @@ TOCTOU 防止のため、依存 fingerprint はコンパイル時観測値（`.g
 
 - **Differential 意味論テスト**: tree-walking 評価器 `eval` と生成 Go コードの実行結果を照合し、評価順序・パターンマッチ・部分適用・機械幅数値演算を検証する。`eval` の整数はビット幅に応じた符号/ゼロ拡張と unsigned 解釈を保持し（[decision](decisions/2026-11-05-eval-int-width-aware-ops.md)）、浮動小数点は `Evaluator.SetFloatWidthOracle` で注入された named Go 型の `float32` 基底情報を反映する（未注入時は 64bit フォールバック、[decision](decisions/2026-11-25-eval-float32-width-aware.md)）。
 - **Go 相互運用テスト**: 双方向呼び出し（`nil`、スライス、named type、interface、ジェネリクス）。
-- **実用ユースケース（`examples/gist-cli/`）**: 引数解析・ファイル走査・byte I/O・JSON 生成・HTTP 通信・診断を Gom で実装し fake server へ E2E 実行する。未対応の Go 側宛先 decode・struct 構築/callback のみ汎用ローカルアダプタに隔離する（[decision](decisions/2026-11-03-gist-cli-host-boundary.md)、[sketch](sketch/2026-11-03-gist-cli-prototype.md)）。
+- **実用ユースケース（`examples/`）**:
+  - `gist-cli`: 引数解析・ファイル走査・byte I/O・JSON 生成・HTTP 通信・診断を Gom で実装し fake server へ E2E 実行する。未対応の Go 側宛先 decode・struct 構築/callback のみ汎用ローカルアダプタに隔離する（[decision](decisions/2026-11-03-gist-cli-host-boundary.md)、[sketch](sketch/2026-11-03-gist-cli-prototype.md)）。
+  - `linkcheck`: `go`・channel・`select`・`Task` による fan-in を検証する。
+  - `rgrep`: 固定 worker pool の多段 pipeline・send arm・`default` arm・cancellation を検証する。
 - **実行可能チュートリアル（`tutorial/`）**: 各章をコンパイラ API と CLI の双方で変換し生成 Go 一致と実行出力を検証する。`go list -deps` で得た生成 Go・`rt`・`stdlib` 入力を直接読み込み、変更時に Go テストキャッシュを確実に無効化する（[sketch](sketch/2026-11-03-tutorial-iteration.md)）。
 - **生成コード品質検査**: `go build`、`go vet`、`go test -race`、ベンチマーク、エスケープ解析。リンク・実行・診断逆写像を要しない単一パッケージの compile-only 検査には、compiled export data を importer とするインプロセス `go/types` を用いてよい（[decision](decisions/2026-12-05-compile-only-go-types-boundary.md)）。
 - **Fuzzing**:
