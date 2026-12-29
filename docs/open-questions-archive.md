@@ -322,3 +322,5 @@
 - [x] format/string assemblyの導線 — **決着**: interpolation済み文字列には`fmt.Fprint`、formatを使うならconstant format+argsをcanonical recipeとしてguideへ追加し、exact message `non-constant format string in call to fmt.Fprintf`のE0001へ同じnoteを付ける。言語側format機能、`String + String`演算子、printf-like stdlib helperは入れない（wave105 lane E、[decision](decisions/2026-12-16-nonconstant-format-e0001-note.md)、[検証](sketch/2026-12-16-wave105-lane-e-format-guide-verify.md)）
 
 - [x] concept discovery の `nil` / empty slice coverage — **決着**: `nil-and-empty-values` conceptを1件追加し、`nil` / `null` / `empty slice` / `nil slice` / `zero value`からcanonical docsへ繋げる。zero-hit warningは別live項目へ分ける（wave105 lane B1、[decision](decisions/2026-12-16-nil-and-empty-values-concept.md)、[検証](sketch/2026-12-16-wave105-lane-b1-nil-empty-concept-verify.md)）
+
+- [x] raw Go `int`のgeneric constraint適合 — **決着**: `Go.Int`をboundary-only scalarとして公開し、`Go.conv`でraw `int`を明示選択する。integer literal既定・算術・orderingへは含めず、generic constraint検査は従来どおり出力Go型identityで行う。`Int`は`int64`、exact `int` termには`Go.Int`が適合する（wave108 lane B、[decision](decisions/2026-12-29-go-int-boundary-type.md)、[検証](sketch/2026-12-29-wave108-lane-b-go-int-constraint-verify.md)）
