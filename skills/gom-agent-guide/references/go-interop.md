@@ -273,6 +273,9 @@ wrap; Gom values still box as before.
     spelling in generated code and `.gomi` output; the unimportable
     internal target is not emitted. Direct use of an exported public
     alias keeps that spelling for generic and non-generic aliases.
+    Import order does not change the emitted spelling: once the alias
+    package is part of the compile unit's imports, later emission uses
+    the public alias even if the target handle was seen first.
   - A `List` type arg cannot satisfy a slice/map union term
     (`~[]byte`, `[]byte | string`) → E0508 — the output is named
     `list.List[T]` outside the term; write `Go.Slice Byte` where
