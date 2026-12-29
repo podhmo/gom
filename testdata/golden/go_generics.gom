@@ -54,3 +54,28 @@ fn signal_roundtrip (s: String) -> String = {
 fn label_signal (e: goiface.Element) (sig: Ptr (goiface.GSignal String)) -> goiface.Element = e.Label sig
 fn default_string (e: goiface.Element) -> String = e.Default ()
 fn pair_first (p: goiface.GPair String Int) -> String = p.First
+
+// `V ListValue[T]` mixes T into exact union terms. Once T=string
+// settles through the callbacks, the slice, callback, and signal
+// arguments instantiate ForEach with their own representations.
+fn key_string (s: String) -> String = s
+fn row_string (s: String) -> Unit = ignore s
+fn each_slice (xs: Go.Slice String) -> Unit =
+  goiface.ForEach xs (Go.func1 key_string) (Go.func1 row_string)
+fn each_callback (read: Go.Func0 (Go.Slice String)) -> Unit =
+  goiface.ForEach read (Go.func1 key_string) (Go.func1 row_string)
+fn each_signal (sig: Ptr (goiface.GSignal (Go.Slice String))) -> Unit =
+  goiface.ForEach sig (Go.func1 key_string) (Go.func1 row_string)
+
+// Declared Gom item types cannot be spelled through go/types by the
+// loader, but exact Gom type identity is still enough for the exact
+// union terms: equal types emit one Go type in this package.
+type Item = { name : String }
+fn key_item (x: Item) -> String = x.name
+fn row_item (x: Item) -> Unit = ignore x
+fn each_item_slice (xs: Go.Slice Item) -> Unit =
+  goiface.ForEach xs (Go.func1 key_item) (Go.func1 row_item)
+fn each_item_callback (read: Go.Func0 (Go.Slice Item)) -> Unit =
+  goiface.ForEach read (Go.func1 key_item) (Go.func1 row_item)
+fn each_item_signal (sig: Ptr (goiface.GSignal (Go.Slice Item))) -> Unit =
+  goiface.ForEach sig (Go.func1 key_item) (Go.func1 row_item)

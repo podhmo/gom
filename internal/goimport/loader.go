@@ -112,9 +112,11 @@ type Loader struct {
 
 	// tps scopes a generic signature's type parameters while
 	// mapSignature maps it: the go/types.TypeParam objects map to
-	// the rigid variables minted for it. Nil outside a generic
-	// signature — TypeParam occurrences then reject.
-	tps map[types.Object]*gt.Var
+	// the rigid variables minted for it. Constraint validation also
+	// installs the solved type arguments temporarily when spelling a
+	// type-parameter union term in the Gom type space. Nil outside
+	// those scopes — TypeParam occurrences then reject.
+	tps map[types.Object]gt.Type
 	// nextVar numbers the rigid variables minted for Go type
 	// parameters, offset by goTypeParamVarBase so they never
 	// collide with a checker's declared or builtin variables (Var

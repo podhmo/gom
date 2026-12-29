@@ -470,6 +470,16 @@ func TestGenericSignatureViews(t *testing.T) {
 			t.Fatalf("%s constraints = %+v, want a non-empty union", name, sig.GoConstraints)
 		}
 	}
+	// The ui.For-shaped mixed union keeps V callable and records that
+	// its exact terms depend on T (declared index 0). Membership is
+	// still judged after call-site inference settles.
+	sig, ok = l.SignatureOf(p.Members["ForEach"])
+	if !ok || len(sig.TypeParams) != 3 || len(sig.GoConstraints) != 3 ||
+		sig.GoConstraints[2].Kind != check.GoConstraintUnion ||
+		len(sig.GoConstraints[2].TypeParamRefs) != 1 || sig.GoConstraints[2].TypeParamRefs[0] != 0 {
+		t.Fatalf("ForEach constraints = %+v TypeParams=%v, want V union depending on T", sig.GoConstraints, sig.TypeParams)
+	}
+
 	// Run's method-set constraint still hides the callee (E0506).
 	run := p.Members["Run"]
 	if run.Hidden == "" || run.HiddenCode != "E0506" {

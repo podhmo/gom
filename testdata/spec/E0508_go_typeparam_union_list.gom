@@ -1,0 +1,14 @@
+package ex
+
+//gom:allow W0501
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn key_string (s: String) -> String = s
+fn row_string (s: String) -> Unit = ignore s
+
+// A Gom List emits the named list.List type in a type argument. That
+// is not the exact anonymous []T term even though its underlying is a
+// slice, so the constraint rejects it rather than sharing the backing.
+fn bad_list (xs: List String) -> Unit =
+  goiface.ForEach xs (Go.func1 key_string) (Go.func1 row_string)

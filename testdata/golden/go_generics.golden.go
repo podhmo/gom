@@ -24,6 +24,21 @@ func gomShowInit_userId() {
 //line go_generics.gom:33
 var _ = func() bool { gomShowInit_userId(); return true }()
 
+//line go_generics.gom:73
+type item string
+
+//line go_generics.gom:73
+func gomShowInit_item() {
+//line go_generics.gom:73
+	_ = rt.RegisterShowRecord(rt.TypeOf[item](), true, "name")
+//line go_generics.gom:73
+	_ = rt.RegisterShowUnwrap(rt.TypeOf[item](), rt.TypeOf[string]())
+//line go_generics.gom:73
+}
+
+//line go_generics.gom:73
+var _ = func() bool { gomShowInit_item(); return true }()
+
 //line go_generics.gom:9
 func ident(n int64) int64 {
 //line go_generics.gom:9
@@ -185,4 +200,162 @@ func pairFirst(p goiface.GPair[string, int64]) string {
 //line go_generics.gom:56
 	return tmp9
 //line go_generics.gom:56
+}
+
+//line go_generics.gom:61
+func keyString(s string) string {
+//line go_generics.gom:61
+	return s
+//line go_generics.gom:61
+}
+
+//line go_generics.gom:62
+func rowString(s string) struct{} {
+//line go_generics.gom:62
+	_ = s
+//line go_generics.gom:62
+	return struct{}{}
+//line go_generics.gom:62
+}
+
+//line go_generics.gom:63
+func eachSlice(xs []string) struct{} {
+//line go_generics.gom:64
+	tmp11 := func(tmp10 string) string {
+//line go_generics.gom:64
+		return keyString(tmp10)
+//line go_generics.gom:64
+	}
+//line go_generics.gom:64
+	tmp13 := func(tmp12 string) {
+//line go_generics.gom:64
+		rowString(tmp12)
+//line go_generics.gom:64
+	}
+//line go_generics.gom:64
+	goiface.ForEach[string, string, []string](xs, tmp11, tmp13)
+//line go_generics.gom:64
+	return struct{}{}
+//line go_generics.gom:63
+}
+
+//line go_generics.gom:65
+func eachCallback(read func() []string) struct{} {
+//line go_generics.gom:66
+	tmp15 := func(tmp14 string) string {
+//line go_generics.gom:66
+		return keyString(tmp14)
+//line go_generics.gom:66
+	}
+//line go_generics.gom:66
+	tmp17 := func(tmp16 string) {
+//line go_generics.gom:66
+		rowString(tmp16)
+//line go_generics.gom:66
+	}
+//line go_generics.gom:66
+	goiface.ForEach[string, string, func() []string](read, tmp15, tmp17)
+//line go_generics.gom:66
+	return struct{}{}
+//line go_generics.gom:65
+}
+
+//line go_generics.gom:67
+func eachSignal(sig *goiface.GSignal[[]string]) struct{} {
+//line go_generics.gom:68
+	tmp19 := func(tmp18 string) string {
+//line go_generics.gom:68
+		return keyString(tmp18)
+//line go_generics.gom:68
+	}
+//line go_generics.gom:68
+	tmp21 := func(tmp20 string) {
+//line go_generics.gom:68
+		rowString(tmp20)
+//line go_generics.gom:68
+	}
+//line go_generics.gom:68
+	goiface.ForEach[string, string, *goiface.GSignal[[]string]](sig, tmp19, tmp21)
+//line go_generics.gom:68
+	return struct{}{}
+//line go_generics.gom:67
+}
+
+//line go_generics.gom:74
+func keyItem(x item) string {
+//line go_generics.gom:74
+	return string(x)
+//line go_generics.gom:74
+}
+
+//line go_generics.gom:75
+func rowItem(x item) struct{} {
+//line go_generics.gom:75
+	_ = x
+//line go_generics.gom:75
+	return struct{}{}
+//line go_generics.gom:75
+}
+
+//line go_generics.gom:76
+func eachItemSlice(xs []item) struct{} {
+//line go_generics.gom:77
+	tmp23 := func(tmp22 item) string {
+//line go_generics.gom:77
+		return keyItem(tmp22)
+//line go_generics.gom:77
+	}
+//line go_generics.gom:77
+	tmp25 := func(tmp24 item) {
+//line go_generics.gom:77
+		rowItem(tmp24)
+//line go_generics.gom:77
+	}
+//line go_generics.gom:77
+	goiface.ForEach[item, string, []item](xs, tmp23, tmp25)
+//line go_generics.gom:77
+	return struct{}{}
+//line go_generics.gom:76
+}
+
+//line go_generics.gom:78
+func eachItemCallback(read func() []item) struct{} {
+//line go_generics.gom:79
+	tmp27 := func(tmp26 item) string {
+//line go_generics.gom:79
+		return keyItem(tmp26)
+//line go_generics.gom:79
+	}
+//line go_generics.gom:79
+	tmp29 := func(tmp28 item) {
+//line go_generics.gom:79
+		rowItem(tmp28)
+//line go_generics.gom:79
+	}
+//line go_generics.gom:79
+	goiface.ForEach[item, string, func() []item](read, tmp27, tmp29)
+//line go_generics.gom:79
+	return struct{}{}
+//line go_generics.gom:78
+}
+
+//line go_generics.gom:80
+func eachItemSignal(sig *goiface.GSignal[[]item]) struct{} {
+//line go_generics.gom:81
+	tmp31 := func(tmp30 item) string {
+//line go_generics.gom:81
+		return keyItem(tmp30)
+//line go_generics.gom:81
+	}
+//line go_generics.gom:81
+	tmp33 := func(tmp32 item) {
+//line go_generics.gom:81
+		rowItem(tmp32)
+//line go_generics.gom:81
+	}
+//line go_generics.gom:81
+	goiface.ForEach[item, string, *goiface.GSignal[[]item]](sig, tmp31, tmp33)
+//line go_generics.gom:81
+	return struct{}{}
+//line go_generics.gom:80
 }
