@@ -32,6 +32,3 @@
   参照: [incremental build cache decision](decisions/2026-11-18-incremental-build-cache.md)、[internal/build/doc.go](../internal/build/doc.go)。
 - [ ] **`gom schema` の concept category enum に `concurrency` がない**: 実際の `gom explain --concepts` 出力には `category: "concurrency"` の concept が含まれ、spec 12.3 も controlled vocabulary に含める。一方 `internal/diag/schema.go` が出力する JSON Schema の category enum は `syntax` / `types` / `go-interop` / `packages` / `tooling` のみで、`concurrency` を受理しない。
   参照: [spec.md](spec.md)、[internal/diag/schema.go](../internal/diag/schema.go)、[internal/diag/concept_test.go](../internal/diag/concept_test.go)。
-- [x] **design.md のコンパイラ内部構成記述が実装より古かった**: 旧 design.md は CLI 一覧に `guide` / `init` / `list` / `inspect` / `version` がなく、`ResultTag_Ok` / `ResultTag_Err` の旧命名、incremental cache key・cache の配置、stdlib / testdata / examples の構成が実装とずれていた。
-  対応: design.md 置き換え時に実装・spec・decisions に合わせて修正し、Markdown リンクと repo-local な inline-code path の機械検査を実施した。
-  参照: [design.md](design.md)、[tag rename](decisions/2026-11-02-generated-support-packages.md)。

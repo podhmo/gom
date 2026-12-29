@@ -2109,3 +2109,7 @@
 - [x] **named collection conversionの新旧記述がspec/guide内で矛盾している**: specのnamed collection conversion節とguide前半は`Go.Slice.empty ()` / `Go.Map.make ()`がnamed collection expected typeへ直接適合すると書くが、specのnil/empty節とguideの`Go.Slice.empty`節にはrawのみへ推論しnamed typeには`Go.conv`が必要という旧記述が残る。実装は新しい方で動く。
   [spec](spec.md) / [guide](../skills/gom-agent-guide/references/go-interop.md) / [issue](https://github.com/podhmo/gom/issues/703)
   解消: specのnil/empty節とguideの`Go.Slice.empty`節をnamed collection expected typeへのdirect inference/conversionに合わせ、raw専用/`Go.conv`必須の旧記述を除去した。あわせて`List`からnamed sliceへのchain conversionも同じ節へ同期した（wave104 lane A1、[検証](sketch/2026-12-16-wave104-lane-a1-list-named-chain-verify.md)、[decision](decisions/2026-12-16-list-named-collection-chain-conversion.md)）。
+
+- [x] **design.md のコンパイラ内部構成記述が実装より古かった**: 旧 design.md は CLI 一覧に `guide` / `init` / `list` / `inspect` / `version` がなく、`ResultTag_Ok` / `ResultTag_Err` の旧命名、incremental cache key・cache の配置、stdlib / testdata / examples の構成が実装とずれていた。
+  対応: design.md 置き換え時に実装・spec・decisions に合わせて修正し、Markdown リンクと repo-local な inline-code path の機械検査を実施した。
+  参照: [design.md](design.md)、[tag rename](decisions/2026-11-02-generated-support-packages.md)。
