@@ -403,6 +403,7 @@ Flags:`)
 	format := reportFormatFlag(fs)
 	out := fs.String("o", "", "output file (single package) or directory; \"-\" for stdout")
 	repairPrivate := fs.Bool("repair-private", false, "rewrite stale exact //gom:private claims to the current canonical declaration")
+	positiveOnly := fs.Bool("positive-only", false, "preserve the existing positive interface without adding new members or private claims")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
@@ -613,6 +614,7 @@ Flags:`)
 		}
 		var prior []byte
 		var priorSurface *iface.Package
+		invalidPositivePrior := false
 		if b, err := os.ReadFile(priorPath); err == nil {
 			prior = b
 			// The seed itself is a main-module interface artifact even
@@ -621,14 +623,41 @@ Flags:`)
 			// compile to be noticed.
 			rep.Diagnostics = append(rep.Diagnostics, diag.ScanUnknownGomDirectives(prior, priorPath)...)
 			srcs[priorPath] = prior
-			if r := compileInput(input{path: priorPath, src: prior, iface: true}, nil, gomi); r != nil && r.Typed != nil && !r.Diagnostics.HasError() {
-				priorSurface = iface.Surface(r.Typed)
+			if r := compileInput(input{path: priorPath, src: prior, iface: true}, nil, gomi); r != nil {
+				if *positiveOnly && r.Diagnostics.HasError() {
+					rep.Diagnostics = append(rep.Diagnostics, r.Diagnostics...)
+				}
+				if r.Typed != nil && !r.Diagnostics.HasError() {
+					priorSurface = iface.Surface(r.Typed)
+				}
+			}
+			if *positiveOnly && (priorSurface == nil || priorSurface.Name != g.name) {
+				invalidPositivePrior = true
 			}
 		}
-		draft, droppedPrivate, suppressedPrivate, privateConflicts := iface.DraftWithPriorSurfaceFindings(g.srcs, prior, priorSurface, *repairPrivate)
+		if invalidPositivePrior {
+			rep.Diagnostics = append(rep.Diagnostics,
+				diag.Error("E0610", "positive-only regeneration cannot verify the existing interface — the update stopped").
+					At(diag.Point(priorPath, 0)).
+					Set("reason", "invalid_prior_interface"))
+			continue
+		}
+		var draft []byte
+		var droppedPrivate []iface.DroppedPrivateClaim
+		var suppressedPrivate []iface.SuppressedPrivateReference
+		var privateConflicts []iface.PrivateReferenceConflict
+		var contractViolations []iface.PositiveContractViolation
+		if *positiveOnly {
+			draft, droppedPrivate, suppressedPrivate, privateConflicts, contractViolations = iface.DraftWithPriorSurfacePositiveOnlyFindings(g.srcs, prior, priorSurface, *repairPrivate)
+		} else {
+			draft, droppedPrivate, suppressedPrivate, privateConflicts = iface.DraftWithPriorSurfaceFindings(g.srcs, prior, priorSurface, *repairPrivate)
+		}
 		for _, dropped := range droppedPrivate {
 			code := diag.Code("W0005")
 			message := "stale private claim for `" + dropped.Name + "` — the implementation declaration changed, so the member returned to the draft public surface"
+			if *positiveOnly {
+				message = "stale private claim for `" + dropped.Name + "` — the implementation declaration changed, but positive-only regeneration kept the member hidden"
+			}
 			if dropped.Repaired {
 				message = "stale private claim for `" + dropped.Name + "` — repaired to the current canonical declaration"
 			}
@@ -657,7 +686,18 @@ Flags:`)
 				Set("reference", conflict.Reference)
 			rep.Diagnostics = append(rep.Diagnostics, d)
 		}
-		if len(privateConflicts) > 0 {
+		for _, violation := range contractViolations {
+			d := diag.Error("E0610", "positive-only regeneration cannot preserve public member `"+violation.Member+"` — the update stopped").
+				Set("member", violation.Member).
+				Set("reason", violation.Reason)
+			if violation.Span.File != "" {
+				d = d.At(violation.Span)
+			} else {
+				d = d.At(diag.Point(priorPath, violation.Offset))
+			}
+			rep.Diagnostics = append(rep.Diagnostics, d)
+		}
+		if len(privateConflicts) > 0 || len(contractViolations) > 0 {
 			continue
 		}
 		if *out == "-" {

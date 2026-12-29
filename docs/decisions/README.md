@@ -451,7 +451,7 @@
 | [output-relative-line-path](2026-12-16-output-relative-line-path.md) | generated Go の `//line` path を generated file 基準の relative path にする | 採用（wave102 lane A実装、[検証](../sketch/2026-12-16-wave102-lane-a-linepath-verify.md)） |
 | [test-extern-override-visibility](2026-12-16-test-extern-override-visibility.md) | `_test.gom`のextern overrideはtest-only参照へ限定する | 採用（wave105 lane G実装、[検証](../sketch/2026-12-16-wave105-lane-g-test-extern-visibility-verify.md)） |
 | [test-helper-assertions](2026-12-16-test-helper-assertions.md) | `@test` helper内のassertionとtest context伝播 | 採用（wave102 lane F1実装、[検証](../sketch/2026-12-16-wave102-lane-f1-test-helper-assert-verify.md)） |
-| [gomi-positive-only-regeneration](2026-12-17-gomi-positive-only-regeneration.md) | `.gomi` の再生成は既存のインターフェースを尊重する positive-only に寄せる | draft |
+| [gomi-positive-only-regeneration](2026-12-17-gomi-positive-only-regeneration.md) | `.gomi` の再生成は既存のインターフェースを尊重する positive-only に寄せる | 採用（wave109 lane E prototype。`gom info --positive-only`としてopt-in実装、[検証](../sketch/2026-12-29-wave109-lane-e-positive-only-verify.md)） |
 | [ref-as-ptr](2026-12-17-ref-as-ptr.md) | `Ref.as_ptr`: `Ref` から `Ptr` への明示的な共有変換 | 採用 |
 | [export-data-version-diagnostic](2026-12-29-export-data-version-diagnostic.md) | export data version mismatchをE0203診断へ変換する | 採用（wave107 lane L実装、[検証](../sketch/2026-12-29-wave107-lane-l-export-data-diag-verify.md)） |
 | [float32-first-class](2026-12-29-float32-first-class.md) | `Float32`を第一級の固定幅数値型として公開する | 採用（wave108 lane C prototype、[検証](../sketch/2026-12-29-wave108-lane-c-float32-verify.md)） |

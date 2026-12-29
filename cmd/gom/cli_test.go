@@ -4024,6 +4024,388 @@ fn use_hidden (h: Hidden) -> Int
 	}
 }
 
+func TestInfoPositiveOnlyOmitsNewMembersAndIsIdempotent(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go "time"
+
+type Public = { value: Int }
+
+type Internal = { value: Int }
+
+type alias HiddenTime = time.Time
+
+type Worker = { tag: String }
+
+fn public (x: Public) -> Int = x.value
+
+fn helper (x: Int) -> Int = x
+
+let (hidden_a, hidden_b) = (1, 2)
+
+@method
+fn (w: Worker) work () -> Unit = ()
+`,
+		"lib/lib.gomi": `package lib
+
+type Public = { value: Int }
+
+type Worker = { tag: String }
+
+fn public (x: Public) -> Public
+
+@method
+fn (w: Worker) work () -> Unit
+`,
+	})
+
+	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info --positive-only: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomiPath := filepath.Join(dir, "lib", "lib.gomi")
+	text := readFile(t, gomiPath)
+	if !strings.Contains(text, "fn public (x: Public) -> Int") {
+		t.Fatalf("existing public signature did not follow inference:\n%s", text)
+	}
+	if !strings.Contains(text, "@method\nfn (w: Worker) work () -> Unit") {
+		t.Fatalf("method contract was not preserved:\n%s", text)
+	}
+	for _, hidden := range []string{"fn helper", "type Internal", "HiddenTime", "hidden_a", "hidden_b", "//gom:private", "import go \"time\""} {
+		if strings.Contains(text, hidden) {
+			t.Fatalf("positive-only regeneration emitted %q:\n%s", hidden, text)
+		}
+	}
+
+	code, out, errout = invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("second gom info --positive-only: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if again := readFile(t, gomiPath); again != text {
+		t.Fatalf("positive-only regeneration is not idempotent:\nfirst:\n%s\nsecond:\n%s", text, again)
+	}
+}
+
+func TestInfoPositiveOnlyStalePrivateClaimDoesNotRepublish(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+
+//gom:private fn helper (x: Int) -> Int
+
+fn public () -> Int
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn helper (y: Int) -> Int = y
+
+fn public () -> Int = helper 1
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info --positive-only: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"W0005"+`"`) {
+		t.Fatalf("stale private claim warning missing: %q", errout)
+	}
+	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+	if strings.Contains(text, "\nfn helper (y: Int) -> Int") {
+		t.Fatalf("stale private claim republished the member:\n%s", text)
+	}
+	if !strings.Contains(text, "//gom:private fn helper (x: Int) -> Int") {
+		t.Fatalf("stale private claim was not preserved for author review:\n%s", text)
+	}
+}
+
+func TestInfoPositiveOnlyHiddenTypeReferenceStopsUpdate(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+
+fn load () -> Int
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Config = { value: Int }
+
+fn load () -> Config = { value = 1 }
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info --positive-only: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0006"+`"`) || !strings.Contains(errout, `"member":"load"`) || !strings.Contains(errout, `"reference":"Config"`) {
+		t.Fatalf("absence-based private-reference error missing: %q", errout)
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("write mode updated .gomi despite hidden dependency:\n%s", got)
+	}
+}
+
+func TestInfoPositiveOnlyKeepsEmptyPublicSurfaceEmpty(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Internal = { value: Int }
+
+fn helper (x: Internal) -> Internal = x
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info --positive-only: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("empty positive surface changed:\n%s", got)
+	}
+}
+
+func TestInfoPositiveOnlyInitialDraftRemainsMaximal(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Internal = { value: Int }
+
+fn helper (x: Internal) -> Internal = x
+`,
+	})
+
+	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info --positive-only: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+	if !strings.Contains(text, "type Internal = { value: Int }") || !strings.Contains(text, "fn helper (x: Internal) -> Internal") {
+		t.Fatalf("initial positive-only draft was not maximal:\n%s", text)
+	}
+}
+
+func TestInfoPositiveOnlyKeepsPrivateClaimForDeletedImplementationMember(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+
+import go "time"
+
+//gom:private fn zero_time () -> time.Time
+
+//gom:result-notaint public 0
+fn public () -> Int
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn public () -> Int = 1
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info --positive-only: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("deleting a private implementation member changed the interface:\n%s", got)
+	}
+}
+
+func TestInfoPositiveOnlyStopsWhenPublicMemberDisappears(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+
+fn kept () -> Int
+
+fn removed () -> Int
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn kept () -> Int = 1
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info --positive-only: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0610"+`"`) || !strings.Contains(errout, `"member":"removed"`) {
+		t.Fatalf("missing public member diagnostic missing: %q", errout)
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("write mode updated .gomi despite missing public member:\n%s", got)
+	}
+}
+
+func TestInfoPositiveOnlyStopsWhenMethodContractDisappears(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+
+type Worker = { tag: String }
+
+@method
+fn (w: Worker) work () -> Unit
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Worker = { tag: String }
+
+fn work (w: Worker) -> Unit = ()
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info --positive-only: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0610"+`"`) || !strings.Contains(errout, `"member":"work"`) {
+		t.Fatalf("lost method contract diagnostic missing: %q", errout)
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("write mode updated .gomi despite lost method contract:\n%s", got)
+	}
+}
+
+func TestInfoPositiveOnlyStopsWhenMethodContractIsRenamed(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+
+type Worker = { tag: String }
+
+@method
+fn (w: Worker) work () -> Unit
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Worker = { tag: String }
+
+@method(WorkRenamed)
+fn (w: Worker) work () -> Unit = ()
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info --positive-only: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0610"+`"`) || !strings.Contains(errout, `"member":"work"`) || !strings.Contains(errout, `"reason":"method_contract_lost"`) {
+		t.Fatalf("renamed method contract diagnostic missing: %q", errout)
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("write mode updated .gomi despite renamed method contract:\n%s", got)
+	}
+}
+
+func TestInfoPositiveOnlyStopsWhenPriorInterfaceIsInvalid(t *testing.T) {
+	t.Parallel()
+
+	t.Run("parse error", func(t *testing.T) {
+		t.Parallel()
+		prior := `package lib
+
+fn broken (x: Int -> Int
+`
+		dir := writeFiles(t, map[string]string{
+			"lib/lib.gom": `package lib
+
+fn broken (x: Int) -> Int = x
+`,
+			"lib/lib.gomi": prior,
+		})
+
+		code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+		if code != 1 {
+			t.Fatalf("gom info --positive-only: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+		}
+		if !strings.Contains(errout, `"code":"`+"E0610"+`"`) || !strings.Contains(errout, `"reason":"invalid_prior_interface"`) {
+			t.Fatalf("invalid prior diagnostic missing: %q", errout)
+		}
+		if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+			t.Fatalf("write mode updated .gomi despite invalid prior:\n%s", got)
+		}
+	})
+
+	t.Run("package mismatch", func(t *testing.T) {
+		t.Parallel()
+		prior := `package other
+
+fn broken (x: Int) -> Int
+`
+		dir := writeFiles(t, map[string]string{
+			"lib/lib.gom": `package lib
+
+fn broken (x: Int) -> Int = x
+`,
+			"lib/lib.gomi": prior,
+		})
+
+		code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+		if code != 1 {
+			t.Fatalf("gom info --positive-only: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+		}
+		if !strings.Contains(errout, `"code":"`+"E0610"+`"`) || !strings.Contains(errout, `"reason":"invalid_prior_interface"`) {
+			t.Fatalf("mismatched prior diagnostic missing: %q", errout)
+		}
+		if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+			t.Fatalf("write mode updated .gomi despite mismatched prior:\n%s", got)
+		}
+	})
+}
+
+func TestInfoPositiveOnlyPreservesBareAbstractType(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Exposed = { value: Int }
+`,
+		"lib/lib.gomi": `package lib
+
+type Exposed
+`,
+	})
+
+	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info --positive-only: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
+	prior := `package lib
+
+type Exposed
+`
+	if text != prior {
+		t.Fatalf("bare abstract type regeneration was not identity:\n%s", text)
+	}
+}
+
 func readFile(t *testing.T, path string) string {
 	t.Helper()
 	b, err := os.ReadFile(path)

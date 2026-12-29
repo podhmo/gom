@@ -1522,6 +1522,19 @@ imposes no name contract.
 // impl:   @method fn (h: Handler) serve (w) (r) -> Unit   // emits Serve
 ```
 
+### E0610 — positive-only regeneration cannot preserve the interface
+
+**Severity:** error · **Phase:** iface · **Spec:** §7
+
+With "gom info --positive-only", regeneration may update the
+signature of an existing public member from the implementation, but it
+must not silently drop that member, lose or rename a @method contract,
+or turn an abstract type transparent because its type-parameter shape
+changed. It also refuses to treat an uncompileable or package-mismatched
+existing .gomi as an empty public surface. Repair the implementation
+member or the existing interface, or deliberately edit the .gomi public
+contract before regenerating.
+
 ### W0601 — decls emit the same Go name (retired)
 
 **Severity:** warning · **Phase:** codegen · **Status:** retired
