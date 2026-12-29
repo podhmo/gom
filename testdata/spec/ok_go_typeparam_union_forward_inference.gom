@@ -1,0 +1,11 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+type Item = { name : String }
+
+// The signal argument determines V first. Its exact union term
+// *GSignal[[]T] then determines T, so the key callback's item
+// parameter does not need an annotation.
+fn each_item_signal_inline (sig: Ptr (goiface.GSignal (Go.Slice Item))) -> Unit =
+  goiface.ForEach sig (Go.func1 (fn item -> item.name)) (Go.func1 (fn item -> ignore item))

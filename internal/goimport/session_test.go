@@ -422,11 +422,17 @@ func TestModuleInteropGenerics(t *testing.T) {
    model.ForEach (Go.func0 read_strings) (Go.func1 key_string) (Go.func1 row_string)
  fn each_signal (sig: Ptr (model.Signal (Go.Slice String))) -> Unit =
    model.ForEach sig (Go.func1 key_string) (Go.func1 row_string)
+ fn each_signal_inline (sig: Ptr (model.Signal (Go.Slice String))) -> Unit =
+   model.ForEach sig (Go.func1 (fn item -> item)) (Go.func1 (fn item -> ignore item))
  type Item = { name : String }
  fn key_item (x: Item) -> String = x.name
  fn row_item (x: Item) -> Unit = ignore x
  fn each_item_slice (xs: Go.Slice Item) -> Unit =
    model.ForEach xs (Go.func1 key_item) (Go.func1 row_item)
+ fn each_item_slice_inline (xs: Go.Slice Item) -> Unit =
+   model.ForEach xs (Go.func1 (fn item -> item.name)) (Go.func1 (fn item -> ignore item))
+ fn each_item_signal_inline (sig: Ptr (model.Signal (Go.Slice Item))) -> Unit =
+   model.ForEach sig (Go.func1 (fn item -> item.name)) (Go.func1 (fn item -> ignore item))
  // Explicit conversion to the boundary-only Go.Int chooses the raw
  // int type argument. Ordinary Int remains int64-shaped and needs a
  // constraint carrying int64.
@@ -455,6 +461,7 @@ func TestModuleInteropGenerics(t *testing.T) {
 		"model.ForEach[string, string, func() []string](",
 		"model.ForEach[string, string, *model.Signal[[]string]](",
 		"model.ForEach[item, string, []item](",
+		"model.ForEach[item, string, *model.Signal[[]item]](",
 		"model.Gap[int](",
 		"model.WideGap[int64](",
 		"model.Gap[float32](x)",
@@ -599,6 +606,33 @@ func TestModuleInteropGenericNamedTypes(t *testing.T) {
 	}
 }
 
+// The real build wires stdlib oracles ahead of the Go loader through
+// check.Chain. The union forward-inference protocol must survive that
+// wrapping, not only a direct loader source.
+func TestModuleInteropUnionForwardInferenceThroughChain(t *testing.T) {
+	t.Parallel()
+
+	l, _ := moduleLoader(t)
+	src := `package bridge
+ import go "example.test/dependency/model"
+ type Item = { name : String }
+ fn each_item_signal_inline (sig: Ptr (model.Signal (Go.Slice Item))) -> Unit =
+   model.ForEach sig (Go.func1 (fn item -> item.name)) (Go.func1 (fn item -> ignore item))
+ `
+	sf, ds := syntax.Parse([]byte(src), "chain.gom")
+	if requireNoErrors(t, ds) {
+		t.Fatal("parse")
+	}
+	rf, ds := resolve.File(sf, &resolve.Config{Loader: l})
+	if requireNoErrors(t, ds) {
+		t.Fatal("resolve")
+	}
+	_, ds = check.Check(rf, check.Chain(check.MapSource{}, l))
+	if requireNoErrors(t, ds) {
+		t.Fatal("check through chain")
+	}
+}
+
 // A generic alias re-export keeps the public package spelling in
 // generated code. The target can live in an internal package (mygo's
 // ui.Signal = internal/reactive.Signal shape); users cannot import that
@@ -627,6 +661,8 @@ func TestModuleInteropGenericAliasReexport(t *testing.T) {
    ui.ForEach xs (Go.func1 alias_key) (Go.func1 alias_row)
  fn alias_each_signal (sig: Ptr (ui.Signal (Go.Slice String))) -> Unit =
    ui.ForEach sig (Go.func1 alias_key) (Go.func1 alias_row)
+ fn alias_each_signal_inline (sig: Ptr (ui.Signal (Go.Slice String))) -> Unit =
+   ui.ForEach sig (Go.func1 (fn item -> item)) (Go.func1 (fn item -> ignore item))
  `
 	gen := compileSource(t, l, src)
 	if !strings.Contains(string(gen), "*ui.Signal[string]") {

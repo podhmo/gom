@@ -5,7 +5,8 @@ import go "github.com/podhmo/gom/testdata/goiface"
 fn key_string (s: String) -> String = s
 fn row_string (s: String) -> Unit = ignore s
 
-// T settles to String through the callbacks, so the []int argument is
-// not a member of ListValue[String].
+// The []int argument determines T = Int through the exact union term
+// first, so the String callbacks no longer fit the expected callback
+// parameter type.
 fn bad_each (xs: Go.Slice Int) -> Unit =
   goiface.ForEach xs (Go.func1 key_string) (Go.func1 row_string)
