@@ -126,7 +126,15 @@ func DraftWithPriorSurfaceFindings(srcs []Source, prior []byte, priorSurface *Pa
 // private claims are hidden by omission rather than drafted as new
 // public declarations or new private claims.
 func DraftWithPriorSurfacePositiveOnlyFindings(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference, []PrivateReferenceConflict, []PositiveContractViolation) {
-	return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, nil, true, true)
+	return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, nil, true, true, false)
+}
+
+// DraftWithPriorSurfaceMigrationFindings is the explicit private-claim
+// migration. It uses positive-only visibility but ignores existing
+// private claims so they are absent from the migrated draft. The caller
+// must verify the semantic public surface before accepting the result.
+func DraftWithPriorSurfaceMigrationFindings(srcs []Source, prior []byte, priorSurface *Package) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference, []PrivateReferenceConflict, []PositiveContractViolation) {
+	return draftWithPriorSurfaceMode(srcs, prior, priorSurface, false, nil, true, true, true)
 }
 
 // DraftWithPriorSurfaceRepairDetailed is DraftWithPriorSurfaceDetailed with
@@ -138,10 +146,10 @@ func DraftWithPriorSurfaceRepairDetailed(srcs []Source, prior []byte, priorSurfa
 }
 
 func draftWithPriorSurface(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference, []PrivateReferenceConflict, []PositiveContractViolation) {
-	return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, nil, true, false)
+	return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, nil, true, false, false)
 }
 
-func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool, hiddenTypes map[string]bool, detectHidden bool, positiveOnly bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference, []PrivateReferenceConflict, []PositiveContractViolation) {
+func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Package, repairPrivate bool, hiddenTypes map[string]bool, detectHidden bool, positiveOnly bool, dropPrivateClaims bool) ([]byte, []DroppedPrivateClaim, []SuppressedPrivateReference, []PrivateReferenceConflict, []PositiveContractViolation) {
 	d := &drafter{
 		hiddenTypes:   hiddenTypes,
 		repairPrivate: repairPrivate,
@@ -165,6 +173,9 @@ func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Packag
 	d.priorDecls = priorPublicDeclTexts(prior)
 	d.priorSurface = priorSurface
 	d.private = scanPrivate(prior)
+	if dropPrivateClaims {
+		d.private = nil
+	}
 	d.abstract = scanAbstract(prior)
 	d.priorAbstract = priorAbstractTypes(prior)
 	d.preferredAlias, d.priorAliases = priorImportAliases(prior)
@@ -341,7 +352,7 @@ func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Packag
 				}
 			}
 			if !equalStringSets(hidden, hiddenTypes) {
-				return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, hidden, true, positiveOnly)
+				return draftWithPriorSurfaceMode(srcs, prior, priorSurface, repairPrivate, hidden, true, positiveOnly, dropPrivateClaims)
 			}
 		}
 		return text, d.droppedPrivate, d.suppressed, d.conflicts, d.positiveContractViolations()

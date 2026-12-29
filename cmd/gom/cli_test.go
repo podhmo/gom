@@ -4038,6 +4038,8 @@ type Internal = { value: Int }
 
 type alias HiddenTime = time.Time
 
+type Opaque = { secret: Int }
+
 type Worker = { tag: String }
 
 fn public (x: Public) -> Int = x.value
@@ -4225,6 +4227,155 @@ fn public () -> Int = 1
 	}
 	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
 		t.Fatalf("deleting a private implementation member changed the interface:\n%s", got)
+	}
+}
+
+func TestInfoDropPrivateClaimsPreservesPublicAPIAndIsIdempotent(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+import go "time"
+
+type Public = { value: Int }
+
+type Internal = { value: Int }
+
+type Opaque = { secret: Int }
+
+type Worker = { tag: String }
+
+fn public (x: Public) -> Int = x.value
+
+fn helper (x: time.Time) -> time.Time = x
+
+@method
+fn (w: Worker) work () -> Unit = ()
+`,
+		"lib/lib.gomi": `package lib
+
+import go "time"
+
+//gom:private type Internal
+
+//gom:private fn helper (x: time.Time) -> time.Time
+
+//gom:abstract Opaque
+type Opaque
+
+type Public = { value: Int }
+
+fn public (x: Public) -> Int
+
+type Worker = { tag: String }
+
+@method
+fn (w: Worker) work () -> Unit
+`,
+	})
+	gomiPath := filepath.Join(dir, "lib", "lib.gomi")
+
+	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info --drop-private-claims: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"W0008"+`"`) {
+		t.Fatalf("toolchain floor warning missing: %q", errout)
+	}
+	text := readFile(t, gomiPath)
+	for _, want := range []string{
+		"//gom:abstract Opaque\ntype Opaque",
+		"type Public = { value: Int }",
+		"fn public (x: Public) -> Int",
+		"@method\nfn (w: Worker) work () -> Unit",
+	} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("public API fragment %q missing after migration:\n%s", want, text)
+		}
+	}
+	for _, hidden := range []string{"//gom:private", "type Internal", "fn helper", "import go \"time\""} {
+		if strings.Contains(text, hidden) {
+			t.Fatalf("migration emitted %q:\n%s", hidden, text)
+		}
+	}
+
+	code, out, errout = invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("second migration: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if strings.Contains(errout, `"outputs":["`) {
+		t.Fatalf("second migration was not idempotent: %q", errout)
+	}
+	if again := readFile(t, gomiPath); again != text {
+		t.Fatalf("second migration changed the interface:\nfirst:\n%s\nsecond:\n%s", text, again)
+	}
+}
+
+func TestInfoDropPrivateClaimsRejectsRepairPrivate(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom":  "package lib\n\nfn public () -> Int = 1\n",
+		"lib/lib.gomi": "package lib\n\nfn public () -> Int\n",
+	})
+
+	code, out, errout := invoke("info", "--drop-private-claims", "--repair-private", filepath.Join(dir, "lib"))
+	if code == 0 {
+		t.Fatalf("contradictory flags succeeded; stderr=%q stdout=%q", errout, out)
+	}
+	if !strings.Contains(errout, "cannot be used with --repair-private") {
+		t.Fatalf("flag conflict error missing: %q", errout)
+	}
+}
+
+func TestInfoDropPrivateClaimsStopsWhenPublicSignatureWouldChange(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+
+//gom:private fn helper () -> Int
+
+fn public () -> Int
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn helper () -> Int = 1
+
+fn public (x: Int) -> Int = x
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info --drop-private-claims: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0611"+`"`) || !strings.Contains(errout, `"member":"public"`) || !strings.Contains(errout, `"reason":"signature_changed"`) {
+		t.Fatalf("public API verification error missing: %q", errout)
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("migration wrote despite public API change:\n%s", got)
+	}
+}
+
+func TestInfoDropPrivateClaimsRequiresExistingInterface(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": "package lib\n\ntype Internal = { value: Int }\n\nfn public () -> Int = 1\n",
+	})
+
+	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info --drop-private-claims without prior .gomi: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0611"+`"`) || !strings.Contains(errout, `"reason":"missing_prior_interface"`) {
+		t.Fatalf("missing prior interface error missing: %q", errout)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "lib", "lib.gomi")); !os.IsNotExist(err) {
+		t.Fatalf("migration created an initial interface unexpectedly: %v", err)
 	}
 }
 

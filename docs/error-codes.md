@@ -200,11 +200,13 @@ fn helper (x: Int) -> Int = x
 
 A "//gom:private <declaration>" claim is exact: regeneration keeps
 hiding the member only while its canonical declaration is unchanged. This
-warning means the implementation declaration drifted, the stale claim was
-dropped, and the member returned to the draft's public surface. Review whether
-that exposure is intended. Update the exact claim for a private helper, keep
-the declaration public when API growth was intended, or use the durable
-name-only form "//gom:private type T" for an implementation type.
+warning means the implementation declaration drifted. Ordinary regeneration
+drops the stale claim and returns the member to the draft's public surface;
+"gom info --positive-only" keeps the member hidden and carries the stale
+claim for review. Review whether exposure is intended. Update the exact
+claim for a private helper, keep the declaration public when API growth was
+intended, or use the durable name-only form "//gom:private type T" for an
+implementation type.
 
 ```gom
 //gom:private fn helper (x: Int) -> Int
@@ -248,6 +250,18 @@ or exact private claim.
 type Exposed =
   | ExposedHidden Hidden
 ```
+
+### W0008 — private claims were dropped
+
+**Severity:** warning · **Phase:** iface · **Spec:** §7
+
+"gom info --drop-private-claims" removed the package's private
+claims and left a positive-only interface. Do not regenerate that package
+with an older toolchain: a gom binary that does not support positive-only
+regeneration can treat the absent members as new and mass-publish them or
+write new private claims. v0.1.1 is not sufficient; use the first release
+containing positive-only regeneration, or a source build that has both
+"--positive-only" and "--drop-private-claims" in "gom info -h".
 
 ## 01xx — Syntax
 
@@ -1534,6 +1548,20 @@ changed. It also refuses to treat an uncompileable or package-mismatched
 existing .gomi as an empty public surface. Repair the implementation
 member or the existing interface, or deliberately edit the .gomi public
 contract before regenerating.
+
+### E0611 — private claim migration cannot verify the public API
+
+**Severity:** error · **Phase:** iface · **Spec:** §7
+
+"gom info --drop-private-claims" must leave the semantic public
+API identical while removing only private claims. Verification compares
+the compiled before/after interfaces by member set, signatures, arity,
+method contracts, type parameter shape, and type abstraction. This error
+means the prior interface could not be verified, the migrated interface
+could not be compiled for comparison, or one of those public contracts
+would change; the update stopped instead of writing it. Restore a valid
+interface or correct the implementation contract before rerunning the
+migration.
 
 ### W0601 — decls emit the same Go name (retired)
 
