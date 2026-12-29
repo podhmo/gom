@@ -1505,6 +1505,20 @@ imposes no name contract.`,
 	},
 
 	{
+		Code:     "E0610",
+		Severity: SeverityError,
+		Title:    "positive-only regeneration cannot preserve the interface",
+		Phase:    PhaseIface,
+		Spec:     "7",
+		Explanation: `With "gom info --positive-only", regeneration may update the
+signature of an existing public member from the implementation, but it
+must not silently drop that member, lose a @method contract, or turn an
+abstract type transparent because its type-parameter shape changed.
+Restore the implementation member or deliberately edit the .gomi public
+contract before regenerating.`,
+	},
+
+	{
 		Code:     "E0701",
 		Severity: SeverityError,
 		Title:    "go block must produce Unit",

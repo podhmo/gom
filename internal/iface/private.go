@@ -108,6 +108,43 @@ func priorMemberNames(src []byte) map[string]bool {
 	return out
 }
 
+// priorMemberOffsets indexes the byte offset of each public member
+// declaration in a prior interface. Regeneration uses the offsets only
+// to point positive-only contract diagnostics back at the declaration
+// the implementation no longer provides.
+func priorMemberOffsets(src []byte) map[string]int {
+	if len(src) == 0 {
+		return nil
+	}
+	f, _ := syntax.ParseInterface(src, "<prior>.gomi")
+	if f == nil {
+		return nil
+	}
+	out := map[string]int{}
+	for _, decl := range f.Decls {
+		switch d := decl.(type) {
+		case *syntax.FnDecl:
+			if d.Name != nil {
+				out[d.Name.Name] = d.Sp.Start
+			}
+		case *syntax.LetDecl:
+			names := map[string]bool{}
+			bindNames(d.Pat, names)
+			for name := range names {
+				out[name] = d.Sp.Start
+			}
+		case *syntax.TypeDecl:
+			if d.Name != nil {
+				out[d.Name.Name] = d.Sp.Start
+			}
+		case *syntax.ImportDecl, *syntax.TestDecl, *syntax.ExternDecl:
+		default:
+			panic("unreachable")
+		}
+	}
+	return out
+}
+
 // directiveLines returns exact-prefix line comments outside block
 // comments. It deliberately does not apply attachment rules: private
 // claims name a member that is not present to attach to.
