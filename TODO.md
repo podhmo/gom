@@ -58,4 +58,6 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 
 ## Bugs
 
+- [ ] **GOIMPORT-EXPORT-DATA-DIAG-1 export data version mismatchをpanicではなく診断にする**（依存: なし）: 依存パッケージが現行compilerより新しいGo toolchainでbuildされたとき、`go/importer`の`cannot decode ... export data version ...`がpanicとして出る。必要なtoolchainか次のアクションが分かるdiagnosticへ変換し、内部bugのpanicまで飲み込まない範囲をfixtureで固定する（[gom#743](https://github.com/podhmo/gom/issues/743)）
+
 （見つけたバグはここに `- [ ]` で足す）
