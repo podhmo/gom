@@ -313,6 +313,27 @@ func TestGomiMethodVerbatimName(t *testing.T) {
 	}
 }
 
+func TestGomiMethodOracleOnlyHidesPackageFunction(t *testing.T) {
+	root := writeMod(t, "example.com/m", map[string]string{
+		"lib/lib.gomi": "package lib\n\ntype Handler = { tag: String }\n\n//gom:oracle-only serve_http\n@method(ServeHTTP)\nfn (h: Handler) serve_http (w: Int) -> Unit\n\n//gom:oracle-only ordinary\nfn ordinary () -> Unit\n",
+	})
+	l := New(&Config{Dir: root})
+	p, err := l.Load("example.com/m/lib", false)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if p.Members["serve_http"] != nil {
+		t.Fatal("oracle-only method stayed package-visible")
+	}
+	if p.Members["ordinary"] == nil {
+		t.Fatal("oracle-only on a non-method hid an ordinary function")
+	}
+	ms, ok := l.GomMethodsOf(&types.Con{Qual: "example.com/m/lib", Name: "Handler"})
+	if !ok || len(ms) != 1 || ms[0].Name != "ServeHTTP" {
+		t.Fatalf("GomMethodsOf = %v, ok=%v", ms, ok)
+	}
+}
+
 func TestGomiMethodFunctionResultBoundary(t *testing.T) {
 	root := writeMod(t, "example.com/m", map[string]string{
 		"lib/lib.gomi": "package lib\n\ntype Factory = { tag: String }\n\n@method\nfn (f: Factory) make () -> Int -> Int -> Int\n",

@@ -21,6 +21,7 @@ var knownGomDirectiveHeads = map[string]bool{
 	"mutable":           true,
 	"abstract":          true,
 	"private":           true,
+	"oracle-only":       true,
 	"slice-nonmutating": true,
 }
 
