@@ -71,6 +71,13 @@ func scanPrivate(src []byte) map[string]privateClaim {
 	return out
 }
 
+// HasPrivateClaims reports whether src carries at least one parseable
+// file-level private claim. The migration warning keys on the author's
+// claims, not on a textual prefix that might occur inside a block comment.
+func HasPrivateClaims(src []byte) bool {
+	return len(scanPrivate(src)) > 0
+}
+
 // priorMemberNames returns every member named by a prior interface,
 // independent of signature preservation. Regeneration uses membership
 // as the author's explicit public API intent; private claims are

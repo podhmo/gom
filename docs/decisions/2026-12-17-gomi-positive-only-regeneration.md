@@ -1,6 +1,6 @@
 # `.gomi` の再生成は既存のインターフェースを尊重する positive-only に寄せる
 
-- 状態: 採用（wave109 lane E prototype。`gom info --positive-only`としてopt-in実装、[検証](../sketch/2026-12-29-wave109-lane-e-positive-only-verify.md)）
+- 状態: 採用（wave109 lane Eで`gom info --positive-only`、lane Fで`gom info --drop-private-claims`をopt-in実装。検証: [lane E](../sketch/2026-12-29-wave109-lane-e-positive-only-verify.md) / [lane F](../sketch/2026-12-29-wave109-lane-f-private-claim-migration-verify.md)）
 - 日付: 2026-12-17
 - Supersedes: [gom-info-default-scope-unchanged](2026-11-30-gom-info-default-scope-unchanged.md) のうち「型宣言と複数名 `let` は従来どおり公開面へ出す」default、[gom-info-new-helper-private-default](2026-11-29-gom-info-new-helper-private-default.md) のうち「新規メンバの private claim を生成する」部分、[gomi-type-export-visibility](2026-11-30-gomi-type-export-visibility.md) のうち「`gom info` の private default の範囲は変えない」部分
 
@@ -52,10 +52,10 @@
 終着点として廃止する。移行は次の順で行う。
 
 1. 既存の claim は引き続き読み込む(互換期間)
-2. 新しい claim は生成しない(positive-only regeneration の一部)
-3. `gom info --drop-private-claims` のような explicit migration で既存 claim を削除できるようにする。通常の再生成で無断削除しない
-4. 移行前後で公開 API が同一であることを検査できるようにする
-5. **移行後に旧バージョンの `gom info` を実行すると、claim を知らない再生成で大量の再公開が起きうる**。移行計画に toolchain version の下限を明記する
+2. 新しい claim は生成しない(positive-only regeneration の一部。wave109 lane Eで実装)
+3. `gom info --drop-private-claims` で既存 claim を明示的に削除する。通常の再生成で無断削除しない（wave109 lane Fで実装）
+4. 移行前後で公開 API が同一であることを、compiled before/after interfaceの名前集合・signature・arity・method契約・型パラメータ形状・抽象性に加え、importerへ効く`//gom:noescape` / `//gom:result-notaint`契約で検査する。同一でなければE0611で止める。公開メンバ消失などのpositive-only契約違反はE0610が先に出る
+5. **移行後に旧バージョンの `gom info` を実行すると、claimを知らない/positive-onlyを持たない再生成で再公開や再claim生成が起きうる**。下限はpositive-only regenerationを含む最初のrelease（v0.1.1は含まない）。release採番前は`gom info -h`に`--positive-only`と`--drop-private-claims`の両方があるsource buildを下限とし、spec/guide/W0008へ明記する
 
 「意図的に非公開」と「未検討」を区別する永続的な negative cache は現時点では導入しない。必要になってから考える。
 

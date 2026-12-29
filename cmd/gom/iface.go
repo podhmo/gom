@@ -404,8 +404,13 @@ Flags:`)
 	out := fs.String("o", "", "output file (single package) or directory; \"-\" for stdout")
 	repairPrivate := fs.Bool("repair-private", false, "rewrite stale exact //gom:private claims to the current canonical declaration")
 	positiveOnly := fs.Bool("positive-only", false, "preserve the existing positive interface without adding new members or private claims")
+	dropPrivateClaims := fs.Bool("drop-private-claims", false, "explicitly remove private claims using positive-only regeneration, after verifying the public API is unchanged")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
+	}
+	if *dropPrivateClaims && *repairPrivate {
+		fmt.Fprintf(stderr, "gom info: --drop-private-claims cannot be used with --repair-private\n")
+		return diag.ExitInternal
 	}
 	warnInvalidReportFormatEnv(fs, stderr, fs.Name())
 	if err := checkFormat(*format); err != nil {
@@ -614,8 +619,10 @@ Flags:`)
 		}
 		var prior []byte
 		var priorSurface *iface.Package
+		priorFound := false
 		invalidPositivePrior := false
 		if b, err := os.ReadFile(priorPath); err == nil {
+			priorFound = true
 			prior = b
 			// The seed itself is a main-module interface artifact even
 			// when nothing imports it during this run; unknown metadata in
@@ -624,7 +631,7 @@ Flags:`)
 			rep.Diagnostics = append(rep.Diagnostics, diag.ScanUnknownGomDirectives(prior, priorPath)...)
 			srcs[priorPath] = prior
 			if r := compileInput(input{path: priorPath, src: prior, iface: true}, nil, gomi); r != nil {
-				if *positiveOnly && r.Diagnostics.HasError() {
+				if (*positiveOnly || *dropPrivateClaims) && r.Diagnostics.HasError() {
 					rep.Diagnostics = append(rep.Diagnostics, r.Diagnostics...)
 				}
 				if r.Typed != nil && !r.Diagnostics.HasError() {
@@ -647,7 +654,9 @@ Flags:`)
 		var suppressedPrivate []iface.SuppressedPrivateReference
 		var privateConflicts []iface.PrivateReferenceConflict
 		var contractViolations []iface.PositiveContractViolation
-		if *positiveOnly {
+		if *dropPrivateClaims {
+			draft, droppedPrivate, suppressedPrivate, privateConflicts, contractViolations = iface.DraftWithPriorSurfaceMigrationFindings(g.srcs, prior, priorSurface)
+		} else if *positiveOnly {
 			draft, droppedPrivate, suppressedPrivate, privateConflicts, contractViolations = iface.DraftWithPriorSurfacePositiveOnlyFindings(g.srcs, prior, priorSurface, *repairPrivate)
 		} else {
 			draft, droppedPrivate, suppressedPrivate, privateConflicts = iface.DraftWithPriorSurfaceFindings(g.srcs, prior, priorSurface, *repairPrivate)
@@ -697,7 +706,52 @@ Flags:`)
 			}
 			rep.Diagnostics = append(rep.Diagnostics, d)
 		}
-		if len(privateConflicts) > 0 || len(contractViolations) > 0 {
+		migrationFailed := false
+		if *dropPrivateClaims && len(privateConflicts) == 0 && len(contractViolations) == 0 {
+			var migrationDiffs []iface.SurfaceDifference
+			if !priorFound {
+				migrationDiffs = append(migrationDiffs, iface.SurfaceDifference{Reason: "missing_prior_interface"})
+			} else if priorSurface == nil {
+				migrationDiffs = append(migrationDiffs, iface.SurfaceDifference{Reason: "prior_interface_unverified"})
+			} else {
+				migrated := compileInput(input{path: priorPath, src: draft, iface: true}, nil, gomi)
+				if migrated != nil && migrated.Diagnostics.HasError() {
+					rep.Diagnostics = append(rep.Diagnostics, migrated.Diagnostics...)
+				}
+				if migrated == nil || migrated.Typed == nil || migrated.Diagnostics.HasError() {
+					migrationDiffs = append(migrationDiffs, iface.SurfaceDifference{Reason: "migrated_interface_unverified"})
+				} else {
+					migrationDiffs = iface.SurfaceDifferences(priorSurface, iface.Surface(migrated.Typed))
+					migrationDiffs = append(migrationDiffs, iface.MetadataDifferences(prior, draft)...)
+				}
+			}
+			for _, diff := range migrationDiffs {
+				migrationFailed = true
+				d := diag.Error("E0611", "private claim migration cannot verify an identical public API — the update stopped").
+					Set("reason", diff.Reason)
+				if diff.Member != "" {
+					d = d.Set("member", diff.Member)
+				}
+				sp := diag.Point(priorPath, 0)
+				if diff.Member != "" && priorSurface != nil {
+					if m := priorSurface.Members[diff.Member]; m != nil && m.Sp.File != "" {
+						sp = m.Sp
+					}
+				}
+				if priorFound {
+					d = d.At(sp)
+				}
+				rep.Diagnostics = append(rep.Diagnostics, d)
+			}
+			if !migrationFailed && priorFound && iface.HasPrivateClaims(prior) {
+				rep.Diagnostics = append(rep.Diagnostics,
+					diag.Warning("W0008", "private claims were dropped — regenerate this package only with a toolchain that supports positive-only interface regeneration").
+						At(diag.Point(priorPath, 0)).
+						Set("required_feature", "gom info --positive-only and --drop-private-claims").
+						Set("insufficient_release", "v0.1.1"))
+			}
+		}
+		if len(privateConflicts) > 0 || len(contractViolations) > 0 || migrationFailed {
 			continue
 		}
 		if *out == "-" {

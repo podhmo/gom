@@ -400,6 +400,7 @@ let unit_circle : Shape
    - 著者記述の `//gom:private type T` のみ名前単独の durable claim（本体・型パラメータ数変更に関わらず隠蔽継続）。`fn` / `let` に名前単独形はない。
    - 同一パッケージ透明エイリアス（型パラメータ付き・`@method` 属性保持を含む。imported alias 対象外）の綴りは、展開後の意味が不変の限り既存 `.gomi` から継承し、import qualifier は再生成 draft の別名へ書き換える。
    - opt-in の `gom info --positive-only` は、既存 `.gomi` がある再生成で公開集合を広げない。公開宣言にも private claim にもない新規メンバは公開面にも private claim にも出さず、初回生成（既存 `.gomi` なし）は従来どおり全宣言を出す。既存公開宣言の signature は推論結果へ追随し、型の抽象性と positive `@method` 契約を保つ。stale な exact private claim は公開面へ戻さず W0005 を出し、有効な既存 claim は互換のため保持する。公開メンバ消失、method 契約消失またはGo名変更、抽象型の型パラメータ形状変更で契約を保てない場合は E0610 で更新を止める。既存 `.gomi` が interface として compile できない、または package 名が implementation と一致しない場合も、公開面を空扱いせず E0610 で更新を止める。公開 signature が absence ベースの hidden 同パッケージ型を必要とする場合も自動公開せず E0006 で更新を止める。
+   - opt-in の `gom info --drop-private-claims` は、既存 `.gomi` に対する explicit migration とする。positive-only regeneration と同じ visibility で既存 private claim を無視して取り除き、初回 `.gomi` 生成には使えない。migration は公開面の推論更新を許さず、compiled before/after interface の公開API（名前集合、signature、arity、method 契約、型パラメータ形状、抽象性）に加え、importer の escape/taint 判定を変える `//gom:noescape` / `//gom:result-notaint` directive を比較する。同一でなければ E0611 で更新を止める。ただし公開メンバ消失・method 契約喪失・抽象型形状変更のような positive-only 契約違反は migration 比較へ進まず E0610 で止まる。成功時は W0008 で toolchain 下限を通知する。移行後の package を再生成できる下限は positive-only regeneration を含む最初の release（v0.1.1 は含まない）。release 採番前は `gom info -h` に `--positive-only` と `--drop-private-claims` の両方がある source build を下限とする。
 
 ---
 
