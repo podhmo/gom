@@ -1976,8 +1976,12 @@ extern Go.Slice parameter, a ..gs spread, a ...[]T element — so
 those stay silent. Read-only []T consumers never return Unit, so
 the shape keeps false positives rare (signal.Notify is the known
 one — the warning is advisory either way). Compiler-known non-mutating
-helpers such as rt.RefSet are excluded. To let Go mutate the data,
-pass a Go.Slice binding declared through extern instead.`,
+helpers such as rt.RefSet are excluded. A callee owner can also declare
+the narrower contract in the Go doc comment:
+"//gom:slice-nonmutating items" means the named slice parameter is not
+mutated in place, so copied slices passed to that parameter stay silent;
+unknown or malformed names fail closed back to the warning. To let Go
+mutate the data, pass a Go.Slice binding declared through extern instead.`,
 		Example: `import go "sort"
 let xs = ["b", "a"]
 sort.Strings xs   // the copy is sorted; xs is unchanged`,

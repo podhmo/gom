@@ -206,10 +206,11 @@ literal reports E0401 "no record type has fields …".
 
 All types are nominal. Builtin names (`Int`, `Int32`, `Int64`, `Uint`, `Uint64`,
 `Byte`, `List`, `Option`, `Result`, `Bool`, `String`, `Unit`,
-`Float`, `Char`, `Ref`, `Array`, `Ptr`, `Chan`, `RecvChan`,
-`SendChan`, `Task`, `GoError`, `Go.Slice`, `Go.Map`, `Go.Any`)
+`Float`, `Float32`, `Char`, `Ref`, `Array`, `Ptr`, `Chan`, `RecvChan`,
+`SendChan`, `Task`, `GoError`, `Go.Slice`, `Go.Map`, `Go.Any`, `Go.Int`)
 live in the builtin scope — a file-local `type` may shadow them,
-and then constructs needing the builtin report E0415.
+and then constructs needing the builtin report E0415. `Go.Int` is a
+boundary-only raw Go `int` spelling, not a numeric arithmetic type.
 
 ```gom
 type Option2 a =          // type parameters are lowercase, juxtaposed
@@ -283,13 +284,18 @@ fn step (v: Visitor) (node: Node) -> Option Visitor =
   (E0409): scalars, `Ref`/`Ptr`/channels by identity, `List`/tuples/
   records elementwise, ADTs by variant+payload, `GoError` by message
   string. `Float` is IEEE (NaN ≠ NaN). Not on type variables (v1).
-- Arithmetic `+ - * / %` overloads over numeric builtins (`Int`/`Int32`/`Int64`/`Uint`/`Uint64`/`Float`) and
+- Arithmetic `+ - * / %` overloads over numeric builtins (`Int`/`Int32`/`Int64`/`Uint`/`Uint64`/`Float`/`Float32`) and
   resolves late: ambiguous use is E0407 (annotate). `/`/`%` by a
   divisor that folds to a constant `0` is E0414 (Go rejects it
   too; `Float` allows `x / 0.0` but not `10.0 / 0.0`) — this
   covers folded expressions like `x / (1 / 2)`, and gom is
   stricter than Go where a variable expression folds to zero:
   `x / (n * 0)` flags E0414 while Go accepts it.
+- `Float32` is fixed-width IEEE binary32. Literals in a `Float32`
+  position and each arithmetic operation round at width 32; `Float`
+  remains the default for bare float literals and the two types never
+  mix implicitly. Cross widths with `Go.conv x : Float32` /
+  `Go.conv x : Float`.
 
 ## match and patterns
 

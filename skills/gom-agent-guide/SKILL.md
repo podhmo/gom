@@ -251,11 +251,12 @@ Go defined function type; construct with `{ visit = ... }` and call
   introduced positionally (in `apply (fn x -> x)`, the `fn x -> x`
   argument conforms to the `~x: Int -> Int` parameter); a labeled
   function never conforms to an unlabeled one.
-- **Types** (all nominal): `Int Int32 Int64 Uint Uint64 Byte Float Bool Char String
+- **Types** (all nominal): `Int Int32 Int64 Uint Uint64 Byte Float Float32 Bool Char String
   Unit`, tuples `(a, b)`, `List a`, `Option a` (`Some`/`None`),
   `Result a e` (`Ok`/`Err`), `Ref a`, `Array a`, `Ptr T`, `Chan a` /
   `RecvChan a` / `SendChan a`, `Task a`, `GoError`, `Go.Slice a`,
-  `Go.Map k v`, `Go.Any`, `Go.FuncN p0 … r` (raw view of a Go func
+  `Go.Map k v`, `Go.Any`, `Go.Int` (boundary-only raw Go `int`, not
+  arithmetic), `Go.FuncN p0 … r` (raw view of a Go func
   type, params 0–3 / results 0–8 — adapt a Gom fn in with
   `Go.funcN f`, out with `Go.fnN f`). Named Go scalar types print as
   their scalar underlying in interpolation (`time.Duration(1)` → `1`,
@@ -984,8 +985,9 @@ fn main () -> Unit = ignore (work true)
   trailing `x + //gom:...` is inert — and `gom fmt` moves
   in-expression ones to the file's end on their own lines rather
   than inlining them as `/* */`. The full directive index —
-  allow/embed/noescape/result-notaint/mutable with arguments and
-  attachment rules — is spec appendix A.
+  allow/embed/noescape/result-notaint/mutable/abstract/private with
+  arguments and attachment rules, plus Go-source callee contracts such
+  as slice-nonmutating — is spec appendix A.
 - Cleanup failures join as `GoError` only. To fold them into a
   domain error type `E`, bridge the `run_result` result with
   `|> Result.map_err f`; a cleanup that itself yields `E` can
