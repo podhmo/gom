@@ -48,28 +48,25 @@ CI; blocks marked `fail` are verified to produce a diagnostic.
    read the package's existing `.gomi` directly. Do not run `gom info`
    merely to inspect one: on an implementation directory it drafts or
    rewrites the interface (`gom info -o -` prints a draft without
-   writing). During regeneration, a new lowercase `fn` or single-name
-   `let` absent from the prior public surface and private claims is
-   written as a `//gom:private` claim rather than published; make a
-   member public by moving its declaration into the `.gomi` surface.
-   `gom info --positive-only` is the stricter opt-in mode: it omits new
-   members entirely instead of publishing them or writing new claims,
-   while preserving the existing public member set, type abstraction,
-   and method contracts. `gom info --drop-private-claims` is the one-time
-   migration that removes existing claims after proving the compiled
-   public API is unchanged; use positive-only regeneration after it.
-   To hide an implementation type durably, write `//gom:private type T`
-   rather than copying its whole type declaration. If regeneration
-   warns W0005, an exact private claim no longer matches; ordinary
-   regeneration returns the member to the public draft, while
-   `--positive-only` keeps it hidden and carries the stale claim for
-   review. Multi-name implementation `let` claims
+   writing). Regenerating an existing interface is positive-only by
+   default: a member absent from the prior public surface and legacy
+   private claims is omitted entirely rather than published or written
+   as a new claim; make a member public by moving its declaration into
+   the `.gomi` surface. `--positive-only` remains accepted for script
+   compatibility and means the same thing. `gom info
+   --drop-private-claims` is the one-time migration that removes legacy
+   claims after proving the compiled public API is unchanged; use bare
+   positive-only regeneration after it. To hide a member in a migrated
+   package, remove its declaration from the `.gomi`; do not add a new
+   private claim. If regeneration warns W0005, a legacy exact private
+   claim no longer matches; positive-only regeneration keeps the member
+   hidden and carries the stale claim for review. Multi-name implementation `let` claims
    are per expanded interface member. W0006 means a public declaration
    and a private claim contradict each other; remove one side rather than
    assuming the claim won. E0006 means an existing public member now
    references a hidden type; regeneration stops without rewriting the
    `.gomi` until visibility is made explicit. The repair playbook is
-   `references/interface-files.md#private-claim-operations`. Do not rely on
+   `references/interface-files.md#legacy-private-claim-operations`. Do not rely on
    memorized or copied member inventories — they go stale first.
 3. **Read before writing.** New syntax? Check the matching
    `references/` file here and copy a working pattern from the
@@ -1135,7 +1132,7 @@ prints the pointer and exits 2).
 | `gom init [-dir DIR] [MODULE-PATH]` | Create `go.mod` and a runnable `main.gom` template. Existing files are not overwritten; an existing Go module gets only the additive Gom dependency it needs. If init fails, files it created or edited are rolled back, while pre-existing user files stay untouched; the directory itself and concurrent external rewrites are outside that guarantee. |
 | `gom fmt [-w\|-d\|-l\|--check] FILE...` | Canonical formatter; `-` reads stdin. stdout carries the artifact; message stream to stderr. |
 | `gom fix FILE...` | Apply the `safe` fixes diagnostics carry, including canonical insertion of a missing stdlib short-name import when the compiler proves that edit safe. |
-| `gom info [-o OUT] [--positive-only|--drop-private-claims] FILE\|DIR...` | Draft `.gomi` interfaces from implementations; `-o -` prints to stdout. `--positive-only` preserves an existing public surface without auto-publishing new members or writing new private claims. `--drop-private-claims` is the explicit one-time claim-removal migration and verifies public API identity. `gom info <stdlib-short-name>` instead prints that stdlib package's existing `.gomi` read-only — the canonical way to inspect current stdlib `.gomi` members. `gom info <CapitalizedName>` prints a synthetic compiler-registered member inspection (`Chan`, `Task`, `Ptr`, `Array`, `Go.Map`, ...); it is read-only and not a valid `.gomi` seed. Name forms apply only when no same-named file/dir exists in the working directory. |
+| `gom info [-o OUT] [--positive-only|--drop-private-claims] FILE\|DIR...` | Draft `.gomi` interfaces from implementations; `-o -` prints to stdout. Existing-interface regeneration is positive-only by default; `--positive-only` is retained for script compatibility. `--drop-private-claims` is the explicit one-time legacy claim-removal migration and verifies public API identity. `gom info <stdlib-short-name>` instead prints that stdlib package's existing `.gomi` read-only — the canonical way to inspect current stdlib `.gomi` members. `gom info <CapitalizedName>` prints a synthetic compiler-registered member inspection (`Chan`, `Task`, `Ptr`, `Array`, `Go.Map`, ...); it is read-only and not a valid `.gomi` seed. Name forms apply only when no same-named file/dir exists in the working directory. |
 | `gom guide [-o DIR] [FILE]` | List or print the `gom-agent-guide` / `idiomatic-gom` files embedded in this exact binary, or copy them into DIR for an agent-specific installation. Works offline and matches the installed toolchain version. Copies write `.gom-guide-manifest.json`; use `--update` for manifest-confirmed generated-copy updates and `--update --adopt` only for the one-time pre-manifest migration. |
 | `gom explain [CODE]` | Error-code explanations; no argument lists them all. `--concepts` lists the concept index, `--concept NAME` prints one concept card, and `--search QUERY` searches concepts by keyword/alias/related code. |
 | `gom inspect hover\|peek-def --loc FILE:LINE:COL --json` | Exact-position compiler-aware inspection as one JSON object per position; repeat `--loc` for a batch within one package unit, compiling once and returning input-ordered JSON Lines (type/doc/hit span and a same-package or dependency definition span). Hits include value expressions/binders, type/constructor declaration names, type annotations, the written constructor name in constructor patterns, and non-punned field names in record literals/patterns (jumping to the field definition; imported fields jump through their owner type when the name is unique inside that owner; named variant payload slots also use their declaring constructor so same-named slots of sibling variants jump to the exact variant, falling back to `.gomi` when ambiguous). Builtin `Option`/`Result` constructors resolve to the compiler-owned `stdlib/prelude.gom` logical declarations; declarationless builtin types such as `Int`/`List` show a short spec 3.1 hover doc but no definition, and qualified builtin types `Go.Slice`/`Go.Map`/`Go.Any`/`Go.FuncN` show short spec 8.3/8.8 hover docs but no definition. Dependency definitions jump to a matching `.gom` implementation declaration (including function-valued `let`) when available and fall back to `.gomi`; references, rename, and workspace search are out of scope. |

@@ -129,7 +129,31 @@ retract vX.Y.Z // reason: broken toolchain bootstrap
 
 連続範囲なら `[vA.B.C, vD.E.F]` も使える。retract は proxy 上の artifact を消さない。解決対象から外すための指示なので、修正版と一緒に publish する。
 
-## 7. release 完了条件
+## 7. positive-only / private claim migration rollout
+
+positive-only regeneration と `gom info --drop-private-claims` を含む release では、採番した `vX.Y.Z` を release commit へ入れる前に toolchain floor の docs を具体 version へ更新する。少なくとも W0008 explanation、guide、必要なら README の「positive-only regeneration を含む最初の release」という表現を確認する。v0.1.1 はこの機能を含まない。
+
+release smoke 完了後、利用 project へは次の順で rollout する。migration 自体は公開 API を変えないが、project 側の toolchain を先に `vX.Y.Z` へ上げ、bare `gom info` が positive-only default の状態で無差分または review 済みであることを確認してから実行する。
+
+1. selfish（`pkg/commithistory/history`、`pkg/commithistory`、`internal`）
+2. gom-usecases/goparser（`ast` / `scanner` を先に、`parser` を最後に）
+3. gom-usecases 内の残りの `.gomi` 保有 package（該当が出た場合）
+
+gom repository 内の dogfood artifact（`bench`、`examples/module-layout/textkit`、`tutorial/26-packages-tooling/fraction`）は source build に追従するため、positive-only default 実装 lane で先行移行済みとする。ここでは外部 project の rollout を扱う。
+
+各 project の手順:
+
+```sh
+gom info <pkg>                         # 公開 API 更新があれば先に review/commit
+gom info --drop-private-claims <pkg>   # claim 削除だけを検証付きで実行
+gom info <pkg>                         # 冪等（無差分）を確認
+```
+
+migration は compiled before/after interface の公開 API 同一性を検査する。E0611 が出た場合は公開 signature や importer metadata の drift を先に bare `gom info` で review し、E0610 が出た場合は implementation または `.gomi` の契約を直してから再実行する。成功時の W0008 は警告であり失敗ではない。migration 後に generated `.go` が変わる場合は公開面同一性の前提を外れているので、commit せず原因を調べる。
+
+legacy private claim の読み込み自体はこの release では終えない。selfish と gom-usecases/goparser の migration が merge され、first-party project で `//gom:private` が残っていないことを確認した後の別 wave で削除を判断する。
+
+## 8. release 完了条件
 
 - tag が remote にある
 - module proxy が `github.com/podhmo/gom@vX.Y.Z` を返す

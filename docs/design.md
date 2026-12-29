@@ -221,7 +221,7 @@ gom/
 │   ├── types/        型表現、単一化、HM 推論、ラベル付き引数
 │   ├── check/        型検査・推論後 lint（型付き AST 構築）
 │   ├── pattern/      usefulness による網羅性・冗長性判定と反例生成（match / let / 仮引数で共用）
-│   ├── iface/        .gomi 検査・意味ハッシュ、gom info 下書き生成（ディレクティブ付着走査、abstract/private 引き継ぎ、永続 private 型名予約、再生成時の新規小文字値 private 既定化、既存型付き表面に基づく同一パッケージ透過エイリアス表記引き継ぎ、正規整形）
+│   ├── iface/        .gomi 検査・意味ハッシュ、gom info 下書き生成（ディレクティブ付着走査、abstract/legacy private claim 引き継ぎ、永続 private 型名予約、既存 interface の positive-only regeneration、既存型付き表面に基づく同一パッケージ透過エイリアス表記引き継ぎ、正規整形）
 │   ├── core/         Core IR 定義・バリデータ
 │   ├── staticalias/  パッケージ初期化の静的関数エイリアス分類（lower / eval 共用、§2.1）
 │   ├── lower/        脱糖、決定木コンパイル、arity 解析、末尾再帰変換、テスト分離
@@ -449,7 +449,7 @@ TOCTOU 防止のため、依存 fingerprint はコンパイル時観測値（`.g
 - `gom build` / `gom run` はコンパイル前に `expandModuleLocalDeps` で同一 main module 内の依存ディレクトリ直下の `.gom` を自動収集する（外部モジュールは除外。自動収集分は `-o` を適用せずソース隣接出力、[decision](decisions/2026-11-26-module-local-transitive-emit.md)）。
 - `compileInputs` が `import` 宣言（短縮名は正規パスへ展開）から Kahn 法でトポロジカル層を構築し、同一層内を最大 `GOMAXPROCS` ワーカーで並列 `CompileFiles` する（循環残存分は引数順直列にフォールバックし各単位が E0606 を報告）。
 - 同期境界: トポロジカル層は読み取り順序を安定させる保守的スケジュールであり、並列実行の正しさは共有ローダとキャッシュの同期が担う。`goimport.Loader` は `(go.mod dir, go.work)` 単位で共有し内部 mutex で全公開メソッドを直列化する（Go dep 無効化集合も同単位で集約）。`gomimport.Loader` は自己 import と E0606 判定の起点 `cfg.Dir` を担うためディレクトリ別に分離する。`buildCache` は専用 mutex で直列化する。
-- `.gomi` はコンパイル中は読み取り専用とし、再生成は `gom info`（全コンパイル完了後の `runInfo`）のみが行う。本体付き宣言の `//gom:noescape` / `//gom:result-notaint` は現本体から再推論し、`@extern fn` と関数型 `@extern let` は同一ディレクトリ内で正規シグネチャ不変の同名メンバに限り既存ディレクティブを引き継ぐ（[decision](decisions/2026-11-25-gomi-extern-directive-carry.md)）。既存 `.gomi` がインターフェースとしてコンパイル可能な場合、`iface.DraftWithPriorSurface` は同一パッケージの透過型エイリアス（型パラメータ付きおよび `@method` 付き `fn` を含む、外部 import エイリアスは対象外）を用いた公開宣言が実装と同一の型契約を示す限り、既存の宣言表記と属性行を保持する（Core へエイリアス由来を持ち込まず `iface` 層で完結、[decision](decisions/2026-12-04-gomi-prior-alias-spelling-carry.md)、[decision](decisions/2026-12-04-gomi-alias-carry-parameterized-method.md)）。生成 Go ABI の安定性方針は [open-questions.md](open-questions.md) で扱う。
+- `.gomi` はコンパイル中は読み取り専用とし、再生成は `gom info`（全コンパイル完了後の `runInfo`）のみが行う。本体付き宣言の `//gom:noescape` / `//gom:result-notaint` は現本体から再推論し、`@extern fn` と関数型 `@extern let` は同一ディレクトリ内で正規シグネチャ不変の同名メンバに限り既存ディレクティブを引き継ぐ（[decision](decisions/2026-11-25-gomi-extern-directive-carry.md)）。既存 `.gomi` がインターフェースとしてコンパイル可能な場合、positive-only interface drafting は同一パッケージの透過型エイリアス（型パラメータ付きおよび `@method` 付き `fn` を含む、外部 import エイリアスは対象外）を用いた公開宣言が実装と同一の型契約を示す限り、既存の宣言表記と属性行を保持する（Core へエイリアス由来を持ち込まず `iface` 層で完結、[decision](decisions/2026-12-04-gomi-prior-alias-spelling-carry.md)、[decision](decisions/2026-12-04-gomi-alias-carry-parameterized-method.md)）。生成 Go ABI の安定性方針は [open-questions.md](open-questions.md) で扱う。
 
 ---
 
