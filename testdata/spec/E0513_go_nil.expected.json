@@ -48,7 +48,7 @@
       "kind": "diagnostic",
       "code": "E0513",
       "severity": "error",
-      "message": "`Go.nil` requires a nil-able type — `io/fs.FileMode` cannot hold nil",
+      "message": "`Go.nil` requires a nil-able type — `os.FileMode` cannot hold nil",
       "span": {
         "file": "E0513_go_nil.gom",
         "start": {
@@ -63,7 +63,7 @@
         }
       },
       "data": {
-        "type": "io/fs.FileMode"
+        "type": "os.FileMode"
       }
     },
     {

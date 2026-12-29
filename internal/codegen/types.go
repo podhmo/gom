@@ -163,9 +163,12 @@ func (g *gen) conType(c *types.Con) ast.Expr {
 }
 
 // goRefType renders a Go-interop type handle (types.Go): the named
-// type or interface `path.Name[args]`.
+// type or interface `path.Name[args]`. Alias transparency is a type
+// identity fact, not a license to spell an unimportable target, so a
+// recorded public alias spelling wins over the canonical ref.
 func (g *gen) goRefType(t *types.Go) ast.Expr {
-	x := g.qualIdent(t.Ref.Path, t.Ref.Name)
+	ref := t.EmissionRef()
+	x := g.qualIdent(ref.Path, ref.Name)
 	args := g.goTypeArgs(t.Args)
 	switch len(args) {
 	case 0:

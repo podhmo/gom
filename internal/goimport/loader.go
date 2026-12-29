@@ -92,10 +92,10 @@ type Loader struct {
 	// named indexes the go/types.Named behind every types.Go ref the
 	// mapping produced — MethodOf needs it to build method sets.
 	named map[gt.NamedRef]*types.Named
-	// aliases maps a generic alias target's canonical named ref to the
-	// first public generic alias spelling seen for it. Method results
-	// declared on the target then keep the re-export spelling generated
-	// code can import (ui.Signal for internal/reactive.Signal).
+	// aliases maps an unexported or internal alias target's canonical
+	// named ref to the first public alias spelling seen for it. Method
+	// results declared on such a target then keep the re-export spelling
+	// generated code can import (ui.Signal for internal/reactive.Signal).
 	aliases map[gt.NamedRef]gt.NamedRef
 	// mapping marks the named types whose underlying signature
 	// namedType is currently translating to a FuncN — a recursive
@@ -340,7 +340,7 @@ func (l *Loader) load(path string, goPkg bool) (*resolve.Package, error) {
 	if err != nil {
 		return nil, err
 	}
-	l.scanGenericAliases(gp)
+	l.scanPublicAliases(gp)
 	p := &resolve.Package{Path: path, Members: map[string]*resolve.Symbol{}}
 	scope := gp.Scope()
 	for _, name := range scope.Names() {

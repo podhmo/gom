@@ -32,18 +32,7 @@ import (
 func compileSource(t *testing.T, l *Loader, src string) []byte {
 	t.Helper()
 
-	sf, d := syntax.Parse([]byte(src), "main.gom")
-	if requireNoErrors(t, d) {
-		t.Fatal("parse failed")
-	}
-	res, d := resolve.File(sf, &resolve.Config{Loader: l})
-	if requireNoErrors(t, d) {
-		t.Fatal("resolve failed")
-	}
-	cf, d := check.Check(res, l)
-	if requireNoErrors(t, d) {
-		t.Fatal("check failed")
-	}
+	_, cf := compileTypedSource(t, l, src)
 	if d := pattern.CheckFile(cf, pattern.Options{}); requireNoErrors(t, d) {
 		t.Fatal("pattern failed")
 	}
@@ -58,6 +47,26 @@ func compileSource(t *testing.T, l *Loader, src string) []byte {
 		t.Fatalf("codegen failed: %v", err)
 	}
 	return out.Source
+}
+
+// compileTypedSource carries one source through type checking and returns
+// the parse tree with its typed declarations for interface drafting tests.
+func compileTypedSource(t *testing.T, l *Loader, src string) (*syntax.File, *check.File) {
+	t.Helper()
+
+	sf, d := syntax.Parse([]byte(src), "main.gom")
+	if requireNoErrors(t, d) {
+		t.Fatal("parse failed")
+	}
+	res, d := resolve.File(sf, &resolve.Config{Loader: l})
+	if requireNoErrors(t, d) {
+		t.Fatal("resolve failed")
+	}
+	cf, d := check.Check(res, l)
+	if requireNoErrors(t, d) {
+		t.Fatal("check failed")
+	}
+	return sf, cf
 }
 
 // requireNoErrors reports and counts error diagnostics.

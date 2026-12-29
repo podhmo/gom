@@ -700,7 +700,7 @@ func goFuncGomView(t types.Type, boundary bool) types.Type {
 		for i, a := range t.Args {
 			args[i] = goFuncGomView(a, false)
 		}
-		return &types.Go{Ref: t.Ref, Args: args}
+		return t.WithArgs(args)
 	case *types.Func, *types.Meta, *types.Tuple, *types.Var:
 		// These never appear in a raw Go-view type — pass through.
 		return t
@@ -806,7 +806,7 @@ func (c *checker) goFuncRawView(t types.Type) (types.Type, string) {
 			}
 			args[i] = rt
 		}
-		return &types.Go{Ref: t.Ref, Args: args}, ""
+		return t.WithArgs(args), ""
 	case *types.Meta:
 		return nil, "its type is not determined yet — add an annotation"
 	case *types.Var:
