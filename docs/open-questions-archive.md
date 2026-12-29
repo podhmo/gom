@@ -274,6 +274,8 @@
 
 - [x] complex `match` scrutineeのformatter layoutをgoast feedbackで再評価する: **現行style rule維持で決着**（wave93 lane F、2026-12-05、[decision](decisions/2026-12-05-complex-match-scrutinee-style.md)、[検証](sketch/2026-12-05-wave93-lane-f-match-scrutinee-layout-verify.md)）。`let`で名付けるruleがgoast feedbackと一致した。`match`専用layoutは式layoutの一貫性を下げ、head overflow時だけ`=`後で落とすlayoutはcontrol head幅のlookaheadまたは広いcanonical churnが必要なため採用しない
 
+- [x] `float32`の公開面 — **決着**: `Float32`を第一級の固定幅数値型として公開し、`float32`のparameter/result/variadic element/exact union termをbridgeなしで扱う。`Float`との暗黙混合は入れず、`Go.conv`で幅変換する。bare float literalのdefaultは従来どおり`Float`で、generic type argumentを`float32`へ選ぶには型付き値または明示conversionを使う（wave108 lane C、[decision](decisions/2026-12-29-float32-first-class.md)、[検証](sketch/2026-12-29-wave108-lane-c-float32-verify.md)）
+
 ### 開発基盤（CI / テスト）
 
 - [x] compile-only の検査を子プロセス `go build` からインプロセスの `go/types` 検査へ寄せるか: **wave94 lane Cで限定採用**（2026-12-05、[decision](decisions/2026-12-05-compile-only-go-types-boundary.md)、[検証](sketch/2026-12-05-wave94-lane-c-compile-only-go-types-verify.md)）。単一packageでlink/実行/Go diagnostic foldingを必要としないgenerated-output testに限りgo/typesを使う。workflow変更なし
