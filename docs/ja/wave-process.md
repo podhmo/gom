@@ -167,8 +167,8 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
   状態と main CI、lane merge で取り込まれた発見や insight を更新
   する。一次 pass の round に置いた `lane PR の残件監査` と
   `発生タスクと台帳の動き` は、残件が TODO / open-questions /
-  decision / 登録しない判断のいずれかへ移し切られたことを確認して
-  削除する。この時点ではまだ closeout を閉じない。lane merge 後に既存
+  decision / spec へ登録されたか、登録しない判断が明示されたかを
+  確認して削除する。この時点ではまだ closeout を閉じない。lane merge 後に既存
   実装の review/CI 修正だけが見つかった場合は、closeout に混ぜず
   小さい follow-up PR として分離し、その merge と main CI を確認
   してから採否対話へ進む。実装の意味変更や新規 scope が必要に
