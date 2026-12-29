@@ -24,17 +24,12 @@
 
 ### compiler
 
-- [ ] **GOIMPORT-ALIAS-SPELLING-1 non-generic aliasのpublic spellingをgenerated Goへ保持する**（依存: なし、wave108 lane C残件、wave110 lane A採択）: `style.Attr`のようなnon-generic aliasを関数戻り値へ注釈すると、generated Goがimportできないinternal target名を参照し得る。public alias spellingをgeneric aliasと同じく保持し、外部moduleのgenerated Goがbuildできることをfixtureで固定する（[lane C検証](docs/sketch/2026-12-29-wave108-lane-c-float32-verify.md)）
-- [ ] **GOIMPORT-NONMUTATING-BUILDTAGS-1 slice-nonmutating scannerを`go list`の選択fileへ合わせる**（依存: なし、wave108 lane D残件、wave110 lane B採択）: 現行scannerは`go/build.Default.MatchFile`でsource fileを選ぶため、custom build tagsやGOFLAGS由来のfile選択が実際の`go list`とずれるとdirectiveを読めない。`go list`の選択file情報をexport cache metadataへ載せ、選択済みfileだけをscanする（[lane D検証](docs/sketch/2026-12-29-wave108-lane-d-w0501-contract-verify.md)）
-- [ ] **SCHEMA-CONCEPT-CONCURRENCY-1 `gom schema`のconcept category enumへ`concurrency`を追加する**（依存: なし、wave110 lane C採択）: `gom explain --concepts`とspec 12.3が返す`concurrency`をJSON Schema enumでも受理し、fixtureを同期する。implementation-gapsのlive項目を閉じる（[implementation-gaps](docs/implementation-gaps.md)）
 
 
 ### examples
 
 ### ドキュメント
 
-- [ ] **DOC-BUILD-PACKAGE-COMMENT-1 `internal/build` package commentをcache配置の実装へ合わせる**（依存: なし、wave110 lane D採択）: 永続build cacheはdriver側に置くdecision/実装へpackage commentを合わせ、implementation-gapsのlive項目を閉じる（[implementation-gaps](docs/implementation-gaps.md)）
-- [x] **DOC-ABSTRACT-GO-SURFACE-1 abstract typeのGo consumer surface説明をspec/guideへ揃える**（依存: なし、wave109 lane L残件、wave110 lane E採択）: abstractがGom consumer向けrepresentation hidingであって、generated Go ABIのrecord field/exported var/1-field defined typeまで隠す意味ではないことをspec §7/§8.7と`idiomatic-gom`へ明記する。Go側encapsulationが必要な場合はfacade/package layoutへ寄せる（[lane L監査](docs/sketch/2026-12-29-wave109-lane-l-visibility-gaps-audit.md)、[lane E検証](docs/sketch/2026-12-29-wave110-lane-e-abstract-go-surface-verify.md)）
 - [ ] **DOC-POSITIVE-ONLY-RELEASE-FLOOR-1 positive-only対応release採番時にtoolchain下限を具体versionへ更新する**（依存: なし、wave109 lane F残件）: 現在の下限は「positive-only regenerationを含む最初のrelease / 両flagを持つsource build」としてspec/guide/W0008へ記録済み。次回release採番時に、そのversionが下限であることをREADME・guide・必要ならW0008 explanationへ明記する（[lane F検証](docs/sketch/2026-12-29-wave109-lane-f-private-claim-migration-verify.md)）
 
 
