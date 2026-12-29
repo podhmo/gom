@@ -189,7 +189,7 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
   lane 結果と、実行・review で分かったことを蒸留した pitfalls。
   詳細本文や網羅監査の再録ではない。
 
-  wave53 以降の実例で安定している構成を使う: 先頭の日付・
+  最終 round の構成は: 先頭の日付・
   prompts・実行形態・merge/CI 状態、`lane 結果`、`wave の経過`、
   `発見メモ`、`pitfall 一般化`、`締め sweep`、`次への申し送り`。
   `wave の経過`と`発見メモ`は記録すべき内容がなければ省略してよいが、
