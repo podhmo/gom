@@ -1376,8 +1376,12 @@ helpers such as rt.RefSet are excluded. A callee owner can also declare
 the narrower contract in the Go doc comment:
 "//gom:slice-nonmutating items" means the named slice parameter is not
 mutated in place, so copied slices passed to that parameter stay silent;
-unknown or malformed names fail closed back to the warning. To let Go
-mutate the data, pass a Go.Slice binding declared through extern instead.
+unknown or malformed names fail closed back to the warning. The
+directive is read only from concrete Go function/method implementations;
+.gomi files and Go interface method declarations do not propagate it, so
+an interface-valued call keeps the warning even when the interface method
+comment carries the directive. To let Go mutate the data, pass a Go.Slice
+binding declared through extern instead.
 
 ```gom
 import go "sort"
