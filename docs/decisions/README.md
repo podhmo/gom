@@ -455,5 +455,6 @@
 | [ref-as-ptr](2026-12-17-ref-as-ptr.md) | `Ref.as_ptr`: `Ref` から `Ptr` への明示的な共有変換 | 採用 |
 | [export-data-version-diagnostic](2026-12-29-export-data-version-diagnostic.md) | export data version mismatchをE0203診断へ変換する | 採用（wave107 lane L実装、[検証](../sketch/2026-12-29-wave107-lane-l-export-data-diag-verify.md)） |
 | [go-generic-named-use](2026-12-29-go-generic-named-use.md) | instantiated generic named Go typeとgeneric methodのuse side | 採用（wave107 lane M prototype、[検証](../sketch/2026-12-29-wave107-lane-m-generic-named-use-verify.md)） |
+| [go-typeparam-union-constraint](2026-12-29-go-typeparam-union-constraint.md) | type parameterを含むunion constraintの限定評価 | 採用（wave108 lane A prototype、[検証](../sketch/2026-12-29-wave108-lane-a-typeparam-union-verify.md)） |
 | [guide-generated-copy-update](2026-12-29-guide-generated-copy-update.md) | `gom guide -o` generated copyをmanifest確認付きupdateにする | 採用（wave107 lane R実装、[検証](../sketch/2026-12-29-wave107-lane-r-guide-update-verify.md)） |
 <!-- END GENERATED -->
