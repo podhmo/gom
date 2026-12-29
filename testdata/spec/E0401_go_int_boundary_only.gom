@@ -1,0 +1,11 @@
+package ex
+
+// Go.Int is a boundary scalar for choosing raw Go int at type
+// positions. It is not a third Gom arithmetic type: numeric literals
+// do not default into it, and arithmetic stays on the fixed-width
+// types. Use Go.conv at the boundary.
+fn bad_literal () -> Go.Int = {
+  let x : Go.Int = 1
+  x
+}
+fn bad_arith (n: Go.Int) -> Go.Int = n + 1

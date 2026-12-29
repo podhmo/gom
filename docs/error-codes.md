@@ -1163,8 +1163,10 @@ exact generated Go type, including type arguments of instantiated
 generic named types. Mixed exact union terms are checked after the
 call's solved type arguments are substituted into the constraint; a Gom
 List is the named list.List type in a type argument, so it does not
-satisfy an anonymous []T exact term. Wrap the call behind an extern
-binding or a Go helper, or choose a satisfying type argument.
+satisfy an anonymous []T exact term. Exact raw int terms require the
+boundary-only Go.Int spelling; ordinary Int is int64-shaped. Wrap the
+call behind an extern binding or a Go helper, or choose a satisfying
+type argument.
 
 To inspect the type that failed the constraint, run "gom inspect hover --loc FILE:LINE:COL --json"
 at the offending argument or explicit type argument. A result from a

@@ -1,0 +1,28 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0508",
+      "severity": "error",
+      "message": "type argument `Int` does not satisfy the `github.com/podhmo/gom/testdata/goiface.NumberValue` constraint of `Number`'s type parameter `V`",
+      "span": {
+        "file": "E0508_go_int_constraint.gom",
+        "start": {
+          "line": 8,
+          "col": 35,
+          "offset": 280
+        },
+        "end": {
+          "line": 8,
+          "col": 41,
+          "offset": 286
+        }
+      },
+      "data": {
+        "argument": "Int",
+        "constraint": "github.com/podhmo/gom/testdata/goiface.NumberValue",
+        "parameter": "V"
+      }
+    }
+  ]
+}

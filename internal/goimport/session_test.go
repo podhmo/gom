@@ -90,6 +90,13 @@ func moduleLoader(t *testing.T) (*Loader, string) {
  // against the terms at the call site (E0508).
  func Clamp[T ~int](x, lo, hi T) T { if x < lo { return lo }; if x > hi { return hi }; return x }
  func G[T int|string](v T) T { return v }
+ // Gap mirrors the raw-int half of mygo style.NumberValue; WideGap
+ // carries both int and int64 so the two output representations stay
+ // distinguishable at type arguments.
+ type NumberValue interface { int | float64 }
+ func Gap[V NumberValue](v V) V { return v }
+ type WideNumberValue interface { int | int64 | float64 }
+ func WideGap[V WideNumberValue](v V) V { return v }
  // Run's method-set constraint stays outside the callable set
  // (E0506) — a named interface constraint is an intersection
  // with a method set, not a union of concrete terms.
@@ -388,6 +395,13 @@ func TestModuleInteropGenerics(t *testing.T) {
  fn row_item (x: Item) -> Unit = ignore x
  fn each_item_slice (xs: Go.Slice Item) -> Unit =
    model.ForEach xs (Go.func1 key_item) (Go.func1 row_item)
+ // Explicit conversion to the boundary-only Go.Int chooses the raw
+ // int type argument. Ordinary Int remains int64-shaped and needs a
+ // constraint carrying int64.
+ fn gap_literal () -> Go.Int = model.Gap (Go.conv 1 : Go.Int)
+ fn gap_arg (n: Go.Int) -> Go.Int = model.Gap n
+ fn gap_roundtrip (n: Int) -> Int = Go.conv (model.Gap (Go.conv n : Go.Int)) : Int
+ fn wide_gap (n: Int) -> Int = model.WideGap n
  `
 	gen := compileSource(t, l, src)
 	if !strings.Contains(string(gen), "model.Second[int64, string](") {
@@ -402,6 +416,8 @@ func TestModuleInteropGenerics(t *testing.T) {
 		"model.ForEach[string, string, func() []string](",
 		"model.ForEach[string, string, *model.Signal[[]string]](",
 		"model.ForEach[item, string, []item](",
+		"model.Gap[int](",
+		"model.WideGap[int64](",
 	} {
 		if !strings.Contains(string(gen), want) {
 			t.Fatalf("generated source lacks %s:\n%s", want, gen)
@@ -443,6 +459,10 @@ func TestModuleInteropGenerics(t *testing.T) {
   eachSlice([]string{"a"})
   eachCallback(struct{}{})
   eachSignal(&model.Signal[[]string]{})
+  if gapLiteral(struct{}{})!=1 {t.Fatal(gapLiteral(struct{}{}))}
+  if gapArg(3)!=3 {t.Fatal(gapArg(3))}
+  if gapRoundtrip(4)!=4 {t.Fatal(gapRoundtrip(4))}
+  if wideGap(5)!=5 {t.Fatal(wideGap(5))}
  }
  `
 	for name, data := range map[string][]byte{"bridge.go": gen, "bridge_test.go": []byte(test)} {

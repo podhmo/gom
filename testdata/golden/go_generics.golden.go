@@ -359,3 +359,37 @@ func eachItemSignal(sig *goiface.GSignal[[]item]) struct{} {
 	return struct{}{}
 //line go_generics.gom:80
 }
+
+//line go_generics.gom:87
+func numberLiteral(_ struct{}) int {
+//line go_generics.gom:87
+	tmp34 := int(1)
+//line go_generics.gom:87
+	return goiface.Number[int](tmp34)
+//line go_generics.gom:87
+}
+
+//line go_generics.gom:88
+func numberArg(n int) int {
+//line go_generics.gom:88
+	return goiface.Number[int](n)
+//line go_generics.gom:88
+}
+
+//line go_generics.gom:89
+func numberRoundtrip(n int64) int64 {
+//line go_generics.gom:89
+	tmp35 := int(n)
+//line go_generics.gom:89
+	tmp36 := goiface.Number[int](tmp35)
+//line go_generics.gom:89
+	return int64(tmp36)
+//line go_generics.gom:89
+}
+
+//line go_generics.gom:90
+func wideNumber(n int64) int64 {
+//line go_generics.gom:90
+	return goiface.WideNumber[int64](n)
+//line go_generics.gom:90
+}

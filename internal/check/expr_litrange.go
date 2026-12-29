@@ -238,9 +238,9 @@ func (c *checker) litRange(t types.Type) (bits int64, unsigned, floating, ok boo
 		return c.goLitRange(t)
 	case *types.Con:
 		if t.Qual == "Go" && t.Name == "Int" {
-			// Defensive: `Go.Int` is not spellable in type position
-			// (goTypeArity reserves `Go` for Slice/Map), so no literal
-			// ever judges here — `int` is 64-bit if one ever did.
+			// `Go.Int` is spellable as a boundary scalar. This compiler
+			// keeps the existing 64-bit assumption for Go's machine-width
+			// int rather than adding a target-dependent literal range.
 			return 64, false, false, true // same range as Int64
 		}
 		if t.Qual != "" || c.shadowedBuiltin(t.Name) {

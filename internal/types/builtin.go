@@ -85,8 +85,11 @@ func GoMap(k, v Type) Type {
 // express where a real `int` conversion is required
 // (docs/decisions/2026-11-03-go-types-mapping.md). Go.Uint is the
 // same raw-view split for `uint` beside `Uint`/`Uint64` (uint64).
-// They never appear in Gom-facing signatures; the GoSig oracle
-// carries them for lowering.
+// Loaded Go signatures still read `int` as Gom `Int` and carry the
+// raw view in the GoSig oracle for lowering; `Go.Int` becomes visible
+// only when the user explicitly chooses the boundary scalar spelling
+// (decisions/2026-12-29-go-int-boundary-type.md). `Go.Uint` remains
+// internal-only.
 var GoInt Type = &Con{Qual: "Go", Name: "Int"}
 var GoUint Type = &Con{Qual: "Go", Name: "Uint"}
 

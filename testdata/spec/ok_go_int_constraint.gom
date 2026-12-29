@@ -1,0 +1,17 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// `Go.Int` is the boundary-only spelling of Go's raw int. An
+// explicit conversion chooses it in a generic type argument, so the
+// exact `int` union term accepts it while ordinary `Int` remains
+// int64-shaped.
+fn number_literal () -> Go.Int = goiface.Number (Go.conv 1 : Go.Int)
+fn number_arg (n: Go.Int) -> Go.Int = goiface.Number n
+fn number_roundtrip (n: Int) -> Int = Go.conv (goiface.Number (Go.conv n : Go.Int)) : Int
+
+// A constraint that also carries `int64` still accepts ordinary Int:
+// output-Go representation decides membership term by term.
+fn wide_number (n: Int) -> Int = goiface.WideNumber n
+fn same_number (a: Go.Int) (b: Go.Int) -> Bool = a == b
+fn max_int () -> Go.Int = Go.conv 9223372036854775807 : Go.Int

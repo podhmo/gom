@@ -1,0 +1,8 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// The integer literal defaults to Int (int64). NumberValue's exact
+// `int` term is a different type argument even though int and int64
+// convert to each other at value positions.
+fn bad_number () -> Int = goiface.Number 1
