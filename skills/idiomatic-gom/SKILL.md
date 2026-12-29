@@ -79,7 +79,9 @@ default. A `List` shares its backing with Go, an exported `let` is a
 writable Go `var`, Go type switches over exported sums are not checked
 for exhaustiveness, and a nil sum value panics as `rt.InvalidVariant`.
 Publish operations or abstract types when those facts would make the
-Go-facing contract unclear.
+Gom-facing contract unclear. Abstract types do not by themselves defend
+handwritten Go callers; use `internal/` package layout, usually with a
+facade, when Go-side encapsulation matters.
 
 Direct interop is appropriate for small scripts and CLI edges. A
 separate adapter package earns its cost when the same external object
@@ -228,7 +230,8 @@ Transparency is itself a boundary decision. Export a transparent sum
 when each consumer should make its own variant decision and future
 variant additions should become E0301 at every consumer `match`. Export
 an abstract type plus constructors and observers when the package must
-own the representation invariant or centralize the state decisions.
+own the representation invariant for Gom consumers or centralize the
+state decisions.
 Matching convenience inside the implementation package is not enough
 reason to make every sum transparent.
 
@@ -265,8 +268,8 @@ A good pattern is raw input → validated domain input → command/state:
 ```gomi
 package limits
 
-// Only the operations are public. Callers cannot write `{ value = -5 }`
-// because the representation is abstract outside this package.
+// Only the operations are public. Gom callers cannot write
+// `{ value = -5 }` because the representation is abstract outside this package.
 type Limit
 
 fn parse_limit (text: String) -> Result Limit String
@@ -303,7 +306,9 @@ The exact constructors are less important than the direction. Once a
 `Limit` exists, functions accepting `Limit` do not parse or range-check
 it again. If validation is expensive or easy to forget, make the type
 boundary explicit. Use abstract package interfaces for invariants that
-must be impossible to bypass. A transparent one-field record documents
+Gom consumers must not bypass. They do not physically hide a record
+representation from handwritten Go consumers; use `internal/` package
+layout, usually with a facade, for that. A transparent one-field record documents
 the invariant but does not enforce it. For a DMMF-style application of
 this boundary — JSON DTOs, bounded-context visibility, and money as integer
 minor units — see the repository's [DMMF boundary guide](https://github.com/podhmo/gom/blob/main/docs/ja/dmmf-boundary-guide.md).

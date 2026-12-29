@@ -60,9 +60,9 @@ Rules:
   doesn't match its package (or a second `.gomi`) is stray (E0604).
 - `fn` signatures use the same parameter syntax as `.gom` —
   argument count, names, and labels are interface surface.
-- A sum type with full constructors is **transparent** (callers may
+- A sum type with full constructors is **transparent** (Gom callers may
   construct and `match`); a bare `type Canvas` is **abstract**
-  (opaque to callers).
+  (opaque to Gom callers).
 - Implementation types must agree with the interface — v1 allows
   only type-variable renaming (E0603). A `let` signature MAY
   quantify type variables: `let empty : List a` publishes the
@@ -309,7 +309,10 @@ its emitted name lowers the first letter of the exported spelling
 (`Protected` → `protected`), with the ordinary deterministic numeric
 suffix when package-scope generated names collide. Variants of a
 transparent public sum stay exported (`Shape_Circle`); variants of an
-abstract or unlisted sum are package-private (`shape_Circle`).
+abstract or unlisted sum are package-private (`shape_Circle`). A bare
+abstract type is representation hiding for Gom importers, not complete
+physical hiding from handwritten Go callers: public records still expose
+fields or defined-type conversions in generated Go.
 Visibility is not inferred from the case of the
 Gom name: lowercase public functions and values are normal when listed
 in the `.gomi`. The file is more than a visibility list — it also

@@ -112,13 +112,15 @@ Spec 8.7 defines what Go sees:
   one, but the compiler does not diagnose such writes. State the
   read-only contract in the `///` doc comment.
 - An abstract type is `type T` alone in the `.gomi`. It is the best way
-  to keep *Gom* callers from constructing invalid values. The adopted
-  contract makes abstract variants and unlisted types package-private in
-  generated Go too, but the compiler does not implement that yet: variant
-  structs and unlisted types can still be exported in generated Go. When Go callers must not bypass smart
-  constructors, expose operations or wrap the value in a small sealed
-  Go interface adapter instead of treating `.gomi` as a Go visibility
-  mechanism.
+  to keep *Gom* callers from constructing invalid values. Abstract sum
+  variant structs and unlisted types are package-private in generated Go,
+  but abstraction is not general Go ABI hiding: a public abstract record
+  still has exported fields or, for a one-field record, a convertible
+  defined type, and an exported `let` remains a writable Go `var`. When
+  Go callers must not bypass smart constructors, place the generated
+  implementation package behind `internal/`, exposing a small facade or
+  sealed Go adapter as needed, instead of treating `.gomi` as a complete
+  Go visibility mechanism.
 - A nil sum value passed in from Go panics at `match` through
   `rt.InvalidVariant` with the type name. The contract violation is
   reported loudly instead of passing silently.

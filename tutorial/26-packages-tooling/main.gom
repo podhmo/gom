@@ -1,9 +1,9 @@
 // Step 26: packages, interface files, and tooling — a capstone.
 //
 // `fraction/` is a two-file Gom library package. Its `fraction.gomi`
-// exports `Fraction` as an abstract type, so the invariant "den is
-// positive and nonzero, and num/den are reduced" can only be established
-// by the library's `make`/`add` functions. `gom build`/`gom run` emits
+// exports `Fraction` as an abstract type, so for Gom consumers the
+// invariant "den is positive and nonzero, and num/den are reduced" can
+// only be established by the library's `make`/`add` functions. `gom build`/`gom run` emits
 // imported Gom dependencies beside their sources; `gom info` regenerates
 // interface drafts while preserving `//gom:abstract` / `//gom:private`
 // intent. Hand-written Go shims are a separate topic (step 27).

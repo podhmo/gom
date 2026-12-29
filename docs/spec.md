@@ -387,7 +387,7 @@ let unit_circle : Shape
 
 1. 記述可能要素は `import`、型定義、`fn` / `let` シグネチャ、`///` のみ（式不可）。`.gomi` の `import` はシグネチャ解決専用の閉じたスコープで、実装・利用側へ漏れない。実装側（`.gom`）の import 循環および `.gomi` 同士の再入循環は経路付き E0606。`.gomi` 辺のみが逆向きに依存する場合（例: `a.gom -> b`, `b.gomi -> a`）は循環扱いしない。
 2. 公開 `let` は Go 側でパッケージ変数 `var`（不変契約 §8.7）、型変数を含む多相 `let`（例: `let empty : List a`）は niladic ジェネリック関数 `func Empty[T]() T` として出力される。
-3. 関数引数個数とラベルは契約の一部。直和型・レコードは本体記載で透明、名前のみで抽象（抽象型のコンストラクタ・フィールドは利用側に非公開。抽象型へのワイルドカード `match` は可）。Go 側可視性も `.gomi` が決定し、記載型および透明直和型バリアント構造体は exported、未記載型および抽象/未記載直和型バリアント構造体は package-private（[decision](decisions/2026-11-30-gomi-type-export-visibility.md)）。
+3. 関数引数個数とラベルは契約の一部。直和型・レコードは本体記載で透明、名前のみで抽象（抽象型のコンストラクタ・フィールドはGom利用側に非公開。抽象型へのワイルドカード `match` は可）。Go 側可視性も `.gomi` が決定し、記載型および透明直和型バリアント構造体は exported、未記載型および抽象/未記載直和型バリアント構造体は package-private（[decision](decisions/2026-11-30-gomi-type-export-visibility.md)）。ただしこの規則が決めるのは型・バリアント宣言名の物理的な export であり、公開レコードのフィールドや 1 フィールドレコードの defined type conversion を抽象化しない。abstract は Gom consumer 向けの representation hiding であり、Go consumer 向け encapsulation は §8.7 のとおり別途 `internal/` package layout（必要に応じて facade / adapter）が必要である。
 4. 適合検査（型変数のリネームのみ許容、`@extern fn` も同一対象）は `gom check` / `gom build` / `gom test` で実行し、不適合時は生成物出力・テスト実行を抑止する（[decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)）。依存再コンパイルはコメント・書式を除く意味的インターフェース変更時のみ発生。
 5. **`gom info` 生成・再生成規則**（出力は `gom fmt --check` を通る canonical 書式 — [canonical](decisions/2026-11-30-gom-info-canonical-formatting.md) / [private-default](decisions/2026-11-29-gom-info-new-helper-private-default.md) / [alias-carry](decisions/2026-12-04-gomi-prior-alias-spelling-carry.md) / [param-alias](decisions/2026-12-04-gomi-alias-carry-parameterized-method.md)）:
    - `.gomi` がないパッケージでは、全トップレベル定義のシグネチャを型推論結果から書き出した下書きを生成する。既存 `.gomi` がある場合は以下の規則で既存の公開/非公開選択と綴りを保存する。
@@ -512,6 +512,7 @@ extern go "io" {
 - `//line` file operand は出力 `.go` ディレクトリからソースへの slash 区切り相対パス（不可時のみ絶対パス — [decision](decisions/2026-12-16-output-relative-line-path.md)）。
 - Go → Gom 面ではコピーなし（`List` は `list.List[A]` 共有）。公開 `let` は `var`（多相は niladic generic 関数）。
 - レコードは exported フィールド付き struct。ただし 1 フィールドレコードは defined type `type UserId int64` とする（唯一のフィールドが裸の型パラメータの場合のみ struct フォールバック — [decision](decisions/2026-11-21-record-single-field-defined-type.md)）。
+- **abstract type と Go consumer**: `.gomi` の bare `type T` は Gom import / type oracle 上の representation hiding であり、generated Go ABI の物理的隠蔽ではない。abstract sum のバリアント構造体は package-private だが、abstract record は exported フィールドを持ち、1 フィールド record は conversion 可能な defined type、公開 `let` は書き込み可能な `var` のままである。Go consumer から representation を強く隠す必要がある場合は、generated package を `internal/` 側へ置き、必要に応じて facade / adapter package を公開面にする。`.gomi` だけではその保証をしない。
 - **不変契約（[decision](decisions/2026-11-05-boundary-mutation-contract.md)）**: Go 側は受け取った `List` 要素および公開 `let` 変数を変更してはならない（`Ref`/`Array`/`Ptr`/`Go.Slice`/`Go.Map`/チャネル/関数は共有）。違反は未診断の契約違反。
 
 ### 8.8 Go func 型と相互変換（`Go.FuncN` / `Go.funcN` / `Go.fnN`）
