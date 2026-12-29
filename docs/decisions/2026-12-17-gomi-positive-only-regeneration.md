@@ -1,6 +1,6 @@
 # `.gomi` の再生成は既存のインターフェースを尊重する positive-only に寄せる
 
-- 状態: draft
+- 状態: 採用（wave109 lane E prototype。`gom info --positive-only`としてopt-in実装、[検証](../sketch/2026-12-29-wave109-lane-e-positive-only-verify.md)）
 - 日付: 2026-12-17
 - Supersedes: [gom-info-default-scope-unchanged](2026-11-30-gom-info-default-scope-unchanged.md) のうち「型宣言と複数名 `let` は従来どおり公開面へ出す」default、[gom-info-new-helper-private-default](2026-11-29-gom-info-new-helper-private-default.md) のうち「新規メンバの private claim を生成する」部分、[gomi-type-export-visibility](2026-11-30-gomi-type-export-visibility.md) のうち「`gom info` の private default の範囲は変えない」部分
 
@@ -10,7 +10,7 @@
 
 別系統のレビュー(セカンドオピニオン)との往復で、初回生成の UX や CLI 体系まで変更対象に含めるのは早計だと絞り込まれた。本 decision は再生成の規則だけを対象とする。
 
-## 決定(draft)
+## 決定
 
 ### 核となる原則
 
@@ -35,6 +35,7 @@
 
 - 公開宣言にも private claim にもない新規メンバは、公開面にも private claim にも自動追加しない。型宣言・複数名 `let`・uppercase value も同様に扱い、既存の lowercase value 限定の private default を全メンバへ拡張する
 - **stale になった private claim からの再公開も防ぐ**。現行は exact claim の canonical 宣言が drift すると W0005 とともにメンバが公開面へ戻るが、positive-only では drift したメンバを公開面へ戻さない。診断を出して author の判断を求める
+- stale claimおよびimplementation memberが消えたorphan claimは、explicit migrationまで保持する。hidden memberの削除は公開契約に影響しないimplementation-only変更なので、通常再生成でclaimを無断削除しない
 - 既存の公開宣言の signature は型推論の結果に追随して更新する。新しい名前を勝手に公開せず、公開済みの名前を勝手に削除せず、abstract type を transparent にしない
 - 公開 signature が非公開型を必要とする場合、公開連鎖を自動解決しない。`Config` を transparent / abstract で公開するか、`load` を非公開にするか、設計を変えるかは author にしか決められない。compiler は必要な型の依存関係を計算して診断に出し、author が公開方法を決める。[E0006 の設計判断](2026-12-06-gomi-existing-public-private-reference-error.md) の延長線上で扱うが、exact private claim がない absence ベースの隠蔽でも参照解析が機能するようにする必要がある。E0006 の repair 手順にある「exact private claim で隠す」は、positive-only では「`.gomi` から宣言を除く」に読み替わる
 
@@ -68,13 +69,13 @@
 
 ## 検証計画
 
-opt-in で実装し、selfish と goparser(gom-usecases)で検証してから default にする。合格条件:
+wave109 lane Eでは`gom info --positive-only`としてopt-in実装し、selfishとgoparser(gom-usecases)で検証した。default化は別途判断する。合格条件:
 
 - 移行前後で公開 API が一致する。ここで公開 API とは名前の集合だけでなく、**公開宣言の signature、型の抽象性、method 契約を含む**。名前の集合が同じでも型検査に必要な情報が失われれば互換性は壊れる
 - implementation-only の変更で `.gomi` に差分が出ない
 - 再生成が冪等である(何度実行しても結果が変わらない)
 
-検証結果は `docs/sketch/` にレポートを書き、この decision の状態を更新する。
+検証結果は[wave109 lane E検証](../sketch/2026-12-29-wave109-lane-e-positive-only-verify.md)。公開API同一性、implementation-only変更無差分、新規hidden member無差分、冪等を確認した。
 
 ## トレードオフ
 

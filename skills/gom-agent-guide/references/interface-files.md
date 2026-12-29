@@ -102,8 +102,10 @@ Rules:
   same package directory. `//gom:abstract Name` attached to a bare
   `type Name` keeps the implementation body hidden on regeneration;
   file-level `//gom:private <declaration>` omits the unchanged member;
-  when the implementation declaration drifts and the member returns to
-  the public draft, `gom info` warns W0005 at the stale claim.
+  when the implementation declaration drifts, ordinary regeneration drops
+  the stale claim, returns the member to the public draft, and warns
+  W0005. `gom info --positive-only` instead keeps the member hidden,
+  carries the stale claim for review, and still warns W0005.
   `//gom:private type T` is a durable name-only claim for an
   implementation type: it keeps hiding the same-named type even when
   its body shape or type parameter count changes. If the same member is
@@ -123,15 +125,27 @@ Rules:
   short name (for example `gom info list`) prints the existing
   interface read-only when no same-named file/dir exists. `gom
   gomi` is a rename stub — it prints the pointer and exits 2.
+  `gom info --positive-only FILE|DIR...` is the opt-in regeneration
+  mode for an existing interface: it preserves the public member set,
+  type abstraction, and method contracts; updates existing signatures
+  from the implementation; and omits new members instead of publishing
+  them or writing new private claims. A first draft with no prior `.gomi`
+  remains maximal. If an existing public member or method contract
+  disappears, or an abstract type's parameter shape changes, E0610 stops
+  the update instead of silently narrowing the contract.
 
 Importers spell members `pkg.Name`; variant constructors spell
 `pkg.Ctor` or the explicit `pkg.Type.Ctor`.
 
 ## Private claim operations
 
-Use `//gom:private` claims when regeneration would otherwise publish
-implementation details. They live in the `.gomi` even though the member
-they hide does not. There are two forms:
+Use `//gom:private` claims when ordinary regeneration would otherwise
+publish implementation details. They live in the `.gomi` even though the
+member they hide does not. For packages regenerated with
+`gom info --positive-only`, absence is enough for new implementation
+details: the mode does not publish them and does not write new claims,
+while existing claims remain readable for compatibility. There are two
+forms:
 
 - `//gom:private type T` is the durable name-only claim for an
   implementation type. Prefer it for internal types: record fields,
@@ -161,8 +175,10 @@ and leave the durable claim; do not keep both.
 ### Repairing W0005
 
 W0005 means an exact claim no longer matches the canonical
-implementation declaration, so the stale claim was dropped and the
-member returned to the public draft. First decide intent:
+implementation declaration. Ordinary regeneration drops the stale claim
+and returns the member to the public draft; `--positive-only` keeps it
+hidden and carries the stale claim for author review. First decide
+intent:
 
 1. **Keep private:** run `gom info --repair-private <pkg>` to rewrite
    the stale exact claim to the current canonical declaration without
@@ -173,8 +189,10 @@ member returned to the public draft. First decide intent:
    generated public declaration block, and rerun `gom info`. For an
    implementation type, consider replacing the exact claim with
    durable `//gom:private type T` instead.
-2. **Make public:** keep the generated public declaration and let the
-   stale claim disappear.
+2. **Make public:** with ordinary regeneration, keep the generated
+   public declaration and let the stale claim disappear. With
+   `--positive-only`, write the public declaration explicitly and remove
+   the stale claim.
 
 Never edit only the `.gom` implementation to match the old exact
 claim merely to silence W0005; the claim describes the current
@@ -224,6 +242,19 @@ member should stay private, remove the public declaration block and
 keep or restore the intended claim, then rerun `gom info`. Do not
 assume the private claim won: the public declaration always wins the
 contradiction.
+
+### Repairing E0610
+
+E0610 is positive-only regeneration refusing to narrow an existing
+public contract. `data.reason` says which contract broke:
+`missing_public_member` means the implementation no longer provides a
+prior public member, `method_contract_lost` means a positive `@method`
+declaration no longer has the method contract, and
+`abstract_shape_changed` means a bare abstract type's implementation
+type-parameter count changed. Restore the implementation contract, or
+edit the `.gomi` deliberately before rerunning `gom info
+--positive-only`. Do not bypass this by removing the prior public member
+silently; the diagnostic is the review point.
 
 ## Visibility
 
