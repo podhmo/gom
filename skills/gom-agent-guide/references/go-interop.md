@@ -142,11 +142,17 @@ wrap; Gom values still box as before.
   does not get receiver-method syntax for the emitted Go method, and the
   method is not automatically part of the `.gomi` call surface. When the
   operation itself may be public, declare the `@method` fn's ordinary
-  signature in `.gomi`; consumers then call `pkg.file_path c name`. Use
-  a thin exported wrapper only when the public name/signature should
-  differ or the method body should stay private (receiver-method syntax
-  and automatic method export remain open questions, gom#673). Keep the
-  wrapper narrow rather than duplicating the method implementation.
+  signature in `.gomi`; consumers then call `pkg.file_path c name`. When
+  only the receiver method contract is needed for Go interface
+  satisfaction, declare it with `//gom:oracle-only <name>` in the
+  contiguous comment run directly above `@method`; the consumer cannot
+  call the package-level function, but the imported record still
+  satisfies the Go interface. This does not
+  hide the generated Go function or method. Use a thin exported wrapper
+  only when the public name/signature should differ or the method body
+  should stay private (receiver-method syntax and automatic method export
+  remain open questions, gom#673). Keep the wrapper narrow rather than
+  duplicating the method implementation.
   `Result _ GoError` returns are allowed and unwrap —
   `Result T GoError` emits `(T, error)`, `Result Unit GoError` /
   `Result (Option T) GoError` emit `error`/`(T, error)`, covering
