@@ -137,6 +137,14 @@ Rules:
   compile as an interface, or whose package clause does not match the
   implementation package, is not treated as an empty public surface:
   E0610 stops the update until the interface is repaired.
+  `gom info --drop-private-claims FILE|DIR...` is the explicit migration
+  from claim-based hiding to positive-only absence. It requires an
+  existing `.gomi`, removes private claims, and verifies that the
+  compiled before/after public API is identical — member set,
+  signatures, arity, method contracts, type parameter shape, and type
+  abstraction. If implementation drift would also change the public
+  signature, E0611 stops the migration; first regenerate with
+  `--positive-only` and review that API change, then run the migration.
 
 Importers spell members `pkg.Name`; variant constructors spell
 `pkg.Ctor` or the explicit `pkg.Type.Ctor`.
@@ -148,8 +156,9 @@ publish implementation details. They live in the `.gomi` even though the
 member they hide does not. For packages regenerated with
 `gom info --positive-only`, absence is enough for new implementation
 details: the mode does not publish them and does not write new claims,
-while existing claims remain readable for compatibility. There are two
-forms:
+while existing claims remain readable for compatibility. Once a package
+has migrated with `--drop-private-claims`, do not add new claims: absence
+is the hiding mechanism. There are two legacy forms:
 
 - `//gom:private type T` is the durable name-only claim for an
   implementation type. Prefer it for internal types: record fields,
@@ -262,6 +271,26 @@ contract or repair the existing interface, or edit the `.gomi`
 deliberately before rerunning `gom info --positive-only`. Do not bypass
 this by removing the prior public member silently; the diagnostic is
 the review point.
+
+### Repairing E0611
+
+E0611 means `gom info --drop-private-claims` could not prove that the
+migration only removed private claims. `data.reason` names the failed
+check: `missing_prior_interface` means there was no `.gomi` to migrate;
+`prior_interface_unverified` or `migrated_interface_unverified` means
+one side did not compile for comparison; `missing_member`,
+`added_member`, `signature_changed`, `arity_changed`,
+`method_contract_changed`, `type_shape_changed`, and
+`abstraction_changed` mean the compiled public API would differ. When
+the difference is intended implementation drift, first run `gom info
+--positive-only` and review the public `.gomi` update, then rerun the
+migration. The migrated file is not written on E0611.
+
+After a successful migration, W0008 is the toolchain-floor reminder:
+v0.1.1 is not sufficient. Regenerate the package only with the first
+release containing positive-only regeneration, or — before that release
+is tagged — a source build whose `gom info -h` lists both
+`--positive-only` and `--drop-private-claims`.
 
 ## Visibility
 
