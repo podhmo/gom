@@ -61,7 +61,7 @@ gom guide idiomatic-gom/SKILL.md
 - 1 ディレクトリに Go と Gom で同じパッケージを作れる。`foo.gom` は隣の `foo.go` を生成する。手書きの同名ファイルには書き込めない。別のファイル名を選び、同名の宣言も重複させない。
 - 最初は Go の入口 → `internal` 配下の Gom → 独立した Go ライブラリ、という一方向の依存にすると移しやすい。入口の型を Gom 側から import し直すと循環する。必要な値を引数で渡す。
 - `main` 以外にはパッケージ名と同名の `.gomi` を一つ置く。Go や他の Gom パッケージに公開する操作を絞る。既存 API の型や名前に合わせる処理は Go の関数に残せる。
-- `gom info -o - ./internal/batch` でインターフェースの下書きを確認できる。既存の `.gomi` を読むときは直接開く。実装ディレクトリへの `gom info` はファイルを書き換え得る。再生成する場合は内部型の `//gom:private type T`、シグネチャ変更で無効になった非公開指定、意図せず公開された宣言を確認する。[インターフェースの運用](../../skills/gom-agent-guide/references/interface-files.md)
+- `gom info -o - ./internal/batch` でインターフェースの下書きを確認できる。既存の `.gomi` を読むときは直接開く。実装ディレクトリへの `gom info` はファイルを書き換え得る。再生成は positive-only が default なので、既存 `.gomi` にない内部型や helper は下書きへ出ない。公開するつもりの宣言が欠けていないか、legacy `//gom:private` が残っていないかを確認する。[インターフェースの運用](../../skills/gom-agent-guide/references/interface-files.md)
 
 ### 例 — バッチ送信の判定
 
@@ -184,7 +184,7 @@ test "flush policy" {
 
 前節のコマンドを再実行し、新旧の結果と判断単体の両方を確認する。試しに `Plan` に `| Paused` を加えて `gom check internal/batch` を実行すると、`status` の未処理ケースが E0301 に出る。確認後は追加した行を戻す。自分で管理する状態を `_` で一括処理すると、この通知を失う。
 
-ここで `gom info -o - ./internal/batch` を試すと、下書きの公開面に新しい型 `Plan` が現れる。インターフェースを再生成する運用なら、先に `batch.gomi` に `//gom:private type Plan` を追記し、下書きから公開宣言が消えることを確かめる。
+ここで `gom info -o - ./internal/batch` を試しても、既存 `.gomi` にない新しい型 `Plan` は positive-only regeneration で下書きへ出ない。implementation-only の型追加が公開面を広げないことを確認できる。もし `Plan` を公開したい場合は、明示的に `batch.gomi` へ宣言を書く。
 
 ### 何をどう直すと効くか
 

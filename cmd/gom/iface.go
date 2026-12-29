@@ -403,7 +403,7 @@ Flags:`)
 	format := reportFormatFlag(fs)
 	out := fs.String("o", "", "output file (single package) or directory; \"-\" for stdout")
 	repairPrivate := fs.Bool("repair-private", false, "rewrite stale exact //gom:private claims to the current canonical declaration")
-	positiveOnly := fs.Bool("positive-only", false, "preserve the existing positive interface without adding new members or private claims")
+	fs.Bool("positive-only", false, "positive-only regeneration (the default for existing interfaces; kept for script compatibility)")
 	dropPrivateClaims := fs.Bool("drop-private-claims", false, "explicitly remove private claims using positive-only regeneration, after verifying the public API is unchanged")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
@@ -608,13 +608,18 @@ Flags:`)
 		// seeds those directive lines when it exists; a first
 		// output outside the package directory falls back to the canonical interface.
 		// Ordinary declarations are re-inferred from their bodies.
-		priorPath := filepath.Join(g.dir, g.name+".gomi")
+		canonicalPriorPath := filepath.Join(g.dir, g.name+".gomi")
+		priorPath := canonicalPriorPath
+		priorIsCanonical := true
 		if *out != "" && *out != "-" {
 			// Package identity is directory identity in Go. A same-named
 			// .gomi elsewhere is still another package, so its author-
 			// maintained escape guarantees must not seed this one.
 			if _, err := os.Stat(dst); err == nil && samePackageDir(dst, g.dir) {
 				priorPath = dst
+				priorIsCanonical = sameExistingFile(priorPath, canonicalPriorPath)
+			} else {
+				priorIsCanonical = false
 			}
 		}
 		var prior []byte
@@ -631,14 +636,14 @@ Flags:`)
 			rep.Diagnostics = append(rep.Diagnostics, diag.ScanUnknownGomDirectives(prior, priorPath)...)
 			srcs[priorPath] = prior
 			if r := compileInput(input{path: priorPath, src: prior, iface: true}, nil, gomi); r != nil {
-				if (*positiveOnly || *dropPrivateClaims) && r.Diagnostics.HasError() {
+				if r.Diagnostics.HasError() {
 					rep.Diagnostics = append(rep.Diagnostics, r.Diagnostics...)
 				}
 				if r.Typed != nil && !r.Diagnostics.HasError() {
 					priorSurface = iface.Surface(r.Typed)
 				}
 			}
-			if *positiveOnly && (priorSurface == nil || priorSurface.Name != g.name) {
+			if !*dropPrivateClaims && (priorSurface == nil || priorIsCanonical && priorSurface.Name != g.name) {
 				invalidPositivePrior = true
 			}
 		}
@@ -651,20 +656,17 @@ Flags:`)
 		}
 		var draft []byte
 		var droppedPrivate []iface.DroppedPrivateClaim
-		var suppressedPrivate []iface.SuppressedPrivateReference
 		var privateConflicts []iface.PrivateReferenceConflict
 		var contractViolations []iface.PositiveContractViolation
 		if *dropPrivateClaims {
-			draft, droppedPrivate, suppressedPrivate, privateConflicts, contractViolations = iface.DraftWithPriorSurfaceMigrationFindings(g.srcs, prior, priorSurface)
-		} else if *positiveOnly {
-			draft, droppedPrivate, suppressedPrivate, privateConflicts, contractViolations = iface.DraftWithPriorSurfacePositiveOnlyFindings(g.srcs, prior, priorSurface, *repairPrivate)
+			draft, droppedPrivate, privateConflicts, contractViolations = iface.DraftWithPriorSurfaceMigrationFindings(g.srcs, prior, priorSurface)
 		} else {
-			draft, droppedPrivate, suppressedPrivate, privateConflicts = iface.DraftWithPriorSurfaceFindings(g.srcs, prior, priorSurface, *repairPrivate)
+			draft, droppedPrivate, privateConflicts, contractViolations = iface.DraftWithPriorSurfacePositiveOnlyFindings(g.srcs, prior, priorSurface, *repairPrivate)
 		}
 		for _, dropped := range droppedPrivate {
 			code := diag.Code("W0005")
 			message := "stale private claim for `" + dropped.Name + "` — the implementation declaration changed, so the member returned to the draft public surface"
-			if *positiveOnly {
+			if !*dropPrivateClaims {
 				message = "stale private claim for `" + dropped.Name + "` — the implementation declaration changed, but positive-only regeneration kept the member hidden"
 			}
 			if dropped.Repaired {
@@ -679,13 +681,6 @@ Flags:`)
 				Set("member", dropped.Name).
 				Set("claim", dropped.Text).
 				Set("declaration", dropped.Declaration)
-			rep.Diagnostics = append(rep.Diagnostics, d)
-		}
-		for _, suppressed := range suppressedPrivate {
-			d := diag.Warning("W0007", "public type draft for `"+suppressed.Member+"` references private type `"+suppressed.Reference+"` — the declaration was omitted because the interface would not typecheck").
-				At(diag.Point(priorPath, suppressed.Offset)).
-				Set("member", suppressed.Member).
-				Set("reference", suppressed.Reference)
 			rep.Diagnostics = append(rep.Diagnostics, d)
 		}
 		for _, conflict := range privateConflicts {
@@ -747,7 +742,7 @@ Flags:`)
 				rep.Diagnostics = append(rep.Diagnostics,
 					diag.Warning("W0008", "private claims were dropped — regenerate this package only with a toolchain that supports positive-only interface regeneration").
 						At(diag.Point(priorPath, 0)).
-						Set("required_feature", "gom info --positive-only and --drop-private-claims").
+						Set("required_feature", "positive-only default regeneration and --drop-private-claims").
 						Set("insufficient_release", "v0.1.1"))
 			}
 		}
@@ -840,6 +835,22 @@ func expandPackageSiblingInputs(paths []string) ([]string, error) {
 		}
 	}
 	return out, nil
+}
+
+// sameExistingFile reports whether two existing paths name the same file,
+// including unclean spellings, symlinks, and hard links. The raw spelling is
+// still used for display; this identity decides whether overwriting the path
+// would overwrite the canonical interface itself.
+func sameExistingFile(a, b string) bool {
+	ainfo, err := os.Stat(a)
+	if err != nil {
+		return false
+	}
+	binfo, err := os.Stat(b)
+	if err != nil {
+		return false
+	}
+	return os.SameFile(ainfo, binfo)
 }
 
 // canonicalPackageDirKey makes directory identity stable across relative,

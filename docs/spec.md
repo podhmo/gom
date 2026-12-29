@@ -390,16 +390,16 @@ let unit_circle : Shape
 3. 関数引数個数とラベルは契約の一部。直和型・レコードは本体記載で透明、名前のみで抽象（抽象型のコンストラクタ・フィールドはGom利用側に非公開。抽象型へのワイルドカード `match` は可）。Go 側可視性も `.gomi` が決定し、記載型および透明直和型バリアント構造体は exported、未記載型および抽象/未記載直和型バリアント構造体は package-private（[decision](decisions/2026-11-30-gomi-type-export-visibility.md)）。ただしこの規則が決めるのは型・バリアント宣言名の物理的な export であり、公開レコードのフィールドや 1 フィールドレコードの defined type conversion を抽象化しない。abstract は Gom consumer 向けの representation hiding であり、Go consumer 向け encapsulation は §8.7 のとおり別途 `internal/` package layout（必要に応じて facade / adapter）が必要である。
 4. 適合検査（型変数のリネームのみ許容、`@extern fn` も同一対象）は `gom check` / `gom build` / `gom test` で実行し、不適合時は生成物出力・テスト実行を抑止する（[decision](decisions/2026-11-04-gomi-conformance-in-gom-test.md)）。依存再コンパイルはコメント・書式を除く意味的インターフェース変更時のみ発生。
 5. **`gom info` 生成・再生成規則**（出力は `gom fmt --check` を通る canonical 書式 — [canonical](decisions/2026-11-30-gom-info-canonical-formatting.md) / [private-default](decisions/2026-11-29-gom-info-new-helper-private-default.md) / [alias-carry](decisions/2026-12-04-gomi-prior-alias-spelling-carry.md) / [param-alias](decisions/2026-12-04-gomi-alias-carry-parameterized-method.md)）:
-   - `.gomi` がないパッケージでは、全トップレベル定義のシグネチャを型推論結果から書き出した下書きを生成する。既存 `.gomi` がある場合は以下の規則で既存の公開/非公開選択と綴りを保存する。
-   - 既存 `.gomi` の `//gom:abstract` / exact `//gom:private` は、canonical 宣言文言が不変の限り継承する。
-   - 既存公開宣言にも `//gom:private` にもない新規 `fn` / 単一名 `let` は、canonical な新規 `//gom:private` 行として出力する（型宣言と複数名 `let` は公開面へ出る）。
+   - `.gomi` がないパッケージでは、全トップレベル定義のシグネチャを型推論結果から書き出した下書きを生成する。初回生成は従来どおり maximal で、著者が公開しないメンバーを削る。
+   - 既存 `.gomi` がある再生成は positive-only が default で、公開集合を広げない。公開宣言にも legacy private claim にもない新規メンバーは公開面にも private claim にも出さない。`--positive-only` は script 互換のため残るが、bare `gom info` と同じ動作である。
+   - 既存 `.gomi` の `//gom:abstract` は canonical 宣言文言が不変な限り継承する。既存の exact / durable `//gom:private` は legacy 互換入力として読むが、再生成で新規には書かない。
    - 公開宣言と衝突する `//gom:private` は公開宣言を優先し、破棄時に W0006。`//gom:private` 内の import qualifier は比較のため残置。
    - 複数名 `let` は `.gomi` でメンバー単位の `let` へ展開され、exact private claim もメンバー単位で適用。
-   - 実装側にある同名メンバーの exact claim が不一致で公開面へ戻る場合 W0005。opt-in の `gom info --repair-private` は claim を現在の canonical 宣言へ更新して非公開を維持し W0005 を報告する。
-   - 新規公開型が hidden 同パッケージ型を参照する場合、その公開宣言を出力せず W0007。既存明示公開宣言（`type` / `type alias` / `fn` / `let` / `@method fn`）が hidden 型を参照する場合は書き込みなしで E0006。
-   - 著者記述の `//gom:private type T` のみ名前単独の durable claim（本体・型パラメータ数変更に関わらず隠蔽継続）。`fn` / `let` に名前単独形はない。
+   - 実装側にある同名メンバーの exact claim が不一致でも公開面へ戻さず、メンバーを隠したまま W0005 を報告する。opt-in の `gom info --repair-private` は claim を現在の canonical 宣言へ更新して非公開を維持し W0005 を報告する。
+   - 既存明示公開宣言（`type` / `type alias` / `fn` / `let` / `@method fn`）が absence ベースの hidden 同パッケージ型を参照する場合は書き込みなしで E0006。新規公開型は positive-only regeneration では draft されないため、旧 W0007 は retired。
+   - 著者記述の `//gom:private type T` のみ名前単独の durable legacy claim（本体・型パラメータ数変更に関わらず隠蔽継続）。`fn` / `let` に名前単独形はない。
    - 同一パッケージ透明エイリアス（型パラメータ付き・`@method` 属性保持を含む。imported alias 対象外）の綴りは、展開後の意味が不変の限り既存 `.gomi` から継承し、import qualifier は再生成 draft の別名へ書き換える。
-   - opt-in の `gom info --positive-only` は、既存 `.gomi` がある再生成で公開集合を広げない。公開宣言にも private claim にもない新規メンバは公開面にも private claim にも出さず、初回生成（既存 `.gomi` なし）は従来どおり全宣言を出す。既存公開宣言の signature は推論結果へ追随し、型の抽象性と positive `@method` 契約を保つ。stale な exact private claim は公開面へ戻さず W0005 を出し、有効な既存 claim は互換のため保持する。公開メンバ消失、method 契約消失またはGo名変更、抽象型の型パラメータ形状変更で契約を保てない場合は E0610 で更新を止める。既存 `.gomi` が interface として compile できない、または package 名が implementation と一致しない場合も、公開面を空扱いせず E0610 で更新を止める。公開 signature が absence ベースの hidden 同パッケージ型を必要とする場合も自動公開せず E0006 で更新を止める。
+   - 既存公開宣言の signature は推論結果へ追随し、型の抽象性と positive `@method` 契約を保つ。公開メンバ消失、method 契約消失またはGo名変更、抽象型の型パラメータ形状変更で契約を保てない場合は E0610 で更新を止める。canonical な `<package>.gomi`（raw path spelling ではなく実ファイル同一性で判定）が interface として compile できない、または package 名が implementation と一致しない場合も、公開面を空扱いせず E0610 で更新を止める。`-o` の出力先が別 package の既存 draft である場合は canonical interface ではないので、その directive を移植せず新規 draft として扱う。
    - opt-in の `gom info --drop-private-claims` は、既存 `.gomi` に対する explicit migration とする。positive-only regeneration と同じ visibility で既存 private claim を無視して取り除き、初回 `.gomi` 生成には使えない。migration は公開面の推論更新を許さず、compiled before/after interface の公開API（名前集合、signature、arity、method 契約、型パラメータ形状、抽象性）に加え、importer の escape/taint 判定を変える `//gom:noescape` / `//gom:result-notaint` directive を比較する。同一でなければ E0611 で更新を止める。ただし公開メンバ消失・method 契約喪失・抽象型形状変更のような positive-only 契約違反は migration 比較へ進まず E0610 で止まる。成功時は W0008 で toolchain 下限を通知する。移行後の package を再生成できる下限は positive-only regeneration を含む最初の release（v0.1.1 は含まない）。release 採番前は `gom info -h` に `--positive-only` と `--drop-private-claims` の両方がある source build を下限とする。
 
 ---
@@ -652,6 +652,6 @@ parse エラーは後続フェーズを停止。resolve / type エラー時も b
 | `//gom:result-notaint` | `<name> <index>...` | `.gomi` の `fn`/`let` 直上 | 当該パラメータ生産物の戻り値非汚染を表明（未記載は保守的に汚染扱い） | §6.1 |
 | `//gom:mutable` | `<name>` | `.gomi` 型宣言直上 | 可変性不可視の宣言型を可変と表明（可変構造リント対象化） | §10 |
 | `//gom:abstract` | `<name>` | `.gomi` 抽象型宣言直上 | 再生成時に同名・同型パラメータ数の抽象宣言を維持 | §7 |
-| `//gom:private` | `<declaration>` | `.gomi` 行頭任意位置 | canonical 一致メンバーを非公開化（不一致 W0005 / `--repair-private` 更新、公開衝突破棄 W0006）。`type T` のみ名前単独 durable claim | §7 |
+| `//gom:private` | `<declaration>` | `.gomi` 行頭任意位置 | legacy 互換入力。canonical 一致メンバーを非公開化（不一致でも公開へ戻さず W0005 / `--repair-private` 更新、公開衝突破棄 W0006）。`type T` のみ名前単独 durable claim。再生成で新規には書かない | §7 |
 | `//gom:slice-nonmutating` | `<param>...` | `.go` のfunc/method doc comment | 指定parameterをin-place mutationしないcallee契約（copied sliceへ渡すW0501をparameter単位で抑制） | §8.5 |
 

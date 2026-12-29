@@ -1,37 +1,5 @@
 package bench
 
-//gom:private fn buildeagerw1 (n: Int) -> TreeW1
-//gom:private fn buildeagerw4 (n: Int) -> TreeW4
-//gom:private fn buildeagerw8 (n: Int) -> TreeW8
-//gom:private fn buildlazyw1 (n: Int) -> TreeW1
-//gom:private fn buildlazyw4 (n: Int) -> TreeW4
-//gom:private fn buildlazyw8 (n: Int) -> TreeW8
-//gom:private fn deepposw1 (t: TreeW1) -> Int
-//gom:private fn deepposw4 (t: TreeW4) -> Int
-//gom:private fn deepposw8 (t: TreeW8) -> Int
-//gom:private fn rootposw1 (t: TreeW1) -> Int
-//gom:private fn rootposw4 (t: TreeW4) -> Int
-//gom:private fn rootposw8 (t: TreeW8) -> Int
-//gom:private fn scoref2p0 (v: F2P0) -> Int
-//gom:private fn scoref2p1 (v: F2P1) -> Int
-//gom:private fn scoref2p2 (v: F2P2) -> Int
-//gom:private fn scoref4p0 (v: F4P0) -> Int
-//gom:private fn scoref4p1 (v: F4P1) -> Int
-//gom:private fn scoref4p2 (v: F4P2) -> Int
-//gom:private fn scoref8p0 (v: F8P0) -> Int
-//gom:private fn scoref8p1 (v: F8P1) -> Int
-//gom:private fn scoref8p2 (v: F8P2) -> Int
-//gom:private fn scoren2p0 (v: N2P0) -> Int
-//gom:private fn scoren2p1 (v: N2P1) -> Int
-//gom:private fn scoren2p2 (v: N2P2) -> Int
-//gom:private fn scoren4p0 (v: N4P0) -> Int
-//gom:private fn scoren4p1 (v: N4P1) -> Int
-//gom:private fn scoren4p2 (v: N4P2) -> Int
-//gom:private fn scoren8p0 (v: N8P0) -> Int
-//gom:private fn scoren8p1 (v: N8P1) -> Int
-//gom:private fn scoren8p2 (v: N8P2) -> Int
-//gom:private let bench_nested: BenchNested
-
 //gom:result-notaint add 0 1
 fn add (x: Int) (y: Int) -> Int
 
