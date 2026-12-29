@@ -24,9 +24,7 @@
 
 ### compiler
 
-- [x] **GOMI-POSITIVE-ONLY-ROLLOUT-1 positive-only regenerationのdefault化とmigration rolloutをdecisionする**（依存: なし、wave111 lane Aとして採択）: bare `gom info`のdefault、selfish/goparser/gom-usecasesへのrollout順、legacy private claim読み込み終了をdecisionし、必要なprototype/runbookとrelease floorの関係を固定した。positive-only本体、method oracle-only表現、impact analysisはscope外（[decision](docs/decisions/2026-12-30-gomi-positive-only-default-rollout.md)、[検証](docs/sketch/2026-12-30-wave111-lane-a-positive-only-default-verify.md)）
 - [ ] **GOMI-POSITIVE-ONLY-PROJECT-ROLLOUT-1 positive-only対応release後にselfishとgom-usecasesへprivate claim migrationをrolloutする**（依存: positive-only defaultを含むrelease採番）: project toolchainを先に更新し、selfish（`pkg/commithistory/history` → `pkg/commithistory` → `internal`）、gom-usecases/goparser（`ast` / `scanner` → `parser`）、gom-usecases残件の順で `gom info --drop-private-claims` を適用する。legacy claim reader削除はfirst-party migrationと告知確認後の別wave（[decision](docs/decisions/2026-12-30-gomi-positive-only-default-rollout.md)、[runbook](docs/ja/release-runbook.md)）
-- [x] **GOIMPORT-ALIAS-DETERMINISM-1 Go alias emission spellingのcomplete determinismをauditし必要なら修正する**（依存: なし、wave111 lane Bとして採択）: import順reproを確認し、target handleのemission spellingをcopy-on-write session snapshotから遅延解決する方式で修正した。canonical identity変更、public target occurrenceのglobal canonicalization、Gom側`type alias`の意味変更はscope外（[decision](docs/decisions/2026-12-30-go-alias-spelling-late-resolution.md)、[検証](docs/sketch/2026-12-30-wave111-lane-b-alias-determinism-verify.md)）
 
 
 ### examples
