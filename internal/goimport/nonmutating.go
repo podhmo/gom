@@ -9,7 +9,6 @@ package goimport
 
 import (
 	"go/ast"
-	gobuild "go/build"
 	"go/parser"
 	"go/token"
 	"os"
@@ -19,32 +18,25 @@ import (
 
 const sliceNonmutatingDirective = "//gom:slice-nonmutating"
 
-// scanSliceNonmutating scans package source dir for
-// `//gom:slice-nonmutating <param>...` doc directives. The result is
-// keyed by `Func` for package functions and `Recv.Method` for methods;
-// each value is aligned with the function's flattened parameter list
-// (the receiver is not a parameter).
-func scanSliceNonmutating(dir string) map[string][]bool {
-	if dir == "" {
-		return nil
-	}
-	ents, err := os.ReadDir(dir)
-	if err != nil {
+// scanSliceNonmutating scans the package source files selected by
+// `go list` for `//gom:slice-nonmutating <param>...` doc directives.
+// The result is keyed by `Func` for package functions and `Recv.Method`
+// for methods; each value is aligned with the function's flattened
+// parameter list (the receiver is not a parameter). File selection is
+// input rather than re-evaluated here: custom build tags and GOFLAGS
+// are toolchain state go/build cannot reproduce faithfully.
+func scanSliceNonmutating(dir string, files []string) map[string][]bool {
+	if dir == "" || len(files) == 0 {
 		return nil
 	}
 	var out map[string][]bool
-	for _, ent := range ents {
-		name := ent.Name()
-		if ent.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+	for _, name := range files {
+		if filepath.Base(name) != name || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
 			continue
 		}
 		path := filepath.Join(dir, name)
 		data, err := os.ReadFile(path)
 		if err != nil || !strings.Contains(string(data), sliceNonmutatingDirective) {
-			continue
-		}
-		match, err := gobuild.Default.MatchFile(dir, name)
-		if err != nil || !match {
 			continue
 		}
 		fset := token.NewFileSet()
@@ -92,7 +84,7 @@ func scanSliceNonmutating(dir string) map[string][]bool {
 			if prev := out[key]; len(prev) == len(marks) {
 				// Platform-specific files can repeat a declaration shape.
 				// A contract in any selected source file marks the parameter;
-				// unselected files are already filtered by MatchFile.
+				// unselected files are absent from the input file list.
 				for i := range marks {
 					prev[i] = prev[i] || marks[i]
 				}

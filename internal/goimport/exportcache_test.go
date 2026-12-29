@@ -1,6 +1,7 @@
 package goimport
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -31,6 +32,49 @@ func countCalls(t *testing.T, countFile string) int {
 		return 0
 	}
 	return strings.Count(string(data), "\n")
+}
+
+func TestExportCacheSelectedFilesRoundTripAndLegacyMiss(t *testing.T) {
+	cacheDir := t.TempDir()
+	srcDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(srcDir, "foo.go"), []byte("package foo\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	export := filepath.Join(t.TempDir(), "foo.a")
+	if err := os.WriteFile(export, []byte("export"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c := &exportCache{dir: cacheDir, pre: "test"}
+	c.put("example.test/foo", export, srcDir, nil, []string{"foo.go", "tagged.go"})
+	e, ok := c.get("example.test/foo")
+	if !ok {
+		t.Fatal("cache entry with selected files did not validate")
+	}
+	if len(e.SelectedFiles) != 2 || e.SelectedFiles[0] != "foo.go" || e.SelectedFiles[1] != "tagged.go" {
+		t.Fatalf("cached files = %v, want [foo.go tagged.go]", e.SelectedFiles)
+	}
+
+	// Entries written before file selection was part of the schema are
+	// misses, not contracts scanned with a guessed file set.
+	data, err := os.ReadFile(c.file("example.test/foo"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var legacy map[string]any
+	if err := json.Unmarshal(data, &legacy); err != nil {
+		t.Fatal(err)
+	}
+	delete(legacy, "selectedFiles")
+	data, err = json.Marshal(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(c.file("example.test/foo"), data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := c.get("example.test/foo"); ok {
+		t.Fatal("legacy cache entry without selected files validated")
+	}
 }
 
 // A second Loader (a fresh process would see the same) must answer

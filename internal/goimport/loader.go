@@ -27,6 +27,7 @@ package goimport
 // silently falling back to Go loading.
 
 import (
+	"encoding/hex"
 	"fmt"
 	"go/constant"
 	"go/importer"
@@ -106,6 +107,10 @@ type Loader struct {
 	// for each imported path. Export data omits doc comments, and the
 	// callee-side slice-nonmutating contract is read from these dirs.
 	srcDirs map[string]string
+	// srcFiles records the non-test Go files `go list` selected for
+	// each imported path (GoFiles plus CgoFiles), so comment scans do
+	// not re-evaluate build constraints with different tag state.
+	srcFiles map[string][]string
 	// sliceContracts memoizes scanSliceNonmutating per package path.
 	sliceContracts map[string]map[string][]bool
 	// listNamed is the lazily built `list.List` named type
@@ -160,6 +165,7 @@ func New(cfg *Config) *Loader {
 		named:          map[gt.NamedRef]*types.Named{},
 		aliases:        map[gt.NamedRef]gt.NamedRef{},
 		srcDirs:        map[string]string{},
+		srcFiles:       map[string][]string{},
 		sliceContracts: map[string]map[string][]bool{},
 		instCtx:        types.NewContext(),
 	}
@@ -173,6 +179,7 @@ func New(cfg *Config) *Loader {
 		if cache != nil {
 			if e, ok := cache.get(path); ok {
 				l.srcDirs[path] = e.Dir
+				l.srcFiles[path] = append([]string(nil), e.SelectedFiles...)
 				if c.OnLoad != nil {
 					deps := make([]string, len(e.Deps))
 					for i, d := range e.Deps {
@@ -183,14 +190,15 @@ func New(cfg *Config) *Loader {
 				return os.Open(e.Export)
 			}
 		}
-		export, dir, deps, err := goExport(gobin, c.Dir, path)
+		export, dir, deps, files, err := goExport(gobin, c.Dir, path)
 		if err != nil {
 			return nil, err
 		}
 		if cache != nil {
-			cache.put(path, export, dir, deps)
+			cache.put(path, export, dir, deps, files)
 		}
 		l.srcDirs[path] = dir
+		l.srcFiles[path] = append([]string(nil), files...)
 		if c.OnLoad != nil {
 			c.OnLoad(dir, deps)
 		}
@@ -209,6 +217,40 @@ func New(cfg *Config) *Loader {
 // the entry even while the package's own source is unchanged
 // (exportcache.go). Printing deps costs nothing — `-export` already
 // builds them.
+
+const goListExportTemplate = `{{.ImportPath}}|{{.Export}}|{{.Dir}}|{{range .GoFiles}}{{printf "%x" .}} {{end}}|{{range .CgoFiles}}{{printf "%x" .}} {{end}}`
+
+type goListPackage struct {
+	path   string
+	export string
+	dir    string
+	files  []string
+}
+
+// parseGoListPackage decodes one goListExportTemplate line. File names
+// are hex-encoded so spaces and delimiter characters in filenames cannot
+// corrupt the pipe-separated shape.
+func parseGoListPackage(line string) goListPackage {
+	parts := strings.Split(line, "|")
+	if len(parts) != 5 {
+		return goListPackage{}
+	}
+	files := decodeHexFields(parts[3])
+	files = append(files, decodeHexFields(parts[4])...)
+	return goListPackage{path: parts[0], export: parts[1], dir: parts[2], files: files}
+}
+
+func decodeHexFields(s string) []string {
+	var out []string
+	for _, field := range strings.Fields(s) {
+		data, err := hex.DecodeString(field)
+		if err != nil {
+			continue
+		}
+		out = append(out, string(data))
+	}
+	return out
+}
 
 // Prefetch warms the export cache for the `import go` paths a
 // package is about to load. Cache misses today resolve one `go
@@ -244,7 +286,7 @@ func (l *Loader) Prefetch(paths []string) {
 	if len(miss) == 0 {
 		return
 	}
-	args := append([]string{"list", "-export", "-deps", "-f", "{{.ImportPath}}|{{.Export}}|{{.Dir}}"}, miss...)
+	args := append([]string{"list", "-export", "-deps", "-f", goListExportTemplate}, miss...)
 	cmd := exec.Command(l.gobin, args...)
 	if l.dir != "" {
 		cmd.Dir = l.dir
@@ -257,42 +299,41 @@ func (l *Loader) Prefetch(paths []string) {
 	// entry records the union: over-invalidation only — an edit
 	// anywhere in the batch's dep set refetches all of them.
 	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
-	byPath := map[string][2]string{}
+	byPath := map[string]goListPackage{}
 	var depDirs []string
 	seenDir := map[string]bool{}
 	for _, line := range lines {
-		ip, rest, _ := strings.Cut(line, "|")
-		exp, d, _ := strings.Cut(rest, "|")
-		if exp != "" {
-			byPath[ip] = [2]string{exp, d}
+		lp := parseGoListPackage(line)
+		if lp.export != "" {
+			byPath[lp.path] = lp
 		}
-		if d != "" && !seenDir[d] {
-			seenDir[d] = true
-			depDirs = append(depDirs, d)
+		if lp.dir != "" && !seenDir[lp.dir] {
+			seenDir[lp.dir] = true
+			depDirs = append(depDirs, lp.dir)
 		}
 	}
 	for _, p := range miss {
 		if e, ok := byPath[p]; ok {
-			l.cache.put(p, e[0], e[1], depDirs)
+			l.cache.put(p, e.export, e.dir, depDirs, e.files)
 		}
 	}
 }
-func goExport(gobin, dir, path string) (export, srcDir string, depDirs []string, err error) {
+func goExport(gobin, dir, path string) (export, srcDir string, depDirs, files []string, err error) {
 	// A leading dash would make `go list` read the path as a flag —
 	// no valid Go import path starts with one.
 	if strings.HasPrefix(path, "-") {
-		return "", "", nil, fmt.Errorf("go list -export %s: invalid import path", path)
+		return "", "", nil, nil, fmt.Errorf("go list -export %s: invalid import path", path)
 	}
-	cmd := exec.Command(gobin, "list", "-export", "-deps", "-f", "{{.ImportPath}}|{{.Export}}|{{.Dir}}", path)
+	cmd := exec.Command(gobin, "list", "-export", "-deps", "-f", goListExportTemplate, path)
 	if dir != "" {
 		cmd.Dir = dir
 	}
 	out, err := cmd.Output()
 	if err != nil {
 		if ee, ok := err.(*exec.ExitError); ok {
-			return "", "", nil, goListImportError(dir, path, string(ee.Stderr))
+			return "", "", nil, nil, goListImportError(dir, path, string(ee.Stderr))
 		}
-		return "", "", nil, fmt.Errorf("go list -export %s: %w", path, err)
+		return "", "", nil, nil, fmt.Errorf("go list -export %s: %w", path, err)
 	}
 	// `-deps` lists dependencies before their importers, so the
 	// named package is the last line — matching `.ImportPath ==
@@ -301,22 +342,21 @@ func goExport(gobin, dir, path string) (export, srcDir string, depDirs []string,
 	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
 	last := lines[len(lines)-1]
 	if last != "" {
-		_, rest, _ := strings.Cut(last, "|")
-		export, srcDir, _ = strings.Cut(rest, "|")
+		lp := parseGoListPackage(last)
+		export, srcDir, files = lp.export, lp.dir, lp.files
 	}
 	seen := map[string]bool{srcDir: true}
 	for _, line := range lines[:len(lines)-1] {
-		_, rest, _ := strings.Cut(line, "|")
-		_, d, _ := strings.Cut(rest, "|")
-		if d != "" && !seen[d] {
-			seen[d] = true
-			depDirs = append(depDirs, d)
+		lp := parseGoListPackage(line)
+		if lp.dir != "" && !seen[lp.dir] {
+			seen[lp.dir] = true
+			depDirs = append(depDirs, lp.dir)
 		}
 	}
 	if export == "" {
-		return "", "", nil, fmt.Errorf("go list -export %s: no export data (is this a main package?)", path)
+		return "", "", nil, nil, fmt.Errorf("go list -export %s: no export data (is this a main package?)", path)
 	}
-	return export, srcDir, depDirs, nil
+	return export, srcDir, depDirs, files, nil
 }
 
 // Load returns the exported member table of the Go package at path —
@@ -478,7 +518,7 @@ func (l *Loader) nonmutatingSliceParams(path, key string, sig *types.Signature) 
 	contracts, ok := l.sliceContracts[path]
 	if !ok {
 		dir := l.srcDirs[path]
-		contracts = scanSliceNonmutating(dir)
+		contracts = scanSliceNonmutating(dir, l.srcFiles[path])
 		l.sliceContracts[path] = contracts
 	}
 	marks := contracts[key]

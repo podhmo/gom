@@ -48,16 +48,21 @@ const (
 	exportCacheOffEnv = "GOM_GOIMPORT_NOCACHE"
 )
 
-// exportEntry is one cached `go list -export` answer.
+// exportEntry is one cached `go list -export` answer. SelectedFiles is the
+// non-test Go source list (GoFiles plus CgoFiles); entries
+// written before file selection was recorded intentionally do not
+// validate, because comment-only contract scans must use the same
+// selection as the compile.
 type exportEntry struct {
-	Pkg         string    `json:"pkg"`
-	Dir         string    `json:"dir"` // source dir of the package
-	Export      string    `json:"export"`
-	ExportSize  int64     `json:"exportSize"`
-	ExportMtime int64     `json:"exportMtime"` // unix nano
-	SrcMtime    int64     `json:"srcMtime"`    // max *.go mtime under Dir, unix nano
-	SrcCount    int       `json:"srcCount"`    // *.go files directly under Dir
-	Deps        []depStat `json:"deps,omitempty"`
+	Pkg           string    `json:"pkg"`
+	Dir           string    `json:"dir"` // source dir of the package
+	Export        string    `json:"export"`
+	ExportSize    int64     `json:"exportSize"`
+	ExportMtime   int64     `json:"exportMtime"` // unix nano
+	SrcMtime      int64     `json:"srcMtime"`    // max *.go mtime under Dir, unix nano
+	SrcCount      int       `json:"srcCount"`    // *.go files directly under Dir
+	SelectedFiles []string  `json:"selectedFiles,omitempty"`
+	Deps          []depStat `json:"deps,omitempty"`
 }
 
 // depStat records one dependency's source-dir freshness — the same
@@ -243,7 +248,7 @@ func (c *exportCache) get(pkg string) (exportEntry, bool) {
 	if err != nil || json.Unmarshal(data, &e) != nil {
 		return e, false
 	}
-	if e.Pkg != pkg || e.Export == "" {
+	if e.Pkg != pkg || e.Export == "" || len(e.SelectedFiles) == 0 {
 		return e, false
 	}
 	fi, err := os.Stat(e.Export)
@@ -266,20 +271,21 @@ func (c *exportCache) get(pkg string) (exportEntry, bool) {
 // put writes the entry for pkg (export/dir/depDirs are the `go
 // list` answers); failures are ignored — a cache that cannot write
 // just behaves like no cache.
-func (c *exportCache) put(pkg, export, dir string, depDirs []string) {
+func (c *exportCache) put(pkg, export, dir string, depDirs, files []string) {
 	fi, err := os.Stat(export)
 	if err != nil {
 		return
 	}
 	sm, sc := c.srcStat(dir)
 	e := exportEntry{
-		Pkg:         pkg,
-		Dir:         dir,
-		Export:      export,
-		ExportSize:  fi.Size(),
-		ExportMtime: fi.ModTime().UnixNano(),
-		SrcMtime:    sm,
-		SrcCount:    sc,
+		Pkg:           pkg,
+		Dir:           dir,
+		Export:        export,
+		ExportSize:    fi.Size(),
+		ExportMtime:   fi.ModTime().UnixNano(),
+		SrcMtime:      sm,
+		SrcCount:      sc,
+		SelectedFiles: append([]string(nil), files...),
 	}
 	for _, d := range depDirs {
 		if d == dir {
