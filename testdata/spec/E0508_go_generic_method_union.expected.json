@@ -1,0 +1,28 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0508",
+      "severity": "error",
+      "message": "type argument `Int` does not satisfy the `github.com/podhmo/gom/testdata/goiface.StringValue` constraint of `Label`'s type parameter `V`",
+      "span": {
+        "file": "E0508_go_generic_method_union.gom",
+        "start": {
+          "line": 8,
+          "col": 52,
+          "offset": 324
+        },
+        "end": {
+          "line": 8,
+          "col": 57,
+          "offset": 329
+        }
+      },
+      "data": {
+        "argument": "Int",
+        "constraint": "github.com/podhmo/gom/testdata/goiface.StringValue",
+        "parameter": "V"
+      }
+    }
+  ]
+}

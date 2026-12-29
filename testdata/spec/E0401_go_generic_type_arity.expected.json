@@ -1,0 +1,50 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: `GSignal` takes 1 type argument(s), got 0",
+      "span": {
+        "file": "E0401_go_generic_type_arity.gom",
+        "start": {
+          "line": 8,
+          "col": 16,
+          "offset": 266
+        },
+        "end": {
+          "line": 8,
+          "col": 31,
+          "offset": 281
+        }
+      },
+      "data": {
+        "actual": "0",
+        "expected": "1"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: `GSignal` takes 1 type argument(s), got 2",
+      "span": {
+        "file": "E0401_go_generic_type_arity.gom",
+        "start": {
+          "line": 9,
+          "col": 14,
+          "offset": 307
+        },
+        "end": {
+          "line": 9,
+          "col": 40,
+          "offset": 333
+        }
+      },
+      "data": {
+        "actual": "2",
+        "expected": "1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0501",
+      "severity": "error",
+      "message": "Go symbol `github.com/podhmo/gom/testdata/goiface.OrderedGSignal` is not exposed: generic named type OrderedGSignal has a constrained type parameter",
+      "span": {
+        "file": "E0501_go_generic_type_use.gom",
+        "start": {
+          "line": 7,
+          "col": 20,
+          "offset": 106
+        },
+        "end": {
+          "line": 7,
+          "col": 42,
+          "offset": 128
+        }
+      },
+      "data": {
+        "package": "github.com/podhmo/gom/testdata/goiface",
+        "reason": "generic named type OrderedGSignal has a constrained type parameter",
+        "symbol": "OrderedGSignal"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0501",
+      "severity": "error",
+      "message": "Go symbol `github.com/podhmo/gom/testdata/goiface.Get` is not exposed: method set is unavailable because an instantiated type argument cannot be represented at the Go boundary",
+      "span": {
+        "file": "E0501_go_generic_type_use.gom",
+        "start": {
+          "line": 8,
+          "col": 55,
+          "offset": 202
+        },
+        "end": {
+          "line": 8,
+          "col": 58,
+          "offset": 205
+        }
+      },
+      "data": {
+        "package": "github.com/podhmo/gom/testdata/goiface",
+        "reason": "method set is unavailable because an instantiated type argument cannot be represented at the Go boundary",
+        "symbol": "Get"
+      }
+    }
+  ]
+}

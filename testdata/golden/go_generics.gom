@@ -42,3 +42,15 @@ fn id_bound () -> UserId = {
   let x : UserId = 0
   x
 }
+
+// Instantiated generic named types are opaque nominal types. Method
+// results and generic-method constraints keep the same instantiation
+// across constructor, method, and callback positions.
+fn signal_roundtrip (s: String) -> String = {
+  let sig = goiface.NewGSignal s
+  ignore (sig.Set "changed")
+  sig.Get ()
+}
+fn label_signal (e: goiface.Element) (sig: Ptr (goiface.GSignal String)) -> goiface.Element = e.Label sig
+fn default_string (e: goiface.Element) -> String = e.Default ()
+fn pair_first (p: goiface.GPair String Int) -> String = p.First

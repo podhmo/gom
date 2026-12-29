@@ -1,0 +1,8 @@
+package main
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+type X = { v: Int }
+
+fn constrained (x: goiface.OrderedGSignal String) -> Int = 0
+fn unmappable (x: Ptr (goiface.GSignal X)) -> Int = x.Get ()

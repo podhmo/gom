@@ -71,6 +71,14 @@ func (g *gen) qualRef(sym *resolve.Symbol, targs []types.Type) ast.Expr {
 	} else {
 		x = g.qualIdent(sym.Package, selName(sym))
 	}
+	return g.withTypeArgs(x, targs)
+}
+
+// withTypeArgs instantiates a function or method reference. Go infers
+// type arguments only from parameters; spelling the checker-chosen
+// arguments explicitly also covers type parameters occurring only in
+// the result.
+func (g *gen) withTypeArgs(x ast.Expr, targs []types.Type) ast.Expr {
 	args := g.goTypeArgs(targs)
 	switch len(args) {
 	case 0:
@@ -384,7 +392,7 @@ func (g *gen) callGo(c *core.CallGo) ast.Expr {
 	case c.Fn != nil:
 		fun = g.atom(c.Fn)
 	case c.Recv != nil:
-		fun = &ast.SelectorExpr{X: g.atom(c.Recv), Sel: ast.NewIdent(c.Callee.Name)}
+		fun = g.withTypeArgs(&ast.SelectorExpr{X: g.atom(c.Recv), Sel: ast.NewIdent(c.Callee.Name)}, c.TypeArgs)
 	default:
 		fun = g.qualRef(c.Callee, c.TypeArgs)
 	}

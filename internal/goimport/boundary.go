@@ -481,8 +481,9 @@ func (l *Loader) GoComparable(t gt.Type) bool {
 // (spec section 8.4): a pair both sides map to a boundary type obeys
 // types.ConvertibleTo. A Gom-only shape on either side — a declared
 // ADT or record, a tuple, a type variable — can never be a Go
-// conversion and decides against; an unmappable Go view (a generic
-// instantiation, a function value) is unproven, not disproven.
+// conversion and decides against; an unmappable Go view (an instantiated
+// named type with an unmappable type argument, a function value) is
+// unproven, not disproven.
 func (l *Loader) GoConvertible(from, to gt.Type) (bool, bool) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -499,8 +500,8 @@ func (l *Loader) GoConvertible(from, to gt.Type) (bool, bool) {
 // gomOnly reports whether t is a shape with no Go-boundary reading —
 // for these a nil boundaryType is a proof the conversion cannot
 // exist, not mere ignorance. The mappable constructors and the Go
-// views the loader cannot map (instantiated named types, function
-// values, unsolved metas) are unproven instead.
+// views the loader cannot map (instantiated named types with unmappable
+// type arguments, function values, unsolved metas) are unproven instead.
 func gomOnly(t gt.Type) bool {
 	switch t := gt.Chase(t).(type) {
 	case *gt.Tuple, *gt.Var:

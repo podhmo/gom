@@ -213,11 +213,10 @@ func (t *Tuple) String() string {
 
 // Go is a Go-interop type handle: a type defined by a Go package, such
 // as the named type `time.Duration` or the interface `io.Reader`
-// (docs/spec.md section 8.3). Its identity is Ref — a package path and
-// name pair that is the whole nominal identity. Everything a path+name
-// cannot express (method sets, underlying types, assignability) lives
-// in goimport-side tables keyed on Path+Name, not behind an interface
-// here.
+// (docs/spec.md section 8.3). Its identity is Ref plus Args when
+// instantiated. Everything a path+name cannot express (method sets,
+// underlying types, assignability) lives in goimport-side tables keyed
+// on Path+Name, not behind an interface here.
 type Go struct {
 	Ref  NamedRef
 	Args []Type // instantiated arguments for generic Go named types
@@ -226,7 +225,7 @@ type Go struct {
 func (*Go) isType() {}
 
 // String renders the Go type as `path.Name` (`io.Reader`), or
-// `path.Name[a, b]` when instantiated.
+// `path.Name a b` in Gom type-application syntax when instantiated.
 func (g *Go) String() string {
 	var sb strings.Builder
 	writeType(&sb, g, precTop)
@@ -236,8 +235,8 @@ func (g *Go) String() string {
 // NamedRef is the identity of a Go-defined type inside a Go type
 // node: a package-qualified named type by path and name —
 // `NamedRef{"io", "Reader"}` renders `io.Reader`. Two Go types are
-// identical exactly when their refs compare equal, keeping named
-// types distinct as docs/design.md section 2.5 requires.
+// identical exactly when their refs and type arguments compare equal,
+// keeping named types distinct as docs/design.md section 2.5 requires.
 type NamedRef struct {
 	Path string // Go import path of the declaring package
 	Name string
@@ -262,12 +261,15 @@ const (
 // given context. In an argument position an applied constructor needs
 // parentheses (`Option (List Int)`); in a parameter position
 // juxtaposition already binds tighter than `->`, so `List Int -> R`
-// reads correctly without. Tuples carry their own parentheses and Go
-// refs self-delimit, so both count atomic everywhere.
+// reads correctly without. Tuples carry their own parentheses and count
+// atomic everywhere; nullary Go refs self-delimit, while instantiated
+// ones are applications like Cons.
 func atom(t Type, p prec) bool {
 	switch t := t.(type) {
-	case *Var, *Meta, *Tuple, *Go:
+	case *Var, *Meta, *Tuple:
 		return true
+	case *Go:
+		return p != precArg || len(t.Args) == 0
 	case *Con:
 		return p != precArg || len(t.Args) == 0
 	case *Func:
@@ -334,15 +336,9 @@ func writeTypeN(sb *strings.Builder, t Type, p prec, name func(*Meta) string) {
 		sb.WriteByte(')')
 	case *Go:
 		sb.WriteString(t.Ref.String())
-		if len(t.Args) > 0 {
-			sb.WriteByte('[')
-			for i, a := range t.Args {
-				if i > 0 {
-					sb.WriteString(", ")
-				}
-				writeTypeN(sb, a, precTop, name)
-			}
-			sb.WriteByte(']')
+		for _, a := range t.Args {
+			sb.WriteByte(' ')
+			writeTypeN(sb, a, precArg, name)
 		}
 	default:
 		panic("unreachable")

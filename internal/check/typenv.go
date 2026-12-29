@@ -515,11 +515,12 @@ func (c *checker) resolveAlias(ti *typeInfo, body syntax.TypeExpr) {
 // typeCtor is what a TypeName resolves to: either a nominal
 // constructor to apply, or an alias to expand.
 type typeCtor struct {
-	con    *types.Con // applied to the decl's own param vars; nil for aliases
-	alias  *typeInfo  // non-nil for alias references
-	exact  types.Type // non-nil for imported names whose signature is the type itself (Go named types)
-	arity  int        // required argument count; -1 = unknown (imported opaque)
-	params []*types.Var
+	con       *types.Con // applied to the decl's own param vars; nil for aliases
+	alias     *typeInfo  // non-nil for alias references
+	exact     types.Type // non-nil for imported names whose signature is the type itself (Go named types)
+	exactName string     // display name for exact constructor arity diagnostics
+	arity     int        // required argument count; -1 = unknown (imported opaque)
+	params    []*types.Var
 }
 
 // builtinTypeArity is the arity of the builtin-scope type constructors
@@ -734,8 +735,12 @@ func (c *checker) symTypeCtor(sym *resolve.Symbol, sig Signature, sp diag.Span) 
 		}
 	}
 	// The signature's type is the type the name denotes — a Go
-	// named type, a tuple, an opaque abstract type.
-	return typeCtor{exact: sig.Type, arity: -1}
+	// named type, a tuple, an opaque abstract type. Its rigid
+	// variables are the constructor parameters; an imported generic
+	// Go named type therefore takes exactly its declared type-argument
+	// count, and a non-generic imported type takes none.
+	vars := rigidVars(sig.Type)
+	return typeCtor{exact: sig.Type, exactName: sym.Name, arity: len(vars), params: vars}
 }
 
 // notAType reports a term-level symbol used where a type was
@@ -763,15 +768,15 @@ func (c *checker) ctorOfInfo(ti *typeInfo) typeCtor {
 // substitution for further use (ctor field types) when needed.
 func (c *checker) applyTypeCtor(tc typeCtor, args []types.Type, sp diag.Span) (types.Type, types.Subst) {
 	if tc.exact != nil {
-		// The name denotes the signature type directly; any type
-		// arguments instantiate its rigid variables in order.
+		// The name denotes the signature type directly; type
+		// arguments instantiate its rigid variables in declared order.
+		if tc.arity >= 0 && len(args) != tc.arity {
+			c.arityMismatch(sp, tc.exactName, tc.arity, len(args))
+		}
 		sub := types.Subst{}
-		vars := rigidVars(tc.exact)
-		for i, v := range vars {
+		for i, v := range tc.params {
 			if i < len(args) {
 				sub[v.ID] = args[i]
-			} else {
-				sub[v.ID] = c.newMeta(sp, fmt.Sprintf("the type argument for `%s`", v))
 			}
 		}
 		return sub.Apply(tc.exact), nil

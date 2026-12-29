@@ -58,8 +58,8 @@ func TestInstantiatedNamedTypeInterfaceAssignability(t *testing.T) {
 
 	l, _ := boundaryLoader(t)
 	pkg := membersOf(t, l, "example.test/dependency/model")
-	if got := pkg.Members["GenericBox"].Hidden; !strings.Contains(got, "generic named type") {
-		t.Fatalf("GenericBox hidden reason = %q; the user-visible residual depends on generic named types staying unrepresentable", got)
+	if got := pkg.Members["GenericBox"].Hidden; got != "" {
+		t.Fatalf("GenericBox hidden reason = %q, want the unconstrained generic named type exposed", got)
 	}
 	ref := func(name string) gt.NamedRef {
 		return gt.NamedRef{Path: "example.test/dependency/model", Name: name}

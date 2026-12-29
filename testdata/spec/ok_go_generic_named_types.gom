@@ -1,0 +1,26 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// Instantiated generic Go named types are opaque nominal types. The
+// constructor result, an explicit type application, a struct field, a
+// callback parameter, method calls, and a generic method constraint all
+// keep the same `GSignal String` identity (spec 8.3/8.5).
+fn constructor_identity (s: String) -> String = {
+  let sig = goiface.NewGSignal s
+  ignore (sig.Set "changed")
+  sig.Get ()
+}
+
+fn annotated_identity (sig: Ptr (goiface.GSignal String)) -> String = sig.Get ()
+
+fn field_identity (h: goiface.Holder String) -> String = h.Current.Get ()
+
+fn callback_identity (s: String) -> String =
+  goiface.CallWithGSignal (goiface.NewGSignal s) (Go.func1 (fn sig -> sig.Get ()))
+
+fn label_string (e: goiface.Element) -> goiface.Element = e.Label "plain"
+
+fn label_signal (e: goiface.Element) (sig: Ptr (goiface.GSignal String)) -> goiface.Element = e.Label sig
+fn default_string (e: goiface.Element) -> String = e.Default ()
+fn pair_first (p: goiface.GPair String Int) -> String = p.First

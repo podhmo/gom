@@ -1,0 +1,9 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// Generic Go named type constructors take exactly their declared type
+// argument count; unlike inference at a call site, omitted arguments in
+// type syntax are not left as open metas.
+fn missing (x: goiface.GSignal) -> Int = 0
+fn extra (x: goiface.GSignal String Int) -> Int = 0
