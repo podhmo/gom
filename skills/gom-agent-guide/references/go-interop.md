@@ -267,10 +267,12 @@ wrap; Gom values still box as before.
     constraint validation as generic functions. Generated calls carry
     explicit method type arguments, so result-only type parameters do
     not depend on Go inference.
-  - A public generic alias re-export such as
-    `ui.Signal[T] = internal/reactive.Signal[T]` keeps the public alias
-    spelling in generated code; the unimportable internal target is not
-    emitted.
+  - A public alias re-export such as
+    `ui.Signal[T] = internal/reactive.Signal[T]` or
+    `style.Attr = internal/styleattr.Attr` keeps the public alias
+    spelling in generated code and `.gomi` output; the unimportable
+    internal target is not emitted. Direct use of an exported public
+    alias keeps that spelling for generic and non-generic aliases.
   - A `List` type arg cannot satisfy a slice/map union term
     (`~[]byte`, `[]byte | string`) → E0508 — the output is named
     `list.List[T]` outside the term; write `Go.Slice Byte` where
