@@ -24,17 +24,18 @@
 
 ### compiler
 
-- [ ] **GOMI-POSITIVE-ONLY-1 positive-only regenerationをprototypeする**（依存: なし、wave109 lane Eとして採択）: draft decisionに従い、再生成が公開集合・型の抽象性・method契約を保存し、新規メンバを自動公開もprivate claim生成もしないopt-in実装を作る。stale claim drift時の再公開防止と、公開signatureが非公開型を必要とするときの診断・更新停止（absenceベースの参照解析を含む）も対象。selfish・goparserで公開API同一性・内部変更無差分・冪等を検証する（[decision draft](docs/decisions/2026-12-17-gomi-positive-only-regeneration.md)、[memo](docs/sketch/ja/2026-12-17-absence-private-sufficiency.md)、[gom#734](https://github.com/podhmo/gom/issues/734)）
-- [ ] **GOMI-PRIVATE-CLAIM-MIGRATION-1 private claim廃止のexplicit migrationを実装する**（依存: GOMI-POSITIVE-ONLY-1、wave109 lane Fとして採択）: `--drop-private-claims`相当の明示的な移行コマンドと、移行前後で公開API（名前集合・signature・抽象性・method契約）が同一であることの検査。旧バージョン`gom info`による大量再公開を防ぐtoolchain version下限の明記も含む（[decision draft](docs/decisions/2026-12-17-gomi-positive-only-regeneration.md)）
-- [ ] **GOIMPORT-ALIAS-SPELLING-1 non-generic aliasのpublic spellingをgenerated Goへ保持する**（依存: なし、wave108 lane C残件）: `style.Attr`のようなnon-generic aliasを関数戻り値へ注釈すると、generated Goがimportできないinternal target名を参照し得る。public alias spellingをgeneric aliasと同じく保持し、外部moduleのgenerated Goがbuildできることをfixtureで固定する（[lane C検証](docs/sketch/2026-12-29-wave108-lane-c-float32-verify.md)）
-- [ ] **GOIMPORT-NONMUTATING-BUILDTAGS-1 slice-nonmutating scannerを`go list`の選択fileへ合わせる**（依存: なし、wave108 lane D残件）: 現行scannerは`go/build.Default.MatchFile`でsource fileを選ぶため、custom build tagsやGOFLAGS由来のfile選択が実際の`go list`とずれるとdirectiveを読めない。`go list`の選択file情報をexport cache metadataへ載せ、選択済みfileだけをscanする（[lane D検証](docs/sketch/2026-12-29-wave108-lane-d-w0501-contract-verify.md)）
+- [ ] **GOIMPORT-ALIAS-SPELLING-1 non-generic aliasのpublic spellingをgenerated Goへ保持する**（依存: なし、wave108 lane C残件、wave110 lane A採択）: `style.Attr`のようなnon-generic aliasを関数戻り値へ注釈すると、generated Goがimportできないinternal target名を参照し得る。public alias spellingをgeneric aliasと同じく保持し、外部moduleのgenerated Goがbuildできることをfixtureで固定する（[lane C検証](docs/sketch/2026-12-29-wave108-lane-c-float32-verify.md)）
+- [ ] **GOIMPORT-NONMUTATING-BUILDTAGS-1 slice-nonmutating scannerを`go list`の選択fileへ合わせる**（依存: なし、wave108 lane D残件、wave110 lane B採択）: 現行scannerは`go/build.Default.MatchFile`でsource fileを選ぶため、custom build tagsやGOFLAGS由来のfile選択が実際の`go list`とずれるとdirectiveを読めない。`go list`の選択file情報をexport cache metadataへ載せ、選択済みfileだけをscanする（[lane D検証](docs/sketch/2026-12-29-wave108-lane-d-w0501-contract-verify.md)）
+- [ ] **SCHEMA-CONCEPT-CONCURRENCY-1 `gom schema`のconcept category enumへ`concurrency`を追加する**（依存: なし、wave110 lane C採択）: `gom explain --concepts`とspec 12.3が返す`concurrency`をJSON Schema enumでも受理し、fixtureを同期する。implementation-gapsのlive項目を閉じる（[implementation-gaps](docs/implementation-gaps.md)）
 
 
 ### examples
 
 ### ドキュメント
 
-- [ ] **DOC-ABSTRACT-GO-SURFACE-1 abstract typeのGo consumer surface説明をspec/guideへ揃える**（依存: なし、wave109 lane L残件）: abstractがGom consumer向けrepresentation hidingであって、generated Go ABIのrecord field/exported var/1-field defined typeまで隠す意味ではないことをspec §7/§8.7と`idiomatic-gom`へ明記する。Go側encapsulationが必要な場合はfacade/package layoutへ寄せる（[lane L監査](docs/sketch/2026-12-29-wave109-lane-l-visibility-gaps-audit.md)）
+- [ ] **DOC-BUILD-PACKAGE-COMMENT-1 `internal/build` package commentをcache配置の実装へ合わせる**（依存: なし、wave110 lane D採択）: 永続build cacheはdriver側に置くdecision/実装へpackage commentを合わせ、implementation-gapsのlive項目を閉じる（[implementation-gaps](docs/implementation-gaps.md)）
+- [ ] **DOC-ABSTRACT-GO-SURFACE-1 abstract typeのGo consumer surface説明をspec/guideへ揃える**（依存: なし、wave109 lane L残件、wave110 lane E採択）: abstractがGom consumer向けrepresentation hidingであって、generated Go ABIのrecord field/exported var/1-field defined typeまで隠す意味ではないことをspec §7/§8.7と`idiomatic-gom`へ明記する。Go側encapsulationが必要な場合はfacade/package layoutへ寄せる（[lane L監査](docs/sketch/2026-12-29-wave109-lane-l-visibility-gaps-audit.md)）
+- [ ] **DOC-POSITIVE-ONLY-RELEASE-FLOOR-1 positive-only対応release採番時にtoolchain下限を具体versionへ更新する**（依存: なし、wave109 lane F残件）: 現在の下限は「positive-only regenerationを含む最初のrelease / 両flagを持つsource build」としてspec/guide/W0008へ記録済み。次回release採番時に、そのversionが下限であることをREADME・guide・必要ならW0008 explanationへ明記する（[lane F検証](docs/sketch/2026-12-29-wave109-lane-f-private-claim-migration-verify.md)）
 
 
 
