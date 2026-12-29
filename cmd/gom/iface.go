@@ -614,6 +614,7 @@ Flags:`)
 		}
 		var prior []byte
 		var priorSurface *iface.Package
+		invalidPositivePrior := false
 		if b, err := os.ReadFile(priorPath); err == nil {
 			prior = b
 			// The seed itself is a main-module interface artifact even
@@ -622,9 +623,24 @@ Flags:`)
 			// compile to be noticed.
 			rep.Diagnostics = append(rep.Diagnostics, diag.ScanUnknownGomDirectives(prior, priorPath)...)
 			srcs[priorPath] = prior
-			if r := compileInput(input{path: priorPath, src: prior, iface: true}, nil, gomi); r != nil && r.Typed != nil && !r.Diagnostics.HasError() {
-				priorSurface = iface.Surface(r.Typed)
+			if r := compileInput(input{path: priorPath, src: prior, iface: true}, nil, gomi); r != nil {
+				if *positiveOnly && r.Diagnostics.HasError() {
+					rep.Diagnostics = append(rep.Diagnostics, r.Diagnostics...)
+				}
+				if r.Typed != nil && !r.Diagnostics.HasError() {
+					priorSurface = iface.Surface(r.Typed)
+				}
 			}
+			if *positiveOnly && (priorSurface == nil || priorSurface.Name != g.name) {
+				invalidPositivePrior = true
+			}
+		}
+		if invalidPositivePrior {
+			rep.Diagnostics = append(rep.Diagnostics,
+				diag.Error("E0610", "positive-only regeneration cannot verify the existing interface — the update stopped").
+					At(diag.Point(priorPath, 0)).
+					Set("reason", "invalid_prior_interface"))
+			continue
 		}
 		var draft []byte
 		var droppedPrivate []iface.DroppedPrivateClaim

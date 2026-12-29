@@ -707,7 +707,7 @@ func (d *drafter) positiveContractViolations() []PositiveContractViolation {
 		for _, name := range slices.Sorted(maps.Keys(d.priorSurface.Members)) {
 			prior := d.priorSurface.Members[name]
 			impl := d.implMembers[name]
-			if prior.MethodName != "" && impl != nil && impl.MethodName == "" {
+			if prior.MethodName != "" && impl != nil && prior.MethodName != impl.MethodName {
 				out = append(out, PositiveContractViolation{
 					Member: name,
 					Reason: "method_contract_lost",

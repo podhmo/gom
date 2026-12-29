@@ -4289,6 +4289,95 @@ fn work (w: Worker) -> Unit = ()
 	}
 }
 
+func TestInfoPositiveOnlyStopsWhenMethodContractIsRenamed(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+
+type Worker = { tag: String }
+
+@method
+fn (w: Worker) work () -> Unit
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Worker = { tag: String }
+
+@method(WorkRenamed)
+fn (w: Worker) work () -> Unit = ()
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info --positive-only: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0610"+`"`) || !strings.Contains(errout, `"member":"work"`) || !strings.Contains(errout, `"reason":"method_contract_lost"`) {
+		t.Fatalf("renamed method contract diagnostic missing: %q", errout)
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("write mode updated .gomi despite renamed method contract:\n%s", got)
+	}
+}
+
+func TestInfoPositiveOnlyStopsWhenPriorInterfaceIsInvalid(t *testing.T) {
+	t.Parallel()
+
+	t.Run("parse error", func(t *testing.T) {
+		t.Parallel()
+		prior := `package lib
+
+fn broken (x: Int -> Int
+`
+		dir := writeFiles(t, map[string]string{
+			"lib/lib.gom": `package lib
+
+fn broken (x: Int) -> Int = x
+`,
+			"lib/lib.gomi": prior,
+		})
+
+		code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+		if code != 1 {
+			t.Fatalf("gom info --positive-only: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+		}
+		if !strings.Contains(errout, `"code":"`+"E0610"+`"`) || !strings.Contains(errout, `"reason":"invalid_prior_interface"`) {
+			t.Fatalf("invalid prior diagnostic missing: %q", errout)
+		}
+		if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+			t.Fatalf("write mode updated .gomi despite invalid prior:\n%s", got)
+		}
+	})
+
+	t.Run("package mismatch", func(t *testing.T) {
+		t.Parallel()
+		prior := `package other
+
+fn broken (x: Int) -> Int
+`
+		dir := writeFiles(t, map[string]string{
+			"lib/lib.gom": `package lib
+
+fn broken (x: Int) -> Int = x
+`,
+			"lib/lib.gomi": prior,
+		})
+
+		code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+		if code != 1 {
+			t.Fatalf("gom info --positive-only: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+		}
+		if !strings.Contains(errout, `"code":"`+"E0610"+`"`) || !strings.Contains(errout, `"reason":"invalid_prior_interface"`) {
+			t.Fatalf("mismatched prior diagnostic missing: %q", errout)
+		}
+		if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+			t.Fatalf("write mode updated .gomi despite mismatched prior:\n%s", got)
+		}
+	})
+}
+
 func TestInfoPositiveOnlyPreservesBareAbstractType(t *testing.T) {
 	t.Parallel()
 
