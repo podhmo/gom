@@ -2113,3 +2113,14 @@
 - [x] **design.md のコンパイラ内部構成記述が実装より古かった**: 旧 design.md は CLI 一覧に `guide` / `init` / `list` / `inspect` / `version` がなく、`ResultTag_Ok` / `ResultTag_Err` の旧命名、incremental cache key・cache の配置、stdlib / testdata / examples の構成が実装とずれていた。
   対応: design.md 置き換え時に実装・spec・decisions に合わせて修正し、Markdown リンクと repo-local な inline-code path の機械検査を実施した。
   参照: [design.md](design.md)、[tag rename](decisions/2026-11-02-generated-support-packages.md)。
+
+- [x] **`gom schema` の concept category enum に `concurrency` がない**: 実際の `gom explain --concepts` 出力には `category: "concurrency"` の concept が含まれ、spec 12.3 も controlled vocabulary に含める。一方 `internal/diag/schema.go` が出力する JSON Schema の category enum は `syntax` / `types` / `go-interop` / `packages` / `tooling` のみで、`concurrency` を受理しない。wave110 lane Cとして採択。
+  解消: schema enumへ`concurrency`を追加し、catalogのemit categoryをschemaが受理することを`TestSchemaConceptCategoryEnum`で固定。検証: [wave110 lane C検証](sketch/2026-12-29-wave110-lane-c-schema-concurrency-verify.md)。
+  参照: [spec.md](spec.md)、[internal/diag/schema.go](../internal/diag/schema.go)、[internal/diag/concept_test.go](../internal/diag/concept_test.go)。
+
+- [x] **`internal/build` の package comment がキャッシュ配置について実装とずれている**: `internal/build/doc.go` は前半で package graph / caching を package build の責務と述べつつ、後半では両方が未実装で `cmd/gom` が thin layerとも述べる。採用済み decision は永続 build cache を driver (`cmd/gom`) 側に置き、実装も `cmd/gom/buildcache.go` が担う。design.md は今回修正したが、Go package comment 側は未修正。wave110 lane Dとして採択。
+  解消: package commentをdriver側cache配置へ合わせ、`internal/build`の責務を1 package compile unitのpipelineへ限定。検証: [wave110 lane D検証](sketch/2026-12-29-wave110-lane-d-build-package-comment-verify.md)。
+  参照: [incremental build cache decision](decisions/2026-11-18-incremental-build-cache.md)、[internal/build/doc.go](../internal/build/doc.go)。
+
+- [x] **abstract type の説明が Go consumer 側の表現露出をまたいでいる**: `skills/idiomatic-gom/SKILL.md` は `.gomi` が handwritten Go callers が見て構築できるものも決める境界として説明しつつ、abstract type を「bypass できない」invariant 境界のように案内する。一方 spec 8.7 は record field を exported field として公開し、1 field record は conversion 可能な defined type とする。Gom consumer には隠れても Go consumer には隠れない。調査メモ: [visibility exploration](sketch/ja/2026-12-17-visibility-control-exploration.md)。wave109 lane Lとして採択。[lane L監査](sketch/2026-12-29-wave109-lane-l-visibility-gaps-audit.md)ではdocs修正`DOC-ABSTRACT-GO-SURFACE-1`を残件として切り分け。wave110 lane Eとして採択。
+  解消: spec §7/§8.7、idiomatic-gom、gom-agent-guide、対象tutorial/exampleへ3層（Gom import visibility / type oracle / generated Go physical surface）を明記し、abstractはGom consumer向けrepresentation hidingであってGo ABI hidingではないことへ揃えた。検証: [wave110 lane E検証](sketch/2026-12-29-wave110-lane-e-abstract-go-surface-verify.md)。
