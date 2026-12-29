@@ -455,8 +455,11 @@ func (s *Store) Set(items []int64) { s.items = items }
 ```
 
 Only copied slices passed to the named parameters are exempted; other
-parameters still warn, and the copy itself does not disappear. Unknown
-or malformed parameter names fail closed back to the warning. For
+parameters still warn, and the copy itself does not disappear. The
+compiler scans only the non-test Go files `go list` selected for the
+compile (`GoFiles` plus `CgoFiles`), so custom build tags and GOFLAGS
+follow the real file selection and directives in inactive files are not
+read. Unknown or malformed parameter names fail closed back to the warning. For
 third-party callees, or a callee that intentionally mutates its own
 copy, use caller-side `//gom:allow W0501` as before. The same warning
 applies when a `List` chains into a

@@ -89,6 +89,8 @@ W0501. Use the returning form or sort a `Go.Slice`. If you own the Go
 callee and it merely stores or reads the slice without in-place mutation,
 declare `//gom:slice-nonmutating <param>` in its doc comment; do not use
 that contract to hide a callee whose mutation the caller is meant to observe.
+The directive counts only in files selected by `go list` for the compile,
+so build-tag-inactive files do not apply it.
 
 ## Designing a Gom package that Go calls
 
