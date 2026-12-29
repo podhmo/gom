@@ -63,10 +63,12 @@ const (
 	// must underlie a map whose key and value are the reprs of the
 	// TypeParams entries at Key and Val.
 	GoConstraintMap
-	// GoConstraintUnion is a union of concrete (type-parameter-free)
-	// terms — basic types under `~` like cmp.Ordered, or exact
-	// spellings like `[]byte | string`. The argument's repr must be
-	// a member of Terms.
+	// GoConstraintUnion is a union of concrete terms — basic types
+	// under `~` like cmp.Ordered, exact spellings like
+	// `[]byte | string`, or the admitted exact slice/callback/named
+	// shapes that mention another type parameter of the same
+	// signature (`[]T`, `func() []T`, `*pkg.Signal[[]T]`). The
+	// argument's repr must be a member of Terms.
 	GoConstraintUnion
 )
 
@@ -83,15 +85,18 @@ type GoUnionTerm struct {
 // GoConstraint is the admissible constraint of one type parameter.
 // Kind selects the judgment; Elem/Key/Val index the same
 // signature's TypeParams for the structural shapes (-1 when unset);
-// Terms carries a union's members; Desc spells the constraint for
-// diagnostics (its Go-source form, e.g. `cmp.Ordered` or `~[]E`).
+// Terms carries a union's members; TypeParamRefs indexes the type
+// parameters appearing inside those union terms; Desc spells the
+// constraint for diagnostics (its Go-source form, e.g. `cmp.Ordered`
+// or `~[]E`).
 type GoConstraint struct {
-	Kind  GoConstraintKind
-	Elem  int
-	Key   int
-	Val   int
-	Terms []GoUnionTerm
-	Desc  string
+	Kind          GoConstraintKind
+	Elem          int
+	Key           int
+	Val           int
+	Terms         []GoUnionTerm
+	TypeParamRefs []int
+	Desc          string
 }
 
 // GoConstraintSource answers membership of the widened spec-8.5

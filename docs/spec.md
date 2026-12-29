@@ -412,7 +412,7 @@ n 引数 Go 関数はカリー化しない n 要素タプル関数に見える�
 3. メソッド呼び出し `x.M(args)` は Go 型値専用、左結合連鎖（`x.M(1).N(2)` — [decision](decisions/2026-11-05-post-arg-selector-binding.md)）。
 4. 可変長引数展開 `..xs` は同一可変長パラメータの通常引数と併用不可（E0505）。固定引数との併用可。
 5. 暗黙数値変換は無損失組のみ（`int`/`int64` ↔ `Int`、`uint`/`uint64` ↔ `Uint`、`float64` ↔ `Float`）。その他は `Go.conv`。型なし Go 定数は期待 Gom 型へ適合。
-6. **Go ジェネリクス**: 対応制約は `any`、`comparable`、構造制約（`~[]E`、`~map[K]V`）、型パラメータ不含 union（`~int | ~string`、ラップされた named union interface を含む。termはinstantiated generic named typeでもよい）。宣言順推論。generic関数と、method自身のtype parameterを持つgeneric methodに適用する。`S ~[]E` は `Go.Slice E` スロットとして読み、`List` 引数はコピー・`E` は要素から推論。制約判定は出力 Go 型基準（`Int` は `int64` のため `~int64` のみ適合）。slice/map union 項は `List` を拒否。非対応制約（メソッド集合・交叉・型パラメータ含み union）を持つ関数/methodは非公開（§8.5）。
+6. **Go ジェネリクス**: 対応制約は `any`、`comparable`、構造制約（`~[]E`、`~map[K]V`）、型パラメータ不含 union（`~int | ~string`、ラップされた named union interface を含む。termはinstantiated generic named typeでもよい）、およびtype parameterを含むexact unionの限定形（`[]T`、`func() []T`、`*pkg.Signal[[]T]`のようなslice/callback/instantiated named shape）。宣言順推論。generic関数と、method自身のtype parameterを持つgeneric methodに適用する。`S ~[]E` は `Go.Slice E` スロットとして読み、`List` 引数はコピー・`E` は要素から推論。制約判定は出力 Go 型基準（`Int` は `int64` のため `~int64` のみ適合）。slice/map union 項は `List` を拒否。非対応制約（メソッド集合・交叉、近似項へtype parameterを含むunion、map/chan/array/struct等へtype parameterを含むunion）を持つ関数/methodは非公開（§8.5）。
 7. `any` 引数は任意 Gom 値を暗黙ボックス化する。既に Go 型を綴る値（`GoError`、named Go 型、`Ptr` / チャネル、関数型等）は非ボックスで素通しする（`go vet` printf 解析保全 — [decision](decisions/2026-11-24-goany-arg-passthrough.md)）。
 8. Go interface 期待位置（引数・注釈束縛・戻り値・Gom 関数引数）は Go 由来値に `go/types` 代入可能性を適用。コンテナ要素・関数型は不変。Gom 型の Go interface 実装は `@method`（§8.9）を用いる。
 
@@ -492,6 +492,7 @@ extern go "io" {
 - `List T` ↔ `[]T` は view 切替位置（Go 引数/結果、Go フィールド/変数読取、互換型スロット、`Go.conv`、`Chan.send` 等）で**1 段目のみ双方向コピー**する（要素の可変性は要素型契約に従う。`[][]T` → `List (Go.Slice T)`）。`List` → `Go.Slice` パラメータもコピー（no-copy は `Go.Slice` → `Go.Slice` のみ）。
 - **W0501（[decision](decisions/2026-11-05-go-mutation-warning.md)）**: 結果 `Unit` の Go 呼び出しで、コピーされる引数（`List`、`..xs`、`Go.Slice` 宣言への `List`、`List` スロットへの `Go.Slice`、インライン `Go.conv xs : Go.Slice T`）が `[]T` へ渡るとき、コピー発生を警告する。素の `Go.Slice` 透過は非警告。
 - **Go ジェネリクス検査**: generic関数/methodの制約違反 E0508、非対応制約参照 E0506。constraint内のinstantiated generic named typeはtype argument込みのexact identityで比較する。`~[]E` / `~map[K]V` の Gom 宣言型要素は Gom 型等価で判定。union の近似項 `~X` は 1 フィールド defined type を emitted underlying（`Array T` は `[]T`）で受理、exact 項は拒否（ファイルでシャドーイングされた組み込み名の剥がし結果も拒否）。`comparable` は interface 表現 Gom 宣言型（直和・`Option`）のペイロードまで展開判定（再帰参照は comparable、`Task` は常に comparable、import 型は定義元パッケージの組み込み型を使用）。`GoError` / `Go.Any` / named Go interface は Go 準拠で受理。
+- **type parameterを含むunion constraint（[decision](decisions/2026-12-29-go-typeparam-union-constraint.md)）**: `V ListValue[T]`のようにconstraint内unionへ同じsignatureのtype parameterが混ざる形は、exact termかつslice/pointer/non-variadic func/instantiated named typeまたはgeneric aliasの組み合わせだけを公開する。type argument確定後にconstraint内type parameterへ呼び出し側のargumentを代入してmembershipを検査する。type argument位置の`List`はnamed `list.List`なので匿名`[]T` termへ適合しない。近似項（`~[]T`）、map/chan/array/struct/interface内のtype parameter、variadic/generic func、自己参照、交叉はE0506で非公開のままとし、type set評価全般は実装しない。go/typesで再構成できる引数は出力Go型identityで判定し、Gom宣言型を含む引数は同一Gom型の場合だけ適合するとみなす（表現が等しいだけの別spellingは適合しない）。
 
 ### 8.6 nil と不正値
 

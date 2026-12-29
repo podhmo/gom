@@ -43,3 +43,45 @@ type GPair[A any, B any] struct {
 	First  A
 	Second B
 }
+
+// ListValue is the mygo ui.For-shaped constraint: a slice, a callback
+// giving one, or a signal holding one, with the element type parameter
+// mixed into every union term.
+type ListValue[T any] interface {
+	[]T | func() []T | *GSignal[[]T]
+}
+
+func forEachItems[T any, V ListValue[T]](items V) []T {
+	switch v := any(items).(type) {
+	case []T:
+		return v
+	case func() []T:
+		return v()
+	case *GSignal[[]T]:
+		return v.Get()
+	}
+	return nil
+}
+
+func ForEach[T any, K comparable, V ListValue[T]](items V, key func(T) K, row func(item T)) {
+	for _, item := range forEachItems[T](items) {
+		_ = key(item)
+		row(item)
+	}
+}
+
+// MapListValue and ApproxListValue stay outside the admitted mixed
+// union family: type parameters inside map terms are not part of the
+// slice/callback prototype, and approximate mixed terms would reopen
+// named-slice backing ownership.
+type MapListValue[T any] interface {
+	map[string]T | []T
+}
+
+func ForMap[T any, V MapListValue[T]](items V) {}
+
+type ApproxListValue[T any] interface {
+	~[]T | func() []T
+}
+
+func ForApprox[T any, V ApproxListValue[T]](items V) {}

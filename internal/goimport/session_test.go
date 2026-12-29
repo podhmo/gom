@@ -54,6 +54,20 @@ func moduleLoader(t *testing.T) (*Loader, string) {
   return Holder[T]{Current: s, Read: func(x *Signal[T]) T { return x.Get() }}
  }
  func CallWithSignal[T comparable](s *Signal[T], read func(*Signal[T]) T) T { return read(s) }
+ // ListValue is the ui.For-shaped exact union: slice, callback, or
+ // signal holding a slice, with T mixed into each term.
+ type ListValue[T any] interface { []T | func() []T | *Signal[[]T] }
+ func forEachItems[T any, V ListValue[T]](items V) []T {
+  switch v := any(items).(type) {
+  case []T: return v
+  case func() []T: return v()
+  case *Signal[[]T]: return v.Get()
+  }
+  return nil
+ }
+ func ForEach[T any, K comparable, V ListValue[T]](items V, key func(T) K, row func(item T)) {
+  for _, item := range forEachItems[T](items) { _ = key(item); row(item) }
+ }
  type StringValue interface { ~string | *Signal[string] }
  type Element struct{}
  func (e Element) Label[V StringValue](v V) Element { return e }
@@ -131,6 +145,19 @@ func moduleLoader(t *testing.T) (*Loader, string) {
  type Element struct{}
  func (e Element) Label[V StringValue](v V) Element { return e }
  func (e Element) Default[V StringValue]() V { var v V; return v }
+ // ListValue keeps the public alias spelling inside its union terms.
+ type ListValue[T any] interface { []T | func() []T | *Signal[[]T] }
+ func forEachItems[T any, V ListValue[T]](items V) []T {
+  switch v := any(items).(type) {
+  case []T: return v
+  case func() []T: return v()
+  case *Signal[[]T]: return v.Get()
+  }
+  return nil
+ }
+ func ForEach[T any, K comparable, V ListValue[T]](items V, key func(T) K, row func(item T)) {
+  for _, item := range forEachItems[T](items) { _ = key(item); row(item) }
+ }
  `,
 		"dependency/service/service.go": `package service
  import "example.test/dependency/model"
@@ -347,6 +374,20 @@ func TestModuleInteropGenerics(t *testing.T) {
  // same type set as the direct T cmp.Ordered constraint.
  fn wrapped (a: Int) (b: Int) -> Int = model.Wrapped a b
  fn bytef (xs: Go.Slice Byte) -> Int = model.Bytef xs
+ fn key_string (s: String) -> String = s
+ fn row_string (s: String) -> Unit = ignore s
+ fn each_slice (xs: Go.Slice String) -> Unit =
+   model.ForEach xs (Go.func1 key_string) (Go.func1 row_string)
+ fn read_strings () -> Go.Slice String = Go.nil ()
+ fn each_callback () -> Unit =
+   model.ForEach (Go.func0 read_strings) (Go.func1 key_string) (Go.func1 row_string)
+ fn each_signal (sig: Ptr (model.Signal (Go.Slice String))) -> Unit =
+   model.ForEach sig (Go.func1 key_string) (Go.func1 row_string)
+ type Item = { name : String }
+ fn key_item (x: Item) -> String = x.name
+ fn row_item (x: Item) -> Unit = ignore x
+ fn each_item_slice (xs: Go.Slice Item) -> Unit =
+   model.ForEach xs (Go.func1 key_item) (Go.func1 row_item)
  `
 	gen := compileSource(t, l, src)
 	if !strings.Contains(string(gen), "model.Second[int64, string](") {
@@ -356,12 +397,23 @@ func TestModuleInteropGenerics(t *testing.T) {
 		!strings.Contains(string(gen), "xs.ToSlice()") {
 		t.Fatalf("generated source lacks the ~[]E instantiation:\n%s", gen)
 	}
+	for _, want := range []string{
+		"model.ForEach[string, string, []string](",
+		"model.ForEach[string, string, func() []string](",
+		"model.ForEach[string, string, *model.Signal[[]string]](",
+		"model.ForEach[item, string, []item](",
+	} {
+		if !strings.Contains(string(gen), want) {
+			t.Fatalf("generated source lacks %s:\n%s", want, gen)
+		}
+	}
 	if !strings.Contains(string(gen), "maps.Equal[map[string]int64, map[string]int64, string, int64](a, b)") {
 		t.Fatalf("generated source lacks the ~map[K]V instantiation:\n%s", gen)
 	}
 	test := `package bridge
  import (
   "testing"
+  "example.test/dependency/model"
   "github.com/podhmo/gom/stdlib/list"
  )
  func TestGenerics(t *testing.T) {
@@ -388,6 +440,9 @@ func TestModuleInteropGenerics(t *testing.T) {
   if gstr("x")!="x" {t.Fatal(gstr("x"))}
   if wrapped(1,2)!=-1 {t.Fatal(wrapped(1,2))}
   if bytef([]byte("a"))!=1 {t.Fatal(bytef(nil))}
+  eachSlice([]string{"a"})
+  eachCallback(struct{}{})
+  eachSignal(&model.Signal[[]string]{})
  }
  `
 	for name, data := range map[string][]byte{"bridge.go": gen, "bridge_test.go": []byte(test)} {
@@ -501,10 +556,20 @@ func TestModuleInteropGenericAliasReexport(t *testing.T) {
  fn alias_annotation (sig: Ptr (ui.Signal String)) -> String = sig.Get ()
  fn alias_method_identity (sig: Ptr (ui.Signal String)) -> Ptr (ui.Signal String) = sig.OwnedWrite ()
  fn alias_label (e: ui.Element) (sig: Ptr (ui.Signal String)) -> ui.Element = e.Label sig
+ fn alias_key (s: String) -> String = s
+ fn alias_row (s: String) -> Unit = ignore s
+ fn alias_each_slice (xs: Go.Slice String) -> Unit =
+   ui.ForEach xs (Go.func1 alias_key) (Go.func1 alias_row)
+ fn alias_each_signal (sig: Ptr (ui.Signal (Go.Slice String))) -> Unit =
+   ui.ForEach sig (Go.func1 alias_key) (Go.func1 alias_row)
  `
 	gen := compileSource(t, l, src)
 	if !strings.Contains(string(gen), "*ui.Signal[string]") {
 		t.Fatalf("generated source does not keep the public alias spelling:\n%s", gen)
+	}
+	if !strings.Contains(string(gen), "ui.ForEach[string, string, []string](") ||
+		!strings.Contains(string(gen), "ui.ForEach[string, string, *ui.Signal[[]string]](") {
+		t.Fatalf("generated source does not instantiate the alias mixed union publicly:\n%s", gen)
 	}
 	test := `package bridge
  import (
@@ -518,6 +583,8 @@ func TestModuleInteropGenericAliasReexport(t *testing.T) {
   if aliasMethodIdentity(sig)!=sig {t.Fatal("method result identity lost")}
   var e ui.Element
   _ = aliasLabel(e, sig)
+  aliasEachSlice([]string{"a"})
+  aliasEachSignal(&ui.Signal[[]string]{})
  }
  `
 	for name, data := range map[string][]byte{"bridge.go": gen, "bridge_test.go": []byte(test)} {

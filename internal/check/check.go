@@ -506,7 +506,7 @@ func (c *checker) validateGoGenerics() {
 				if gc.Kind == GoConstraintMap {
 					operands = []int{gc.Key, gc.Val}
 				} else if gc.Kind == GoConstraintUnion {
-					operands = nil
+					operands = gc.TypeParamRefs
 				}
 				pending := false
 				for _, j := range operands {

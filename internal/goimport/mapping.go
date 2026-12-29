@@ -16,6 +16,7 @@ package goimport
 import (
 	"fmt"
 	"go/types"
+	"sort"
 
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/core"
@@ -56,7 +57,7 @@ func (l *Loader) mapSignatureMode(sig *types.Signature, assignable bool) (check.
 	var tvars []*gt.Var
 	var gcons []check.GoConstraint
 	if n := sig.TypeParams().Len(); n > 0 {
-		l.tps = map[types.Object]*gt.Var{}
+		l.tps = map[types.Object]gt.Type{}
 		defer func() { l.tps = nil }()
 		tvars = make([]*gt.Var, n)
 		gcons = make([]check.GoConstraint, n)
@@ -294,12 +295,26 @@ func callableConstraint(c types.Type, self int) (check.GoConstraint, string) {
 		gc.Desc = c.String()
 		return gc, ""
 	}
+	refs := map[int]bool{}
 	for _, tm := range terms {
-		if hasTypeParam(tm.Type) {
-			return check.GoConstraint{}, fmt.Sprintf("constraint %s mixes type parameters into a union", c)
+		if !hasTypeParam(tm.Type) {
+			continue
+		}
+		// The widened set is deliberately not a general type-set
+		// evaluator: only exact terms in the slice/callback/named
+		// shapes needed by the ui.For form are admitted. Approximate
+		// type-parameter terms would reopen the named-slice backing
+		// question, while maps/chans/structs/intersections stay outside
+		// the prototype.
+		if tm.Approx || !mixedUnionTypeSupported(tm.Type, self, refs) {
+			return check.GoConstraint{}, fmt.Sprintf("constraint %s mixes type parameters into a union outside the admitted exact slice/callback/named shapes", c)
 		}
 	}
-	return check.GoConstraint{Kind: check.GoConstraintUnion, Terms: terms, Desc: c.String()}, ""
+	gc := check.GoConstraint{Kind: check.GoConstraintUnion, Terms: terms, Desc: c.String()}
+	if len(refs) != 0 {
+		gc.TypeParamRefs = sortedTypeParamRefs(refs)
+	}
+	return gc, ""
 }
 
 // unionTerms collects a constraint interface's type-set terms,
@@ -386,9 +401,82 @@ func structuralConstraint(terms []check.GoUnionTerm, self int) (check.GoConstrai
 	return check.GoConstraint{}, false
 }
 
+// sortedTypeParamRefs returns the sorted declared-order indexes of
+// type parameters mentioned by a mixed union constraint.
+func sortedTypeParamRefs(refs map[int]bool) []int {
+	out := make([]int, 0, len(refs))
+	for i := range refs {
+		out = append(out, i)
+	}
+	sort.Ints(out)
+	return out
+}
+
+// mixedUnionTypeSupported reports whether a type-parameter-containing
+// union term stays inside the admitted ui.For-shaped family: exact
+// slices, pointers, non-variadic callback signatures, and instantiated
+// named types/aliases whose arguments recurse through those shapes.
+// Concrete subterms are already the boundary mapper's ordinary domain.
+// Type parameters inside maps, channels, arrays, structs, interfaces,
+// variadic signatures, or a self-reference stay hidden (E0506).
+func mixedUnionTypeSupported(t types.Type, self int, refs map[int]bool) bool {
+	if !hasTypeParam(t) {
+		return true
+	}
+	switch t := t.(type) {
+	case *types.TypeParam:
+		if t.Index() == self {
+			return false
+		}
+		refs[t.Index()] = true
+		return true
+	case *types.Slice:
+		return mixedUnionTypeSupported(t.Elem(), self, refs)
+	case *types.Pointer:
+		return mixedUnionTypeSupported(t.Elem(), self, refs)
+	case *types.Signature:
+		if t.Variadic() || t.TypeParams().Len() > 0 || t.RecvTypeParams().Len() > 0 {
+			return false
+		}
+		return mixedUnionTypeSupported(t.Params(), self, refs) &&
+			mixedUnionTypeSupported(t.Results(), self, refs)
+	case *types.Tuple:
+		for i := 0; i < t.Len(); i++ {
+			if !mixedUnionTypeSupported(t.At(i).Type(), self, refs) {
+				return false
+			}
+		}
+		return true
+	case *types.Named:
+		args := t.TypeArgs()
+		if args == nil {
+			return false
+		}
+		for i := 0; i < args.Len(); i++ {
+			if !mixedUnionTypeSupported(args.At(i), self, refs) {
+				return false
+			}
+		}
+		return args.Len() > 0
+	case *types.Alias:
+		args := t.TypeArgs()
+		if args == nil {
+			return false
+		}
+		for i := 0; i < args.Len(); i++ {
+			if !mixedUnionTypeSupported(args.At(i), self, refs) {
+				return false
+			}
+		}
+		return args.Len() > 0
+	default:
+		return false
+	}
+}
+
 // hasTypeParam reports whether a union term mentions a type
-// parameter — unions that do are outside the admitted set (the
-// two structural shapes are intercepted before this check).
+// parameter. Concrete terms are ordinary union members; the admitted
+// type-parameter shapes are classified by mixedUnionTypeSupported.
 func hasTypeParam(t types.Type) bool {
 	switch t := t.(type) {
 	case *types.TypeParam:
@@ -424,6 +512,14 @@ func hasTypeParam(t types.Type) bool {
 			}
 		}
 	case *types.Named:
+		if args := t.TypeArgs(); args != nil {
+			for i := 0; i < args.Len(); i++ {
+				if hasTypeParam(args.At(i)) {
+					return true
+				}
+			}
+		}
+	case *types.Alias:
 		if args := t.TypeArgs(); args != nil {
 			for i := 0; i < args.Len(); i++ {
 				if hasTypeParam(args.At(i)) {

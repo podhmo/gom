@@ -1,0 +1,9 @@
+{
+  "diagnostics": [
+    {
+      "code": "E0508",
+      "severity": "error",
+      "message": "type argument `Go.Slice Int` does not satisfy the `github.com/podhmo/gom/testdata/goiface.ListValue[T]` constraint of `ForEach`'s type parameter `V`"
+    }
+  ]
+}

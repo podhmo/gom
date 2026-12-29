@@ -1155,11 +1155,13 @@ fmt.Println("tag:", ..xs)  // and must own the variadic tail alone
 		Spec:     "8.5",
 		Explanation: `Gom can call a generic Go function or method only when every
 type parameter's constraint is any, comparable, a supported structural
-constraint, or a type-parameter-free union (spec section 8.5). Method-set
-constraints, intersections, and unions containing a type parameter have
-no Gom-side meaning. Wrap the call behind an extern binding or a Go
-helper.`,
-		Example: `ui.For xs row   // a union containing the type parameter itself is unsupported`,
+constraint, or an admitted union (spec section 8.5). A union may be
+type-parameter-free, or it may use the limited exact slice/callback/
+instantiated-named shapes that mention another type parameter. Method-set
+constraints, intersections, approximate mixed unions, and type parameters
+inside map, channel, array, struct, or interface terms have no Gom-side
+meaning. Wrap the call behind an extern binding or a Go helper.`,
+		Example: `ui.ForMap xs row   // a type parameter inside a map union term is unsupported`,
 	},
 	{
 		Code:     "E0507",
@@ -1189,8 +1191,11 @@ For "comparable", lists, arrays, maps, slices, functions, and Gom type
 variables (which instantiate as "any") are not comparable; records and
 tuples are comparable only when every field is. Union terms match their
 exact generated Go type, including type arguments of instantiated
-generic named types. Wrap the call behind an extern binding or a Go
-helper, or choose a satisfying type argument.
+generic named types. Mixed exact union terms are checked after the
+call's solved type arguments are substituted into the constraint; a Gom
+List is the named list.List type in a type argument, so it does not
+satisfy an anonymous []T exact term. Wrap the call behind an extern
+binding or a Go helper, or choose a satisfying type argument.
 
 To inspect the type that failed the constraint, run "gom inspect hover --loc FILE:LINE:COL --json"
 at the offending argument or explicit type argument. A result from a

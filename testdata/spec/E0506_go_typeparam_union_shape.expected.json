@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "code": "E0506",
+      "severity": "error",
+      "message": "Go symbol `github.com/podhmo/gom/testdata/goiface.ForMap` is not exposed: type parameter V: constraint github.com/podhmo/gom/testdata/goiface.MapListValue[T] mixes type parameters into a union outside the admitted exact slice/callback/named shapes"
+    },
+    {
+      "code": "E0506",
+      "severity": "error",
+      "message": "Go symbol `github.com/podhmo/gom/testdata/goiface.ForApprox` is not exposed: type parameter V: constraint github.com/podhmo/gom/testdata/goiface.ApproxListValue[T] mixes type parameters into a union outside the admitted exact slice/callback/named shapes"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// Type-parameter union support is deliberately limited to exact
+// slice/callback/named shapes. Maps and approximate mixed terms stay
+// hidden instead of widening into general type-set evaluation.
+fn use_map (xs: Go.Slice String) -> Unit = goiface.ForMap xs
+fn use_approx (xs: Go.Slice String) -> Unit = goiface.ForApprox xs
