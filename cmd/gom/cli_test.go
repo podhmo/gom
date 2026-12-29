@@ -4659,6 +4659,19 @@ fn broken (x: Int) -> Int = x
 		if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
 			t.Fatalf("write mode updated .gomi despite mismatched prior:\n%s", got)
 		}
+
+		sep := string(filepath.Separator)
+		uncleanOut := filepath.Join(dir, "lib") + sep + ".." + sep + "lib" + sep + "lib.gomi"
+		code, out, errout = invoke("info", "-o", uncleanOut, filepath.Join(dir, "lib"))
+		if code != 1 {
+			t.Fatalf("gom info -o unclean canonical spelling: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+		}
+		if !strings.Contains(errout, `"code":"`+"E0610"+`"`) || !strings.Contains(errout, `"reason":"invalid_prior_interface"`) {
+			t.Fatalf("mismatched prior diagnostic missing for unclean canonical spelling: %q", errout)
+		}
+		if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+			t.Fatalf("write mode updated .gomi through unclean canonical spelling:\n%s", got)
+		}
 	})
 }
 

@@ -610,12 +610,16 @@ Flags:`)
 		// Ordinary declarations are re-inferred from their bodies.
 		canonicalPriorPath := filepath.Join(g.dir, g.name+".gomi")
 		priorPath := canonicalPriorPath
+		priorIsCanonical := true
 		if *out != "" && *out != "-" {
 			// Package identity is directory identity in Go. A same-named
 			// .gomi elsewhere is still another package, so its author-
 			// maintained escape guarantees must not seed this one.
 			if _, err := os.Stat(dst); err == nil && samePackageDir(dst, g.dir) {
 				priorPath = dst
+				priorIsCanonical = sameExistingFile(priorPath, canonicalPriorPath)
+			} else {
+				priorIsCanonical = false
 			}
 		}
 		var prior []byte
@@ -639,7 +643,7 @@ Flags:`)
 					priorSurface = iface.Surface(r.Typed)
 				}
 			}
-			if !*dropPrivateClaims && (priorSurface == nil || priorPath == canonicalPriorPath && priorSurface.Name != g.name) {
+			if !*dropPrivateClaims && (priorSurface == nil || priorIsCanonical && priorSurface.Name != g.name) {
 				invalidPositivePrior = true
 			}
 		}
@@ -831,6 +835,22 @@ func expandPackageSiblingInputs(paths []string) ([]string, error) {
 		}
 	}
 	return out, nil
+}
+
+// sameExistingFile reports whether two existing paths name the same file,
+// including unclean spellings, symlinks, and hard links. The raw spelling is
+// still used for display; this identity decides whether overwriting the path
+// would overwrite the canonical interface itself.
+func sameExistingFile(a, b string) bool {
+	ainfo, err := os.Stat(a)
+	if err != nil {
+		return false
+	}
+	binfo, err := os.Stat(b)
+	if err != nil {
+		return false
+	}
+	return os.SameFile(ainfo, binfo)
 }
 
 // canonicalPackageDirKey makes directory identity stable across relative,
