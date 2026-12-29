@@ -81,7 +81,7 @@ v1 非目標
 推論後静的 lint（可変値共有・境界コピー警告）（[decision](decisions/2026-11-04-mutable-sharing-lint.md)、[decision](decisions/2026-11-05-go-mutation-warning.md)、[decision](decisions/2026-11-23-user-mutable-structures.md)）: 全メタ変数が既定化またはエラー報告された `finalize` 後に `lintMutableSharing` を実行する（警告は後続フェーズを阻害しない）。解決済み要素型、型宣言本体を展開する `tyCons` 表、綴りではなく宣言同一性で組み込み型を識別する `shadowedBuiltin` を参照し、以下を検査する:
 
 - W0701 / W0702（spec 10 章）: `Chan.make` の要素型、および `go { ... }` が字句的に捕捉する変数（本体内の `Var` / `MemberExpr` が `go` 外で束縛された `KindVar` シンボルを参照）の可変性警告。
-- W0501（spec 8.5）: `Unit` 戻り値の Go 呼び出しで `[]T` パラメータへ `List` 引数を渡す際の境界コピー警告（チェッカが引数に付与した `Slice` 印付き `Ascribe`＝スライス物質化を検出）。
+- W0501（spec 8.5）: `Unit` 戻り値の Go 呼び出しで `[]T` パラメータへ `List` 引数を渡す際の境界コピー警告（チェッカが引数に付与した `Slice` 印付き `Ascribe`＝スライス物質化を検出）。goimport loaderはexport dataに残らないcallee doc commentの`//gom:slice-nonmutating`をpackage source dirから読み、parameter-alignedな契約を`resolve.Symbol`へ載せる。checkerはそのprecision hintだけを参照し、copyの意味や生成コードは変えない。
 
 可変性判定 `containsMutable` は以下の規則に従う:
 1. 組み込み可変型集合 `Ref` / `Array` / `Ptr` / `Go.Slice` / `Go.Map` を直接可変と判定する。ただし `Ptr T` で `T` が `sync.Mutex`・`sync/atomic.Value` 等の内部同期済み Go 型である場合は `sharedGoTypePtr` により免除する。

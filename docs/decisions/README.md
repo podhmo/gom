@@ -459,4 +459,5 @@
 | [go-int-boundary-type](2026-12-29-go-int-boundary-type.md) | `Go.Int`をboundary-only scalarとして公開する | 採用（wave108 lane B prototype、[検証](../sketch/2026-12-29-wave108-lane-b-go-int-constraint-verify.md)） |
 | [go-typeparam-union-constraint](2026-12-29-go-typeparam-union-constraint.md) | type parameterを含むunion constraintの限定評価 | 採用（wave108 lane A prototype、[検証](../sketch/2026-12-29-wave108-lane-a-typeparam-union-verify.md)） |
 | [guide-generated-copy-update](2026-12-29-guide-generated-copy-update.md) | `gom guide -o` generated copyをmanifest確認付きupdateにする | 採用（wave107 lane R実装、[検証](../sketch/2026-12-29-wave107-lane-r-guide-update-verify.md)） |
+| [w0501-slice-nonmutating-contract](2026-12-29-w0501-slice-nonmutating-contract.md) | W0501へcallee側slice non-mutating contractを入れる | 採用（wave108 lane D prototype、[検証](../sketch/2026-12-29-wave108-lane-d-w0501-contract-verify.md)） |
 <!-- END GENERATED -->
