@@ -54,7 +54,7 @@ gom guide idiomatic-gom/SKILL.md
 
 > .gom / .gomi を読む・書く前に `gom guide gom-agent-guide/SKILL.md` を読む。設計・レビュー時は `gom guide idiomatic-gom/SKILL.md` も読む。`gom guide` で参照先を列挙し、必要なファイルを同じコマンドで読む。API は `gom list` と `gom info <標準ライブラリ名>`、診断は `gom explain <コード>` で確認する。
 
-リポジトリに同梱するなら `gom guide -o .devin/skills` で両方を展開し、上記の読み順とパスを示す。更新時はコンパイラから再展開して差分を確認する。gom-usecases は main に追従して同梱している。リリースを固定するプロジェクトでは、その版のバイナリを使う。[AGENTS.md の例](https://github.com/podhmo/gom-usecases/blob/a54803921a64164d6e4560f65c89b1b6f0b442d7/AGENTS.md) / [同期スクリプト](https://github.com/podhmo/gom-usecases/blob/a54803921a64164d6e4560f65c89b1b6f0b442d7/scripts/check-goparser.sh)
+リポジトリに同梱するなら `gom guide -o .devin/skills` で両方を展開し、上記の読み順とパスを示す。更新時は同梱directoryがgenerated copy専用であることを確認したうえで `gom guide -o .devin/skills --update` を使う。`.gom-guide-manifest.json` も一緒にcommitする。manifest導入前のcopyを最初に移行するときだけ `--update --adopt` を付ける。gom-usecases は main に追従して同梱している。リリースを固定するプロジェクトでは、その版のバイナリを使う。[AGENTS.md の例](https://github.com/podhmo/gom-usecases/blob/a54803921a64164d6e4560f65c89b1b6f0b442d7/AGENTS.md) / [同期スクリプト](https://github.com/podhmo/gom-usecases/blob/a54803921a64164d6e4560f65c89b1b6f0b442d7/scripts/check-goparser.sh)
 
 ### 混在期間の配置
 
