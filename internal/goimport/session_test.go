@@ -159,6 +159,11 @@ func moduleLoader(t *testing.T) (*Loader, string) {
  func NewAttr(name string) Attr { return styleattr.New(name) }
  func TargetAttr(name string) styleattr.Attr { return styleattr.New(name) }
  `,
+		"dependency/producer/producer.go": `package producer
+ import "example.test/dependency/internal/styleattr"
+ func Target(name string) styleattr.Attr { return styleattr.New(name) }
+ func Identity[T any](v T) T { return v }
+ `,
 		"dependency/tagcontract/tagcontract.go": `package tagcontract
  func Dummy() {}
  `,
@@ -699,6 +704,62 @@ func TestModuleInteropNonGenericAliasReexport(t *testing.T) {
 	cmd := testbin.GoCommand(t, "go", dir, trimpathEnv(), "./...", "test", "-count=1", "./...")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated bridge failed: %v\n%s\n%s", err, out, gen)
+	}
+}
+
+// A target type handle built before the public alias package loads must
+// still use the alias emission spelling. Otherwise generated Go depends on
+// Gom import order and can name an internal package the external consumer
+// cannot import.
+func TestModuleInteropAliasSpellingIndependentOfImportOrder(t *testing.T) {
+	if testing.Short() {
+		t.Skipf("long test, skipping in short mode")
+	}
+
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name    string
+		imports string
+	}{
+		{"producer_first", "import go \"example.test/dependency/producer\"\nimport go \"example.test/dependency/style\""},
+		{"style_first", "import go \"example.test/dependency/style\"\nimport go \"example.test/dependency/producer\""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			l, dir := moduleLoader(t)
+			src := `package bridge
+` + tc.imports + `
+fn producer_identity (name: String) -> style.Attr = producer.Identity (producer.Target name)
+fn annotated_attr (a: style.Attr) -> style.Attr = a
+`
+			gen := compileSource(t, l, src)
+			if strings.Contains(string(gen), "internal/styleattr") || strings.Contains(string(gen), "styleattr.Attr") {
+				t.Fatalf("generated source keeps internal target spelling:\n%s", gen)
+			}
+			if !strings.Contains(string(gen), "style.Attr") {
+				t.Fatalf("generated source lacks public alias spelling:\n%s", gen)
+			}
+			astFile, typed := compileTypedSource(t, l, src)
+			draft := iface.Draft([]iface.Source{{AST: astFile, Typed: typed}}, nil)
+			if strings.Contains(string(draft), "internal/styleattr") || strings.Contains(string(draft), "styleattr.Attr") {
+				t.Fatalf("interface draft keeps internal target spelling:\n%s", draft)
+			}
+			test := `package bridge
+import "testing"
+func TestAliasImportOrder(t *testing.T) {
+ if annotatedAttr(producerIdentity("seed")).Name!="seed" { t.Fatal("alias identity lost") }
+}
+`
+			for name, data := range map[string][]byte{"bridge.go": gen, "bridge_test.go": []byte(test)} {
+				if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			cmd := testbin.GoCommand(t, "go", dir, trimpathEnv(), "./...", "test", "-count=1", "./...")
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("generated bridge failed: %v\n%s\n%s", err, out, gen)
+			}
+		})
 	}
 }
 

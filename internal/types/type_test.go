@@ -96,6 +96,33 @@ func TestGoAliasSpellIsEmissionOnly(t *testing.T) {
 	}
 }
 
+func TestGoAliasSpellLookupResolvesAfterCopy(t *testing.T) {
+	target := NamedRef{Path: "example/internal/reactive", Name: "Signal"}
+	alias := NamedRef{Path: "example/ui", Name: "Signal"}
+	seen := false
+	plain := &Go{Ref: target, SpellLookup: func(ref NamedRef) (NamedRef, bool) {
+		if !seen || ref != target {
+			return NamedRef{}, false
+		}
+		return alias, true
+	}}
+	instantiated := plain.WithArgs([]Type{String})
+	if got := instantiated.EmissionRef(); got != target {
+		t.Fatalf("before alias registration EmissionRef = %v, want target %v", got, target)
+	}
+	seen = true
+	if got := instantiated.EmissionRef(); got != alias {
+		t.Fatalf("after alias registration copied EmissionRef = %v, want alias %v", got, alias)
+	}
+	direct := instantiated.WithSpell(NamedRef{Path: "example/other", Name: "Signal"})
+	if got := direct.EmissionRef(); got != (NamedRef{Path: "example/other", Name: "Signal"}) {
+		t.Fatalf("direct spelling = %v, want explicit spelling", got)
+	}
+	if !Equal(plain.WithArgs([]Type{String}), instantiated) {
+		t.Fatal("spell lookup changed canonical identity")
+	}
+}
+
 func TestEqual(t *testing.T) {
 	cases := []struct {
 		name string

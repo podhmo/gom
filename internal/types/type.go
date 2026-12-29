@@ -218,11 +218,16 @@ func (t *Tuple) String() string {
 // display and generated code; it never participates in identity.
 // Everything a path+name cannot express (method sets, underlying types,
 // assignability) lives in goimport-side tables keyed on Path+Name, not
-// behind an interface here.
+// behind an interface here. SpellLookup is not semantic metadata: it only
+// reads the same session's emission-spelling table.
 type Go struct {
 	Ref   NamedRef
 	Args  []Type // instantiated arguments for generic Go named types
 	Spell *NamedRef
+	// SpellLookup resolves a public alias spelling later in the importing
+	// session. It is emission metadata only — identity stays Ref plus Args —
+	// and a direct stable Spell wins over the lookup result.
+	SpellLookup func(NamedRef) (NamedRef, bool)
 }
 
 // EmissionRef returns the package/name generated code and user-facing
@@ -232,6 +237,11 @@ type Go struct {
 func (g *Go) EmissionRef() NamedRef {
 	if g.Spell != nil {
 		return *g.Spell
+	}
+	if g.SpellLookup != nil {
+		if ref, ok := g.SpellLookup(g.Ref); ok {
+			return ref
+		}
 	}
 	return g.Ref
 }
