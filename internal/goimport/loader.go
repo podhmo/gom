@@ -318,7 +318,7 @@ func (l *Loader) load(path string, goPkg bool) (*resolve.Package, error) {
 	if p, ok := l.pkgs[path]; ok {
 		return p, nil
 	}
-	gp, err := l.imp.Import(path)
+	gp, err := importGoPackage(l.imp, path, l.gobin, l.dir)
 	if err != nil {
 		return nil, err
 	}
