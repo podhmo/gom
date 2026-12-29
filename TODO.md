@@ -34,6 +34,8 @@
 
 ### ドキュメント
 
+- [ ] **DOC-ABSTRACT-GO-SURFACE-1 abstract typeのGo consumer surface説明をspec/guideへ揃える**（依存: なし、wave109 lane L残件）: abstractがGom consumer向けrepresentation hidingであって、generated Go ABIのrecord field/exported var/1-field defined typeまで隠す意味ではないことをspec §7/§8.7と`idiomatic-gom`へ明記する。Go側encapsulationが必要な場合はfacade/package layoutへ寄せる（[lane L監査](docs/sketch/2026-12-29-wave109-lane-l-visibility-gaps-audit.md)）
+
 
 
 ### 計測
