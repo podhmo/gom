@@ -258,7 +258,7 @@ const messageSchema = `{
         "kind": { "const": "concept" },
         "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
         "title": { "type": "string" },
-        "category": { "enum": ["syntax", "types", "go-interop", "packages", "tooling"] },
+        "category": { "enum": ["syntax", "types", "go-interop", "packages", "tooling", "concurrency"] },
         "summary": { "type": "string" },
         "spec": { "type": "array", "items": { "type": "string" }, "description": "spec.md sections defining the concept." },
         "guide": { "type": "array", "items": { "type": "string" }, "description": "gom-agent-guide reference files for long-form detail." },
