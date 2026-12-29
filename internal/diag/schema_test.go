@@ -141,6 +141,23 @@ func TestSchemaRequiredFields(t *testing.T) {
 	}
 }
 
+// TestSchemaConceptCategoryEnum covers every category the concept
+// catalog can emit (spec section 12.3).
+func TestSchemaConceptCategoryEnum(t *testing.T) {
+	doc := loadSchema(t)
+	d := defs(t, doc)
+	cat := d["concept"].(map[string]any)["properties"].(map[string]any)["category"].(map[string]any)
+	enum := map[string]bool{}
+	for _, v := range cat["enum"].([]any) {
+		enum[v.(string)] = true
+	}
+	for _, c := range diag.ConceptTable() {
+		if !enum[c.Category] {
+			t.Errorf("schema category enum does not admit %q emitted by concept %s", c.Category, c.ID)
+		}
+	}
+}
+
 // TestSchemaSummaryConceptSearch pins the optional machine-readable
 // count gom explain --search adds to the closing summary.
 func TestSchemaSummaryConceptSearch(t *testing.T) {
