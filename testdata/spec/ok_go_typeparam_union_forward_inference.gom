@@ -9,3 +9,9 @@ type Item = { name : String }
 // parameter does not need an annotation.
 fn each_item_signal_inline (sig: Ptr (goiface.GSignal (Go.Slice Item))) -> Unit =
   goiface.ForEach sig (Go.func1 (fn item -> item.name)) (Go.func1 (fn item -> ignore item))
+
+// The same forward inference reaches a Go struct element behind Ptr.
+// The key field's result must be available before Go.func1 validates
+// the conversion, not only at finalize.
+fn each_go_ptr_item_signal_inline (sig: Ptr (goiface.GSignal (Go.Slice (Ptr goiface.GItem)))) -> Unit =
+  goiface.ForEach sig (Go.func1 (fn item -> item.Name)) (Go.func1 (fn item -> ignore item))

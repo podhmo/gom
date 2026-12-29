@@ -5,6 +5,11 @@ import (
 	"github.com/podhmo/gom/internal/types"
 )
 
+func isOpenMeta(t types.Type) bool {
+	_, ok := types.Chase(t).(*types.Meta)
+	return ok
+}
+
 func (c *checker) isRecordType(t types.Type) bool {
 	con, ok := types.Chase(t).(*types.Con)
 	if !ok {
@@ -78,6 +83,16 @@ func positionalLambdaChainParams(e *syntax.Lambda) int {
 // inside escapes to this lambda's Result — which therefore becomes
 // `p1 ... -> Result a e` when it contains one.
 func (c *checker) checkLambda(e *syntax.Lambda, want types.Type) Expr {
+	return c.checkLambdaSeeded(e, want, false)
+}
+
+// checkLambdaSeeded is checkLambda with an optional boundary-only mode
+// for Go.funcN: there the expected FuncN is the conversion target, so an
+// unannotated parameter must start concrete enough for the body to type
+// before the conversion validates its raw result view. Ordinary expected
+// function types still do not seed unannotated parameters — their uses
+// bind the parameter first (spec fixture E0401_go_any_lambda_use).
+func (c *checker) checkLambdaSeeded(e *syntax.Lambda, want types.Type, seedConcreteParams bool) Expr {
 	sc := c.newTScope()
 	// A variable this scope mints stays registered so finalize can
 	// report the ones no enclosing signature or top-level let binds.
@@ -151,6 +166,8 @@ func (c *checker) checkLambda(e *syntax.Lambda, want types.Type) Expr {
 		if p.Type != nil {
 			pt = c.typeExpr(p.Type, sc)
 			c.checkScopeTypeParam(p.Type, pt, "lambda parameter's type")
+		} else if seedConcreteParams && wpt != nil && !isOpenMeta(wpt) {
+			pt = wpt
 		} else if c.isRecordType(wpt) {
 			pt = wpt
 		} else {

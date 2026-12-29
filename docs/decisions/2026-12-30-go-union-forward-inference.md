@@ -23,6 +23,8 @@ matchしたterm中の未解決type argumentだけをbindする。concrete term�
 
 推論はcall引数をcheckする順に行うforward propagationであり、後ろの引数から前の`Go.funcN` conversionへ戻るgeneral constraint type inferenceやbacktrackingは実装しない。`ui.For`のようにitems引数がcallbackより前にあるAPI形状を対象とする。
 
+forward inferenceが`Go.funcN`の期待型をconcreteにしたとき、そのinline lambdaの注釈なしparameterはconversion targetのGom viewでseedする。これは`Go.funcN`境界専用の規則であり、通常のexpected function typeへは広げない。通常のlambdaではbody内のuseがparameterを先にbindする既存規則を維持する。境界側でseedしないと、`Ptr`経由のGo struct field参照がfinalizeまで遅延し、lambda本体は結果型を持てるのにconversion validationだけが先に走ってE0510になる。
+
 ## 理由
 
 `ui.For`の`V ListValue[T]`では、`V`が`*Signal[[]Item]`に確定した時点でexact term `*Signal[[]T]`との一意な対応から`T = Item`が分かる。この推論がないと、`T`を必要とするkey callback自身が先に`T`を確定しなければならず、今回の circularity が生じる。

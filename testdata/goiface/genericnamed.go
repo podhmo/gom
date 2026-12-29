@@ -44,6 +44,12 @@ type GPair[A any, B any] struct {
 	Second B
 }
 
+// GItem is the Go-struct element shape behind mygo's bridge.Item use:
+// callbacks receive a pointer whose exported field drives the key result.
+type GItem struct {
+	Name string
+}
+
 // ListValue is the mygo ui.For-shaped constraint: a slice, a callback
 // giving one, or a signal holding one, with the element type parameter
 // mixed into every union term.

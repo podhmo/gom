@@ -23,6 +23,14 @@ E0407: type annotation required: the type argument for `T` could not be determin
 
 `V`はitems引数から`*Signal[[]String]`へ確定するが、constraint term `*Signal[[]T]`から`T`へ情報が戻らず、`Go.func1`がraw Go viewを作る時点でparameter typeが開いたままだった。issue #767と同じ境界なので、意図的な制限として残さず最小のforward propagationを実装した。
 
+closeout準備中にgom-usecases実例へ追試したところ、forward inferenceだけでは`Ptr bridge.Item`のkey callback annotationを外せず、診断が次のresult側E0510へ移ることを確認した。
+
+```text
+E0510: `Go.func1` cannot convert the result type ?1: its type is not determined yet — add an annotation
+```
+
+repo内では`Ptr goiface.GItem`の`item.Name`を読むfixtureで同じredを再現した。parameter自体はforward inferenceで確定するが、通常lambdaのparameterはbody内useが先にbindする規則なので、`Ptr`経由のGo struct field参照がfinalizeまで遅延し、`Go.func1`のconversion validationだけが先に走っていた。これはcallback result propagationの一般拡張ではなく、`Go.funcN` seedの到着時点の問題なので、boundary専用のparameter seedもlane Aの修正へ含めた。
+
 ## 採用した修正
 
 exact type-parameter union constraintの限定的なinverse matchを採った。
@@ -36,17 +44,19 @@ exact type-parameter union constraintの限定的なinverse matchを採った。
 
 実装上はloaderが`GoConstraintTermType`でtermをGom型空間へ写し、checkerが`matchGoUnionTerm`でexact structural matchとbindingを行う。`gomimport` wrapperと`check.Chain`経由でも同じprotocolがforwardされる。
 
+さらに`Go.funcN`では、期待`Go.FuncN`から作ったconversion targetのparameterがconcreteなら、inline lambdaの注釈なしparameterをそのGom viewでseedしてbodyをconversion validation前に型付けする。このseedは`Go.funcN`境界専用であり、通常のexpected function typeではbody内useがparameterを先にbindする規則を維持する。`E0401_go_any_lambda_use`がその境界を固定する。
+
 ## fixture
 
 `TestModuleInteropGenerics`へ次を追加した。
 
 - signal itemが`String`で、key/rowともに注釈なしinline lambda
 - `Item` recordのslice形で、key lambdaが`item.name`を読む
-- `Item` recordのsignal形で、key lambdaが`item.name`を読む（issue #767形状）
+- `Item` recordのsignal形で、key lambdaが`item.name`を読む
 
 `TestModuleInteropGenericAliasReexport`へ、public alias `ui.Signal`をconstraint termへ使うsignal形のinline lambdaを追加した。aliasはcanonical target identityでmatchしつつ、generated Goのspellingはpublic aliasのままである。
 
-`TestModuleInteropUnionForwardInferenceThroughChain`は、`check.Chain`でsourceがwrapされていても推論が効くことを固定する。real buildと同じ`gomimport` / stdlib wiringは`testdata/spec/ok_go_typeparam_union_forward_inference.gom`が固定する。generated instantiationは`model.ForEach[item, string, *model.Signal[[]item]](`のassertで固定する。
+`TestModuleInteropUnionForwardInferenceThroughChain`は、`check.Chain`でsourceがwrapされていても推論が効くことを固定する。real buildと同じ`gomimport` / stdlib wiringは`testdata/spec/ok_go_typeparam_union_forward_inference.gom`が固定する。generated instantiationは`model.ForEach[item, string, *model.Signal[[]item]](`のassertで固定する。spec fixtureには`Ptr goiface.GItem`のsignal形でkey lambdaが`item.Name`を読むcaseも入れ、issue #767のGo struct pointer形状を固定する。
 
 実施:
 
@@ -58,6 +68,16 @@ go test ./internal/build -run 'TestSpec/ok_go_typeparam_union_forward_inference'
 ```
 
 結果: pass。
+
+## consumer validation
+
+gom-usecasesの`mygo` workspaceにあるissue #767の実例へ、local buildした`gom`で追試した。`todo/main.gom`のkey callbackから`(it: Ptr bridge.Item)` annotationを外した状態で次を実行し、annotationなしでcheckが通ることを確認した。
+
+```text
+GOTOOLCHAIN=go1.27.3 /tmp/gom-wave112 check -format text todo
+```
+
+結果: `success`。
 
 ## race / regression verification
 
