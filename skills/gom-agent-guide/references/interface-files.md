@@ -135,7 +135,9 @@ Rules:
   narrowing the contract. An existing canonical `.gomi` that does not
   compile as an interface, or whose package clause does not match the
   implementation package, is not treated as an empty public surface:
-  E0610 stops the update until the interface is repaired.
+  E0610 stops the update until the interface is repaired. Canonical
+  means the actual interface file, including unclean path spellings,
+  not merely the exact raw path string.
   `gom info --drop-private-claims FILE|DIR...` is the explicit migration
   from legacy claim-based hiding to positive-only absence. It requires an
   existing `.gomi`, removes private claims, and verifies that the

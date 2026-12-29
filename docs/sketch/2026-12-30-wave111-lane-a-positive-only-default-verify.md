@@ -29,6 +29,8 @@ bare `gom info` は、既存 `.gomi` がある package で positive-only regener
 
 `TestInfoWriteFailureE0003` は、empty positive surfaceでは更新差分がなく write failure 経路へ進まなくなったため、prior signatureを変えて write が必要なfixtureへ修正した。`.gomi`がinvalidなlegacy projectを positive-only が救済しないのは wave109 の strict invalid-prior 判断を維持した結果であり、この lane では緩めていない。
 
+review指摘への追加修正として、`lib/../lib/lib.gomi` のような unclean spellingで canonical fileを `-o` へ指定した場合に、raw path文字列比較だけでは canonical mismatch 判定を外れるredを確認した。判定は `os.SameFile` による実ファイル同一性へ変更し、package mismatchを持つ実canonical fileをmass-publishしないことをfixtureで固定した。
+
 ## unit / integration verification
 
 主なfixture:
@@ -40,6 +42,7 @@ bare `gom info` は、既存 `.gomi` がある package で positive-only regener
 - `TestInfoExistingPublicPrivateReferenceConflict*`: valid prior から implementation が hidden 型を参照する drift で E0006、write modeでは `.gomi` を更新しない
 - `TestInfoPositiveOnlyPrivateReferenceEdgeCases`: W0007を出さず、新規 type を公開しない
 - `TestInfoAlternateOutputSeedsItsOwnDirectives`: `-o` の alternate draft の package boundaryをまたぐ directive carryをしない
+- `TestInfoPositiveOnlyStopsWhenPriorInterfaceIsInvalid/package mismatch`: raw spellingがcanonicalへ解決される `-o` でも、package mismatchの実canonical fileをE0610で守る
 - `TestInfoBlankPriorImportDoesNotBecomeQualifier`: blank prior importをqualifier化せず、positive-onlyで必要な importだけを出す
 
 実行:

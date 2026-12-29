@@ -20,7 +20,7 @@ bare `gom info` は、既存 `.gomi` がある package で positive-only regener
 
 positive-only では、公開宣言にも legacy private claim にもない新規 member を公開面にも private claim にも出さない。stale exact private claim から公開面へ戻さず、member を hidden のまま W0005 で review へ出す。既存公開 member が absence ベースの hidden 型を参照する場合は E0006 で止める。新規公開型を draft しないため、旧来の W0007 は retired とする。
 
-canonical な `<package>.gomi` が compile できない、または package 名が implementation と一致しない場合は、positive-only contract を検証できないので E0610 で止める。`-o` の出力先が別 package の既存 draft である場合は canonical interface ではないので、directive を移植せず新規 draft として扱う。
+canonical な `<package>.gomi`（raw path spelling ではなく実ファイル同一性で判定）が compile できない、または package 名が implementation と一致しない場合は、positive-only contract を検証できないので E0610 で止める。`-o` の出力先が別 package の既存 draft である場合は canonical interface ではないので、directive を移植せず新規 draft として扱う。
 
 ### private claim の位置づけ
 
