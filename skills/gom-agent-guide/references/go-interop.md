@@ -87,6 +87,7 @@ wrap; Gom values still box as before.
 | `error` | `GoError` |
 | `interface{}` / `any` | `Go.Any` |
 | named type (`type UserID int64`) | nominal `pkg.UserID`; convert with `Go.conv`; if the underlying is numeric, `+ - * / %` and comparisons work on two values of the same named type, and an untyped literal conforms — `30 * time.Second` is `time.Duration` (mixing with `Int` is E0401, same as Go) |
+| instantiated generic named type (`type Signal[T]`, used as `Signal[string]`) | nominal `pkg.Signal String`; type arguments are part of identity. Constructor results, annotations, fields, callbacks, and methods keep the same instantiation; write type application with exactly the declared arity |
 | named struct | nominal `pkg.T`; exported fields read `v.Field` |
 | interface (`io.Reader`) | nominal `io.Reader`; Go-assignable values pass |
 
@@ -122,8 +123,8 @@ wrap; Gom values still box as before.
   serve_http ...`. `Unit` params drop out of
   the method; `Ptr T` receivers land on the pointer only.
   Constraints (E0420): the receiver must be a record of the same
-  package (no generics — Go methods take no type args), no
-  `@extern`. A one-field record whose Go emission is a defined type
+  package (generic receiver types are outside the current
+  emission surface), no `@extern`. A one-field record whose Go emission is a defined type
   with an interface underlying type is rejected at check time (Go
   methods cannot use that receiver base type); use a multi-field
   record wrapper there.
@@ -160,7 +161,7 @@ wrap; Gom values still box as before.
   `http.Client{Timeout: ...}`; composite literals still don't exist
   (decisions/2026-11-19-struct-field-write).
 - Not representable → hidden + reason on use (E0501): `uint16`/`uint32`/`uintptr`, `int8`/`int16`, `float32`,
-  complex, `[N]T` arrays, `unsafe.Pointer`, generic types, funcs
+  complex, `[N]T` arrays, `unsafe.Pointer`, constrained generic type constructors, instantiated generic types whose type arguments cannot be represented, funcs
   with arity > 3 or labeled params, anonymous interfaces with
   methods, 3+ return values. Func params/returns of arity 0–3
   surface as `Go.FuncN` raw views — a `func(...)` param accepts a
@@ -219,7 +220,7 @@ wrap; Gom values still box as before.
   callback adapter with domain errors, write a small `@extern fn`
   whose backing is hand-written Go, convert the error at that
   boundary, and keep the adapter thin.
-- Generic Go fns: callable when every constraint is `any`,
+- Generic Go functions and methods: callable when every constraint is `any`,
   `comparable`, a structural constraint (`S ~[]E`, `M ~map[K]V`),
   or a type-param-free union (`cmp.Ordered` and friends — including
   unions wrapped in a named interface). So `slices`/`maps`/`cmp`
@@ -240,6 +241,24 @@ wrap; Gom values still box as before.
     when `A` is, `Task` always (handle compare), imported decls'
     fields count too — so `slices.Contains` over a sum that
     carries a `List` payload is E0508, not a runtime panic.
+  - Instantiated generic named types are opaque nominal types. Use
+    Gom type application in annotations — `pkg.Signal String` for Go's
+    `pkg.Signal[string]` — with exactly the declared arity. Methods and
+    fields resolve through the instantiation. A generic type constructor
+    itself is visible only when every type parameter constraint is
+    `any`; constrained constructors stay E0501, while concrete
+    instantiations already present in compiled Go signatures can be
+    used. If a type argument cannot be represented at the Go boundary
+    (for example a Gom-declared type), the method set is unavailable
+    and reports E0501 rather than pretending the method is absent.
+  - Generic methods use the same declared-order inference and E0508
+    constraint validation as generic functions. Generated calls carry
+    explicit method type arguments, so result-only type parameters do
+    not depend on Go inference.
+  - A public generic alias re-export such as
+    `ui.Signal[T] = internal/reactive.Signal[T]` keeps the public alias
+    spelling in generated code; the unimportable internal target is not
+    emitted.
   - A `List` type arg cannot satisfy a slice/map union term
     (`~[]byte`, `[]byte | string`) → E0508 — the output is named
     `list.List[T]` outside the term; write `Go.Slice Byte` where
@@ -247,8 +266,9 @@ wrap; Gom values still box as before.
     var into a Go generic is also E0508 (no Go repr).
   - Still hidden (E0506): constraints with methods, intersections
     of approx/union terms, unions containing type params,
-    recursive `S ~[]S`. Instantiated generic result types like
-    `iter.Seq` are a separate gap → E0501 (e.g. `maps.Keys`).
+    recursive `S ~[]S`. Type-parameter-free union terms may be
+    instantiated generic named types; they match the exact emitted
+    type including type arguments.
 - `error` return values become `Result Unit GoError` (or `GoError`/
   `Option GoError` under a declared view — see the result table);
   call `.Error ()` for the message or wrap via `|?>`'s auto-wrap.

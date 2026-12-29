@@ -76,9 +76,10 @@ Gom の開発は「wave」という単位で回す。1 wave = 複数 lane（細�
 - 次 wave の lane 候補を `docs/sketch/YYYY-MM-DD-waveN-prompts.md`
   として草案化する。
 - 入力は前 wave の round、TODO、open-questions、implementation-gaps。
-  特に round の発生タスクは、lane 候補・採否確認点・明示的な見送りの
-  いずれかに載せ、prompts 作成時に取りこぼさない。小さな発見は
-  必要に応じて参照する。
+  前 wave の残件は round だけに残っているものを探すのではなく、
+  TODO / open-questions / implementation-gaps へ登録済みのものを、
+  lane 候補・採否確認点・明示的な見送りのいずれかに載せて取りこぼさない。
+  round の pitfalls、次への申し送り、小さな発見は必要に応じて参照する。
 - **意思決定は人間（podhmo）と会話して済ませる。** 採択が要る点は
   lane 本文に「計測結果なら (a)、そうでなければ (b)」型の
   実行時採択を残さない（wave21 の Prompt-drafting rules）。
@@ -164,7 +165,10 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
 - **closeout 準備の二次 pass（エージェント）**: podhmo が closeout
   PR の 1 つ手前までの lane PR を merge したあと、round の merge
   状態と main CI、lane merge で取り込まれた発見や insight を更新
-  する。この時点ではまだ closeout を閉じない。lane merge 後に既存
+  する。一次 pass の round に置いた `lane PR の残件監査` と
+  `発生タスクと台帳の動き` は、残件が TODO / open-questions /
+  decision / spec へ登録されたか、登録しない判断が明示されたかを
+  確認して削除する。この時点ではまだ closeout を閉じない。lane merge 後に既存
   実装の review/CI 修正だけが見つかった場合は、closeout に混ぜず
   小さい follow-up PR として分離し、その merge と main CI を確認
   してから採否対話へ進む。実装の意味変更や新規 scope が必要に
@@ -185,14 +189,18 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
   lane 結果と、実行・review で分かったことを蒸留した pitfalls。
   詳細本文や網羅監査の再録ではない。
 
-  wave53 以降の実例で安定している構成を使う: 先頭の日付・
+  最終 round の構成は: 先頭の日付・
   prompts・実行形態・merge/CI 状態、`lane 結果`、`wave の経過`、
-  `発見メモ`、`pitfall 一般化`、`lane PR の残件監査`、
-  `発生タスクと台帳の動き`、`締め sweep`、`次への申し送り`。
+  `発見メモ`、`pitfall 一般化`、`後片付け`、`次への申し送り`。
   `wave の経過`と`発見メモ`は記録すべき内容がなければ省略してよいが、
-  書く場合は具体的な発見メモと一般化した pitfall を分ける。残件監査と
-  締め sweep は省略せず、なければ「なし」と書く。`pitfalls`
+  書く場合は具体的な発見メモと一般化した pitfall を分ける。後片付け
+  は省略せず、なければ「なし」と書く。`pitfalls`
   を review finding の列挙や lane 本文の再録だけで済ませない。
+
+  closeout 一次 pass の round 草案では、残件登録の作業管理として
+  `lane PR の残件監査` と `発生タスクと台帳の動き` を置く。
+  これらは恒常章ではなく、lane PR merge 後の二次 pass で登録先を
+  確認して削除する temporary な章である。最終 round には残さない。
 
   必須:
 
@@ -200,11 +208,7 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
     回数と主な論点を wave の概観に必要な範囲で書く。正確な全件記録は不要
   - pitfalls: 発見や事後理解から次回以降に効く形へ蒸留したもの。
     round の主な蓄積
-  - lane PR の残件監査: lane ごとの残件と登録先。なければ「なし」と書く
-  - 発生タスクと台帳の動き: 新規/解消した TODO、open question、
-    implementation gap、decision、problem のうち次 wave prompts の
-    入力になるもの。なければ「なし」と書く
-  - 締め sweep: decisions/error-codes/guide/TODO archive/索引/main CI の
+  - 後片付け: decisions/error-codes/guide/TODO archive/索引/main CI の
     確認結果。なければ「なし」と書く
   - 次への申し送り
 

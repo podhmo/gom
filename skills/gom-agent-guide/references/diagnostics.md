@@ -90,7 +90,12 @@ Type-error clues added by the current checker:
   `missing go.sum entry for PACKAGE` plus the exact `go get ...`
   command, and the JSON diagnostic carries `missing_package`,
   `imported_by` when known, and `add_command`; run that command in the
-  consuming module and retry.
+  consuming module and retry. An `import go` failure can also be E0203
+  with class `export_data_version_mismatch`: the dependency's export
+  data was produced by a newer Go toolchain than the one that built the
+  running `gom` binary. Use a `gom` binary built with the producing
+  toolchain or newer, or when the module permits it rerun with
+  `GOTOOLCHAIN` pinned as the diagnostic's `next_action` says.
 
 When `gom test` fails before any test binary runs (for example because
 `go test` cannot load the package), `-format text` includes the captured
