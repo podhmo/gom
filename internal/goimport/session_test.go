@@ -159,6 +159,18 @@ func moduleLoader(t *testing.T) (*Loader, string) {
  func NewAttr(name string) Attr { return styleattr.New(name) }
  func TargetAttr(name string) styleattr.Attr { return styleattr.New(name) }
  `,
+		"dependency/tagcontract/tagcontract.go": `package tagcontract
+ func Dummy() {}
+ `,
+		"dependency/tagcontract/tagged.go": `//go:build gomnonmutatingprobe
+
+package tagcontract
+
+// StoreTagged stores items without mutating the backing array.
+//
+//gom:slice-nonmutating items
+func StoreTagged(items []int64) {}
+`,
 		"dependency/ui/ui.go": `package ui
  import "example.test/dependency/internal/reactive"
  type Signal[T any] = reactive.Signal[T]
@@ -687,6 +699,49 @@ func TestModuleInteropNonGenericAliasReexport(t *testing.T) {
 	cmd := testbin.GoCommand(t, "go", dir, trimpathEnv(), "./...", "test", "-count=1", "./...")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated bridge failed: %v\n%s\n%s", err, out, gen)
+	}
+}
+
+// The slice-nonmutating scanner must follow the file selection `go list`
+// actually used. A custom tag passed through GOFLAGS selects tagged.go for
+// the compile, while go/build.Default.MatchFile does not know that tag.
+func TestSliceNonmutatingUsesGoListSelectedFiles(t *testing.T) {
+	if testing.Short() {
+		t.Skipf("long test, skipping in short mode")
+	}
+
+	_, dir := moduleLoader(t)
+	t.Setenv(exportCacheDirEnv, filepath.Join(dir, "cache"))
+	countFile := filepath.Join(dir, "gocount")
+	bin := filepath.Join(dir, "go-with-tags")
+	script := "#!/bin/sh\necho x >> " + countFile + "\nexport GOFLAGS=\"-tags=gomnonmutatingprobe${GOFLAGS:+ $GOFLAGS}\"\nexec go \"$@\"\n"
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cfg := &Config{Dir: dir, GoBin: bin}
+	l := New(cfg)
+	pkg := membersOf(t, l, "example.test/dependency/tagcontract")
+	sym := pkg.Members["StoreTagged"]
+	if sym == nil {
+		t.Fatal("StoreTagged missing despite its build tag being selected")
+	}
+	if len(sym.NonMutatingSlices) != 1 || !sym.NonMutatingSlices[0] {
+		t.Fatalf("StoreTagged NonMutatingSlices = %v, want [true] from the go list-selected file", sym.NonMutatingSlices)
+	}
+
+	// A second loader reads the selected file list from the export cache,
+	// not from a fresh `go list` or a go/build re-evaluation.
+	l2 := New(cfg)
+	pkg2 := membersOf(t, l2, "example.test/dependency/tagcontract")
+	if got := pkg2.Members["StoreTagged"].NonMutatingSlices; len(got) != 1 || !got[0] {
+		t.Fatalf("cached StoreTagged NonMutatingSlices = %v, want [true]", got)
+	}
+	data, err := os.ReadFile(countFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(data), "\n"); n != 2 {
+		t.Fatalf("cached load ran gobin %d times, want 2 total (env+first list)", n)
 	}
 }
 

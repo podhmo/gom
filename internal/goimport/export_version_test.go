@@ -17,7 +17,7 @@ import (
 )
 
 func TestLoadExportDataVersionMismatchDiagnostic(t *testing.T) {
-	export, _, _, err := goExport("go", "", "strconv")
+	export, _, _, _, err := goExport("go", "", "strconv")
 	if err != nil {
 		t.Fatalf("goExport(strconv): %v", err)
 	}
@@ -56,7 +56,7 @@ if [ "$1" = env ]; then
   exec go "$@"
 fi
 if [ "$1" = list ]; then
-  printf 'example.com/future|` + futureExport + `|` + srcDir + `\n'
+  printf 'example.com/future|` + futureExport + `|` + srcDir + `|6675747572652e676f |\n'
   exit 0
 fi
 exec go "$@"

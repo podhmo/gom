@@ -51,7 +51,7 @@ func (b *Box[T]) Set(items []int64) {}
 	if err := os.WriteFile(filepath.Join(dir, "probe.go"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	got := scanSliceNonmutating(dir)
+	got := scanSliceNonmutating(dir, []string{"probe.go"})
 	for key, want := range map[string][]bool{
 		"Store":   {true},
 		"Pair":    {true, true, false},
@@ -70,5 +70,27 @@ func (b *Box[T]) Set(items []int64) {}
 		if len(got[key]) != 0 {
 			t.Fatalf("%s marks = %v, want none", key, got[key])
 		}
+	}
+}
+
+func TestScanSliceNonmutatingOnlyReadsSelectedFiles(t *testing.T) {
+	dir := t.TempDir()
+	unselected := `package probe
+
+//gom:slice-nonmutating items
+func Tagged(items []int64) {}
+`
+	if err := os.WriteFile(filepath.Join(dir, "tagged.go"), []byte(unselected), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := scanSliceNonmutating(dir, nil); len(got) != 0 {
+		t.Fatalf("nil selection marks = %v, want none", got)
+	}
+	if got := scanSliceNonmutating(dir, []string{"other.go"}); len(got["Tagged"]) != 0 {
+		t.Fatalf("unselected file marks = %v, want none", got["Tagged"])
+	}
+	got := scanSliceNonmutating(dir, []string{"tagged.go"})
+	if len(got["Tagged"]) != 1 || !got["Tagged"][0] {
+		t.Fatalf("selected file marks = %v, want [true]", got["Tagged"])
 	}
 }
