@@ -191,9 +191,9 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
 
   最終 round の構成は: 先頭の日付・
   prompts・実行形態・merge/CI 状態、`lane 結果`、`wave の経過`、
-  `発見メモ`、`pitfall 一般化`、`締め sweep`、`次への申し送り`。
+  `発見メモ`、`pitfall 一般化`、`後片付け`、`次への申し送り`。
   `wave の経過`と`発見メモ`は記録すべき内容がなければ省略してよいが、
-  書く場合は具体的な発見メモと一般化した pitfall を分ける。締め sweep
+  書く場合は具体的な発見メモと一般化した pitfall を分ける。後片付け
   は省略せず、なければ「なし」と書く。`pitfalls`
   を review finding の列挙や lane 本文の再録だけで済ませない。
 
@@ -208,7 +208,7 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
     回数と主な論点を wave の概観に必要な範囲で書く。正確な全件記録は不要
   - pitfalls: 発見や事後理解から次回以降に効く形へ蒸留したもの。
     round の主な蓄積
-  - 締め sweep: decisions/error-codes/guide/TODO archive/索引/main CI の
+  - 後片付け: decisions/error-codes/guide/TODO archive/索引/main CI の
     確認結果。なければ「なし」と書く
   - 次への申し送り
 
