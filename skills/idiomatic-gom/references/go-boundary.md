@@ -85,7 +85,10 @@ fn as_go (e: NotFound) -> GoError = e
 
 Because the outer slice is copied, an in-place Go call such as
 `sort.Strings xs` has no visible effect on a `List`; the compiler warns
-W0501. Use the returning form or sort a `Go.Slice`.
+W0501. Use the returning form or sort a `Go.Slice`. If you own the Go
+callee and it merely stores or reads the slice without in-place mutation,
+declare `//gom:slice-nonmutating <param>` in its doc comment; do not use
+that contract to hide a callee whose mutation the caller is meant to observe.
 
 ## Designing a Gom package that Go calls
 
