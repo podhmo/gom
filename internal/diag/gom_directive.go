@@ -14,13 +14,14 @@ type GomDirective struct {
 }
 
 var knownGomDirectiveHeads = map[string]bool{
-	"allow":          true,
-	"embed":          true,
-	"noescape":       true,
-	"result-notaint": true,
-	"mutable":        true,
-	"abstract":       true,
-	"private":        true,
+	"allow":             true,
+	"embed":             true,
+	"noescape":          true,
+	"result-notaint":    true,
+	"mutable":           true,
+	"abstract":          true,
+	"private":           true,
+	"slice-nonmutating": true,
 }
 
 // KnownGomDirectiveHead reports whether head is in the toolchain's

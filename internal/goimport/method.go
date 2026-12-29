@@ -137,12 +137,35 @@ func (l *Loader) methodSym(path, recvName string, fn *types.Func, sig *types.Sig
 	}
 	m := &member{obj: fn, sig: sig}
 	l.sigOf(sym, m, sig)
+	if fn.Pkg() != nil {
+		if recv := receiverTypeName(fn); recv != "" {
+			sym.NonMutatingSlices = l.nonmutatingSliceParams(fn.Pkg().Path(), recv+"."+fn.Name(), sig)
+		}
+	}
 	l.syms[sym] = m
 	l.msyms[key] = sym
 	// A method whose signature is unrepresentable still binds — the
 	// checker's hiddenDiag reports E0501 with the reason where the
 	// member expression is checked.
 	return sym, m.ck, true
+}
+
+// receiverTypeName names the defined receiver type a Go method was
+// declared on. Method selection signatures are receiver-free, so the
+// contract key comes from the method object's own signature.
+func receiverTypeName(fn *types.Func) string {
+	sig, _ := fn.Type().(*types.Signature)
+	if sig == nil || sig.Recv() == nil {
+		return ""
+	}
+	t := sig.Recv().Type()
+	if p, ok := t.(*types.Pointer); ok {
+		t = p.Elem()
+	}
+	if n, ok := t.(*types.Named); ok && n.Obj() != nil {
+		return n.Obj().Name()
+	}
+	return ""
 }
 
 // unmappableMethodSym reports method lookup on an instantiated generic

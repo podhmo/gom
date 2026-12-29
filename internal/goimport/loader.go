@@ -102,6 +102,12 @@ type Loader struct {
 	// `type F func() F` re-enters through its own result and must
 	// answer the named handle instead of descending forever.
 	mapping map[gt.NamedRef]bool
+	// srcDirs records the source directory `go list -export` reported
+	// for each imported path. Export data omits doc comments, and the
+	// callee-side slice-nonmutating contract is read from these dirs.
+	srcDirs map[string]string
+	// sliceContracts memoizes scanSliceNonmutating per package path.
+	sliceContracts map[string]map[string][]bool
 	// listNamed is the lazily built `list.List` named type
 	// boundaryType spells inside identity positions.
 	listNamed *types.Named
@@ -147,13 +153,15 @@ func New(cfg *Config) *Loader {
 		c = *cfg
 	}
 	l := &Loader{
-		fset:    token.NewFileSet(),
-		pkgs:    map[string]*resolve.Package{},
-		syms:    map[*resolve.Symbol]*member{},
-		msyms:   map[string]*resolve.Symbol{},
-		named:   map[gt.NamedRef]*types.Named{},
-		aliases: map[gt.NamedRef]gt.NamedRef{},
-		instCtx: types.NewContext(),
+		fset:           token.NewFileSet(),
+		pkgs:           map[string]*resolve.Package{},
+		syms:           map[*resolve.Symbol]*member{},
+		msyms:          map[string]*resolve.Symbol{},
+		named:          map[gt.NamedRef]*types.Named{},
+		aliases:        map[gt.NamedRef]gt.NamedRef{},
+		srcDirs:        map[string]string{},
+		sliceContracts: map[string]map[string][]bool{},
+		instCtx:        types.NewContext(),
 	}
 	gobin := c.GoBin
 	if gobin == "" {
@@ -164,6 +172,7 @@ func New(cfg *Config) *Loader {
 	l.imp = importer.ForCompiler(l.fset, "gc", func(path string) (io.ReadCloser, error) {
 		if cache != nil {
 			if e, ok := cache.get(path); ok {
+				l.srcDirs[path] = e.Dir
 				if c.OnLoad != nil {
 					deps := make([]string, len(e.Deps))
 					for i, d := range e.Deps {
@@ -181,6 +190,7 @@ func New(cfg *Config) *Loader {
 		if cache != nil {
 			cache.put(path, export, dir, deps)
 		}
+		l.srcDirs[path] = dir
 		if c.OnLoad != nil {
 			c.OnLoad(dir, deps)
 		}
@@ -359,6 +369,7 @@ func (l *Loader) member(path string, obj types.Object) (*resolve.Symbol, *member
 		sig, _ := obj.Type().(*types.Signature)
 		m.sig = sig
 		l.sigOf(sym, m, sig)
+		sym.NonMutatingSlices = l.nonmutatingSliceParams(path, obj.Name(), sig)
 		if b, ok := stdBindOf(path, sym.Name); ok && sym.Hidden == "" {
 			// A standard binding re-voices a package function
 			// through the same admission an extern entry passes
@@ -453,6 +464,38 @@ func (l *Loader) sigOf(sym *resolve.Symbol, m *member, sig *types.Signature) {
 	}
 	m.ck = ck
 	m.gs = gs
+}
+
+// nonmutatingSliceParams reads the callee-side
+// `//gom:slice-nonmutating` contract for key in package path. The
+// result is re-aligned with the loaded signature rather than trusting
+// the source scan's arity, so a stale or duplicate declaration cannot
+// widen the claim past the signature being checked.
+func (l *Loader) nonmutatingSliceParams(path, key string, sig *types.Signature) []bool {
+	if sig == nil {
+		return nil
+	}
+	contracts, ok := l.sliceContracts[path]
+	if !ok {
+		dir := l.srcDirs[path]
+		contracts = scanSliceNonmutating(dir)
+		l.sliceContracts[path] = contracts
+	}
+	marks := contracts[key]
+	if len(marks) == 0 {
+		return nil
+	}
+	n := sig.Params().Len()
+	out := make([]bool, n)
+	any := false
+	for i := 0; i < n && i < len(marks); i++ {
+		out[i] = marks[i]
+		any = any || marks[i]
+	}
+	if !any {
+		return nil
+	}
+	return out
 }
 
 // SignatureOf returns the Gom-view signature of a member symbol —

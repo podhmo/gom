@@ -1,0 +1,12 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// A callee-side slice-nonmutating contract suppresses W0501 only for
+// the named parameter. StoreParts' second copied slice remains warned.
+fn stores () -> Unit = {
+  goiface.StoreItems [1, 2]
+  goiface.StoreParts [1] [2]
+  let s = goiface.NewItemStore ()
+  s.Set [3]
+}

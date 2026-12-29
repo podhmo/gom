@@ -212,6 +212,12 @@ func (c *checker) lintGoSliceCopy(ap *Apply, aliases map[*resolve.Symbol]*resolv
 		if pi < 0 || pi >= len(params) {
 			continue
 		}
+		if pi < len(callee.NonMutatingSlices) && callee.NonMutatingSlices[pi] {
+			// The callee declares that this slice parameter is not
+			// mutated in place, so the copied backing cannot carry a
+			// mutation result the caller might expect.
+			continue
+		}
 		got := a.Value
 		if sp, ok := got.(*Spread); ok {
 			got = sp.X
