@@ -1045,11 +1045,12 @@ fn (w: Greeter) hello () -> String = "hi"   // Greeter must be a local record
 **Severity:** error · **Phase:** goimport · **Spec:** §8.5
 
 The Go package is importable, but this symbol's signature uses
-types Gom cannot represent (unsafe.Pointer, generic functions with
-constraints other than any/comparable, and so on) and is therefore not
-exposed (spec section 8.5). The structured data carries the reason.
-An extern declaration can override the imported signature when a
-representable view exists.
+types Gom cannot represent (unsafe.Pointer, constrained generic type
+constructors, unsupported generic constraints, an instantiated receiver
+whose method set cannot be reconstructed at the Go boundary, and so on)
+and is therefore not exposed (spec section 8.5). The structured data
+carries the reason. An extern declaration can override the imported
+signature when a representable view exists.
 
 ```gom
 import go "unsafe"
@@ -1119,13 +1120,15 @@ fmt.Println("tag:", ..xs)  // and must own the variadic tail alone
 
 **Severity:** error · **Phase:** check · **Spec:** §8.5
 
-Gom can call a generic Go function only when every type
-parameter's constraint is any or comparable (spec section 8.5); other
-constraints have no Gom-side meaning. Wrap the call behind an extern
-binding or a Go helper.
+Gom can call a generic Go function or method only when every
+type parameter's constraint is any, comparable, a supported structural
+constraint, or a type-parameter-free union (spec section 8.5). Method-set
+constraints, intersections, and unions containing a type parameter have
+no Gom-side meaning. Wrap the call behind an extern binding or a Go
+helper.
 
 ```gom
-maps.Clone(m)   // only if the constraint is any/comparable
+ui.For xs row   // a union containing the type parameter itself is unsupported
 ```
 
 ### E0507 — invalid Go.conv conversion
@@ -1149,13 +1152,14 @@ Go.conv "abc" : Int   // String is not convertible to Int
 
 **Severity:** error · **Phase:** check · **Spec:** §8.5
 
-A generic Go function whose type parameter carries the
-"comparable" constraint needs a type argument whose generated Go
-representation is comparable (spec section 8.5). Lists, arrays, maps,
-slices, functions, and Gom type variables (which instantiate as "any")
-are not comparable; records and tuples are comparable only when every
-field is. Wrap the call behind an extern binding or a Go helper, or
-choose a type argument that is comparable.
+A generic Go function or method constraint is checked against
+the generated Go representation of the type argument (spec section 8.5).
+For "comparable", lists, arrays, maps, slices, functions, and Gom type
+variables (which instantiate as "any") are not comparable; records and
+tuples are comparable only when every field is. Union terms match their
+exact generated Go type, including type arguments of instantiated
+generic named types. Wrap the call behind an extern binding or a Go
+helper, or choose a satisfying type argument.
 
 To inspect the type that failed the constraint, run "gom inspect hover --loc FILE:LINE:COL --json"
 at the offending argument or explicit type argument. A result from a

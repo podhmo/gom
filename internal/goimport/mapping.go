@@ -572,9 +572,9 @@ func (l *Loader) mapType(t types.Type, goView, assignable bool) (gt.Type, string
 		}
 		return basicType(t, goView)
 	case *types.Named:
-		return l.namedType(t, assignable)
+		return l.namedType(t, goView, assignable)
 	case *types.Alias:
-		return l.mapType(types.Unalias(t), goView, assignable)
+		return l.aliasType(t, goView, assignable)
 	case *types.Pointer:
 		el, reason := l.mapType(t.Elem(), goView, false)
 		if reason != "" {
@@ -757,7 +757,7 @@ func basicType(t *types.Basic, goView bool) (gt.Type, string) {
 
 // namedType maps a Go named type (or named interface) to its
 // types.Go handle and registers the named for method lookup.
-func (l *Loader) namedType(t *types.Named, assignable bool) (gt.Type, string) {
+func (l *Loader) namedType(t *types.Named, goView, assignable bool) (gt.Type, string) {
 	obj := t.Obj()
 	if obj.Pkg() == nil {
 		// The universe-scope `error` named interface.
@@ -767,16 +767,50 @@ func (l *Loader) namedType(t *types.Named, assignable bool) (gt.Type, string) {
 		return nil, fmt.Sprintf("unsupported universe type %s", obj.Name())
 	}
 	ref := gt.NamedRef{Path: obj.Pkg().Path(), Name: obj.Name()}
+	if alias, ok := l.aliases[ref]; ok {
+		l.named[alias] = t.Origin()
+		ref = alias
+	}
 	// Register even a generic origin before rejecting the public mapping:
 	// the boundary oracle can then answer internal/future instantiated
 	// handles through go/types without depending on the admission state
 	// of generic named types themselves.
 	l.named[ref] = t.Origin()
-	if t.TypeParams().Len() > 0 {
-		return nil, fmt.Sprintf("generic named type %s is not supported yet", obj.Name())
-	}
 	if t.TypeArgs().Len() > 0 {
-		return nil, fmt.Sprintf("instantiated generic type %s is not supported yet", obj.Name())
+		args := make([]gt.Type, t.TypeArgs().Len())
+		for i := range args {
+			a, reason := l.mapType(t.TypeArgs().At(i), goView, false)
+			if reason != "" {
+				return nil, fmt.Sprintf("type argument %d of %s: %s", i, obj.Name(), reason)
+			}
+			args[i] = a
+		}
+		return &gt.Go{Ref: ref, Args: args}, ""
+	}
+	if t.TypeParams().Len() > 0 {
+		// A generic named type in type position is a constructor whose
+		// rigid arguments are placeholders for the application. The
+		// constructor itself is admitted only for unconstrained (`any`)
+		// parameters: type application has no constraint-validation
+		// channel of its own yet, and this narrow admission cannot emit
+		// an invalid instantiation. Instantiations that already occur in
+		// compiled Go signatures are admitted above regardless of the
+		// origin constraint because go/types validated them when the
+		// dependency was compiled.
+		for i := 0; i < t.TypeParams().Len(); i++ {
+			iface, ok := types.Unalias(t.TypeParams().At(i).Constraint()).Underlying().(*types.Interface)
+			if !ok || !iface.Empty() {
+				return nil, fmt.Sprintf("generic named type %s has a constrained type parameter", obj.Name())
+			}
+		}
+		args := make([]gt.Type, t.TypeParams().Len())
+		for i := range args {
+			tp := t.TypeParams().At(i)
+			v := &gt.Var{ID: goTypeParamVarBase + l.nextVar, Name: tp.Obj().Name()}
+			l.nextVar++
+			args[i] = v
+		}
+		return &gt.Go{Ref: ref, Args: args}, ""
 	}
 	// A method-less named type over a signature the FuncN mapping
 	// admits is the `Go.FuncN` itself — `context.CancelFunc` reads
@@ -805,6 +839,98 @@ func (l *Loader) namedType(t *types.Named, assignable bool) (gt.Type, string) {
 		}
 	}
 	return &gt.Go{Ref: ref}, ""
+}
+
+// aliasType maps a generic alias as a constructor of the alias's own
+// public package/name while registering the aliased named type as the
+// method and boundary target. This preserves a re-export spelling such as
+// ui.Signal[T] = internal/reactive.Signal[T]: alias transparency is a
+// go/types identity fact, but generated code cannot import the internal
+// target and must keep the public alias path. Non-generic aliases keep the
+// old transparent mapping.
+func (l *Loader) aliasType(t *types.Alias, goView, assignable bool) (gt.Type, string) {
+	if t.TypeParams().Len() == 0 && t.TypeArgs().Len() == 0 {
+		return l.mapType(types.Unalias(t), goView, assignable)
+	}
+	target, ok := types.Unalias(t).(*types.Named)
+	if !ok {
+		return nil, fmt.Sprintf("generic alias %s does not name a named type", t.Obj().Name())
+	}
+	obj := t.Obj()
+	if obj.Pkg() == nil {
+		return nil, fmt.Sprintf("unsupported universe alias %s", obj.Name())
+	}
+	if target.Obj().Pkg() == nil {
+		return nil, fmt.Sprintf("generic alias %s targets a universe type", obj.Name())
+	}
+	ref := l.registerGenericAlias(t, target)
+	if t.TypeArgs().Len() > 0 {
+		args := make([]gt.Type, t.TypeArgs().Len())
+		for i := range args {
+			a, reason := l.mapType(t.TypeArgs().At(i), goView, false)
+			if reason != "" {
+				return nil, fmt.Sprintf("type argument %d of %s: %s", i, obj.Name(), reason)
+			}
+			args[i] = a
+		}
+		return &gt.Go{Ref: ref, Args: args}, ""
+	}
+	// Like a generic named origin, direct application of the alias
+	// constructor is admitted only for unconstrained parameters. Concrete
+	// instantiations already present in compiled Go signatures are admitted
+	// above because the producing toolchain validated them.
+	for i := 0; i < t.TypeParams().Len(); i++ {
+		iface, ok := types.Unalias(t.TypeParams().At(i).Constraint()).Underlying().(*types.Interface)
+		if !ok || !iface.Empty() {
+			return nil, fmt.Sprintf("generic alias %s has a constrained type parameter", obj.Name())
+		}
+	}
+	args := make([]gt.Type, t.TypeParams().Len())
+	for i := range args {
+		tp := t.TypeParams().At(i)
+		v := &gt.Var{ID: goTypeParamVarBase + l.nextVar, Name: tp.Obj().Name()}
+		l.nextVar++
+		args[i] = v
+	}
+	return &gt.Go{Ref: ref, Args: args}, ""
+}
+
+// registerGenericAlias records the first public spelling for a generic
+// alias target. Load pre-registers package-scope aliases before mapping
+// members so a target occurrence cannot depend on whether an earlier
+// signature happened to mention the alias first.
+func (l *Loader) registerGenericAlias(t *types.Alias, target *types.Named) gt.NamedRef {
+	obj := t.Obj()
+	ref := gt.NamedRef{Path: obj.Pkg().Path(), Name: obj.Name()}
+	targetRef := gt.NamedRef{Path: target.Obj().Pkg().Path(), Name: target.Obj().Name()}
+	if _, ok := l.aliases[targetRef]; !ok {
+		l.aliases[targetRef] = ref
+	}
+	l.named[targetRef] = target.Origin()
+	l.named[ref] = target.Origin()
+	return ref
+}
+
+// scanGenericAliases pre-registers the exported generic aliases of one
+// package. The scan looks only at spelling metadata; admission of the
+// alias constructor itself still happens in aliasType.
+func (l *Loader) scanGenericAliases(gp *types.Package) {
+	scope := gp.Scope()
+	for _, name := range scope.Names() {
+		tn, ok := scope.Lookup(name).(*types.TypeName)
+		if !ok || !tn.Exported() {
+			continue
+		}
+		a, ok := tn.Type().(*types.Alias)
+		if !ok || (a.TypeParams().Len() == 0 && a.TypeArgs().Len() == 0) {
+			continue
+		}
+		target, ok := types.Unalias(a).(*types.Named)
+		if !ok || target.Obj().Pkg() == nil {
+			continue
+		}
+		l.registerGenericAlias(a, target)
+	}
 }
 
 // methodIface reports whether t's underlying is an interface with

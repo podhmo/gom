@@ -1,0 +1,8 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// `Label`'s type parameter V has the concrete-term union constraint
+// StringValue (`~string | *GSignal[string]`). Int is in neither term,
+// so the generic method call reports E0508 like a generic function.
+fn bad (e: goiface.Element) -> goiface.Element = e.Label 1

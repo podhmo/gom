@@ -150,3 +150,39 @@ func idBound(_ struct{}) userId {
 	return x
 //line go_generics.gom:41
 }
+
+//line go_generics.gom:49
+func signalRoundtrip(s string) string {
+//line go_generics.gom:50
+	sig := goiface.NewGSignal[string](s)
+//line go_generics.gom:51
+	sig.Set("changed")
+//line go_generics.gom:51
+	_ = struct{}{}
+//line go_generics.gom:52
+	return sig.Get()
+//line go_generics.gom:49
+}
+
+//line go_generics.gom:54
+func labelSignal(e goiface.Element, sig *goiface.GSignal[string]) goiface.Element {
+//line go_generics.gom:54
+	return e.Label[*goiface.GSignal[string]](sig)
+//line go_generics.gom:54
+}
+
+//line go_generics.gom:55
+func defaultString(e goiface.Element) string {
+//line go_generics.gom:55
+	return e.Default[string]()
+//line go_generics.gom:55
+}
+
+//line go_generics.gom:56
+func pairFirst(p goiface.GPair[string, int64]) string {
+//line go_generics.gom:56
+	tmp9 := p.First
+//line go_generics.gom:56
+	return tmp9
+//line go_generics.gom:56
+}

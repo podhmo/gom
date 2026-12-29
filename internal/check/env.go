@@ -468,8 +468,9 @@ type ConvertSource interface {
 	// the pair — both sides map to a Go boundary type, or one side
 	// is a Gom-only shape that can never be a Go conversion — and
 	// ok is the verdict. decided=false leaves the pair unproven
-	// (an unmappable Go view such as a generic instantiation or a
-	// function type) and the checker's own rule applies.
+	// (an unmappable Go view such as an instantiated type with an
+	// unmappable type argument or a function type) and the checker's own
+	// rule applies.
 	GoConvertible(from, to types.Type) (decided, ok bool)
 }
 

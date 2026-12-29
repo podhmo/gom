@@ -13,8 +13,8 @@ import (
 // judgment runs on the same boundaryType mapping the signature
 // binding uses: `bt.Underlying()` is what a named slice or map
 // repr contributes to a `~` term, and an unmappable argument
-// (a function value, an unsolved meta, a generic instantiation)
-// fails rather than guesses — the emitted instantiation must
+// (a function value, an unsolved meta, an instantiated type
+// with an unmappable type argument) fails rather than guesses — the emitted instantiation must
 // type-check under Go's rules, so honesty is a rejection.
 func (l *Loader) GoSatisfies(targs []gt.Type, i int, c check.GoConstraint) check.GoVerdict {
 	l.mu.Lock()

@@ -18,7 +18,9 @@ package goimport
 // generated code — a known gap.)
 
 import (
+	"fmt"
 	"go/types"
+	"strings"
 
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/resolve"
@@ -45,12 +47,28 @@ func (l *Loader) MethodOf(recv gt.Type, name string) (*resolve.Symbol, check.Sig
 	// path/recvName feed the interned method symbol's identity.
 	var named *types.Named
 	path, recvName := "", ""
-	if g, ok := t.(*gt.Go); ok && len(g.Args) == 0 {
+	if g, ok := t.(*gt.Go); ok {
 		n, found := l.named[g.Ref]
 		if !found {
 			return nil, check.Signature{}, false
 		}
 		named, path, recvName = n, g.Ref.Path, g.Ref.Name
+		if len(g.Args) != 0 {
+			parts := make([]string, len(g.Args))
+			for i, a := range g.Args {
+				parts[i] = fmt.Sprintf("%q", a.String())
+			}
+			recvName += "[" + strings.Join(parts, ", ") + "]"
+			bt := l.boundaryTypeOf(g, true)
+			inst, ok := bt.(*types.Named)
+			if !ok {
+				if hasUnboundMeta(g) {
+					return nil, check.Signature{}, false
+				}
+				return l.unmappableMethodSym(path, recvName, name), check.Signature{}, true
+			}
+			named = inst
+		}
 	} else if gt.Equal(t, gt.GoError) {
 		// The universe `error` interface maps to the builtin GoError
 		// type rather than a types.Go handle — the one Go-typed
@@ -107,12 +125,10 @@ func (l *Loader) methodSym(path, recvName string, fn *types.Func, sig *types.Sig
 	if sym, ok := l.msyms[key]; ok {
 		return sym, l.syms[sym].ck, true
 	}
-	// The selection type should already be receiver-free (the method
-	// value type); drop it defensively when it is not.
-	if sig.Recv() != nil {
-		sig = types.NewSignatureType(nil, nil, nil,
-			sig.Params(), sig.Results(), sig.Variadic())
-	}
+	// The selection type is already receiver-free in its parameter and
+	// result tuples; Recv only records where the method came from. Keep
+	// the original signature rather than rebuilding it — rebuilding a
+	// generic method rebinds its type parameters and panics in go/types.
 	sym := &resolve.Symbol{
 		Name:    fn.Name(),
 		Kind:    resolve.KindMethod,
@@ -127,4 +143,65 @@ func (l *Loader) methodSym(path, recvName string, fn *types.Func, sig *types.Sig
 	// checker's hiddenDiag reports E0501 with the reason where the
 	// member expression is checked.
 	return sym, m.ck, true
+}
+
+// unmappableMethodSym reports method lookup on an instantiated generic
+// receiver whose type arguments cannot be reconstructed as go/types
+// boundary types. Without this the checker would fall through to the
+// generic "no field or method" mismatch even when the method exists; the
+// honest limitation is that the receiver's method set is unavailable.
+func (l *Loader) unmappableMethodSym(path, recvName, name string) *resolve.Symbol {
+	key := path + "." + recvName + "." + name + ".unmappable"
+	if sym, ok := l.msyms[key]; ok {
+		return sym
+	}
+	sym := &resolve.Symbol{
+		Name:    name,
+		Kind:    resolve.KindMethod,
+		IsGo:    true,
+		Package: path,
+		Hidden:  "method set is unavailable because an instantiated type argument cannot be represented at the Go boundary",
+	}
+	l.msyms[key] = sym
+	return sym
+}
+
+// hasUnboundMeta reports whether a type still contains an unsolved
+// inference meta. Method lookup then returns false so the checker can
+// defer the selector instead of freezing a temporary unknown into the
+// unmappable-boundary diagnostic.
+func hasUnboundMeta(t gt.Type) bool {
+	switch t := gt.Chase(t).(type) {
+	case *gt.Meta:
+		return true
+	case *gt.Con:
+		for _, a := range t.Args {
+			if hasUnboundMeta(a) {
+				return true
+			}
+		}
+	case *gt.Func:
+		for _, p := range t.Params {
+			if hasUnboundMeta(p.Type) {
+				return true
+			}
+		}
+		return hasUnboundMeta(t.Ret)
+	case *gt.Tuple:
+		for _, e := range t.Elems {
+			if hasUnboundMeta(e) {
+				return true
+			}
+		}
+	case *gt.Go:
+		for _, a := range t.Args {
+			if hasUnboundMeta(a) {
+				return true
+			}
+		}
+	case *gt.Var:
+	default:
+		panic("unreachable")
+	}
+	return false
 }

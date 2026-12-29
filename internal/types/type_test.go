@@ -65,7 +65,8 @@ func TestStringForms(t *testing.T) {
 		{&Var{ID: 1, Name: "a"}, "a"},
 		{&Var{ID: 7}, "t7"},
 		{GoNamed("io", "Reader"), "io.Reader"},
-		{&Go{Ref: NamedRef{Path: "pkg", Name: "Box"}, Args: []Type{Int}}, "pkg.Box[Int]"},
+		{&Go{Ref: NamedRef{Path: "pkg", Name: "Box"}, Args: []Type{Int}}, "pkg.Box Int"},
+		{&Go{Ref: NamedRef{Path: "pkg", Name: "Box"}, Args: []Type{&Go{Ref: NamedRef{Path: "pkg", Name: "Box"}, Args: []Type{Int}}}}, "pkg.Box (pkg.Box Int)"},
 		{GoMap(String, Int), "Go.Map String Int"},
 	}
 	for _, tc := range cases {

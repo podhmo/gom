@@ -1,0 +1,5 @@
+package main
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn bad (s: Ptr (goiface.GSignal Int)) -> Ptr (goiface.GSignal String) = s

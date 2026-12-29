@@ -39,6 +39,27 @@ func moduleLoader(t *testing.T) (*Loader, string) {
  func Unsupported(f func(int, int, int, int, int)) {}
  func NewMap() map[string]int64 { return map[string]int64{"a": 1, "b": 2} }
  func Identity[T any](v T) T { return v }
+ // Signal/Holder/Element exercise instantiated generic named types at
+ // constructor results, struct fields, callback parameters, and methods.
+ type Signal[T any] struct{ value T }
+ func NewSignal[T comparable](v T) *Signal[T] { return &Signal[T]{value: v} }
+ func (s *Signal[T]) Get() T { return s.value }
+ func (s *Signal[T]) Set(v T) { s.value = v }
+ type Holder[T any] struct{
+  Current *Signal[T]
+  Read func(*Signal[T]) T
+ }
+ func NewHolder[T comparable](v T) Holder[T] {
+  s := NewSignal(v)
+  return Holder[T]{Current: s, Read: func(x *Signal[T]) T { return x.Get() }}
+ }
+ func CallWithSignal[T comparable](s *Signal[T], read func(*Signal[T]) T) T { return read(s) }
+ type StringValue interface { ~string | *Signal[string] }
+ type Element struct{}
+ func (e Element) Label[V StringValue](v V) Element { return e }
+ func (e Element) Default[V StringValue]() V { var v V; return v }
+ type OrderedSignal[T comparable] struct{ value T }
+ func NewOrderedSignal[T comparable](v T) *OrderedSignal[T] { return &OrderedSignal[T]{value: v} }
  // Second's declared parameter order (A, B) is the reverse of first
  // occurrence (B then A) — the emitted instantiation must keep the
  // declared order.
@@ -94,6 +115,22 @@ func moduleLoader(t *testing.T) (*Loader, string) {
  }
  type bad struct{}
  func (bad) Error() string { return "bad" }
+ `,
+		"dependency/internal/reactive/reactive.go": `package reactive
+ type Signal[T any] struct{ value T }
+ func NewSignal[T comparable](v T) *Signal[T] { return &Signal[T]{value: v} }
+ func (s *Signal[T]) Get() T { return s.value }
+ func (s *Signal[T]) Set(v T) { s.value = v }
+ func (s *Signal[T]) OwnedWrite() *Signal[T] { return s }
+ `,
+		"dependency/ui/ui.go": `package ui
+ import "example.test/dependency/internal/reactive"
+ type Signal[T any] = reactive.Signal[T]
+ func NewSignal[T comparable](v T) *Signal[T] { return reactive.NewSignal(v) }
+ type StringValue interface { ~string | *Signal[string] }
+ type Element struct{}
+ func (e Element) Label[V StringValue](v V) Element { return e }
+ func (e Element) Default[V StringValue]() V { var v V; return v }
  `,
 		"dependency/service/service.go": `package service
  import "example.test/dependency/model"
@@ -364,6 +401,136 @@ func TestModuleInteropGenerics(t *testing.T) {
 	}
 }
 
+// Instantiated generic Go named types stay nominal across constructors,
+// struct fields, callbacks, and method calls. A generic method whose
+// constraint union contains an instantiated type accepts both the plain
+// string term and the instantiated receiver term.
+func TestModuleInteropGenericNamedTypes(t *testing.T) {
+	if testing.Short() {
+		t.Skipf("long test, skipping in short mode")
+	}
+
+	t.Parallel()
+
+	l, dir := moduleLoader(t)
+	src := `package bridge
+ import go "example.test/dependency/model"
+ fn constructor_identity (s: String) -> String = {
+   let sig = model.NewSignal s
+   ignore (sig.Set "changed")
+   sig.Get ()
+ }
+ fn int_constructor_identity (n: Int) -> Int = {
+   let sig = model.NewSignal n
+   ignore (sig.Set 42)
+   sig.Get ()
+ }
+ fn annotated_identity (sig: Ptr (model.Signal String)) -> String = {
+   ignore (sig.Set "annotated")
+   sig.Get ()
+ }
+ fn field_identity (h: model.Holder String) -> String = {
+   ignore (h.Current.Set "field")
+   h.Current.Get ()
+ }
+ fn callback_identity (s: String) -> String =
+   model.CallWithSignal (model.NewSignal s) (Go.func1 (fn sig -> sig.Get ()))
+ fn label_string (e: model.Element) -> model.Element = e.Label "plain"
+ fn label_signal (e: model.Element) (sig: Ptr (model.Signal String)) -> model.Element = e.Label sig
+ fn default_string (e: model.Element) -> String = e.Default ()
+ `
+	gen := compileSource(t, l, src)
+	if !strings.Contains(string(gen), "model.NewSignal[string](") {
+		t.Fatalf("generated source lacks the NewSignal instantiation:\n%s", gen)
+	}
+	if !strings.Contains(string(gen), "*model.Signal[string]") {
+		t.Fatalf("generated source lacks the instantiated type spelling:\n%s", gen)
+	}
+	if !strings.Contains(string(gen), ".Default[string]()") {
+		t.Fatalf("generated source lacks the generic method instantiation:\n%s", gen)
+	}
+	test := `package bridge
+ import (
+  "testing"
+  "example.test/dependency/model"
+ )
+ func TestGenericNamedTypes(t *testing.T) {
+  if constructorIdentity("before")!="changed" {t.Fatal(constructorIdentity("before"))}
+  if intConstructorIdentity(1)!=42 {t.Fatal(intConstructorIdentity(1))}
+  sig:=model.NewSignal[string]("seed")
+  if annotatedIdentity(sig)!="annotated" || sig.Get()!="annotated" {t.Fatal("constructor identity lost")}
+  h:=model.NewHolder[string]("holder")
+  if fieldIdentity(h)!="field" || h.Current.Get()!="field" {t.Fatal("field identity lost")}
+  if callbackIdentity("callback")!="callback" {t.Fatal("callback identity lost")}
+  var e model.Element
+  _ = labelString(e)
+  _ = labelSignal(e, sig)
+  _ = defaultString(e)
+ }
+ `
+	for name, data := range map[string][]byte{"bridge.go": gen, "bridge_test.go": []byte(test)} {
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cmd := testbin.GoCommand(t, "go", dir, trimpathEnv(), "./...", "test", "-count=1", "./...")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generated bridge failed: %v\n%s\n%s", err, out, gen)
+	}
+}
+
+// A generic alias re-export keeps the public package spelling in
+// generated code. The target can live in an internal package (mygo's
+// ui.Signal = internal/reactive.Signal shape); users cannot import that
+// target even though alias transparency makes the types identical.
+func TestModuleInteropGenericAliasReexport(t *testing.T) {
+	if testing.Short() {
+		t.Skipf("long test, skipping in short mode")
+	}
+
+	t.Parallel()
+
+	l, dir := moduleLoader(t)
+	src := `package bridge
+ import go "example.test/dependency/ui"
+ fn alias_identity (s: String) -> String = {
+   let sig = ui.NewSignal s
+   ignore (sig.Set "alias")
+   sig.Get ()
+ }
+ fn alias_annotation (sig: Ptr (ui.Signal String)) -> String = sig.Get ()
+ fn alias_method_identity (sig: Ptr (ui.Signal String)) -> Ptr (ui.Signal String) = sig.OwnedWrite ()
+ fn alias_label (e: ui.Element) (sig: Ptr (ui.Signal String)) -> ui.Element = e.Label sig
+ `
+	gen := compileSource(t, l, src)
+	if !strings.Contains(string(gen), "*ui.Signal[string]") {
+		t.Fatalf("generated source does not keep the public alias spelling:\n%s", gen)
+	}
+	test := `package bridge
+ import (
+  "testing"
+  "example.test/dependency/ui"
+ )
+ func TestGenericAliasReexport(t *testing.T) {
+  if aliasIdentity("seed")!="alias" {t.Fatal(aliasIdentity("seed"))}
+  sig:=ui.NewSignal[string]("seed")
+  if aliasAnnotation(sig)!="seed" {t.Fatal("alias identity lost")}
+  if aliasMethodIdentity(sig)!=sig {t.Fatal("method result identity lost")}
+  var e ui.Element
+  _ = aliasLabel(e, sig)
+ }
+ `
+	for name, data := range map[string][]byte{"bridge.go": gen, "bridge_test.go": []byte(test)} {
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cmd := testbin.GoCommand(t, "go", dir, trimpathEnv(), "./...", "test", "-count=1", "./...")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generated bridge failed: %v\n%s\n%s", err, out, gen)
+	}
+}
+
 // Generic Go diagnostics: a callee behind a method-set constraint
 // reports E0506 at the use site, and a type argument that fails an
 // admitted constraint — comparable, ~[]E, or a union term —
@@ -386,6 +553,11 @@ func TestModuleInteropGenericDiagnostics(t *testing.T) {
 		{"union_intersection", "fn f (n: Int64) -> Int64 = model.Inter n", "E0506", "intersection"},
 		{"approx_list_arg", "fn f (xs: List Byte) -> Int = model.Bytef xs", "E0508", "~[]byte"},
 		{"union_list_arg", "fn f (xs: List Byte) -> Int = model.ByteOrStr xs", "E0508", "[]byte | string"},
+		{"generic_method_union", "fn f (e: model.Element) -> model.Element = e.Label 1", "E0508", "StringValue"},
+		{"missing_type_argument", "fn f (x: model.Signal) -> Int = 0", "E0401", "takes 1 type argument(s), got 0"},
+		{"extra_type_argument", "fn f (x: model.Signal String Int) -> Int = 0", "E0401", "takes 1 type argument(s), got 2"},
+		{"constrained_type_constructor", "fn f (x: model.OrderedSignal String) -> Int = 0", "E0501", "constrained type parameter"},
+		{"unmappable_type_argument_method", "type X = { v: Int }\nfn f (x: Ptr (model.Signal X)) -> Int = x.Get ()", "E0501", "method set"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

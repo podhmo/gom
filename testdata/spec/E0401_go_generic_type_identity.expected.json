@@ -1,0 +1,45 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected String, got Int",
+      "span": {
+        "file": "E0401_go_generic_type_identity.gom",
+        "start": {
+          "line": 5,
+          "col": 73,
+          "offset": 138
+        },
+        "end": {
+          "line": 5,
+          "col": 74,
+          "offset": 139
+        }
+      },
+      "data": {
+        "actual": "Int",
+        "expected": "String"
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "E0401_go_generic_type_identity.gom",
+            "start": {
+              "line": 5,
+              "col": 42,
+              "offset": 107
+            },
+            "end": {
+              "line": 5,
+              "col": 70,
+              "offset": 135
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ]
+    }
+  ]
+}

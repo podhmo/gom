@@ -586,6 +586,9 @@ func (c *checker) methodOf(recvT types.Type, name string, sp diag.Span) (*resolv
 				return sym, c.quietMeta(sp, fmt.Sprintf("the type of method `%s`", name)), nil, true
 			}
 			typ, targs := c.instantiateSig(sig, sp)
+			if len(sig.GoConstraints) > 0 {
+				c.pendingGens = append(c.pendingGens, &genericUse{sym: sym, sig: sig, targs: targs, sp: sp})
+			}
 			return sym, typ, targs, true
 		}
 	}
