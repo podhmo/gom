@@ -140,6 +140,13 @@ type Symbol struct {
 	// tainted" — the conservative default.
 	ResultTaint []bool
 
+	// NonMutatingSlices is the callee-side `//gom:slice-nonmutating`
+	// contract loaded from Go source: index i is true when the callee
+	// declares that flattened parameter i is not mutated in place.
+	// W0501 uses it only as a precision hint for copied slice
+	// arguments; absent or short slices mean no contract.
+	NonMutatingSlices []bool
+
 	// Mutable marks a declaration type the .gomi's `//gom:mutable`
 	// directive flagged as containing mutable values (spec section
 	// 10): the interface shows no body an importer's lint could

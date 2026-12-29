@@ -141,6 +141,34 @@ func Pad32(v float32, more ...float32) float32 {
 
 func Half32(v float32) float32 { return v / 2 }
 
+var storedItems, storedUnmarkedItems []int64
+
+// StoreItems stores items without mutating the backing array — the
+// callee-side contract W0501 precision consumes.
+//
+//gom:slice-nonmutating items
+func StoreItems(items []int64) { storedItems = items }
+
+// StoreParts stores both slices, but only copyItems carries the
+// non-mutating contract. The unmarked parameter keeps W0501 live.
+//
+//gom:slice-nonmutating copyItems
+func StoreParts(copyItems []int64, unmarkedItems []int64) {
+	storedItems = copyItems
+	storedUnmarkedItems = unmarkedItems
+}
+
+// ItemStore is the method-shaped counterpart of the setter false
+// positive observed through the mygo bridge.
+type ItemStore struct{ items []int64 }
+
+func NewItemStore() *ItemStore { return &ItemStore{} }
+
+// Set stores items without mutating the backing array.
+//
+//gom:slice-nonmutating items
+func (s *ItemStore) Set(items []int64) { s.items = items }
+
 // Choose's `int64 | string` union is all exact terms — a defined type
 // `type D int64` satisfies none of them (the emitted argument is
 // verbatim `D`, not `int64`).

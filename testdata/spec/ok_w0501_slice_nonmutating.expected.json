@@ -1,0 +1,27 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "W0501",
+      "severity": "warning",
+      "message": "`goiface.StoreParts` returns Unit and receives its `List Int` argument as a copied []T — a callee that mutates the slice in place has no effect on the Gom value",
+      "span": {
+        "file": "ok_w0501_slice_nonmutating.gom",
+        "start": {
+          "line": 9,
+          "col": 26,
+          "offset": 284
+        },
+        "end": {
+          "line": 9,
+          "col": 29,
+          "offset": 287
+        }
+      },
+      "data": {
+        "argument": "List Int",
+        "callee": "goiface.StoreParts"
+      }
+    }
+  ]
+}

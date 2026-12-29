@@ -493,7 +493,7 @@ extern go "io" {
 ### 8.5 境界データ規則・W0501・Go ジェネリクス詳細
 
 - `List T` ↔ `[]T` は view 切替位置（Go 引数/結果、Go フィールド/変数読取、互換型スロット、`Go.conv`、`Chan.send` 等）で**1 段目のみ双方向コピー**する（要素の可変性は要素型契約に従う。`[][]T` → `List (Go.Slice T)`）。`List` → `Go.Slice` パラメータもコピー（no-copy は `Go.Slice` → `Go.Slice` のみ）。
-- **W0501（[decision](decisions/2026-11-05-go-mutation-warning.md)）**: 結果 `Unit` の Go 呼び出しで、コピーされる引数（`List`、`..xs`、`Go.Slice` 宣言への `List`、`List` スロットへの `Go.Slice`、インライン `Go.conv xs : Go.Slice T`）が `[]T` へ渡るとき、コピー発生を警告する。素の `Go.Slice` 透過は非警告。
+- **W0501（[decision](decisions/2026-11-05-go-mutation-warning.md) / [contract](decisions/2026-12-29-w0501-slice-nonmutating-contract.md)）**: 結果 `Unit` の Go 呼び出しで、コピーされる引数（`List`、`..xs`、`Go.Slice` 宣言への `List`、`List` スロットへの `Go.Slice`、インライン `Go.conv xs : Go.Slice T`）が `[]T` へ渡るとき、コピー発生を警告する。素の `Go.Slice` 透過は非警告。Go calleeのdoc commentに`//gom:slice-nonmutating <param>...`があり、copied sliceがそのparameter位置へ渡る場合は、そのparameterをin-place mutationしないcallee契約として警告しない。parameterはGo source上の名前で指定し、receiverは数えない。unknown / malformed / 無名parameterのdirectiveは無視され、警告は残る。directiveはW0501 precisionだけに効き、boundary copyや生成コードは変えない。
 - **Go ジェネリクス検査**: generic関数/methodの制約違反 E0508、非対応制約参照 E0506。constraint内のinstantiated generic named typeはtype argument込みのexact identityで比較する。`~[]E` / `~map[K]V` の Gom 宣言型要素は Gom 型等価で判定。union の近似項 `~X` は 1 フィールド defined type を emitted underlying（`Array T` は `[]T`）で受理、exact 項は拒否（ファイルでシャドーイングされた組み込み名の剥がし結果も拒否）。exact `int` termにはboundary-onlyの`Go.Int`が適合し、exact `int64` termには`Int` / `Int64`が、exact `float32` termには`Float32`が適合する。`comparable` は interface 表現 Gom 宣言型（直和・`Option`）のペイロードまで展開判定（再帰参照は comparable、`Task` は常に comparable、import 型は定義元パッケージの組み込み型を使用）。`GoError` / `Go.Any` / named Go interface は Go 準拠で受理。
 - **type parameterを含むunion constraint（[decision](decisions/2026-12-29-go-typeparam-union-constraint.md)）**: `V ListValue[T]`のようにconstraint内unionへ同じsignatureのtype parameterが混ざる形は、exact termかつslice/pointer/non-variadic func/instantiated named typeまたはgeneric aliasの組み合わせだけを公開する。type argument確定後にconstraint内type parameterへ呼び出し側のargumentを代入してmembershipを検査する。type argument位置の`List`はnamed `list.List`なので匿名`[]T` termへ適合しない。近似項（`~[]T`）、map/chan/array/struct/interface内のtype parameter、variadic/generic func、自己参照、交叉はE0506で非公開のままとし、type set評価全般は実装しない。go/typesで再構成できる引数は出力Go型identityで判定し、Gom宣言型を含む引数は同一Gom型の場合だけ適合するとみなす（表現が等しいだけの別spellingは適合しない）。
 
@@ -638,7 +638,7 @@ parse エラーは後続フェーズを停止。resolve / type エラー時も b
 
 ## 付録 A. `//gom:` ディレクティブ索引
 
-行頭記述のみ有効（行末コメント無効）。付着規則は doc コメントと同一（宣言直上の連続コメント run 内のみ有効、空行で分離）。`gom fmt` は移動しない。未登録ディレクティブはメインモジュール内で W0004、外部依存 `.gomi` では前方互換のため黙って無視する。`gom info` 再生成時は未知ディレクティブを解釈せず verbatim 保存する（`@method(GoName)` 等の `@` 属性引数は対象外）。
+行頭記述のみ有効（行末コメント無効）。付着規則は doc コメントと同一（宣言直上の連続コメント run 内のみ有効、空行で分離）。`gom fmt` は移動しない。未登録ディレクティブはメインモジュール内で W0004、外部依存 `.gomi` では前方互換のため黙って無視する。`gom info` 再生成時は未知ディレクティブを解釈せず verbatim 保存する（`@method(GoName)` 等の `@` 属性引数は対象外）。`.go` source内の`//gom:` commentはこの索引に登録されたdirectiveだけを個別実装が読み、未知directiveそのものはW0004対象にしない。
 
 | ディレクティブ | 引数 | 付着位置 | 効果 | 関連 |
 | --- | --- | --- | --- | --- |
@@ -649,4 +649,5 @@ parse エラーは後続フェーズを停止。resolve / type エラー時も b
 | `//gom:mutable` | `<name>` | `.gomi` 型宣言直上 | 可変性不可視の宣言型を可変と表明（可変構造リント対象化） | §10 |
 | `//gom:abstract` | `<name>` | `.gomi` 抽象型宣言直上 | 再生成時に同名・同型パラメータ数の抽象宣言を維持 | §7 |
 | `//gom:private` | `<declaration>` | `.gomi` 行頭任意位置 | canonical 一致メンバーを非公開化（不一致 W0005 / `--repair-private` 更新、公開衝突破棄 W0006）。`type T` のみ名前単独 durable claim | §7 |
+| `//gom:slice-nonmutating` | `<param>...` | `.go` のfunc/method doc comment | 指定parameterをin-place mutationしないcallee契約（copied sliceへ渡すW0501をparameter単位で抑制） | §8.5 |
 
