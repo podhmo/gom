@@ -24,6 +24,8 @@
 
 ### compiler
 
+- [ ] **GOMI-POSITIVE-ONLY-ROLLOUT-1 positive-only regenerationのdefault化とmigration rolloutをdecisionする**（依存: なし、wave111 lane Aとして採択）: bare `gom info`のdefault、selfish/goparser/gom-usecasesへのrollout順、legacy private claim読み込み終了をdecisionし、必要なprototype/runbookとrelease floorの関係を固定する。positive-only本体、method oracle-only表現、impact analysisはscope外（[prompts](docs/sketch/2026-12-29-wave111-prompts.md)）
+- [ ] **GOIMPORT-ALIAS-DETERMINISM-1 Go alias emission spellingのcomplete determinismをauditし必要なら修正する**（依存: なし、wave111 lane Bとして採択）: internal target spellingが残るimport順のreproを先に調べ、reproがある場合だけspelling解決の2pass化またはhandle更新を実装する。canonical identity変更、public target occurrenceのglobal canonicalization、Gom側`type alias`の意味変更はscope外（[prompts](docs/sketch/2026-12-29-wave111-prompts.md)）
 
 
 ### examples
