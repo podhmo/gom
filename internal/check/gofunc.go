@@ -761,7 +761,7 @@ func (c *checker) goFuncRawView(t types.Type) (types.Type, string) {
 			return types.Int, ""
 		case "Uint", "Uint64":
 			return types.Uint, ""
-		case "Int32", "Float", "Bool", "String", "Char", "Byte", "GoError":
+		case "Int32", "Float", "Float32", "Bool", "String", "Char", "Byte", "GoError":
 			return t, ""
 		case "List":
 			rt, reason := c.goFuncRawView(t.Args[0])

@@ -257,6 +257,8 @@ func (c *checker) litRange(t types.Type) (bits int64, unsigned, floating, ok boo
 			return 8, true, false, true
 		case "Float":
 			return 64, false, true, true
+		case "Float32":
+			return 32, false, true, true
 		}
 		return 0, false, false, false
 	case *types.Var, *types.Meta, *types.Func, *types.Tuple:

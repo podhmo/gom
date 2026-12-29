@@ -416,7 +416,7 @@ func (c *checker) notAsTargetElem(t types.Type, seen map[conKey]bool) bool {
 			return t.Name == "Slice" || t.Name == "Map"
 		case "":
 			switch t.Name {
-			case "Unit", "Bool", "Int", "Int32", "Int64", "Uint", "Uint64", "Float",
+			case "Unit", "Bool", "Int", "Int32", "Int64", "Uint", "Uint64", "Float", "Float32",
 				"Char", "Byte", "String", "List", "Ref", "Array",
 				"Chan", "RecvChan", "SendChan", "Task", "Result":
 				if !c.shadowedBuiltin(t.Name) {

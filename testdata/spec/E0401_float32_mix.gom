@@ -1,0 +1,5 @@
+package ex
+
+// Float32 is a separate numeric type. Like the integer widths, it
+// does not mix implicitly with the default Float (float64).
+fn bad_mix (x: Float32) (y: Float) -> Float32 = x + y

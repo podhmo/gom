@@ -93,10 +93,14 @@ func moduleLoader(t *testing.T) (*Loader, string) {
  // Gap mirrors the raw-int half of mygo style.NumberValue; WideGap
  // carries both int and int64 so the two output representations stay
  // distinguishable at type arguments.
- type NumberValue interface { int | float64 }
+ type NumberValue interface { int | float32 | float64 }
  func Gap[V NumberValue](v V) V { return v }
  type WideNumberValue interface { int | int64 | float64 }
  func WideGap[V WideNumberValue](v V) V { return v }
+ // Pad32 mirrors the concrete float32 variadic tail of mygo
+ // style.Padding; Half32 covers ordinary parameter/result positions.
+ func Pad32(v float32, more ...float32) float32 { for _, x := range more { v += x }; return v }
+ func Half32(v float32) float32 { return v / 2 }
  // Run's method-set constraint stays outside the callable set
  // (E0506) — a named interface constraint is an intersection
  // with a method set, not a union of concrete terms.
@@ -402,6 +406,13 @@ func TestModuleInteropGenerics(t *testing.T) {
  fn gap_arg (n: Go.Int) -> Go.Int = model.Gap n
  fn gap_roundtrip (n: Int) -> Int = Go.conv (model.Gap (Go.conv n : Go.Int)) : Int
  fn wide_gap (n: Int) -> Int = model.WideGap n
+ // Concrete float32 positions type literals at width 32. The generic
+ // exact float32 term is selected by an already-typed Float32 value,
+ // while a bare float literal keeps the default float64 choice.
+ fn pad32 () -> Float32 = model.Pad32 1.0 2.0 3.0
+ fn half32 (x: Float32) -> Float32 = model.Half32 x
+ fn gap32 (x: Float32) -> Float32 = model.Gap x
+ fn gap_default_float () -> Float = model.Gap 1.0
  `
 	gen := compileSource(t, l, src)
 	if !strings.Contains(string(gen), "model.Second[int64, string](") {
@@ -418,6 +429,8 @@ func TestModuleInteropGenerics(t *testing.T) {
 		"model.ForEach[item, string, []item](",
 		"model.Gap[int](",
 		"model.WideGap[int64](",
+		"model.Gap[float32](x)",
+		"model.Gap[float64](1.0)",
 	} {
 		if !strings.Contains(string(gen), want) {
 			t.Fatalf("generated source lacks %s:\n%s", want, gen)
@@ -463,6 +476,10 @@ func TestModuleInteropGenerics(t *testing.T) {
   if gapArg(3)!=3 {t.Fatal(gapArg(3))}
   if gapRoundtrip(4)!=4 {t.Fatal(gapRoundtrip(4))}
   if wideGap(5)!=5 {t.Fatal(wideGap(5))}
+  if pad32(struct{}{})!=6 {t.Fatal(pad32(struct{}{}))}
+  if half32(8)!=4 {t.Fatal(half32(8))}
+  if gap32(8)!=8 {t.Fatal(gap32(8))}
+  if gapDefaultFloat(struct{}{})!=1 {t.Fatal(gapDefaultFloat(struct{}{}))}
  }
  `
 	for name, data := range map[string][]byte{"bridge.go": gen, "bridge_test.go": []byte(test)} {

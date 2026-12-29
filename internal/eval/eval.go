@@ -1581,6 +1581,10 @@ func boxRepr(v Value, t types.Type) any {
 			if f, ok := v.(*VFloat); ok {
 				return f.F
 			}
+		case "Float32":
+			if f, ok := v.(*VFloat); ok {
+				return float32(f.F)
+			}
 		case "Char":
 			if ch, ok := v.(*VChar); ok {
 				return ch.R
@@ -2287,7 +2291,7 @@ func hostElem(t types.Type, rv reflect.Value) Value {
 				return &VChar{R: rune(n)}
 			}
 			return &VInt{N: n, U: con.Name == "Uint" || con.Name == "Uint64"}
-		case "Float":
+		case "Float", "Float32":
 			switch rv.Kind() {
 			case reflect.Float32:
 				return &VFloat{F: rv.Float(), W: 32}
@@ -2554,7 +2558,7 @@ func (e *interp) scalarDisplayType(t types.Type) bool {
 		}
 		if t.Qual == "" && !e.localT[t.Name] {
 			switch t.Name {
-			case "Unit", "Bool", "Int", "Int32", "Int64", "Uint", "Uint64", "Float",
+			case "Unit", "Bool", "Int", "Int32", "Int64", "Uint", "Uint64", "Float", "Float32",
 				"Char", "Byte", "String":
 				return true
 			}

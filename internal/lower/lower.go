@@ -1103,10 +1103,10 @@ func (l *lowerer) fieldFloat(local bool, f check.TField) bool {
 			// spelled in ITS package — the caller's own
 			// `type Float` must not capture it.
 			if local {
-				if l.builtinName(c, "Float") || l.builtinName(c, "Float64") {
+				if l.builtinName(c, "Float") || l.builtinName(c, "Float32") || l.builtinName(c, "Float64") {
 					return true
 				}
-			} else if c.Name == "Float" || c.Name == "Float64" {
+			} else if c.Name == "Float" || c.Name == "Float32" || c.Name == "Float64" {
 				return true
 			}
 		}

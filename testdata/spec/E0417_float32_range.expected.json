@@ -1,0 +1,27 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0417",
+      "severity": "error",
+      "message": "float literal 3.4028236e38 overflows Float32",
+      "span": {
+        "file": "E0417_float32_range.gom",
+        "start": {
+          "line": 3,
+          "col": 28,
+          "offset": 39
+        },
+        "end": {
+          "line": 3,
+          "col": 40,
+          "offset": 51
+        }
+      },
+      "data": {
+        "literal": "3.4028236e38",
+        "type": "Float32"
+      }
+    }
+  ]
+}

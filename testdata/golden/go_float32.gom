@@ -1,0 +1,15 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// Float32 is a fixed-width numeric type. Concrete float32
+// parameters and variadic elements type literals at width 32;
+// explicit conversion moves between Float and Float32.
+fn pad_literal () -> Float32 = goiface.Pad32 1.0 2.0 3.0
+fn half (x: Float32) -> Float32 = goiface.Half32 x
+fn roundtrip (x: Float) -> Float = Go.conv (goiface.Half32 (Go.conv x : Float32)) : Float
+fn add32 (x: Float32) (y: Float32) -> Float32 = x + y
+fn lit32 () -> Float32 = 16777217.0
+fn number32 (x: Float32) -> Float32 = goiface.Number x
+fn number_default () -> Float = goiface.Number 1.0
+fn show32 (x: Float32) -> String = "${x}"

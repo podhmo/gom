@@ -320,7 +320,7 @@ func (c *checker) convOK(from, to types.Type) bool {
 		// conversion rule means.
 		if con.Qual == "" && !c.shadowedBuiltin(con.Name) {
 			switch con.Name {
-			case "Int", "Int32", "Int64", "Uint", "Uint64", "Float", "Char", "Byte":
+			case "Int", "Int32", "Int64", "Uint", "Uint64", "Float", "Float32", "Char", "Byte":
 				return true
 			}
 		}
@@ -500,6 +500,8 @@ func (c *checker) convBasicKind(t types.Type) (string, bool) {
 		return "uint64", true
 	case "Float":
 		return "float64", true
+	case "Float32":
+		return "float32", true
 	case "Byte":
 		return "uint8", true
 	case "Bool":

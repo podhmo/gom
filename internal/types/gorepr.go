@@ -72,6 +72,8 @@ func GoRepr(t Type) string {
 			return "byte"
 		case t.Name == "Float" || t.Name == "Float64":
 			return "float64"
+		case t.Name == "Float32":
+			return "float32"
 		case t.Name == "Char":
 			return "rune"
 		case t.Name == "String":

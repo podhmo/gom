@@ -323,7 +323,7 @@ func isNumeric(t types.Type) bool {
 		return false
 	}
 	switch con.Name {
-	case "Int", "Int32", "Int64", "Uint", "Uint64", "Float":
+	case "Int", "Int32", "Int64", "Uint", "Uint64", "Float", "Float32":
 		return true
 	default:
 		return false
@@ -331,11 +331,11 @@ func isNumeric(t types.Type) bool {
 }
 
 // isFloat reports whether t is a floating-point type — the literal
-// `3.14` may not be an Int. Only Float exists today; the flag leaves
-// room for Float32/Float64 variants.
+// `3.14` may not be an Int. Float is the float64 default; Float32 is
+// the fixed-width form.
 func isFloat(t types.Type) bool {
 	con, ok := t.(*types.Con)
-	return ok && con.Qual == "" && con.Name == "Float"
+	return ok && con.Qual == "" && (con.Name == "Float" || con.Name == "Float32")
 }
 
 // isIntegral reports whether t is an integral type — the operands of
@@ -708,9 +708,9 @@ func (w *cmpWalk) hasS(t types.Type, sub map[int]subArg, foreign bool) bool {
 		// that package's builtin.
 		if t.Qual == "" && (foreign || !w.c.shadowedBuiltin(t.Name)) {
 			switch t.Name {
-			case "Unit", "Bool", "Int", "Int32", "Int64", "Uint", "Uint64", "Float",
+			case "Unit", "Bool", "Int", "Int32", "Int64", "Uint", "Uint64", "Float", "Float32",
 				"Char", "Byte", "String", "GoError":
-				// bool, the int widths, byte, float64, rune,
+				// bool, the int widths, byte, the float widths, rune,
 				// string, struct{} and the error interface — all
 				// comparable Go representations.
 				return true

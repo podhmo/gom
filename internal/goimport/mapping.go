@@ -819,6 +819,8 @@ func basicType(t *types.Basic, goView bool) (gt.Type, string) {
 		return gt.Int32, ""
 	case types.Float64, types.UntypedFloat:
 		return gt.Float, ""
+	case types.Float32:
+		return gt.Float32, ""
 	case types.String, types.UntypedString:
 		return gt.String, ""
 	case types.Uint8:
@@ -836,8 +838,6 @@ func basicType(t *types.Basic, goView bool) (gt.Type, string) {
 		return nil, fmt.Sprintf("%s is not supported yet", t.Name())
 	case types.Int8, types.Int16:
 		return nil, fmt.Sprintf("%s is not supported yet", t.Name())
-	case types.Float32:
-		return nil, "float32 is not supported yet"
 	case types.Complex64, types.Complex128, types.UntypedComplex:
 		return nil, "complex numbers are not supported yet"
 	case types.UnsafePointer:

@@ -2540,7 +2540,7 @@ func (l *lowerer) litFoldDiverges(op syntax.BinOp, t types.Type, x, y core.Atom)
 		return false
 	}
 	switch c.Name {
-	case "Float":
+	case "Float", "Float32":
 		switch op {
 		case syntax.BinAdd, syntax.BinSub, syntax.BinMul, syntax.BinDiv,
 			syntax.BinLt, syntax.BinLe, syntax.BinGt, syntax.BinGe,
@@ -3710,7 +3710,7 @@ func (l *lowerer) isNumericCon(t types.Type) bool {
 		return false
 	}
 	switch c.Name {
-	case "Int", "Int32", "Int64", "Uint", "Uint64", "Float", "Char":
+	case "Int", "Int32", "Int64", "Uint", "Uint64", "Float", "Float32", "Char":
 		return true
 	}
 	return false
