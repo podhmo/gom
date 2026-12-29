@@ -1556,12 +1556,15 @@ contract before regenerating.
 "gom info --drop-private-claims" must leave the semantic public
 API identical while removing only private claims. Verification compares
 the compiled before/after interfaces by member set, signatures, arity,
-method contracts, type parameter shape, and type abstraction. This error
-means the prior interface could not be verified, the migrated interface
-could not be compiled for comparison, or one of those public contracts
-would change; the update stopped instead of writing it. Restore a valid
-interface or correct the implementation contract before rerunning the
-migration.
+method contracts, type parameter shape, and type abstraction, plus the
+//gom:noescape and //gom:result-notaint contracts that comments carry to
+importers. This error means the prior interface could not be verified,
+the migrated interface could not be compiled for comparison, or one of
+those public contracts would change; the update stopped instead of
+writing it. Compile diagnostics from the broken interface are emitted
+with this error. Restore a valid interface or correct the implementation
+contract before rerunning the migration. Positive-only contract
+violations such as a missing public member stop earlier as E0610.
 
 ### W0601 — decls emit the same Go name (retired)
 

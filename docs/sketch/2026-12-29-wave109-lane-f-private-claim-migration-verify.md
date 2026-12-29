@@ -10,12 +10,12 @@
 `gom info --drop-private-claims`を追加した。これは初回生成コマンドではなく、既存`.gomi`に対するexplicit migrationである。
 
 - positive-only regenerationと同じvisibilityで再生成しつつ、既存private claimを読み込まず、出力から取り除く
-- migrationは公開面の推論更新を許さない。compiled before/after interfaceの公開APIを比較し、名前集合、signature、arity、method契約、型パラメータ形状、抽象性が同一でなければE0611で更新を止める
-- 既存`.gomi`がない、before/afterどちらかがcompileできない場合もE0611で止める
+- migrationは公開面の推論更新を許さない。compiled before/after interfaceの公開APIを比較し、名前集合、signature、arity、method契約、型パラメータ形状、抽象性、importerへ効く`//gom:noescape` / `//gom:result-notaint`契約が同一でなければE0611で更新を止める
+- 既存`.gomi`がない、before/afterどちらかがcompileできない場合もE0611で止める。before/after compileのdiagnosticsはreportへ残す
 - migration成功時はW0008でtoolchain下限を通知する
 - `--repair-private`との併用は矛盾するため拒否する
 
-公開API比較は`iface.SurfaceDifferences`に入っている。conformanceではなく、migration用にmember kind・arity・method contract・抽象性まで厳密に見る。
+公開API比較は`iface.SurfaceDifferences`に入っている。conformanceではなく、migration用にmember kind・arity・method contract・抽象性まで厳密に見る。directiveはtyped memberへ載らないため、escape/taint metadataは`iface.MetadataDifferences`で別途比較する。
 
 ## red-first
 
@@ -24,11 +24,11 @@
 - private exact/durable claimを消し、公開API・抽象性・method契約を保ち、冪等である
 - `--repair-private`との併用を拒否する
 
-さらに、migration中に公開signatureが変わるfixtureではE0611で`.gomi`が変わらないことを追加した。これは「migrationはclaim削除だけを行い、公開API更新は先に`gom info --positive-only`でreviewする」という意味を固定する。
+さらに、migration中に公開signatureが変わるfixtureではE0611で`.gomi`が変わらないことを追加した。reviewでは、inferred `//gom:result-notaint` / `//gom:noescape`だけが変わるケースが従来通りexit 0で書き換わるred、broken priorのparse diagnosticが出ないredを確認し、どちらも止める/表示する実装へ修正した。これは「migrationはclaim削除だけを行い、公開API更新は先に`gom info --positive-only`でreviewする」という意味を固定する。
 
 ## unit/integration verification
 
-`go test ./cmd/gom -run TestInfoDropPrivateClaims -count=1` pass。`internal/iface`の`TestSurfaceDifferences`では、missing/added member、signature変更、method contract消失、abstract→record変更を検出できることを固定した。
+`go test ./cmd/gom -run TestInfoDropPrivateClaims -count=1` pass。`internal/iface`の`TestSurfaceDifferences`では、missing/added member、signature変更、method contract消失、abstract→record変更を検出できることを固定した。`TestMetadataDifferences`ではnoescape/result-notaint directive差分を検出できることを固定した。公開メンバ消失はE0611へ進まずE0610 `missing_public_member`で止まることもfixture化した。
 
 最終的なrepo全体検証は`gofmt -l .`（出力なし）、`go vet ./...`、`go test ./...` pass。
 

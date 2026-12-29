@@ -54,7 +54,7 @@
 1. 既存の claim は引き続き読み込む(互換期間)
 2. 新しい claim は生成しない(positive-only regeneration の一部。wave109 lane Eで実装)
 3. `gom info --drop-private-claims` で既存 claim を明示的に削除する。通常の再生成で無断削除しない（wave109 lane Fで実装）
-4. 移行前後で公開 API が同一であることを、compiled before/after interfaceの名前集合・signature・arity・method契約・型パラメータ形状・抽象性で検査する。同一でなければE0611で止める
+4. 移行前後で公開 API が同一であることを、compiled before/after interfaceの名前集合・signature・arity・method契約・型パラメータ形状・抽象性に加え、importerへ効く`//gom:noescape` / `//gom:result-notaint`契約で検査する。同一でなければE0611で止める。公開メンバ消失などのpositive-only契約違反はE0610が先に出る
 5. **移行後に旧バージョンの `gom info` を実行すると、claimを知らない/positive-onlyを持たない再生成で再公開や再claim生成が起きうる**。下限はpositive-only regenerationを含む最初のrelease（v0.1.1は含まない）。release採番前は`gom info -h`に`--positive-only`と`--drop-private-claims`の両方があるsource buildを下限とし、spec/guide/W0008へ明記する
 
 「意図的に非公開」と「未検討」を区別する永続的な negative cache は現時点では導入しない。必要になってから考える。

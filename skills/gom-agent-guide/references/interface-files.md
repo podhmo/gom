@@ -141,10 +141,13 @@ Rules:
   from claim-based hiding to positive-only absence. It requires an
   existing `.gomi`, removes private claims, and verifies that the
   compiled before/after public API is identical — member set,
-  signatures, arity, method contracts, type parameter shape, and type
-  abstraction. If implementation drift would also change the public
-  signature, E0611 stops the migration; first regenerate with
-  `--positive-only` and review that API change, then run the migration.
+  signatures, arity, method contracts, type parameter shape, type
+  abstraction, and the `//gom:noescape` / `//gom:result-notaint`
+  contracts read by importers. If implementation drift would also change
+  the public signature or those metadata contracts, E0611 stops the
+  migration; first regenerate with `--positive-only` and review that API
+  change, then run the migration. Positive-only contract violations such
+  as a missing public member stop earlier as E0610.
 
 Importers spell members `pkg.Name`; variant constructors spell
 `pkg.Ctor` or the explicit `pkg.Type.Ctor`.
@@ -278,13 +281,18 @@ E0611 means `gom info --drop-private-claims` could not prove that the
 migration only removed private claims. `data.reason` names the failed
 check: `missing_prior_interface` means there was no `.gomi` to migrate;
 `prior_interface_unverified` or `migrated_interface_unverified` means
-one side did not compile for comparison; `missing_member`,
-`added_member`, `signature_changed`, `arity_changed`,
-`method_contract_changed`, `type_shape_changed`, and
-`abstraction_changed` mean the compiled public API would differ. When
-the difference is intended implementation drift, first run `gom info
---positive-only` and review the public `.gomi` update, then rerun the
-migration. The migrated file is not written on E0611.
+one side did not compile for comparison (the underlying compile
+diagnostic is emitted too); `missing_member`, `added_member`,
+`signature_changed`, `arity_changed`, `method_contract_changed`,
+`type_shape_changed`, and `abstraction_changed` mean the compiled public
+API would differ; `noescape_contract_changed` and
+`result_notaint_contract_changed` mean the importer-visible escape or
+result-taint metadata would differ. A missing prior public member,
+lost/renamed method contract, or abstract shape change stops earlier as
+E0610 rather than reaching E0611. When the difference is intended
+implementation drift, first run `gom info --positive-only` and review
+the public `.gomi` update, then rerun the migration. The migrated file
+is not written on E0611.
 
 After a successful migration, W0008 is the toolchain-floor reminder:
 v0.1.1 is not sufficient. Regenerate the package only with the first
