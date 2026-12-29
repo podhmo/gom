@@ -14,7 +14,7 @@
 - positive `@method` declaration、型の抽象性、既存の有効なprivate claimを保持する
 - stale exact private claimから公開面へ戻さず、W0005を出しつつclaimを保持する
 - hidden implementation memberが消えても既存private claimを消さない（implementation-only変更で差分を出さないため）
-- 公開member消失、method契約消失、抽象型の型パラメータ形状変更をE0610として更新停止する
+- 公開member消失、method契約消失またはGo名変更、抽象型の型パラメータ形状変更、既存`.gomi`のcompile/package mismatchをE0610として更新停止する
 - absenceベースのhidden typeを公開signatureが必要とするとき、自動公開せずE0006で更新停止する
 - hidden memberだけが使うimportを出力へ残さない（implementation-only diff noise防止）
 
@@ -28,7 +28,8 @@
 - stale private claimが再公開しない
 - absenceベースhidden type参照でE0006・更新停止
 - 公開member消失でE0610・更新停止
-- `@method`消失でE0610・更新停止
+- `@method`消失または`@method(GoName)` renameでE0610・更新停止
+- 既存`.gomi`のparse error / package mismatchでE0610・更新停止
 - bare abstract typeをtransparentへ戻さない
 
 追加後、hidden member専用importが出力へ残るredも確認し、positive-only出力のunused import pruningを入れた。
@@ -45,6 +46,8 @@
 - `TestInfoPositiveOnlyKeepsPrivateClaimForDeletedImplementationMember`
 - `TestInfoPositiveOnlyStopsWhenPublicMemberDisappears`
 - `TestInfoPositiveOnlyStopsWhenMethodContractDisappears`
+- `TestInfoPositiveOnlyStopsWhenMethodContractIsRenamed`
+- `TestInfoPositiveOnlyStopsWhenPriorInterfaceIsInvalid`
 - `TestInfoPositiveOnlyPreservesBareAbstractType`
 
 最終的なrepo全体検証は`gofmt -l .`（出力なし）、`go vet ./...`、`go test ./...` pass。
@@ -83,4 +86,4 @@ unit testでは一度生成した`.gomi`へ再実行してbyte一致を確認し
 - `@method`のoracle-only表現は作っていない。private claimは従来どおりmethod oracleではない
 - positive-onlyはopt-in flagであり、bare `gom info`のdefaultはまだ変えていない
 - implementation member削除に対応するprivate claimはorphanとして保持する。これはhidden intentを消さないための互換動作であり、lane Fで明示的に移行する
-- 既存`.gomi`自体がtypecheckしない場合の修復戦略は今回のscope外である
+- 既存`.gomi`自体がtypecheckしない場合はfail-closedで更新を止める。修復そのものはauthorが`.gomi`を直す手動操作であり、自動repairは入れていない

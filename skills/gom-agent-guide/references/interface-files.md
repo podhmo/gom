@@ -131,8 +131,12 @@ Rules:
   from the implementation; and omits new members instead of publishing
   them or writing new private claims. A first draft with no prior `.gomi`
   remains maximal. If an existing public member or method contract
-  disappears, or an abstract type's parameter shape changes, E0610 stops
-  the update instead of silently narrowing the contract.
+  disappears, a positive `@method` Go name changes, or an abstract
+  type's parameter shape changes, E0610 stops the update instead of
+  silently narrowing the contract. An existing `.gomi` that does not
+  compile as an interface, or whose package clause does not match the
+  implementation package, is not treated as an empty public surface:
+  E0610 stops the update until the interface is repaired.
 
 Importers spell members `pkg.Name`; variant constructors spell
 `pkg.Ctor` or the explicit `pkg.Type.Ctor`.
@@ -249,12 +253,15 @@ E0610 is positive-only regeneration refusing to narrow an existing
 public contract. `data.reason` says which contract broke:
 `missing_public_member` means the implementation no longer provides a
 prior public member, `method_contract_lost` means a positive `@method`
-declaration no longer has the method contract, and
-`abstract_shape_changed` means a bare abstract type's implementation
-type-parameter count changed. Restore the implementation contract, or
-edit the `.gomi` deliberately before rerunning `gom info
---positive-only`. Do not bypass this by removing the prior public member
-silently; the diagnostic is the review point.
+declaration lost its old Go method contract (including a rename through
+`@method(GoName)`), `abstract_shape_changed` means a bare abstract
+type's implementation type-parameter count changed, and
+`invalid_prior_interface` means the existing `.gomi` could not be
+verified as this package's interface. Restore the implementation
+contract or repair the existing interface, or edit the `.gomi`
+deliberately before rerunning `gom info --positive-only`. Do not bypass
+this by removing the prior public member silently; the diagnostic is
+the review point.
 
 ## Visibility
 

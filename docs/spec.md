@@ -399,7 +399,7 @@ let unit_circle : Shape
    - 新規公開型が hidden 同パッケージ型を参照する場合、その公開宣言を出力せず W0007。既存明示公開宣言（`type` / `type alias` / `fn` / `let` / `@method fn`）が hidden 型を参照する場合は書き込みなしで E0006。
    - 著者記述の `//gom:private type T` のみ名前単独の durable claim（本体・型パラメータ数変更に関わらず隠蔽継続）。`fn` / `let` に名前単独形はない。
    - 同一パッケージ透明エイリアス（型パラメータ付き・`@method` 属性保持を含む。imported alias 対象外）の綴りは、展開後の意味が不変の限り既存 `.gomi` から継承し、import qualifier は再生成 draft の別名へ書き換える。
-   - opt-in の `gom info --positive-only` は、既存 `.gomi` がある再生成で公開集合を広げない。公開宣言にも private claim にもない新規メンバは公開面にも private claim にも出さず、初回生成（既存 `.gomi` なし）は従来どおり全宣言を出す。既存公開宣言の signature は推論結果へ追随し、型の抽象性と positive `@method` 契約を保つ。stale な exact private claim は公開面へ戻さず W0005 を出し、有効な既存 claim は互換のため保持する。公開メンバ消失、method 契約消失、抽象型の型パラメータ形状変更で契約を保てない場合は E0610 で更新を止める。公開 signature が absence ベースの hidden 同パッケージ型を必要とする場合も自動公開せず E0006 で更新を止める。
+   - opt-in の `gom info --positive-only` は、既存 `.gomi` がある再生成で公開集合を広げない。公開宣言にも private claim にもない新規メンバは公開面にも private claim にも出さず、初回生成（既存 `.gomi` なし）は従来どおり全宣言を出す。既存公開宣言の signature は推論結果へ追随し、型の抽象性と positive `@method` 契約を保つ。stale な exact private claim は公開面へ戻さず W0005 を出し、有効な既存 claim は互換のため保持する。公開メンバ消失、method 契約消失またはGo名変更、抽象型の型パラメータ形状変更で契約を保てない場合は E0610 で更新を止める。既存 `.gomi` が interface として compile できない、または package 名が implementation と一致しない場合も、公開面を空扱いせず E0610 で更新を止める。公開 signature が absence ベースの hidden 同パッケージ型を必要とする場合も自動公開せず E0006 で更新を止める。
 
 ---
 

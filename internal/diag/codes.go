@@ -1512,9 +1512,11 @@ imposes no name contract.`,
 		Spec:     "7",
 		Explanation: `With "gom info --positive-only", regeneration may update the
 signature of an existing public member from the implementation, but it
-must not silently drop that member, lose a @method contract, or turn an
-abstract type transparent because its type-parameter shape changed.
-Restore the implementation member or deliberately edit the .gomi public
+must not silently drop that member, lose or rename a @method contract,
+or turn an abstract type transparent because its type-parameter shape
+changed. It also refuses to treat an uncompileable or package-mismatched
+existing .gomi as an empty public surface. Repair the implementation
+member or the existing interface, or deliberately edit the .gomi public
 contract before regenerating.`,
 	},
 
