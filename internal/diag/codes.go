@@ -1080,11 +1080,12 @@ fn (w: Greeter) hello () -> String = "hi"   // Greeter must be a local record`,
 		Phase:    PhaseGoImport,
 		Spec:     "8.5",
 		Explanation: `The Go package is importable, but this symbol's signature uses
-types Gom cannot represent (unsafe.Pointer, generic functions with
-constraints other than any/comparable, and so on) and is therefore not
-exposed (spec section 8.5). The structured data carries the reason.
-An extern declaration can override the imported signature when a
-representable view exists.`,
+types Gom cannot represent (unsafe.Pointer, constrained generic type
+constructors, unsupported generic constraints, an instantiated receiver
+whose method set cannot be reconstructed at the Go boundary, and so on)
+and is therefore not exposed (spec section 8.5). The structured data
+carries the reason. An extern declaration can override the imported
+signature when a representable view exists.`,
 		Example: `import go "unsafe"
 let p = unsafe.Pointer(x)   // unsafe.Pointer is not a Gom type`,
 	},
@@ -1152,11 +1153,13 @@ fmt.Println("tag:", ..xs)  // and must own the variadic tail alone
 		Title:    "unsupported generic constraint",
 		Phase:    PhaseCheck,
 		Spec:     "8.5",
-		Explanation: `Gom can call a generic Go function only when every type
-parameter's constraint is any or comparable (spec section 8.5); other
-constraints have no Gom-side meaning. Wrap the call behind an extern
-binding or a Go helper.`,
-		Example: `maps.Clone(m)   // only if the constraint is any/comparable`,
+		Explanation: `Gom can call a generic Go function or method only when every
+type parameter's constraint is any, comparable, a supported structural
+constraint, or a type-parameter-free union (spec section 8.5). Method-set
+constraints, intersections, and unions containing a type parameter have
+no Gom-side meaning. Wrap the call behind an extern binding or a Go
+helper.`,
+		Example: `ui.For xs row   // a union containing the type parameter itself is unsupported`,
 	},
 	{
 		Code:     "E0507",
@@ -1180,13 +1183,14 @@ failed compile is best-effort ("compile_ok" is false).`,
 		Title:    "type argument does not satisfy a Go constraint",
 		Phase:    PhaseCheck,
 		Spec:     "8.5",
-		Explanation: `A generic Go function whose type parameter carries the
-"comparable" constraint needs a type argument whose generated Go
-representation is comparable (spec section 8.5). Lists, arrays, maps,
-slices, functions, and Gom type variables (which instantiate as "any")
-are not comparable; records and tuples are comparable only when every
-field is. Wrap the call behind an extern binding or a Go helper, or
-choose a type argument that is comparable.
+		Explanation: `A generic Go function or method constraint is checked against
+the generated Go representation of the type argument (spec section 8.5).
+For "comparable", lists, arrays, maps, slices, functions, and Gom type
+variables (which instantiate as "any") are not comparable; records and
+tuples are comparable only when every field is. Union terms match their
+exact generated Go type, including type arguments of instantiated
+generic named types. Wrap the call behind an extern binding or a Go
+helper, or choose a satisfying type argument.
 
 To inspect the type that failed the constraint, run "gom inspect hover --loc FILE:LINE:COL --json"
 at the offending argument or explicit type argument. A result from a

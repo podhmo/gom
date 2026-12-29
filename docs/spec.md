@@ -412,7 +412,7 @@ n 引数 Go 関数はカリー化しない n 要素タプル関数に見える�
 3. メソッド呼び出し `x.M(args)` は Go 型値専用、左結合連鎖（`x.M(1).N(2)` — [decision](decisions/2026-11-05-post-arg-selector-binding.md)）。
 4. 可変長引数展開 `..xs` は同一可変長パラメータの通常引数と併用不可（E0505）。固定引数との併用可。
 5. 暗黙数値変換は無損失組のみ（`int`/`int64` ↔ `Int`、`uint`/`uint64` ↔ `Uint`、`float64` ↔ `Float`）。その他は `Go.conv`。型なし Go 定数は期待 Gom 型へ適合。
-6. **Go ジェネリクス**: 対応制約は `any`、`comparable`、構造制約（`~[]E`、`~map[K]V`）、型パラメータ不含 union（`~int | ~string`、ラップされた named union interface を含む）。宣言順推論。`S ~[]E` は `Go.Slice E` スロットとして読み、`List` 引数はコピー・`E` は要素から推論。制約判定は出力 Go 型基準（`Int` は `int64` のため `~int64` のみ適合）。slice/map union 項は `List` を拒否。非対応制約（メソッド集合・交叉・型パラメータ含み union）を持つ関数は非公開（§8.5）。
+6. **Go ジェネリクス**: 対応制約は `any`、`comparable`、構造制約（`~[]E`、`~map[K]V`）、型パラメータ不含 union（`~int | ~string`、ラップされた named union interface を含む。termはinstantiated generic named typeでもよい）。宣言順推論。generic関数と、method自身のtype parameterを持つgeneric methodに適用する。`S ~[]E` は `Go.Slice E` スロットとして読み、`List` 引数はコピー・`E` は要素から推論。制約判定は出力 Go 型基準（`Int` は `int64` のため `~int64` のみ適合）。slice/map union 項は `List` を拒否。非対応制約（メソッド集合・交叉・型パラメータ含み union）を持つ関数/methodは非公開（§8.5）。
 7. `any` 引数は任意 Gom 値を暗黙ボックス化する。既に Go 型を綴る値（`GoError`、named Go 型、`Ptr` / チャネル、関数型等）は非ボックスで素通しする（`go vet` printf 解析保全 — [decision](decisions/2026-11-24-goany-arg-passthrough.md)）。
 8. Go interface 期待位置（引数・注釈束縛・戻り値・Gom 関数引数）は Go 由来値に `go/types` 代入可能性を適用。コンテナ要素・関数型は不変。Gom 型の Go interface 実装は `@method`（§8.9）を用いる。
 
@@ -436,6 +436,7 @@ Go 関数呼び出しの引数 1 箇所のみ `_` を置け、1 引数関数（`
 | `uint` / `uint64` | `Uint` / `Uint` |
 | `byte` / `uint8` | `Byte` |
 | named type | 名前的型 `pkg.Name`（基底型変換は `Go.conv`） |
+| instantiated generic named type `pkg.Name[A]` | 名前的型 `pkg.Name A`（opaque。型引数はidentityの一部） |
 | `[]T` | `List T`（境界双方向コピー — §8.5） |
 | `map[K]V` | 不透明型 `Go.Map K V` |
 | `chan T` / `<-chan T` / `chan<- T` | `Chan T` / `RecvChan T` / `SendChan T` |
@@ -443,7 +444,8 @@ Go 関数呼び出しの引数 1 箇所のみ `_` を置け、1 引数関数（`
 | `error` / `any` (`interface{}`) | `GoError` / `Go.Any` |
 
 - `Char` は Go 型写像から現れず（`rune` → `Int32`）、リテラル・型なし rune 定数・`Go.conv` で得る。`Byte` は Go の `byte` / `uint8` 境界（`[]byte` の要素を含む）または `Go.conv` で得る。
-- **非公開対象（参照時診断）**: `uint16`/`uint32`/`uintptr`、`int8`/`int16`、`float32`、複素数、固定長配列 `[N]T`、`unsafe.Pointer`、ジェネリック型、§8.1 の Go ジェネリクス規則に適合しない制約付きジェネリック関数、メソッド付き無名 interface、§8.8 外の func 型、9 個以上の戻り値。
+- **instantiated generic named type（[decision](decisions/2026-12-29-go-generic-named-use.md)）**: 型構文と診断表示はexact arityなGom type application（`pkg.Name A`。不足・過剰はE0401）で、省略引数の推論はしない。direct type constructorは全type parameterのconstraintが`any`の場合だけ公開し、constraint付きconstructorはE0501。compiled Go signatureやmethod setに現れるinstantiationはorigin constraintに関係なくimportする。method/field lookupはinstantiation後のmember typeを使い、type argumentをGo boundaryへ再構成できないreceiverのmethod lookupはE0501。generic alias re-exportはpublic alias spellingで生成する。
+- **非公開対象（参照時診断）**: `uint16`/`uint32`/`uintptr`、`int8`/`int16`、`float32`、複素数、固定長配列 `[N]T`、`unsafe.Pointer`、constraint付きgeneric named typeのdirect constructor、method setをGo boundaryへ再構成できないinstantiated generic type、§8.1 の Go ジェネリクス規則に適合しない制約付きジェネリック関数/method、メソッド付き無名 interface、§8.8 外の func 型、9 個以上の戻り値。
 - **Go struct 読み書き**: exported field を値またはポインタから `v.Field` で読み取る（promoted / 曖昧性規則は Go 準拠、非対応型フィールドは E0501、nil ポインタ経由は Go と同じく panic）。書き込み `ptr.Field = v : Unit` は `Ptr T`（`T` は named struct）のみ可。変数・レコードフィールド・`Ptr` でない struct 値への代入は E0511。評価は受取側の後に値の順で、代入値は読み取りと同じ対応（§8.5 のコピーを含む）で Go の field 型へ変換する。struct 複合リテラルは非提供（`Ptr.new ()` + 代入、または Go factory を使用 — [construction](decisions/2026-11-17-struct-construction.md) / [field-write](decisions/2026-11-19-struct-field-write.md)）。
 - **`Ptr`（[decision](decisions/2026-11-05-ptr-ops-surface.md)）**: `Ptr.get : Ptr a -> a`（`*p`。nil で panic）、`Ptr.set : Ptr a -> a -> Unit`（`*p = v`。nil で panic）、`Ptr.is_nil : Ptr a -> Bool`、`Ptr.new : Unit -> Ptr a`（ゼロ値 `new(T)`。out-pointer API 用）、`Ptr.make : a -> Ptr a`（新しいコピー `&v`）、`Ptr.nil : Unit -> Ptr a`、`Ptr.to_option : Ptr a -> Option a`（nil なら `None`、非 nil なら `Some *p`）。`==`/`!=` はポインタ同一性。
 - **`Ref`（[decision](decisions/2026-11-19-ref-members.md)）**: `Ref.new : a -> Ref a`、`Ref.get : Ref a -> a`、`Ref.set : Ref a -> a -> Unit`、`Ref.as_ptr : Ref a -> Ptr a`（同一セルを共有する明示変換）。出力は非 nil の `*T`。`==`/`!=` は同一性。`Ref` → `Ptr` 暗黙変換なし、`Ptr` → `Ref` 変換不可。
@@ -489,7 +491,7 @@ extern go "io" {
 
 - `List T` ↔ `[]T` は view 切替位置（Go 引数/結果、Go フィールド/変数読取、互換型スロット、`Go.conv`、`Chan.send` 等）で**1 段目のみ双方向コピー**する（要素の可変性は要素型契約に従う。`[][]T` → `List (Go.Slice T)`）。`List` → `Go.Slice` パラメータもコピー（no-copy は `Go.Slice` → `Go.Slice` のみ）。
 - **W0501（[decision](decisions/2026-11-05-go-mutation-warning.md)）**: 結果 `Unit` の Go 呼び出しで、コピーされる引数（`List`、`..xs`、`Go.Slice` 宣言への `List`、`List` スロットへの `Go.Slice`、インライン `Go.conv xs : Go.Slice T`）が `[]T` へ渡るとき、コピー発生を警告する。素の `Go.Slice` 透過は非警告。
-- **Go ジェネリクス検査**: 制約違反 E0508、非対応制約参照 E0506。`~[]E` / `~map[K]V` の Gom 宣言型要素は Gom 型等価で判定。union の近似項 `~X` は 1 フィールド defined type を emitted underlying（`Array T` は `[]T`）で受理、exact 項は拒否（ファイルでシャドーイングされた組み込み名の剥がし結果も拒否）。`comparable` は interface 表現 Gom 宣言型（直和・`Option`）のペイロードまで展開判定（再帰参照は comparable、`Task` は常に comparable、import 型は定義元パッケージの組み込み型を使用）。`GoError` / `Go.Any` / named Go interface は Go 準拠で受理。
+- **Go ジェネリクス検査**: generic関数/methodの制約違反 E0508、非対応制約参照 E0506。constraint内のinstantiated generic named typeはtype argument込みのexact identityで比較する。`~[]E` / `~map[K]V` の Gom 宣言型要素は Gom 型等価で判定。union の近似項 `~X` は 1 フィールド defined type を emitted underlying（`Array T` は `[]T`）で受理、exact 項は拒否（ファイルでシャドーイングされた組み込み名の剥がし結果も拒否）。`comparable` は interface 表現 Gom 宣言型（直和・`Option`）のペイロードまで展開判定（再帰参照は comparable、`Task` は常に comparable、import 型は定義元パッケージの組み込み型を使用）。`GoError` / `Go.Any` / named Go interface は Go 準拠で受理。
 
 ### 8.6 nil と不正値
 

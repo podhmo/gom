@@ -347,7 +347,7 @@
 | [go-func-generic-nilable-payload](2026-12-01-go-func-generic-nilable-payload.md) | generic `Go.FuncN` inference は interface payload の `Option` 落ちを拒否する | 採用（prototype 検証済み） |
 | [goimport-cold-export-data-cost](2026-12-01-goimport-cold-export-data-cost.md) | goimport の cold export-data compile cost は Go build cache へ委ねる | 採用 |
 | [gom-ide-vertical-slice](2026-12-01-gom-ide-vertical-slice.md) | `gom ide hover/peek-def` exact-position vertical slice（一部を [gom-inspect-command-name](2026-12-03-gom-inspect-command-name.md) で置き換え） | 採用 |
-| [instantiated-go-methodset-oracle](2026-12-01-instantiated-go-methodset-oracle.md) | instantiated named Go type の method-set は go/types instantiation で判定し、不明と反証を分ける | 採用（prototype 検証済み） |
+| [instantiated-go-methodset-oracle](2026-12-01-instantiated-go-methodset-oracle.md) | instantiated named Go type の method-set は go/types instantiation で判定し、不明と反証を分ける（一部を [go-generic-named-use](2026-12-29-go-generic-named-use.md) で置き換え） | 採用（prototype 検証済み） |
 | [open-questions-archive-sweep](2026-12-01-open-questions-archive-sweep.md) | resolved open questions は archive へ移し live 台帳を未決だけにする | 採用 |
 | [postinstantiation-nilable-payload-validation](2026-12-01-postinstantiation-nilable-payload-validation.md) | post-instantiation nilable payload validation | 採用 |
 | [stack-error-ergonomics](2026-12-01-stack-error-ergonomics.md) | stack を持つ error 値生成は stdlib helper ではなく extern recipe を案内する | 採用（prototype 検証済み） |
@@ -454,4 +454,5 @@
 | [gomi-positive-only-regeneration](2026-12-17-gomi-positive-only-regeneration.md) | `.gomi` の再生成は既存のインターフェースを尊重する positive-only に寄せる | draft |
 | [ref-as-ptr](2026-12-17-ref-as-ptr.md) | `Ref.as_ptr`: `Ref` から `Ptr` への明示的な共有変換 | 採用 |
 | [export-data-version-diagnostic](2026-12-29-export-data-version-diagnostic.md) | export data version mismatchをE0203診断へ変換する | 採用（wave107 lane L実装、[検証](../sketch/2026-12-29-wave107-lane-l-export-data-diag-verify.md)） |
+| [go-generic-named-use](2026-12-29-go-generic-named-use.md) | instantiated generic named Go typeとgeneric methodのuse side | 採用（wave107 lane M prototype、[検証](../sketch/2026-12-29-wave107-lane-m-generic-named-use-verify.md)） |
 <!-- END GENERATED -->
