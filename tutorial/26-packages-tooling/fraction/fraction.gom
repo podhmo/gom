@@ -2,7 +2,7 @@ package fraction
 
 // The implementation is transparent inside this package: both files
 // can normalize the record. The .gomi exports Fraction as abstract,
-// so clients cannot construct a zero-denominator value or match on
+// so Gom clients cannot construct a zero-denominator value or match on
 // the fields directly.
 type Fraction = { num: Int, den: Int }
 

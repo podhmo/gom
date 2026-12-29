@@ -119,9 +119,10 @@ gom run main.gom
 ## `go-app`: consuming from handwritten Go
 
 `go-app` imports the generated Go package directly. Its test uses the
-transparent `CaseStyle` constructors but cannot construct a `Slug` record
-directly because `Slug` is abstract in the `.gomi`; it goes through
-`MakeSlug` and `SlugText`.
+transparent `CaseStyle` constructors and the intended `MakeSlug` /
+`SlugText` boundary. `Slug` is abstract for Gom consumers, but the
+generated Go ABI exposes it as a defined string type; `.gomi` is not a
+Go-side encapsulation mechanism.
 
 Run it from its module directory:
 
