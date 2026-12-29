@@ -194,19 +194,19 @@ for forward compatibility.
 fn helper (x: Int) -> Int = x
 ```
 
-### W0005 — stale private claim republished a member
+### W0005 — stale private claim kept a member hidden
 
 **Severity:** warning · **Phase:** driver · **Spec:** §7
 
 A "//gom:private <declaration>" claim is exact: regeneration keeps
 hiding the member only while its canonical declaration is unchanged. This
-warning means the implementation declaration drifted. Ordinary regeneration
-drops the stale claim and returns the member to the draft's public surface;
-"gom info --positive-only" keeps the member hidden and carries the stale
-claim for review. Review whether exposure is intended. Update the exact
-claim for a private helper, keep the declaration public when API growth was
-intended, or use the durable name-only form "//gom:private type T" for an
-implementation type.
+warning means the implementation declaration drifted. Positive-only
+regeneration keeps the member hidden and carries the stale claim for
+review rather than returning it to the public surface. Review whether
+exposure is intended. Update the exact claim for a private helper, write
+the public declaration explicitly when API growth was intended, or use
+the durable name-only form "//gom:private type T" for an implementation
+type until the package migrates away from private claims.
 
 ```gom
 //gom:private fn helper (x: Int) -> Int
@@ -224,8 +224,9 @@ declaration is the author's visible API intent, so regeneration keeps the
 member public and drops the contradictory claim. This warning makes that drop
 visible because otherwise an accidental public block can silently erase the
 privacy intent. Remove either the public declaration or the private claim;
-when the member should stay private, delete the public declaration and keep
-or update the claim.
+when the member should stay private, delete the public declaration. In an
+unmigrated package keep or update the existing claim; after migration,
+absence is sufficient.
 
 ```gom
 //gom:private fn helper (x: Int) -> Int
@@ -233,16 +234,15 @@ or update the claim.
 fn helper (x: Int) -> Int
 ```
 
-### W0007 — public type draft references a private type
+### W0007 — public type draft references a private type (retired)
 
-**Severity:** warning · **Phase:** driver · **Spec:** §7
+**Severity:** warning · **Phase:** driver · **Spec:** §7 · **Status:** retired
 
-A newly drafted public type declaration references a same-package
-type hidden by a private claim, so the generated interface file would not
-typecheck. The declaration was omitted rather than publishing an invalid
-artifact. Expose the referenced type as a public or abstract interface member,
-or keep the referencing type private with an explicit "//gom:private type T"
-or exact private claim.
+This code was emitted when ordinary regeneration drafted a new
+public type that referenced a same-package type hidden by a private claim.
+Positive-only regeneration does not draft new public types for an existing
+interface, so this diagnostic is no longer emitted. Existing public members
+whose drifted signatures reference hidden types are rejected as E0006.
 
 ```gom
 //gom:private type Hidden
@@ -260,8 +260,9 @@ claims and left a positive-only interface. Do not regenerate that package
 with an older toolchain: a gom binary that does not support positive-only
 regeneration can treat the absent members as new and mass-publish them or
 write new private claims. v0.1.1 is not sufficient; use the first release
-containing positive-only regeneration, or a source build that has both
-"--positive-only" and "--drop-private-claims" in "gom info -h".
+containing positive-only default regeneration and private-claim migration,
+or a source build where bare "gom info" is positive-only and "gom info -h"
+lists "--drop-private-claims".
 
 ## 01xx — Syntax
 
@@ -1540,14 +1541,14 @@ imposes no name contract.
 
 **Severity:** error · **Phase:** iface · **Spec:** §7
 
-With "gom info --positive-only", regeneration may update the
-signature of an existing public member from the implementation, but it
-must not silently drop that member, lose or rename a @method contract,
-or turn an abstract type transparent because its type-parameter shape
-changed. It also refuses to treat an uncompileable or package-mismatched
-existing .gomi as an empty public surface. Repair the implementation
-member or the existing interface, or deliberately edit the .gomi public
-contract before regenerating.
+Regenerating an existing .gomi may update the signature of an
+existing public member from the implementation, but it must not silently
+drop that member, lose or rename a @method contract, or turn an abstract
+type transparent because its type-parameter shape changed. It also
+refuses to treat an uncompileable or package-mismatched existing .gomi
+as an empty public surface. Repair the implementation member or the
+existing interface, or deliberately edit the .gomi public contract
+before regenerating.
 
 ### E0611 — private claim migration cannot verify the public API
 
