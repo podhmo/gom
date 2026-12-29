@@ -1,9 +1,5 @@
 package fraction
 
-//gom:private fn gcd_impl (a: Int) (b: Int) -> Int
-//gom:private fn positive (x: Int) -> Int
-//gom:private fn reduce (num: Int) (den: Int) -> Fraction
-
 //gom:abstract Fraction
 type Fraction
 

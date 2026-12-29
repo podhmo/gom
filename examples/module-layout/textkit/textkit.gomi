@@ -1,7 +1,5 @@
 package textkit
 
-//gom:private fn normalize (style: CaseStyle) (text: String) -> String
-
 type CaseStyle =
   | Lower
   | Upper
