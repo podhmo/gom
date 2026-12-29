@@ -1,0 +1,50 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected a numeric type, got Go.Int",
+      "span": {
+        "file": "E0401_go_int_boundary_only.gom",
+        "start": {
+          "line": 8,
+          "col": 20,
+          "offset": 302
+        },
+        "end": {
+          "line": 8,
+          "col": 21,
+          "offset": 303
+        }
+      },
+      "data": {
+        "actual": "Go.Int",
+        "expected": "a numeric type"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected a numeric type, got Go.Int",
+      "span": {
+        "file": "E0401_go_int_boundary_only.gom",
+        "start": {
+          "line": 11,
+          "col": 38,
+          "offset": 347
+        },
+        "end": {
+          "line": 11,
+          "col": 43,
+          "offset": 352
+        }
+      },
+      "data": {
+        "actual": "Go.Int",
+        "expected": "a numeric type"
+      }
+    }
+  ]
+}

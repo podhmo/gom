@@ -79,3 +79,12 @@ fn each_item_callback (read: Go.Func0 (Go.Slice Item)) -> Unit =
   goiface.ForEach read (Go.func1 key_item) (Go.func1 row_item)
 fn each_item_signal (sig: Ptr (goiface.GSignal (Go.Slice Item))) -> Unit =
   goiface.ForEach sig (Go.func1 key_item) (Go.func1 row_item)
+
+// `Go.Int` is the boundary-only spelling of Go's raw int. Explicit
+// conversion chooses it as a generic type argument where exact `int`
+// membership is required; ordinary Int still chooses int64 when the
+// constraint carries that term.
+fn number_literal () -> Go.Int = goiface.Number (Go.conv 1 : Go.Int)
+fn number_arg (n: Go.Int) -> Go.Int = goiface.Number n
+fn number_roundtrip (n: Int) -> Int = Go.conv (goiface.Number (Go.conv n : Go.Int)) : Int
+fn wide_number (n: Int) -> Int = goiface.WideNumber n

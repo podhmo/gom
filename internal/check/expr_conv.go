@@ -310,6 +310,12 @@ func (c *checker) convOK(from, to types.Type) bool {
 		if !ok {
 			return false
 		}
+		// `Go.Int` is a boundary scalar, not one of Gom's arithmetic
+		// types; Go.conv still follows Go's numeric conversion rules
+		// between it and the fixed-width spellings.
+		if con.Qual == "Go" && con.Name == "Int" && len(con.Args) == 0 {
+			return true
+		}
 		// A file-local `type Int` is not the builtin numeric the
 		// conversion rule means.
 		if con.Qual == "" && !c.shadowedBuiltin(con.Name) {

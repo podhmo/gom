@@ -1,0 +1,6 @@
+package ex
+
+// Go.conv into the boundary-only Go.Int uses the same 64-bit range
+// assumption as Int/int64 conversion; it does not introduce a
+// target-dependent machine-width literal rule.
+fn bad_max () -> Go.Int = Go.conv 9223372036854775808 : Go.Int

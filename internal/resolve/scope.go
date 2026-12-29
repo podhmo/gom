@@ -179,6 +179,7 @@ func builtinGoMembers() map[string]*Symbol {
 		// 2026-11-24-go-any-extraction). Typed check-side like conv.
 		"try_as": {Name: "try_as", Kind: KindBuiltin, Package: "Go"},
 		"Any":    {Name: "Any", Kind: KindType, Package: "Go"},
+		"Int":    {Name: "Int", Kind: KindType, Package: "Go"},
 		"Slice":  {Name: "Slice", Kind: KindType, Package: "Go"},
 		"Map":    {Name: "Map", Kind: KindType, Package: "Go"},
 		// The func-typed interop surface: `Go.FuncN` names a Go
