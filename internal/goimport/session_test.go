@@ -10,6 +10,7 @@ import (
 
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/core"
+	"github.com/podhmo/gom/internal/iface"
 	"github.com/podhmo/gom/internal/resolve"
 	"github.com/podhmo/gom/internal/syntax"
 	"github.com/podhmo/gom/internal/testbin"
@@ -147,6 +148,16 @@ func moduleLoader(t *testing.T) (*Loader, string) {
  func (s *Signal[T]) Get() T { return s.value }
  func (s *Signal[T]) Set(v T) { s.value = v }
  func (s *Signal[T]) OwnedWrite() *Signal[T] { return s }
+ `,
+		"dependency/internal/styleattr/styleattr.go": `package styleattr
+ type Attr struct{ Name string }
+ func New(name string) Attr { return Attr{Name: name} }
+ `,
+		"dependency/style/style.go": `package style
+ import "example.test/dependency/internal/styleattr"
+ type Attr = styleattr.Attr
+ func NewAttr(name string) Attr { return styleattr.New(name) }
+ func TargetAttr(name string) styleattr.Attr { return styleattr.New(name) }
  `,
 		"dependency/ui/ui.go": `package ui
  import "example.test/dependency/internal/reactive"
@@ -622,6 +633,50 @@ func TestModuleInteropGenericAliasReexport(t *testing.T) {
   _ = aliasLabel(e, sig)
   aliasEachSlice([]string{"a"})
   aliasEachSignal(&ui.Signal[[]string]{})
+ }
+ `
+	for name, data := range map[string][]byte{"bridge.go": gen, "bridge_test.go": []byte(test)} {
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cmd := testbin.GoCommand(t, "go", dir, trimpathEnv(), "./...", "test", "-count=1", "./...")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generated bridge failed: %v\n%s\n%s", err, out, gen)
+	}
+}
+
+// A non-generic alias re-export keeps the public package spelling in
+// generated code, like the generic alias case above. The target lives in
+// an internal package, so spelling it would make the external consumer's
+// generated Go unbuildable.
+func TestModuleInteropNonGenericAliasReexport(t *testing.T) {
+	if testing.Short() {
+		t.Skipf("long test, skipping in short mode")
+	}
+
+	t.Parallel()
+
+	l, dir := moduleLoader(t)
+	src := `package bridge
+ import go "example.test/dependency/style"
+ fn annotated_attr (a: style.Attr) -> style.Attr = a
+ fn new_attr (name: String) -> style.Attr = style.NewAttr name
+ fn target_attr (name: String) -> style.Attr = style.TargetAttr name
+ `
+	gen := compileSource(t, l, src)
+	if !strings.Contains(string(gen), "style.Attr") || strings.Contains(string(gen), "styleattr.Attr") {
+		t.Fatalf("generated source does not keep the non-generic public alias spelling:\n%s", gen)
+	}
+	astFile, typed := compileTypedSource(t, l, src)
+	draft := iface.Draft([]iface.Source{{AST: astFile, Typed: typed}}, nil)
+	if !strings.Contains(string(draft), "style.Attr") || strings.Contains(string(draft), "internal/styleattr") {
+		t.Fatalf("interface draft does not keep the non-generic public alias spelling:\n%s", draft)
+	}
+	test := `package bridge
+ import "testing"
+ func TestNonGenericAliasReexport(t *testing.T) {
+  if annotatedAttr(newAttr("seed"))!=targetAttr("seed") { t.Fatal("alias identity lost") }
  }
  `
 	for name, data := range map[string][]byte{"bridge.go": gen, "bridge_test.go": []byte(test)} {

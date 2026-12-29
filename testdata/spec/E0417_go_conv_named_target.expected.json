@@ -4,7 +4,7 @@
       "kind": "diagnostic",
       "code": "E0417",
       "severity": "error",
-      "message": "integer literal 5000000000 overflows io/fs.FileMode",
+      "message": "integer literal 5000000000 overflows os.FileMode",
       "span": {
         "file": "E0417_go_conv_named_target.gom",
         "start": {
@@ -20,7 +20,7 @@
       },
       "data": {
         "literal": "5000000000",
-        "type": "io/fs.FileMode"
+        "type": "os.FileMode"
       }
     },
     {

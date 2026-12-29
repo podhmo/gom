@@ -4,7 +4,7 @@ package ex
 
 import (
 	rt "github.com/podhmo/gom/rt"
-	fs "io/fs"
+	os "os"
 )
 
 //line go_nil.gom:6
@@ -22,9 +22,9 @@ func sliceNil(_ struct{}) []int64 {
 }
 
 //line go_nil.gom:8
-func dirNil(_ struct{}) fs.DirEntry {
+func dirNil(_ struct{}) os.DirEntry {
 //line go_nil.gom:8
-	return rt.Nil[fs.DirEntry]()
+	return rt.Nil[os.DirEntry]()
 //line go_nil.gom:8
 }
 

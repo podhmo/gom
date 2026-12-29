@@ -214,12 +214,42 @@ func (t *Tuple) String() string {
 // Go is a Go-interop type handle: a type defined by a Go package, such
 // as the named type `time.Duration` or the interface `io.Reader`
 // (docs/spec.md section 8.3). Its identity is Ref plus Args when
-// instantiated. Everything a path+name cannot express (method sets,
-// underlying types, assignability) lives in goimport-side tables keyed
-// on Path+Name, not behind an interface here.
+// instantiated. Spell is an optional public alias re-export used for
+// display and generated code; it never participates in identity.
+// Everything a path+name cannot express (method sets, underlying types,
+// assignability) lives in goimport-side tables keyed on Path+Name, not
+// behind an interface here.
 type Go struct {
-	Ref  NamedRef
-	Args []Type // instantiated arguments for generic Go named types
+	Ref   NamedRef
+	Args  []Type // instantiated arguments for generic Go named types
+	Spell *NamedRef
+}
+
+// EmissionRef returns the package/name generated code and user-facing
+// type display should spell. A public alias re-export can be spellable
+// where its canonical target is not importable, so emission uses Spell
+// when the loader recorded one.
+func (g *Go) EmissionRef() NamedRef {
+	if g.Spell != nil {
+		return *g.Spell
+	}
+	return g.Ref
+}
+
+// WithArgs returns the same Go type handle with different instantiation
+// arguments, preserving the optional emission spelling.
+func (g *Go) WithArgs(args []Type) *Go {
+	n := *g
+	n.Args = args
+	return &n
+}
+
+// WithSpell returns the same Go type handle with a different emission
+// spelling. Identity stays Ref plus Args.
+func (g *Go) WithSpell(spell NamedRef) *Go {
+	n := *g
+	n.Spell = &spell
+	return &n
 }
 
 func (*Go) isType() {}
@@ -335,7 +365,7 @@ func writeTypeN(sb *strings.Builder, t Type, p prec, name func(*Meta) string) {
 		}
 		sb.WriteByte(')')
 	case *Go:
-		sb.WriteString(t.Ref.String())
+		sb.WriteString(t.EmissionRef().String())
 		for _, a := range t.Args {
 			sb.WriteByte(' ')
 			writeTypeN(sb, a, precArg, name)

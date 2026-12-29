@@ -10,7 +10,7 @@ import (
 )
 
 //line iface_pair_views.gom:15
-func pair(n int64) result.Result[option.Option[net.Error], error] {
+func pair(n int64) result.Result[option.Option[goiface.NetError], error] {
 //line iface_pair_views.gom:15
 	v1, err := goiface.NetErr(n)
 //line iface_pair_views.gom:15
@@ -46,7 +46,7 @@ func emptyPair(n int64) result.Result[goiface.Empty, error] {
 }
 
 //line iface_pair_views.gom:32
-func strict(_ struct{}) result.Result[net.Error, error] {
+func strict(_ struct{}) result.Result[goiface.NetError, error] {
 //line iface_pair_views.gom:32
 	v5, err4 := goiface.NetErrNil()
 //line iface_pair_views.gom:32
@@ -61,13 +61,13 @@ func strict(_ struct{}) result.Result[net.Error, error] {
 }
 
 //line iface_pair_views.gom:36
-func strictTry(_ struct{}) result.Result[net.Error, error] {
+func strictTry(_ struct{}) result.Result[goiface.NetError, error] {
 //line iface_pair_views.gom:37
 	v, err5 := goiface.NetErrNil()
 //line iface_pair_views.gom:37
 	if err5 != nil {
 //line iface_pair_views.gom:37
-		return result.Err[net.Error, error](err5)
+		return result.Err[goiface.NetError, error](err5)
 //line iface_pair_views.gom:37
 	}
 //line iface_pair_views.gom:37
@@ -77,7 +77,7 @@ func strictTry(_ struct{}) result.Result[net.Error, error] {
 //line iface_pair_views.gom:37
 	}
 //line iface_pair_views.gom:38
-	return result.Ok[net.Error, error](v)
+	return result.Ok[goiface.NetError, error](v)
 //line iface_pair_views.gom:36
 }
 
@@ -100,13 +100,13 @@ func loneEmpty(filled bool) option.Option[goiface.Empty] {
 }
 
 //line iface_pair_views.gom:52
-func probe(n int64) result.Result[option.Option[net.Error], error] {
+func probe(n int64) result.Result[option.Option[goiface.NetError], error] {
 //line iface_pair_views.gom:53
 	tmp1, err6 := goiface.NetErr(n)
 //line iface_pair_views.gom:53
 	if err6 != nil {
 //line iface_pair_views.gom:53
-		return result.Err[option.Option[net.Error], error](err6)
+		return result.Err[option.Option[goiface.NetError], error](err6)
 //line iface_pair_views.gom:53
 	}
 //line iface_pair_views.gom:53

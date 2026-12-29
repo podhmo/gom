@@ -4,7 +4,7 @@ package ex
 
 import (
 	goiface "github.com/podhmo/gom/testdata/goiface"
-	fs "io/fs"
+	os "os"
 	strconv "strconv"
 	time "time"
 )
@@ -31,9 +31,9 @@ func showScalars(_ struct{}) string {
 //line go_named_scalar_display.gom:14
 func unsignedWrap(_ struct{}) string {
 //line go_named_scalar_display.gom:15
-	x := fs.FileMode(4294967295)
+	x := os.FileMode(4294967295)
 //line go_named_scalar_display.gom:16
-	y := x + fs.FileMode(1)
+	y := x + os.FileMode(1)
 //line go_named_scalar_display.gom:17
 	tmp4 := strconv.FormatUint(uint64(x), 10)
 //line go_named_scalar_display.gom:17

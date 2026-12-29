@@ -670,7 +670,7 @@ func (c *checker) mergeContextualType(original, speculative types.Type, open map
 		if !changed {
 			return o
 		}
-		return &types.Go{Ref: o.Ref, Args: args}
+		return o.WithArgs(args)
 	case *types.Meta:
 		return o
 	case *types.Var:
@@ -806,7 +806,7 @@ func (c *checker) reifyPrefixType(t types.Type, open map[*types.Meta]*types.Meta
 		if !ok {
 			return nil, false
 		}
-		return &types.Go{Ref: t.Ref, Args: args}, true
+		return t.WithArgs(args), true
 	default:
 		panic("unreachable")
 	}
@@ -876,7 +876,7 @@ func (c *checker) clonePrefixType(t types.Type, clones map[*types.Meta]*types.Me
 		if !changed {
 			return t
 		}
-		return &types.Go{Ref: t.Ref, Args: args}
+		return t.WithArgs(args)
 	default:
 		panic("unreachable")
 	}

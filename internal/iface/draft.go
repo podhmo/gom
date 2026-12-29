@@ -1615,9 +1615,10 @@ func (d *drafter) writeT(sb *strings.Builder, t types.Type, p prec) {
 		}
 		sb.WriteByte(')')
 	case *types.Go:
-		sb.WriteString(d.qualifier(t.Ref.Path, true))
+		ref := t.EmissionRef()
+		sb.WriteString(d.qualifier(ref.Path, true))
 		sb.WriteByte('.')
-		sb.WriteString(t.Ref.Name)
+		sb.WriteString(ref.Name)
 		if len(t.Args) > 0 {
 			sb.WriteByte('[')
 			for i, a := range t.Args {

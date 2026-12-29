@@ -376,7 +376,7 @@ func (c *checker) methodCanonicalType(t types.Type) types.Type {
 		for i, a := range t.Args {
 			args[i] = c.methodCanonicalType(a)
 		}
-		return &types.Go{Ref: t.Ref, Args: args}
+		return t.WithArgs(args)
 	case *types.Tuple:
 		elems := make([]types.Type, len(t.Elems))
 		for i, e := range t.Elems {
@@ -563,7 +563,7 @@ func (c *checker) methodEmittedType(t types.Type) types.Type {
 		for i, a := range t.Args {
 			args[i] = c.methodEmittedType(a)
 		}
-		return &types.Go{Ref: t.Ref, Args: args}
+		return t.WithArgs(args)
 	case *types.Tuple:
 		elems := make([]types.Type, len(t.Elems))
 		for i, e := range t.Elems {

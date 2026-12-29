@@ -47,7 +47,7 @@ func (s Subst) Apply(t Type) Type {
 		if !changed {
 			return t
 		}
-		return &Go{Ref: t.Ref, Args: args}
+		return t.WithArgs(args)
 	default:
 		panic("unreachable")
 	}

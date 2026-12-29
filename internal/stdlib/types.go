@@ -275,7 +275,7 @@ func requalify(t types.Type, own map[string]bool, path string) types.Type {
 	case *types.Tuple:
 		return &types.Tuple{Elems: requalifyAll(t.Elems, own, path)}
 	case *types.Go:
-		return &types.Go{Ref: t.Ref, Args: requalifyAll(t.Args, own, path)}
+		return t.WithArgs(requalifyAll(t.Args, own, path))
 	default:
 		panic("unreachable")
 	}

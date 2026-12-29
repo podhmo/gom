@@ -76,6 +76,26 @@ func TestStringForms(t *testing.T) {
 	}
 }
 
+func TestGoAliasSpellIsEmissionOnly(t *testing.T) {
+	target := NamedRef{Path: "internal/example", Name: "Attr"}
+	alias := NamedRef{Path: "example.com/style", Name: "Attr"}
+	plain := &Go{Ref: target}
+	spelled := plain.WithSpell(alias)
+	if !Equal(plain, spelled) {
+		t.Fatal("emission spelling changed Go type identity")
+	}
+	if got := spelled.String(); got != "example.com/style.Attr" {
+		t.Fatalf("String = %q, want alias spelling", got)
+	}
+	instantiated := spelled.WithArgs([]Type{String})
+	if got := instantiated.EmissionRef(); got != alias {
+		t.Fatalf("WithArgs lost emission spelling: %v", got)
+	}
+	if !Equal(plain.WithArgs([]Type{String}), instantiated) {
+		t.Fatal("emission spelling changed instantiated Go type identity")
+	}
+}
+
 func TestEqual(t *testing.T) {
 	cases := []struct {
 		name string
