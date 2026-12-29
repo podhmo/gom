@@ -454,6 +454,7 @@
 | [gomi-positive-only-regeneration](2026-12-17-gomi-positive-only-regeneration.md) | `.gomi` の再生成は既存のインターフェースを尊重する positive-only に寄せる | draft |
 | [ref-as-ptr](2026-12-17-ref-as-ptr.md) | `Ref.as_ptr`: `Ref` から `Ptr` への明示的な共有変換 | 採用 |
 | [export-data-version-diagnostic](2026-12-29-export-data-version-diagnostic.md) | export data version mismatchをE0203診断へ変換する | 採用（wave107 lane L実装、[検証](../sketch/2026-12-29-wave107-lane-l-export-data-diag-verify.md)） |
+| [float32-first-class](2026-12-29-float32-first-class.md) | `Float32`を第一級の固定幅数値型として公開する | 採用（wave108 lane C prototype、[検証](../sketch/2026-12-29-wave108-lane-c-float32-verify.md)） |
 | [go-generic-named-use](2026-12-29-go-generic-named-use.md) | instantiated generic named Go typeとgeneric methodのuse side | 採用（wave107 lane M prototype、[検証](../sketch/2026-12-29-wave107-lane-m-generic-named-use-verify.md)） |
 | [go-int-boundary-type](2026-12-29-go-int-boundary-type.md) | `Go.Int`をboundary-only scalarとして公開する | 採用（wave108 lane B prototype、[検証](../sketch/2026-12-29-wave108-lane-b-go-int-constraint-verify.md)） |
 | [go-typeparam-union-constraint](2026-12-29-go-typeparam-union-constraint.md) | type parameterを含むunion constraintの限定評価 | 採用（wave108 lane A prototype、[検証](../sketch/2026-12-29-wave108-lane-a-typeparam-union-verify.md)） |

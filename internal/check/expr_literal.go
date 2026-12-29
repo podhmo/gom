@@ -339,7 +339,7 @@ func (c *checker) goOriginType(t types.Type) bool {
 		if (t.Name == "Ptr" || t.Name == "Chan" || t.Name == "RecvChan" || t.Name == "SendChan") && len(t.Args) == 1 {
 			return c.goOriginType(t.Args[0])
 		}
-		return c.isBuiltinCon(t, "Int") || c.isBuiltinCon(t, "Int32") || c.isBuiltinCon(t, "Uint") || c.isBuiltinCon(t, "Float") || c.isBuiltinCon(t, "Bool") || c.isBuiltinCon(t, "String") || c.isBuiltinCon(t, "Char") || c.isBuiltinCon(t, "Byte") || c.isBuiltinCon(t, "GoError")
+		return c.isBuiltinCon(t, "Int") || c.isBuiltinCon(t, "Int32") || c.isBuiltinCon(t, "Uint") || c.isBuiltinCon(t, "Float") || c.isBuiltinCon(t, "Float32") || c.isBuiltinCon(t, "Bool") || c.isBuiltinCon(t, "String") || c.isBuiltinCon(t, "Char") || c.isBuiltinCon(t, "Byte") || c.isBuiltinCon(t, "GoError")
 	case *types.Func, *types.Var, *types.Tuple, *types.Meta:
 		return false
 	default:

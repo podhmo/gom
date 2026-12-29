@@ -137,6 +137,12 @@ func (g *gen) lit(l *core.Lit) ast.Expr {
 		}
 	case syntax.LitFloat:
 		x = &ast.BasicLit{Kind: token.FLOAT, Value: l.Text}
+		// An untyped float constant defaults to float64 in a
+		// short-variable binding, losing the checked width. Materialize
+		// Float32 explicitly; Float already shares Go's default.
+		if con, ok := types.Chase(l.Type()).(*types.Con); ok && con.Qual == "" && con.Name == "Float32" && !g.localT[con.Name] {
+			return &ast.CallExpr{Fun: g.goType(l.Type()), Args: []ast.Expr{x}}
+		}
 	case syntax.LitStr:
 		x = &ast.BasicLit{Kind: token.STRING, Value: literalText(l.Kind, l.Text)}
 	case syntax.LitChar:
@@ -522,12 +528,18 @@ func (g *gen) display(c *core.CallBuiltin) ast.Expr {
 		case "Uint", "Uint64":
 			return &ast.CallExpr{Fun: ast.NewIdent(g.pkgQual("strconv") + "FormatUint"),
 				Args: []ast.Expr{x, &ast.BasicLit{Kind: token.INT, Value: "10"}}}
-		case "Float":
+		case "Float", "Float32":
+			bitSize := "64"
+			fx := x
+			if con.Name == "Float32" {
+				bitSize = "32"
+				fx = &ast.CallExpr{Fun: ast.NewIdent("float64"), Args: []ast.Expr{x}}
+			}
 			return &ast.CallExpr{Fun: ast.NewIdent(g.pkgQual("strconv") + "FormatFloat"),
-				Args: []ast.Expr{x,
+				Args: []ast.Expr{fx,
 					&ast.BasicLit{Kind: token.CHAR, Value: `'g'`},
 					&ast.BasicLit{Kind: token.INT, Value: "-1"},
-					&ast.BasicLit{Kind: token.INT, Value: "64"}}}
+					&ast.BasicLit{Kind: token.INT, Value: bitSize}}}
 		case "Char":
 			return &ast.CallExpr{Fun: ast.NewIdent("string"), Args: []ast.Expr{x}}
 		}

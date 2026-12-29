@@ -893,7 +893,7 @@ func builtinConKind(name string) conKind {
 		return conUint64
 	case "Byte":
 		return conSimple
-	case "Float":
+	case "Float", "Float32":
 		return conSimple
 	case "Char":
 		return conSimple
@@ -1010,13 +1010,14 @@ func (g *gen) intLitConv(t types.Type, x core.Expr) string {
 	return ""
 }
 
-// floatTyped reports whether t is the builtin Float constructor —
-// the check that lets lit() materialize `float64(...)` around an
-// integer-spelled literal. A file-local `type Float` ADT shadows
-// the builtin name and cannot type a numeric literal anyway.
+// floatTyped reports whether t is a builtin float constructor —
+// the check that lets lit() materialize `float64(...)` or
+// `float32(...)` around an integer-spelled literal. A file-local
+// `type Float`/`type Float32` ADT shadows the builtin name and
+// cannot type a numeric literal anyway.
 func (g *gen) floatTyped(t types.Type) bool {
 	c, ok := types.Chase(t).(*types.Con)
-	return ok && c.Qual == "" && c.Name == "Float" && !g.localT[c.Name]
+	return ok && c.Qual == "" && (c.Name == "Float" || c.Name == "Float32") && !g.localT[c.Name]
 }
 
 // untypedConst reports whether a core expr emits as a Go untyped
@@ -1063,6 +1064,8 @@ func simpleBuiltinName(name string) string {
 		return "byte"
 	case "Float":
 		return "float64"
+	case "Float32":
+		return "float32"
 	case "Char":
 		return "rune"
 	case "String":

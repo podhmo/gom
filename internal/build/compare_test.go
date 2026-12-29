@@ -95,6 +95,58 @@ fn main () -> Unit = { ignore (fmt.Println (answer ())); () }
 		want: "same",
 	},
 	{
+		// wave108 lane C: the builtin Float32 keeps the same width
+		// semantics named float32 underlyings already had. Literal
+		// construction rounds once at width 32.
+		name: "float32_builtin_literal_rounding",
+		src: `package main
+
+import go "fmt"
+
+fn answer () -> String = {
+  let a : Float32 = 16777217.0
+  let b : Float32 = 16777216.0
+  if a == b { "same" } else { "diff" }
+}
+fn main () -> Unit = { ignore (fmt.Println (answer ())); () }
+`,
+		want: "same",
+	},
+	{
+		// wave108 lane C: width-32 arithmetic absorbs the small addend
+		// in eval exactly like compiled float32 arithmetic.
+		name: "float32_builtin_arithmetic",
+		src: `package main
+
+import go "fmt"
+
+fn answer () -> String = {
+  let a : Float32 = 16777216.0
+  let b : Float32 = 1.0
+  let c = a + b
+  if c == a { "absorbed" } else { "kept" }
+}
+fn main () -> Unit = { ignore (fmt.Println (answer ())); () }
+`,
+		want: "absorbed",
+	},
+	{
+		// wave108 lane C: display uses the width-32 spelling, not the
+		// float64 expansion of the canonical image.
+		name: "float32_builtin_display",
+		src: `package main
+
+import go "fmt"
+
+fn answer () -> String = {
+  let x : Float32 = 16777217.0
+  "${x}"
+}
+fn main () -> Unit = { ignore (fmt.Println (answer ())); () }
+`,
+		want: "1.6777216e+07",
+	},
+	{
 		// wave99 lane E: a named Go basic type compares by native == in
 		// compiled code. The answers are the same scalar reading eval and
 		// rt.Equal already had: equal and unequal integers, and IEEE NaN
@@ -618,6 +670,29 @@ import go "github.com/podhmo/gom/testdata/goiface"
 fn answer () -> String = {
   let f : goiface.SmallRatio = 16777217.0
   let g : goiface.SmallRatio = 16777216.0
+  let x : Go.Any = f
+  let y : Go.Any = 16777216.0
+  let z : Go.Any = g
+  let a : Go.Any = 16777216.0
+  let b : Go.Any = 16777216.0
+  "${x == y}:${x == z}:${a == b}"
+}
+fn main () -> Unit = { ignore (fmt.Println (answer ())); () }
+`,
+		want: "false:true:true",
+	},
+	{
+		// wave108 lane C: builtin Float32 boxes with dynamic type
+		// float32. Cross-width Go.Any comparisons stay distinct even
+		// when the width-32 literals round to the same float32 image.
+		name: "float32_builtin_boxed_any_dynamic_width",
+		src: `package main
+
+import go "fmt"
+
+fn answer () -> String = {
+  let f : Float32 = 16777217.0
+  let g : Float32 = 16777216.0
   let x : Go.Any = f
   let y : Go.Any = 16777216.0
   let z : Go.Any = g

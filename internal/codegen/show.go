@@ -90,11 +90,17 @@ func (g *gen) showScalar(name string, x ast.Expr) ast.Expr {
 			&ast.BasicLit{Kind: token.INT, Value: "10"})
 	case "Uint", "Uint64":
 		return sv("FormatUint", x, &ast.BasicLit{Kind: token.INT, Value: "10"})
-	case "Float":
-		return sv("FormatFloat", x,
+	case "Float", "Float32":
+		bitSize := "64"
+		fx := x
+		if name == "Float32" {
+			bitSize = "32"
+			fx = conv("float64")
+		}
+		return sv("FormatFloat", fx,
 			&ast.BasicLit{Kind: token.CHAR, Value: `'g'`},
 			&ast.BasicLit{Kind: token.INT, Value: "-1"},
-			&ast.BasicLit{Kind: token.INT, Value: "64"})
+			&ast.BasicLit{Kind: token.INT, Value: bitSize})
 	case "Char":
 		return sv("QuoteRune", x)
 	default:

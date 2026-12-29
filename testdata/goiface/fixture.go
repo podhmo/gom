@@ -114,12 +114,11 @@ func Clamp64[T ~int64](x, lo, hi T) T {
 	return x
 }
 
-// NumberValue is the mygo style.NumberValue shape reduced to the
-// exact numeric terms this compiler can represent before float32
-// support: raw Go int and float64. Number and WideNumber keep the
-// raw int / int64 constraint distinction visible at type arguments.
+// NumberValue is the scalar half of mygo style.NumberValue: raw Go
+// int, float32, and float64. Number and WideNumber keep the raw int /
+// int64 constraint distinction visible at type arguments.
 type NumberValue interface {
-	int | float64
+	int | float32 | float64
 }
 
 func Number[V NumberValue](v V) V { return v }
@@ -129,6 +128,18 @@ type WideNumberValue interface {
 }
 
 func WideNumber[V WideNumberValue](v V) V { return v }
+
+// Pad32 is the float32 variadic shape of mygo style.Padding reduced
+// to the concrete parameter type. Half32 exercises result and
+// parameter positions without a variadic pack.
+func Pad32(v float32, more ...float32) float32 {
+	for _, x := range more {
+		v += x
+	}
+	return v
+}
+
+func Half32(v float32) float32 { return v / 2 }
 
 // Choose's `int64 | string` union is all exact terms — a defined type
 // `type D int64` satisfies none of them (the emitted argument is

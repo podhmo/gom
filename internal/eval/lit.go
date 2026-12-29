@@ -9,16 +9,16 @@ import (
 	"github.com/podhmo/gom/internal/types"
 )
 
-// isFloatCon reports whether t is the builtin Float constructor —
-// a numeric literal can never carry a file-local `type Float` ADT,
-// so the unqualified name check suffices here.
+// isFloatCon reports whether t is a builtin float constructor —
+// a numeric literal can never carry a file-local `type Float` or
+// `type Float32` ADT, so the unqualified name check suffices here.
 func isFloatCon(t types.Type) bool {
 	c, ok := types.Chase(t).(*types.Con)
-	return ok && c.Qual == "" && c.Name == "Float"
+	return ok && c.Qual == "" && (c.Name == "Float" || c.Name == "Float32")
 }
 
 // floatBackedField reports whether a declared field type emits as
-// the builtin float64 — unlike isFloatCon the name alone is not
+// a builtin float — unlike isFloatCon the name alone is not
 // enough: a file-local `type Float = {v: Int}` shadows the builtin
 // name, so the check peels the declared type through the record
 // registry until it reaches a non-record constructor. The builtin
@@ -27,7 +27,7 @@ func isFloatCon(t types.Type) bool {
 // importing package declares its own `type Float`.
 func (e *interp) floatBackedField(t types.Type) bool {
 	for i := 0; i < 64; i++ { // bound against a pathological cycle
-		if t == types.Float {
+		if t == types.Float || t == types.Float32 {
 			return true
 		}
 		c, ok := types.Chase(t).(*types.Con)
@@ -38,14 +38,15 @@ func (e *interp) floatBackedField(t types.Type) bool {
 			t = ri.fields[0].typ
 			continue
 		}
-		return c.Qual == "" && c.Name == "Float"
+		return c.Qual == "" && (c.Name == "Float" || c.Name == "Float32")
 	}
 	return false
 }
 
 // floatKindOf reports whether a type computes in a float machine
 // type at all, and at which width: the builtin Float is (64, true),
-// a one-field declared record peels like codegen's defined-type
+// builtin Float32 is (32, true), a one-field declared record peels
+// like codegen's defined-type
 // chain, and a named Go type answers through the width oracle —
 // a float32 underlying is (32, true), float64 (64, true). Anything
 // else is (64, false): not a float position.
@@ -53,6 +54,9 @@ func (e *interp) floatKindOf(t types.Type) (int, bool) {
 	for i := 0; i < 64; i++ { // bound against a pathological cycle
 		if t == types.Float {
 			return 64, true
+		}
+		if t == types.Float32 {
+			return 32, true
 		}
 		c, ok := types.Chase(t).(*types.Con)
 		if ok {
@@ -62,6 +66,9 @@ func (e *interp) floatKindOf(t types.Type) (int, bool) {
 			}
 			if c.Qual == "" && c.Name == "Float" && !e.localT["Float"] {
 				return 64, true
+			}
+			if c.Qual == "" && c.Name == "Float32" && !e.localT["Float32"] {
+				return 32, true
 			}
 		}
 		if e.floatWidthOracle != nil {

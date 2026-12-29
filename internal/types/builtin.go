@@ -7,16 +7,17 @@ import "fmt"
 // &Con{Name: "Int"} from anywhere equals Int. They all live in the
 // builtin scope, i.e. Qual == "" (see Con).
 var (
-	Unit   Type = &Con{Name: "Unit"}
-	Bool   Type = &Con{Name: "Bool"}
-	Int    Type = &Con{Name: "Int"}
-	Int32  Type = &Con{Name: "Int32"}
-	Int64  Type = &Con{Name: "Int64"}
-	Uint   Type = &Con{Name: "Uint"}
-	Uint64 Type = &Con{Name: "Uint64"}
-	Float  Type = &Con{Name: "Float"}
-	Char   Type = &Con{Name: "Char"}
-	String Type = &Con{Name: "String"}
+	Unit    Type = &Con{Name: "Unit"}
+	Bool    Type = &Con{Name: "Bool"}
+	Int     Type = &Con{Name: "Int"}
+	Int32   Type = &Con{Name: "Int32"}
+	Int64   Type = &Con{Name: "Int64"}
+	Uint    Type = &Con{Name: "Uint"}
+	Uint64  Type = &Con{Name: "Uint64"}
+	Float   Type = &Con{Name: "Float"}
+	Float32 Type = &Con{Name: "Float32"}
+	Char    Type = &Con{Name: "Char"}
+	String  Type = &Con{Name: "String"}
 
 	// Byte is Go's `byte` (`uint8`) — a boundary type for byte
 	// slices (`List Byte` = `[]byte`). It has no literals or

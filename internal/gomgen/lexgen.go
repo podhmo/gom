@@ -79,7 +79,7 @@ var uidentPool = []string{
 // builtins, plus the generic ones whose bare use fails at arity
 // rather than at lookup (a different, also welcome near-miss).
 var builtinTypes = []string{
-	"Int", "Float", "Bool", "String", "Char",
+	"Int", "Float", "Float32", "Bool", "String", "Char",
 	"List", "Option", "Result", "Task", "Chan", "GoError",
 }
 

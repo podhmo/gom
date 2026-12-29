@@ -487,8 +487,8 @@ func (c *checker) constFold(e Expr) (constant.Value, bool) {
 	}
 }
 
-// foldFloat evaluates a Float-typed constant expression in the
-// float64 domain — the semantics the emitted Go computes in, where
+// foldFloat evaluates a floating-point constant expression in the
+// machine float domain — the semantics the emitted Go computes in, where
 // every operation rounds — so a divisor folded for a numeric
 // conversion cannot mint a false zero from exact arithmetic
 // (`Go.conv 0.999999999999999999 : Int` converts a float64 that
@@ -566,9 +566,9 @@ func (c *checker) foldFloat(e Expr) (float64, bool) {
 					return 0, false
 				}
 			}
-			// The conversion itself narrows: `Go.conv f : Go.float32`
+			// The conversion itself narrows: `Go.conv f : Float32`
 			// rounds to float32 precision — f64-only folding of
-			// `Go.conv 0.999999999 : Go.float32` would mint a false
+			// `Go.conv 0.999999999 : Float32` would mint a false
 			// zero where Go yields 1.0.
 			return c.narrowFloat(fv, e.Type()), true
 		}
@@ -592,8 +592,8 @@ func (c *checker) foldFloat(e Expr) (float64, bool) {
 }
 
 // floatKindOf reports whether a conversion target or operand
-// lives in the float64 domain — builtin Float, a defined type
-// emitting as a Go float (`type Score = {v: Float}` →
+// lives in a machine float domain — builtin Float/Float32, a defined
+// type emitting as a Go float (`type Score = {v: Float}` →
 // `type Score float64`), or a named Go float type.
 func (c *checker) floatKindOf(t types.Type) bool {
 	dt := c.definedUnderlying(types.Chase(t))
@@ -606,6 +606,9 @@ func (c *checker) floatKindOf(t types.Type) bool {
 // type) keeps float32 rounding, everything else stays float64.
 func (c *checker) narrowFloat(v float64, t types.Type) float64 {
 	dt := c.definedUnderlying(types.Chase(t))
+	if con, ok := types.Chase(dt).(*types.Con); ok && con.Qual == "" && con.Name == "Float32" {
+		return float64(float32(v))
+	}
 	if gk, ok := c.namedBasicKind(dt); ok && gk == gotypes.Float32 {
 		return float64(float32(v))
 	}
