@@ -219,7 +219,7 @@ func (c *checker) checkApply(e *syntax.Apply, want types.Type) Expr {
 	if goCall {
 		sig, _ := c.sigOf(callee, e.Sp)
 		arity := c.declArity(sig, len(params))
-		return c.checkGoApply(e, fn, callee, params, ret, sig.Variadic, arity)
+		return c.checkGoApply(e, fn, callee, params, ret, sig.Variadic, arity, sig)
 	}
 	arity := len(params)
 	if callee != nil {
@@ -1565,13 +1565,14 @@ func normalizeMapping(m []int) []int {
 // parameter must be supplied — a labeled one left unfilled is E0404 —
 // except a `_` placeholder, which turns the call into a one-argument
 // function (the "cute" partial application of spec section 8.2).
-func (c *checker) checkGoApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol, params []types.FuncParam, ret types.Type, variadic bool, declArity int) Expr {
+func (c *checker) checkGoApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol, params []types.FuncParam, ret types.Type, variadic bool, declArity int, sig Signature) Expr {
 	if declArity > len(params) {
 		declArity = len(params)
 	}
 	goParams := params[:declArity]
 	arity := declArity
 	variadic = variadic && arity > 0
+	targs := targsOf(fn)
 
 	// Unpack the surface argument form into the Go argument list;
 	// labels may arrive on the top-level arguments.
@@ -1617,6 +1618,7 @@ func (c *checker) checkGoApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol,
 		gargs = append(gargs, garg{label: label, labelSp: lsp, sp: a.Sp, x: v, spread: a.Spread})
 	}
 
+	c.inferGoUnionTypeArgs(sig, targs, e.Sp)
 	used := make([]bool, arity)
 	posIdx := 0
 	tooMany := 0
@@ -1736,9 +1738,12 @@ func (c *checker) checkGoApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol,
 			panic("unreachable")
 		}
 		undo()
+		c.inferGoUnionTypeArgs(sig, targs, g.sp)
 		out.Args = append(out.Args, Arg{Label: g.label, LabelSp: g.labelSp, Value: argExpr})
 		mapping = append(mapping, pi)
 	}
+
+	c.inferGoUnionTypeArgs(sig, targs, e.Sp)
 
 	// Saturation check: unfilled unlabeled params join a single arity
 	// diagnostic; unfilled labeled params report E0404 each — a Go
@@ -1830,6 +1835,141 @@ func (c *checker) checkGoApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol,
 		panic(fmt.Sprintf("check: invalid CallInfo for %T: %v", e.Fn, err))
 	}
 	return out
+}
+
+// inferGoUnionTypeArgs performs the narrow forward inference admitted for
+// exact type-parameter union constraints (spec section 8.5). Once the
+// constrained argument itself is concrete — `V` in `ui.For` — a union whose
+// terms all mention callee type parameters can determine the referenced type
+// arguments structurally (`*Signal[[]T]` determines `T`). The propagation is
+// deliberately conservative: a concrete alternative term, an approximate
+// term, an unmapped term, an ambiguous match, or a partially unsolved actual
+// type disables it. Final constraint membership is still validated by
+// validateGoGenerics; this step only feeds sibling parameter expectations
+// early enough for `Go.funcN` inline callbacks.
+func (c *checker) inferGoUnionTypeArgs(sig Signature, targs []types.Type, sp diag.Span) {
+	if len(sig.GoConstraints) == 0 || len(targs) == 0 {
+		return
+	}
+	src, ok := c.src.(GoConstraintTermSource)
+	if !ok {
+		return
+	}
+	openArgs := map[*types.Meta]bool{}
+	for _, arg := range targs {
+		if m, ok := types.Chase(arg).(*types.Meta); ok {
+			openArgs[m] = true
+		}
+	}
+	for i, gc := range sig.GoConstraints {
+		if gc.Kind != GoConstraintUnion || len(gc.TypeParamRefs) == 0 || len(gc.Terms) == 0 || i >= len(targs) {
+			continue
+		}
+		actual := types.Chase(targs[i])
+		if _, open := actual.(*types.Meta); open || hasUnsolvedMeta(actual) {
+			continue
+		}
+		var matches []map[*types.Meta]types.Type
+		admit := true
+		for _, tm := range gc.Terms {
+			if tm.Approx {
+				admit = false
+				break
+			}
+			pattern, typeParam, ok := src.GoConstraintTermType(targs, tm)
+			if !ok || !typeParam {
+				admit = false
+				break
+			}
+			binding := map[*types.Meta]types.Type{}
+			if matchGoUnionTerm(pattern, actual, openArgs, binding) {
+				matches = append(matches, binding)
+			}
+		}
+		if !admit || len(matches) != 1 {
+			continue
+		}
+		for m, t := range matches[0] {
+			if _, open := types.Chase(m).(*types.Meta); open {
+				c.bind(m, t, sp)
+			}
+		}
+	}
+}
+
+// matchGoUnionTerm structurally matches an exact union-term pattern against
+// a concrete type argument. Open metas in the pattern are the callee type
+// arguments still to solve; every other part must keep exact Gom type
+// identity. Repeated occurrences of one meta must agree.
+func matchGoUnionTerm(pattern, actual types.Type, openArgs map[*types.Meta]bool, binding map[*types.Meta]types.Type) bool {
+	p, a := types.Chase(pattern), types.Chase(actual)
+	if pm, ok := p.(*types.Meta); ok {
+		if !openArgs[pm] {
+			return false
+		}
+		if prev, ok := binding[pm]; ok {
+			return types.Equal(prev, a)
+		}
+		binding[pm] = a
+		return true
+	}
+	switch p := p.(type) {
+	case *types.Var:
+		return types.Equal(p, a)
+	case *types.Con:
+		q, ok := a.(*types.Con)
+		if !ok || p.Qual != q.Qual || p.Name != q.Name || len(p.Args) != len(q.Args) {
+			return false
+		}
+		for i := range p.Args {
+			if !matchGoUnionTerm(p.Args[i], q.Args[i], openArgs, binding) {
+				return false
+			}
+		}
+		return true
+	case *types.Go:
+		q, ok := a.(*types.Go)
+		if !ok || p.Ref != q.Ref || len(p.Args) != len(q.Args) {
+			return false
+		}
+		for i := range p.Args {
+			if !matchGoUnionTerm(p.Args[i], q.Args[i], openArgs, binding) {
+				return false
+			}
+		}
+		return true
+	case *types.Tuple:
+		q, ok := a.(*types.Tuple)
+		if !ok || len(p.Elems) != len(q.Elems) {
+			return false
+		}
+		for i := range p.Elems {
+			if !matchGoUnionTerm(p.Elems[i], q.Elems[i], openArgs, binding) {
+				return false
+			}
+		}
+		return true
+	case *types.Func:
+		q, ok := a.(*types.Func)
+		if !ok {
+			return false
+		}
+		pp, pr := flattenFunc(p)
+		qp, qr := flattenFunc(q)
+		if len(pp) != len(qp) {
+			return false
+		}
+		for i := range pp {
+			if pp[i].Label != qp[i].Label || !matchGoUnionTerm(pp[i].Type, qp[i].Type, openArgs, binding) {
+				return false
+			}
+		}
+		return matchGoUnionTerm(pr, qr, openArgs, binding)
+	case *types.Meta:
+		return false
+	default:
+		panic("unreachable")
+	}
 }
 
 // sliceElemOf returns the element type of the declared variadic

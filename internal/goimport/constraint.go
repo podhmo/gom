@@ -137,6 +137,22 @@ func (l *Loader) GoSatisfies(targs []gt.Type, i int, c check.GoConstraint) check
 	}
 }
 
+// GoConstraintTermType implements check.GoConstraintTermSource. The
+// checker uses the Gom-space spelling only for the narrow exact-union
+// forward inference; final membership validation still uses GoSatisfies.
+func (l *Loader) GoConstraintTermType(targs []gt.Type, term check.GoUnionTerm) (gt.Type, bool, bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	refs := map[types.Object]int{}
+	collectTypeParamObjects(term.Type, refs)
+	if len(refs) == 0 {
+		out, reason := l.mapType(term.Type, true, false)
+		return out, false, reason == ""
+	}
+	out, ok := l.typeParamTermGomType(term.Type, targs)
+	return out, true, ok
+}
+
 // typeParamTermGoType substitutes the call's solved type arguments
 // into an exact union term and reconstructs the corresponding
 // go/types identity. Only the admitted slice/pointer/signature/named
