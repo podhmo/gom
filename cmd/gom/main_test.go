@@ -1,6 +1,9 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -206,6 +209,132 @@ func TestGuideListsPrintsAndCopiesEmbeddedFiles(t *testing.T) {
 	}
 }
 
+func TestGuideUpdateModeUsesGeneratedCopyManifest(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	rel := "idiomatic-gom/SKILL.md"
+	dst := filepath.Join(root, filepath.FromSlash(rel))
+	manifestPath := filepath.Join(root, ".gom-guide-manifest.json")
+
+	code, _, errout := invoke("guide", "-o", root, rel)
+	if code != 0 {
+		t.Fatalf("initial gom guide -o exit %d stderr %q", code, errout)
+	}
+	current, err := os.ReadFile(dst)
+	if err != nil {
+		t.Fatalf("read initial guide copy: %v", err)
+	}
+	if _, err := os.Stat(manifestPath); err != nil {
+		t.Fatalf("initial copy did not write generated-copy manifest: %v", err)
+	}
+
+	// A legacy copy predating the manifest is indistinguishable from a user
+	// edit, so plain --update must protect it.
+	if err := os.Remove(manifestPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dst, []byte("legacy generated copy"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, _, errout = invoke("guide", "-o", root, "--update", rel)
+	if code != 2 || !strings.Contains(errout, "generated-copy manifest") {
+		t.Fatalf("unmanifested update = exit %d stderr %q", code, errout)
+	}
+	if b, _ := os.ReadFile(dst); string(b) != "legacy generated copy" {
+		t.Fatalf("unmanifested destination was overwritten: %q", b)
+	}
+
+	// Adoption is the explicit one-time migration for such a legacy generated
+	// copy. Once adopted, later updates are manifest-checked.
+	code, _, errout = invoke("guide", "-o", root, "--update", "--adopt", rel)
+	if code != 0 {
+		t.Fatalf("adopting update exit %d stderr %q", code, errout)
+	}
+	if b, _ := os.ReadFile(dst); string(b) != string(current) {
+		t.Fatalf("adopting update did not install embedded guide: %q", b)
+	}
+
+	if err := os.WriteFile(dst, []byte("user edit"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, _, errout = invoke("guide", "-o", root, "--update", rel)
+	if code != 2 || !strings.Contains(errout, "generated-copy manifest") {
+		t.Fatalf("edited update = exit %d stderr %q", code, errout)
+	}
+	if b, _ := os.ReadFile(dst); string(b) != "user edit" {
+		t.Fatalf("edited destination was overwritten: %q", b)
+	}
+
+	// Simulate an older generated copy: the bytes differ from this toolchain,
+	// but the manifest says exactly those bytes were previously generated.
+	old := []byte("older generated copy")
+	if err := os.WriteFile(dst, old, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	manifestBytes, err := os.ReadFile(manifestPath)
+	if err != nil {
+		t.Fatalf("read generated-copy manifest: %v", err)
+	}
+	var manifest struct {
+		Version int `json:"version"`
+		Files   map[string]struct {
+			SHA256 string `json:"sha256"`
+		} `json:"files"`
+	}
+	if err := json.Unmarshal(manifestBytes, &manifest); err != nil {
+		t.Fatalf("parse generated-copy manifest: %v", err)
+	}
+	entry, ok := manifest.Files[rel]
+	if !ok {
+		t.Fatalf("manifest lacks %q: %s", rel, manifestBytes)
+	}
+	sum := sha256.Sum256(old)
+	entry.SHA256 = hex.EncodeToString(sum[:])
+	manifest.Files[rel] = entry
+	manifestBytes, err = json.Marshal(manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(manifestPath, manifestBytes, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	code, _, errout = invoke("guide", "-o", root, "--update", rel)
+	if code != 0 {
+		t.Fatalf("manifested update exit %d stderr %q", code, errout)
+	}
+	if b, _ := os.ReadFile(dst); string(b) != string(current) {
+		t.Fatalf("manifested update did not install embedded guide: %q", b)
+	}
+
+	code, _, errout = invoke("guide", "-o", root, "--adopt", rel)
+	if code != 2 || !strings.Contains(errout, "--adopt requires --update") {
+		t.Fatalf("adopt without update = exit %d stderr %q", code, errout)
+	}
+}
+
+func TestGuideCopyRefusesSymlinkedManifest(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	outside := t.TempDir()
+	target := filepath.Join(outside, "manifest.json")
+	if err := os.WriteFile(target, []byte(`{"version":1,"files":{}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, filepath.Join(root, ".gom-guide-manifest.json")); err != nil {
+		t.Skipf("symlink unsupported: %v", err)
+	}
+	code, _, errout := invoke("guide", "-o", root, "idiomatic-gom/SKILL.md")
+	if code != 2 || !strings.Contains(errout, "symlinked generated-copy manifest") {
+		t.Fatalf("symlinked manifest copy = exit %d stderr %q", code, errout)
+	}
+	if b, _ := os.ReadFile(target); string(b) != `{"version":1,"files":{}}` {
+		t.Fatalf("symlinked manifest target was rewritten: %q", b)
+	}
+}
+
 func TestGuideCopyRefusesSymlinkedDestination(t *testing.T) {
 	t.Parallel()
 
@@ -217,6 +346,10 @@ func TestGuideCopyRefusesSymlinkedDestination(t *testing.T) {
 	code, _, errout := invoke("guide", "-o", root, "gom-agent-guide/SKILL.md")
 	if code != 2 || !strings.Contains(errout, "symlinked directory") {
 		t.Fatalf("symlinked copy = exit %d stderr %q", code, errout)
+	}
+	code, _, errout = invoke("guide", "-o", root, "--update", "--adopt", "gom-agent-guide/SKILL.md")
+	if code != 2 || !strings.Contains(errout, "symlinked directory") {
+		t.Fatalf("adopting symlinked copy = exit %d stderr %q", code, errout)
 	}
 	if _, err := os.Stat(filepath.Join(outside, "SKILL.md")); !os.IsNotExist(err) {
 		t.Fatalf("write escaped through symlink: %v", err)
