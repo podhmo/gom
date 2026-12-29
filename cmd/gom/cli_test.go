@@ -6322,6 +6322,42 @@ fn answer () -> Int
 	}
 }
 
+func TestInfoCarriesOracleOnlyMethodDirective(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Handler = { tag: String }
+
+@method(ServeHTTP)
+fn (h: Handler) serve_http (w: Int) -> Unit = ()
+`,
+		"lib/lib.gomi": `package lib
+
+type Handler = { tag: String }
+
+//gom:oracle-only serve_http
+@method(ServeHTTP)
+fn (h: Handler) serve_http (w: Int) -> Unit
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(b)
+	directive := strings.Index(text, "//gom:oracle-only serve_http")
+	method := strings.Index(text, "@method(ServeHTTP)")
+	if directive < 0 || method < 0 || directive > method {
+		t.Errorf("regenerated draft did not keep oracle-only before @method:\n%s", text)
+	}
+}
+
 func TestInfoCarriesUnknownDirectivesVerbatim(t *testing.T) {
 	t.Parallel()
 

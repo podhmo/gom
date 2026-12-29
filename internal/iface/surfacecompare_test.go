@@ -73,11 +73,16 @@ fn pure (x: Int) -> Int
 
 //gom:noescape call 0
 fn call (f: Unit -> Unit) -> Unit
+
+//gom:oracle-only serve
+@method
+fn (h: Handler) serve () -> Unit
 `)
 	diffs := MetadataDifferences(before, after)
 	want := map[string]string{
-		"pure": "result_notaint_contract_changed",
-		"call": "noescape_contract_changed",
+		"pure":  "result_notaint_contract_changed",
+		"call":  "noescape_contract_changed",
+		"serve": "method_oracle_contract_changed",
 	}
 	if len(diffs) != len(want) {
 		t.Fatalf("metadata differences = %#v", diffs)

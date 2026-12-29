@@ -23,6 +23,32 @@ func MetadataDifferences(before, after []byte) []SurfaceDifference {
 	var out []SurfaceDifference
 	out = append(out, indexDirectiveDifferences("noescape_contract_changed", ScanNoescape(before), ScanNoescape(after))...)
 	out = append(out, indexDirectiveDifferences("result_notaint_contract_changed", ScanNotaint(before), ScanNotaint(after))...)
+	out = append(out, nameDirectiveDifferences("method_oracle_contract_changed", ScanOracleOnly(before), ScanOracleOnly(after))...)
+	return out
+}
+
+func nameDirectiveDifferences(reason string, before, after []string) []SurfaceDifference {
+	beforeSet := map[string]bool{}
+	for _, name := range before {
+		beforeSet[name] = true
+	}
+	afterSet := map[string]bool{}
+	for _, name := range after {
+		afterSet[name] = true
+	}
+	names := map[string]bool{}
+	for name := range beforeSet {
+		names[name] = true
+	}
+	for name := range afterSet {
+		names[name] = true
+	}
+	var out []SurfaceDifference
+	for _, name := range slices.Sorted(maps.Keys(names)) {
+		if beforeSet[name] != afterSet[name] {
+			out = append(out, SurfaceDifference{Member: name, Reason: reason})
+		}
+	}
 	return out
 }
 
