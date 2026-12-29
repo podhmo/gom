@@ -865,9 +865,13 @@ func (l *Loader) namedType(t *types.Named, goView, assignable bool) (gt.Type, st
 	}
 	ref := gt.NamedRef{Path: obj.Pkg().Path(), Name: obj.Name()}
 	var spell *gt.NamedRef
-	if alias, ok := l.aliases[ref]; ok {
-		l.named[alias] = t.Origin()
-		spell = &alias
+	var spellLookup func(gt.NamedRef) (gt.NamedRef, bool)
+	if targetNeedsPublicAlias(t) {
+		spellLookup = l.spellLookup
+		if alias, ok := l.aliasSnapshot()[ref]; ok {
+			l.named[alias] = t.Origin()
+			spell = &alias
+		}
 	}
 	// Register even a generic origin before rejecting the public mapping:
 	// the boundary oracle can then answer internal/future instantiated
@@ -875,7 +879,7 @@ func (l *Loader) namedType(t *types.Named, goView, assignable bool) (gt.Type, st
 	// of generic named types themselves.
 	l.named[ref] = t.Origin()
 	goRef := func(args []gt.Type) gt.Type {
-		return &gt.Go{Ref: ref, Args: args, Spell: spell}
+		return &gt.Go{Ref: ref, Args: args, Spell: spell, SpellLookup: spellLookup}
 	}
 	if t.TypeArgs().Len() > 0 {
 		args := make([]gt.Type, t.TypeArgs().Len())
@@ -1004,6 +1008,23 @@ func (l *Loader) aliasType(t *types.Alias, goView, assignable bool) (gt.Type, st
 	return goRef(args), ""
 }
 
+// aliasSnapshot returns the current copy-on-write public alias table.
+func (l *Loader) aliasSnapshot() map[gt.NamedRef]gt.NamedRef {
+	if p := l.aliases.Load(); p != nil {
+		return *p
+	}
+	return nil
+}
+
+// spellLookup resolves target emission spelling against the loader's
+// latest alias snapshot. The closure itself is immutable, so type handles
+// and their substitution copies can share it safely across concurrent
+// package compiles.
+func (l *Loader) spellLookup(ref gt.NamedRef) (gt.NamedRef, bool) {
+	alias, ok := l.aliasSnapshot()[ref]
+	return alias, ok
+}
+
 // registerPublicAlias records spelling metadata for an alias target.
 // Target occurrences are re-spelled only when the target itself is not a
 // usable public spelling — an internal package or an unexported type.
@@ -1014,8 +1035,14 @@ func (l *Loader) registerPublicAlias(t *types.Alias, target *types.Named) gt.Nam
 	ref := gt.NamedRef{Path: obj.Pkg().Path(), Name: obj.Name()}
 	targetRef := gt.NamedRef{Path: target.Obj().Pkg().Path(), Name: target.Obj().Name()}
 	if targetNeedsPublicAlias(target) {
-		if _, ok := l.aliases[targetRef]; !ok {
-			l.aliases[targetRef] = ref
+		cur := l.aliasSnapshot()
+		if _, ok := cur[targetRef]; !ok {
+			next := make(map[gt.NamedRef]gt.NamedRef, len(cur)+1)
+			for target, alias := range cur {
+				next[target] = alias
+			}
+			next[targetRef] = ref
+			l.aliases.Store(&next)
 		}
 	}
 	l.named[targetRef] = target.Origin()

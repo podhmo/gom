@@ -38,6 +38,7 @@ import (
 	"os/exec"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/core"
@@ -94,10 +95,11 @@ type Loader struct {
 	// mapping produced — MethodOf needs it to build method sets.
 	named map[gt.NamedRef]*types.Named
 	// aliases maps an unexported or internal alias target's canonical
-	// named ref to the first public alias spelling seen for it. Method
-	// results declared on such a target then keep the re-export spelling
-	// generated code can import (ui.Signal for internal/reactive.Signal).
-	aliases map[gt.NamedRef]gt.NamedRef
+	// named ref to the first public alias spelling seen for it. The map is
+	// copy-on-write behind an atomic pointer: handles already handed to a
+	// concurrently compiling package resolve through the latest snapshot
+	// without mutating the type node itself.
+	aliases atomic.Pointer[map[gt.NamedRef]gt.NamedRef]
 	// mapping marks the named types whose underlying signature
 	// namedType is currently translating to a FuncN — a recursive
 	// `type F func() F` re-enters through its own result and must
@@ -163,12 +165,13 @@ func New(cfg *Config) *Loader {
 		syms:           map[*resolve.Symbol]*member{},
 		msyms:          map[string]*resolve.Symbol{},
 		named:          map[gt.NamedRef]*types.Named{},
-		aliases:        map[gt.NamedRef]gt.NamedRef{},
 		srcDirs:        map[string]string{},
 		srcFiles:       map[string][]string{},
 		sliceContracts: map[string]map[string][]bool{},
 		instCtx:        types.NewContext(),
 	}
+	emptyAliases := map[gt.NamedRef]gt.NamedRef{}
+	l.aliases.Store(&emptyAliases)
 	gobin := c.GoBin
 	if gobin == "" {
 		gobin = "go"
