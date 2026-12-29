@@ -15,11 +15,40 @@ type SurfaceDifference struct {
 	Reason string
 }
 
+// MetadataDifferences compares the importer-visible escape and taint
+// contracts carried as .gomi directives. These directives are comments,
+// so they do not appear in the typed Member surface, but they still
+// change how importers judge Scope escape and result taint.
+func MetadataDifferences(before, after []byte) []SurfaceDifference {
+	var out []SurfaceDifference
+	out = append(out, indexDirectiveDifferences("noescape_contract_changed", ScanNoescape(before), ScanNoescape(after))...)
+	out = append(out, indexDirectiveDifferences("result_notaint_contract_changed", ScanNotaint(before), ScanNotaint(after))...)
+	return out
+}
+
+func indexDirectiveDifferences(reason string, before, after map[string][]int) []SurfaceDifference {
+	names := map[string]bool{}
+	for name := range before {
+		names[name] = true
+	}
+	for name := range after {
+		names[name] = true
+	}
+	var out []SurfaceDifference
+	for _, name := range slices.Sorted(maps.Keys(names)) {
+		if !slices.Equal(before[name], after[name]) {
+			out = append(out, SurfaceDifference{Member: name, Reason: reason})
+		}
+	}
+	return out
+}
+
 // SurfaceDifferences compares the semantic public surface of two
 // compiled interfaces. It is intentionally stricter than conformance:
 // migration verification must preserve the member set, fn/let kind,
 // signature, arity, method contract, type parameter shape, and type
 // abstraction/body rather than merely accept a compatible implementation.
+
 func SurfaceDifferences(before, after *Package) []SurfaceDifference {
 	if before == nil || after == nil {
 		return []SurfaceDifference{{Reason: "missing_surface"}}

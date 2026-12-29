@@ -4270,6 +4270,7 @@ fn public (x: Public) -> Int
 
 type Worker = { tag: String }
 
+//gom:result-notaint work 0 1
 @method
 fn (w: Worker) work () -> Unit
 `,
@@ -4288,7 +4289,7 @@ fn (w: Worker) work () -> Unit
 		"//gom:abstract Opaque\ntype Opaque",
 		"type Public = { value: Int }",
 		"fn public (x: Public) -> Int",
-		"@method\nfn (w: Worker) work () -> Unit",
+		"//gom:result-notaint work 0 1\n@method\nfn (w: Worker) work () -> Unit",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("public API fragment %q missing after migration:\n%s", want, text)
@@ -4357,6 +4358,105 @@ fn public (x: Int) -> Int = x
 	}
 	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
 		t.Fatalf("migration wrote despite public API change:\n%s", got)
+	}
+}
+
+func TestInfoDropPrivateClaimsStopsWhenMetadataWouldChange(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+
+fn pure (x: Int) -> Int
+
+fn call (f: Unit -> Unit) -> Unit
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn pure (x: Int) -> Int = 1
+
+fn call (f: Unit -> Unit) -> Unit = ()
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info --drop-private-claims: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	for _, want := range []string{`"code":"` + "E0611" + `"`, `"member":"pure"`, `"reason":"result_notaint_contract_changed"`, `"member":"call"`, `"reason":"noescape_contract_changed"`} {
+		if !strings.Contains(errout, want) {
+			t.Fatalf("metadata verification error %q missing: %q", want, errout)
+		}
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("migration wrote despite metadata change:\n%s", got)
+	}
+}
+
+func TestInfoDropPrivateClaimsReportsPriorCompileDiagnostics(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+
+this is broken
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn public () -> Int = 1
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info --drop-private-claims: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0101"+`"`) {
+		t.Fatalf("prior parse diagnostic missing: %q", errout)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0611"+`"`) || !strings.Contains(errout, `"reason":"prior_interface_unverified"`) {
+		t.Fatalf("migration verification error missing: %q", errout)
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("migration wrote despite invalid prior:\n%s", got)
+	}
+}
+
+func TestInfoDropPrivateClaimsMissingPublicMemberUsesPositiveOnlyDiagnostic(t *testing.T) {
+	t.Parallel()
+
+	prior := `package lib
+
+//gom:private fn helper () -> Int
+
+fn kept () -> Int
+
+fn removed () -> Int
+`
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+fn helper () -> Int = 1
+
+fn kept () -> Int = 1
+`,
+		"lib/lib.gomi": prior,
+	})
+
+	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
+	if code != 1 {
+		t.Fatalf("gom info --drop-private-claims: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"`+"E0610"+`"`) || !strings.Contains(errout, `"member":"removed"`) || !strings.Contains(errout, `"reason":"missing_public_member"`) {
+		t.Fatalf("positive-only missing member diagnostic missing: %q", errout)
+	}
+	if strings.Contains(errout, `"code":"`+"E0611"+`"`) {
+		t.Fatalf("missing public member reached migration comparison despite E0610: %q", errout)
+	}
+	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
+		t.Fatalf("migration wrote despite missing public member:\n%s", got)
 	}
 }
 

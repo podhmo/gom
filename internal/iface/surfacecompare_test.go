@@ -58,3 +58,36 @@ func TestSurfaceDifferences(t *testing.T) {
 		})
 	}
 }
+
+func TestMetadataDifferences(t *testing.T) {
+	before := []byte(`package lib
+
+fn pure (x: Int) -> Int
+
+fn call (f: Unit -> Unit) -> Unit
+`)
+	after := []byte(`package lib
+
+//gom:result-notaint pure 0
+fn pure (x: Int) -> Int
+
+//gom:noescape call 0
+fn call (f: Unit -> Unit) -> Unit
+`)
+	diffs := MetadataDifferences(before, after)
+	want := map[string]string{
+		"pure": "result_notaint_contract_changed",
+		"call": "noescape_contract_changed",
+	}
+	if len(diffs) != len(want) {
+		t.Fatalf("metadata differences = %#v", diffs)
+	}
+	for _, d := range diffs {
+		if want[d.Member] != d.Reason {
+			t.Fatalf("unexpected metadata difference: %#v", d)
+		}
+	}
+	if diffs := MetadataDifferences(after, after); len(diffs) != 0 {
+		t.Fatalf("same metadata differs: %#v", diffs)
+	}
+}

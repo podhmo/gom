@@ -631,7 +631,7 @@ Flags:`)
 			rep.Diagnostics = append(rep.Diagnostics, diag.ScanUnknownGomDirectives(prior, priorPath)...)
 			srcs[priorPath] = prior
 			if r := compileInput(input{path: priorPath, src: prior, iface: true}, nil, gomi); r != nil {
-				if *positiveOnly && r.Diagnostics.HasError() {
+				if (*positiveOnly || *dropPrivateClaims) && r.Diagnostics.HasError() {
 					rep.Diagnostics = append(rep.Diagnostics, r.Diagnostics...)
 				}
 				if r.Typed != nil && !r.Diagnostics.HasError() {
@@ -715,10 +715,14 @@ Flags:`)
 				migrationDiffs = append(migrationDiffs, iface.SurfaceDifference{Reason: "prior_interface_unverified"})
 			} else {
 				migrated := compileInput(input{path: priorPath, src: draft, iface: true}, nil, gomi)
+				if migrated != nil && migrated.Diagnostics.HasError() {
+					rep.Diagnostics = append(rep.Diagnostics, migrated.Diagnostics...)
+				}
 				if migrated == nil || migrated.Typed == nil || migrated.Diagnostics.HasError() {
 					migrationDiffs = append(migrationDiffs, iface.SurfaceDifference{Reason: "migrated_interface_unverified"})
 				} else {
 					migrationDiffs = iface.SurfaceDifferences(priorSurface, iface.Surface(migrated.Typed))
+					migrationDiffs = append(migrationDiffs, iface.MetadataDifferences(prior, draft)...)
 				}
 			}
 			for _, diff := range migrationDiffs {
