@@ -405,7 +405,7 @@ let unit_circle : Shape
 
 ### 8.1 Go 呼び出し
 
-n 引数 Go 関数はカリー化しない n 要素タプル関数に見える（`f(a, b)` ≡ `f (a, b)`）。`import go` は型を自動取得する。E0203 分類: `missing_module` / `missing_go_sum` / `no_such_package` / `no_go_module`（`fix_command` および `data` の `module_root` / `module_path` / `require_state` / `go_sum_state` / `underlying_error` 付き）。
+n 引数 Go 関数はカリー化しない n 要素タプル関数に見える（`f(a, b)` ≡ `f (a, b)`）。`import go` は型を自動取得する。E0203 分類: `missing_module` / `missing_go_sum` / `no_such_package` / `no_go_module` / `export_data_version_mismatch`。`data` に `module_root` / `module_path` / `require_state` / `go_sum_state` / `underlying_error` が付き、module/go.sum 不足では `fix_command`、export data version mismatch ではコンパイラを更新するか依存の export data をコンパイラの Go toolchain で再生成するための `next_action` が付く。
 
 1. 0 引数 Go 関数の呼び出しにも `()` を書く。値として束縛したときの型は `-> T` であり、`Unit` 引数を取る Gom 関数型 `Unit -> T` とは別である。
 2. 第一級関数値として渡せる（`List.map strconv.Itoa xs`）。

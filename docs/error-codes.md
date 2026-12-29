@@ -415,6 +415,16 @@ remediation, the first line names it and structured data carries
 for common exact Go output shapes; unknown output is preserved raw and
 left unclassified.
 
+Export data produced by a newer Go toolchain than the one that built the
+gom binary is classified as "export_data_version_mismatch". The first
+line names the next action, and structured data carries it as
+"next_action": use a gom binary built with the producing Go version or
+newer, or rerun with GOTOOLCHAIN pinned to the compiler's Go version when
+the module permits that toolchain. Data carries the raw decoder panic
+text as "underlying_error" with the module context above. Only pkgbits'
+exact too-new-version panic shape is recovered this way; other importer
+panics remain internal compiler failures.
+
 For an unresolved plain "import" of a Gom package, the diagnostic uses
 loader-specific classes instead: "missing_gomi" and "unreadable_gomi"
 when the package directory/interface file is the problem,

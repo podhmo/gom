@@ -86,14 +86,15 @@ func (e *ImportCycleError) Error() string {
 // toolchain or loader states the implementation recognizes exactly, and
 // leave the class empty otherwise.
 const (
-	ImportFailureMissingModule          = "missing_module"
-	ImportFailureMissingGoSum           = "missing_go_sum"
-	ImportFailureNoSuchPackage          = "no_such_package"
-	ImportFailureNoGoModule             = "no_go_module"
-	ImportFailureMissingGomi            = "missing_gomi"
-	ImportFailureUnreadableGomi         = "unreadable_gomi"
-	ImportFailureModuleGraphUnavailable = "module_graph_unavailable"
-	ImportFailureNotInModuleGraph       = "not_in_module_graph"
+	ImportFailureMissingModule             = "missing_module"
+	ImportFailureMissingGoSum              = "missing_go_sum"
+	ImportFailureNoSuchPackage             = "no_such_package"
+	ImportFailureNoGoModule                = "no_go_module"
+	ImportFailureMissingGomi               = "missing_gomi"
+	ImportFailureUnreadableGomi            = "unreadable_gomi"
+	ImportFailureModuleGraphUnavailable    = "module_graph_unavailable"
+	ImportFailureNotInModuleGraph          = "not_in_module_graph"
+	ImportFailureExportDataVersionMismatch = "export_data_version_mismatch"
 )
 
 // ImportResolutionError is the detailed Loader error shape for an
@@ -693,14 +694,15 @@ func importResolutionMessage(path string, err error) string {
 		return base
 	}
 	label := map[string]string{
-		ImportFailureMissingModule:          "missing module",
-		ImportFailureMissingGoSum:           "missing go.sum entry",
-		ImportFailureNoSuchPackage:          "no such package",
-		ImportFailureNoGoModule:             "no Go module found",
-		ImportFailureMissingGomi:            "missing .gomi interface",
-		ImportFailureUnreadableGomi:         "unreadable .gomi interface",
-		ImportFailureModuleGraphUnavailable: "module graph unavailable",
-		ImportFailureNotInModuleGraph:       "not in module graph",
+		ImportFailureMissingModule:             "missing module",
+		ImportFailureMissingGoSum:              "missing go.sum entry",
+		ImportFailureNoSuchPackage:             "no such package",
+		ImportFailureNoGoModule:                "no Go module found",
+		ImportFailureMissingGomi:               "missing .gomi interface",
+		ImportFailureUnreadableGomi:            "unreadable .gomi interface",
+		ImportFailureModuleGraphUnavailable:    "module graph unavailable",
+		ImportFailureNotInModuleGraph:          "not in module graph",
+		ImportFailureExportDataVersionMismatch: "export data version mismatch",
 	}[ie.Class]
 	if label == "" {
 		return base
