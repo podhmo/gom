@@ -169,6 +169,14 @@ func NewItemStore() *ItemStore { return &ItemStore{} }
 //gom:slice-nonmutating items
 func (s *ItemStore) Set(items []int64) { s.items = items }
 
+// SliceStorer is an interface-shaped contract probe: the interface
+// method comment says the parameter is not mutated, but dynamic dispatch
+// cannot prove the selected implementation keeps that contract.
+type SliceStorer interface {
+	//gom:slice-nonmutating items
+	Store(items []int64)
+}
+
 // Choose's `int64 | string` union is all exact terms — a defined type
 // `type D int64` satisfies none of them (the emitted argument is
 // verbatim `D`, not `int64`).
