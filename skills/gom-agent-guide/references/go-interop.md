@@ -477,7 +477,11 @@ parameters still warn, and the copy itself does not disappear. The
 compiler scans only the non-test Go files `go list` selected for the
 compile (`GoFiles` plus `CgoFiles`), so custom build tags and GOFLAGS
 follow the real file selection and directives in inactive files are not
-read. Unknown or malformed parameter names fail closed back to the warning. For
+read. The contract is implementation-side only: `.gomi` files and Go
+interface method declarations do not propagate it, and interface-valued
+calls still warn because dynamic dispatch cannot prove the selected
+implementation is non-mutating. Unknown or malformed parameter names
+fail closed back to the warning. For
 third-party callees, or a callee that intentionally mutates its own
 copy, use caller-side `//gom:allow W0501` as before. The same warning
 applies when a `List` chains into a

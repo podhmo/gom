@@ -1,0 +1,8 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// The interface method's contract is intentionally insufficient for
+// W0501 precision: dynamic dispatch may select an implementation that
+// does not carry the implementation-side contract.
+fn through (s: goiface.SliceStorer) -> Unit = s.Store [1, 2]
