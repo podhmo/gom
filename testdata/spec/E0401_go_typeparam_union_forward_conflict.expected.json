@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: `Go.func1` produces `Go.Func1 String String`, expected `Go.Func1 Int String`"
+    },
+    {
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: `Go.func1` produces `Go.Func1 String`, expected `Go.Func1 Int`"
+    }
+  ]
+}

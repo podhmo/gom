@@ -119,6 +119,15 @@ type GoConstraintSource interface {
 	GoSatisfies(targs []types.Type, i int, c GoConstraint) GoVerdict
 }
 
+// GoConstraintTermSource spells one union-constraint term in the Gom
+// type space under the call's current type arguments. It is optional:
+// sources that cannot map terms simply do not participate in the narrow
+// forward inference of spec section 8.5. typeParam reports whether the
+// term itself mentions at least one callee type parameter.
+type GoConstraintTermSource interface {
+	GoConstraintTermType(targs []types.Type, term GoUnionTerm) (pattern types.Type, typeParam bool, ok bool)
+}
+
 // GoVerdict is the oracle's three-way answer for a widened
 // constraint: Yes admits, No rejects, Unproven defers to the
 // checker's Gom-side structural comparison (an argument the
@@ -609,6 +618,18 @@ func (c chain) GoSatisfies(targs []types.Type, i int, con GoConstraint) GoVerdic
 		}
 	}
 	return GoVerdictNo
+}
+
+// GoConstraintTermType forwards the optional GoConstraintTermSource
+// protocol through the chain — the first implementing source owns the
+// constraint spelling it mapped.
+func (c chain) GoConstraintTermType(targs []types.Type, term GoUnionTerm) (types.Type, bool, bool) {
+	for _, s := range c {
+		if src, ok := s.(GoConstraintTermSource); ok {
+			return src.GoConstraintTermType(targs, term)
+		}
+	}
+	return nil, false, false
 }
 
 // GoConvertible forwards the optional ConvertSource protocol through

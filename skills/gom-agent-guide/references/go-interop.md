@@ -286,7 +286,14 @@ wrap; Gom values still box as before.
     pointers, non-variadic non-generic func signatures, instantiated
     named types, and generic aliases — for example `[]T`,
     `func() []T`, or `*pkg.Signal[[]T]`. Validation happens after
-    call-site inference substitutes the type arguments. `List` is a
+    call-site inference substitutes the type arguments. When every
+    union term is an exact type-parameter shape, a concrete items/source
+    argument can also feed the element type forward: for the
+    `*pkg.Signal[[]T]` shape, `*pkg.Signal[[]Item]` determines
+    `T = Item`, so a later `Go.func1 (fn item -> ...)` callback does
+    not need a parameter annotation. This is forward-only in argument
+    check order; keep the annotation when the conversion appears before
+    the determining argument. `List` is a
     named `list.List` at type-argument positions, so it does not fit
     an anonymous exact `[]T` term; use `Go.Slice`, a callback, or a
     signal/reactive holder shape.

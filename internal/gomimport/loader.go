@@ -1482,6 +1482,14 @@ func (l *Loader) GoSatisfies(targs []types.Type, i int, con check.GoConstraint) 
 	return check.GoVerdictNo
 }
 
+// GoConstraintTermType defers check.GoConstraintTermSource to Config.Sigs.
+func (l *Loader) GoConstraintTermType(targs []types.Type, term check.GoUnionTerm) (types.Type, bool, bool) {
+	if cs, ok := l.cfg.Sigs.(check.GoConstraintTermSource); ok {
+		return cs.GoConstraintTermType(targs, term)
+	}
+	return nil, false, false
+}
+
 // GoConvertible defers check.ConvertSource to Config.Sigs.
 func (l *Loader) GoConvertible(from, to types.Type) (bool, bool) {
 	if cs, ok := l.cfg.Sigs.(check.ConvertSource); ok {

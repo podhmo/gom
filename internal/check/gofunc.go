@@ -132,7 +132,13 @@ func (c *checker) checkGoFuncCall(e *syntax.Apply, fn Expr, callee *resolve.Symb
 			}
 		}
 	}
-	arg := c.checkExpr(e.Args[0].Value, seed)
+	var arg Expr
+	if lam, ok := e.Args[0].Value.(*syntax.Lambda); ok && seed != nil {
+		arg = c.checkLambdaSeeded(lam, seed, true)
+		arg = c.conformExprAt(arg, seed, lam.Span(), diag.Span{})
+	} else {
+		arg = c.checkExpr(e.Args[0].Value, seed)
+	}
 	out.Args = []Arg{{Value: arg}}
 
 	at := types.Chase(arg.Type())
