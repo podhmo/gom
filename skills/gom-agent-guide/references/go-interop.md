@@ -193,7 +193,10 @@ wrap; Gom values still box as before.
   Go-derived func value; pass a Gom fn via `Go.funcN f` (explicit
   adapter, E0510 on non-fn/wrong-arity input). The reverse
   direction is `Go.fnN f` — it turns a `Go.FuncN` value (e.g. a
-  callback returned by a Go API) into an ordinary curried Gom fn:
+  callback returned by a Go API) into an ordinary curried Gom fn.
+  `gom info Go` indexes this namespace, while `gom info Go.Func1` /
+  `gom info Go.func1` / `gom info Go.fn1` show the minimal synthetic
+  rows for one arity. In detail:
   `func() error` reads as `Result Unit GoError`,
   `func(A) (T, error)` as `Result T GoError`, and a nil-able
   interface payload wraps in `Option` (`(nil, nil)` → `Ok None`).

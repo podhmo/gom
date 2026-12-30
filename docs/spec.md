@@ -523,6 +523,7 @@ extern go "io" {
   - 期待 `Go.FuncN` との raw view 互換比較（不一致 E0401）はコールバック自身のパラメータ/結果に限り `int`/`int64`・`uint`/`uint64`・`List`↔`Go.Slice` を許容し、型コンストラクタ内は不変比較。generic Go callee の型メタを供給 raw view から bind する。ただしコールバックのメソッド付き interface に写る `Option` ペイロードが generic Go callee の型引数経由で直接結果 `T`・タプル要素・`Result` 直接ペイロードへ露出する場合は、既束縛であっても E0510 で拒否する。インラインラムダは`Go.funcN`の変換対象として期待型からパラメータ型を推論する。このseedは境界専用で、通常のexpected function typeではbody内のuseが注釈なしparameterを先にbindする規則を変えない。
 - **`Go.fnN f`**（`Go.FuncN` → カリー化 Gom 関数 — [decision](decisions/2026-11-18-fn-interop.md)）: 逆写像（`Result` ペイロード内のメソッド付き interface は常に `Option` ラップ。単独 `error` は常に honest `Result`）。コンテナ内部不一致（`[]int`/`map[string]int`/`chan int`/`*int`）や arity/型/ラベル違反は E0510。
 - **named func 型（[named](decisions/2026-11-21-named-func-types.md) / [implicit](decisions/2026-12-16-defined-func-implicit-conversion.md)）**: メソッドなし `type F func(...)` はトップレベルシグネチャ・メンバー宣言・struct フィールドでは `Go.FuncN`、コンテナ要素・ネスト func 内では名前的型 `pkg.F`。underlying 一致の raw `Go.FuncN` と `pkg.F` は、variadic パラメータ要素・通常引数・型注釈付き束縛・トップレベル `let`・レコードフィールド・戻り値・パイプ・extern result view の値位置で双方向暗黙変換可。型コンストラクタ内への伝播および interface 期待型への連鎖は不可。`Go.FuncN` は `any` / `interface{}` 引数および `Go.conv f : Go.Any` で受理。メソッド付き named func 型（`http.HandlerFunc` 等）は名前的型 `pkg.F` のまま（`Go.fnN` 不可、`Go.conv f : pkg.F` のみ可、暗黙変換なし）。形状変更 func 変換は `Go.conv` で E0507。
+- **discovery**: `gom info Go` は compiler-owned namespace index、`gom info Go.FuncN` / `gom info Go.funcN` / `gom info Go.fnN` は最小のsynthetic detailをread-onlyで表示する。いずれもvalidな`.gomi` seedではなく、本文は`row <kind> <name> - <summary>`のcompiler inventory annotationである（[decision](decisions/2026-12-30-go-intrinsic-info-inspection.md)）。
 
 ### 8.9 Go interface 実装 `@method`
 
@@ -630,7 +631,7 @@ parse エラーは後続フェーズを停止。resolve / type エラー時も b
 | `gom schema` | メッセージ形式の JSON Schema |
 | `gom version` | `gom version VERSION` 1 行。`VERSION` は Go build info の main module version（proxy install は release version、source checkout build は `(devel)` または VCS pseudo-version、読めない場合 `(unknown)`） |
 | `gom guide` | embed 済み `gom-agent-guide` / `idiomatic-gom` の一覧・表示・`-o DIR [FILE]` コピー。既定は異内容既存上書き拒否、`--update`はmanifest確認付きgenerated copy更新 |
-| `gom info` | `.gom` 入力には `.gomi` 下書き生成（ファイルまたは `-o -`。同一ディレクトリ直接 sibling 全件含む）。stdlib 短名は既存 `.gomi` の read-only inspection。大文字組み込みモジュール名（`Chan` / `Task` / `Panic` / `Ptr` / `Ref` / `Array` / `View` / `Scope` / `Go.Map` / `Go.Slice`、および compiler-registered additions の `List` / `Option` / `Result`）は登録メンバーからの synthetic read-only rendering で、valid な `.gomi` seed ではない。inspection 出力では `-o FILE` 不可 |
+| `gom info` | `.gom` 入力には `.gomi` 下書き生成（ファイルまたは `-o -`。同一ディレクトリ直接 sibling 全件含む）。stdlib 短名は既存 `.gomi` の read-only inspection。大文字組み込みモジュール名（`Chan` / `Task` / `Panic` / `Ptr` / `Ref` / `Array` / `View` / `Scope` / `Go` / `Go.Map` / `Go.Slice` / `Go.FuncN` / `Go.funcN` / `Go.fnN`、N=0..3、および compiler-registered additions の `List` / `Option` / `Result`）は登録メンバーまたはcompiler inventory rowからの synthetic read-only rendering で、valid な `.gomi` seed ではない。inspection 出力では `-o FILE` 不可 |
 | `gom list` | stdlib 短名一覧。`-external` はモジュール文脈内の `.gomi` 所在 import パス一覧（module/workspace vendoring 対応） |
 | `gom dump -phase` | 指定フェーズの IR ツリーを stdout 出力（診断は stderr） |
 
