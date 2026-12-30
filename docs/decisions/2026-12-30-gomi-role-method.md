@@ -16,7 +16,7 @@ selfish#52で観測されたように、「Go interfaceのためにmethod contra
 `.gomi`の`@method` declarationへ、次のauthor-written directiveを付けられるようにする。
 
 ```gom
-//gom:role-method marshal_text like encoding.TextMarshaler
+//gom:role-method marshal_text as encoding.TextMarshaler or a similar role
 @method(MarshalText)
 fn (value: Kind) marshal_text () -> Result (List Byte) GoError
 ```
@@ -30,7 +30,7 @@ fn (value: Kind) marshal_text () -> Result (List Byte) GoError
 
 `<name>`は対象のGom関数名であり、必須である。directiveはdeclarationへ直結しているため対象特定だけなら不要だが、`//gom:abstract <name>`と同様、手編集や再生成でcommentが別declarationへ寄ったときのstale guardとして残す。名前が一致しなければ効果を持たない。
 
-`[note]`は任意の人間向け注記である。`like encoding.TextMarshaler`のように、開発者が意図したrole interfaceを示す用途を推奨するが、compilerはnoteをresolveせず、interface implementationを名前的な契約としてenforceもしない。Go interface implementationはstructuralであり、同じmethod形状を持つ任意のinterfaceを満たすため、interface名を意味論へ入れない。noteはpositive-only regenerationでdirectiveとともに保持する。
+`[note]`は任意の人間向け注記である。`as encoding.TextMarshaler or a similar role`のように、開発者が意図したrole interfaceを示す用途を推奨するが、compilerはnoteをresolveせず、interface implementationを名前的な契約としてenforceもしない。Go interface implementationはstructuralであり、同じmethod形状を持つ任意のinterfaceを満たすため、interface名を意味論へ入れない。noteはpositive-only regenerationでdirectiveとともに保持する。
 
 `gom info`の初回maximal draftはintentを推測できないためdirectiveを自動生成しない。既存`.gomi`にdirectiveがある場合、positive-only regenerationは同名の`@method` declarationへdirectiveを保持する。`gom info --drop-private-claims`のbefore/after検査では、method contract visibilityを変えるdirective差分もmigration差分として扱う。noteだけの差分はimporter semanticsを変えないためmigration差分にしない。
 

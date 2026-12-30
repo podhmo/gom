@@ -12,7 +12,8 @@ import (
 // receiver method contract while losing package-level function
 // visibility. The first payload field is the Gom function name and acts
 // as a staleness guard. Any remaining text is human documentation — for
-// example `like fmt.Stringer` — and is not resolved or enforced.
+// example `as fmt.Stringer or a similar role` — and is not
+// resolved or enforced.
 // Unknown, mismatched, or non-method members are ignored by the importer,
 // as with other comment directives.
 func ScanRoleMethod(src []byte) map[string]string {

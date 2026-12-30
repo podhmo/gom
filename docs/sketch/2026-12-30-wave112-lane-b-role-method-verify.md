@@ -30,7 +30,7 @@ implementation前はmethod declaration自体がordinary positive memberだった
 - directiveが`@method` declarationへ付着しているとき、gomimportのmember extractionは`<name>`をpackage member tableへ入れない
 - 同じdeclarationはreceiver typeのmethod contract tableへ従来どおり登録する
 - したがってconsumerは`pkg.fire`を呼べないが、`pkg.Shooter`を`goiface.Firer`へ渡せる
-- `<name>`は対象Gom関数名のstale guardである。`[note]`は`like fmt.Stringer`のような人間向け注記で、compilerはresolveもenforceもしない
+- `<name>`は対象Gom関数名のstale guardである。`[note]`は`as fmt.Stringer or a similar role`のような人間向け注記で、compilerはresolveもenforceもしない
 - generated Goのpackage-level function / method emitは変えない
 - positive-only regenerationは同名`@method` declarationへdirectiveとnoteを保持する。初回draftではintentを推測できないため自動生成しない
 - `--drop-private-claims`のmetadata比較はdirective presence差分を`method_contract_visibility_changed`として検出する。noteだけの差分はimporter semanticsを変えないため無視する

@@ -96,7 +96,7 @@ fn (h: Handler) serve () -> Unit
 	if diffs := MetadataDifferences(after, after); len(diffs) != 0 {
 		t.Fatalf("same metadata differs: %#v", diffs)
 	}
-	noted := []byte(strings.Replace(string(after), "//gom:role-method serve\n", "//gom:role-method serve like fmt.Stringer\n", 1))
+	noted := []byte(strings.Replace(string(after), "//gom:role-method serve\n", "//gom:role-method serve as fmt.Stringer or a similar role\n", 1))
 	if diffs := MetadataDifferences(after, noted); len(diffs) != 0 {
 		t.Fatalf("role-method note changed metadata: %#v", diffs)
 	}

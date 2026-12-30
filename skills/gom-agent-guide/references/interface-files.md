@@ -117,10 +117,10 @@ Rules:
   above that `@method` when the method contract is needed for interface
   satisfaction but the package-level function should not be visible to
   Gom importers. `<name>` is the Gom function-name staleness guard. The
-  optional note is human documentation — conventionally `like
-  fmt.Stringer` — and is not resolved or enforced. This does not hide
-  the generated Go function or method; it only splits the importer-visible
-  method contract from package-level call visibility.
+  optional note is human documentation — conventionally `as
+  fmt.Stringer or a similar role` — and is not resolved or enforced.
+  This does not hide the generated Go function or method; it only splits
+  the importer-visible method contract from package-level call visibility.
 - Drafting command: `gom info FILE|DIR...` (`moon info`-style)
   writes or updates the `.gomi` draft in the same canonical formatting as
   `gom fmt`; `-o -` prints it. A first draft with no prior `.gomi` is

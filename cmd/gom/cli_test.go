@@ -6337,7 +6337,7 @@ fn (h: Handler) serve_http (w: Int) -> Unit = ()
 
 type Handler = { tag: String }
 
-//gom:role-method serve_http like fmt.Stringer
+//gom:role-method serve_http as fmt.Stringer or a similar role
 @method(ServeHTTP)
 fn (h: Handler) serve_http (w: Int) -> Unit
 `,
@@ -6351,7 +6351,7 @@ fn (h: Handler) serve_http (w: Int) -> Unit
 		t.Fatalf("lib.gomi not written: %v", err)
 	}
 	text := string(b)
-	directive := strings.Index(text, "//gom:role-method serve_http like fmt.Stringer")
+	directive := strings.Index(text, "//gom:role-method serve_http as fmt.Stringer or a similar role")
 	method := strings.Index(text, "@method(ServeHTTP)")
 	if directive < 0 || method < 0 || directive > method {
 		t.Errorf("regenerated draft did not keep role-method before @method:\n%s", text)
@@ -6373,7 +6373,7 @@ fn (h: Handler) serve_http (w: Int) -> Unit = ()
 
 type Handler = { tag: String }
 
-//gom:role-method serve_http like fmt.Stringer
+//gom:role-method serve_http as fmt.Stringer or a similar role
 @method(ServeHTTP)
 fn (h: Handler) serve_http (w: Int) -> Unit
 `,

@@ -146,10 +146,10 @@ wrap; Gom values still box as before.
   only the receiver method contract is needed for Go interface
   satisfaction, declare it with `//gom:role-method <name> [note]` in the
   contiguous comment run directly above `@method` — for example
-  `//gom:role-method marshal_text like encoding.TextMarshaler`. The
-  consumer cannot call the package-level function, but the imported
-  record still satisfies the Go interface. The note is human
-  documentation, not a nominal interface constraint. This does not hide
+  `//gom:role-method marshal_text as encoding.TextMarshaler or a
+  similar role`. The consumer cannot call the package-level function,
+  but the imported record still satisfies the Go interface. The note is
+  human documentation, not a nominal interface constraint. This does not hide
   the generated Go function or method. Use a thin exported wrapper
   only when the public name/signature should differ or the method body
   should stay private (receiver-method syntax and automatic method export

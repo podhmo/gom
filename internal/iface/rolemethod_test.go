@@ -7,7 +7,7 @@ func TestScanRoleMethod(t *testing.T) {
 
 type Handler = { tag: String }
 
-//gom:role-method serve_http like fmt.Stringer
+//gom:role-method serve_http as fmt.Stringer or a similar role
 @method
 fn (h: Handler) serve_http (w: Int) -> Unit
 
@@ -27,7 +27,7 @@ fn (h: Handler) renamed () -> Unit
 fn (h: Handler) missing_name () -> Unit
 `)
 	got := ScanRoleMethod(src)
-	if len(got) != 1 || got["serve_http"] != "like fmt.Stringer" {
+	if len(got) != 1 || got["serve_http"] != "as fmt.Stringer or a similar role" {
 		t.Fatalf("ScanRoleMethod = %#v, want serve_http note", got)
 	}
 }
