@@ -171,9 +171,13 @@ func normalizeLit(k syntax.LitKind, text string) string {
 		if f, err := strconv.ParseFloat(text, 64); err == nil {
 			return strconv.FormatFloat(f, 'g', -1, 64)
 		}
-	case syntax.LitStr, syntax.LitChar:
-		if s, err := strconv.Unquote(text); err == nil {
+	case syntax.LitStr:
+		if s, err := syntax.DecodeString(text); err == nil {
 			return s
+		}
+	case syntax.LitChar:
+		if r, err := syntax.DecodeChar(text); err == nil {
+			return string(r)
 		}
 	case syntax.LitBool, syntax.LitUnit:
 		// Canonical spellings already.

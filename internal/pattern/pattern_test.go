@@ -523,6 +523,49 @@ func TestLiteralNormalizedAliases(t *testing.T) {
 	}
 }
 
+func TestStringLiteralNormalizedAliases(t *testing.T) {
+	env := NewEnv(nil)
+	// "\n" and "\u{A}" decode to the same Gom string: the second arm
+	// is unreachable even though strconv.Unquote does not understand
+	// Gom's braces form.
+	m := matchExpr(types.String,
+		arm(litp(syntax.LitStr, `"\n"`, types.String), false),
+		arm(litp(syntax.LitStr, `"\u{A}"`, types.String), false),
+		arm(wildp(types.String), false))
+	diags := CheckMatch(m, env, Options{})
+	if got := codes(diags); !eqStrs(got, []string{"E0302"}) {
+		t.Fatalf("codes = %v, want [E0302]", got)
+	}
+
+	// Gom's `\0` escape consumes only the zero. `"\012"` is NUL
+	// followed by "12", not Go's octal newline spelling.
+	m = matchExpr(types.String,
+		arm(litp(syntax.LitStr, `"\n"`, types.String), false),
+		arm(litp(syntax.LitStr, `"\012"`, types.String), false),
+		arm(wildp(types.String), false))
+	if diags := CheckMatch(m, env, Options{}); len(diags) != 0 {
+		t.Fatalf(`"\n" + "\012" produced %v, want no diagnostics`, codes(diags))
+	}
+	m = matchExpr(types.String,
+		arm(litp(syntax.LitStr, `"\012"`, types.String), false),
+		arm(litp(syntax.LitStr, `"\u{0}12"`, types.String), false),
+		arm(wildp(types.String), false))
+	diags = CheckMatch(m, env, Options{})
+	if got := codes(diags); !eqStrs(got, []string{"E0302"}) {
+		t.Fatalf("codes = %v, want [E0302]", got)
+	}
+
+	// Char literals share the same Gom escape decoder.
+	mc := matchExpr(types.Char,
+		arm(litp(syntax.LitChar, `'\n'`, types.Char), false),
+		arm(litp(syntax.LitChar, `'\u{A}'`, types.Char), false),
+		arm(wildp(types.Char), false))
+	diags = CheckMatch(mc, env, Options{})
+	if got := codes(diags); !eqStrs(got, []string{"E0302"}) {
+		t.Fatalf("char codes = %v, want [E0302]", got)
+	}
+}
+
 func TestTuplePattern(t *testing.T) {
 	env := NewEnv(nil)
 	tp := types.Tup(types.Int, types.Int)

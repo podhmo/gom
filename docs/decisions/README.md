@@ -466,5 +466,6 @@
 | [gomi-positive-only-default-rollout](2026-12-30-gomi-positive-only-default-rollout.md) | positive-only regeneration を default にし、private claim migration は release 後に段階 rollout する | 採用（wave111 lane A。検証: [lane A検証](../sketch/2026-12-30-wave111-lane-a-positive-only-default-verify.md)） |
 | [gomi-role-method](2026-12-30-gomi-role-method.md) | `.gomi` のmethod契約をrole-method directiveで表現する | 採用（wave112 lane B prototype、[検証](../sketch/2026-12-30-wave112-lane-b-role-method-verify.md)） |
 | [lowercase-go-method-emit](2026-12-30-lowercase-go-method-emit.md) | lowercase / unexported Go methodをimplementation-onlyでemitする | 採用（wave113 lane B prototype、[検証](../sketch/2026-12-30-wave113-lane-b-lowercase-method-verify.md)） |
+| [string-literal-pattern-normalization](2026-12-30-string-literal-pattern-normalization.md) | string literal patternをdecode後の値で正規化する | 採用（wave114 lane B prototype、[検証](../sketch/2026-12-30-wave114-lane-b-string-literal-pattern-verify.md)） |
 | [w0501-contract-propagation-boundary](2026-12-30-w0501-contract-propagation-boundary.md) | W0501 contract伝播をdirect implementation scopeに固定する | 採用（wave112 lane C、[検証](../sketch/2026-12-30-wave112-lane-c-w0501-propagation-verify.md)） |
 <!-- END GENERATED -->
