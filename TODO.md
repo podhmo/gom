@@ -24,8 +24,6 @@
 
 ### compiler
 
-- [x] **PATTERN-STRING-LITERAL-NORMALIZE-1 同値string literalのpattern normalizationをdecisionする**（依存: なし、wave114 lane Bとして採択）: escape decode後の意味値で正規化し、written spellingの違いはcoverage keyを分けないことを決めた。`"\012"`はNUL + `"12"`として扱い、escape規則やchar/byte literal追加は変更しない（[decision](docs/decisions/2026-12-30-string-literal-pattern-normalization.md)、[検証](docs/sketch/2026-12-30-wave114-lane-b-string-literal-pattern-verify.md)）
-- [x] **GOINFO-INTRINSIC-INSPECTION-1 intrinsic inspection残件をnarrow implementationで解消する**（依存: なし、wave114 lane Cとして採択）: `gom info Go`のnamespace indexと`Go.FuncN` / `Go.funcN` / `Go.fnN`の最小detailを、`row <kind> <name> - <summary>`のread-only synthetic inspectionとして実装した。surface inventory統合、汎用inspection再設計、`gom inspect`拡張、compiler intrinsic全般catalogはscope外（[decision](docs/decisions/2026-12-30-go-intrinsic-info-inspection.md)、[検証](docs/sketch/2026-12-30-wave114-lane-c-go-intrinsic-info-verify.md)）
 - [ ] **GOMI-POSITIVE-ONLY-PROJECT-ROLLOUT-1 positive-only対応release後にselfishとgom-usecasesへprivate claim migrationをrolloutする**（依存: positive-only defaultを含むrelease採番）: project toolchainを先に更新し、selfish（`pkg/commithistory/history` → `pkg/commithistory` → `internal`）、gom-usecases/goparser（`ast` / `scanner` → `parser`）、gom-usecases残件の順で `gom info --drop-private-claims` を適用する。legacy claim reader削除はfirst-party migrationと告知確認後の別wave（[decision](docs/decisions/2026-12-30-gomi-positive-only-default-rollout.md)、[runbook](docs/ja/release-runbook.md)）
 - [ ] **GOSURFACE-INVENTORY-1 compiler-owned structured Go surface inventoryをprototypeする**（依存: なし、wave113 lane A残件）: deterministic JSONをcanonical outputとし、type / record-field / package-level member / method / generated-internal rowを分類する。receiver type visibility、`.gomi` package-function visibility、method oracle state、generated Go package-level functionとreceiver methodを1つのmethod matrixへ載せ、synthetic matrix fixtureで固定する。露出は最小CLI surfaceを1つ選び、schemaはlane内で確定する（[audit](docs/sketch/2026-12-30-wave113-lane-a-surface-report-audit.md)）
 - [ ] **GOSURFACE-REPARSE-ORACLE-1 generated Go reparseをsurface inventoryのintegration oracleにする**（依存: GOSURFACE-INVENTORY-1、wave113 lane A残件）: compiler-owned inventoryとgenerated Goの物理surfaceを突合し、handwritten additive symbolを`origin=handwritten`として最小検出する。完全な型情報joinやAPI diff gateはscope外（[audit](docs/sketch/2026-12-30-wave113-lane-a-surface-report-audit.md)）
@@ -35,7 +33,6 @@
 
 ### ドキュメント
 
-- [x] **DOC-POSITIVE-ONLY-RELEASE-FLOOR-1 positive-only対応release採番時にtoolchain下限を具体versionへ更新する**（依存: なし、wave109 lane F残件、wave114 lane Aとして採択）: `v0.2.0`を下限としてREADME・spec・guide・W0008・migration guideへ明記した。`gom info -h`の単一hyphen表示と文書のずれも解消済み項目としてimplementation-gapsへ記録（[検証](docs/sketch/2026-12-30-wave114-lane-a-release-readiness-verify.md)）
 
 
 
