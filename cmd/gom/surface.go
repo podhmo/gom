@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/podhmo/gom/internal/build"
 	"github.com/podhmo/gom/internal/diag"
@@ -31,6 +32,7 @@ Flags:`)
 		fs.PrintDefaults()
 	}
 	format := reportFormatFlag(fs)
+	checkGenerated := fs.Bool("check-generated", false, "reparse generated Go and check the inventory against its physical surface")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
@@ -118,6 +120,17 @@ Flags:`)
 		fmt.Fprintf(stderr, "gom surface: %v\n", err)
 		return diag.ExitInternal
 	}
+	oracleMismatch := 0
+	if *checkGenerated {
+		units, generatedFiles := generatedSurfaceUnits(prod)
+		oracle, err := surface.CheckGenerated(inv, units, dir, generatedFiles)
+		if err != nil {
+			fmt.Fprintf(stderr, "gom surface: %v\n", err)
+			return diag.ExitInternal
+		}
+		inv.Oracle = oracle
+		oracleMismatch = len(oracle.Missing) + len(oracle.Unexpected)
+	}
 	enc := json.NewEncoder(stdout)
 	enc.SetEscapeHTML(false)
 	enc.SetIndent("", "  ")
@@ -125,5 +138,24 @@ Flags:`)
 		fmt.Fprintf(stderr, "gom surface: %v\n", err)
 		return diag.ExitInternal
 	}
+	if oracleMismatch != 0 {
+		fmt.Fprintf(stderr, "gom surface: generated Go reparse oracle found %d physical surface mismatch(es)\n", oracleMismatch)
+		return diag.ExitError
+	}
 	return 0
+}
+
+func generatedSurfaceUnits(results []*build.Result) ([]surface.GeneratedUnit, map[string]bool) {
+	var units []surface.GeneratedUnit
+	generatedFiles := map[string]bool{}
+	for _, r := range results {
+		if r == nil || r.Output == nil || len(r.Output.Source) == 0 || r.File == nil {
+			continue
+		}
+		source := filepath.Base(r.File.Sp.File)
+		name := strings.TrimSuffix(source, filepath.Ext(source)) + ".go"
+		generatedFiles[name] = true
+		units = append(units, surface.GeneratedUnit{Name: name, Source: r.Output.Source})
+	}
+	return units, generatedFiles
 }
