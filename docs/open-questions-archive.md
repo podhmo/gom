@@ -14,6 +14,7 @@
 - [x] `.gomi` private claim の exact representation drift をどう扱うか — **決着**: exact claim driftはfail-openで公開面へ戻し、`gom info`がW0005 warningを出す（wave90 lane A、[decision](decisions/2026-12-05-gomi-stale-private-claim-warning.md)）
 - [x] nonempty list invariantをstdlibへ入れるか — **決着**: 現時点ではstdlibへ入れず、project-local small recordで表す（wave90 lane B、[decision](decisions/2026-12-05-nonempty-list-local-record.md)）
 - [x] OptionをResultへ畳むtraverse系helperを追加するか — **決着**: `Option.traverse_result`を追加（wave90 lane G、[decision](decisions/2026-12-05-option-traverse-result.md)）
+- [x] 同じ値のstring literalを異なるescape spellingで書いた場合のpattern normalization — **決着**: escape decode後の意味値で正規化し、written spellingの違いはcoverage keyを分けない。`"\n"`と`"\u{A}"`は同じpattern、`"\012"`はNUL + `"12"`で`"\u{0}12"`と同じpattern。escape規則やchar / byte literal追加は変更しない（wave114 lane B、[decision](decisions/2026-12-30-string-literal-pattern-normalization.md)、[検証](sketch/2026-12-30-wave114-lane-b-string-literal-pattern-verify.md)）
 
 ### 最適化
 

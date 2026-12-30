@@ -281,6 +281,7 @@ type Expr =
 | 型テスト | `s : String`, `_ : GoError` | `Go.Any` / named Go interface 対象のみ（後述） |
 | ガード | `p if cond` | 網羅性・冗長性判定から除外 |
 
+- **リテラル pattern の同一性**: string literalはescape decode後の値で比較する。`"\n"`と`"\u{A}"`は同じpatternであり、後続のunguarded armはE0302になる。`\0`はNULだけを表すため、`"\012"`はNUL + `"12"`であってnewlineではなく、`"\u{0}12"`と同じpatternである。written spellingの違いはcoverage keyを分けない（[decision](decisions/2026-12-30-string-literal-pattern-normalization.md)）。
 - **ネスト narrowing（E0301 専用、E0302 非適用）**: 同一ローカル変数に対する内側の `match` では、外側の腕が一致したコンストラクタ集合へ絞り込み、後続腕では先行するガードなし腕がペイロードごと確実に覆うコンストラクタを除外する。ルートの素朴な変数束縛および外側の `pat as name` の `name` は scrutinee の別名とみなす（`x as y` は両方）。or パターン選択肢内・コンストラクタペイロード内の変数は別名としない（[decision](decisions/2026-11-27-match-nested-narrowing.md)）。
 - **型テスト `match`（Go `switch v := x.(type)` 相当、上から順の一致）**:
   - `p : T` は一致した値を型 `T` で `p` に束縛する。`_ : T` は束縛せず型だけで分岐する。
