@@ -113,7 +113,7 @@ and is checked for freshness. Run it from its module directory:
 
 ```sh
 cd examples/module-layout/gom-app
-gom run main.gom
+gom run .
 ```
 
 ## `go-app`: consuming from handwritten Go
