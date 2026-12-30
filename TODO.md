@@ -24,8 +24,6 @@
 
 ### compiler
 
-- [x] **GOSURFACE-INVENTORY-1 compiler-owned structured Go surface inventoryをprototypeする**（依存: なし、wave113 lane A残件）: deterministic JSON `gom.surface.v1`をcanonical outputとし、type / record-field / package-level member / method / generated-internal rowを分類した。receiver type visibility、`.gomi` package-function visibility、method oracle state、generated Go package-level functionとreceiver methodを1つのmethod matrixへ載せ、最小CLI surfaceは`gom surface`とした（[decision](docs/decisions/2026-12-30-go-surface-inventory.md)、[検証](docs/sketch/2026-12-30-wave115-lane-a-surface-inventory-verify.md)）
-- [x] **GOSURFACE-REPARSE-ORACLE-1 generated Go reparseをsurface inventoryのintegration oracleにする**（依存: GOSURFACE-INVENTORY-1、wave113 lane A残件）: `gom surface -check-generated`がcompiler-owned inventoryとfresh generated Goの物理surfaceを突合し、exported package-level handwritten additive symbolを`origin=handwritten`として最小検出する。完全な型情報joinやAPI diff gateはscope外（[decision](docs/decisions/2026-12-30-go-surface-reparse-oracle.md)、[検証](docs/sketch/2026-12-30-wave115-lane-b-reparse-oracle-verify.md)）
 
 
 ### examples
