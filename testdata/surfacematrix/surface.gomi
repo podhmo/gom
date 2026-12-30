@@ -1,0 +1,23 @@
+package surface
+
+type Public = { name: String, count: Int }
+type Box = { value: Int }
+
+type Shape =
+  | Circle (radius: Int)
+  | Point
+
+type Abstract
+
+type alias Alias = Int
+
+@method
+fn (p: Public) describe () -> String
+
+//gom:role-method render
+@method
+fn (p: Public) render () -> String
+
+fn public_fn (x: Int) -> Int
+
+fn backing (x: Int) -> Int

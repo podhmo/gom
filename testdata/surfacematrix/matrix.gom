@@ -1,0 +1,43 @@
+package surface
+
+type Public = { name: String, count: Int }
+type Box = { value: Int }
+type Hidden = { secret: String, other: Int }
+
+type Shape =
+  | Circle (radius: Int)
+  | Point
+
+type Abstract =
+  | Token (value: String)
+  | Empty
+
+type HiddenSum =
+  | HiddenA
+  | HiddenB
+
+type alias Alias = Int
+
+@method
+fn (p: Public) describe () -> String = p.name
+
+@method
+fn (p: Public) render () -> String = p.name
+
+@method
+fn (p: Public) helper () -> String = p.name
+
+@method(serve)
+fn (h: Hidden) serve () -> String = h.secret
+
+fn public_fn (x: Int) -> Int = x
+
+fn private_fn (x: Int) -> Int = x
+
+@extern
+fn backing (x: Int) -> Int
+
+fn use_hidden_sum (s: HiddenSum) -> Int = match s {
+  HiddenA -> 1
+  HiddenB -> 2
+}
