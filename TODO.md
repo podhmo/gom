@@ -24,6 +24,7 @@
 
 ### compiler
 
+- [ ] **GOMETHOD-LOWERCASE-EMIT-1 lowercase / unexported Go methodの`@method` emitをdecisionする**（依存: wave113 lane Aのsurface report audit、wave113 lane Bとして採択）: lowercase verbatim emitの要否とpackage identity処理に限り、generated Go physical surfaceの強い隠蔽保証、external interfaceのmethod set全般、method call syntaxはscope外。wave113 lane Aのsurface matrix evidenceへ接続する（[prompts](docs/sketch/2026-12-30-wave113-prompts.md)）
 - [ ] **GOMI-POSITIVE-ONLY-PROJECT-ROLLOUT-1 positive-only対応release後にselfishとgom-usecasesへprivate claim migrationをrolloutする**（依存: positive-only defaultを含むrelease採番）: project toolchainを先に更新し、selfish（`pkg/commithistory/history` → `pkg/commithistory` → `internal`）、gom-usecases/goparser（`ast` / `scanner` → `parser`）、gom-usecases残件の順で `gom info --drop-private-claims` を適用する。legacy claim reader削除はfirst-party migrationと告知確認後の別wave（[decision](docs/decisions/2026-12-30-gomi-positive-only-default-rollout.md)、[runbook](docs/ja/release-runbook.md)）
 
 
