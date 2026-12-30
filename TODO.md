@@ -41,6 +41,7 @@
 
 ### 開発基盤
 
+- [ ] **EDITOR-SURFACE-UPDATE-1 エディタ側の拡張をsurface inventoryへ追従させる**（依存: GOSURFACE-INVENTORY-1、wave115採否対話で追加）: inventory schemaとCLI出力を確定したあと、対象となるeditor拡張と更新範囲を特定し、compiler-owned surface情報を利用する側の表示・連携を更新する。schema確定前にeditor拡張から安定依存を作らない
 
 ### P0 Go 出力の実現可能性の検証
 
