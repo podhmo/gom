@@ -81,7 +81,7 @@ CI; blocks marked `fail` are verified to produce a diagnostic.
    messages often vanish once the first is fixed.
 6. **Build:** `gom build file.gom` writes `file.go`; run it with the
    real Go toolchain (`go run .` in a module, or `go build`).
-   **Run:** `gom run file.gom -- args...` compiles to a temp binary
+   **Run:** `gom run . -- args...` compiles the package directory to a temp binary
    and executes it directly — child argv/exit codes pass through
    (signal kills report 128+signal). On success the program owns
    stdout/stderr; on compile or link failure gom emits the usual
@@ -119,7 +119,7 @@ fn main () -> Unit = {
 - A block's value is its last expression: `()` (Unit) ends a
   `-> Unit` function.
 
-Then `gom run main.gom`. Outside a Go module it synthesizes a temporary
+Then `gom run .`. Outside a Go module it synthesizes a temporary
 scratch module for that one run; for a real project, `gom init` creates
 the `go.mod`/`main.gom` pair and never overwrites existing files.
 

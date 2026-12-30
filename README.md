@@ -86,7 +86,7 @@ fn main () -> Unit = {
 }
 EOF
 
-gom run main.gom
+gom run .
 ```
 
 For a project, create its module files with `gom init` — the canonical project
@@ -95,7 +95,7 @@ template for v0.2.0:
 ```sh
 gom init -dir hello example.com/hello
 cd hello
-gom run main.gom
+gom run .
 ```
 
 The detailed module-resolution, checksum, existing-module, and rollback rules
