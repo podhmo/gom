@@ -1,0 +1,9 @@
+package ex
+
+fn f (s: String) -> Int = match s {
+  "\n" -> 1
+  "\u{A}" -> 2
+  "\012" -> 3
+  "\u{0}12" -> 4
+  _ -> 5
+}

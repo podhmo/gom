@@ -1,0 +1,48 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0302",
+      "severity": "error",
+      "message": "unreachable match arm",
+      "span": {
+        "file": "E0302_string_literal_escape_alias.gom",
+        "start": {
+          "line": 5,
+          "col": 3,
+          "offset": 62
+        },
+        "end": {
+          "line": 5,
+          "col": 15,
+          "offset": 74
+        }
+      },
+      "data": {
+        "arm_index": 1
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0302",
+      "severity": "error",
+      "message": "unreachable match arm",
+      "span": {
+        "file": "E0302_string_literal_escape_alias.gom",
+        "start": {
+          "line": 7,
+          "col": 3,
+          "offset": 91
+        },
+        "end": {
+          "line": 7,
+          "col": 17,
+          "offset": 105
+        }
+      },
+      "data": {
+        "arm_index": 3
+      }
+    }
+  ]
+}

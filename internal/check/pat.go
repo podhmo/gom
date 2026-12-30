@@ -628,9 +628,14 @@ func (c *checker) normLit(k syntax.LitKind, text string, want types.Type) string
 			return strconv.FormatFloat(f, 'g', -1, 64)
 		}
 		return text
-	case syntax.LitStr, syntax.LitChar:
-		if s, err := strconv.Unquote(text); err == nil {
+	case syntax.LitStr:
+		if s, err := syntax.DecodeString(text); err == nil {
 			return s
+		}
+		return text
+	case syntax.LitChar:
+		if r, err := syntax.DecodeChar(text); err == nil {
+			return string(r)
 		}
 		return text
 	case syntax.LitBool, syntax.LitUnit:
