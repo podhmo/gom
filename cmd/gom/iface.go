@@ -391,8 +391,9 @@ func runInfo(args []string, stdout, stderr io.Writer) int {
 	gom info <Name>     print a synthetic compiler-registered member inspection,
 	                    e.g. "gom info Chan" or "gom info Go.Map"; not a valid
 	                    .gomi seed (read-only, no -o output file). Names: Chan,
-	                    Task, Panic, Ptr, Ref, Array, View, Scope, Go.Map,
-	                    Go.Slice, plus compiler additions to List/Option/Result
+	                    Task, Panic, Ptr, Ref, Array, View, Scope, Go, Go.Map,
+	                    Go.Slice, Go.FuncN, Go.funcN, Go.fnN (N=0..3), plus
+	                    compiler additions to List/Option/Result
 
 	Use "gom inspect hover|peek-def --loc FILE:LINE:COL --json" for
 	exact source-position type and dependency definition inspection.

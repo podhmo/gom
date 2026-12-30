@@ -2908,6 +2908,57 @@ func TestInfoCompilerRegisteredInspection(t *testing.T) {
 	}
 }
 
+func TestInfoGoIntrinsicInspection(t *testing.T) {
+	t.Parallel()
+
+	code, out, errout := invoke("info", "Go")
+	if code != 0 {
+		t.Fatalf("gom info Go: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	for _, want := range []string{
+		"synthetic compiler-registered namespace inspection for Go",
+		"row namespace Go - compiler-owned Go interop namespace",
+		"row type Func1 - raw Go func type constructor; details: gom info Go.Func1",
+		"row adapter func1 - Gom-to-Go function adapter; details: gom info Go.func1",
+		"row adapter fn1 - Go-to-Gom function adapter; details: gom info Go.fn1",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("gom info Go stdout missing %q:\n%s", want, out)
+		}
+	}
+	if sum := lastSummary(t, errout); sum["ok"] != true {
+		t.Errorf("gom info Go summary.ok = %v, want true", sum["ok"])
+	}
+
+	code, out, errout = invoke("info", "Go.Func1")
+	if code != 0 {
+		t.Fatalf("gom info Go.Func1: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	for _, want := range []string{
+		"row type Func1 - raw Go func type constructor",
+		"row property parameters - 1 raw Go-view type argument",
+		"row property results - 0..8 raw Go-view type arguments",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("gom info Go.Func1 stdout missing %q:\n%s", want, out)
+		}
+	}
+
+	code, out, errout = invoke("info", "Go.fn1")
+	if code != 0 {
+		t.Fatalf("gom info Go.fn1: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	for _, want := range []string{
+		"row adapter fn1 - convert a Go.Func1 raw func value to a curried Gom function value",
+		"row property direction - go-to-gom",
+		"row property output - curried Gom function in the Gom view",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("gom info Go.fn1 stdout missing %q:\n%s", want, out)
+		}
+	}
+}
+
 // TestInfoDraftWritesGomi exercises `gom info`: a package without an
 // interface file gets a draft .gomi generated beside its sources, and
 // a subsequent `gom check` accepts implementation and interface.
