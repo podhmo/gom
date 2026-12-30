@@ -58,7 +58,9 @@ CI; blocks marked `fail` are verified to produce a diagnostic.
    claims after proving the compiled public API is unchanged; use bare
    positive-only regeneration after it. To hide a member in a migrated
    package, remove its declaration from the `.gomi`; do not add a new
-   private claim. If regeneration warns W0005, a legacy exact private
+   private claim. v0.2.0 is the toolchain floor for this positive-only
+   and migration behavior; do not regenerate a migrated package with
+   v0.1.1 or older. If regeneration warns W0005, a legacy exact private
    claim no longer matches; positive-only regeneration keeps the member
    hidden and carries the stale claim for review. Multi-name implementation `let` claims
    are per expanded interface member. W0006 means a public declaration

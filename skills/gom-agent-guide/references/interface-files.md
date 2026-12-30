@@ -282,10 +282,9 @@ the public `.gomi` update, then rerun the migration. The migrated file
 is not written on E0611.
 
 After a successful migration, W0008 is the toolchain-floor reminder:
-v0.1.1 is not sufficient. Regenerate the package only with the first
-release containing positive-only regeneration, or — before that release
-is tagged — a source build whose `gom info -h` lists both
-`--positive-only` and `--drop-private-claims`.
+v0.1.1 is not sufficient. Regenerate the package only with v0.2.0 or
+newer, or with a source build whose `gom info -h` lists the
+`positive-only` and `drop-private-claims` flags.
 
 ## Visibility
 

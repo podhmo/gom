@@ -42,25 +42,31 @@ maintain by hand.
 
 ## Install
 
-Go 1.27 or newer is required. Install the v0.1.1 toolchain with:
+Go 1.27 or newer is required. Install the v0.2.0 toolchain with:
 
 ```sh
-go install github.com/podhmo/gom/cmd/gom@v0.1.1
+go install github.com/podhmo/gom/cmd/gom@v0.2.0
 export PATH="$(go env GOPATH)/bin:$PATH"  # if GOBIN is set, use that instead
 gom version
 ```
 
 `gom version` prints the main module version recorded in the binary. For a
-release binary it is `v0.1.1`; a binary built from a source checkout prints
+release binary it is `v0.2.0`; a binary built from a source checkout prints
 `(devel)` or an unpublished VCS pseudo-version derived from the nearest prior
 release tag. Use
 `go version -m "$(command -v gom)"` when the VCS revision or full build
 settings are needed.
 
 A release-installed binary makes `gom init` and module-less `gom run`
-use the exact `github.com/podhmo/gom v0.1.1` module dependency. A binary
+use the exact `github.com/podhmo/gom v0.2.0` module dependency. A binary
 built from a source checkout instead uses a local `replace` to that
 checkout (or `GOM_TOOLCHAIN_ROOT`), which is intended for development.
+
+v0.2.0 is the first release whose `gom info` uses positive-only
+regeneration by default and includes the `--drop-private-claims`
+migration. Do not regenerate a package migrated to that positive-only
+interface form with v0.1.1 or older; the older toolchain can treat
+omitted members as new and mass-publish them.
 
 ## Quick start
 
@@ -84,7 +90,7 @@ gom run main.gom
 ```
 
 For a project, create its module files with `gom init` — the canonical project
-template for v0.1.1:
+template for v0.2.0:
 
 ```sh
 gom init -dir hello example.com/hello
