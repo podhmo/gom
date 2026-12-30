@@ -2005,10 +2005,9 @@ type Exposed =
 claims and left a positive-only interface. Do not regenerate that package
 with an older toolchain: a gom binary that does not support positive-only
 regeneration can treat the absent members as new and mass-publish them or
-write new private claims. v0.1.1 is not sufficient; use the first release
-containing positive-only default regeneration and private-claim migration,
+write new private claims. v0.1.1 is not sufficient; use v0.2.0 or newer,
 or a source build where bare "gom info" is positive-only and "gom info -h"
-lists "--drop-private-claims".`,
+lists the drop-private-claims flag.`,
 	},
 
 	{

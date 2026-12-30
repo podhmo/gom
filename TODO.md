@@ -35,7 +35,7 @@
 
 ### ドキュメント
 
-- [ ] **DOC-POSITIVE-ONLY-RELEASE-FLOOR-1 positive-only対応release採番時にtoolchain下限を具体versionへ更新する**（依存: なし、wave109 lane F残件、wave114 lane Aとして採択）: 現在の下限は「positive-only regenerationを含む最初のrelease / 両flagを持つsource build」としてspec/guide/W0008へ記録済み。次回release採番時に、そのversionが下限であることをREADME・guide・必要ならW0008 explanationへ明記する（[lane F検証](docs/sketch/2026-12-29-wave109-lane-f-private-claim-migration-verify.md)）
+- [x] **DOC-POSITIVE-ONLY-RELEASE-FLOOR-1 positive-only対応release採番時にtoolchain下限を具体versionへ更新する**（依存: なし、wave109 lane F残件、wave114 lane Aとして採択）: `v0.2.0`を下限としてREADME・spec・guide・W0008・migration guideへ明記した。`gom info -h`の単一hyphen表示と文書のずれも解消済み項目としてimplementation-gapsへ記録（[検証](docs/sketch/2026-12-30-wave114-lane-a-release-readiness-verify.md)）
 
 
 
