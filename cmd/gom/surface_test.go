@@ -180,6 +180,70 @@ func TestSurfaceMatrixInventory(t *testing.T) {
 	}
 }
 
+func TestSurfaceCheckGeneratedOracle(t *testing.T) {
+	t.Parallel()
+
+	path, err := filepath.Abs(filepath.Join("..", "..", "testdata", "surfacematrix", "matrix.gom"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout := invoke("surface", "-check-generated", path)
+	if code != 0 {
+		t.Fatalf("gom surface -check-generated exit %d stderr %q stdout %q", code, errout, out)
+	}
+	if errout != "" {
+		t.Fatalf("gom surface stderr = %q", errout)
+	}
+	var doc struct {
+		Oracle struct {
+			Status     string           `json:"status"`
+			Missing    []map[string]any `json:"missing"`
+			Unexpected []map[string]any `json:"unexpected"`
+		} `json:"oracle"`
+		Rows []map[string]any `json:"rows"`
+	}
+	if err := json.Unmarshal([]byte(out), &doc); err != nil {
+		t.Fatalf("surface output is not JSON: %v\n%s", err, out)
+	}
+	code2, out2, errout2 := invoke("surface", "-check-generated", path)
+	if code2 != 0 || errout2 != "" || out2 != out {
+		t.Fatalf("repeated oracle invocation differs: code %d/%d stderr %q/%q equal=%v", code, code2, errout, errout2, out == out2)
+	}
+	if doc.Oracle.Status != "match" {
+		t.Fatalf("oracle status = %q missing=%v unexpected=%v", doc.Oracle.Status, doc.Oracle.Missing, doc.Oracle.Unexpected)
+	}
+	if len(doc.Oracle.Missing) != 0 || len(doc.Oracle.Unexpected) != 0 {
+		t.Fatalf("oracle findings missing=%v unexpected=%v", doc.Oracle.Missing, doc.Oracle.Unexpected)
+	}
+
+	handwritten := map[string]string{}
+	for _, row := range doc.Rows {
+		if row["origin"] == "handwritten" {
+			goObj, ok := row["go"].(map[string]any)
+			if !ok {
+				t.Fatalf("handwritten row missing go object: %#v", row)
+			}
+			name, _ := goObj["name"].(string)
+			kind, _ := row["member_kind"].(string)
+			handwritten[name] = kind
+		}
+	}
+	want := map[string]string{
+		"Shim":      "function",
+		"ShimType":  "type",
+		"ShimConst": "constant",
+		"ShimVar":   "variable",
+	}
+	for name, kind := range want {
+		if handwritten[name] != kind {
+			t.Fatalf("handwritten[%q] = %q, want %q (all %#v)", name, handwritten[name], kind, handwritten)
+		}
+	}
+	if _, ok := handwritten["Backing"]; ok {
+		t.Fatalf("extern backing must not be reported as handwritten additive: %#v", handwritten)
+	}
+}
+
 func TestSurfaceCompileErrorKeepsStdoutEmpty(t *testing.T) {
 	t.Parallel()
 

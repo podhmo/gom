@@ -29,6 +29,7 @@ type Inventory struct {
 	Schema  string      `json:"schema"`
 	Package PackageInfo `json:"package"`
 	Rows    []Row       `json:"rows"`
+	Oracle  *OracleInfo `json:"oracle,omitempty"`
 }
 
 // PackageInfo identifies the package unit the inventory describes.
@@ -41,7 +42,7 @@ type PackageInfo struct {
 // reviewable diffs; kind determines which optional fields are present.
 type Row struct {
 	Kind           string      `json:"kind"`
-	Gom            string      `json:"gom"`
+	Gom            string      `json:"gom,omitempty"`
 	File           string      `json:"file,omitempty"`
 	Visibility     string      `json:"visibility,omitempty"`
 	Representation string      `json:"representation,omitempty"`
