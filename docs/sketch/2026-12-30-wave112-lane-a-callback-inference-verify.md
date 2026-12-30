@@ -105,6 +105,7 @@ go test ./internal/check ./internal/goimport -count=1
 ## 残る制限・scope外
 
 - forward propagationである。items引数より前に`Go.funcN` callbackを書く並びや、後ろの引数から前のconversionへ戻る推論は対象外で、従来どおりannotationが必要になり得る
+- receiver expressionやcallee resultの型確定がmember selection自体へ依存し、deferred member application replayへ回るmethod callでは、引数がmember確定前に暫定checkされる。forward inferenceと`Go.funcN` seedはその暫定checkへ間に合わないので、直接解決できるreceiverへ書き直すかannotationを残す必要がある
 - concrete termを1つでも含むunionでは推論しない。type-parameter termとのoverlapを避けるためである
 - 近似項、交叉、method set、general constraint type inference、callback result propagationの拡張はscope外
 - final validationは残るため、推論できない場合は従来のE0407/E0510、constraint不適合はE0508になる

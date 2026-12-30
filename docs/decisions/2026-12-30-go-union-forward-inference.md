@@ -33,10 +33,11 @@ forward inferenceが`Go.funcN`の期待型をconcreteにしたとき、そのinl
 
 ## 適用範囲
 
-このdecisionは`import go`したgeneric関数/methodの呼び出し推論にだけ適用する。Go type inference全般、type set演算、approximate term、交叉、method set、後ろの引数から前の引数への逆方向propagation、callback result propagationの拡張には適用しない。
+このdecisionは`import go`したgeneric関数、およびmember selectionが呼び出し前に解決するgeneric methodの呼び出し推論にだけ適用する。Go type inference全般、type set演算、approximate term、交叉、method set、後ろの引数から前の引数への逆方向propagation、callback result propagationの拡張には適用しない。
 
 既知の制限は次のとおりである。
 
 - items引数より前に`Go.funcN` callbackを書くなど、forward propagationが間に合わない並びでは従来どおりannotationが必要になり得る
+- receiver expressionやcallee resultの型確定がmember selection自体へ依存し、deferred member application replayへ回るmethod callでは、引数がmember確定前に暫定checkされる。このforward inferenceと`Go.funcN` seedはその暫定checkへ間に合わないので、直接解決できるreceiverへ書き直すかannotationを残す必要がある
 - concrete termを1つでも含むunionでは推論しない。type-parameter termとのoverlapを避けるためである
 - Gom型空間のexact identityでmatchする。validation同様、表現が等しいだけの別spellingは推論根拠にしない
