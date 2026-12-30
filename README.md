@@ -166,6 +166,7 @@ The repository uses generated `.go` differently by purpose:
 | `gom explain` | Explain error codes and search language concept cards |
 | `gom schema` | Print the JSON Schema of the message stream |
 | `gom inspect` | Inspect types and definitions at exact positions (`hover` / `peek-def`, repeatable `--loc`) |
+| `gom surface` | Print the compiler-owned generated-Go surface inventory as deterministic JSON |
 | `gom version` | Print the compiler binary's module version |
 
 Diagnostics are JSON Lines by default; add `-format text` or set

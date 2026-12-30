@@ -38,6 +38,7 @@ mypkg/
 | `gom check FILE|DIR ...` | parse → resolve → check → pattern; JSON-Lines diagnostics. `DIR` expands to its `*.gom`/`*.gomi`. |
 | `gom build [-o OUT] FILE|DIR ...` | + lower → codegen; writes `.go`. `-o` file (single input) or dir. `-go` runs `go build` per output dir, `-vet` runs `go vet` (both opt-in, foldable back to `.gom` spans; cache off under either). |
 | `gom dump -phase=NAME FILE` | `syntax`/`resolve`/`check`/`core` IR tree → stdout; diagnostics → stderr. The package's sibling `.gom` files compile along so member names resolve — only FILE's IR prints. |
+| `gom surface FILE\|DIR` | compiler-owned generated-Go surface inventory as one deterministic `gom.surface.v1` JSON document → stdout; diagnostics → stderr. File input expands to the direct package siblings. Rows classify types, variants, fields/payloads, package members, `@method` implementations, and generated-internal symbols. |
 | `gom fmt [-w|-d|-l|--check] FILE...` | canonical formatter; `-` = stdin→stdout. Streams go to stderr. |
 | `gom test FILE|DIR ... [-- FLAGS]` | compiles in test mode, writes `.go` + `_test.go` beside each input, runs `go test -json` per package directory, reports one `test` message per test plus `summary.tests` counts. FLAGS after `--` pass verbatim to `go test` (`-race`, `-run`); `-q`/`--quiet` drops the raw half of panic stacks. Library packages need their `<pkg>.gomi` — the conformance gate runs here too. |
 | `gom fix FILE...` | applies the fixes diagnostics mark `safe`. |

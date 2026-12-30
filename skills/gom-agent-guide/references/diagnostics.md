@@ -6,17 +6,21 @@ error-code table).
 
 ## Stream shape
 
-Every `gom` command writes **JSON Lines** to stdout by default — one
-JSON object per line:
+Diagnostic-producing commands such as `gom check` / `gom build` /
+`gom test` write **JSON Lines** to stdout by default — one JSON object
+per line. Artifact and inspection commands reserve stdout for their own
+payload (`gom dump` IR, `gom inspect` JSON Lines, `gom surface`
+inventory JSON) and write diagnostics to stderr instead:
 
 ```json
 {"kind":"diagnostic","code":"E0301","severity":"error","message":"non-exhaustive match on `Shape`","span":{"file":"badmatch.gom","start":{"line":9,"col":3,"offset":145},"end":{"line":12,"col":4,"offset":199}},"data":{"scrutinee_type":"Shape","missing_patterns":["Empty"]},"details":[{"label":"patterns not covered","lines":["Empty"]}],"notes":[],"fixes":[{"title":"add the missing arms","applicability":"placeholder","edits":[{"file":"badmatch.gom","start":{"line":12,"col":3,"offset":198},"end":{"line":12,"col":3,"offset":198},"text":"Empty -> todo ()\n  "}]}]}
 {"kind":"summary","ok":false,"errors":1,"warnings":0,"files":["badmatch.gom"],"outputs":[]}
 ```
 
-- The last line is always `kind: "summary"`. Exit codes: `0` clean,
-  `1` error diagnostics, `2` usage error / internal failure /
-  unreadable input.
+- On diagnostic-message commands the last line is always
+  `kind: "summary"`. Artifact/inspection stdout payloads do not carry
+  that summary. Exit codes: `0` clean, `1` error diagnostics, `2` usage
+  error / internal failure / unreadable input.
 - `-format text` renders the same diagnostics for humans
   (`error[E0301]: ...` with source snippets and notes). On commands with
   `-format`, `GOM_REPORT_FORMAT=json|text` changes the default when the flag
