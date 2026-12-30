@@ -3364,6 +3364,65 @@ fn (h: Handler) serve_http (mode: Mode) -> Unit
 	}
 }
 
+func TestInfoCarriesLowercaseMethodName(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Greeter = { name: String }
+
+@method(serve)
+fn (g: Greeter) serve () -> String = g.name
+`,
+		"lib/lib.gomi": `package lib
+
+type Greeter = { name: String }
+
+@method(serve)
+fn (g: Greeter) serve () -> String
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "@method(serve)\nfn (g: Greeter) serve () -> String") {
+		t.Fatalf("regenerated draft dropped lowercase method attribute:\n%s", text)
+	}
+}
+
+func TestInfoDraftsLowercaseMethodName(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Greeter = { name: String }
+
+@method(serve)
+fn (g: Greeter) serve () -> String = g.name
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(gomi)
+	if !strings.Contains(text, "@method(serve)\nfn (g: Greeter) serve () -> String") {
+		t.Fatalf("fresh draft dropped lowercase method attribute:\n%s", text)
+	}
+}
+
 func TestInfoCarriedMethodDeclDoesNotDuplicateInterveningUnknownDirective(t *testing.T) {
 	t.Parallel()
 

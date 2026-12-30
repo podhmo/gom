@@ -1,0 +1,9 @@
+package lowermethodpkg
+
+type Greeter = { name: String }
+
+@method(sealed)
+fn (g: Greeter) seal () -> Unit
+
+@method
+fn (g: Greeter) string () -> String

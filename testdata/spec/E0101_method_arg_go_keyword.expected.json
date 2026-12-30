@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0101",
+      "severity": "error",
+      "message": "the \"@method\" argument must be a Go identifier, found identifier 'defer'",
+      "span": {
+        "file": "E0101_method_arg_go_keyword.gom",
+        "start": {
+          "line": 7,
+          "col": 9,
+          "offset": 182
+        },
+        "end": {
+          "line": 7,
+          "col": 14,
+          "offset": 187
+        }
+      }
+    }
+  ]
+}

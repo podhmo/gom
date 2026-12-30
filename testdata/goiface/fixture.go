@@ -5,6 +5,14 @@ import "fmt"
 
 type Empty interface{}
 
+// SealedStringer mixes an unexported sealing method with an exported
+// method. Types in other packages cannot implement it even when they
+// carry a same-named unexported method of their own.
+type SealedStringer interface {
+	sealed()
+	String() string
+}
+
 func Kind(value Empty) string       { return fmt.Sprintf("%T", value) }
 func Channel() chan string          { return nil }
 func ReceiveChannel() <-chan string { return nil }
