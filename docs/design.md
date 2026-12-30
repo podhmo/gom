@@ -211,7 +211,7 @@ gom/
 ├── go.mod
 ├── AGENTS.md / CLAUDE.md
 ├── TODO.md
-├── cmd/gom/          CLI driver（build, check, dump, test, run, fmt, fix, info, guide, init, list, explain, schema, inspect, version。`gomi` は `info` への rename 通知のみ）。module-local 依存展開・並列スケジュール・永続 build cache・`.gomi` 再生成オーケストレーションを持つ
+├── cmd/gom/          CLI driver（build, check, dump, test, run, fmt, fix, info, guide, init, list, explain, schema, inspect, surface, version。`gomi` は `info` への rename 通知のみ）。module-local 依存展開・並列スケジュール・永続 build cache・`.gomi` 再生成オーケストレーションを持つ
 ├── internal/
 │   ├── syntax/       字句解析・構文解析・表層 AST（trivia・Layout 保持）
 │   ├── format/       gom fmt（Wadler 流プリティプリンタ）
@@ -234,6 +234,7 @@ gom/
 │   ├── fuzzutil/     Go fuzz ターゲット共通部品（シード・watchdog・knownBugs）
 │   ├── testbin/      テスト用ネイティブバイナリ構築（GOM_TEST_BIN_CACHE、§7）
 │   ├── treedump/     `gom dump` 各フェーズ IR 表示
+│   ├── surface/      `gom surface` の compiler-owned generated-Go surface inventory。Core declaration・codegen emit ledger・`.gomi` visibility factをjoinし、generated Go再解析は別oracleに分離する
 │   ├── stdlib/       埋め込み .gomi からの組み込みモジュール表配線（gomstd.Apply）＋手書き builtin 表（`Chan`/`Task` — [decision](decisions/2026-11-04-builtin-chan-task-rt.md)）
 │   └── tool/         リポジトリ保守ツール（同期ジェネレータ、tutorialsite 等）
 ├── rt/               生成コードが import するランタイム補助（Tuple、Task、Scope、panic reporting、Shape、アサーション等）。生成コードから import するため `internal/` の外に置く stdlib 非依存の葉パッケージ（Go 標準 `runtime` との衝突を避ける命名）

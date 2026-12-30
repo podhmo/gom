@@ -2,7 +2,7 @@
 // sources to Go.
 //
 // build, check, dump, test, run, fmt, fix, info, explain, schema,
-// list, inspect, and version are implemented; `gomi` reports its rename to `info`
+// list, inspect, surface, and version are implemented; `gomi` reports its rename to `info`
 // (docs/design.md section 3). The command stays a thin layer over
 // internal/build, internal/format and internal/diag: cli.go holds
 // flag parsing, file walking, and message-stream emission;
@@ -39,6 +39,7 @@ The commands are:
 	explain   explain error codes and language concepts
 	schema    print the JSON Schema of the message format
 	inspect   inspect one exact source position (hover/peek-def)
+	surface   print the structured generated-Go surface inventory
 	version   print the compiler binary version
 
 Run "gom <command> -h" for command-specific help.
@@ -91,6 +92,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runSchema(args[1:], stdout, stderr)
 	case "inspect":
 		return runInspect(args[1:], stdout, stderr)
+	case "surface":
+		return runSurface(args[1:], stdout, stderr)
 	case "version":
 		return runVersion(args[1:], stdout, stderr)
 	case "test":
