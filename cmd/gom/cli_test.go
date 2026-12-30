@@ -6322,7 +6322,7 @@ fn answer () -> Int
 	}
 }
 
-func TestInfoCarriesOracleOnlyMethodDirective(t *testing.T) {
+func TestInfoCarriesRoleMethodDirective(t *testing.T) {
 	t.Parallel()
 
 	dir := writeFiles(t, map[string]string{
@@ -6337,7 +6337,7 @@ fn (h: Handler) serve_http (w: Int) -> Unit = ()
 
 type Handler = { tag: String }
 
-//gom:oracle-only serve_http
+//gom:role-method serve_http like fmt.Stringer
 @method(ServeHTTP)
 fn (h: Handler) serve_http (w: Int) -> Unit
 `,
@@ -6351,10 +6351,44 @@ fn (h: Handler) serve_http (w: Int) -> Unit
 		t.Fatalf("lib.gomi not written: %v", err)
 	}
 	text := string(b)
-	directive := strings.Index(text, "//gom:oracle-only serve_http")
+	directive := strings.Index(text, "//gom:role-method serve_http like fmt.Stringer")
 	method := strings.Index(text, "@method(ServeHTTP)")
 	if directive < 0 || method < 0 || directive > method {
-		t.Errorf("regenerated draft did not keep oracle-only before @method:\n%s", text)
+		t.Errorf("regenerated draft did not keep role-method before @method:\n%s", text)
+	}
+}
+
+func TestInfoDoesNotTransplantRoleMethodAcrossPackageBoundary(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Handler = { tag: String }
+
+@method(ServeHTTP)
+fn (h: Handler) serve_http (w: Int) -> Unit = ()
+`,
+		"lib/other.gomi": `package other
+
+type Handler = { tag: String }
+
+//gom:role-method serve_http like fmt.Stringer
+@method(ServeHTTP)
+fn (h: Handler) serve_http (w: Int) -> Unit
+`,
+	})
+	outPath := filepath.Join(dir, "lib", "other.gomi")
+	code, out, errout := invoke("info", "-o", outPath, filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info -o other package draft: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	b, err := os.ReadFile(outPath)
+	if err != nil {
+		t.Fatalf("other package output not written: %v", err)
+	}
+	if strings.Contains(string(b), "//gom:role-method") {
+		t.Errorf("draft inherited role-method across a package boundary:\n%s", b)
 	}
 }
 

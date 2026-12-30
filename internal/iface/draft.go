@@ -47,8 +47,9 @@ type Source struct {
 // carry only for extern members whose canonical signature is
 // unchanged: bodies of ordinary declarations are re-inferred, and
 // a rewritten extern signature invalidates the old positional claim.
-// `//gom:oracle-only` is author-written method visibility metadata
-// and carries onto the same-named positive @method declaration.
+// `//gom:role-method` is author-written method visibility metadata
+// and carries onto the same-named positive @method declaration. Its
+// optional trailing note is documentation and is preserved verbatim.
 func Draft(srcs []Source, prior []byte) []byte {
 	text, _, _, _ := draftWithPriorSurfaceMode(srcs, prior, nil, false, nil, true, false)
 	return text
@@ -122,12 +123,7 @@ func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Packag
 	}
 	d.noescape = ScanNoescape(prior)
 	d.notaint = ScanNotaint(prior)
-	for _, name := range ScanOracleOnly(prior) {
-		if d.oracleOnly == nil {
-			d.oracleOnly = map[string]bool{}
-		}
-		d.oracleOnly[name] = true
-	}
+	d.roleMethods = ScanRoleMethod(prior)
 	d.priorSigs, d.priorPkg = priorSigTexts(prior)
 	d.unknownTop, d.unknownMember = scanUnknownDirectives(prior)
 	d.priorMembers = priorMemberNames(prior)
@@ -166,6 +162,7 @@ func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Packag
 		d.mutable = nil
 		d.noescape = nil
 		d.notaint = nil
+		d.roleMethods = nil
 		d.priorSigs = nil
 		d.unknownTop = nil
 		d.unknownMember = nil
@@ -358,7 +355,7 @@ type drafter struct {
 	mutable        map[string]bool            // carried `//gom:mutable` names
 	noescape       map[string][]int           // prior `//gom:noescape` indices by member
 	notaint        map[string][]int           // prior `//gom:result-notaint` indices by member
-	oracleOnly     map[string]bool            // carried `//gom:oracle-only` method names
+	roleMethods    map[string]string          // carried `//gom:role-method` notes by method
 	priorSigs      map[string]string          // canonical prior member signatures
 	priorMembers   map[string]bool            // members explicitly present in the prior interface
 	priorOffsets   map[string]int             // prior member declaration offsets
@@ -416,8 +413,14 @@ decls:
 			if nt := d.notaintForFn(decl.Name.Name, sig, td); nt != "" {
 				lines = append([]string{nt}, lines...)
 			}
-			if td.Method && d.oracleOnly[decl.Name.Name] {
-				lines = append([]string{"//gom:oracle-only " + decl.Name.Name}, lines...)
+			if td.Method {
+				if note, ok := d.roleMethods[decl.Name.Name]; ok {
+					line := "//gom:role-method " + decl.Name.Name
+					if note != "" {
+						line += " " + note
+					}
+					lines = append([]string{line}, lines...)
+				}
 			}
 		case *syntax.LetDecl:
 			if decl.TestOnly {

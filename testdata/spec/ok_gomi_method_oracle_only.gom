@@ -1,8 +1,0 @@
-package ex
-
-import "github.com/podhmo/gom/testdata/spec/methodoraclepkg"
-import go "github.com/podhmo/gom/testdata/goiface"
-
-// The oracle-only declaration still contributes Shooter's method set,
-// so the imported record satisfies goiface.Firer.
-fn use (s: methodoraclepkg.Shooter) -> Int = goiface.TakeFirer s

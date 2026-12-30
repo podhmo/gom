@@ -3,7 +3,7 @@
     {
       "code": "E0201",
       "severity": "error",
-      "message": "`methodoraclepkg` has no member `fire`"
+      "message": "`rolemethodpkg` has no member `fire`"
     }
   ]
 }

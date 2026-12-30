@@ -1,0 +1,8 @@
+package ex
+
+import "github.com/podhmo/gom/testdata/spec/rolemethodpkg"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// The role-method declaration still contributes Shooter's method set,
+// so the imported record satisfies goiface.Firer.
+fn use (s: rolemethodpkg.Shooter) -> Int = goiface.TakeFirer s

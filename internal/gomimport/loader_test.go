@@ -313,9 +313,9 @@ func TestGomiMethodVerbatimName(t *testing.T) {
 	}
 }
 
-func TestGomiMethodOracleOnlyHidesPackageFunction(t *testing.T) {
+func TestGomiRoleMethodHidesPackageFunction(t *testing.T) {
 	root := writeMod(t, "example.com/m", map[string]string{
-		"lib/lib.gomi": "package lib\n\ntype Handler = { tag: String }\n\n//gom:oracle-only serve_http\n@method(ServeHTTP)\nfn (h: Handler) serve_http (w: Int) -> Unit\n\n//gom:oracle-only ordinary\nfn ordinary () -> Unit\n",
+		"lib/lib.gomi": "package lib\n\ntype Handler = { tag: String }\n\n//gom:role-method serve_http\n@method(ServeHTTP)\nfn (h: Handler) serve_http (w: Int) -> Unit\n\n//gom:role-method ordinary\nfn ordinary () -> Unit\n",
 	})
 	l := New(&Config{Dir: root})
 	p, err := l.Load("example.com/m/lib", false)
@@ -323,10 +323,10 @@ func TestGomiMethodOracleOnlyHidesPackageFunction(t *testing.T) {
 		t.Fatalf("Load: %v", err)
 	}
 	if p.Members["serve_http"] != nil {
-		t.Fatal("oracle-only method stayed package-visible")
+		t.Fatal("role-method method stayed package-visible")
 	}
 	if p.Members["ordinary"] == nil {
-		t.Fatal("oracle-only on a non-method hid an ordinary function")
+		t.Fatal("role-method on a non-method hid an ordinary function")
 	}
 	ms, ok := l.GomMethodsOf(&types.Con{Qual: "example.com/m/lib", Name: "Handler"})
 	if !ok || len(ms) != 1 || ms[0].Name != "ServeHTTP" {

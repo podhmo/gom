@@ -1,6 +1,7 @@
 package iface
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/podhmo/gom/internal/check"
@@ -74,7 +75,7 @@ fn pure (x: Int) -> Int
 //gom:noescape call 0
 fn call (f: Unit -> Unit) -> Unit
 
-//gom:oracle-only serve
+//gom:role-method serve
 @method
 fn (h: Handler) serve () -> Unit
 `)
@@ -82,7 +83,7 @@ fn (h: Handler) serve () -> Unit
 	want := map[string]string{
 		"pure":  "result_notaint_contract_changed",
 		"call":  "noescape_contract_changed",
-		"serve": "method_oracle_contract_changed",
+		"serve": "method_contract_visibility_changed",
 	}
 	if len(diffs) != len(want) {
 		t.Fatalf("metadata differences = %#v", diffs)
@@ -94,5 +95,9 @@ fn (h: Handler) serve () -> Unit
 	}
 	if diffs := MetadataDifferences(after, after); len(diffs) != 0 {
 		t.Fatalf("same metadata differs: %#v", diffs)
+	}
+	noted := []byte(strings.Replace(string(after), "//gom:role-method serve\n", "//gom:role-method serve like fmt.Stringer\n", 1))
+	if diffs := MetadataDifferences(after, noted); len(diffs) != 0 {
+		t.Fatalf("role-method note changed metadata: %#v", diffs)
 	}
 }

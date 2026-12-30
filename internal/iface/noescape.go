@@ -57,8 +57,9 @@ func scanDirective(src []byte, prefix string) map[string][]int {
 // declaration. The declaration may start with an attribute line
 // (`@extern`/`@method`), in which case the run attaches there.
 type attachedDirectiveLine struct {
-	text   string
-	target string
+	text         string
+	target       string
+	targetOffset int
 }
 
 func attachedDirectiveLines(src []byte, prefix string) []string {
@@ -74,7 +75,10 @@ func attachedDirectivePairs(src []byte, prefix string) []attachedDirectiveLine {
 	var out []attachedDirectiveLine
 	var pending []string
 	inBlock := false
+	offset := 0
 	for _, raw := range strings.Split(string(src), "\n") {
+		lineOffset := offset
+		offset += len(raw) + 1
 		inside := inBlock
 		inBlock = updateBlockState(raw, inBlock)
 		line := strings.TrimSpace(raw)
@@ -89,8 +93,9 @@ func attachedDirectivePairs(src []byte, prefix string) []attachedDirectiveLine {
 			continue
 		}
 		if interfaceDeclStart(line) {
+			targetOffset := lineOffset + len(raw) - len(strings.TrimLeft(raw, " \t"))
 			for _, text := range pending {
-				out = append(out, attachedDirectiveLine{text: text, target: line})
+				out = append(out, attachedDirectiveLine{text: text, target: line, targetOffset: targetOffset})
 			}
 		}
 		pending = nil

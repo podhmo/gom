@@ -1,7 +1,0 @@
-package ex
-
-import "github.com/podhmo/gom/testdata/spec/methodoraclepkg"
-
-// Oracle-only contributes the method contract but not the package-level
-// function visibility.
-fn direct (s: methodoraclepkg.Shooter) -> Int64 = methodoraclepkg.fire s 1

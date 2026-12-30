@@ -113,12 +113,14 @@ Rules:
   above their declaration (or its attribute line); blank lines detach
   them. An `@method` line before an
   `fn` keeps the record→Go-interface method set. Put
-  `//gom:oracle-only <name>` in the contiguous comment run directly
+  `//gom:role-method <name> [note]` in the contiguous comment run directly
   above that `@method` when the method contract is needed for interface
   satisfaction but the package-level function should not be visible to
-  Gom importers. This
-  does not hide the generated Go function or method; it only splits the
-  Gom import oracle from package-level call visibility.
+  Gom importers. `<name>` is the Gom function-name staleness guard. The
+  optional note is human documentation — conventionally `like
+  fmt.Stringer` — and is not resolved or enforced. This does not hide
+  the generated Go function or method; it only splits the importer-visible
+  method contract from package-level call visibility.
 - Drafting command: `gom info FILE|DIR...` (`moon info`-style)
   writes or updates the `.gomi` draft in the same canonical formatting as
   `gom fmt`; `-o -` prints it. A first draft with no prior `.gomi` is
@@ -150,8 +152,9 @@ Rules:
   compiled before/after public API is identical — member set,
   signatures, arity, method contracts, type parameter shape, type
   abstraction, and the `//gom:noescape` / `//gom:result-notaint` /
-  `//gom:oracle-only` contracts read by importers. If implementation drift would also change
-  the public signature or those metadata contracts, E0611 stops the
+  `//gom:role-method` presence contracts read by importers (their notes are
+  documentation, not migration semantics). If implementation drift would
+  also change the public signature or those metadata contracts, E0611 stops the
   migration; first regenerate with bare `gom info` and review that API
   change, then run the migration. Positive-only contract violations such
   as a missing public member stop earlier as E0610.

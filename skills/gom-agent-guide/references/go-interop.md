@@ -144,11 +144,13 @@ wrap; Gom values still box as before.
   operation itself may be public, declare the `@method` fn's ordinary
   signature in `.gomi`; consumers then call `pkg.file_path c name`. When
   only the receiver method contract is needed for Go interface
-  satisfaction, declare it with `//gom:oracle-only <name>` in the
-  contiguous comment run directly above `@method`; the consumer cannot
-  call the package-level function, but the imported record still
-  satisfies the Go interface. This does not
-  hide the generated Go function or method. Use a thin exported wrapper
+  satisfaction, declare it with `//gom:role-method <name> [note]` in the
+  contiguous comment run directly above `@method` — for example
+  `//gom:role-method marshal_text like encoding.TextMarshaler`. The
+  consumer cannot call the package-level function, but the imported
+  record still satisfies the Go interface. The note is human
+  documentation, not a nominal interface constraint. This does not hide
+  the generated Go function or method. Use a thin exported wrapper
   only when the public name/signature should differ or the method body
   should stay private (receiver-method syntax and automatic method export
   remain open questions, gom#673). Keep the wrapper narrow rather than
