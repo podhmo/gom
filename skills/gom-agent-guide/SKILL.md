@@ -347,7 +347,10 @@ Go defined function type; construct with `{ visit = ... }` and call
   Query their exact signatures with capitalized synthetic inspections
   such as `gom info Chan`, `gom info Array`, `gom info Go.Map`, or
   `gom info List` (the mixed modules show only compiler-added members;
-  lowercase `gom info list` prints the `.gomi`). Use
+  lowercase `gom info list` prints the `.gomi`). `gom info Go`
+  indexes the compiler-owned Go namespace, and `gom info Go.Func1` /
+  `gom info Go.func1` / `gom info Go.fn1` show minimal adapter rows.
+  Use
   [references/language-fundamentals.md](references/language-fundamentals.md)
   for `View`/`Array`/`Ref` rules and
   [references/concurrency.md](references/concurrency.md) for
@@ -1132,7 +1135,7 @@ prints the pointer and exits 2).
 | `gom init [-dir DIR] [MODULE-PATH]` | Create `go.mod` and a runnable `main.gom` template. Existing files are not overwritten; an existing Go module gets only the additive Gom dependency it needs. If init fails, files it created or edited are rolled back, while pre-existing user files stay untouched; the directory itself and concurrent external rewrites are outside that guarantee. |
 | `gom fmt [-w\|-d\|-l\|--check] FILE...` | Canonical formatter; `-` reads stdin. stdout carries the artifact; message stream to stderr. |
 | `gom fix FILE...` | Apply the `safe` fixes diagnostics carry, including canonical insertion of a missing stdlib short-name import when the compiler proves that edit safe. |
-| `gom info [-o OUT] [--positive-only|--drop-private-claims] FILE\|DIR...` | Draft `.gomi` interfaces from implementations; `-o -` prints to stdout. Existing-interface regeneration is positive-only by default; `--positive-only` is retained for script compatibility. `--drop-private-claims` is the explicit one-time legacy claim-removal migration and verifies public API identity. `gom info <stdlib-short-name>` instead prints that stdlib package's existing `.gomi` read-only — the canonical way to inspect current stdlib `.gomi` members. `gom info <CapitalizedName>` prints a synthetic compiler-registered member inspection (`Chan`, `Task`, `Ptr`, `Array`, `Go.Map`, ...); it is read-only and not a valid `.gomi` seed. Name forms apply only when no same-named file/dir exists in the working directory. |
+| `gom info [-o OUT] [--positive-only|--drop-private-claims] FILE\|DIR...` | Draft `.gomi` interfaces from implementations; `-o -` prints to stdout. Existing-interface regeneration is positive-only by default; `--positive-only` is retained for script compatibility. `--drop-private-claims` is the explicit one-time legacy claim-removal migration and verifies public API identity. `gom info <stdlib-short-name>` instead prints that stdlib package's existing `.gomi` read-only — the canonical way to inspect current stdlib `.gomi` members. `gom info <CapitalizedName>` prints a synthetic compiler-registered member inspection (`Chan`, `Task`, `Ptr`, `Array`, `Go`, `Go.Map`, `Go.FuncN`, `Go.funcN`, `Go.fnN`, ...); it is read-only and not a valid `.gomi` seed. Name forms apply only when no same-named file/dir exists in the working directory. |
 | `gom guide [-o DIR] [FILE]` | List or print the `gom-agent-guide` / `idiomatic-gom` files embedded in this exact binary, or copy them into DIR for an agent-specific installation. Works offline and matches the installed toolchain version. Copies write `.gom-guide-manifest.json`; use `--update` for manifest-confirmed generated-copy updates and `--update --adopt` only for the one-time pre-manifest migration. |
 | `gom explain [CODE]` | Error-code explanations; no argument lists them all. `--concepts` lists the concept index, `--concept NAME` prints one concept card, and `--search QUERY` searches concepts by keyword/alias/related code. |
 | `gom inspect hover\|peek-def --loc FILE:LINE:COL --json` | Exact-position compiler-aware inspection as one JSON object per position; repeat `--loc` for a batch within one package unit, compiling once and returning input-ordered JSON Lines (type/doc/hit span and a same-package or dependency definition span). Hits include value expressions/binders, type/constructor declaration names, type annotations, the written constructor name in constructor patterns, and non-punned field names in record literals/patterns (jumping to the field definition; imported fields jump through their owner type when the name is unique inside that owner; named variant payload slots also use their declaring constructor so same-named slots of sibling variants jump to the exact variant, falling back to `.gomi` when ambiguous). Builtin `Option`/`Result` constructors resolve to the compiler-owned `stdlib/prelude.gom` logical declarations; declarationless builtin types such as `Int`/`List` show a short spec 3.1 hover doc but no definition, and qualified builtin types `Go.Slice`/`Go.Map`/`Go.Any`/`Go.FuncN` show short spec 8.3/8.8 hover docs but no definition. Dependency definitions jump to a matching `.gom` implementation declaration (including function-valued `let`) when available and fall back to `.gomi`; references, rename, and workspace search are out of scope. |
@@ -1159,7 +1162,8 @@ Useful: `gom check f.gom | jq -r 'select(.kind=="diagnostic") |
   explains a diagnostic, `gom explain` lists all codes,
   `gom list` prints importable stdlib short names,
   `gom info <short-name>` prints that package's current `.gomi`,
-  capitalized `gom info <Name>` prints compiler-registered members,
+  capitalized `gom info <Name>` prints compiler-registered members or
+  Go intrinsic rows,
   `gom dump -phase=...` shows intermediate IR, `gom schema` prints
   the diagnostic-stream schema, and `gom guide` prints or copies this
   embedded guide snapshot.
