@@ -24,15 +24,18 @@
 
 ### compiler
 
-- [x] **GOMETHOD-LOWERCASE-EMIT-1 lowercase / unexported Go methodの`@method` emitをdecisionする**（依存: wave113 lane Aのsurface report audit、wave113 lane Bとして採択）: lowercase verbatim emitをimplementation-onlyで導入し、interface conformance oracleではunexported required methodをcross-package boundaryで常に不適合とした。generated Go physical surfaceの強い隠蔽保証、external interfaceのmethod set全般、method call syntaxはscope外（[decision](docs/decisions/2026-12-30-lowercase-go-method-emit.md)、[検証](docs/sketch/2026-12-30-wave113-lane-b-lowercase-method-verify.md)）
+- [ ] **PATTERN-STRING-LITERAL-NORMALIZE-1 同値string literalのpattern normalizationをdecisionする**（依存: なし、wave114 lane Bとして採択）: `\012`のような同値literalをduplicate/exhaustiveness解析で同じものとして扱うか、written spellingを保持するかをdecisionし、必要ならfixtureとspecを同期する。escape規則やchar/byte literal追加はscope外（[prompts](docs/sketch/2026-12-30-wave114-prompts.md)）
+- [ ] **GOINFO-INTRINSIC-INSPECTION-1 intrinsic inspection残件をnarrow implementationで解消する**（依存: なし、wave114 lane Cとして採択）: `gom info Go` / `gom info Go.Func1` / `Go.funcN` adapter discoveryの最小synthetic表示をdecision/implementationする。surface inventory統合、汎用inspection再設計、`gom inspect`拡張、compiler intrinsic全般catalogはscope外（[prompts](docs/sketch/2026-12-30-wave114-prompts.md)）
 - [ ] **GOMI-POSITIVE-ONLY-PROJECT-ROLLOUT-1 positive-only対応release後にselfishとgom-usecasesへprivate claim migrationをrolloutする**（依存: positive-only defaultを含むrelease採番）: project toolchainを先に更新し、selfish（`pkg/commithistory/history` → `pkg/commithistory` → `internal`）、gom-usecases/goparser（`ast` / `scanner` → `parser`）、gom-usecases残件の順で `gom info --drop-private-claims` を適用する。legacy claim reader削除はfirst-party migrationと告知確認後の別wave（[decision](docs/decisions/2026-12-30-gomi-positive-only-default-rollout.md)、[runbook](docs/ja/release-runbook.md)）
+- [ ] **GOSURFACE-INVENTORY-1 compiler-owned structured Go surface inventoryをprototypeする**（依存: なし、wave113 lane A残件）: deterministic JSONをcanonical outputとし、type / record-field / package-level member / method / generated-internal rowを分類する。receiver type visibility、`.gomi` package-function visibility、method oracle state、generated Go package-level functionとreceiver methodを1つのmethod matrixへ載せ、synthetic matrix fixtureで固定する。露出は最小CLI surfaceを1つ選び、schemaはlane内で確定する（[audit](docs/sketch/2026-12-30-wave113-lane-a-surface-report-audit.md)）
+- [ ] **GOSURFACE-REPARSE-ORACLE-1 generated Go reparseをsurface inventoryのintegration oracleにする**（依存: GOSURFACE-INVENTORY-1、wave113 lane A残件）: compiler-owned inventoryとgenerated Goの物理surfaceを突合し、handwritten additive symbolを`origin=handwritten`として最小検出する。完全な型情報joinやAPI diff gateはscope外（[audit](docs/sketch/2026-12-30-wave113-lane-a-surface-report-audit.md)）
 
 
 ### examples
 
 ### ドキュメント
 
-- [ ] **DOC-POSITIVE-ONLY-RELEASE-FLOOR-1 positive-only対応release採番時にtoolchain下限を具体versionへ更新する**（依存: なし、wave109 lane F残件）: 現在の下限は「positive-only regenerationを含む最初のrelease / 両flagを持つsource build」としてspec/guide/W0008へ記録済み。次回release採番時に、そのversionが下限であることをREADME・guide・必要ならW0008 explanationへ明記する（[lane F検証](docs/sketch/2026-12-29-wave109-lane-f-private-claim-migration-verify.md)）
+- [ ] **DOC-POSITIVE-ONLY-RELEASE-FLOOR-1 positive-only対応release採番時にtoolchain下限を具体versionへ更新する**（依存: なし、wave109 lane F残件、wave114 lane Aとして採択）: 現在の下限は「positive-only regenerationを含む最初のrelease / 両flagを持つsource build」としてspec/guide/W0008へ記録済み。次回release採番時に、そのversionが下限であることをREADME・guide・必要ならW0008 explanationへ明記する（[lane F検証](docs/sketch/2026-12-29-wave109-lane-f-private-claim-migration-verify.md)）
 
 
 
