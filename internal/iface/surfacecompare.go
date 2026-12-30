@@ -15,14 +15,34 @@ type SurfaceDifference struct {
 	Reason string
 }
 
-// MetadataDifferences compares the importer-visible escape and taint
-// contracts carried as .gomi directives. These directives are comments,
-// so they do not appear in the typed Member surface, but they still
+// MetadataDifferences compares the importer-visible escape, taint, and
+// method visibility contracts carried as .gomi directives. These
+// directives are comments, so they do not appear in the typed Member surface, but they still
 // change how importers judge Scope escape and result taint.
 func MetadataDifferences(before, after []byte) []SurfaceDifference {
 	var out []SurfaceDifference
 	out = append(out, indexDirectiveDifferences("noescape_contract_changed", ScanNoescape(before), ScanNoescape(after))...)
 	out = append(out, indexDirectiveDifferences("result_notaint_contract_changed", ScanNotaint(before), ScanNotaint(after))...)
+	out = append(out, nameDirectiveDifferences("method_contract_visibility_changed", ScanRoleMethod(before), ScanRoleMethod(after))...)
+	return out
+}
+
+func nameDirectiveDifferences(reason string, beforeSet, afterSet map[string]string) []SurfaceDifference {
+	names := map[string]bool{}
+	for name := range beforeSet {
+		names[name] = true
+	}
+	for name := range afterSet {
+		names[name] = true
+	}
+	var out []SurfaceDifference
+	for _, name := range slices.Sorted(maps.Keys(names)) {
+		_, beforeHas := beforeSet[name]
+		_, afterHas := afterSet[name]
+		if beforeHas != afterHas {
+			out = append(out, SurfaceDifference{Member: name, Reason: reason})
+		}
+	}
 	return out
 }
 

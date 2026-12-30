@@ -1,0 +1,7 @@
+package rolemethodpkg
+
+type Shooter = { tag: String }
+
+//gom:role-method fire
+@method
+fn (s: Shooter) fire (n: Int64) -> Int64

@@ -464,4 +464,5 @@
 | [go-alias-spelling-late-resolution](2026-12-30-go-alias-spelling-late-resolution.md) | unexported/internal Go alias targetのemission spellingをsession snapshotから遅延解決する | 採用（wave111 lane B。検証: [lane B検証](../sketch/2026-12-30-wave111-lane-b-alias-determinism-verify.md)） |
 | [go-union-forward-inference](2026-12-30-go-union-forward-inference.md) | exact type-parameter union constraintからの限定的なforward inference | 採用（wave112 lane A prototype、[検証](../sketch/2026-12-30-wave112-lane-a-callback-inference-verify.md)） |
 | [gomi-positive-only-default-rollout](2026-12-30-gomi-positive-only-default-rollout.md) | positive-only regeneration を default にし、private claim migration は release 後に段階 rollout する | 採用（wave111 lane A。検証: [lane A検証](../sketch/2026-12-30-wave111-lane-a-positive-only-default-verify.md)） |
+| [gomi-role-method](2026-12-30-gomi-role-method.md) | `.gomi` のmethod契約をrole-method directiveで表現する | 採用（wave112 lane B prototype、[検証](../sketch/2026-12-30-wave112-lane-b-role-method-verify.md)） |
 <!-- END GENERATED -->

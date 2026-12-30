@@ -112,7 +112,15 @@ Rules:
   keeps the public declaration; remove one side explicitly. Member directives count only in the contiguous comment run directly
   above their declaration (or its attribute line); blank lines detach
   them. An `@method` line before an
-  `fn` keeps the record→Go-interface method set.
+  `fn` keeps the record→Go-interface method set. Put
+  `//gom:role-method <name> [note]` in the contiguous comment run directly
+  above that `@method` when the method contract is needed for interface
+  satisfaction but the package-level function should not be visible to
+  Gom importers. `<name>` is the Gom function-name staleness guard. The
+  optional note is human documentation — conventionally `as
+  fmt.Stringer or a similar role` — and is not resolved or enforced.
+  This does not hide the generated Go function or method; it only splits
+  the importer-visible method contract from package-level call visibility.
 - Drafting command: `gom info FILE|DIR...` (`moon info`-style)
   writes or updates the `.gomi` draft in the same canonical formatting as
   `gom fmt`; `-o -` prints it. A first draft with no prior `.gomi` is
@@ -143,9 +151,10 @@ Rules:
   existing `.gomi`, removes private claims, and verifies that the
   compiled before/after public API is identical — member set,
   signatures, arity, method contracts, type parameter shape, type
-  abstraction, and the `//gom:noescape` / `//gom:result-notaint`
-  contracts read by importers. If implementation drift would also change
-  the public signature or those metadata contracts, E0611 stops the
+  abstraction, and the `//gom:noescape` / `//gom:result-notaint` /
+  `//gom:role-method` presence contracts read by importers (their notes are
+  documentation, not migration semantics). If implementation drift would
+  also change the public signature or those metadata contracts, E0611 stops the
   migration; first regenerate with bare `gom info` and review that API
   change, then run the migration. Positive-only contract violations such
   as a missing public member stop earlier as E0610.

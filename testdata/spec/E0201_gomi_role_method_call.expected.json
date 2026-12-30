@@ -1,0 +1,9 @@
+{
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "severity": "error",
+      "message": "`rolemethodpkg` has no member `fire`"
+    }
+  ]
+}

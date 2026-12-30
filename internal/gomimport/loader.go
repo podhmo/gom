@@ -343,7 +343,7 @@ func (l *Loader) load(path string) (*resolve.Package, error) {
 		}
 		return nil, fmt.Errorf("%s does not check: %d diagnostic(s)", gomi, len(r.Diagnostics))
 	}
-	p, err := l.extract(path, r.Typed)
+	p, err := l.extract(path, r.Typed, iface.ScanRoleMethod(src))
 	if err != nil {
 		return nil, err
 	}
@@ -1130,7 +1130,7 @@ func oneGomi(dir string) (string, error) {
 // symbol objects then serve the member table, the signature table,
 // the type-declaration tables and the pattern-time constructor
 // tables, so identity stays consistent across every consumer.
-func (l *Loader) extract(path string, tf *check.File) (*resolve.Package, error) {
+func (l *Loader) extract(path string, tf *check.File, roleMethods map[string]string) (*resolve.Package, error) {
 	if tf == nil {
 		return nil, fmt.Errorf("interface produced no typed declarations")
 	}
@@ -1160,13 +1160,21 @@ func (l *Loader) extract(path string, tf *check.File) (*resolve.Package, error) 
 				continue
 			}
 			sym.Package = path
-			p.Members[sym.Name] = sym
+			_, markedRoleMethod := roleMethods[sym.Name]
+			isRoleMethod := d.Method && markedRoleMethod
+			if !isRoleMethod {
+				p.Members[sym.Name] = sym
+			}
 			sig := check.Signature{Type: requalify(d.Sig, own, path)}
 			if !d.Thunk && d.Sig != nil {
 				sig.DeclArity = len(d.Sig.Params)
-				l.arities[sym] = len(d.Sig.Params)
+				if !isRoleMethod {
+					l.arities[sym] = len(d.Sig.Params)
+				}
 			}
-			l.sigs[sym] = sig
+			if !isRoleMethod {
+				l.sigs[sym] = sig
+			}
 			if d.Method && d.Sig != nil && len(d.Sig.Params) > 0 {
 				ptrRecv := false
 				base := types.Chase(d.Sig.Params[0].Type)
