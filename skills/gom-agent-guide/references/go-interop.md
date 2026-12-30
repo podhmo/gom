@@ -129,9 +129,17 @@ wrap; Gom values still box as before.
   Go convention (`string` → `String`) — for names ExportName
   cannot produce (initialisms like `ServeHTTP`, `URL`, `ID`), pin
   the emitted name verbatim: `@method(ServeHTTP) fn (h: Handler)
-  serve_http ...`. `Unit` params drop out of
-  the method; `Ptr T` receivers land on the pointer only.
-  Constraints (E0420): the receiver must be a record of the same
+  serve_http ...`. A lowercase verbatim argument such as
+  `@method(serve)` emits an unexported Go method. This only changes the
+  physical Go surface: it does not add receiver-method call syntax or a
+  cross-package method contract. Use it for a same-package handwritten
+  Go interface with unexported methods, or for helper methods that
+  should stay out of the exported Go API; an interface in another
+  package remains unimplementable when it requires an unexported
+  method. If method shape is unnecessary, a private package-level
+  function is still simpler. `Unit` params drop out of the method;
+  `Ptr T` receivers land on the pointer only. Constraints (E0420):
+  the receiver must be a record of the same
   package (generic receiver types are outside the current
   emission surface), no `@extern`. A one-field record whose Go emission is a defined type
   with an interface underlying type is rejected at check time (Go
