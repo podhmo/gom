@@ -1,0 +1,27 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected github.com/podhmo/gom/testdata/goiface.SealedStringer, got Greeter",
+      "span": {
+        "file": "E0401_go_iface_unexported_method.gom",
+        "start": {
+          "line": 19,
+          "col": 36,
+          "offset": 497
+        },
+        "end": {
+          "line": 19,
+          "col": 37,
+          "offset": 498
+        }
+      },
+      "data": {
+        "actual": "Greeter",
+        "expected": "github.com/podhmo/gom/testdata/goiface.SealedStringer"
+      }
+    }
+  ]
+}

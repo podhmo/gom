@@ -1,0 +1,22 @@
+package main
+
+// An interface visible through `import go` belongs to another
+// package. Its unexported method is package-scoped in Go, so a
+// same-named lowercase method on this package's record must not
+// satisfy it.
+import go "github.com/podhmo/gom/testdata/goiface"
+
+type Greeter = { name: String }
+
+@method(sealed)
+fn (g: Greeter) seal () -> Unit = ()
+
+@method
+fn (g: Greeter) string () -> String = g.name
+
+fn main () -> Unit = {
+  let g = { name = "x" }
+  let s : goiface.SealedStringer = g
+  ignore s
+  ()
+}

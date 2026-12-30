@@ -9,6 +9,8 @@ package check
 // Go interface boundary applies.
 
 import (
+	"go/ast"
+
 	"github.com/podhmo/gom/internal/core"
 	"github.com/podhmo/gom/internal/diag"
 	"github.com/podhmo/gom/internal/resolve"
@@ -19,7 +21,7 @@ import (
 // GomMethod is one declared Go method of a Gom type — recorded per
 // receiver for conformance checks and .gomi round-trips.
 type GomMethod struct {
-	Name    string      // Go method name — core.ExportName of the fn's name
+	Name    string      // Go method name — verbatim `@method(GoName)` or core.ExportName of the fn's name
 	Sig     *types.Func // the signature without the receiver
 	PtrRecv bool        // declared on `Ptr T` — only `*T` carries it in Go
 	// Emitted marks a method whose Sig already uses the concrete Go
@@ -172,7 +174,9 @@ func (c *checker) emittedInterfaceType(t types.Type) bool {
 // implementsIface reports whether the Gom type got conforms to the
 // Go interface want — every required method is present in got's
 // declared @method set with an equal signature (receiver stripped;
-// types.Equal compares the flattened curried forms).
+// types.Equal compares the flattened curried forms). Interfaces visible
+// through this oracle are cross-package interfaces, so a required
+// unexported (package-scoped) method is never satisfiable here.
 func (c *checker) implementsIface(want, got types.Type) bool {
 	if isGoAny(types.Chase(want)) {
 		return false
@@ -204,6 +208,14 @@ func (c *checker) implementsIface(want, got types.Type) bool {
 		set[m.Name] = m
 	}
 	for _, n := range need {
+		// The interface oracle is cross-package only: same-package
+		// handwritten interfaces are not visible through `import go`.
+		// An unexported method name is package-scoped in Go, so no
+		// implementation in this or another Gom package can satisfy it
+		// at this boundary, even when its name happens to match.
+		if !ast.IsExported(n.Name) {
+			return false
+		}
 		m, ok := set[n.Name]
 		if !ok || !c.methodSigMatch(m.Sig, n, m.Emitted) {
 			return false

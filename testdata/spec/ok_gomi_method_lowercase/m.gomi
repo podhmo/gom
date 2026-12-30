@@ -1,0 +1,6 @@
+package m
+
+type Greeter = { name: String }
+
+@method(serve)
+fn (g: Greeter) serve () -> String

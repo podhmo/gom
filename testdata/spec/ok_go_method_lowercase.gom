@@ -1,0 +1,15 @@
+package main
+
+// A lowercase verbatim `@method` argument is implementation-only:
+// it emits an unexported Go method without changing the ordinary
+// Gom function's name or calling convention.
+type Greeter = { name: String }
+
+@method(serve)
+fn (g: Greeter) serve () -> String = g.name
+
+fn main () -> Unit = {
+  let g = { name = "x" }
+  ignore (serve g ())
+  ()
+}

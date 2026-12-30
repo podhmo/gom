@@ -253,7 +253,7 @@
 | [gom-list-external-vendor](2026-11-24-gom-list-external-vendor.md) | `gom list -external` — vendor mode の列挙 | 採用（wave42 lane D で実装） |
 | [literal-declared-assignable](2026-11-24-literal-declared-assignable.md) | 数値リテラルの宣言型への代入可能性（一部を [scalar-literal-declared](2026-11-24-scalar-literal-declared.md) で置き換え） | adopted |
 | [match-type-test-arms](2026-11-24-match-type-test-arms.md) | `Go.Any` への `match` 型テスト腕 — `p : T` 腕 + `_` 必須 | 採択（wave40 lane B、2026-11-24） |
-| [method-emit-name-verbatim](2026-11-24-method-emit-name-verbatim.md) | `@method(GoName)` — verbatim emit name for Go interface methods | 採用（実装・検証した — wave38 lane G） |
+| [method-emit-name-verbatim](2026-11-24-method-emit-name-verbatim.md) | `@method(GoName)` — verbatim emit name for Go interface methods（一部を [lowercase-go-method-emit](2026-12-30-lowercase-go-method-emit.md) で置き換え） | 採用（実装・検証した — wave38 lane G） |
 | [multiline-application](2026-11-24-multiline-application.md) | 複数行のカリー適用 — NL-2 は変えず、`\|>` か `( )` で括る | 採用（wave44 lane G で調査・採択） |
 | [onefield-record-tilde](2026-11-24-onefield-record-tilde.md) | 1 フィールド record の `~` 制約受理 — defined type の underlying 一致 | 採択（wave40 lane D の調査結果。実装は wave41 lane A） |
 | [partial-app-pin-params](2026-11-24-partial-app-pin-params.md) | 部分適用の残余パラメータも want に向けて pin する | 採用 |
@@ -465,5 +465,6 @@
 | [go-union-forward-inference](2026-12-30-go-union-forward-inference.md) | exact type-parameter union constraintからの限定的なforward inference | 採用（wave112 lane A prototype、[検証](../sketch/2026-12-30-wave112-lane-a-callback-inference-verify.md)） |
 | [gomi-positive-only-default-rollout](2026-12-30-gomi-positive-only-default-rollout.md) | positive-only regeneration を default にし、private claim migration は release 後に段階 rollout する | 採用（wave111 lane A。検証: [lane A検証](../sketch/2026-12-30-wave111-lane-a-positive-only-default-verify.md)） |
 | [gomi-role-method](2026-12-30-gomi-role-method.md) | `.gomi` のmethod契約をrole-method directiveで表現する | 採用（wave112 lane B prototype、[検証](../sketch/2026-12-30-wave112-lane-b-role-method-verify.md)） |
+| [lowercase-go-method-emit](2026-12-30-lowercase-go-method-emit.md) | lowercase / unexported Go methodをimplementation-onlyでemitする | 採用（wave113 lane B prototype、[検証](../sketch/2026-12-30-wave113-lane-b-lowercase-method-verify.md)） |
 | [w0501-contract-propagation-boundary](2026-12-30-w0501-contract-propagation-boundary.md) | W0501 contract伝播をdirect implementation scopeに固定する | 採用（wave112 lane C、[検証](../sketch/2026-12-30-wave112-lane-c-w0501-propagation-verify.md)） |
 <!-- END GENERATED -->

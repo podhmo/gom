@@ -2,6 +2,7 @@ package syntax
 
 import (
 	"fmt"
+	gotoken "go/token"
 	"slices"
 	"strconv"
 	"strings"
@@ -603,24 +604,28 @@ func (p *parser) parseAttrDecl() Decl {
 	if p.at(tokLParen) && (name == "method" || !knownAttribute(name)) {
 		// `@method(GoName)` — a verbatim Go method name for
 		// initialisms and other spellings ExportName cannot
-		// reach (`ServeHTTP`, `URL`, `ID`).
+		// reach (`ServeHTTP`, `URL`, `ID`), or an explicitly
+		// unexported method name (`serve`).
 		p.next()
-		if p.at(tokUIdent) {
+		if p.at(tokUIdent) || p.at(tokIdent) {
 			if name == "method" {
-				methodName = p.text(p.cur())
+				text := p.text(p.cur())
+				if !gotoken.IsIdentifier(text) {
+					p.errf(p.spanOf(p.cur()),
+						"the \"@method\" argument must be a Go identifier, found %s",
+						p.describe(p.cur()))
+				} else {
+					methodName = text
+				}
 			}
-			p.next()
-		} else if unknown && p.at(tokIdent) {
-			// The unknown attribute is already E0204; consume a simple
-			// argument for recovery without framing it as a @method error.
 			p.next()
 		} else if name == "method" {
 			p.errf(p.spanOf(p.cur()),
-				"the \"@method\" argument must be an exported Go name (uppercase identifier), found %s",
+				"the \"@method\" argument must be a Go identifier, found %s",
 				p.describe(p.cur()))
-			// Consume a lowercase identifier so the bad argument
-			// is not re-parsed as code after recovery.
-			if p.at(tokIdent) {
+			// Consume the bad argument so it is not re-parsed as code
+			// after recovery.
+			if !p.at(tokRParen) {
 				p.next()
 			}
 		}
@@ -679,7 +684,7 @@ type declAttrs struct {
 	tailRec    bool      // `@tailrec` (fn only)
 	extern     bool      // `@extern` (fn only — signature bound to hand-written Go)
 	method     bool      // `@method` (fn only — receiver-first, emits a Go method)
-	methodName string    // `@method(GoName)` — verbatim Go method name (E0101 if not an UIdent)
+	methodName string    // `@method(GoName)` — verbatim Go method name (E0101 if not an identifier)
 	sp         diag.Span // the `@name` token — zero for an unattributed decl
 }
 

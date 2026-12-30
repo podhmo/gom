@@ -1,0 +1,8 @@
+package main
+
+// The `@method` argument is emitted verbatim, so a Go keyword is
+// not a valid method name even when it is a Gom identifier.
+type Greeter = { name: String }
+
+@method(defer)
+fn (g: Greeter) serve () -> String = g.name

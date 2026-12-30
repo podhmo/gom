@@ -1,0 +1,14 @@
+package ex
+
+// `@method(lowercase)` emits the Go method verbatim as an
+// unexported method. The package-level implementation function is
+// unchanged.
+type Greeter = { name: String }
+
+@method(serve)
+fn (g: Greeter) serve () -> String = g.name
+
+fn main () -> String = {
+  let g = { name = "x" }
+  serve g ()
+}

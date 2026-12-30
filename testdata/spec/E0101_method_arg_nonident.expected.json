@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0101",
+      "severity": "error",
+      "message": "the \"@method\" argument must be a Go identifier, found integer literal '123'",
+      "span": {
+        "file": "E0101_method_arg_nonident.gom",
+        "start": {
+          "line": 7,
+          "col": 9,
+          "offset": 185
+        },
+        "end": {
+          "line": 7,
+          "col": 12,
+          "offset": 188
+        }
+      }
+    }
+  ]
+}

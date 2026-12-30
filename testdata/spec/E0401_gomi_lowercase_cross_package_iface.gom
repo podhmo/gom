@@ -1,0 +1,13 @@
+package ex
+
+import "github.com/podhmo/gom/testdata/spec/lowermethodpkg"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// The imported `.gomi` method table can carry the lowercase physical
+// emit name, but an unexported method remains package-scoped. It does
+// not satisfy a third package's sealed interface.
+fn use (g: lowermethodpkg.Greeter) -> Unit = {
+  let s : goiface.SealedStringer = g
+  ignore s
+  ()
+}
