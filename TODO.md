@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **GOSURFACE-INVENTORY-1 compiler-owned structured Go surface inventoryをprototypeする**（依存: なし、wave113 lane A残件）: deterministic JSONをcanonical outputとし、type / record-field / package-level member / method / generated-internal rowを分類する。receiver type visibility、`.gomi` package-function visibility、method oracle state、generated Go package-level functionとreceiver methodを1つのmethod matrixへ載せ、synthetic matrix fixtureで固定する。露出は最小CLI surfaceを1つ選び、schemaはlane内で確定する（[audit](docs/sketch/2026-12-30-wave113-lane-a-surface-report-audit.md)）
+- [x] **GOSURFACE-INVENTORY-1 compiler-owned structured Go surface inventoryをprototypeする**（依存: なし、wave113 lane A残件）: deterministic JSON `gom.surface.v1`をcanonical outputとし、type / record-field / package-level member / method / generated-internal rowを分類した。receiver type visibility、`.gomi` package-function visibility、method oracle state、generated Go package-level functionとreceiver methodを1つのmethod matrixへ載せ、最小CLI surfaceは`gom surface`とした（[decision](docs/decisions/2026-12-30-go-surface-inventory.md)、[検証](docs/sketch/2026-12-30-wave115-lane-a-surface-inventory-verify.md)）
 - [ ] **GOSURFACE-REPARSE-ORACLE-1 generated Go reparseをsurface inventoryのintegration oracleにする**（依存: GOSURFACE-INVENTORY-1、wave113 lane A残件）: compiler-owned inventoryとgenerated Goの物理surfaceを突合し、handwritten additive symbolを`origin=handwritten`として最小検出する。完全な型情報joinやAPI diff gateはscope外（[audit](docs/sketch/2026-12-30-wave113-lane-a-surface-report-audit.md)）
 
 
