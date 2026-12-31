@@ -144,7 +144,6 @@ func TestBuildCache_NestedWorkspaceModuleFilesHit(t *testing.T) {
 	}
 	for path, src := range map[string]string{
 		filepath.Join(root, "go.work"):     "go 1.24\n\nuse ./service\n",
-		filepath.Join(service, "go.mod"):   "module example.com/service\n\ngo 1.24\n",
 		filepath.Join(service, "main.gom"): "package main\n\nfn main () -> Int = 1\n",
 		filepath.Join(service, "main.go"):  "package main\n",
 	} {
@@ -152,6 +151,10 @@ func TestBuildCache_NestedWorkspaceModuleFilesHit(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// The ABI key runs `go list` inside the module. Give the module a
+	// real gom requirement/replace so GOFLAGS=-mod=mod has no need to
+	// edit go.mod as a side effect of that query.
+	testModule(t, service)
 	bc := &buildCache{dir: t.TempDir(), notes: map[string][]build.Input{}, seen: map[string]*depSeen{}}
 	inputSrc, err := os.ReadFile(filepath.Join(service, "main.gom"))
 	if err != nil {
@@ -244,6 +247,95 @@ func TestBuildCache_GomiChangeRegenerates(t *testing.T) {
 	}
 	if isSentinel(t, appGo) {
 		t.Fatal(".gomi change did not regenerate the consumer")
+	}
+}
+
+func writeCacheABIReplacement(t *testing.T, dir, marker string) {
+	t.Helper()
+	files := map[string]string{
+		"go.mod":              "module github.com/podhmo/gom\n\ngo 1.24\n",
+		"rt/rt.go":            "package rt\n\n// " + marker + "\n",
+		"stdlib/list/list.go": "package list\n",
+	}
+	for name, body := range files {
+		p := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func writeCacheABIModule(t *testing.T, dir, replacement string) {
+	t.Helper()
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/cacheabi\n\ngo 1.24\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + replacement + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCacheKeyUsesModuleReplacementContext(t *testing.T) {
+	if testing.Short() {
+		t.Skip("invokes the go tool")
+	}
+	root := t.TempDir()
+	replA := filepath.Join(root, "repl-a")
+	replB := filepath.Join(root, "repl-b")
+	writeCacheABIReplacement(t, replA, "replacement a")
+	writeCacheABIReplacement(t, replB, "replacement b with a longer marker")
+	modA := filepath.Join(root, "mod-a")
+	modB := filepath.Join(root, "mod-b")
+	writeCacheABIModule(t, modA, replA)
+	writeCacheABIModule(t, modB, replB)
+
+	if cacheKey(modA) == cacheKey(modB) {
+		t.Fatal("rt/stdlib ABI key ignored the package module's replacement context")
+	}
+
+	missing := filepath.Join(root, "mod-missing")
+	writeCacheABIModule(t, missing, filepath.Join(root, "does-not-exist"))
+	failedKey := cacheKey(missing)
+	if failedKey != cacheKey(missing) {
+		t.Fatal("failed rt/stdlib resolution did not produce a stable key")
+	}
+	if failedKey == cacheKey(modA) {
+		t.Fatal("failed rt/stdlib resolution shared a key with successful resolution")
+	}
+}
+
+func TestCacheKeyDoesNotUpdateGoModUnderModMode(t *testing.T) {
+	if testing.Short() {
+		t.Skip("invokes the go tool")
+	}
+	t.Setenv("GOFLAGS", "-mod=mod")
+	root := t.TempDir()
+	repl := filepath.Join(root, "repl")
+	writeCacheABIReplacement(t, repl, "readonly query")
+	mod := filepath.Join(root, "mod")
+	if err := os.MkdirAll(mod, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	gomod := filepath.Join(mod, "go.mod")
+	gomodSrc := "module example.com/cacheabi\n\ngo 1.24\n\nreplace github.com/podhmo/gom => " + repl + "\n"
+	if err := os.WriteFile(gomod, []byte(gomodSrc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.ReadFile(gomod)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = cacheKey(mod)
+	after, err := os.ReadFile(gomod)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(before) != string(after) {
+		t.Fatalf("cache key resolution updated go.mod:\nbefore:\n%s\nafter:\n%s", before, after)
 	}
 }
 

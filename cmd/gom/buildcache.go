@@ -66,24 +66,26 @@ const (
 	cacheOffEnv = "GOM_BUILD_NOCACHE"
 )
 
-// buildCache binds the shared key material (compiler, ABI, Go
-// env) computed once per `gom build` invocation to the on-disk
-// manifests. notes latches each compiled dir group's inputs until
-// its outputs are written (a failed group never commits); seen
-// accumulates the dependencies every compile of the dir loaded —
-// including the interface pass, which resolves imports of its own.
+// buildCache binds the environment key material (compiler, ABI,
+// Go env) to the on-disk manifests. The compiler identity is
+// invocation-wide, while rt/stdlib resolution and the effective Go
+// env are computed per module context because `go list` answers in
+// the importing module's build list. notes latches each compiled dir
+// group's inputs until its outputs are written (a failed group never
+// commits); seen accumulates the dependencies every compile of the
+// dir loaded — including the interface pass, which resolves imports
+// of its own.
 type buildCache struct {
 	dir string
 	// mu serializes map access — parallel dir compiles call
 	// depSink/note from separate goroutines (design.md section 5
 	// item 6). commit/Hit run under it too for a uniform rule.
 	mu sync.Mutex
-	// key is computed lazily: the `go list`/`go env` subprocesses
-	// behind it cost tens of milliseconds, so a run that never
-	// validates or writes a manifest (a fresh cache dir) should
-	// not pay them.
-	key   string
-	keyOk bool
+	// keys are computed lazily per module context: the `go list`/`go
+	// env` subprocesses behind them cost tens of milliseconds, so a
+	// run that never validates or writes a manifest (a fresh cache
+	// dir) should not pay them.
+	keys  map[string]string
 	notes map[string][]build.Input
 	seen  map[string]*depSeen
 }
@@ -231,21 +233,27 @@ func cacheDirWritable(base string) bool {
 	return os.Remove(name) == nil
 }
 
-// envKeyLocked returns the shared key material, computing it once —
-// the lazy key computation is why it must be called with mu held;
-// commit/Hit cannot re-take the non-reentrant mutex.
-func (c *buildCache) envKeyLocked() string {
-	if !c.keyOk {
-		c.key = cacheKey()
-		c.keyOk = true
+// envKeyLocked returns dir's module-context key material, computing
+// it once per Go loader pool — the lazy key computation is why it
+// must be called with mu held; commit/Hit cannot re-take the
+// non-reentrant mutex.
+func (c *buildCache) envKeyLocked(dir string) string {
+	pool := goPoolKey(dir)
+	if c.keys == nil {
+		c.keys = map[string]string{}
 	}
-	return c.key
+	if key, ok := c.keys[pool]; ok {
+		return key
+	}
+	key := cacheKey(dir)
+	c.keys[pool] = key
+	return key
 }
 
-// cacheKey hashes the environment material shared by every
-// manifest: compiler identity, the rt/stdlib ABI and the effective
-// Go build conditions.
-func cacheKey() string {
+// cacheKey hashes the environment material for one package dir:
+// compiler identity, the rt/stdlib ABI as resolved in that dir's
+// module context, and the effective Go build conditions.
+func cacheKey(dir string) string {
 	h := sha256.New()
 	fmt.Fprintf(h, "gen=%d go=%s\n", genVersion, runtime.Version())
 	if exe, err := os.Executable(); err == nil {
@@ -261,16 +269,41 @@ func cacheKey() string {
 	// code calls into — rt's helpers and the stdlib's generated +
 	// handwritten Go and .gomi. `go list` resolves them in the
 	// importing module's build list, so a replaced toolchain
-	// lands on a different answer.
-	if out, err := exec.Command(gobin, "list", "-f", "{{.Dir}}",
-		"github.com/podhmo/gom/rt", "github.com/podhmo/gom/stdlib/...").Output(); err == nil {
+	// lands on a different answer. Run inside the package dir: the
+	// process cwd may belong to another module or no module at all.
+	listArgs := []string{"list"}
+	if slices.Contains(strings.Fields(os.Getenv("GOFLAGS")), "-mod=mod") {
+		// The cache query must never edit the user's module files as a
+		// side effect. `-mod=mod` is meaningful to the compile-time
+		// loader, but this read-only ABI probe uses readonly resolution;
+		// an incomplete module file then becomes an explicit failure key
+		// and the compile-time mutation remains commit-rejecting input.
+		listArgs = append(listArgs, "-mod=readonly")
+	}
+	listArgs = append(listArgs, "-f", "{{.Dir}}",
+		"github.com/podhmo/gom/rt", "github.com/podhmo/gom/stdlib/...")
+	listCmd := exec.Command(gobin, listArgs...)
+	if dir != "" {
+		listCmd.Dir = dir
+	}
+	if out, err := listCmd.Output(); err == nil {
 		for _, d := range strings.Fields(string(out)) {
 			statTree(h, d)
 		}
+	} else {
+		// A failed resolution is still a distinct ABI state. Do not
+		// silently share the key of a context where the same packages
+		// resolved successfully.
+		h.Write([]byte("rt/stdlib resolution failed\n"))
 	}
-	if out, err := exec.Command(gobin, "env", "GOOS", "GOARCH", "GOFLAGS", "GOWORK").Output(); err == nil {
+	envCmd := exec.Command(gobin, "env", "GOOS", "GOARCH", "GOFLAGS", "GOWORK")
+	if dir != "" {
+		envCmd.Dir = dir
+	}
+	if out, err := envCmd.Output(); err == nil {
 		h.Write(out)
 	} else {
+		h.Write([]byte("go env resolution failed\n"))
 		for _, k := range []string{"GOOS", "GOARCH", "GOFLAGS", "GOWORK"} {
 			fmt.Fprintf(h, "%s=%s\n", k, os.Getenv(k))
 		}
@@ -480,7 +513,7 @@ func (c *buildCache) commit(dir, out string, outputs []string) {
 	m := bcManifest{
 		Dir:     dir,
 		Out:     out,
-		Key:     c.envKeyLocked(),
+		Key:     c.envKeyLocked(dir),
 		Outputs: slices.Clone(outputs),
 	}
 	for _, in := range ins {
@@ -601,7 +634,7 @@ func (c *buildCache) Hit(dir, out string, ins []build.Input) (outputs []string, 
 	if err != nil || json.Unmarshal(data, &m) != nil {
 		return nil, false
 	}
-	if m.Dir != dir || m.Out != out || m.Key != c.envKeyLocked() {
+	if m.Dir != dir || m.Out != out || m.Key != c.envKeyLocked(dir) {
 		return nil, false
 	}
 	if len(m.Inputs) != len(ins) {
