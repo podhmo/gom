@@ -413,6 +413,33 @@ and parentheses would hide it. Split pipeline stages across lines; when an
 application cannot be written as a pipeline, parenthesize it and then split it
 across lines.
 
+## Label non-leading arguments, except pipeline data
+
+For a new free function, keep the leading argument positional and label later
+arguments that are not the principal data. The data itself stays positional and
+last so a pipeline can fill it: `|>` only expands `x |> f y` to `f y x`, so it
+cannot fill a final labeled parameter. Prefer a shape like
+`fn f (first: A) (~option: Opt) (data: Data)` and a call like
+`data |> f first ~option: v`. When there is no pipeline data, label
+every non-leading argument. Thus `str.slice lo ~hi s` is the preferred shape
+for a slice-like API, while `xs |> List.get 1` keeps `xs` unlabeled because it
+is the pipeline data.
+
+If the arguments are coequal and no argument naturally owns the leading
+position, do not force one to stay positional merely to follow the rule: label
+all of them with meaningful names. Such an all-labeled API intentionally does
+not compose with `|>`.
+
+Variant constructors follow free functions: the first payload may stay
+positional, and later payloads should be labeled. When payloads are coequal
+and no first payload is natural, label all of them. If several same-rank values
+are being carried, consider a record instead of a long positional payload list.
+Do not rewrite an existing public API mechanically: labels are part of the
+function type, and omitting one produces a partial application rather than an
+immediate missing-argument error. Apply this as the default for new APIs and as
+a migration criterion for old APIs, not as a reason to make every parameter
+labeled.
+
 Function composition (`>>` / `<<`) is for naming a reusable transformation,
 not for making every one-off pipeline point-free.
 

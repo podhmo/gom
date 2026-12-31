@@ -25,3 +25,5 @@
 
 以下は実装・実行検証で発見、または関連資料から確認したもの。
 未解消項目は網羅的な未実装機能一覧ではない。
+
+- [ ] **stdlib private helperが`.gomi`公開面に残っている**: `stdlib/list/list.gom`は`length_go` / `sum_go` / `sumi_go`を`// --- private helpers ---`の下に置くが、`stdlib/list/list.gomi`は3つとも公開している。`stdlib/cmp/cmp.gomi`も`fold_min` / `fold_max` / `list_eq_loop` / `list_lt_loop`を公開しており、意図したpublic APIか初期draft残存かは未確認（[audit](sketch/2026-12-31-stdlib-signature-label-audit.md)）
