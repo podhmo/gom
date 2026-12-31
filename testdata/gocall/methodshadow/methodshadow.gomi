@@ -1,0 +1,17 @@
+package methodshadow
+
+type Result a e =
+  | Ok a
+  | Err e
+
+type List a =
+  | Nil
+  | Cons a (List a)
+
+type X = { x: Int }
+
+@method
+fn (x: X) probe () -> Result Int GoError
+
+@method
+fn (x: X) items () -> List Int

@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a generic record type: Go methods cannot take type parameters",
+      "span": {
+        "file": "E0420_method_shadow_ptr_receiver.gom",
+        "start": {
+          "line": 7,
+          "col": 1,
+          "offset": 63
+        },
+        "end": {
+          "line": 7,
+          "col": 34,
+          "offset": 96
+        }
+      }
+    }
+  ]
+}

@@ -976,7 +976,7 @@ func (g *gen) letConv(t types.Type, x core.Expr) ast.Expr {
 	if s := g.intLitConv(t, x); s != "" {
 		return ast.NewIdent(s)
 	}
-	if ca, ok := x.(*core.CtorApp); ok && !(isResultCon(ca.Type()) && !g.localT["Result"]) {
+	if ca, ok := x.(*core.CtorApp); ok && !(isBuiltinResultCon(ca.Type(), g.localT)) {
 		return g.goType(t)
 	}
 	return nil

@@ -1215,7 +1215,7 @@ func (g *gen) escapeErr(sp diag.Span, errExpr ast.Expr, wrap string, to *core.Fu
 	// emitting stdlib's result.Err for it would be wrong. The
 	// validator cannot tell the two apart yet — see
 	// docs/problems/2026-11-02-local-result-vs-builtin-escape.md.
-	if !ok || !isResultCon(con) || len(con.Args) != 2 || g.localT["Result"] {
+	if !ok || !isBuiltinResultCon(con, g.localT) || len(con.Args) != 2 {
 		panic("codegen: escape target's residual type is not the builtin Result")
 	}
 	g.line(sp)

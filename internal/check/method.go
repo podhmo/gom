@@ -76,7 +76,7 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 	}
 	ptrRecv := false
 	base := types.Chase(sig.Params[0].Type)
-	if p, ok := base.(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 {
+	if p, ok := base.(*types.Con); ok && len(p.Args) == 1 && c.isBuiltinCon(p, "Ptr") {
 		ptrRecv = true
 		base = types.Chase(p.Args[0])
 	}
@@ -101,11 +101,11 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 			return
 		}
 	}
-	if rt, ok := types.Chase(sig.Ret).(*types.Con); ok && rt.Qual == "" && rt.Name == "Result" {
+	if rt, ok := types.Chase(sig.Ret).(*types.Con); ok && rt.Qual == "" && rt.Name == "Result" && !c.shadowedBuiltin("Result") {
 		// `Result T GoError` emits `(T, error)` — the method unwraps
 		// via result.ToGo. Any other Err payload has no interface
 		// counterpart and stays rejected.
-		okRes := len(rt.Args) == 2 && types.Equal(types.Chase(rt.Args[1]), types.GoError)
+		okRes := len(rt.Args) == 2 && c.isBuiltinCon(rt.Args[1], "GoError")
 		if !okRes {
 			fail("an \"@method\" function cannot return Result with a non-GoError payload: the (T, error) pair has no interface counterpart")
 			return
@@ -124,7 +124,7 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 	// emitted method wrapper does.
 	var ps []types.FuncParam
 	for _, fp := range sig.Params[1:] {
-		if types.Equal(fp.Type, types.Unit) {
+		if c.isBuiltinCon(types.Chase(fp.Type), "Unit") {
 			continue
 		}
 		ps = append(ps, fp)
@@ -508,7 +508,7 @@ func (c *checker) methodEmittedTypeForMethod(t types.Type) types.Type {
 // Option element of a tuple payload must have a nil-able raw Go view,
 // or codegen would write `T(nil)` for a non-nilable T.
 func (c *checker) methodOptionPayloadNonNilable(payload types.Type) string {
-	if types.Equal(payload, types.Unit) {
+	if c.isBuiltinCon(types.Chase(payload), "Unit") {
 		return ""
 	}
 	var elems []types.Type
@@ -539,7 +539,7 @@ func (c *checker) methodBoundaryResultsMatch(ret types.Type, raws []types.Type) 
 	payload := ret
 	resErr := false
 	if rc, ok := ret.(*types.Con); ok && rc.Qual == "" && rc.Name == "Result" && len(rc.Args) == 2 &&
-		types.Equal(types.Chase(rc.Args[1]), types.GoError) && !c.shadowedBuiltin("Result") {
+		c.isBuiltinCon(rc.Args[1], "GoError") && !c.shadowedBuiltin("Result") {
 		payload = types.Chase(rc.Args[0])
 		resErr = true
 		if oc, ok := payload.(*types.Con); ok && oc.Qual == "" && oc.Name == "Option" && len(oc.Args) == 1 &&
@@ -548,7 +548,7 @@ func (c *checker) methodBoundaryResultsMatch(ret types.Type, raws []types.Type) 
 		}
 	}
 	var elems []types.Type
-	if !types.Equal(payload, types.Unit) {
+	if !c.isBuiltinCon(types.Chase(payload), "Unit") {
 		if tp, ok := payload.(*types.Tuple); ok {
 			elems = tp.Elems
 		} else {

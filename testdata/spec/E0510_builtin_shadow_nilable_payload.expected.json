@@ -1,0 +1,61 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0510",
+      "severity": "error",
+      "message": "`Go.func0` cannot convert the result type Result (Option Any) GoError: `Option Any`'s payload is not nil-able — `None` cannot map to a Go value",
+      "span": {
+        "file": "E0510_builtin_shadow_nilable_payload.gom",
+        "start": {
+          "line": 12,
+          "col": 11,
+          "offset": 289
+        },
+        "end": {
+          "line": 12,
+          "col": 26,
+          "offset": 304
+        }
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0510",
+      "severity": "error",
+      "message": "`Go.func0` cannot convert the result type Result (Option (Ptr Int)) GoError: `Option Ptr Int`'s payload is not nil-able — `None` cannot map to a Go value",
+      "span": {
+        "file": "E0510_builtin_shadow_nilable_payload.gom",
+        "start": {
+          "line": 13,
+          "col": 11,
+          "offset": 316
+        },
+        "end": {
+          "line": 13,
+          "col": 26,
+          "offset": 331
+        }
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0510",
+      "severity": "error",
+      "message": "`Go.func0` cannot convert the result type Result (Option (Chan Int)) GoError: `Option Chan Int`'s payload is not nil-able — `None` cannot map to a Go value",
+      "span": {
+        "file": "E0510_builtin_shadow_nilable_payload.gom",
+        "start": {
+          "line": 14,
+          "col": 11,
+          "offset": 343
+        },
+        "end": {
+          "line": 14,
+          "col": 27,
+          "offset": 359
+        }
+      }
+    }
+  ]
+}

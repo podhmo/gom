@@ -563,16 +563,23 @@ func (c *checker) fnSeedNilable(raw types.Type) bool {
 func (c *checker) goRawNilable(raw types.Type) bool {
 	switch t := types.Chase(raw).(type) {
 	case *types.Con:
-		if c.isBuiltinCon(t, "GoError") || t.Name == "Any" {
-			return true
-		}
-		switch t.Name {
-		case "Ptr", "Slice", "Map", "Chan", "RecvChan", "SendChan":
+		if c.isBuiltinCon(t, "GoError") {
 			return true
 		}
 		if t.Qual == "Go" {
+			switch t.Name {
+			case "Any", "Slice", "Map":
+				return true
+			}
 			_, isFn := goFuncTypeArity(t.Name)
 			return isFn
+		}
+		if t.Qual != "" {
+			return false
+		}
+		switch t.Name {
+		case "Ptr", "Chan", "RecvChan", "SendChan":
+			return c.isBuiltinCon(t, t.Name)
 		}
 		return false
 	case *types.Go:
@@ -595,7 +602,7 @@ func (c *checker) goRawNilable(raw types.Type) bool {
 func (c *checker) nilableType(t types.Type) bool {
 	switch t := types.Chase(t).(type) {
 	case *types.Con:
-		if c.isBuiltinCon(t, "GoError") || c.isBuiltinCon(t, "Any") {
+		if c.isBuiltinCon(t, "GoError") {
 			return true
 		}
 		if t.Qual == "Go" {
@@ -610,8 +617,8 @@ func (c *checker) nilableType(t types.Type) bool {
 			return false
 		}
 		switch t.Name {
-		case "Ptr", "Slice", "Map", "Chan", "RecvChan", "SendChan":
-			return !c.shadowedBuiltin(t.Name)
+		case "Ptr", "Chan", "RecvChan", "SendChan":
+			return c.isBuiltinCon(t, t.Name)
 		}
 		return false
 	case *types.Go:
@@ -866,7 +873,7 @@ func (c *checker) goFuncRawResults(ret types.Type) ([]types.Type, []bool, string
 			return nil, nil, ""
 		}
 		if rc.Name == "Result" && len(rc.Args) == 2 &&
-			isGoErrorCon(rc.Args[1]) {
+			c.isBuiltinCon(rc.Args[1], "GoError") {
 			p := types.Chase(rc.Args[0])
 			if uc, ok := p.(*types.Con); ok &&
 				uc.Qual == "" && uc.Name == "Unit" && len(uc.Args) == 0 &&
@@ -916,7 +923,7 @@ func (c *checker) goFuncRawResults(ret types.Type) ([]types.Type, []bool, string
 			rs = append(rs, rt)
 			options = append(options, isOption)
 		}
-		if isGoErrorCon(types.Chase(rs[len(rs)-1])) {
+		if c.isBuiltinCon(types.Chase(rs[len(rs)-1]), "GoError") {
 			return nil, nil, "a tuple result ending in `GoError` spells the same `func` signature as `Result ... GoError` — write the `Result` fold instead"
 		}
 		return rs, options, ""

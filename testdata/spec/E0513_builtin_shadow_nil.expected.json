@@ -1,0 +1,70 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0513",
+      "severity": "error",
+      "message": "`Go.nil` requires a nil-able type — `Any` cannot hold nil",
+      "span": {
+        "file": "E0513_builtin_shadow_nil.gom",
+        "start": {
+          "line": 7,
+          "col": 24,
+          "offset": 112
+        },
+        "end": {
+          "line": 7,
+          "col": 33,
+          "offset": 121
+        }
+      },
+      "data": {
+        "type": "Any"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0513",
+      "severity": "error",
+      "message": "`Go.nil` requires a nil-able type — `Slice Int` cannot hold nil",
+      "span": {
+        "file": "E0513_builtin_shadow_nil.gom",
+        "start": {
+          "line": 8,
+          "col": 32,
+          "offset": 153
+        },
+        "end": {
+          "line": 8,
+          "col": 41,
+          "offset": 162
+        }
+      },
+      "data": {
+        "type": "Slice Int"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0513",
+      "severity": "error",
+      "message": "`Go.nil` requires a nil-able type — `Map String Int` cannot hold nil",
+      "span": {
+        "file": "E0513_builtin_shadow_nil.gom",
+        "start": {
+          "line": 9,
+          "col": 35,
+          "offset": 197
+        },
+        "end": {
+          "line": 9,
+          "col": 44,
+          "offset": 206
+        }
+      },
+      "data": {
+        "type": "Map String Int"
+      }
+    }
+  ]
+}
