@@ -24,6 +24,9 @@
 
 ### compiler
 
+- [ ] **GENGO-INVALID-DIAG-1 invalid generated Go を前段診断へ寄せる**（依存なし、[wave116 prompts](docs/sketch/2026-12-30-wave116-prompts.md)）: record / variant / method の emitted Go member 名衝突と、`@method` の `Result (Option T) GoError` で `T` が nil 許容でない case を compile-time diagnostic にする。surface reparse oracle の duplicate multiplicity の扱いも最小修正または制限明記で揃える
+- [ ] **BUILTIN-SHADOW-IDENTITY-1 Go boundary の builtin shadowing 判定を identity ベースへ揃える**（依存なし、[wave116 prompts](docs/sketch/2026-12-30-wave116-prompts.md)）: file-local `type Any` / `Result` / `Ptr` / `Chan` が builtin 判定を混乱させる問題を、名前ではなく意味上の identity で判定する helper へ寄せる。`goRawNilable` / `@method` / codegen の整合と regression fixture を追加する
+- [ ] **CACHE-MODULE-ABI-1 build cache の rt/stdlib ABI key を module context へ寄せる**（依存なし、[wave116 prompts](docs/sketch/2026-12-30-wave116-prompts.md)）: `cacheKey()` の `go list` / `go env` 評価を invocation cwd 1 回ではなく package dir または module pool key ごとへ分ける。resolution failure を key へ fold し、異なる gom replacement を持つ 2 module の regression test を追加する
 - [ ] **MODAUDIT-NOescape-1 stdlib extern 高階関数の noescape 注釈漏れを直す**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: `List.map` / `List.filter` / `cmp.sort_by` の handwritten Go implementation を再確認し、保持しないなら `.gomi` へ `//gom:noescape ... 0` を足す。Scope 内利用の regression test を追加する
 - [ ] **MODAUDIT-ROLEMETHOD-1 `//gom:role-method` の mismatch を警告する**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: staleness guard の `<name>` typo、payload なし、対象が `@method` でない場合に、少なくとも main module `.gomi` で warning を出す。再生成で directive が消える前に気付けるようにする
 - [ ] **MODAUDIT-DIRECTIVE-WARN-1 malformed/misplaced directive の診断を整理する**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: `.gom` に置かれた `.gomi` 専用 directive、payload typo、head token prefix overmatch、連続する 2 個目の attribute を対象に warning/error の境界を決めて実装する
