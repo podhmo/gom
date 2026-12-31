@@ -49,7 +49,7 @@
    ==========================================================================
 
    A source file is UTF-8 text. Locations are counted in bytes; line and
-   column are derived at display time (spec 12.4).                         *)
+   column are derived at display time (spec §12.1).                        *)
 
 source-file    = package-decl , { sep , top-decl } , [ sep ] ;
 
@@ -154,7 +154,7 @@ keyword        = "as" | "default" | "else" | "extern" | "false" | "fn"
      [SEMANTIC: whether keywords other than those actually needed may be
      member names is a style question; the grammar permits all.]
    - assert / assert_eq / snapshot / todo / not / show / compare are
-     plain functions, not keywords (spec 1.1, 11.4).                    *)
+     ordinary identifiers/functions, not keywords (spec §1.8, §11).     *)
 
 (* --------------------------------------------------------------------
    2.3 Literals
@@ -343,9 +343,8 @@ type-decl      = "type" , UIdent , { ident } , "=" , type-body
                   is a type-expr and names no new type.            *)
 
 type-body      = variant-list
-               | record-type ;            (* [PROVISIONAL record-type-syntax:
-                  spec never shows a record type declaration; see the
-                  problems file.]                                        *)
+               | record-type ;            (* named record declaration:
+                  "type Point = { x: Int, y: Int }" (spec §3.2)            *)
 
 variant-list   = [ "|" ] , variant , { "|" , variant } ;
                (* every spec example writes the leading "|"; it is made
@@ -362,10 +361,9 @@ variant-field  = "(" , [ "~" ] , ident , ":" , type-expr , ")"  (* named / label
 record-type    = "{" , [ record-field , { "," , record-field } , [ "," ] ] , "}" ;
 record-field   = ident , ":" , type-expr , [ RAWSTRING ] ;
                (* optional verbatim Go struct tag *)
-               (* [PROVISIONAL record-type-syntax: the spec never defines
-                  record type syntax. This form ("{ name: T, ... }") is a
-                  guess, allowed both as a type-body and inline as a
-                  type-atom.]                                          *)
+               (* named record declarations use this form (spec §3.2).
+                  The same shape is parsed inline as a type-atom only so
+                  check can reject it as an anonymous record type.       *)
 
 fn-decl        = fn-sig , "=" , expr ;
 
@@ -553,10 +551,9 @@ field-init     = ident , [ "=" , expr ] ;
                   "{" must be followed by "," — "{x}" stays a block —
                   so a one-field pun is "{x,}"; after "with" the comma
                   is not required ("{p with x}").                      *)
-               (* [PROVISIONAL record-type-syntax: records require at
-                  least one "name =" field; "{ name }" is a block, not a
-                  punned record. Which record TYPE a literal belongs to
-                  is decided in check, not here.]                       *)
+               (* records require at least one field-init; "{ name }"
+                  is a block, not a punned record. Which record TYPE a
+                  literal belongs to is decided in check (spec §3.3).   *)
 
 (* ---- control expressions ------------------------------------------- *)
 
@@ -719,8 +716,9 @@ type-atom      = UIdent , [ "." , UIdent ]   (* named "Shape" / qualified "Go.Ma
                | "(" , ")"                               (* Unit *)
                | "(" , type-expr , ")"                   (* parenthesized *)
                | tuple-type
-               | record-type ;                           (* [PROVISIONAL
-                  record-type-syntax]                                    *)
+               | record-type ;                           (* parsed so check
+                  can reject anonymous record types with E0401
+                  (spec §3) [SEMANTIC]                                  *)
 
 tuple-type     = "(" , type-expr , "," , type-expr ,
                  { "," , type-expr } , [ "," ] , ")" ;
@@ -751,7 +749,7 @@ tuple-type     = "(" , type-expr , "," , type-expr ,
 
    In particular:
      "{ name }"     is a block containing the variable "name", NOT a
-                    punned record [PROVISIONAL record-type-syntax];
+                    punned record;
      "{ a , b }"    fails — it is neither a block ("," separates nothing
                     there) nor a record (no "=");
      "{ a = 1 ; b }" fails — a record literal expects "," or "}";
@@ -800,9 +798,6 @@ char-char      = ? any code point except "'" and '\' ? ;
    Every [PROVISIONAL] marker in this file and the problems entry that
    discusses it:
 
-     record-type-syntax         docs/problems/2026-11-01-record-type-syntax.md
-                                 — record type declarations, literal
-                                 resolution, field punning, "{}"
      gom-import-syntax          resolved 2026-11-06 —
                                  decisions/2026-11-06-gom-import-alias-
                                  and-gomi-imports.md: alias and .gomi

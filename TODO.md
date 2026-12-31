@@ -35,7 +35,7 @@
 
 ### ドキュメント
 
-- [ ] **MODAUDIT-SPEC-1 modifier 関連 spec のずれを修正する**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: `@extern let` を許可する現行仕様へ揃える。`@tailrec` の第一級値禁止を body 内へ限定する。`noescape` / `result-notaint` の index が receiver を含む flattened positional parameter 基準であること、attribute が 1 declaration 1 個であることを明記する
+- [x] **MODAUDIT-SPEC-1 modifier 関連 spec のずれを修正する**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: `@extern let` 許可、`@tailrec` body 内限定、directive index、attribute cardinality、panic install timing、anonymous record type、grammar/eval doc を現行仕様へ揃えた（[検証](docs/sketch/2026-12-31-wave116-lane-f-modifier-docs-verify.md)）
 
 ### 計測
 
