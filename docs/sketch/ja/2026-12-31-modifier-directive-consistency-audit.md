@@ -27,6 +27,7 @@
 | 中 | `@tailrec` の第一級値利用禁止について、spec・decision・実装の適用範囲がずれている | decision と実装は一致、spec が過剰に広い |
 | 中 | `@extern` は spec 内で `let` 不可と書かれている一方、§8.10 と実装は `@extern let` を正式に扱う | spec 内矛盾 |
 | 中 | `//gom:abstract` は現行実装では抽象性の保存に実質効いていない。directive がなくても `type T` は抽象のまま維持される | decision/spec と実装のずれ。retire 候補 |
+| 中 | `//gom:private` は legacy migration を除くと現行用途がない | positive-only の absence-based visibility があれば不要。retire 候補 |
 | 中 | `//gom:role-method` の `<name>` typo は警告なく無視され、package-level function が公開へ戻る。再生成時は directive 自体も消える | fail-safe ではない。検証が必要 |
 | 中 | 既知だが位置や payload が不正な directive の多くは W0004/W0003 の対象にならず、静かに無視される | 横断的な UX / 安全性の問題 |
 | 中〜低 | `result-notaint` は Bool / Unit / Int などでは意味を持たない位置まで大量に出力され、`.gomi` を noisy にしている | 正しさよりも契約面のノイズ。正規化余地あり |
@@ -43,6 +44,8 @@
 
 この分類自体はおおむね妥当に見えた。問題は分類ではなく、個々の directive の「不正時に気付けるか」「推論できる範囲と表現できる範囲が一致しているか」に集中していた。
 
+TODO 化の前提として、legacy `.gomi` との互換や migration cost は必要性の根拠にしない。現時点の言語仕様で必要な use case がないものは「残す理由なし」と評価する。この基準では `//gom:private` は migration 用途を差し引くと現行では不要であり、`//gom:abstract` と同じ retire 候補である。
+
 ## `//gom:` directive の再検証一覧
 
 | directive | 主な用途 | 必要性の評価 | 整合性メモ |
@@ -52,8 +55,8 @@
 | `//gom:noescape` | Scope capture closure を受け取っても保持しないことを package boundary 越しに伝える | 安全性上必要。高階関数の実用性を左右する | 直接関数・型変数中心の出力は constructor 格納禁止と組では一貫。stdlib の extern 注釈漏れが実害になっている |
 | `//gom:result-notaint` | callback の生産物が戻り値へ載らないことを伝え、`map` と `iter` のような関数を区別する | 必要。`noescape` だけでは足りない | 意味のない位置まで機械出力される。index 基準も未明記 |
 | `//gom:mutable` | 実装を隠した型が内部に mutable 値を持つことを可変構造リントへ伝える | 必要。opaque 型では推論不可能な場合がある | 手書き trust boundary としては一貫。不正 payload は静かに無効化されやすい |
-| `//gom:abstract` | 再生成時に抽象型を維持する意図を示す、はずだった | 現行では不要に近い | positive-only 再生では bare `type T` 自体が明示契約であり、directive なしでも抽象性が保たれる |
-| `//gom:private` | positive-only 前の legacy `.gomi` から hidden メンバーを移行する | 新規用途は不要。migration 用としては必要 | absence-based visibility と役割が明確に分かれている。legacy 限定の説明は妥当 |
+| `//gom:abstract` | 再生成時に抽象型を維持する意図を示す、はずだった | 現行では不要 | positive-only 再生では bare `type T` 自体が明示契約であり、directive なしでも抽象性が保たれる |
+| `//gom:private` | positive-only 前の legacy `.gomi` から hidden メンバーを移行する | 現行では不要。legacy 互換を必要性の根拠にしないなら retire 候補 | absence-based visibility で代替できる。migration 機構を残すかは互換性ポリシーだけの問題 |
 | `//gom:role-method` | Go interface 用 method contract は残し、package-level function は Gom consumer から隠す | 必要。現在の `.gomi` 構文では代替手段がない | stale guard typo が silent かつ fail-open。ここが最大の弱点 |
 | `//gom:slice-nonmutating` | `List` を copied Go slice へ渡す callee が in-place mutation しないことを表明し、W0501 を抑止する | 必要。型では表せない所有権情報 | stale 時は W0501 が戻るだけなので fail-safe 寄り。`.go` 内の head typo 自体は警告されない |
 
@@ -359,9 +362,9 @@ positive-only regeneration の思想からは、むしろ現行実装のほう�
 
 ### 提案
 
-1. `//gom:abstract` を deprecated / retired metadata として扱う。
-2. 既存 file では意味を変えず、再生成で新規出力しない方向を検討する。
-3. もし directive に残す意味があるなら、directive なしで concrete 化する危険と positive-only 原則の関係を decision で再整理する必要がある。
+1. `//gom:abstract` は retire / remove 候補とする。bare `type T` を唯一の abstractness contract にする。
+2. legacy file との互換を残す理由として扱わないなら、再生成で新規出力しないだけでなく、仕様・reader・再生成 carry の撤去まで進めてよい。
+3. 撤去前に、directive なしで concrete 化する危険と positive-only 原則の関係を decision で再整理する。現状の証拠では positive-only 原則だけで足りる。
 
 ## 7. `//gom:role-method` の stale guard typo は silent かつ fail-open
 
@@ -581,19 +584,33 @@ fn public_fn () -> Int
 
 を prior interface として再生成しても、`helper` は追加されなかった。
 
-したがって新規コードで `//gom:private` を書く必要はない。legacy exact claim は migration 専用という現在の位置付けは一貫している。W0005 / W0006 / `--repair-private` / `--drop-private-claims` の組も、legacy を残しつつ脱却する道としては妥当に見える。
+したがって新規コードで `//gom:private` を書く必要はない。legacy exact claim は migration 専用という現在の位置付け自体は一貫しているが、今回の TODO 化基準では legacy 互換を必要性の根拠にしない。つまり `//gom:private` も現行では不要な metadata であり、`//gom:abstract` と同様に retire / remove 候補である。W0005 / W0006 / `--repair-private` / `--drop-private-claims` は移行機構としては妥当でも、現時点の言語機能の必要性を示さない。
 
-## 推奨する対応順
+## TODO 化の仕分け（legacy 互換を勘案しない）
+
+### そのまま TODO に入れられるもの
 
 1. stdlib `.gomi` の extern noescape 漏れを直す。少なくとも `List.map` / `List.filter` / `cmp.sort_by` を検証する。
 2. spec を `@extern let` 対応へ修正する。
 3. spec の `@tailrec` 第一級値禁止を body 内 scope へ修正する。
-4. Scope capture closure の constructor 格納を一律禁止する現行制限を維持するか、非脱出 container 消費を許すかを decision し、結果を spec へ明記する。
-5. `role-method` mismatch warning を追加する。
-6. `//gom:abstract` の扱いを decision し直す。positive-only 原則に合わせて retire が自然に見える。
-7. misplaced/malformed directive warning を横断的に整理する。
-8. `result-notaint` の noise 正規化と index 表記を spec 化する。
-9. 属性 cardinality を spec / parser diagnostic へ反映し、将来的な composition matrix を open question か decision にする。
+4. `role-method` mismatch warning を追加する。
+5. misplaced/malformed directive warning を横断的に整理する。少なくとも `.gom` に置かれた `.gomi` 専用 directive、payload typo、head token prefix overmatch を対象にする。
+6. `noescape` / `result-notaint` の index が receiver を含む flattened positional parameter 基準であることを spec へ明記する。
+7. 属性 cardinality（1 declaration 1 attribute）を spec へ明記し、連続属性を専用 diagnostic にする。
+
+### decision が先のもの
+
+1. Scope capture closure の constructor 格納を一律禁止する現行制限を維持するか、非脱出 container 消費を許すか。
+2. `result-notaint` の noise を型 capability ベースで正規化するか。constructor 格納禁止を前提に対象 parameter を絞るか。
+3. `@extern` backing 名を現行の visibility/collision rename 依存のまま明文化するか、明示名・forwarding wrapper へ変えるか。
+4. 属性 composition matrix を 1 attribute 固定のままにするか、`@test + @tailrec` などの合成を許すか。
+
+### 現時点では不要であり、retire / remove を検討するもの
+
+1. `//gom:abstract` — bare `type T` がすでに positive な abstractness contract なので不要。
+2. `//gom:private` — positive-only regeneration では absence が visibility の正なので、legacy migration を無視すれば不要。付随する `--repair-private` / `--drop-private-claims` / W0005 / W0006 / W0008 も、legacy 互換を残さないなら撤去対象である。
+
+`//gom:allow` は legacy migration 専用ではなく、warning suppression と限定的な relaxable error の escape hatch という現在の用途があるため残す。`//gom:embed` も static asset を生成コードへ載せる現在の Go interop 機能なので残す。ただし両方とも malformed/misplaced 時の warning 強化対象である。
 
 ## 既に別資料へあるものとして今回扱わなかったもの
 
