@@ -165,7 +165,9 @@ fn apply () -> Int = twice (fn n -> n + 1) 10
 - `@tailrec` on a `fn` requires all self-calls in tail position
   (block tail / if/match arm results / outermost `|>`/`<|`
   application); violations are E0902–E0905, checked at `gom build`
-  (lowering), not `gom check`.
+  (lowering), not `gom check`. Inside the marked function body, using
+  the function as a first-class value is E0903; outside the body it may
+  be passed as a value, but that call is outside the constant-stack proof.
 - Unused `let` bindings are legal (no unused-variable error yet —
   undecided), but write `ignore e`/`let _ = e` to show intent.
 

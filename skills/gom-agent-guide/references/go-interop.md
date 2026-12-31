@@ -157,7 +157,10 @@ wrap; Gom values still box as before.
   `//gom:role-method marshal_text as encoding.TextMarshaler or a
   similar role`. The consumer cannot call the package-level function,
   but the imported record still satisfies the Go interface. The note is
-  human documentation, not a nominal interface constraint. This does not hide
+  human documentation, not a nominal interface constraint. A missing or
+  mismatched guard, or placement on a non-`@method`, warns W0011 in the
+  main module instead of silently keeping the package-level function
+  public. This does not hide
   the generated Go function or method. Use a thin exported wrapper
   only when the public name/signature should differ or the method body
   should stay private (receiver-method syntax and automatic method export
@@ -167,7 +170,9 @@ wrap; Gom values still box as before.
   `Result T GoError` emits `(T, error)`, `Result Unit GoError` /
   `Result (Option T) GoError` emit `error`/`(T, error)`, covering
   interfaces like `io.Writer` or `UnmarshalText([]byte) error`;
-  a non-`GoError` payload is still E0420.
+  a non-`GoError` payload is still E0420. So is an `Option T` payload
+  whose `T` cannot hold nil in its raw Go view — `None` would have no
+  generated Go representation.
   Width matters at the boundary: the conformance check compares
   against the interface's raw Go signature, so positions the Go
   side spells `int`/`uint` want gom `Int`/`Uint` and positions spelled `int64`/`uint64`

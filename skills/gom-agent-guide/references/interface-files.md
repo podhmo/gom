@@ -121,6 +121,12 @@ Rules:
   fmt.Stringer or a similar role` — and is not resolved or enforced.
   This does not hide the generated Go function or method; it only splits
   the importer-visible method contract from package-level call visibility.
+  In the main module or explicit input, a missing guard, a non-`@method`
+  target, or a guard mismatch warns W0011 rather than silently dropping
+  the visibility claim. Misplaced known directives warn W0009 and
+  malformed payloads or other guard mismatches warn W0010; external
+  dependency `.gomi` files suppress these metadata warnings so newer
+  toolchains do not break old consumers.
 - Drafting command: `gom info FILE|DIR...` (`moon info`-style)
   writes or updates the `.gomi` draft in the same canonical formatting as
   `gom fmt`; `-o -` prints it. A first draft with no prior `.gomi` is
