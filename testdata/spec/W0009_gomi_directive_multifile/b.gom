@@ -1,0 +1,3 @@
+package ex
+
+fn g () -> Int = f 1

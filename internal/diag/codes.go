@@ -2028,6 +2028,57 @@ lists the drop-private-claims flag.`,
 	},
 
 	{
+		Code:     "W0009",
+		Severity: SeverityWarning,
+		Title:    "ineffective `//gom:` directive placement",
+		Phase:    PhaseDriver,
+		Spec:     "12",
+		Explanation: `A known "//gom:" directive appears where this toolchain cannot
+apply it: a .gomi-only interface directive in a .gom source, a .gom-only
+source directive in a .gomi, a Go-shim directive in Gom source, a detached
+comment, or a directive above the wrong kind of declaration. The compiler
+does not guess the intended attachment because interface metadata can change
+visibility, escape analysis, or type interpretation. Move the directive to
+the file kind and declaration it belongs to, or remove it.`,
+		Example: `//gom:noescape helper 0
+fn helper (f: Int -> Int) -> Int = f 1   // noescape belongs in .gomi`,
+	},
+
+	{
+		Code:     "W0010",
+		Severity: SeverityWarning,
+		Title:    "malformed `//gom:` directive payload",
+		Phase:    PhaseDriver,
+		Spec:     "12",
+		Explanation: `A known interface directive has a payload this toolchain cannot use:
+missing fields, a non-numeric or negative parameter index, the wrong number
+of fields, or a guard name that does not match the declaration it rides on.
+The malformed line is ignored rather than interpreted approximately. Fix the
+payload or regenerate the interface. In a handwritten adjustment, keep the
+guard name identical to the following declaration.`,
+		Example: `//gom:noescape twice nope
+fn twice (f: a -> a) (x: a) -> a   // index must be decimal`,
+	},
+
+	{
+		Code:     "W0011",
+		Severity: SeverityWarning,
+		Title:    "unusable `//gom:role-method` claim",
+		Phase:    PhaseDriver,
+		Spec:     "7",
+		Explanation: `"//gom:role-method <name>" is a visibility-changing interface
+claim: the named package-level function is hidden and exposed only through
+its receiver's method set. It is therefore guarded. The claim is unusable
+when it has no name, rides on a declaration that is not @method, or names a
+different function than the following declaration. Fix the spelling or the
+placement; otherwise regeneration can silently invert the intended package
+visibility.`,
+		Example: `//gom:role-method fir
+@method
+fn (s: Shooter) fire (n: Int64) -> Int64   // guard must be "fire"`,
+	},
+
+	{
 		Code:     "W0501",
 		Severity: SeverityWarning,
 		Title:    "Go call receives a copied List where mutation may be expected",

@@ -1,0 +1,8 @@
+package d
+
+//gom:embedded hello.txt
+@extern
+let x : String
+
+//gom:embed hello.txt
+fn f () -> Unit = ()

@@ -418,7 +418,7 @@ func (p *parser) embedBefore(off int) []*Comment {
 		if !m.lineOnly || m.endLine != want {
 			break
 		}
-		if c.Kind == CommentLine && strings.HasPrefix(c.Text, "gom:embed") {
+		if c.Kind == CommentLine && diag.IsGomEmbedDirectiveText(c.Text) {
 			out = append([]*Comment{c}, out...)
 		}
 		want = m.startLine - 1
@@ -638,9 +638,14 @@ func (p *parser) parseAttrDecl() Decl {
 	}
 	if !p.at(tokFn) && !p.at(tokLet) {
 		t := p.cur()
-		p.errf(diag.SpanIn(p.file, at.start, nameTok.end),
-			"an attribute applies only to a \"fn\" or \"let\" declaration, found %s",
-			p.describe(t))
+		if p.at(tokAt) {
+			p.errf(p.spanOf(t),
+				"only one attribute may apply to a declaration, found a second attribute")
+		} else {
+			p.errf(diag.SpanIn(p.file, at.start, nameTok.end),
+				"an attribute applies only to a \"fn\" or \"let\" declaration, found %s",
+				p.describe(t))
+		}
 		// Recover by parsing the declaration normally; the
 		// attribute is simply dropped.
 		return p.parseTopDecl()

@@ -1,0 +1,5 @@
+package ex
+
+@test
+@tailrec
+fn f () -> Unit = ()

@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0101",
+      "severity": "error",
+      "message": "only one attribute may apply to a declaration, found a second attribute",
+      "span": {
+        "file": "E0101_second_attribute.gom",
+        "start": {
+          "line": 4,
+          "col": 1,
+          "offset": 18
+        },
+        "end": {
+          "line": 4,
+          "col": 2,
+          "offset": 19
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "W0009",
+      "severity": "warning",
+      "message": "`//gom:noescape` is a .gomi interface directive; it has no effect in a .gom source",
+      "span": {
+        "file": "W0009_gomi_directive_multifile/a.gom",
+        "start": {
+          "line": 3,
+          "col": 1,
+          "offset": 12
+        },
+        "end": {
+          "line": 3,
+          "col": 19,
+          "offset": 30
+        }
+      },
+      "data": {
+        "directive": "noescape",
+        "file_kind": ".gom"
+      }
+    }
+  ]
+}

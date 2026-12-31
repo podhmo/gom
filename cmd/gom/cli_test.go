@@ -6385,6 +6385,86 @@ fn answer () -> Int = lib.answer ()
 	}
 }
 
+func TestCheckWarnsMalformedInterfaceDirectives(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"go.mod": "module example.com/m\n\ngo 1.27\n",
+		"lib/lib.gomi": `package lib
+
+type Handler = { tag: String }
+
+//gom:role-method fir
+@method
+fn (h: Handler) fire (n: Int64) -> Int64
+
+//gom:role-method ordinary
+fn ordinary () -> Unit
+
+//gom:role-method
+@method
+fn (h: Handler) missing_name () -> Unit
+
+//gom:noescape answer nope
+fn answer () -> Int
+
+//gom:result-notaint answer
+fn other () -> Int
+
+//gom:noescape Queue 0
+//gom:mutable Queue extra
+type Queue a
+
+//gom:allow E0301
+//gom:embed hello.txt
+//gom:slice-nonmutating xs
+fn misplaced () -> Unit
+
+//gom:noescape detached 0
+
+fn detached () -> Unit
+`,
+		"lib/lib.gom": `package lib
+
+type Handler = { tag: String }
+
+@method
+fn (h: Handler) fire (n: Int64) -> Int64 = n
+
+fn ordinary () -> Unit = ()
+
+@method
+fn (h: Handler) missing_name () -> Unit = ()
+
+fn answer () -> Int = 42
+fn other () -> Int = 42
+type Queue a = { x: a }
+fn misplaced () -> Unit = ()
+fn detached () -> Unit = ()
+`,
+		"main.gom": `package main
+
+import "example.com/m/lib"
+
+fn answer () -> Int = lib.answer ()
+`,
+	})
+	code, out, errout := invoke("check", filepath.Join(dir, "main.gom"))
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0; stdout=%q stderr=%q", code, out, errout)
+	}
+	for code, want := range map[string]int{"W0011": 3, "W0010": 3, "W0009": 5} {
+		if n := strings.Count(out, `"code":"`+code+`"`); n != want {
+			t.Errorf("%s count = %d, want %d: %q", code, n, want, out)
+		}
+	}
+	for _, want := range []string{`"guard":"fir"`, `"target":"fire"`, `"directive":"noescape"`, `"directive":"result-notaint"`, `"directive":"mutable"`} {
+		if !strings.Contains(out, want) {
+			t.Errorf("warning output missing %s: %q", want, out)
+		}
+	}
+}
+
 func TestCheckIgnoresUnknownDirectiveInExternalModuleGomi(t *testing.T) {
 	t.Parallel()
 
@@ -6416,6 +6496,9 @@ fn answer () -> Int = lib.answer ()
 
 //gom:future fn answer () -> Int
 fn answer () -> Int
+
+//gom:role-method ordinary
+fn ordinary () -> Unit
 `,
 	}
 	for path, body := range files {
@@ -6429,6 +6512,38 @@ fn answer () -> Int
 	}
 	if strings.Contains(out, "W0004") {
 		t.Errorf("external .gomi unknown directive warned: %q", out)
+	}
+	if strings.Contains(out, "W0011") {
+		t.Errorf("external .gomi metadata warning leaked: %q", out)
+	}
+}
+
+func TestInfoWarnsMalformedRoleMethodSeed(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Handler = { tag: String }
+
+@method
+fn (h: Handler) fire () -> Unit = ()
+`,
+		"lib/lib.gomi": `package lib
+
+type Handler = { tag: String }
+
+//gom:role-method fir
+@method
+fn (h: Handler) fire () -> Unit
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"W0011"`) || !strings.Contains(errout, `"guard":"fir"`) {
+		t.Errorf("gom info seed did not warn about role-method guard drift: %q", errout)
 	}
 }
 
@@ -6455,6 +6570,9 @@ fn (h: Handler) serve_http (w: Int) -> Unit
 	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
 	if code != 0 {
 		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if strings.Contains(errout, "W0011") {
+		t.Errorf("valid role-method seed warned: %q", errout)
 	}
 	b, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
 	if err != nil {

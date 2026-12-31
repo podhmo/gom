@@ -1,0 +1,12 @@
+package ex
+
+//gom:noescape f 0
+fn f (x: Int) -> Int = x
+
+//gom:result-notaint f 0
+//gom:mutable X
+//gom:abstract X
+//gom:private type X
+//gom:role-method f
+//gom:slice-nonmutating xs
+type X = { x: Int }

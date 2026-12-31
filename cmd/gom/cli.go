@@ -1590,7 +1590,7 @@ func outputWriteDiag(err error) diag.Diagnostic {
 // controls the cache lifetime.
 func emitReport(w io.Writer, format string, rep diag.Report, srcs map[string][]byte, gomi *gomiSourceCache) error {
 	rep.Diagnostics = append(rep.Diagnostics, gomi.diagnostics()...)
-	rep.Diagnostics = dedupeW0004(rep.Diagnostics)
+	rep.Diagnostics = dedupeDirectiveWarnings(rep.Diagnostics)
 	diag.List(rep.Diagnostics).Sort()
 	res := newDiskFallbackResolver(diag.NewMapResolver(srcs), gomi)
 	if format == "text" {
@@ -1599,12 +1599,14 @@ func emitReport(w io.Writer, format string, rep diag.Report, srcs map[string][]b
 	return rep.WriteJSONLines(w, res)
 }
 
-// dedupeW0004 removes exact duplicate unknown-directive warnings. One
-// main-module .gomi can be compiled both as the package interface under
-// conformance checking and as an import dependency; either path reports
-// the same actionable warning, but the user should see it once.
-func dedupeW0004(ds []diag.Diagnostic) []diag.Diagnostic {
+// dedupeDirectiveWarnings removes exact duplicate directive-metadata
+// warnings. One main-module .gomi can be compiled both as the package
+// interface under conformance checking and as an import dependency;
+// either path reports the same actionable warning, but the user should
+// see it once.
+func dedupeDirectiveWarnings(ds []diag.Diagnostic) []diag.Diagnostic {
 	type key struct {
+		code       diag.Code
 		file       string
 		message    string
 		start, end int
@@ -1612,8 +1614,8 @@ func dedupeW0004(ds []diag.Diagnostic) []diag.Diagnostic {
 	seen := map[key]bool{}
 	out := ds[:0]
 	for _, d := range ds {
-		if d.Code == "W0004" {
-			k := key{file: d.Span.File, message: d.Message, start: d.Span.Start, end: d.Span.End}
+		if d.Code == "W0004" || d.Code == "W0009" || d.Code == "W0010" || d.Code == "W0011" {
+			k := key{code: d.Code, file: d.Span.File, message: d.Message, start: d.Span.Start, end: d.Span.End}
 			if seen[k] {
 				continue
 			}

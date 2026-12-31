@@ -319,7 +319,7 @@ func (l *Loader) load(path string) (*resolve.Package, error) {
 	if l.cfg.OnDiagnostics != nil {
 		var warnings diag.List
 		for _, d := range r.Diagnostics {
-			if d.Code == "W0004" {
+			if d.Severity == diag.SeverityWarning {
 				warnings.Add(d)
 			}
 		}
