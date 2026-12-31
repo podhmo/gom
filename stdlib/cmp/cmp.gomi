@@ -111,4 +111,5 @@ fn sort (ord: Ord a) (xs: List a) -> List a
 /// sort_by lt xs is the comparator form sort lowers onto — a
 /// slices.SortFunc-backed Go impl (impl.go), so the ordering is
 /// O(n log n), not insertion sort.
+//gom:noescape sort_by 0
 fn sort_by (lt: a -> a -> Bool) (xs: List a) -> List a
