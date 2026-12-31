@@ -1,53 +1,19 @@
-# Record type declaration, literal resolution, and field punning are unspecified
+# Record type declaration, literal resolution, and field punning are specified
 
-- 状態: 未解決
+- 状態: 解決
 - 日付: 2026-11-01
 
-## Situation
+## Original question
 
-While writing `docs/grammar.ebnf` (task D-1) I could not find any spec
-text that defines how a record type is declared or how a record literal
-gets its (nominal) type.
+Grammar 作成時点では、record type の宣言方法、bare record literal の型帰属、expression-level punning、empty record、inline record type の可否が spec に書かれていなかった。
 
-What spec.md does define:
+## Resolution
 
-- record literal `{ name = "a", age = 3 }` and update `{ p with age = 4 }` (§1.2)
-- record patterns `{ name, age = 0 }` with field punning and `..` (§4.1)
-- "レコードは単一コンストラクタとして扱う" — a record is treated as a
-  single-constructor type (§4.1)
-- types are nominal (§3), so a record value must belong to some named type
+後続の spec / decisions で次の形に決着した。
 
-What is missing:
+- record type は `type Point = { x: Int }` のように named type として宣言する。
+- bare record literal は文脈推論で named record typeへ帰属し、曖昧なら E0407。型名前置 literal も使える（[record-contextual-inference](../decisions/2026-11-27-record-contextual-inference.md)、[record-type-prefixed-literal](../decisions/2026-11-27-record-type-prefixed-literal.md)）。
+- expression-level punningは、1フィールドだけの場合 `{ x, }` のように trailing comma を要求する。`{ x }` は block、`{}` は empty block（`Unit`）である。
+- inline / anonymous record type（例: `fn f (p: { x: Int }) -> Int`）は拒否し、named record typeを要求する（[anonymous-record-types-rejected](../decisions/2026-12-31-anonymous-record-types-rejected.md)）。
 
-- a `type` declaration form for records, e.g. `type Point = { x: Float, y: Float }`
-  is never shown (all `type` examples use `|` variants)
-- which type a bare literal `{ name = "a" }` belongs to: is the type
-  inferred from expected type / field-set lookup? What if two record
-  types share field names?
-- whether `{ name }` (single field, no `=`) is allowed as a punned
-  record literal — patterns allow punning but expression-level punning
-  is never shown. In the grammar I read `{ name }` as a block
-- whether `{}` can be an empty record (the grammar reads `{}` as an
-  empty block, i.e. `Unit`)
-- whether a record type can appear inline (`fn f (p: { x: Int }) -> ...`)
-
-## Why it is a problem
-
-The grammar must pick a syntax; if it guesses wrong the parser (P1-3)
-and `.gomi` format will need rework. Also, literal resolution affects
-name resolution (field names as labels).
-
-## Related
-
-- spec.md §1.2, §3, §3.2, §4.1 — `docs/grammar.ebnf` marks
-  `record-type` and the `{ name }` reading [PROVISIONAL record-type-syntax]
-
-## Possible responses
-
-- Declare records with `type P = { name: T, ... }` and resolve a literal
-  `{ name = v, ... }` by its expected type, erroring on ambiguity
-- Alternatively: a record IS a single-variant ADT with named fields
-  (`type P = | P (name: T)`) and `{ name = v }` is sugar requiring the
-  expected type to determine the constructor
-- Decide on expression-level punning `{ name }` and empty records `{}`
-  explicitly — both currently read as blocks
+現行の normative 説明は spec §1.2、§3、§3.2、§3.3、§4.1 と `docs/grammar.ebnf` を参照する。

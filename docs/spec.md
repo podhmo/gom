@@ -54,16 +54,16 @@ fn main () -> Unit = {
    - **非末尾位置**: オペランド、`let` 右辺、`for` 本体、`try`、`|?>` 適用、ネストした `fn` / ラムダ内部。
    - **例外**: `go { ... }` 内の自己呼び出しは別ゴルーチンスタックで実行されるため、末尾位置として数えない（§10）。
    - **制約**:
-     - 第一級値としての利用（`let g = f`、実引数渡し等）は不可（E0903）。
+     - 第一級値としての利用は、marked function 自身の body 内では不可（E0903）。body 外では値として渡せるが、その呼び出しは当該 `@tailrec` の constant-stack 証明の一部ではない。
      - 相互再帰（`f -> g -> f`、および関数値を保持するパッケージレベル `let` 経由の循環を含む）は不可（E0904）。検査は静的に解決可能な参照のみを追跡し、関数引数経由の間接再帰は保証対象外。
      - cons 蓄積形（項目 7）は末尾位置ではないが、スタックを増やさない変換対象として計上する。
      - 変換可能な直接自己末尾呼び出し（末尾位置の直接呼び出し、または cons 蓄積形）が 0 個の場合は E0905（非再帰、別名経由のみ、`go` 内のみを含む）。非末尾位置の直接呼び出しは E0902。
-9. `fn` 宣言には属性 `@extern` を付与できる（`let`・`.gomi` には不可。[decision](decisions/2026-11-18-cons-buffer-array-extern-impl.md)）。宣言はシグネチャのみを持ち `= body` を書けず、全パラメータと戻り値に型注釈が必須となる。名前解決・型検査・`.gomi` 適合検査・呼び出し出力は通常の `fn` と同一であり、宣言自身は実装を生成せず、同一 Go パッケージ内の手書き Go 関数（生成名、例: `map` → `Map`）を実装とみなす。引数なしの `@extern fn no_args () -> T` は Gom 上 Unit パラメータを持つため、Go 側は `func noArgs(_ struct{}) T` と定義する。生成コードは宣言ごとに実体を宣言型へ代入する未使用の witness を出力するため、未参照宣言の実体欠落・シグネチャ不一致を含め Go の `go build` / `go test` が検出する（[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)）。
+9. `fn` / `let` 宣言には属性 `@extern` を付与できる（`.gomi` には不可。[decision](decisions/2026-11-18-cons-buffer-array-extern-impl.md)）。`@extern fn` の宣言はシグネチャのみを持ち `= body` を書けず、全パラメータと戻り値に型注釈が必須となる。名前解決・型検査・`.gomi` 適合検査・呼び出し出力は通常の `fn` と同一であり、宣言自身は実装を生成せず、同一 Go パッケージ内の手書き Go 関数（生成名、例: `map` → `Map`）を実装とみなす。引数なしの `@extern fn no_args () -> T` は Gom 上 Unit パラメータを持つため、Go 側は `func noArgs(_ struct{}) T` と定義する。`@extern let` は §8.10 の型注釈付き宣言だけを持ち、handwritten Go の変数または `//gom:embed` backingを参照する（[decision](decisions/2026-11-23-extern-let-embed.md)）。生成コードは non-embed の `@extern` 宣言ごとに実体を宣言型へ代入する未使用の witness を出力するため、未参照宣言の実体欠落・シグネチャ不一致を含め Go の `go build` / `go test` が検出する（[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)）。
 
 ### 1.2 式・リテラル・演算子
 
 - **結合順序**: 関数適用は左結合で全二項演算子より強い（`f x + g y` = `(f x) + (g y)`）。フィールド / モジュール選択は適用より強い（`f p.name` = `f (p.name)`）。負数リテラルを実引数に渡す場合は括弧が必須（`f (-1)`）。
-- **宣言属性**: `@test` / `@tailrec` / `@extern` / `@method` の 4 種のみ。未知の `@name` は構文エラー E0204。
+- **宣言属性**: `@test` / `@tailrec` / `@extern` / `@method` の 4 種のみ。1 declaration につき最大 1 個。未知の `@name` は構文エラー E0204。
 - **ラムダ**: `fn x -> x + 1`、`fn a b -> a + b`。パラメータは `(x: T)` で型注釈でき、裸のラベル `fn ~x -> x` または注釈付き `(~x: T)` でラベル付きパラメータも記述できる（[decision](decisions/2026-11-23-labeled-arg-relaxation.md) 案 D）。ラベル付きラムダの型は `~x: T -> R` であり、期待型のラベルと名前で対応づく（ラベルなし期待型への逆方向導入はしない — §2.1）。本体は可能な限り右へ伸びる。
 - **無引数関数**: `Unit` を引数に取る（定義 `fn main () -> Unit`、呼び出し `main ()`）。
 - **複合リテラル**: タプル `(a, b)`、リスト `[1, 2, 3]`、レコード `{ name = "a", age = 3 }`、更新 `{ p with age = 4 }`、非破壊リスト先頭追加 `[x, ..rest]`。
@@ -212,6 +212,8 @@ Hindley–Milner（let 多相）に基づく**名前的（nominal）**型シス�
 
 **組み込み型名のシャドーイング**: ファイル内の `type` 宣言は組み込み型名を再利用できる。その場合、ファイル全体で非修飾名は局所宣言のみを指し組み込み型へ到達不能となる。組み込み `Result a e` を必須とする構文（`try`、`|?>`、シグネチャに `Result` を含む Go 呼び出し、`Result Unit e` 型の `test` 本体）がシャドーイングされた `Result` に遭遇した場合は E0415。`List` / `Option` / `Int` / `Unit` 等も同様に通常 ADT として扱われる。修飾名（`pkg.Result`、`Go.Slice` 等）はシャドーイングされない。
 
+**anonymous record type の禁止**: 型位置へ inline で書く record type（例: `fn f (p: { x: Int }) -> Int`）は unsupported とし E0401 とする。record type は `type Point = { x: Int }` のように名前を付けて宣言する（[decision](decisions/2026-12-31-anonymous-record-types-rejected.md)）。
+
 ### 3.2 直和型・透明エイリアス・タグ・再帰制約
 
 ```gom
@@ -229,6 +231,7 @@ type Expr =
 - **バリアント引数**: 位置引数 `T`、名前付き `(name: T)`、ラベル付き必須 `(~name: T)`。コンストラクタはカリー化関数として第一級値になる。再帰型可。
 - **名前付きペイロード選択 `s.f`**: 当該フィールド名を宣言するバリアントが直和型内に**ちょうど 1 つ**の場合のみ型検査を通過し、実行時に保持バリアントを検査して不一致なら契約違反として panic する（§8.6）。位置・別フィールドへの読み替えは行わない。
 - **透明エイリアス `type alias X a ... = T`**: 新規型を導入せず、Go の `type X[A] = T` に対応して全位置で `T` へ完全展開する。`alias` は `type` 直後のみ有効な文脈依存キーワード（予約語ではない）。`alias` なしの `type A = Int` は `Int` コンストラクタを持つ単一バリアント直和型を定義する。
+- **レコード型**: `type Point = { x: Int, y: Int }` は名前付きフィールドを持つ nominal type を宣言する。パターン上は単一コンストラクタとして扱う（§4.1）。inline record type は §3 のとおり拒否する。
 - **Go struct tag**: レコードフィールド型直後に raw 文字列リテラルで verbatim 記述する（`type User = { name: String \`json:"name"\` }`）。PascalCase の生成 struct フィールドに付与される。`key:"value"` 形式違反は E0515。型パラメータ付きレコードおよび 1 フィールド defined-type レコード（§8.7、struct フォールバック時のみ有効）でも記述可能（[decision](decisions/2026-11-24-record-field-struct-tag.md)）。
 - **値再帰禁止（E0413）**: インライン配置されるレコードフィールド・タプル・`Result` / `Task` ペイロードを経由する自己/相互再帰は不可。間接参照（関数フィールド、直和バリアント、`List` / `Ref` / `Ptr` / `Array` / `Chan` / `Go.Slice` / `Go.Map`）経由の再帰は許可。
 
@@ -361,7 +364,7 @@ type Expr =
 4. `Scope.on_err` は本体 `Err` または panic 時のみ実行（cleanup の `Err` では非実行）。
 5. cleanup の panic 時も残りの cleanup を全実行してから panic を伝播する。
 6. 閉鎖済みスコープへの登録は panic。
-7. **脱出検査（E0419）**: `Scope` は型位置ではパラメータの葉または関数型パラメータの引数側（反変位置）のみ許可（戻り値・フィールド・コンテナ要素禁止）。`s`（および別名・捕捉クロージャ）の返却、`Task.spawn` / `go {}` 捕捉、Go 関数渡し、可変セル・コンストラクタ格納は禁止。Go 関数は常に脱出扱い。非脱出パラメータは推論され `.gomi` に `//gom:noescape` として出力される（ラムダ束縛 `let` および別名 `let f = g` 経由の継承を含む）。非保持呼び出しでも結果型が関数を含む（脱出位置）場合、当該パラメータの生産物が結果へ載る限り引数ラムダの戻り値にも同一脱出規則を課す（呼び出し連鎖を遡及解析し相互再帰は保守的）。非汚染位置は `//gom:result-notaint <name> <i>` として `.gomi` へ出力（未注釈外部 callee は保守的に汚染扱い）。`gom info` は本体あり宣言を再推論し、`@extern fn` / 関数型 `@extern let` は同一ディレクトリ・同一 canonical シグネチャのときのみ既存 `.gomi` ディレクティブを引き継ぐ。
+7. **脱出検査（E0419）**: `Scope` は型位置ではパラメータの葉または関数型パラメータの引数側（反変位置）のみ許可（戻り値・フィールド・コンテナ要素禁止）。`s`（および別名・捕捉クロージャ）の返却、`Task.spawn` / `go {}` 捕捉、Go 関数渡し、可変セル・コンストラクタ格納は禁止。Go 関数は常に脱出扱い。非脱出パラメータは推論され `.gomi` に `//gom:noescape` として出力される（ラムダ束縛 `let` および別名 `let f = g` 経由の継承を含む）。非保持呼び出しでも結果型が関数を含む（脱出位置）場合、当該パラメータの生産物が結果へ載る限り引数ラムダの戻り値にも同一脱出規則を課す（呼び出し連鎖を遡及解析し相互再帰は保守的）。非汚染位置は `//gom:result-notaint <name> <i>` として `.gomi` へ出力（未注釈外部 callee は保守的に汚染扱い）。`gom info` は本体あり宣言を再推論し、`@extern fn` / 関数型 `@extern let` は同一ディレクトリ・同一 canonical シグネチャのときのみ既存 `.gomi` ディレクティブを引き継ぐ。`//gom:noescape` / `//gom:result-notaint` の `<index>` は、宣言または関数型の positional parameter を source order で flatten した 0 始まり index とする。`@method` では receiver を index 0 に数え、最初の通常パラメータは index 1 である。
 8. 合流エラー型は `GoError` 固定。
 
 ---
@@ -569,7 +572,7 @@ fn load_config (path: String) -> Result Config GoError =
 - **`select`**: 全腕同型の式。腕は受信 `x <- ch -> e`（左辺は変数または `_` のみ、`x : Option a`）、送信 `send ch v -> e`、`default -> e`（高々 1 つ、違反 E0703）。複数準備完了時は一様ランダム選択（[decision](decisions/2026-11-04-select-arm-choice.md)）。進入時に全腕のチャネル式・送信値をソース順で 1 回ずつ評価（同一チャネル複数腕可）。`time.After` / `ctx.Done()` 直接使用可。
 - **`Task`**: `Task.spawn : (Unit -> a) -> Task a`、`Task.await : Task a -> a`（panic は `await` 側へ再送出）。
 - **panic reporting policy**:
-  - `Panic.install : ((Go.Any, String, String, String, String, String) -> Unit) -> Unit` はプロセス全体で 1 つの同期 observer を初期化時に登録する（`recover` ではなくクラッシュ前通知 hook）。適用対象は `go { ... }` および `Task.spawn` のルートのみ（Go ライブラリ内部ゴルーチン・fatal runtime error 対象外）。未登録時 default は no-op（`go { ... }` では recover しない）。`go { ... }` ルートの未捕捉 panic は observer 報告の有無にかかわらず再送出され、プログラム全体を停止する。
+  - `Panic.install : ((Go.Any, String, String, String, String, String) -> Unit) -> Unit` はプロセス全体で 1 つの同期 observer を初期化時に登録する（`recover` ではなくクラッシュ前通知 hook）。install はいかなる `go` / `Task.spawn` の開始より前に完了しなければならず、開始済み goroutine へ遡及しない。適用対象は `go { ... }` および `Task.spawn` のルートのみ（Go ライブラリ内部ゴルーチン・fatal runtime error 対象外）。未登録時 default は no-op（`go { ... }` では recover しない）。`go { ... }` ルートの未捕捉 panic は observer 報告の有無にかかわらず再送出され、プログラム全体を停止する。
   - 引数タプル: `(payload, message, payload_type, stack, goroutine, spawn)`。`message` は深さ・要素数制限付きで改行・制御文字をエスケープした 1 行文字列、`stack` は `debug.Stack()`、`spawn` は best-effort のソース位置（不明時空文字列）。v1 の `goroutine` も `spawn` と同じソース位置を返す。
   - policy は panic・block 禁止かつ並行呼び出し安全であること（ランタイム非直列化）。policy 内 panic は stderr フォールバックに隔離され元 panic を保持、`runtime.Goexit` でも元 panic は失わない。`Task.spawn` の panic は task ゴルーチンで 1 回のみ報告（`await` 側で二重報告しない）。`Scope` 等の cleanup は observer より先に走る。
 - **可変値送信・捕捉リント**: 可変型（`Ref`、`Array`、`Ptr`、`Go.Slice`、`Go.Map`、および `.gomi` で `//gom:mutable` 宣言された型）を要素とするチャネル生成、および `go { ... }` によるそれらの捕捉に警告する。ただし並行安全を契約する閉じた許可リスト型（`sync.WaitGroup` / `sync.Mutex` / `sync.RWMutex` / `sync.Map` / `sync.Once` / `sync.Pool` / `sync.Cond` / `sync/atomic` 各型 / `errgroup.Group`）への `Ptr` は除外。`gom info` 再生成は `//gom:mutable` を同名型宣言へ引き継ぐ。
@@ -653,8 +656,8 @@ parse エラーは後続フェーズを停止。resolve / type エラー時も b
 | --- | --- | --- | --- | --- |
 | `//gom:allow` | `<code>...` | `.gom` 行頭任意位置 | relaxable エラーを warning 降格、warning を抑止 | §12、W0003 |
 | `//gom:embed` | `<pattern>...` | `@extern let` 直上 | `//go:embed` 変数生成（`String` / `Go.Slice Byte` / named Go 型のみ） | §8.10、E0512 |
-| `//gom:noescape` | `<name> <index>...` | `.gomi` の `fn`/`let` 直上 | 当該パラメータの非脱出を表明（import 側 E0419 判定に使用） | §6.1 |
-| `//gom:result-notaint` | `<name> <index>...` | `.gomi` の `fn`/`let` 直上 | 当該パラメータ生産物の戻り値非汚染を表明（未記載は保守的に汚染扱い） | §6.1 |
+| `//gom:noescape` | `<name> <index>...` | `.gomi` の `fn`/`let` 直上 | 当該パラメータの非脱出を表明（import 側 E0419 判定に使用。index は receiver を含む flattened positional parameter） | §6.1 |
+| `//gom:result-notaint` | `<name> <index>...` | `.gomi` の `fn`/`let` 直上 | 当該パラメータ生産物の戻り値非汚染を表明（未記載は保守的に汚染扱い。index は receiver を含む flattened positional parameter） | §6.1 |
 | `//gom:mutable` | `<name>` | `.gomi` 型宣言直上 | 可変性不可視の宣言型を可変と表明（可変構造リント対象化） | §10 |
 | `//gom:abstract` | `<name>` | `.gomi` 抽象型宣言直上 | 再生成時に同名・同型パラメータ数の抽象宣言を維持 | §7 |
 | `//gom:role-method` | `<name> [note]` | `.gomi` `@method` 直上 | receiver typeのmethod contractだけを残し、package-level functionをGom import visibilityから外す（generated Go surfaceは不変。noteは非enforceの人間向け注記） | §7、§8.9 |

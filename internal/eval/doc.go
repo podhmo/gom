@@ -83,10 +83,12 @@
 //     remaining-parameter list of the function type for CallUnknown;
 //     evaluation keeps a "remaining parameters" view on each function
 //     value so a single rule covers both.
-//   - Function type equality allows labeled-parameter runs to reorder
-//     (types.Equal), so the remaining-parameter list of a partially
-//     applied function is a subset of the declared indices in
-//     declaration order — matching what check emits.
+//   - Function type equality treats labeled-parameter order as part
+//     of the type identity (types.Equal), so the remaining-parameter
+//     list of a partially applied function is the declared-order
+//     subsequence after supplied positions are removed. Call-site
+//     label reordering is already reflected in ArgToParam — matching
+//     what check emits.
 //   - Integer values are canonical for their static type's width:
 //     a VInt an Int32-typed node produces holds a sign-extended
 //     int32. Op sites read the operand width from the node types
