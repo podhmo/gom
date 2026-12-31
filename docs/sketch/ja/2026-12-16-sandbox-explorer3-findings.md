@@ -2,7 +2,7 @@
 
 # sandbox run 3 findings — v0.1.0 clean consumer
 
-観測元: `log.md` / `recheck.md` / 各 tool と probe。compiler は module proxy から入れた `github.com/podhmo/gom/cmd/gom@v0.1.0`。local replace なし、`GOPATH`/`GOMODCACHE` も新規。
+観測元: PR #667 の `log.md` / `recheck.md` / 各 tool と probe。compiler は module proxy から入れた `github.com/podhmo/gom/cmd/gom@v0.1.0`。local replace なし、`GOPATH`/`GOMODCACHE` も新規。
 
 ## 明らかな不具合
 
