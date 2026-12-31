@@ -1,0 +1,6 @@
+package main
+
+type X = { x: Int }
+
+@method
+fn (x: X) probe () -> Result (Option Int) GoError = Ok None

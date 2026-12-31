@@ -9,6 +9,7 @@ package check
 // Go interface boundary applies.
 
 import (
+	"fmt"
 	"go/ast"
 
 	"github.com/podhmo/gom/internal/core"
@@ -22,6 +23,7 @@ import (
 // receiver for conformance checks and .gomi round-trips.
 type GomMethod struct {
 	Name    string      // Go method name — verbatim `@method(GoName)` or core.ExportName of the fn's name
+	GomName string      // declaring Gom fn name; empty for hand-written representation methods
 	Sig     *types.Func // the signature without the receiver
 	PtrRecv bool        // declared on `Ptr T` — only `*T` carries it in Go
 	// Emitted marks a method whose Sig already uses the concrete Go
@@ -108,6 +110,12 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 			fail("an \"@method\" function cannot return Result with a non-GoError payload: the (T, error) pair has no interface counterpart")
 			return
 		}
+		if okRes && len(rt.Args) == 2 {
+			if bad := c.methodOptionPayloadNonNilable(types.Chase(rt.Args[0])); bad != "" {
+				fail(bad)
+				return
+			}
+		}
 	}
 	if c.methods == nil {
 		c.methods = map[conKey][]GomMethod{}
@@ -126,8 +134,30 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 	if mname == "" {
 		mname = core.ExportName(sym.Name)
 	}
+	owner := fmt.Sprintf("record type %q", rc.Name)
+	for _, prev := range c.methods[key] {
+		if prev.Name != mname {
+			continue
+		}
+		c.memberCollisionAt(d.Sp,
+			fmt.Sprintf("%s methods %q and %q both emit Go member %q", owner, prev.GomName, sym.Name, mname),
+			owner, mname, []string{fmt.Sprintf("method %q", prev.GomName), fmt.Sprintf("method %q", sym.Name)})
+		return
+	}
+	if recordEmitsStruct(ti) {
+		for _, f := range ti.fields {
+			if memberFieldGoName(f) != mname {
+				continue
+			}
+			c.memberCollisionAt(d.Sp,
+				fmt.Sprintf("%s members %s and method %q both emit Go member %q", owner, memberFieldDesc(f), sym.Name, mname),
+				owner, mname, []string{memberFieldDesc(f), fmt.Sprintf("method %q", sym.Name)})
+			return
+		}
+	}
 	c.methods[key] = append(c.methods[key], GomMethod{
-		Name: mname,
+		Name:    mname,
+		GomName: sym.Name,
 		// Not types.Fn: the method boundary must preserve the declared
 		// parameter/result split. Fn would flatten a function-typed
 		// result into extra parameters and misstate the emitted Go
@@ -470,6 +500,35 @@ func (c *checker) methodEmittedTypeForMethod(t types.Type) types.Type {
 		}
 	}
 	return c.methodEmittedType(t)
+}
+
+// methodOptionPayloadNonNilable validates the Option positions a
+// `Result _ GoError` method unwraps into nil-able Go results. The
+// payload rules mirror `Go.funcN`: a direct Option payload and each
+// Option element of a tuple payload must have a nil-able raw Go view,
+// or codegen would write `T(nil)` for a non-nilable T.
+func (c *checker) methodOptionPayloadNonNilable(payload types.Type) string {
+	if types.Equal(payload, types.Unit) {
+		return ""
+	}
+	var elems []types.Type
+	if tup, ok := payload.(*types.Tuple); ok {
+		elems = tup.Elems
+	} else {
+		elems = []types.Type{payload}
+	}
+	for _, el := range elems {
+		oc, ok := types.Chase(el).(*types.Con)
+		if !ok || oc.Qual != "" || oc.Name != "Option" || len(oc.Args) != 1 || c.shadowedBuiltin("Option") {
+			continue
+		}
+		p := types.Chase(oc.Args[0])
+		raw, reason := c.goFuncRawView(p)
+		if reason != "" || !c.goRawNilable(raw) {
+			return fmt.Sprintf("an \"@method\" Result payload is invalid: `Option %s`'s payload is not nil-able — `None` cannot map to a Go value", types.Display(p, metaNamer()))
+		}
+	}
+	return ""
 }
 
 // methodBoundaryResultsMatch is methodBoundaryTypeMatch over the raw

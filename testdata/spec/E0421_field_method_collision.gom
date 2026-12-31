@@ -1,0 +1,6 @@
+package main
+
+type R = { foo_bar: Int, other: Int }
+
+@method
+fn (r: R) fooBar () -> Int = 1

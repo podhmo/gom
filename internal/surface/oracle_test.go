@@ -36,6 +36,38 @@ func Extra() {}
 	}
 }
 
+func TestCheckGeneratedReportsDuplicatePhysicalSurface(t *testing.T) {
+	inv := &Inventory{Rows: []Row{
+		{Kind: "type", Gom: "Public", Go: simpleGo("Public")},
+		{Kind: "record_field", Gom: "name", Access: "field", Owner: &TypeRef{Gom: "Public", Go: "Public"}, Go: simpleGo("Name")},
+		{Kind: "method_impl", Gom: "serve", Go: &GoFacets{Method: &GoMethod{Name: "Serve", Receiver: "Public"}}},
+	}}
+	units := []GeneratedUnit{{Name: "matrix.go", Source: []byte(`package surface
+
+type Public struct{
+	Name string
+	Name string
+}
+
+func (Public) Serve() {}
+func (*Public) Serve() {}
+`)}}
+
+	got, err := CheckGenerated(inv, units, "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Status != "mismatch" {
+		t.Fatalf("status = %q, want mismatch", got.Status)
+	}
+	if !hasFinding(got.Unexpected, "field", "Name", "Public") {
+		t.Fatalf("unexpected findings do not contain duplicate field: %#v", got.Unexpected)
+	}
+	if !hasFinding(got.Unexpected, "method", "Serve", "*Public") {
+		t.Fatalf("unexpected findings do not contain duplicate method: %#v", got.Unexpected)
+	}
+}
+
 func TestCheckGeneratedMatch(t *testing.T) {
 	inv := &Inventory{Rows: []Row{
 		{Kind: "type", Gom: "Public", Go: simpleGo("Public")},

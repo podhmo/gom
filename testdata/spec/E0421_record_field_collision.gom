@@ -1,0 +1,3 @@
+package main
+
+type R = { foo_bar: Int, fooBar: Int }

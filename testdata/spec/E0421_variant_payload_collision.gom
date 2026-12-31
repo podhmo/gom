@@ -1,0 +1,4 @@
+package main
+
+type S =
+  | C (foo_bar: Int) (fooBar: Int)

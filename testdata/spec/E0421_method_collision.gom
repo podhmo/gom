@@ -1,0 +1,9 @@
+package main
+
+type W = { x: Int, y: Int }
+
+@method
+fn (w: W) foo_bar () -> Int = 1
+
+@method
+fn (w: W) fooBar () -> Int = 2

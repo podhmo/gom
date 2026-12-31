@@ -1,0 +1,31 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0421",
+      "severity": "error",
+      "message": "record type \"W\" methods \"foo_bar\" and \"fooBar\" both emit Go member \"FooBar\"",
+      "span": {
+        "file": "E0421_method_collision.gom",
+        "start": {
+          "line": 9,
+          "col": 1,
+          "offset": 92
+        },
+        "end": {
+          "line": 9,
+          "col": 31,
+          "offset": 122
+        }
+      },
+      "data": {
+        "emitted": "FooBar",
+        "members": [
+          "method \"foo_bar\"",
+          "method \"fooBar\""
+        ],
+        "owner": "record type \"W\""
+      }
+    }
+  ]
+}

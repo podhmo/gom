@@ -1,0 +1,31 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0421",
+      "severity": "error",
+      "message": "variant \"C\" payload members positional payload 0 and \"v0\" both emit Go member \"V0\"",
+      "span": {
+        "file": "E0421_variant_positional_collision.gom",
+        "start": {
+          "line": 4,
+          "col": 11,
+          "offset": 33
+        },
+        "end": {
+          "line": 4,
+          "col": 23,
+          "offset": 45
+        }
+      },
+      "data": {
+        "emitted": "V0",
+        "members": [
+          "positional payload 0",
+          "\"v0\""
+        ],
+        "owner": "variant \"C\" payload"
+      }
+    }
+  ]
+}

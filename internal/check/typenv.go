@@ -360,6 +360,7 @@ func (c *checker) resolveTypeBodies(decls []syntax.Decl) {
 			}
 			for i, sv := range b.Variants {
 				vs[i] = c.variantInfoOf(&sv, i, ti)
+				c.checkMemberFieldCollisions(fmt.Sprintf("variant %q payload", vs[i].name), vs[i].fields)
 				variants[i] = c.variantOf(vs[i])
 			}
 			if ti != nil {
@@ -377,6 +378,7 @@ func (c *checker) resolveTypeBodies(decls []syntax.Decl) {
 				ti.kind = kindRecord
 				ti.fields = fs
 				c.records = append(c.records, ti)
+				c.checkMemberFieldCollisions(fmt.Sprintf("record type %q", ti.sym.Name), fs)
 			}
 			body = &RecordType{Sp: b.Sp, Fields: tf}
 		case *syntax.AliasBody:
