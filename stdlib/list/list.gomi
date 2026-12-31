@@ -52,10 +52,12 @@ fn last_n (n: Int) (xs: List a) -> List a
 
 /// map f xs applies f to every element in order. Buffer-built
 /// Go impl (impl.go).
+//gom:noescape map 0
 fn map (f: a -> b) (xs: List a) -> List b
 
 /// filter f xs keeps the elements that satisfy f, in order.
 /// Buffer-built Go impl (impl.go).
+//gom:noescape filter 0
 fn filter (f: a -> Bool) (xs: List a) -> List a
 
 /// fold f acc xs is the left fold f(...f(f(acc, x0), x1)..., xn).

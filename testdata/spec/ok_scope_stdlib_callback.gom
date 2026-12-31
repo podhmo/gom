@@ -1,6 +1,7 @@
 package ex
 
 import "list"
+import "cmp"
 import "option"
 import "result"
 
@@ -10,9 +11,9 @@ import "result"
 // interfaces carry them like any imported package's), so a
 // callback that captures the scope handle is allowed.
 //
-// Only consumers qualify: `map`/`and_then`/`fold` pass the
-// callback's results through their own result, which would carry a
-// scope-capturing value out of the scope — they stay unannotated.
+// `noescape` only states that the callee does not retain the
+// callback closure itself. Whether callback-produced values may
+// leave the scope is the separate result-taint contract.
 fn iter_uses_scope (held: Ref Int) -> Int =
   Scope.run <| fn s -> {
     List.iter (fn x -> Scope.defer s (fn () -> Ref.set held x)) [7]
@@ -34,5 +35,23 @@ fn option_iter_uses_scope (held: Ref Int) (o: Option Int) -> Int =
 fn result_iter_uses_scope (held: Ref Int) (r: Result Int GoError) -> Int =
   Scope.run <| fn s -> {
     Result.iter (fn x -> Scope.defer s (fn () -> Ref.set held x)) r
+    Ref.get held
+  }
+
+fn map_uses_scope (held: Ref Int) -> Int =
+  Scope.run <| fn s -> {
+    let _ = [1, 2] |> List.map (fn x -> { Scope.defer s (fn () -> Ref.set held x); x })
+    Ref.get held
+  }
+
+fn filter_uses_scope (held: Ref Int) -> Int =
+  Scope.run <| fn s -> {
+    let _ = [1, 2] |> List.filter (fn x -> { Scope.defer s (fn () -> Ref.set held x); x > 0 })
+    Ref.get held
+  }
+
+fn cmp_sort_by_uses_scope (held: Ref Int) -> Int =
+  Scope.run <| fn s -> {
+    let _ = [2, 1] |> cmp.sort_by (fn x y -> { Scope.defer s (fn () -> Ref.set held x); x < y })
     Ref.get held
   }
