@@ -24,14 +24,15 @@
 
 ### compiler
 
-
+- [ ] **MODAUDIT-NOescape-1 stdlib extern 高階関数の noescape 注釈漏れを直す**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: `List.map` / `List.filter` / `cmp.sort_by` の handwritten Go implementation を再確認し、保持しないなら `.gomi` へ `//gom:noescape ... 0` を足す。Scope 内利用の regression test を追加する
+- [ ] **MODAUDIT-ROLEMETHOD-1 `//gom:role-method` の mismatch を警告する**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: staleness guard の `<name>` typo、payload なし、対象が `@method` でない場合に、少なくとも main module `.gomi` で warning を出す。再生成で directive が消える前に気付けるようにする
+- [ ] **MODAUDIT-DIRECTIVE-WARN-1 malformed/misplaced directive の診断を整理する**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: `.gom` に置かれた `.gomi` 専用 directive、payload typo、head token prefix overmatch、連続する 2 個目の attribute を対象に warning/error の境界を決めて実装する
 
 ### examples
 
 ### ドキュメント
 
-
-
+- [ ] **MODAUDIT-SPEC-1 modifier 関連 spec のずれを修正する**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: `@extern let` を許可する現行仕様へ揃える。`@tailrec` の第一級値禁止を body 内へ限定する。`noescape` / `result-notaint` の index が receiver を含む flattened positional parameter 基準であること、attribute が 1 declaration 1 個であることを明記する
 
 ### 計測
 
