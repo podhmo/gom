@@ -4,6 +4,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/podhmo/gom/internal/diag"
 	"github.com/podhmo/gom/internal/syntax"
 )
 
@@ -213,7 +214,7 @@ func (p *printer) seqLines(gaps []gap, items []item, s seqSpec, ind int) []*doc 
 				e.c.c.Kind == syntax.CommentLine &&
 				strings.HasPrefix(e.c.c.Text, "gom:") &&
 				(i+1 >= len(ev) || !ev[i+1].blank) {
-				keep := strings.HasPrefix(e.c.c.Text, "gom:embed") && !next.embedDir[e.c.c]
+				keep := diag.IsGomEmbedDirectiveText(e.c.c.Text) && !next.embedDir[e.c.c]
 				if !keep && p.blanks[e.c.endLine+1] {
 					// Interface directives attach only through an unbroken comment
 					// run. Blank events are normally collapsed away between decls,

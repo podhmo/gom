@@ -3,6 +3,8 @@ package diag
 import (
 	"fmt"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // GomDirective is one line comment whose text starts with `//gom:`.
@@ -37,6 +39,32 @@ func KnownGomDirectiveHead(head string) bool {
 // diagnostic path.
 func UnknownGomDirectiveHead(head string) bool {
 	return !knownGomDirectiveHeads[head] && !gluedKnownDirective(head)
+}
+
+// IsGomEmbedDirectiveText reports whether text — the comment body after
+// the `//` marker, such as `gom:embed "x"` — starts the embed directive
+// rather than a longer directive head. The empty and whitespace-separated
+// forms are well-formed starts; a glued non-identifier continuation is
+// still the embed directive so its malformed payload reaches E0512. An
+// identifier-like continuation (`embedded`) is a different head and stays
+// on the unknown-directive path.
+func IsGomEmbedDirectiveText(text string) bool {
+	rest, ok := strings.CutPrefix(text, "gom:embed")
+	if !ok {
+		return false
+	}
+	if rest == "" || rest[0] == ' ' || rest[0] == '\t' || rest[0] == '\r' {
+		return true
+	}
+	return gluedEmbedPayload(rest)
+}
+
+func gluedEmbedPayload(rest string) bool {
+	if rest == "" {
+		return false
+	}
+	r, _ := utf8.DecodeRuneInString(rest)
+	return r != '_' && r != '-' && !unicode.IsLetter(r) && !unicode.IsDigit(r)
 }
 
 // ScanGomDirectives scans source text for `//gom:` line directives.
@@ -98,11 +126,10 @@ func gluedKnownDirective(head string) bool {
 		// unknown heads instead, so future metadata can carry forward.
 		return true
 	}
-	if rest, ok := strings.CutPrefix(head, "embed"); ok && rest != "" {
+	if rest, ok := strings.CutPrefix(head, "embed"); ok {
 		// `embed"x"` is a malformed embed payload. A glued identifier
 		// continuation such as `embedded` is instead an unknown head.
-		c := rest[0]
-		return c != '-' && c != '_' && !(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z') && !(c >= '0' && c <= '9')
+		return gluedEmbedPayload(rest)
 	}
 	return false
 }

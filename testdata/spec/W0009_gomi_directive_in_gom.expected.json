@@ -1,0 +1,165 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "W0009",
+      "severity": "warning",
+      "message": "`//gom:noescape` is a .gomi interface directive; it has no effect in a .gom source",
+      "span": {
+        "file": "W0009_gomi_directive_in_gom.gom",
+        "start": {
+          "line": 3,
+          "col": 1,
+          "offset": 12
+        },
+        "end": {
+          "line": 3,
+          "col": 19,
+          "offset": 30
+        }
+      },
+      "data": {
+        "directive": "noescape",
+        "file_kind": ".gom"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "W0009",
+      "severity": "warning",
+      "message": "`//gom:result-notaint` is a .gomi interface directive; it has no effect in a .gom source",
+      "span": {
+        "file": "W0009_gomi_directive_in_gom.gom",
+        "start": {
+          "line": 6,
+          "col": 1,
+          "offset": 57
+        },
+        "end": {
+          "line": 6,
+          "col": 25,
+          "offset": 81
+        }
+      },
+      "data": {
+        "directive": "result-notaint",
+        "file_kind": ".gom"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "W0009",
+      "severity": "warning",
+      "message": "`//gom:mutable` is a .gomi interface directive; it has no effect in a .gom source",
+      "span": {
+        "file": "W0009_gomi_directive_in_gom.gom",
+        "start": {
+          "line": 7,
+          "col": 1,
+          "offset": 82
+        },
+        "end": {
+          "line": 7,
+          "col": 16,
+          "offset": 97
+        }
+      },
+      "data": {
+        "directive": "mutable",
+        "file_kind": ".gom"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "W0009",
+      "severity": "warning",
+      "message": "`//gom:abstract` is a .gomi interface directive; it has no effect in a .gom source",
+      "span": {
+        "file": "W0009_gomi_directive_in_gom.gom",
+        "start": {
+          "line": 8,
+          "col": 1,
+          "offset": 98
+        },
+        "end": {
+          "line": 8,
+          "col": 17,
+          "offset": 114
+        }
+      },
+      "data": {
+        "directive": "abstract",
+        "file_kind": ".gom"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "W0009",
+      "severity": "warning",
+      "message": "`//gom:private` is a .gomi interface directive; it has no effect in a .gom source",
+      "span": {
+        "file": "W0009_gomi_directive_in_gom.gom",
+        "start": {
+          "line": 9,
+          "col": 1,
+          "offset": 115
+        },
+        "end": {
+          "line": 9,
+          "col": 21,
+          "offset": 135
+        }
+      },
+      "data": {
+        "directive": "private",
+        "file_kind": ".gom"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "W0009",
+      "severity": "warning",
+      "message": "`//gom:role-method` is a .gomi interface directive; it has no effect in a .gom source",
+      "span": {
+        "file": "W0009_gomi_directive_in_gom.gom",
+        "start": {
+          "line": 10,
+          "col": 1,
+          "offset": 136
+        },
+        "end": {
+          "line": 10,
+          "col": 20,
+          "offset": 155
+        }
+      },
+      "data": {
+        "directive": "role-method",
+        "file_kind": ".gom"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "W0009",
+      "severity": "warning",
+      "message": "`//gom:slice-nonmutating` is a Go shim directive; it has no effect in Gom source",
+      "span": {
+        "file": "W0009_gomi_directive_in_gom.gom",
+        "start": {
+          "line": 11,
+          "col": 1,
+          "offset": 156
+        },
+        "end": {
+          "line": 11,
+          "col": 27,
+          "offset": 182
+        }
+      },
+      "data": {
+        "directive": "slice-nonmutating",
+        "file_kind": ".gom"
+      }
+    }
+  ]
+}

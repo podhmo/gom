@@ -122,8 +122,9 @@ type Options struct {
 	// is implied for interface inputs.
 	CheckOnly bool
 
-	// IgnoreUnknownDirectives suppresses W0004 for unknown //gom:
-	// directive heads. External dependency interfaces set this for
+	// IgnoreUnknownDirectives suppresses //gom: metadata diagnostics:
+	// W0004 for unknown heads plus the placement/payload warnings of
+	// known directives. External dependency interfaces set this for
 	// forward compatibility; main-module sources leave it false.
 	IgnoreUnknownDirectives bool
 }
@@ -217,6 +218,11 @@ func Compile(in Input, opts *Options) (*Result, error) {
 	r.Diagnostics = append(r.Diagnostics, diags...)
 	if diags.HasError() {
 		return r, nil
+	}
+	if !o.IgnoreUnknownDirectives {
+		udiags := validateGomDirectives(in.Src, in.Path, r.Interface, f)
+		udiags = diag.DemoteAllowed(udiags, allows)
+		r.Diagnostics = append(r.Diagnostics, udiags...)
 	}
 
 	res, diags := resolve.File(f, resolveConfig(&o))
@@ -656,6 +662,13 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 	}
 	if failed {
 		return results, nil
+	}
+	if !o.IgnoreUnknownDirectives {
+		for k, f := range files {
+			udiags := validateGomDirectives(ins[impl[k]].Src, ins[impl[k]].Path, false, f)
+			udiags = diag.DemoteAllowed(udiags, allows)
+			results[impl[k]].Diagnostics = append(results[impl[k]].Diagnostics, udiags...)
+		}
 	}
 
 	ress, diags := resolve.Files(files, resolveConfig(&o))

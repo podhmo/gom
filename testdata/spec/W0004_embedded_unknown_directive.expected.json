@@ -1,0 +1,26 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "W0004",
+      "severity": "warning",
+      "message": "unknown `//gom:` directive \"embedded\": the current toolchain does not recognize it; it may be a typo or require a newer gom toolchain",
+      "span": {
+        "file": "W0004_embedded_unknown_directive.gom",
+        "start": {
+          "line": 3,
+          "col": 1,
+          "offset": 12
+        },
+        "end": {
+          "line": 3,
+          "col": 25,
+          "offset": 36
+        }
+      },
+      "data": {
+        "directive": "embedded"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+package ex
+
+//gom:embedded hello.txt
+@extern
+let x : String

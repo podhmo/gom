@@ -1,0 +1,4 @@
+package ex
+
+//gom:noescape f 0
+fn f (x: Int) -> Int = x

@@ -639,6 +639,12 @@ Flags:`)
 			if r := compileInput(input{path: priorPath, src: prior, iface: true}, nil, gomi); r != nil {
 				if r.Diagnostics.HasError() {
 					rep.Diagnostics = append(rep.Diagnostics, r.Diagnostics...)
+				} else {
+					for _, d := range r.Diagnostics {
+						if d.Code == "W0009" || d.Code == "W0010" || d.Code == "W0011" {
+							rep.Diagnostics = append(rep.Diagnostics, d)
+						}
+					}
 				}
 				if r.Typed != nil && !r.Diagnostics.HasError() {
 					priorSurface = iface.Surface(r.Typed)
