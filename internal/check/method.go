@@ -76,7 +76,7 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 	}
 	ptrRecv := false
 	base := types.Chase(sig.Params[0].Type)
-	if p, ok := base.(*types.Con); ok && p.Qual == "" && p.Name == "Ptr" && len(p.Args) == 1 {
+	if p, ok := base.(*types.Con); ok && len(p.Args) == 1 && c.isBuiltinCon(p, "Ptr") {
 		ptrRecv = true
 		base = types.Chase(p.Args[0])
 	}
@@ -124,7 +124,7 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 	// emitted method wrapper does.
 	var ps []types.FuncParam
 	for _, fp := range sig.Params[1:] {
-		if types.Equal(fp.Type, types.Unit) {
+		if c.isBuiltinCon(types.Chase(fp.Type), "Unit") {
 			continue
 		}
 		ps = append(ps, fp)
@@ -508,7 +508,7 @@ func (c *checker) methodEmittedTypeForMethod(t types.Type) types.Type {
 // Option element of a tuple payload must have a nil-able raw Go view,
 // or codegen would write `T(nil)` for a non-nilable T.
 func (c *checker) methodOptionPayloadNonNilable(payload types.Type) string {
-	if types.Equal(payload, types.Unit) {
+	if c.isBuiltinCon(types.Chase(payload), "Unit") {
 		return ""
 	}
 	var elems []types.Type
@@ -548,7 +548,7 @@ func (c *checker) methodBoundaryResultsMatch(ret types.Type, raws []types.Type) 
 		}
 	}
 	var elems []types.Type
-	if !types.Equal(payload, types.Unit) {
+	if !c.isBuiltinCon(types.Chase(payload), "Unit") {
 		if tp, ok := payload.(*types.Tuple); ok {
 			elems = tp.Elems
 		} else {

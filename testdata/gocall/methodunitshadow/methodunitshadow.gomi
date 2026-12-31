@@ -1,0 +1,7 @@
+package methodunitshadow
+
+type Unit = { x: Int }
+type X = { x: Int }
+
+@method
+fn (x: X) unit_result (n: Int) -> Result Unit GoError

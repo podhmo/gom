@@ -602,7 +602,7 @@ func (c *checker) goRawNilable(raw types.Type) bool {
 func (c *checker) nilableType(t types.Type) bool {
 	switch t := types.Chase(t).(type) {
 	case *types.Con:
-		if c.isBuiltinCon(t, "GoError") || c.isBuiltinCon(t, "Any") {
+		if c.isBuiltinCon(t, "GoError") {
 			return true
 		}
 		if t.Qual == "Go" {
@@ -617,8 +617,8 @@ func (c *checker) nilableType(t types.Type) bool {
 			return false
 		}
 		switch t.Name {
-		case "Ptr", "Slice", "Map", "Chan", "RecvChan", "SendChan":
-			return !c.shadowedBuiltin(t.Name)
+		case "Ptr", "Chan", "RecvChan", "SendChan":
+			return c.isBuiltinCon(t, t.Name)
 		}
 		return false
 	case *types.Go:

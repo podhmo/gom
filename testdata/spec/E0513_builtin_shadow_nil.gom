@@ -1,0 +1,9 @@
+package ex
+
+type Any = { x: Int }
+type Slice a = { x: a }
+type Map k v = { x: k, y: v }
+
+fn any_nil () -> Any = Go.nil ()
+fn slice_nil () -> Slice Int = Go.nil ()
+fn map_nil () -> Map String Int = Go.nil ()

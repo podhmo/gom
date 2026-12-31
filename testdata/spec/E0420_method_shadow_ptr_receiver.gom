@@ -1,0 +1,7 @@
+package ex
+
+type Ptr a = { x: a }
+type R = { x: Int }
+
+@method
+fn (r: Ptr R) bad () -> Unit = ()

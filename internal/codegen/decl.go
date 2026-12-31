@@ -114,7 +114,7 @@ func (g *gen) methodDecl(d *core.FuncDecl) {
 	}
 	var rest []*core.Bind
 	for _, b := range fn.Params[1:] {
-		if types.Equal(b.Typ, types.Unit) {
+		if g.methodBuiltin(types.Chase(b.Typ), types.Unit, "Unit") {
 			continue
 		}
 		rest = append(rest, b)
@@ -161,9 +161,9 @@ func (g *gen) methodDecl(d *core.FuncDecl) {
 		}
 	}
 	switch {
-	case types.Equal(payload, types.Unit):
+	case g.methodBuiltin(types.Chase(payload), types.Unit, "Unit"):
 		// `Result Unit GoError` → bare `error`; plain Unit → no result.
-	case resErr || !types.Equal(res, types.Unit):
+	case resErr || !g.methodBuiltin(types.Chase(res), types.Unit, "Unit"):
 		if tup, ok := types.Chase(payload).(*types.Tuple); ok {
 			outs = tup.Elems
 		} else {
@@ -195,7 +195,7 @@ func (g *gen) methodDecl(d *core.FuncDecl) {
 	g.open()
 	call := g.symName(d.Sym) + "(" + names[recv]
 	for _, b := range fn.Params[1:] {
-		if types.Equal(b.Typ, types.Unit) {
+		if g.methodBuiltin(types.Chase(b.Typ), types.Unit, "Unit") {
 			call += ", struct{}{}"
 			continue
 		}
