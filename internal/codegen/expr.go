@@ -225,7 +225,7 @@ func (g *gen) ctorRef(a *core.CtorRef) ast.Expr {
 	if !ok {
 		panic("codegen: CtorRef type is not a function type")
 	}
-	if isResultCon(fn.Ret) && !g.localT["Result"] {
+	if isBuiltinResultCon(fn.Ret, g.localT) {
 		x := ast.Expr(ast.NewIdent(g.pkgQual(resultPath) + exportName(a.Sym.Name)))
 		switch args := g.goTypeArgs(ctorTArgs(fn.Ret)); len(args) {
 		case 0:
@@ -583,7 +583,7 @@ func (g *gen) displayScalar(name string, x ast.Expr) ast.Expr {
 // struct literal `T_C{F0: a, ...}` — or `result.Ok/Err[T, E](a)` for
 // the builtin Result, whose representation keeps the tag private.
 func (g *gen) ctorApp(e *core.CtorApp) ast.Expr {
-	if isResultCon(e.Type()) && !g.localT["Result"] {
+	if isBuiltinResultCon(e.Type(), g.localT) {
 		name := g.pkgQual(resultPath) + exportName(e.Ctor.Name) // result.Ok / result.Err
 		fun := ast.Expr(ast.NewIdent(name))
 		args := g.goTypeArgs(ctorTArgs(e.Type()))
@@ -840,10 +840,18 @@ func binOp(op syntax.BinOp) token.Token {
 	}
 }
 
-// isResultCon reports whether t is the builtin `Result` type — the
-// one constructor family whose Go representation is functions, not a
-// struct literal.
+// isResultCon reports whether t has the `Result` constructor shape.
+// The shape alone does not imply the builtin: use isBuiltinResultCon
+// at emission sites so a file-local `type Result` stays nominal.
 func isResultCon(t types.Type) bool {
 	c, ok := types.Chase(t).(*types.Con)
 	return ok && c.Qual == "" && c.Name == "Result"
+}
+
+// isBuiltinResultCon is the identity-aware form of isResultCon for
+// one package unit. localT is the unit's declared-type table: when it
+// contains Result, every unqualified Result Con in that unit denotes
+// the file-local declaration rather than the builtin.
+func isBuiltinResultCon(t types.Type, localT map[string]bool) bool {
+	return isResultCon(t) && !localT["Result"]
 }

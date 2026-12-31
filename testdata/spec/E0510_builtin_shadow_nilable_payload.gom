@@ -1,0 +1,15 @@
+package ex
+
+type Any = { x: Int }
+type Ptr a = { x: a }
+type Chan a = { x: a }
+
+fn cb_any () -> Result (Option Any) GoError = Ok None
+fn cb_ptr () -> Result (Option (Ptr Int)) GoError = Ok None
+fn cb_chan () -> Result (Option (Chan Int)) GoError = Ok None
+
+fn use () -> Unit = {
+  ignore (Go.func0 cb_any)
+  ignore (Go.func0 cb_ptr)
+  ignore (Go.func0 cb_chan)
+}

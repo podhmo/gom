@@ -285,7 +285,7 @@ func (s *adtUseScan) scanCon(c *types.Con) {
 	for _, a := range c.Args {
 		s.scanType(a)
 	}
-	if !adtConcrete(c) || isResultCon(c) {
+	if !adtConcrete(c) || isBuiltinResultCon(c, s.localT) {
 		return
 	}
 	if owner := s.owners[adtOwnerKey(c)]; owner != nil {
@@ -316,7 +316,7 @@ func (s *adtUseScan) scanCon(c *types.Con) {
 
 func (s *adtUseScan) scanCtorApp(e *core.CtorApp) {
 	c, ok := types.Chase(e.Type()).(*types.Con)
-	if !ok || !adtConcrete(c) || isResultCon(c) {
+	if !ok || !adtConcrete(c) || isBuiltinResultCon(c, s.localT) {
 		return
 	}
 	s.scanCon(c)
@@ -336,7 +336,7 @@ func (s *adtUseScan) scanCtorRef(e *core.CtorRef) {
 		return
 	}
 	c, ok := types.Chase(fn.Ret).(*types.Con)
-	if !ok || !adtConcrete(c) || isResultCon(c) {
+	if !ok || !adtConcrete(c) || isBuiltinResultCon(c, s.localT) {
 		return
 	}
 	s.scanCon(c)

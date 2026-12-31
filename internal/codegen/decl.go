@@ -146,7 +146,7 @@ func (g *gen) methodDecl(d *core.FuncDecl) {
 	res := d.Fn.ResidualType()
 	// `Result T GoError` unwraps to the method's (T, error) pair —
 	// `Result Unit GoError` to a bare error (spec §8.7).
-	resT, resErr := methodResult(res)
+	resT, resErr := g.methodResult(res)
 	// outs is the flat boundary result list before the trailing
 	// error: a Tuple residual spreads into individual results like
 	// Go's own (A, B) form; opt marks a `Result (Option T) GoError`
@@ -156,7 +156,7 @@ func (g *gen) methodDecl(d *core.FuncDecl) {
 	payload := res
 	if resErr {
 		payload = resT
-		if o := optionElem(payload); o != nil {
+		if o := g.optionElem(payload); o != nil {
 			payload, resOpt = o, true
 		}
 	}
@@ -176,7 +176,7 @@ func (g *gen) methodDecl(d *core.FuncDecl) {
 			if i > 0 {
 				g.raw(", ")
 			}
-			if oe := optionElem(o); resErr && oe != nil {
+			if oe := g.optionElem(o); resErr && oe != nil {
 				g.typ(g.methodType(oe))
 			} else {
 				g.typ(g.methodType(o))
@@ -216,7 +216,7 @@ func (g *gen) methodDecl(d *core.FuncDecl) {
 		// inside it is a nil interface — `option.GetOrElse` would
 		// panic before `err` is returned. Emit the zero results
 		// under an err guard first.
-		if resOpt || hasOptionElem(outs) {
+		if resOpt || g.hasOptionElem(outs) {
 			g.raw("if err != nil {")
 			g.nl()
 			g.raw("return " + g.boundaryZeros(outs, resOpt) + ", err")
@@ -228,8 +228,8 @@ func (g *gen) methodDecl(d *core.FuncDecl) {
 	case len(outs) == 1:
 		o := outs[0]
 		switch {
-		case listElem(o) != nil:
-			g.raw("return append([]" + g.exprString(g.goType(listElem(o))) + "{}, " + call + "...)")
+		case g.listElem(o) != nil:
+			g.raw("return append([]" + g.exprString(g.goType(g.listElem(o))) + "{}, " + call + "...)")
 		case g.methodBuiltin(o, types.Int, "Int"):
 			g.raw("return int(" + call + ")")
 		case g.methodBuiltin(o, types.Uint, "Uint"):
@@ -259,12 +259,12 @@ func (g *gen) methodBuiltin(t, builtin types.Type, name string) bool {
 // methodResult reports the method's Result unwrap shape: resErr is
 // true when the residual is `Result T GoError` and resT is its Ok
 // payload (Unit for an error-only signature).
-func methodResult(res types.Type) (resT types.Type, resErr bool) {
+func (g *gen) methodResult(res types.Type) (resT types.Type, resErr bool) {
 	rc, ok := types.Chase(res).(*types.Con)
-	if !ok || rc.Qual != "" || rc.Name != "Result" || len(rc.Args) != 2 {
+	if !ok || rc.Qual != "" || rc.Name != "Result" || len(rc.Args) != 2 || g.localT["Result"] {
 		return nil, false
 	}
-	if !types.Equal(types.Chase(rc.Args[1]), types.GoError) {
+	if !types.Equal(types.Chase(rc.Args[1]), types.GoError) || g.localT["GoError"] {
 		return nil, false
 	}
 	return rc.Args[0], true
@@ -274,15 +274,15 @@ func methodResult(res types.Type) (resT types.Type, resErr bool) {
 // the method's boundary spelling and the emitted inner shape —
 // `List T` (`[]T` vs `list.List[T]`) and `Int`/`Uint` (`int`/`uint` vs `int64`/`uint64`).
 func (g *gen) methodConv(t types.Type) bool {
-	return listElem(t) != nil || g.methodBuiltin(t, types.Int, "Int") || g.methodBuiltin(t, types.Uint, "Uint")
+	return g.listElem(t) != nil || g.methodBuiltin(t, types.Int, "Int") || g.methodBuiltin(t, types.Uint, "Uint")
 }
 
 // listElem reports the element type when t is the gom `List T`
 // view — the one builtin whose emitted name (`list.List[T]`) differs
 // from the boundary's raw slice `[]T` an interface method signature
 // must spell.
-func listElem(t types.Type) types.Type {
-	if c, ok := types.Chase(t).(*types.Con); ok && c.Qual == "" && c.Name == "List" && len(c.Args) == 1 {
+func (g *gen) listElem(t types.Type) types.Type {
+	if c, ok := types.Chase(t).(*types.Con); ok && c.Qual == "" && c.Name == "List" && len(c.Args) == 1 && !g.localT["List"] {
 		return c.Args[0]
 	}
 	return nil
@@ -291,8 +291,8 @@ func listElem(t types.Type) types.Type {
 // optionElem reports the payload when t is `Option T` — the
 // nilable-interface view a `(method-bearing interface, error)`
 // result maps to (spec §8.3).
-func optionElem(t types.Type) types.Type {
-	if c, ok := types.Chase(t).(*types.Con); ok && c.Qual == "" && c.Name == "Option" && len(c.Args) == 1 {
+func (g *gen) optionElem(t types.Type) types.Type {
+	if c, ok := types.Chase(t).(*types.Con); ok && c.Qual == "" && c.Name == "Option" && len(c.Args) == 1 && !g.localT["Option"] {
 		return c.Args[0]
 	}
 	return nil
@@ -312,10 +312,10 @@ func optionElem(t types.Type) types.Type {
 // option.Option spelling.
 func (g *gen) boundaryResults(outs []types.Type, opt, resErr bool) string {
 	conv := func(o types.Type, acc string) string {
-		if oe := optionElem(o); resErr && oe != nil {
+		if oe := g.optionElem(o); resErr && oe != nil {
 			return g.pkgQual(optionPath) + "GetOrElse(" + g.methodNilLit(oe) + ", " + acc + ")"
 		}
-		if el := listElem(o); el != nil {
+		if el := g.listElem(o); el != nil {
 			return "append([]" + g.exprString(g.goType(el)) + "{}, " + acc + "...)"
 		}
 		if g.methodBuiltin(o, types.Int, "Int") {
@@ -345,10 +345,10 @@ func (g *gen) boundaryResults(outs []types.Type, opt, resErr bool) string {
 // else reads the already-zero `v`/`v.Vi` fields.
 func (g *gen) boundaryZeros(outs []types.Type, opt bool) string {
 	zero := func(o types.Type, acc string) string {
-		if oe := optionElem(o); oe != nil {
+		if oe := g.optionElem(o); oe != nil {
 			return g.methodNilLit(oe)
 		}
-		if el := listElem(o); el != nil {
+		if el := g.listElem(o); el != nil {
 			return "[]" + g.exprString(g.goType(el)) + "{}"
 		}
 		if g.methodBuiltin(o, types.Int, "Int") {
@@ -375,9 +375,9 @@ func (g *gen) boundaryZeros(outs []types.Type, opt bool) string {
 // hasOptionElem reports whether any boundary result is an Option
 // (a Tuple payload whose mapped elements wrap method-bearing
 // interfaces).
-func hasOptionElem(outs []types.Type) bool {
+func (g *gen) hasOptionElem(outs []types.Type) bool {
 	for _, o := range outs {
-		if optionElem(o) != nil {
+		if g.optionElem(o) != nil {
 			return true
 		}
 	}
@@ -412,7 +412,7 @@ func (g *gen) exprString(e ast.Expr) string {
 // docs/decisions/2026-11-21-go-iface-impl). Everything else keeps
 // the emitted shape.
 func (g *gen) methodType(t types.Type) ast.Expr {
-	if el := listElem(t); el != nil {
+	if el := g.listElem(t); el != nil {
 		return &ast.ArrayType{Elt: g.goType(el)}
 	}
 	if g.methodBuiltin(t, types.Int, "Int") {
@@ -429,7 +429,7 @@ func (g *gen) methodType(t types.Type) ast.Expr {
 // back to `list.List[T]`; an `Int`/`Uint` parameter takes the raw
 // machine type and widens to the inner 64-bit representation.
 func (g *gen) methodArg(name string, t types.Type) string {
-	if el := listElem(t); el != nil {
+	if el := g.listElem(t); el != nil {
 		// Copy the caller's slice: a `List` captured by the gom
 		// body must not alias a buffer the Go caller may mutate
 		// or reuse after the call.
@@ -594,7 +594,7 @@ func (g *gen) testDecl(d *core.TestDecl) string {
 	g.testDeclName = d.Name
 	g.testTName = "t"
 	res := d.Fn.ResidualType()
-	if isResultCon(res) && !g.localT["Result"] {
+	if isBuiltinResultCon(res, g.localT) {
 		r := g.fresh("r")
 		g.raw("var " + r + " ")
 		g.typ(g.goType(res))
