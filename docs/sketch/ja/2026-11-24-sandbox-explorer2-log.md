@@ -105,7 +105,7 @@ CSV・日時・ネットワーク・集計・リネーム・表出力・乱数�
 - JSON `null` は `any` の nil → `_` 腕で `%v` → `<nil>` と出る（Go 仕様）。
 - キーの登場順序保持は `Go.Map.to_list`（順序不定）では取れないので seen-map + fold で自前に。`Go.Map` の反復面が「順序不定スナップショット」なのは仕様通りだが、CSV ヘッダの安定出力にはこの一手間が要った。
 
-### recheck probes — 前回指摘の解消確認（詳細は recheck.md）
+### recheck probes — 前回指摘の解消確認（詳細は PR #196 の `sandbox/recheck.md`）
 
 - bitops: `os.O_APPEND ||| os.O_CREATE ||| os.O_WRONLY` がそのまま書けた。`&&& ^^^ <<< >>>` も正常。
 - method: `@method(ServeHTTP)` で `let h : http.Handler = rec` が通る — record の Go interface 実装が可能に。

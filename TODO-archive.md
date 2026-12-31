@@ -418,7 +418,7 @@
 
 - [x] **[task] `Go.try_as` の実装（wave39 lane A 採択済み）**: 対応: wave39 lane A — `Go.try_as x : Option T`（E0514、`option.FromGo` emit、eval は内部断言）。レビューで reshape の `VVariant` が `Ctor` を落として rebox 後の抽出を壊すバグを修正: `Go.Any` からの取り出し面 — comma-ok `v, ok := x.(T)` を `Option T` に写る `Go.try_as x : Option T` を唯一の面とする（[decision](docs/decisions/2026-11-24-go-any-extraction.md) 採択）。check で `x : Go.Any` + 目標 `T` の検査（`x.(T)` 合法な具象型式のみ — `Go.Any`/type param は設計上拒否）、emit は `option.FromGo` 経由の block emit、eval 側は内部断言、spec §8.3 追記 + fixture
 
-- [x] **[bug] `gom run` / `gom build` が gom の `import` 先を推移的に build しない**: `gom run sandbox/shop` は `domain.gom` を emit しないため `go build` が `no required module provides package .../domain` で落ちる（E0001）。`gom check` は `.gomi` を読むだけで通るのにリンクで初めて失敗する。`gom build dirA dirB` と全依存を層順に列挙すれば emit されるが、`gom run` は単一 `package main` ディレクトリ限定（spec §12）なので、依存を持つプログラムは「依存を `gom build` → `gom run`」の2段が要る（sandbox 探索 run 2 — [recheck](docs/sketch/ja/2026-11-24-sandbox-explorer2-recheck.md)、[棚卸し](docs/sketch/2026-11-24-sandbox-missing-features-run2.md)）。解消（wave48 lane C）: 同一 main module 内の `.gom` source dependency を依存順に自動 emit する（[decision](docs/decisions/2026-11-26-module-local-transitive-emit.md)、[検証](docs/sketch/2026-11-26-wave48-lane-c-transitive-emit-verify.md)）
+- [x] **[bug] `gom run` / `gom build` が gom の `import` 先を推移的に build しない**: `gom run sandbox/shop` は `domain.gom` を emit しないため `go build` が `no required module provides package .../domain` で落ちる（E0001）。`gom check` は `.gomi` を読むだけで通るのにリンクで初めて失敗する。`gom build dirA dirB` と全依存を層順に列挙すれば emit されるが、`gom run` は単一 `package main` ディレクトリ限定（spec §12）なので、依存を持つプログラムは「依存を `gom build` → `gom run`」の2段が要る（sandbox 探索 run 2 — [log](docs/sketch/ja/2026-11-24-sandbox-explorer2-log.md)、[棚卸し](docs/sketch/2026-11-24-sandbox-missing-features-run2.md)）。解消（wave48 lane C）: 同一 main module 内の `.gom` source dependency を依存順に自動 emit する（[decision](docs/decisions/2026-11-26-module-local-transitive-emit.md)、[検証](docs/sketch/2026-11-26-wave48-lane-c-transitive-emit-verify.md)）
 
 - [x] **SC scoped cleanup（Go の `defer` が解く問題）**: 組み込み `Scope` モジュールでスコープを値として開き、cleanup を `if`・`match` の腕・その場で呼ばれるラムダから登録する（[decision](docs/decisions/2026-11-21-scoped-cleanup.md)、[sketch](docs/sketch/2026-11-21-defer-survey.md)、実験 `experiments/defer/`）
 
@@ -591,7 +591,7 @@
 
 - [x] **複数名top-level `let`のexact private claimをmember単位で扱う** — interface生成が`let (a, b)`を`a`/`b`ごとのmemberへ展開するのに合わせ、regenerationのprivate claim判定もbound member単位へ寄せる。E0006 repairで複数名`let`を単一`let`へ分けなくてよい形をCLI testで固定する（wave100 lane A採択、[prompts](docs/sketch/2026-12-06-wave100-prompts.md)、[implementation gap](docs/implementation-gaps.md)）
 
-- [x] **R3-1 文字列中の`\$` escapeをgenerated Goで正しく扱う** — 依存: なし。`gom check`は受理するがgenerated Goが`unknown escape sequence`になる。spec fixture/goldenを追加し、escape/scanning/loweringのどこで落とすかを固定する（[implementation gap](docs/implementation-gaps.md)、[観測](docs/sketch/ja/2026-12-16-sandbox-explorer3-recheck.md)）
+- [x] **R3-1 文字列中の`\$` escapeをgenerated Goで正しく扱う** — 依存: なし。`gom check`は受理するがgenerated Goが`unknown escape sequence`になる。spec fixture/goldenを追加し、escape/scanning/loweringのどこで落とすかを固定する（[implementation gap](docs/implementation-gaps.md)、[観測](docs/sketch/ja/2026-12-16-sandbox-explorer3-findings.md)）
 
 - [x] **R3-2 clean module初回`gom test`のgo-cmp checksum diagnosticを改善する** — 依存: なし。`gom init`直後にtestを書いたconsumerがE0001で止まる。missing `go.sum` entryを検出して`go get github.com/podhmo/gom/rt/testutil@<version>`や`go mod tidy`への誘導を出す（[観測](docs/sketch/ja/2026-12-16-sandbox-explorer3-log.md)）
 

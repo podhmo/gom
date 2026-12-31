@@ -4,7 +4,6 @@
 - 関連: [PR #196](https://github.com/podhmo/gom/pull/196)（sandbox/ の探索者
   run 2 — 未マージのアーカイブとして残る）、
   [観測ログの転記](ja/2026-11-24-sandbox-explorer2-log.md)、
-  [解消確認の転記](ja/2026-11-24-sandbox-explorer2-recheck.md)、
   [前回の整理](2026-11-23-sandbox-missing-features.md)（PR #163 の棚卸し）、
   [TODO.md](../../TODO.md)、[open-questions.md](../open-questions.md)、
   [implementation-gaps.md](../implementation-gaps.md)
@@ -17,9 +16,9 @@ DMMF 風ドメインパッケージを gom で書き、`sandbox/log.md` に観�
 `sandbox/recheck.md` に run 1（PR #163）の指摘の解消確認を残したもの —
 から、新たに見つかった不足・摩擦を抽出して対応先を決める。
 
-根拠はすべて転記済みの `docs/sketch/ja/2026-11-24-sandbox-explorer2-*.md`
-（log・ideas・recheck・sumtypes・gotchas）。`.gom` のコードは未マージの
-PR #196 側に残る。
+根拠は転記済みの `docs/sketch/ja/2026-11-24-sandbox-explorer2-*.md`
+（log・sumtypes・gotchas）と、未マージ PR #196 側の `sandbox/recheck.md`。
+`.gom` のコードも PR #196 側に残る。
 
 ## 前回指摘の解消状況（recheck.md の要約）
 

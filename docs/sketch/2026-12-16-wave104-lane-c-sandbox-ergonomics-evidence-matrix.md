@@ -3,7 +3,7 @@
 - 日付: 2026-12-16
 - lane: [wave104 prompts](2026-12-16-wave104-prompts.md) C
 - 性質: audit-only。言語機能・spec・diagnostic behaviorは変えない
-- 入力: [sandbox run 3 findings](ja/2026-12-16-sandbox-explorer3-findings.md)、[run 3 log](ja/2026-12-16-sandbox-explorer3-log.md)、[run 3 recheck](ja/2026-12-16-sandbox-explorer3-recheck.md)、[v0.1.0 clean consumer inventory](2026-12-16-sandbox-v010-clean-consumer-inventory.md)、[wave74 gotcha分類](2026-12-02-wave74-lane-g-goast-gotchas-verify.md)、[named-int-arith decision](../decisions/2026-11-17-named-int-arith.md)
+- 入力: [sandbox run 3 findings](ja/2026-12-16-sandbox-explorer3-findings.md)、[run 3 log](ja/2026-12-16-sandbox-explorer3-log.md)、[v0.1.0 clean consumer inventory](2026-12-16-sandbox-v010-clean-consumer-inventory.md)、[wave74 gotcha分類](2026-12-02-wave74-lane-g-goast-gotchas-verify.md)、[named-int-arith decision](../decisions/2026-11-17-named-int-arith.md)
 
 ## 集約表
 

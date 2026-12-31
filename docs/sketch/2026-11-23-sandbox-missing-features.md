@@ -15,9 +15,9 @@ PR #163 の「探索者」run — 普段使いの Go 風 CLI ツールを gom �
 gom に不足している機能と不具合を抽出し、各項目の対応先（TODO / open-questions /
 既存 tracker / 対応不要）を決める。
 
-以下の「観測」はすべて `sandbox/log.md` の記録が根拠。log・ideas・プロンプトの
+以下の「観測」はすべて `sandbox/log.md` の記録が根拠。log・プロンプトの
 `.md` は [docs/sketch/ja/](ja/) に転記済み（`2026-11-23-sandbox-explorer-*.md`）。
-`.gom` のコード（「諦めたもの」の実例など）は未マージの PR #163 側に残る。
+ideas・`.gom` のコード（「諦めたもの」の実例など）は未マージの PR #163 側に残る。
 
 ## 抽出した不足（対応先別）
 

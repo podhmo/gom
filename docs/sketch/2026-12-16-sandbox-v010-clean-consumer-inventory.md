@@ -2,7 +2,7 @@
 
 - 日付: 2026-12-16
 - 目的: sandbox 探索 run 3 の観測から、次期 post-release wave / roadmap に入れる新機能候補と機能の不備を整理する
-- 関連: [wave101 prompts](2026-12-15-wave101-prompts.md) lane D、探索 archive [PR #667](https://github.com/podhmo/gom/pull/667)、[run 3 log](ja/2026-12-16-sandbox-explorer3-log.md)、[run 3 recheck](ja/2026-12-16-sandbox-explorer3-recheck.md)、[run 3 findings](ja/2026-12-16-sandbox-explorer3-findings.md)
+- 関連: [wave101 prompts](2026-12-15-wave101-prompts.md) lane D、探索 archive [PR #667](https://github.com/podhmo/gom/pull/667)、[run 3 log](ja/2026-12-16-sandbox-explorer3-log.md)、[run 3 findings](ja/2026-12-16-sandbox-explorer3-findings.md)
 
 ## 結論
 
