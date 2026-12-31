@@ -1,0 +1,31 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0421",
+      "severity": "error",
+      "message": "variant \"C\" payload members \"foo_bar\" and \"fooBar\" both emit Go member \"FooBar\"",
+      "span": {
+        "file": "E0421_variant_payload_collision.gom",
+        "start": {
+          "line": 4,
+          "col": 22,
+          "offset": 44
+        },
+        "end": {
+          "line": 4,
+          "col": 35,
+          "offset": 57
+        }
+      },
+      "data": {
+        "emitted": "FooBar",
+        "members": [
+          "\"foo_bar\"",
+          "\"fooBar\""
+        ],
+        "owner": "variant \"C\" payload"
+      }
+    }
+  ]
+}

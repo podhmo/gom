@@ -41,10 +41,19 @@ type OracleFinding struct {
 }
 
 type physicalSurface struct {
-	types   map[string]*physicalType
-	funcs   map[string]bool
-	vars    map[string]bool
-	methods []physicalMethod
+	types        map[string]*physicalType
+	funcs        map[string]bool
+	vars         map[string]bool
+	methods      []physicalMethod
+	packageNames map[string]string
+	methodDecls  map[string]bool
+	duplicates   []physicalDuplicate
+}
+
+type physicalDuplicate struct {
+	surface string
+	name    string
+	owner   string
 }
 
 type physicalType struct {
@@ -250,6 +259,14 @@ func CheckGenerated(inv *Inventory, units []GeneratedUnit, handwrittenDir string
 		}
 		unexpected = append(unexpected, OracleFinding{Surface: "method", Name: m.name, Owner: m.receiver, Detail: "generated Go method has no inventory row"})
 	}
+	for _, d := range phys.duplicates {
+		unexpected = append(unexpected, OracleFinding{
+			Surface: d.surface,
+			Name:    d.name,
+			Owner:   d.owner,
+			Detail:  "generated Go declares this surface more than once",
+		})
+	}
 
 	sortFindings(missing)
 	sortFindings(unexpected)
@@ -271,9 +288,23 @@ func CheckGenerated(inv *Inventory, units []GeneratedUnit, handwrittenDir string
 
 func parsePhysicalSurface(units []GeneratedUnit) (*physicalSurface, error) {
 	out := &physicalSurface{
-		types: map[string]*physicalType{},
-		funcs: map[string]bool{},
-		vars:  map[string]bool{},
+		types:        map[string]*physicalType{},
+		funcs:        map[string]bool{},
+		vars:         map[string]bool{},
+		packageNames: map[string]string{},
+		methodDecls:  map[string]bool{},
+	}
+	claimPackageName := func(name, surface string) {
+		if name == "" || name == "_" {
+			return
+		}
+		if prev, dup := out.packageNames[name]; dup {
+			if name != "init" || prev != "function" || surface != "function" {
+				out.duplicates = append(out.duplicates, physicalDuplicate{surface: surface, name: name})
+			}
+			return
+		}
+		out.packageNames[name] = surface
 	}
 	for _, unit := range units {
 		name := unit.Name
@@ -291,34 +322,46 @@ func parsePhysicalSurface(units []GeneratedUnit) (*physicalSurface, error) {
 				for _, spec := range d.Specs {
 					switch spec := spec.(type) {
 					case *ast.TypeSpec:
+						claimPackageName(spec.Name.Name, "type")
 						pt := &physicalType{fields: map[string]bool{}}
 						if st, ok := spec.Type.(*ast.StructType); ok {
 							pt.structType = true
 							for _, field := range st.Fields.List {
 								for _, name := range field.Names {
-									if name.Name != "_" {
-										pt.fields[name.Name] = true
+									if name.Name == "_" {
+										continue
 									}
+									if pt.fields[name.Name] {
+										out.duplicates = append(out.duplicates, physicalDuplicate{surface: "field", name: name.Name, owner: spec.Name.Name})
+										continue
+									}
+									pt.fields[name.Name] = true
 								}
 							}
 						}
 						out.types[spec.Name.Name] = pt
 					case *ast.ValueSpec:
 						for _, name := range spec.Names {
+							claimPackageName(name.Name, "variable")
 							out.vars[name.Name] = true
 						}
 					}
 				}
 			case *ast.FuncDecl:
 				if d.Recv == nil || len(d.Recv.List) == 0 {
+					claimPackageName(d.Name.Name, "function")
 					out.funcs[d.Name.Name] = true
 					continue
 				}
 				receiver, base := receiverShape(d.Recv.List[0].Type)
 				m := physicalMethod{name: d.Name.Name, receiver: receiver, base: base}
-				if !out.hasMethod(m.receiver, m.name) {
-					out.methods = append(out.methods, m)
+				key := base + "\x00" + d.Name.Name
+				if out.methodDecls[key] {
+					out.duplicates = append(out.duplicates, physicalDuplicate{surface: "method", name: d.Name.Name, owner: receiver})
+					continue
 				}
+				out.methodDecls[key] = true
+				out.methods = append(out.methods, m)
 			}
 		}
 	}

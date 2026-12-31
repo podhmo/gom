@@ -1,0 +1,4 @@
+package main
+
+type S =
+  | C Int (v0: String)

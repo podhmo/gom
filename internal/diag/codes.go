@@ -1074,6 +1074,23 @@ fn (w: Greeter) hello () -> String = "hi"   // Greeter must be a local record`,
 	},
 
 	{
+		Code:     "E0421",
+		Severity: SeverityError,
+		Title:    "type members emit the same Go name",
+		Phase:    PhaseCheck,
+		Spec:     "5",
+		Explanation: `Two fields or methods of one type claim the same Go member
+identifier. Record fields, variant payload fields, and @method
+forwarding methods share Go's per-type member namespace when the
+generated representation is a struct, so a collision makes the
+generated package fail to compile. Rename the Gom field or method,
+or give one @method a distinct verbatim GoName. Positional variant
+payload slots use V0, V1, ... and can collide with a named field
+whose exported spelling is the same.`,
+		Example: `type R = {foo_bar: Int, fooBar: Int}   // both emit FooBar`,
+	},
+
+	{
 		Code:     "E0501",
 		Severity: SeverityError,
 		Title:    "Go symbol cannot be represented in Gom",

@@ -471,5 +471,6 @@
 | [lowercase-go-method-emit](2026-12-30-lowercase-go-method-emit.md) | lowercase / unexported Go methodをimplementation-onlyでemitする | 採用（wave113 lane B prototype、[検証](../sketch/2026-12-30-wave113-lane-b-lowercase-method-verify.md)） |
 | [string-literal-pattern-normalization](2026-12-30-string-literal-pattern-normalization.md) | string literal patternをdecode後の値で正規化する | 採用（wave114 lane B prototype、[検証](../sketch/2026-12-30-wave114-lane-b-string-literal-pattern-verify.md)） |
 | [w0501-contract-propagation-boundary](2026-12-30-w0501-contract-propagation-boundary.md) | W0501 contract伝播をdirect implementation scopeに固定する | 採用（wave112 lane C、[検証](../sketch/2026-12-30-wave112-lane-c-w0501-propagation-verify.md)） |
+| [invalid-go-member-diagnostics](2026-12-31-invalid-go-member-diagnostics.md) | invalid generated Goとなる型メンバ衝突とnon-nilable Option method payloadを前段診断にする | 採用（wave116 lane A prototype、[検証](../sketch/2026-12-31-wave116-lane-a-invalid-go-verify.md)） |
 | [non-leading-label-style](2026-12-31-non-leading-label-style.md) | 非先頭引数はlabel化し、pipeline dataは末尾positionalに残す | 採用（idiomatic-gom規範。stdlib signature migrationは未実施） |
 <!-- END GENERATED -->

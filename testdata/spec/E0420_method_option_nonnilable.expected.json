@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" Result payload is invalid: `Option Int`'s payload is not nil-able — `None` cannot map to a Go value",
+      "span": {
+        "file": "E0420_method_option_nonnilable.gom",
+        "start": {
+          "line": 6,
+          "col": 1,
+          "offset": 43
+        },
+        "end": {
+          "line": 6,
+          "col": 60,
+          "offset": 102
+        }
+      }
+    }
+  ]
+}
