@@ -11,7 +11,9 @@ import (
 // with readonly keeps the same non-vendor resolution mode while
 // surfacing missing requirements as ordinary go list errors.
 func effectiveGOFLAGS(gobin string) string {
-	if flags, ok := os.LookupEnv("GOFLAGS"); ok {
+	// The go command treats an empty GOFLAGS environment value as
+	// unset, so the GOENV file still applies in that case.
+	if flags := os.Getenv("GOFLAGS"); flags != "" {
 		return flags
 	}
 	return toolchainEnv(gobin).goflags

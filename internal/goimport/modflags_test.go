@@ -27,17 +27,24 @@ func TestReadonlyModuleFlagsForGOFLAGS(t *testing.T) {
 	}
 }
 
-func TestGoExportModFlagDoesNotMutateGoMod(t *testing.T) {
-	if testing.Short() {
-		t.Skip("runs `go list`")
-	}
-	if _, err := exec.LookPath("go"); err != nil {
+func uniqueGoBin(t *testing.T) string {
+	t.Helper()
+	realGo, err := exec.LookPath("go")
+	if err != nil {
 		t.Skip("no go toolchain on PATH")
 	}
-	t.Setenv("GOFLAGS", "-mod=mod")
+	link := filepath.Join(t.TempDir(), "go-under-test")
+	if err := os.Symlink(realGo, link); err != nil {
+		t.Fatal(err)
+	}
+	return link
+}
+
+func writeReplacedUnrequiredModule(t *testing.T) (app, gomod string) {
+	t.Helper()
 	dir := t.TempDir()
 	dep := filepath.Join(dir, "dep")
-	app := filepath.Join(dir, "app")
+	app = filepath.Join(dir, "app")
 	if err := os.MkdirAll(dep, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -54,24 +61,57 @@ func TestGoExportModFlagDoesNotMutateGoMod(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	gomod := filepath.Join(app, "go.mod")
-	before, err := os.ReadFile(gomod)
-	if err != nil {
-		t.Fatal(err)
-	}
+	return app, filepath.Join(app, "go.mod")
+}
 
-	_, _, _, _, err = goExport("go", app, "example.com/dep")
-	if err == nil {
-		t.Fatal("goExport resolved a replaced but unrequired module without reporting readonly module resolution")
-	} else if !strings.Contains(err.Error(), "replaced but not required") && !strings.Contains(err.Error(), "-mod=readonly") {
-		t.Fatalf("goExport error does not explain readonly module resolution: %v", err)
+func TestGoExportModFlagDoesNotMutateGoMod(t *testing.T) {
+	if testing.Short() {
+		t.Skip("runs `go list`")
 	}
-	after, err := os.ReadFile(gomod)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(after) != string(before) {
-		t.Fatalf("goExport mutated go.mod:\nbefore:\n%s\nafter:\n%s", before, after)
+	for _, tc := range []struct {
+		name      string
+		configure func(t *testing.T)
+	}{
+		{
+			name: "process GOFLAGS",
+			configure: func(t *testing.T) {
+				t.Setenv("GOFLAGS", "-mod=mod")
+			},
+		},
+		{
+			name: "empty process GOFLAGS falls back to GOENV",
+			configure: func(t *testing.T) {
+				goenv := filepath.Join(t.TempDir(), "goenv")
+				if err := os.WriteFile(goenv, []byte("GOFLAGS=-mod=mod\n"), 0o644); err != nil {
+					t.Fatal(err)
+				}
+				t.Setenv("GOENV", goenv)
+				t.Setenv("GOFLAGS", "")
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tc.configure(t)
+			app, gomod := writeReplacedUnrequiredModule(t)
+			before, err := os.ReadFile(gomod)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			_, _, _, _, err = goExport(uniqueGoBin(t), app, "example.com/dep")
+			if err == nil {
+				t.Fatal("goExport resolved a replaced but unrequired module without reporting readonly module resolution")
+			} else if !strings.Contains(err.Error(), "replaced but not required") && !strings.Contains(err.Error(), "-mod=readonly") {
+				t.Fatalf("goExport error does not explain readonly module resolution: %v", err)
+			}
+			after, err := os.ReadFile(gomod)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(after) != string(before) {
+				t.Fatalf("goExport mutated go.mod:\nbefore:\n%s\nafter:\n%s", before, after)
+			}
+		})
 	}
 }
 
