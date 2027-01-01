@@ -53,3 +53,10 @@ fn pinvia () -> Int = {
   w.Fn = pass w
   w.Call ()
 }
+
+@test
+fn callback_with_assert () -> Ptr goiface.WithFn = {
+  let w = Ptr.new ()
+  w.Fn = Go.func1 (fn x -> { assert_eq x x; x + calln w })
+  w
+}

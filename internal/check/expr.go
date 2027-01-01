@@ -169,8 +169,8 @@ func (c *checker) checkAssign(e *syntax.Assign) Expr {
 			c.pendingAssigns = append(c.pendingAssigns, &assignTarget{
 				Sel: sel, Member: me, Assign: fa, ValueSyn: e.Value,
 				bounds:  append([]boundary{}, c.bounds...),
-				goDepth: c.goDepth, inTest: c.inTest, tscope: c.curTScope,
-				diagMark: -1,
+				goDepth: c.goDepth, inTest: c.inTest, inTestHelper: c.inTestHelper,
+				tscope: c.curTScope, diagMark: -1,
 			})
 			return fa
 		}
@@ -205,10 +205,11 @@ type assignTarget struct {
 	// lambda boundary, test context and rigid-variable scope were
 	// torn down. The deferred checkExpr restores them so `try`,
 	// `assert` and `let y : List a` behave as written.
-	bounds  []boundary
-	goDepth int
-	inTest  bool
-	tscope  *tscope
+	bounds       []boundary
+	goDepth      int
+	inTest       bool
+	inTestHelper bool
+	tscope       *tscope
 
 	// diagMark/diagEnd delimit the diagnostics the provisional
 	// nil-want fill emitted — a member that resolves later re-checks
@@ -223,12 +224,15 @@ type assignTarget struct {
 
 // checkAssignRHS runs the deferred RHS check under the context
 // captured when the assignment deferred — finalize-time c.bounds,
-// inTest and curTScope are already empty.
+// test context and curTScope are already empty.
 func (c *checker) checkAssignRHS(pa *assignTarget, want types.Type) Expr {
-	savedBounds, savedDepth, savedTest, savedScope := c.bounds, c.goDepth, c.inTest, c.curTScope
-	c.bounds, c.goDepth, c.inTest, c.curTScope = pa.bounds, pa.goDepth, pa.inTest, pa.tscope
+	savedBounds, savedDepth := c.bounds, c.goDepth
+	savedTest, savedTestHelper, savedScope := c.inTest, c.inTestHelper, c.curTScope
+	c.bounds, c.goDepth = pa.bounds, pa.goDepth
+	c.inTest, c.inTestHelper, c.curTScope = pa.inTest, pa.inTestHelper, pa.tscope
 	v := c.checkExpr(pa.ValueSyn, want)
-	c.bounds, c.goDepth, c.inTest, c.curTScope = savedBounds, savedDepth, savedTest, savedScope
+	c.bounds, c.goDepth = savedBounds, savedDepth
+	c.inTest, c.inTestHelper, c.curTScope = savedTest, savedTestHelper, savedScope
 	return v
 }
 

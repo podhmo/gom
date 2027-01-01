@@ -1,0 +1,8 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn via_higher_order () -> Unit = {
+  let later = fn x -> x.Do (Go.func1 (fn (n: String) -> ignore n))
+  later (goiface.NewRunner ())
+}

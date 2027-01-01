@@ -1,0 +1,19 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+fn via_higher_order () -> Unit = {
+  let later = fn x -> x.Do (Go.func1 (fn n -> ignore (n + 1)))
+  later (goiface.NewRunner ())
+}
+
+fn via_tuple_argument () -> Unit = {
+  let later = fn x -> x.DoBoth (1, Go.func1 (fn n -> ignore (n + 1)))
+  later (goiface.NewRunner ())
+}
+
+@test
+fn check_deferred_seed () -> Unit = {
+  let later = fn x -> x.Do (Go.func1 (fn n -> assert_eq n n))
+  later (goiface.NewRunner ())
+}

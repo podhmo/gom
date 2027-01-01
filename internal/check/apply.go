@@ -2051,6 +2051,13 @@ type pendingApply struct {
 	// receiver. `m ()` applies the method *value*'s `-> T` shape.
 	alwaysGom bool
 
+	// goFuncs are `Go.funcN` conversions whose inline lambda could
+	// not be seeded during the provisional pass because the Go
+	// method signature did not exist yet. The placeholder Apply in
+	// the provisional argument list keys the surface conversion;
+	// replay checks it under the settled parameter type.
+	goFuncs map[Expr]*deferredGoFuncArg
+
 	// holes and spreads record the `_` and `..e` markers the
 	// provisional pass minted (only direct arguments and elements
 	// of the surface arg tuple carry them — every other context
@@ -2060,6 +2067,21 @@ type pendingApply struct {
 	holes   []*Hole
 	spreads []*Spread
 	used    map[Expr]bool
+}
+
+// deferredGoFuncArg is the surface form and lexical checking context
+// of a `Go.funcN` conversion deferred behind a pending application.
+// Replay runs after the enclosing fn/lambda boundary was torn down,
+// so the capture mirrors assignTarget: bounds, go-depth, test and
+// test-helper modes, and the rigid-variable scope all belong to the
+// argument's written position.
+type deferredGoFuncArg struct {
+	syn          *syntax.Apply
+	bounds       []boundary
+	goDepth      int
+	inTest       bool
+	inTestHelper bool
+	tscope       *tscope
 }
 
 // useMarker marks a provisional marker as consumed — it reached a
@@ -2110,6 +2132,25 @@ func (c *checker) checkDeferredApply(e *syntax.Apply, me *MemberExpr) Expr {
 // argument tuple keeps its surface unpackability by checking the
 // elements the same way, and everything else checks normally.
 func (c *checker) provisionalArg(e syntax.Expr, pa *pendingApply) Expr {
+	if av, ok := e.(*syntax.Apply); ok {
+		if c.deferredGoFuncConversion(av) {
+			resMeta := c.quietMeta(av.Sp, "the deferred conversion's result")
+			ph := &Apply{
+				Base: baseOf(av.Sp, resMeta),
+				Fn:   c.checkExpr(av.Fn, nil),
+				Call: CallInfo{Kind: CallUnknown, Applied: 0, HoleIndex: -1},
+			}
+			if pa.goFuncs == nil {
+				pa.goFuncs = map[Expr]*deferredGoFuncArg{}
+			}
+			pa.goFuncs[ph] = &deferredGoFuncArg{
+				syn: av, bounds: append([]boundary{}, c.bounds...),
+				goDepth: c.goDepth, inTest: c.inTest, inTestHelper: c.inTestHelper,
+				tscope: c.curTScope,
+			}
+			return ph
+		}
+	}
 	switch av := e.(type) {
 	case nil:
 		// A recovery hole in the surface tree.
@@ -2148,6 +2189,80 @@ func (c *checker) provisionalArg(e syntax.Expr, pa *pendingApply) Expr {
 	default:
 		panic("unreachable")
 	}
+}
+
+// deferredGoFuncConversion reports whether e is the narrow conversion
+// shape whose seed must wait for a deferred callee: a direct
+// `Go.funcN` application of exactly one unlabeled inline lambda. The
+// selector's Uses entry is the resolution result, so a user binding
+// that merely spells the same name is not diverted.
+func (c *checker) deferredGoFuncConversion(e *syntax.Apply) bool {
+	if len(e.Args) != 1 || e.Args[0].Label != nil || e.Args[0].Spread {
+		return false
+	}
+	if _, ok := e.Args[0].Value.(*syntax.Lambda); !ok {
+		return false
+	}
+	sel, ok := e.Fn.(*syntax.Select)
+	if !ok {
+		return false
+	}
+	_, ok = goFuncCallArity(c.useSym(sel.Sel))
+	return ok
+}
+
+// checkDeferredGoFuncArg checks a conversion deferred from the
+// provisional argument pass under the parameter type the settled
+// callee now supplies. checkExpr performs the want conformance
+// itself; returning its result directly keeps the produced conversion
+// node (and its seeded lambda) as the single canonical copy.
+func (c *checker) checkDeferredGoFuncArg(d *deferredGoFuncArg, want types.Type) Expr {
+	savedBounds, savedDepth := c.bounds, c.goDepth
+	savedTest, savedTestHelper, savedScope := c.inTest, c.inTestHelper, c.curTScope
+	c.bounds, c.goDepth = d.bounds, d.goDepth
+	c.inTest, c.inTestHelper, c.curTScope = d.inTest, d.inTestHelper, d.tscope
+	out := c.checkExpr(d.syn, want)
+	c.bounds, c.goDepth = savedBounds, savedDepth
+	c.inTest, c.inTestHelper, c.curTScope = savedTest, savedTestHelper, savedScope
+	return out
+}
+
+// materializeDeferredGoFuncs replaces conversion placeholders inside
+// a provisional argument. Only the argument itself and elements of
+// the surface argument tuple can carry placeholders — those are the
+// positions provisionalArg recursively checks — so the walk stays
+// that small. A tuple surviving the Gom replay keeps its node, hence
+// its element types and node type are recomputed after replacement.
+func (c *checker) materializeDeferredGoFuncs(pa *pendingApply, x Expr, want types.Type) (Expr, bool) {
+	if d := pa.goFuncs[x]; d != nil {
+		return c.checkDeferredGoFuncArg(d, want), true
+	}
+	tup, ok := x.(*TupleLit)
+	if !ok {
+		return x, false
+	}
+	var wants []types.Type
+	if tw, ok := types.Chase(want).(*types.Tuple); ok && len(tw.Elems) == len(tup.Elems) {
+		wants = tw.Elems
+	}
+	changed := false
+	ts := make([]types.Type, len(tup.Elems))
+	for i, el := range tup.Elems {
+		var ew types.Type
+		if wants != nil {
+			ew = wants[i]
+		}
+		y, direct := c.materializeDeferredGoFuncs(pa, el, ew)
+		if direct || y != el {
+			tup.Elems[i] = y
+			changed = true
+		}
+		ts[i] = tup.Elems[i].Type()
+	}
+	if changed {
+		tup.Base = baseOf(tup.Sp, types.Tup(ts...))
+	}
+	return tup, false
 }
 
 // replayAppliesOf runs the convention replay of every deferred
@@ -2379,9 +2494,16 @@ func (c *checker) replayGoApply(pa *pendingApply) {
 				c.spreadElem(v.X.Type(), pt, v.Sp)
 			}
 			argExpr = v
-		case *Var, *Lit, *StrInterp, *Apply, *MemberExpr, *Unary,
+		case *Apply, *TupleLit:
+			y, direct := c.materializeDeferredGoFuncs(pa, v, pt)
+			if direct {
+				argExpr = y
+			} else {
+				argExpr = c.conformExpr(y, pt, g.sp)
+			}
+		case *Var, *Lit, *StrInterp, *MemberExpr, *Unary,
 			*Binary, *Lambda, *If, *Match, *Block, *Let, *Ignore,
-			*Try, *FieldAssign, *GoExpr, *For, *SelectExpr, *ListLit, *TupleLit,
+			*Try, *FieldAssign, *GoExpr, *For, *SelectExpr, *ListLit,
 			*Ascribe, *RecordLit:
 			argExpr = c.conformExpr(v, pt, g.sp)
 		default:
@@ -2803,9 +2925,16 @@ func (c *checker) replayGomApply(pa *pendingApply) {
 			c.diags.Add(diag.Error("E0505",
 				"`..e` is only allowed as the last argument of a variadic Go call").At(v.Sp))
 			argExpr = v
-		case *Var, *Lit, *StrInterp, *Apply, *MemberExpr, *Unary,
+		case *Apply, *TupleLit:
+			y, direct := c.materializeDeferredGoFuncs(pa, v, pt)
+			if direct {
+				argExpr = y
+			} else {
+				argExpr = c.conformExpr(y, pt, a.Span())
+			}
+		case *Var, *Lit, *StrInterp, *MemberExpr, *Unary,
 			*Binary, *Lambda, *If, *Match, *Block, *Let, *Ignore,
-			*Try, *FieldAssign, *GoExpr, *For, *SelectExpr, *ListLit, *TupleLit,
+			*Try, *FieldAssign, *GoExpr, *For, *SelectExpr, *ListLit,
 			*Ascribe, *RecordLit:
 			argExpr = c.conformExpr(v, pt, a.Span())
 		default:

@@ -271,3 +271,18 @@ func Consume[T any](fn func() (T, error)) error {
 // ProtectSlice is the generic `([]T, error)` thunk shape — the
 // container-exposed payload probe for nested nilable validation.
 func ProtectSlice[T any](fn func() ([]T, error)) ([]T, error) { return fn() }
+
+// Runner is the deferred-receiver callback shape: NewRunner's result
+// type is known, while a higher-order lambda's unannotated receiver
+// parameter settles only when the lambda is later applied.
+type Runner struct{}
+
+// NewRunner returns a Runner.
+func NewRunner() *Runner { return &Runner{} }
+
+// Do invokes a one-parameter callback for its side effect.
+func (r *Runner) Do(f func(int64)) { f(1) }
+
+// DoBoth is the multi-argument counterpart — the callback travels as
+// an element of the surface argument tuple.
+func (r *Runner) DoBoth(x int64, f func(int64)) { f(x) }
