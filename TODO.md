@@ -24,8 +24,8 @@
 
 ### compiler
 
-- [ ] **STDLIB-MIGRATION-CODEMOD-1 stdlib public surface migrationのcodemod / upgrade guideをdecisionする**（依存: なし、wave119 lane Aとして採択）: wave118 lane Dでmigrationしたsignatureについて、`gom fix`または専用toolの有限rewrite ruleを提供するかupgrade guideだけにするかdecisionし、toolを選ぶ場合は対象関数ごとの機械的rewriteとpartial application / shadowing境界をfixture化する。label規範全般の自動migrationや意味が変わる手動rewriteは入れない（[prompts](docs/sketch/2027-01-01-wave119-prompts.md)、[open question](docs/open-questions.md)）
-- [ ] **GOSURFACE-DIFF-GATE-1 generated Go surface diff / compatibility gateを実装する**（依存: なし、wave119 lane Bとして採択）: `gom.surface.v1` snapshot同士の比較、baseline管理、handwritten additive rowの扱い、Gom logical surfaceの最小表現をdecisionし、最小diffコマンドをprototypeする。意味的なpublic API compatibility判定やversion採番自動推薦は入れない（[prompts](docs/sketch/2027-01-01-wave119-prompts.md)、[open question](docs/open-questions.md)）
+- [ ] **FD-NARROW-BRIDGE-1 fd取得だけを橋渡しするnarrow bridgeをdecision・実装する**（依存: なし、wave120 lane Bとして採択）: `os.Stdin.Fd()`などfd要求APIへ進めるため、全面`uintptr`公開ではなくfdをsmall integer handleとして扱う専用の狭いbridgeをdecisionしprototypeする。`syscall.Open` file-mode bridge、general `uintptr` / `uint32`公開、unsafe相当の公開は入れない（[prompts](docs/sketch/2027-01-01-wave120-prompts.md)、[open question](docs/open-questions.md)）
+- [ ] **BYTE-ASCII-HELPER-1 ASCII/control byte constant helperをdecision・実装する**（依存: なし、wave120 lane Cとして採択）: Enter/Backspace/tabwriter padcharなどを`str.get`や数値`Go.conv`なしで書ける最小helperをstdlibまたはGo interop面へ追加する。`Byte` ordering/arithmetic、byte literal、integer promotionは入れない（[prompts](docs/sketch/2027-01-01-wave120-prompts.md)、[open question](docs/open-questions.md)）
 
 ### examples
 
@@ -37,8 +37,6 @@
 
 
 ### 開発基盤
-
-- [ ] **EDITOR-SURFACE-UPDATE-1 エディタ側の拡張をsurface inventoryへ追従させる**（依存: GOSURFACE-INVENTORY-1（完了）、wave119 lane Cとして採択）: inventory schemaとCLI出力を前提に、対象となるeditor拡張と更新範囲を特定し、compiler-owned surface情報を利用する側の表示・連携を更新する。schema確定前にeditor拡張から安定依存を作らない（[prompts](docs/sketch/2027-01-01-wave119-prompts.md)）
 
 ### P0 Go 出力の実現可能性の検証
 
@@ -55,3 +53,5 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
+- [ ] **EMACS-REGEX-INDENT-MATCH-SCRUTINEE-1 Emacs regexp fallbackのmulti-line match scrutinee indentationを直す**（依存: なし）: `gom-mode-indent-formatted-files`が`testdata/fmt/match_complex_scrutinee.out.gom`でredのまま。`match` scrutineeが複数行でclosing parenと`{`がcontinuation lineへ来たとき、brace inner indentationをopener行ではなくmatch statement開始へ寄せる必要がある。wave119 lane Cでwave118後のmainでも再現することを確認した既存bug。検証はpodhmo指定どおりEmacs 31で行う（[検証](docs/sketch/2027-01-01-wave119-lane-c-editor-surface-verify.md)）
+- [ ] **EMACS-TREESIT-INDENT-CALL-CONTINUATION-1 Emacs tree-sitter indentationでcall continuationのindentが消える既存bugを直す**（依存: なし）: Emacs 31.1 + tree-sitter runtime 0.25.10で`gom-mode-treesit-active`がpassする環境では、`gom-mode-indent-formatted-files`が`testdata/fmt/match_complex_scrutinee.out.gom` line 10でred。期待`"  parser_state) {"`に対し`indent-region`後は`"parser_state) {"`。regexp fallbackのwave120 lane Aとは別bug（[検証](docs/sketch/2027-01-01-emacs31-gom-mode-verify.md)）
