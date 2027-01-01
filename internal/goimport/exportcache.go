@@ -154,19 +154,51 @@ func newExportCache(gobin, dir string) *exportCache {
 	return c
 }
 
+// Toolchain environment lookup is memoized per process so each
+// pooled Loader does not pay for a PATH probe and a `go env`
+// subprocess again. Effective build settings come from `go env`
+// rather than os.Getenv: `go env` folds the GOENV file (`go env
+// -w` settings) under the process environment, exactly as a later
+// `go list` sees it — reading only os.Getenv would keep serving
+// exports selected under different tags after a `go env -w`
+// change. The memo means a mid-process `go env -w` is not picked
+// up, which is acceptable: a build already assumes a stable
+// toolchain.
+type goToolchainEnv struct {
+	goos    string
+	goarch  string
+	goflags string
+}
+
+var goToolchainEnvCache sync.Map // gobin -> goToolchainEnv
+
+func toolchainEnv(gobin string) goToolchainEnv {
+	if v, ok := goToolchainEnvCache.Load(gobin); ok {
+		return v.(goToolchainEnv)
+	}
+	gobinAbs := gobin
+	if p, err := exec.LookPath(gobin); err == nil {
+		gobinAbs = p
+	}
+	if p, err := filepath.Abs(gobinAbs); err == nil {
+		gobinAbs = p
+	}
+	var env goToolchainEnv
+	if out, err := exec.Command(gobinAbs, "env", "GOOS", "GOARCH", "GOFLAGS").Output(); err == nil {
+		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+		if len(lines) == 3 {
+			env = goToolchainEnv{goos: lines[0], goarch: lines[1], goflags: lines[2]}
+		}
+	} else {
+		env = goToolchainEnv{goos: os.Getenv("GOOS"), goarch: os.Getenv("GOARCH"), goflags: os.Getenv("GOFLAGS")}
+	}
+	actual, _ := goToolchainEnvCache.LoadOrStore(gobin, env)
+	return actual.(goToolchainEnv)
+}
+
 // goEnvSuffix renders the gobin-derived part of the cache key —
 // the resolved binary, its identity stat, and its effective build
-// settings — and memoizes it per process so each pooled Loader
-// does not pay for a PATH probe, a binary stat, and a `go env`
-// subprocess again.
-//
-// Effective build settings come from `go env` rather than
-// os.Getenv: `go env` folds the GOENV file (`go env -w` settings)
-// under the process environment, exactly as a later `go list`
-// sees it — reading only os.Getenv would keep serving exports
-// selected under different tags after a `go env -w` change. The
-// memo means a mid-process `go env -w` is not picked up, which is
-// acceptable: a build already assumes a stable toolchain.
+// settings.
 var goEnvSuffixCache sync.Map // gobin -> key suffix string
 
 func goEnvSuffix(gobin string) string {
@@ -189,16 +221,10 @@ func goEnvSuffix(gobin string) string {
 	if fi, err := os.Stat(gobinAbs); err == nil {
 		fmt.Fprintf(&b, "|%d|%d", fi.Size(), fi.ModTime().UnixNano())
 	}
-	if out, err := exec.Command(gobinAbs, "env", "GOOS", "GOARCH", "GOFLAGS").Output(); err == nil {
-		for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-			b.WriteByte(0)
-			b.WriteString(line)
-		}
-	} else {
-		for _, k := range []string{"GOOS", "GOARCH", "GOFLAGS"} {
-			b.WriteByte(0)
-			b.WriteString(k + "=" + os.Getenv(k))
-		}
+	env := toolchainEnv(gobin)
+	for _, line := range []string{env.goos, env.goarch, env.goflags} {
+		b.WriteByte(0)
+		b.WriteString(line)
 	}
 	v, _ := goEnvSuffixCache.LoadOrStore(gobin, b.String())
 	return v.(string)

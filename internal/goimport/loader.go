@@ -289,7 +289,7 @@ func (l *Loader) Prefetch(paths []string) {
 	if len(miss) == 0 {
 		return
 	}
-	args := append([]string{"list", "-export", "-deps", "-f", goListExportTemplate}, miss...)
+	args := goListExportArgs(l.gobin, miss...)
 	cmd := exec.Command(l.gobin, args...)
 	if l.dir != "" {
 		cmd.Dir = l.dir
@@ -327,7 +327,7 @@ func goExport(gobin, dir, path string) (export, srcDir string, depDirs, files []
 	if strings.HasPrefix(path, "-") {
 		return "", "", nil, nil, fmt.Errorf("go list -export %s: invalid import path", path)
 	}
-	cmd := exec.Command(gobin, "list", "-export", "-deps", "-f", goListExportTemplate, path)
+	cmd := exec.Command(gobin, goListExportArgs(gobin, path)...)
 	if dir != "" {
 		cmd.Dir = dir
 	}

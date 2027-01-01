@@ -170,10 +170,11 @@ func TestExportCacheDisabled(t *testing.T) {
 	membersOf(t, l1, "strconv")
 	l2 := New(cfg)
 	membersOf(t, l2, "strconv")
-	// NOCACHE still runs `go env` for the key probe path? No — the
-	// cache is disabled before keying, so each Load is one `go list`.
-	if n := countCalls(t, countFile); n != 2 {
-		t.Fatalf("nocache ran go list %d times, want 2", n)
+	// The cache is disabled before keying, so each Load is one `go list`.
+	// The first also pays the shared `go env` probe that tells whether
+	// persisted GOFLAGS ask for mutating module resolution.
+	if n := countCalls(t, countFile); n != 3 {
+		t.Fatalf("nocache ran gobin %d times, want 3 (env+two lists)", n)
 	}
 }
 
