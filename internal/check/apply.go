@@ -2072,15 +2072,16 @@ type pendingApply struct {
 // deferredGoFuncArg is the surface form and lexical checking context
 // of a `Go.funcN` conversion deferred behind a pending application.
 // Replay runs after the enclosing fn/lambda boundary was torn down,
-// so the capture mirrors assignTarget: bounds, go-depth, test mode
-// and the rigid-variable scope all belong to the argument's written
-// position.
+// so the capture mirrors assignTarget: bounds, go-depth, test and
+// test-helper modes, and the rigid-variable scope all belong to the
+// argument's written position.
 type deferredGoFuncArg struct {
-	syn     *syntax.Apply
-	bounds  []boundary
-	goDepth int
-	inTest  bool
-	tscope  *tscope
+	syn          *syntax.Apply
+	bounds       []boundary
+	goDepth      int
+	inTest       bool
+	inTestHelper bool
+	tscope       *tscope
 }
 
 // useMarker marks a provisional marker as consumed — it reached a
@@ -2144,7 +2145,8 @@ func (c *checker) provisionalArg(e syntax.Expr, pa *pendingApply) Expr {
 			}
 			pa.goFuncs[ph] = &deferredGoFuncArg{
 				syn: av, bounds: append([]boundary{}, c.bounds...),
-				goDepth: c.goDepth, inTest: c.inTest, tscope: c.curTScope,
+				goDepth: c.goDepth, inTest: c.inTest, inTestHelper: c.inTestHelper,
+				tscope: c.curTScope,
 			}
 			return ph
 		}
@@ -2215,10 +2217,13 @@ func (c *checker) deferredGoFuncConversion(e *syntax.Apply) bool {
 // itself; returning its result directly keeps the produced conversion
 // node (and its seeded lambda) as the single canonical copy.
 func (c *checker) checkDeferredGoFuncArg(d *deferredGoFuncArg, want types.Type) Expr {
-	savedBounds, savedDepth, savedTest, savedScope := c.bounds, c.goDepth, c.inTest, c.curTScope
-	c.bounds, c.goDepth, c.inTest, c.curTScope = d.bounds, d.goDepth, d.inTest, d.tscope
+	savedBounds, savedDepth := c.bounds, c.goDepth
+	savedTest, savedTestHelper, savedScope := c.inTest, c.inTestHelper, c.curTScope
+	c.bounds, c.goDepth = d.bounds, d.goDepth
+	c.inTest, c.inTestHelper, c.curTScope = d.inTest, d.inTestHelper, d.tscope
 	out := c.checkExpr(d.syn, want)
-	c.bounds, c.goDepth, c.inTest, c.curTScope = savedBounds, savedDepth, savedTest, savedScope
+	c.bounds, c.goDepth = savedBounds, savedDepth
+	c.inTest, c.inTestHelper, c.curTScope = savedTest, savedTestHelper, savedScope
 	return out
 }
 
