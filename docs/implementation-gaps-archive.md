@@ -2166,3 +2166,12 @@
 
 - [x] **stdlibの`@extern`高階関数の`.gomi`に`noescape`注釈漏れがある**: `List.map` / `List.filter` / `cmp.sort_by`はhandwritten Go実装がcallbackを保持しないように見えるがdirectiveがなく、Scope内の利用がE0419になる。同様の`List.sort_by`や`filter_map`には注釈がある（[監査](sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)、[interface](../stdlib/list/list.gomi)、[interface](../stdlib/cmp/cmp.gomi)）
   - 解消: 3件のhandwritten implementationがcallbackを返却後に保持しないことを確認し、`//gom:noescape ... 0`を`.gomi`へ追加した（[検証](sketch/2026-12-31-wave116-lane-e-stdlib-noescape-verify.md)）
+
+- [x] **`@method` resultの`Int`/`Uint`→`int`/`uint` narrowingの意味論がspecにない**: specは`Int`/`Uint`を64-bitとし、method boundaryではroot `Int`→`int` / `Uint`→`uint`とするが、generated result conversion `int(v)` / `uint(v)`が32-bit targetで値を変えうること、およびそれを許す意味論なのかは書かれていない。正しい側（許容して明記、`Go.Int`系へ寄せる、32-bitで拒否等）は未決定（[audit](sketch/ja/2026-12-31-consistency-confidence-audit.md)、[spec](spec.md)、[codegen](../internal/codegen/decl.go)）
+  - 解消: 現行写像を維持し、result conversionがtarget width依存のGo conversionであることをspecへ明記した（[decision](decisions/2027-01-01-method-int-width-result.md)、[検証](sketch/2027-01-01-wave117-lane-b-method-int-width-verify.md)）
+
+- [x] **deferred member applicationで`Go.funcN` inline lambdaの期待型seedが効かない**: 直接呼び出しでは`runner.New ().Do (Go.func1 (fn n -> ()))`が通るが、`fn x -> x.Do (...)`を後から`runner.New ()`へ適用する形ではE0510/E0407になる（[監査](sketch/ja/2026-12-31-go-boundary-consistency-audit.md)、[spec](spec.md)、[実装](../internal/check/apply.go)）
+  - 解消: 直接の`Go.funcN` inline lambda conversionをreplayまで遅らせ、settled signatureの期待型でcheckし直すようにした（[decision](decisions/2027-01-01-deferred-gofunc-seed.md)、[検証](sketch/2027-01-01-wave117-lane-a-deferred-seed-verify.md)）
+
+- [x] **temporary receiverへのpointer method呼び出しの意味がGoとずれる**: `counter.New ().Inc ()`がtemporary変数経由でcompile成功しmutationが捨てられる。`internal/goimport/method.go`の「generated Go compile errorになる」というコメントとも実態が合わない（[監査](sketch/ja/2026-12-31-go-boundary-consistency-audit.md)、[実装](../internal/goimport/method.go)）
+  - 解消: 現行のtemporary semanticsを維持し、Unit-result pointer methodをtemporary receiverへ呼ぶ形をW0503で警告するようにした。stale commentも実態へ更新（[decision](decisions/2027-01-01-temp-receiver-pointer-method.md)、[検証](sketch/2027-01-01-wave117-lane-c-temp-receiver-verify.md)）

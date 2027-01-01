@@ -210,7 +210,11 @@ podhmo は lane PR 群を先に merge してよい。wave の完了は lane PR
     round の主な蓄積
   - 後片付け: decisions/error-codes/guide/TODO archive/索引/main CI の
     確認結果。なければ「なし」と書く
-  - 次への申し送り
+  - 次への申し送り: 次の実装者・採否者へ必要な技術的な注意、設計
+    境界、残件の証拠や優先順位を書く。merge/CI確認、closeout merge、
+    PR操作、session continuation、採否済み実行順のような手続き状態は
+    ここへ書かない。それらは先頭のmerge/CI状態、後片付け、または
+    この文書の手順で扱う
 
   必要に応じて:
 
