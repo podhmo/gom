@@ -24,6 +24,7 @@
 
 ### compiler
 
+- [ ] **GOMRUN-FILE-INPUT-1 `gom run`のfile input / probe UXをdecisionする**（依存: なし、wave121 lane Bとして採択）: compile対象fileとgenerated `.go`をsource隣へ書いてdirectory全体をlinkするunitのずれについて、directory-firstのdocs/診断で済ませるか、file inputをsibling expansionまたはrejectへ寄せるか、file-list linkを別途設計するかをdecisionする。generated artifact publish model、scratch module、module-local dependency expansion自体は変えない（[prompts](docs/sketch/2027-01-01-wave121-prompts.md)、[open question](docs/open-questions.md)）
 
 ### examples
 
@@ -51,4 +52,4 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
-- [ ] **EMACS-TREESIT-INDENT-CALL-CONTINUATION-1 Emacs tree-sitter indentationでcall continuationのindentが消える既存bugを直す**（依存: なし）: Emacs 31.1 + tree-sitter runtime 0.25.10で`gom-mode-treesit-active`がpassする環境では、`gom-mode-indent-formatted-files`が`testdata/fmt/match_complex_scrutinee.out.gom` line 10でred。期待`"  parser_state) {"`に対し`indent-region`後は`"parser_state) {"`。regexp fallbackのwave120 lane Aとは別bug（[検証](docs/sketch/2027-01-01-emacs31-gom-mode-verify.md)）
+- [ ] **EMACS-TREESIT-INDENT-CALL-CONTINUATION-1 Emacs tree-sitter indentationでcall continuationのindentが消える既存bugを直す**（依存: なし、wave121 lane Aとして採択）: Emacs 31.1 + tree-sitter runtime 0.25.10で`gom-mode-treesit-active`がpassする環境では、`gom-mode-indent-formatted-files`が`testdata/fmt/match_complex_scrutinee.out.gom` line 10でred。期待`"  parser_state) {"`に対し`indent-region`後は`"parser_state) {"`。regexp fallbackのwave120 lane Aとは別bug（[検証](docs/sketch/2027-01-01-emacs31-gom-mode-verify.md)）
