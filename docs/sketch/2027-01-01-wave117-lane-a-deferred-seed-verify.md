@@ -71,6 +71,17 @@ go test -race ./internal/check ./internal/build -run 'TestSpec/(ok_go_func_defer
 
 結果: pass。
 
+## review follow-up — test helper context復元
+
+Devin Reviewで、deferred `Go.funcN` conversionのreplayが`inTest`だけを復元し`inTestHelper`を落とすため、`@test fn`内ではdirect callなら通る`assert` / `assert_eq`がE0803になることが指摘された。同じcapture patternを使うdeferred field assignment RHS（`assignTarget`）にも同じ穴があった。
+
+red-firstとして次の2 caseをfixtureへ追加し、両方ともE0803で失敗することを確認した。
+
+- `ok_go_func_deferred_seed.gom`: `x.Do (Go.func1 (fn n -> assert_eq n n))`を`@test fn`内のdeferred member applicationで呼ぶ
+- `ok_ptr_meta_defer_rhs.gom`: deferred field assignment RHSの`Go.func1` inline lambda内で`assert_eq`を使う
+
+修正では`deferredGoFuncArg`と`assignTarget`の両方へ`inTestHelper`をcapture / restoreするbitを追加した。修正後、対象2 fixtureとfull verificationはpassする。
+
 ## 残る制限・scope外
 
 - `Go.funcN`の逆方向propagation、callback result propagation、general constraint inferenceは入れていない
