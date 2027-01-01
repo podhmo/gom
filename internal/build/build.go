@@ -11,6 +11,7 @@ import (
 	"github.com/podhmo/gom/internal/codegen"
 	"github.com/podhmo/gom/internal/core"
 	"github.com/podhmo/gom/internal/diag"
+	"github.com/podhmo/gom/internal/gomdirective"
 	"github.com/podhmo/gom/internal/lower"
 	"github.com/podhmo/gom/internal/pattern"
 	"github.com/podhmo/gom/internal/resolve"
@@ -220,7 +221,7 @@ func Compile(in Input, opts *Options) (*Result, error) {
 		return r, nil
 	}
 	if !o.IgnoreUnknownDirectives {
-		udiags := validateGomDirectives(in.Src, in.Path, r.Interface, f)
+		udiags := gomdirective.Validate(in.Src, in.Path, r.Interface, f)
 		udiags = diag.DemoteAllowed(udiags, allows)
 		r.Diagnostics = append(r.Diagnostics, udiags...)
 	}
@@ -665,7 +666,7 @@ func CompileFiles(ins []Input, opts *Options) ([]*Result, error) {
 	}
 	if !o.IgnoreUnknownDirectives {
 		for k, f := range files {
-			udiags := validateGomDirectives(ins[impl[k]].Src, ins[impl[k]].Path, false, f)
+			udiags := gomdirective.Validate(ins[impl[k]].Src, ins[impl[k]].Path, false, f)
 			udiags = diag.DemoteAllowed(udiags, allows)
 			results[impl[k]].Diagnostics = append(results[impl[k]].Diagnostics, udiags...)
 		}

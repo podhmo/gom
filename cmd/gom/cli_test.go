@@ -6016,12 +6016,12 @@ fn keep (f: Unit -> Unit) -> Unit
 	}
 
 	// Make the next regeneration observable: a correct run drops the
-	// unknown-member directive, while a successful no-op would leave it.
+	// plain comment marker, while a successful no-op would leave it.
 	b, err = os.ReadFile(outPath)
 	if err != nil {
 		t.Fatalf("read alternate before symlink run: %v", err)
 	}
-	seeded := strings.Replace(string(b), "//gom:noescape keep 0", "//gom:noescape ghost 0\n//gom:noescape keep 0", 1)
+	seeded := strings.Replace(string(b), "//gom:noescape keep 0", "// regeneration marker\n//gom:noescape keep 0", 1)
 	if err := os.WriteFile(outPath, []byte(seeded), 0o666); err != nil {
 		t.Fatalf("mark alternate before symlink run: %v", err)
 	}
@@ -6038,7 +6038,7 @@ fn keep (f: Unit -> Unit) -> Unit
 	if err != nil {
 		t.Fatalf("symlinked output not written: %v", err)
 	}
-	if strings.Contains(string(b), "//gom:noescape ghost") {
+	if strings.Contains(string(b), "// regeneration marker") {
 		t.Errorf("symlinked run did not regenerate the draft:\n%s", b)
 	}
 	if !strings.Contains(string(b), "//gom:noescape keep 0\nfn keep") {
@@ -6617,6 +6617,60 @@ fn (h: Handler) serve_http (w: Int) -> Unit
 	}
 	if strings.Contains(string(b), "//gom:role-method") {
 		t.Errorf("draft inherited role-method across a package boundary:\n%s", b)
+	}
+}
+
+func TestInfoPreservesMalformedKnownDirective(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Handler = { tag: String }
+
+@method
+fn (h: Handler) fire () -> Unit = ()
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:allow W0004
+//gom:noescape fire nope
+
+type Handler = { tag: String }
+
+//gom:role-method fir as fmt.Stringer or a similar role
+@method
+fn (h: Handler) fire () -> Unit
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"W0011"`) || !strings.Contains(errout, `"guard":"fir"`) {
+		t.Errorf("gom info seed did not warn about role-method guard drift: %q", errout)
+	}
+	if !strings.Contains(errout, `"code":"W0009"`) || !strings.Contains(errout, `"directive":"allow"`) {
+		t.Errorf("gom info seed did not warn about a wrong-kind directive: %q", errout)
+	}
+	if !strings.Contains(errout, `"code":"W0010"`) || !strings.Contains(errout, `"directive":"noescape"`) {
+		t.Errorf("gom info seed did not warn about a malformed noescape payload: %q", errout)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	text := string(b)
+	if !strings.Contains(text, "//gom:noescape fire nope") {
+		t.Errorf("regenerated draft dropped a detached malformed noescape directive:\n%s", text)
+	}
+	directive := strings.Index(text, "//gom:role-method fir as fmt.Stringer or a similar role")
+	method := strings.Index(text, "@method")
+	if directive < 0 || method < 0 || directive > method {
+		t.Errorf("regenerated draft dropped a malformed role-method directive:\n%s", text)
+	}
+	if strings.Contains(text, "//gom:allow W0004") {
+		t.Errorf("regenerated draft preserved a .gom-only directive in the interface:\n%s", text)
 	}
 }
 

@@ -1,4 +1,4 @@
-package build
+package gomdirective
 
 import (
 	"fmt"
@@ -30,15 +30,13 @@ type gomDirectiveTarget struct {
 	anchor int
 }
 
-// validateGomDirectives checks the placement and payloads of known
-// `//gom:` directives after a clean parse. ScanGomDirectives is
-// deliberately lexical so malformed metadata never affects parsing;
-// this pass is the fail-safe counterpart for metadata that would
-// otherwise be dropped silently. External interface compilation sets
-// IgnoreUnknownDirectives and skips this pass as well: forward-
-// compatibility silence applies to dependency metadata, while main-
-// module files receive the warnings.
-func validateGomDirectives(src []byte, path string, interfaceFile bool, f *syntax.File) diag.List {
+// Validate checks the placement and payloads of known `//gom:`
+// directives after a clean parse. ScanGomDirectives is deliberately
+// lexical so malformed metadata never affects parsing; this pass is the
+// shared metadata diagnostic oracle used by compilation and interface
+// regeneration. It only reports diagnostics: callers decide whether a
+// broken line is ignored, preserved, or rejected.
+func Validate(src []byte, path string, interfaceFile bool, f *syntax.File) diag.List {
 	var out diag.List
 	attached := attachedGomDirectiveTargets(src, f)
 	li := diag.NewLineIndex(src)

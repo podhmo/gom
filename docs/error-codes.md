@@ -273,7 +273,10 @@ source directive in a .gomi, a Go-shim directive in Gom source, a detached
 comment, or a directive above the wrong kind of declaration. The compiler
 does not guess the intended attachment because interface metadata can change
 visibility, escape analysis, or type interpretation. Move the directive to
-the file kind and declaration it belongs to, or remove it.
+the file kind and declaration it belongs to, or remove it. Positive-only
+interface regeneration preserves a detached or wrong-target interface
+directive verbatim for repair; a wrong-file-kind directive is not interface
+metadata and is not preserved.
 
 ```gom
 //gom:noescape helper 0
@@ -287,9 +290,10 @@ fn helper (f: Int -> Int) -> Int = f 1   // noescape belongs in .gomi
 A known interface directive has a payload this toolchain cannot use:
 missing fields, a non-numeric or negative parameter index, the wrong number
 of fields, or a guard name that does not match the declaration it rides on.
-The malformed line is ignored rather than interpreted approximately. Fix the
-payload or regenerate the interface. In a handwritten adjustment, keep the
-guard name identical to the following declaration.
+The malformed line is ignored rather than interpreted approximately, but
+positive-only interface regeneration preserves it verbatim for repair. Fix
+the payload or remove the line. In a handwritten adjustment, keep the guard
+name identical to the following declaration.
 
 ```gom
 //gom:noescape twice nope
@@ -305,8 +309,8 @@ claim: the named package-level function is hidden and exposed only through
 its receiver's method set. It is therefore guarded. The claim is unusable
 when it has no name, rides on a declaration that is not @method, or names a
 different function than the following declaration. Fix the spelling or the
-placement; otherwise regeneration can silently invert the intended package
-visibility.
+placement. Positive-only regeneration preserves the malformed claim verbatim,
+but does not apply its intended package visibility until the claim is fixed.
 
 ```gom
 //gom:role-method fir

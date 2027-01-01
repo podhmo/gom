@@ -10,6 +10,7 @@ import (
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/diag"
 	"github.com/podhmo/gom/internal/format"
+	"github.com/podhmo/gom/internal/gomdirective"
 	"github.com/podhmo/gom/internal/resolve"
 	"github.com/podhmo/gom/internal/syntax"
 	"github.com/podhmo/gom/internal/types"
@@ -125,7 +126,7 @@ func draftWithPriorSurfaceMode(srcs []Source, prior []byte, priorSurface *Packag
 	d.notaint = ScanNotaint(prior)
 	d.roleMethods = ScanRoleMethod(prior)
 	d.priorSigs, d.priorPkg = priorSigTexts(prior)
-	d.unknownTop, d.unknownMember = scanUnknownDirectives(prior)
+	d.unknownTop, d.unknownMember = scanPreservedDirectives(prior)
 	d.priorMembers = priorMemberNames(prior)
 	d.priorOffsets = priorMemberOffsets(prior)
 	d.priorDecls = priorPublicDeclTexts(prior)
@@ -1067,23 +1068,28 @@ func (d *drafter) fnDecl(name string, td *check.FnDecl) string {
 	return sb.String()
 }
 
-// scanUnknownDirectives collects unknown `//gom:` directive lines from
-// a prior interface for forward-compatible regeneration. Directives in
-// a contiguous comment/attribute run directly above a declaration are
-// carried with that member; all others are carried as a top-level block.
-// The compiler cannot know an unknown directive's attachment rules, so
-// this is deliberately positional preservation rather than semantics.
-func scanUnknownDirectives(src []byte) ([]string, map[string][]string) {
+// scanPreservedDirectives collects directive lines regeneration cannot
+// reinterpret but must not erase. Unknown directives are forward-compatible
+// metadata. Known directives enter only when interface metadata validation
+// reports their payload, guard, attachment, or target declaration as broken;
+// wrong-file-kind directives are still dropped because they cannot be
+// interface metadata at all. Directives in a contiguous comment/attribute run
+// directly above a declaration are carried with that member; all others are
+// carried as a top-level block. The compiler cannot know an unknown or
+// malformed directive's intended attachment, so this is deliberately
+// positional preservation rather than semantics.
+func scanPreservedDirectives(src []byte) ([]string, map[string][]string) {
 	if len(src) == 0 {
 		return nil, nil
 	}
-	var unknown []diag.GomDirective
+	malformed := malformedInterfaceDirectiveOffsets(src)
+	var preserved []diag.GomDirective
 	for _, gd := range diag.ScanGomDirectives(src, "<prior>.gomi") {
-		if diag.UnknownGomDirectiveHead(gd.Head) {
-			unknown = append(unknown, gd)
+		if diag.UnknownGomDirectiveHead(gd.Head) || malformed[gd.Span.Start] {
+			preserved = append(preserved, gd)
 		}
 	}
-	if len(unknown) == 0 {
+	if len(preserved) == 0 {
 		return nil, nil
 	}
 
@@ -1122,7 +1128,7 @@ func scanUnknownDirectives(src []byte) ([]string, map[string][]string) {
 	li := diag.NewLineIndex(src)
 	var top []string
 	byMember := map[string][]string{}
-	for _, gd := range unknown {
+	for _, gd := range preserved {
 		member := ""
 		line := li.Pos(gd.Span.Start).Line + 1
 		for line <= len(lines) {
@@ -1144,6 +1150,34 @@ func scanUnknownDirectives(src []byte) ([]string, map[string][]string) {
 		}
 	}
 	return top, byMember
+}
+
+// malformedInterfaceDirectiveOffsets marks known directive lines that
+// interface metadata validation diagnosed as malformed in their interface
+// role. W0009 covers both wrong-file-kind lines and broken attachment; only
+// the latter preserve, since a `.gom`-only or Go-shim directive can never
+// become meaningful interface metadata by being carried forward.
+func malformedInterfaceDirectiveOffsets(src []byte) map[int]bool {
+	f, diags := syntax.ParseInterface(src, "<prior>.gomi")
+	if f == nil || diags.HasError() {
+		return nil
+	}
+	var out map[int]bool
+	for _, d := range gomdirective.Validate(src, "<prior>.gomi", true, f) {
+		keep := d.Code == "W0010" || d.Code == "W0011"
+		if d.Code == "W0009" {
+			_, wrongFileKind := d.Data["file_kind"]
+			keep = !wrongFileKind
+		}
+		if !keep {
+			continue
+		}
+		if out == nil {
+			out = map[int]bool{}
+		}
+		out[d.Span.Start] = true
+	}
+	return out
 }
 
 // priorSigTexts extracts the normalized declaration text of each
