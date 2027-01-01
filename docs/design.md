@@ -244,7 +244,7 @@ gom/
 ├── spec/             ツールチェーンの暗黙状態機械を写した Quint モデル（`buildcache.qnt`）
 ├── bench/            生成コード対手書き Go のローカル比較ベンチマーク（`scripts/bench-generated.sh` で再生成計測、`scripts/bench-ratio.py` で比率算出。CI 閾値判定なし — [decision](decisions/2026-11-29-generated-code-bench-pairs.md)）
 ├── stdlib/           Gom 実装の標準ライブラリ（list, option, result, cmp, str）。各パッケージは公開面 .gomi・Gom 実装 .gom・コミット済み生成物 .go を持ち、テスト宣言があるパッケージは生成物の internal test ファイルもコミットする。`.gomi`へ載せない実装helperはgenerated Goでもunexportedになり、公開surface migrationは個別decisionへ記録する（[stdlib surface labels](decisions/2027-01-01-stdlib-surface-labels.md)）。手書きの Go 表現・裏付け・bench/boundary test も対象パッケージ内に置く（[decision](decisions/2026-11-05-generated-code-benchmark-harness.md)）
-├── editor/           エディタ連携（Emacs モード、tree-sitter HTML 出力）
+├── editor/           エディタ連携（Emacs モード、tree-sitter HTML 出力。Emacs側は`gom check` Flymakeと`gom surface` read-only browserを持つ）
 ├── tree-sitter-gom/  tree-sitter 文法と共有 highlight query
 ├── examples/         実用ユースケース（gist-cli / linkcheck / rgrep — §7）および公開ライブラリ/利用側/生成物配置の参照構成 `module-layout`（[decision](decisions/2026-12-02-v010-project-template-and-module-layout.md)）
 ├── tutorial/         実行可能チュートリアル（§7）。`tutorial/_site/` は非コミット、公開 Pages は main 由来の latest-only 構成（[decision](decisions/2026-12-02-public-docs-latest-only.md)）

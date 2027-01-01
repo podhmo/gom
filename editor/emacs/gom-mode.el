@@ -34,6 +34,7 @@
 ;;   - imenu for fn / type / let / test / extern items
 ;;   - `gom-format-buffer' (gom fmt -)
 ;;   - Flymake backend `gom-flymake' (gom check DIR)
+;;   - read-only surface browser `gom-surface' (gom surface DIR)
 ;;
 ;; Usage:
 ;;   (add-to-list 'load-path "/path/to/gom/editor/emacs")
@@ -44,6 +45,8 @@
 
 (require 'json)
 (require 'flymake)
+(require 'subr-x)
+(require 'tabulated-list)
 (require 'treesit nil t)
 
 (defgroup gom nil
@@ -821,6 +824,197 @@ REPORT-FN is Flymake's callback."
                                     (format "gom check exited with %d"
                                             (process-exit-status p)))))
                      (kill-buffer out)))))))))))
+
+
+;;; Surface inventory browser
+
+(defun gom--read-json-object (text)
+  "Parse TEXT as one JSON object into alists."
+  (let ((json-object-type 'alist)
+        (json-array-type 'list))
+    (json-read-from-string text)))
+
+(defun gom--surface-nested (obj &rest keys)
+  "Return the nested alist value at KEYS in OBJ, or nil."
+  (let ((cur obj))
+    (dolist (key keys cur)
+      (setq cur (and (listp cur) (alist-get key cur))))))
+
+(defun gom--surface-error-summary (errfile code)
+  "Return a concise error summary from ERRFILE and exit CODE."
+  (with-temp-buffer
+    (insert-file-contents errfile)
+    (goto-char (point-min))
+    (let ((diags (gom--read-json-lines))
+          message)
+      (dolist (obj diags)
+        (when (and (not message)
+                   (equal (alist-get 'kind obj) "diagnostic"))
+          (setq message (alist-get 'message obj))))
+      (or message
+          (let ((text (string-trim (buffer-string))))
+            (if (string-empty-p text)
+                (format "exit %d" code)
+              (concat (car (split-string text "\n"))
+                      (format " (exit %d)" code))))))))
+
+(defun gom--surface-inventory (dir)
+  "Return the `gom.surface.v1' inventory alist for DIR.
+Signal `user-error' when `gom surface' fails."
+  (unless (executable-find gom-command)
+    (user-error "%s executable not found in PATH" gom-command))
+  (let ((out (generate-new-buffer " *gom-surface-output*"))
+        (err (make-temp-file "gom-surface-error-")))
+    (unwind-protect
+        (let ((code (call-process gom-command nil (list out err) nil
+                                  "surface" (expand-file-name dir))))
+          (unless (zerop code)
+            (user-error "gom surface failed: %s"
+                        (gom--surface-error-summary err code)))
+          (with-current-buffer out
+            (gom--read-json-object (buffer-string))))
+      (kill-buffer out)
+      (delete-file err))))
+
+(defun gom--surface-row-name (row)
+  "Return a compact semantic name for inventory ROW."
+  (let ((kind (alist-get 'kind row))
+        (gom (alist-get 'gom row))
+        (owner (gom--surface-nested row 'owner 'gom))
+        (variant (gom--surface-nested row 'variant 'gom)))
+    (cond
+     ((and (equal kind "record_field") owner gom)
+      (concat owner "." gom))
+     ((and (equal kind "variant_payload") owner variant gom)
+      (concat owner "." variant "." gom))
+     ((stringp gom) gom)
+     ((stringp (gom--surface-nested row 'go 'name))
+      (gom--surface-nested row 'go 'name))
+     (t "-"))))
+
+(defun gom--surface-row-visibility (row)
+  "Return the visibility or access summary of ROW."
+  (let ((visibility (alist-get 'visibility row))
+        (gomi (alist-get 'gomi row))
+        (access (alist-get 'access row))
+        (role (alist-get 'role row)))
+    (cond
+     ((stringp visibility) visibility)
+     (gomi (concat (or (alist-get 'function gomi) "-")
+                   "/"
+                   (or (alist-get 'method_contract gomi) "-")))
+     ((stringp access) access)
+     ((stringp role) role)
+     (t "-"))))
+
+(defun gom--surface-row-go (row)
+  "Return the generated Go facet summary of ROW."
+  (let ((simple (gom--surface-nested row 'go 'name))
+        (fun (gom--surface-nested row 'go 'package_function 'name))
+        (method (gom--surface-nested row 'go 'method 'name))
+        (receiver (gom--surface-nested row 'go 'method 'receiver)))
+    (cond
+     ((and fun method receiver)
+      (concat fun " / " receiver "." method))
+     ((and fun method) (concat fun " / " method))
+     ((stringp simple) simple)
+     ((stringp fun) fun)
+     ((stringp method) method)
+     (t "-"))))
+
+(defun gom--surface-row-logical (row)
+  "Return the Gom logical surface summary of ROW."
+  (let ((type (gom--surface-nested row 'logical 'type))
+        (params (gom--surface-nested row 'logical 'type_params)))
+    (cond
+     ((stringp type) type)
+     (params (concat "type_params=" (mapconcat #'identity params ",")))
+     (t ""))))
+
+(defun gom--surface-entries (inventory)
+  "Return `tabulated-list-mode' entries for a surface INVENTORY."
+  (let ((index 0)
+        entries)
+    (dolist (row (alist-get 'rows inventory))
+      (push (list index
+                  (vector (or (alist-get 'kind row) "-")
+                          (gom--surface-row-name row)
+                          (gom--surface-row-visibility row)
+                          (gom--surface-row-go row)
+                          (gom--surface-row-logical row)
+                          (or (alist-get 'file row) "")))
+            entries)
+      (setq index (1+ index)))
+    (nreverse entries)))
+
+(defvar-local gom-surface--directory nil
+  "Directory whose surface inventory this buffer displays.")
+
+;;;###autoload
+(define-derived-mode gom-surface-mode tabulated-list-mode "Gom-Surface"
+  "Read-only browser for a `gom surface' inventory."
+  (setq tabulated-list-format
+        [("Kind" 18 t)
+         ("Name" 30 t)
+         ("Visibility" 22 t)
+         ("Go" 30 t)
+         ("Logical" 40 t)
+         ("File" 16 t)])
+  (setq tabulated-list-padding 2)
+  (tabulated-list-init-header)
+  (local-set-key (kbd "g") #'gom-surface-refresh)
+  (local-set-key (kbd "RET") #'gom-surface-describe-row))
+
+(defun gom--surface-render (inventory dir)
+  "Render INVENTORY for DIR in a `gom-surface-mode' buffer."
+  (let* ((package (or (gom--surface-nested inventory 'package 'name) "surface"))
+         (buf (get-buffer-create (format "*gom surface: %s*" package))))
+    (with-current-buffer buf
+      (gom-surface-mode)
+      (setq gom-surface--directory dir)
+      (setq tabulated-list-entries (gom--surface-entries inventory))
+      (tabulated-list-print)
+      (goto-char (point-min)))
+    buf))
+
+
+(defun gom-surface-describe-row ()
+  "Show the full current surface row in the echo area.
+This keeps long logical signatures readable even when the tabulated
+column truncates them."
+  (interactive)
+  (let ((entry (tabulated-list-get-entry)))
+    (unless entry
+      (user-error "no surface row at point"))
+    (message "%s %s | visibility: %s | Go: %s | logical: %s | file: %s"
+             (aref entry 0) (aref entry 1) (aref entry 2)
+             (aref entry 3) (aref entry 4) (aref entry 5))))
+
+(defun gom-surface-refresh ()
+  "Re-run `gom surface' for the current surface buffer."
+  (interactive)
+  (unless (derived-mode-p 'gom-surface-mode)
+    (user-error "not a gom surface buffer"))
+  (unless gom-surface--directory
+    (user-error "surface buffer has no directory"))
+  (setq tabulated-list-entries
+        (gom--surface-entries
+         (gom--surface-inventory gom-surface--directory)))
+  (tabulated-list-print t)
+  (message "gom surface: refreshed"))
+
+;;;###autoload
+(defun gom-surface (&optional dir)
+  "Open a read-only browser for the package surface inventory of DIR.
+Without DIR, use the current buffer's directory.  With a prefix
+argument, prompt for the directory.  The command is read-only: it does
+not write generated Go files or .gomi files."
+  (interactive
+   (list (when current-prefix-arg
+           (read-directory-name "gom surface directory: " nil nil t))))
+  (let* ((dir (expand-file-name (or dir default-directory)))
+         (inventory (gom--surface-inventory dir)))
+    (pop-to-buffer (gom--surface-render inventory dir))))
 
 ;;; Major mode
 

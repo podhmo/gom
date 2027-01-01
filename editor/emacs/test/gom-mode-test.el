@@ -242,6 +242,58 @@ always exercised (see `make test-regex')."
       (kill-buffer src)
       (delete-file script))))
 
+
+;;; Surface inventory browser
+
+(ert-deftest gom-mode-surface-entries ()
+  "Inventory rows become readable tabulated surface entries."
+  (let* ((inventory
+          (gom--read-json-object
+           (concat "{\"schema\":\"gom.surface.v1\",\"package\":{\"name\":\"p\",\"files\":[\"p.gom\"]},\"rows\":["
+           "{\"kind\":\"member\",\"gom\":\"fold\",\"file\":\"p.gom\",\"visibility\":\"positive\",\"member_kind\":\"function\",\"go\":{\"name\":\"Fold\",\"exported\":true},\"logical\":{\"type\":\"b -> ~acc: a -> b\"}},"
+           "{\"kind\":\"method_impl\",\"gom\":\"describe\",\"file\":\"p.gom\",\"gomi\":{\"function\":\"hidden\",\"method_contract\":\"role-method\"},\"go\":{\"package_function\":{\"name\":\"Describe\",\"exported\":true},\"method\":{\"name\":\"Describe\",\"exported\":true,\"receiver\":\"Public\"}},\"logical\":{\"type\":\"Public -> Unit -> String\"}},"
+           "{\"kind\":\"record_field\",\"gom\":\"name\",\"file\":\"p.gom\",\"access\":\"field\",\"owner\":{\"gom\":\"Public\",\"go\":\"Public\",\"exported\":true},\"go\":{\"name\":\"Name\",\"exported\":true},\"logical\":{\"type\":\"String\"}}"
+           "]}")))
+         (entries (gom--surface-entries inventory)))
+    (should (= (length entries) 3))
+    (let ((fold (nth 1 (car entries)))
+          (describe (nth 1 (cadr entries)))
+          (field (nth 1 (caddr entries))))
+      (should (equal (aref fold 0) "member"))
+      (should (equal (aref fold 1) "fold"))
+      (should (equal (aref fold 2) "positive"))
+      (should (equal (aref fold 3) "Fold"))
+      (should (equal (aref fold 4) "b -> ~acc: a -> b"))
+      (should (equal (aref describe 2) "hidden/role-method"))
+      (should (equal (aref describe 3) "Describe / Public.Describe"))
+      (should (equal (aref field 1) "Public.name")))))
+
+(ert-deftest gom-mode-surface-render-buffer ()
+  "The surface browser is a read-only tabulated buffer."
+  (let* ((inventory
+          (gom--read-json-object
+           "{\"schema\":\"gom.surface.v1\",\"package\":{\"name\":\"p\",\"files\":[\"p.gom\"]},\"rows\":[{\"kind\":\"member\",\"gom\":\"fold\",\"visibility\":\"positive\",\"go\":{\"name\":\"Fold\"},\"logical\":{\"type\":\"Int -> ~acc: Int -> Int\"}}]}"))
+         (buf (gom--surface-render inventory "/tmp/p")))
+    (unwind-protect
+        (with-current-buffer buf
+          (should (derived-mode-p 'gom-surface-mode))
+          (should buffer-read-only)
+          (should (equal gom-surface--directory "/tmp/p"))
+          (goto-char (point-min))
+          (should (string-match-p "logical: Int -> ~acc: Int -> Int"
+                                  (gom-surface-describe-row)))
+          (should (search-forward "Int -> ~acc: Int -> Int" nil t)))
+      (kill-buffer buf))))
+
+(ert-deftest gom-mode-surface-live ()
+  "Parse the real `gom surface' output when gom is installed."
+  (skip-unless (executable-find gom-command))
+  (let* ((dir (expand-file-name "testdata/surfacematrix" gom-mode-test--repo-root))
+         (inventory (gom--surface-inventory dir)))
+    (should (equal (alist-get 'schema inventory) "gom.surface.v1"))
+    (should (equal (gom--surface-nested inventory 'package 'name) "surface"))
+    (should (gom--surface-entries inventory))))
+
 ;;; Formatting
 
 (ert-deftest gom-mode-format-buffer ()
