@@ -2083,6 +2083,22 @@ fn (s: Shooter) fire (n: Int64) -> Int64   // guard must be "fire"`,
 	},
 
 	{
+		Code:     "W0012",
+		Severity: SeverityWarning,
+		Title:    "legacy positional stdlib call can use migrated labels",
+		Phase:    PhaseDriver,
+		Spec:     "12",
+		Explanation: `"gom fix -migration=stdlib-labels" uses this code on its
+applied messages when it rewrites a simple positional call to one of the
+stdlib functions whose public signature gained labels. The rewrite is
+derived from the resolved callee identity, not from the spelling of the
+source text, so local shadowing is not rewritten. The migration mode is
+opt-in and finite; this warning is not part of a normal "gom check"
+stream.`,
+		Example: `let xs = List.append [1] [2]`,
+	},
+
+	{
 		Code:     "W0501",
 		Severity: SeverityWarning,
 		Title:    "Go call receives a copied List where mutation may be expected",

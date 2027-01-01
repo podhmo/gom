@@ -318,6 +318,22 @@ but does not apply its intended package visibility until the claim is fixed.
 fn (s: Shooter) fire (n: Int64) -> Int64   // guard must be "fire"
 ```
 
+### W0012 — legacy positional stdlib call can use migrated labels
+
+**Severity:** warning · **Phase:** driver · **Spec:** §12
+
+"gom fix -migration=stdlib-labels" uses this code on its
+applied messages when it rewrites a simple positional call to one of the
+stdlib functions whose public signature gained labels. The rewrite is
+derived from the resolved callee identity, not from the spelling of the
+source text, so local shadowing is not rewritten. The migration mode is
+opt-in and finite; this warning is not part of a normal "gom check"
+stream.
+
+```gom
+let xs = List.append [1] [2]
+```
+
 ## 01xx — Syntax
 
 ### E0101 — syntax error

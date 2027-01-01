@@ -1838,6 +1838,222 @@ fn f () -> Int = {
 	}
 }
 
+// TestFixStdlibLabelsMigration covers the finite opt-in rewrite set:
+// every wave118 stdlib label migration site, including a partial
+// application that explicitly supplied the legacy labeled position and
+// a short-name import alias. The rewritten file must typecheck under
+// the migrated signatures.
+func TestFixStdlibLabelsMigration(t *testing.T) {
+	t.Parallel()
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	src := `package main
+
+import "cmp"
+import "str"
+import l "list"
+
+fn slice_lo_hi (s: String) -> String = str.slice 1 2 s
+
+fn chained_slice (s: String) -> String = (str.slice 1 2) s
+
+let partial_slice = str.slice 1 2
+
+fn range_pairs () -> List Int = List.range 1 4
+
+fn total (xs: List Int) -> Int = xs |> List.fold (fn acc x -> acc + x) 0
+
+fn has_two (xs: List Int) -> Bool = xs |> cmp.member cmp.int_eq 2
+
+fn eq_pair () -> cmp.Eq (Int, Int) = cmp.pair_eq cmp.int_eq cmp.int_eq
+
+fn ord_pair () -> cmp.Ord (Int, Int) = cmp.pair_ord cmp.int_ord cmp.int_ord
+
+fn eq_result () -> cmp.Eq (Result Int String) = cmp.result_eq cmp.int_eq cmp.string_eq
+
+fn ord_result () -> cmp.Ord (Result Int String) = cmp.result_ord cmp.int_ord cmp.string_ord
+
+fn join (xs: List Int) (ys: List Int) -> List Int = List.append xs ys
+
+fn nested_join (xs: List Int) (ys: List Int) -> List Int = List.append (List.append xs ys) ys
+
+fn alias_join (xs: List Int) (ys: List Int) -> List Int = l.append xs ys
+
+fn main () -> Unit = ()
+`
+	dir := writeFiles(t, map[string]string{"go.mod": gomod, "m.gom": src})
+	p := filepath.Join(dir, "m.gom")
+
+	code, out, errout := invoke("fix", "-migration=stdlib-labels", p)
+	if code != 0 {
+		t.Fatalf("gom fix migration: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	applied := 0
+	for _, line := range jsonLines(t, out) {
+		if line["kind"] == "applied" {
+			applied++
+			if line["code"] != "W0012" {
+				t.Errorf("applied code = %v, want W0012", line["code"])
+			}
+		}
+	}
+	if applied != 14 {
+		t.Fatalf("applied migration fixes = %d, want 14; stream=%q", applied, out)
+	}
+
+	got, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `package main
+
+import "cmp"
+import "str"
+import l "list"
+
+fn slice_lo_hi (s: String) -> String = str.slice 1 ~hi: 2 s
+
+fn chained_slice (s: String) -> String = (str.slice 1 ~hi: 2) s
+
+let partial_slice = str.slice 1 ~hi: 2
+
+fn range_pairs () -> List Int = List.range 1 ~hi: 4
+
+fn total (xs: List Int) -> Int = xs |> List.fold (fn acc x -> acc + x) ~acc: 0
+
+fn has_two (xs: List Int) -> Bool = xs |> cmp.member cmp.int_eq ~x: 2
+
+fn eq_pair () -> cmp.Eq (Int, Int) = cmp.pair_eq cmp.int_eq ~eb: cmp.int_eq
+
+fn ord_pair () -> cmp.Ord (Int, Int) = cmp.pair_ord cmp.int_ord ~ob: cmp.int_ord
+
+fn eq_result () -> cmp.Eq (Result Int String) = cmp.result_eq cmp.int_eq ~ee: cmp.string_eq
+
+fn ord_result () -> cmp.Ord (Result Int String) = cmp.result_ord cmp.int_ord ~oe: cmp.string_ord
+
+fn join (xs: List Int) (ys: List Int) -> List Int = List.append ~prefix: xs ~suffix: ys
+
+fn nested_join (xs: List Int) (ys: List Int) -> List Int = List.append ~prefix: (List.append ~prefix: xs ~suffix: ys) ~suffix: ys
+
+fn alias_join (xs: List Int) (ys: List Int) -> List Int = l.append ~prefix: xs ~suffix: ys
+
+fn main () -> Unit = ()
+`
+	if string(got) != want {
+		t.Fatalf("migrated source = %q, want %q", got, want)
+	}
+	if code, cout, _ := invoke("check", p); code != 0 {
+		t.Fatalf("gom check after stdlib migration: exit %d; stdout=%q", code, cout)
+	}
+
+	code, out, _ = invoke("fix", "-migration=stdlib-labels", p)
+	if code != 0 {
+		t.Fatalf("second migration run: exit %d", code)
+	}
+	if lines := jsonLines(t, out); len(lines) != 1 || lines[0]["kind"] != "summary" {
+		t.Fatalf("second migration stream = %v, want summary only", lines)
+	}
+}
+
+// TestFixStdlibLabelsMigrationIsOptIn proves the legacy spelling is
+// not rewritten by an ordinary `gom fix` run; the finite migration
+// applies only when its set is named explicitly.
+func TestFixStdlibLabelsMigrationIsOptIn(t *testing.T) {
+	t.Parallel()
+
+	src := `package main
+
+fn join (xs: List Int) (ys: List Int) -> List Int = List.append xs ys
+
+fn main () -> Unit = ()
+`
+	dir := writeFiles(t, map[string]string{"m.gom": src})
+	p := filepath.Join(dir, "m.gom")
+
+	code, out, errout := invoke("fix", p)
+	if code != 0 {
+		t.Fatalf("plain gom fix: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != src {
+		t.Fatalf("plain fix rewrote stdlib migration source = %q, want unchanged", got)
+	}
+
+	code, out, errout = invoke("fix", "-migration=stdlib-labels", p)
+	if code != 0 {
+		t.Fatalf("migration gom fix: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	got, err = os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(got), "List.append ~prefix: xs ~suffix: ys") {
+		t.Fatalf("migration source = %q, want labeled append", got)
+	}
+}
+
+// TestFixRejectsUnknownMigration keeps migration-set validation a
+// usage error instead of silently running an unintended rewrite set.
+func TestFixRejectsUnknownMigration(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{"m.gom": "package main\n\nfn main () -> Unit = ()\n"})
+	code, _, errout := invoke("fix", "-migration=bogus", filepath.Join(dir, "m.gom"))
+	if code != 2 {
+		t.Fatalf("exit = %d, want 2; stderr=%q", code, errout)
+	}
+	if !strings.Contains(errout, `unknown migration "bogus"`) {
+		t.Fatalf("stderr = %q, want unknown migration", errout)
+	}
+}
+
+// TestFixStdlibLabelsMigrationBoundaries keeps the manual boundary
+// explicit: local shadowing is resolved away from the stdlib symbol,
+// and a direct List.append pipeline operand needs expression
+// restructuring rather than label insertion.
+func TestFixStdlibLabelsMigrationBoundaries(t *testing.T) {
+	t.Parallel()
+
+	src := `package main
+
+fn append (xs: List Int) (ys: List Int) -> List Int = xs
+
+fn shadowed (xs: List Int) (ys: List Int) -> List Int = append xs ys
+
+fn piped (xs: List Int) (ys: List Int) -> List Int = xs |> List.append ys
+
+fn piped_back (xs: List Int) (ys: List Int) -> List Int = List.append ys <| xs
+
+fn already (xs: List Int) (ys: List Int) -> List Int = List.append ~prefix: xs ~suffix: ys
+
+fn main () -> Unit = ()
+`
+	dir := writeFiles(t, map[string]string{"m.gom": src})
+	p := filepath.Join(dir, "m.gom")
+
+	code, out, errout := invoke("fix", "-migration=stdlib-labels", p)
+	if code != 0 {
+		t.Fatalf("gom fix migration boundary: exit %d; stdout=%q stderr=%q", code, out, errout)
+	}
+	if lines := jsonLines(t, out); len(lines) != 1 || lines[0]["kind"] != "summary" {
+		t.Fatalf("boundary migration stream = %v, want summary only", lines)
+	}
+	got, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != src {
+		t.Fatalf("boundary source changed = %q, want unchanged %q", got, src)
+	}
+}
+
 // TestFixUsesSiblingScopeButWritesOnlyExplicitInputs checks the
 // package-context boundary of file-scoped `gom fix`: sibling .gom
 // files resolve the same package scope, so a sibling `result` record

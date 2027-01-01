@@ -607,7 +607,7 @@ fn load_config (path: String) -> Result Config GoError =
    - **E0201 候補提示**: `namespace: "member"` / `"value"` は OSA 距離 1・最大 3 件（距離昇順→名前昇順、`{name, edit_distance}`）を `data.candidates` と `did you mean ...?` note へ出力（member は kind フィルタ + owner ctor テーブル合併で module 優先。value は可視スコープのみでシャドーイング dedup・unavailable TestOnly/test-only builtin/Hidden/3 文字未満/非可視 owner ctor を除外）。`namespace: "module"` は importable stdlib 短名に対し exact（import 忘れ、exact のみ返却）または OSA-1 typo（最大 3 件）を `data.candidates`（`{name, path, edit_distance, match}`）へ出力し、既束縛非モジュール名・別パッケージ束縛名を除外、未 import なら canonical 挿入 `safe` fix を付与（境界ブロックコメント接触・既存非 canonical import 列時は fix なし）。
    - **E0407（曖昧レコードリテラル）**: 最大 5 件の `candidate record <name> declared here` label、全件整列済み `data.candidates`（`{name, qual}`）、超過件数は note で通知。
 4. 位置の正本は 0 始まり UTF-8 バイトオフセット（1 始まり行・Unicode コードポイント列は描画時算出）。`span.file` はコンパイラのソース識別子。
-5. `fixes[].applicability`: `safe` | `placeholder` | `unsafe`。`gom fix` は `safe` のみ自動適用。
+5. `fixes[].applicability`: `safe` | `placeholder` | `unsafe`。`gom fix` は `safe` のみ自動適用。`-migration=stdlib-labels`指定時は、wave118 stdlib label migrationに限りtyped AST上のsimple positional applicationから合成したW0012のsafe fixも適用する（[decision](decisions/2027-01-01-stdlib-migration-codemod.md)、[guide](ja/stdlib-label-migration.md)）。
 6. Go ツールチェーンエラーは `"source": "go"` で `.gom` 位置へ逆写像（解析不能行は `details` `<tool> output` に raw 保持、字下げ継続行は直前診断へ畳み込み）。`non-constant format string in call to fmt.{Fprintf,Printf,Sprintf}` の E0001 には対応 `Fprint`/`Print`/`Sprint` または定数書式の note を付与（[decision](decisions/2026-12-16-nonconstant-format-note-expansion.md)）。
 7. スキーマは `gom schema` で取得（破壊的変更時にバージョン更新）。
 8. `summary.ok` はエラー診断 0 かつ失敗テスト 0 のとき `true`。`gom test` は `tests: {run, failed, skipped}`、`gom explain --search` は `concept_search: {queries, results}`（0 件も成功・exit 0 — [decision](decisions/2026-12-16-explain-concept-search-zero-hit.md)）を付与。
@@ -629,7 +629,7 @@ parse エラーは後続フェーズを停止。resolve / type エラー時も b
 | `gom run` | 単一の `package main` ディレクトリを `go build` + 直接起動で実行。最初の `--` 以降は子プロセス argv。複数ディレクトリ入力・非 `package main` は使用エラー（exit 2）。失敗時のみ `diagnostic`, `summary`。成功時は子プロセス出力と終了コードをそのまま透過（`panic:`/`fatal error:` のみ `.gom` 位置補正 — [decision](decisions/2026-12-03-runtime-panic-position-display.md)） |
 | `gom init` | 作成・保持ファイル名を行出力。`[-dir DIR] [MODULE-PATH]`。`MODULE-PATH` 省略時は `example.com/<sanitize したディレクトリ名>`。既存 `go.mod` / `main.gom` は上書きせず、片方のみ存在時は欠損側だけ生成、`go.mod` には不足する `require github.com/podhmo/gom`（必要時 `replace`）のみ追記、両ファイル既存は exit 2。standalone 解決で `rt/testutil` / go-cmp は事前取得せず、`gom test` も go.mod/go.sum を自動変更しない。失敗時は作成・変更ファイルを完全 rollback（[init](decisions/2026-11-27-module-external-run-init.md) / [checksum](decisions/2026-11-27-init-standalone-checksum.md) / [atomicity](decisions/2026-11-27-init-failure-atomicity.md) / [test-dep](decisions/2026-12-16-gom-init-test-dependency-resolution.md)） |
 | `gom fmt --check` | `unformatted`, `summary` |
-| `gom fix` | `applied`（同一箇所の複数 import 追加は canonical 結合し 1 回適用）, `summary` |
+| `gom fix` | `applied`（同一箇所の複数 import 追加は canonical 結合し 1 回適用）, `summary`。`-migration=stdlib-labels`は有限なstdlib label migration rewriteをopt-in適用する |
 | `gom explain` | `explanation`（`<code>` または全件）/ `concept`（`--concept`、`--search`、`--concepts`。positional と併用不可） |
 | `gom inspect hover/peek-def` | `--loc FILE:LINE:COL --json` 必須（繰り返しで同一 package unit を 1 回 compile・batch 検査）。メッセージストリームではなく入力順 JSON Lines。各 object は `loc`、`found`、`compile_ok`、`type`、hit `span`、`symbol.name/kind/definition`、definition doc comment を返す |
 | `gom schema` | メッセージ形式の JSON Schema |
