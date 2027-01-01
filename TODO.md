@@ -24,18 +24,16 @@
 
 ### compiler
 
-- [x] **GENGO-INVALID-DIAG-1 invalid generated Go を前段診断へ寄せる**（依存なし、[wave116 prompts](docs/sketch/2026-12-30-wave116-prompts.md)）: record / variant / method の emitted Go member 名衝突を E0421、`@method` の `Result (Option T) GoError` で `T` が nil 許容でない case を E0420 とし、surface reparse oracle は duplicate declaration を unexpected へ返す（[decision](docs/decisions/2026-12-31-invalid-go-member-diagnostics.md)、[検証](docs/sketch/2026-12-31-wave116-lane-a-invalid-go-verify.md)）
-- [x] **BUILTIN-SHADOW-IDENTITY-1 Go boundary の builtin shadowing 判定を identity ベースへ揃える**（依存なし、[wave116 prompts](docs/sketch/2026-12-30-wave116-prompts.md)）: file-local `type Any` / `Result` / `Ptr` / `Chan` が builtin 判定を混乱させる問題を、名前ではなく意味上の identity で判定する helper へ寄せる。`goRawNilable` / `@method` / codegen の整合と regression fixture を追加した（[検証](docs/sketch/2026-12-31-wave116-lane-b-builtin-identity-verify.md)）
-- [x] **CACHE-MODULE-ABI-1 build cache の rt/stdlib ABI key を module context へ寄せる**（依存なし、[wave116 prompts](docs/sketch/2026-12-30-wave116-prompts.md)）: `cacheKey()` の `go list` / `go env` 評価を invocation cwd 1 回ではなく package dir または module pool key ごとへ分ける。resolution failure を key へ fold し、異なる gom replacement を持つ 2 module の regression test を追加した（[検証](docs/sketch/2026-12-31-wave116-lane-d-cache-module-abi-verify.md)）
-- [x] **MODAUDIT-NOescape-1 stdlib extern 高階関数の noescape 注釈漏れを直す**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: `List.map` / `List.filter` / `cmp.sort_by` の handwritten Go implementation がcallbackを保持しないことを確認し、`.gomi` へ `//gom:noescape ... 0` を足した。Scope 内利用の regression test を追加した（[検証](docs/sketch/2026-12-31-wave116-lane-e-stdlib-noescape-verify.md)）
-- [x] **MODAUDIT-ROLEMETHOD-1 `//gom:role-method` の mismatch を警告する**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: staleness guard の `<name>` typo、payload なし、対象が `@method` でない場合に、少なくとも main module `.gomi` で W0011 warning を出す。`gom info` の prior interface 読み込みでも報告し、再生成で directive が消える前に気付けるようにした（[検証](docs/sketch/2026-12-31-wave116-lane-g-directive-warnings-verify.md)）
-- [x] **MODAUDIT-DIRECTIVE-WARN-1 malformed/misplaced directive の診断を整理する**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: file kind / attachment / target mismatch を W0009、payload typoやguard mismatch を W0010、embed head token boundary と連続する 2 個目 attribute の E0101 message を実装した（[decision](docs/decisions/2026-12-31-directive-metadata-warnings.md)、[検証](docs/sketch/2026-12-31-wave116-lane-g-directive-warnings-verify.md)）
+- [ ] **GOFUNC-DEFERRED-SEED-1 deferred member applicationで`Go.funcN` inline lambdaの期待型seedを通す**（依存: なし、wave117 lane Aとして採択）: pending apply中の`Go.funcN` conversion検査をreplayまで遅らせるか、replay時に確定したGo method signatureからexpected typeを再供給するかを決めて実装する。逆方向propagation、callback result propagation、general constraint inferenceは入れない（[prompts](docs/sketch/2026-12-31-wave117-prompts.md)、[gap](docs/implementation-gaps.md)）
+- [ ] **GOMETHOD-INT-WIDTH-1 `@method` resultのinteger width narrowingをdecisionする**（依存: なし、wave117 lane Bとして採択）: 現行を仕様化するか、`Go.Int`系への移行、warning、target依存rejectのどれへ寄せるかをdecisionし、必要な実装とspec/guideを揃える。parameter側、general integer inference、`Go.Int` default化は入れない（[prompts](docs/sketch/2026-12-31-wave117-prompts.md)、[gap](docs/implementation-gaps.md)）
+- [ ] **GOMETHOD-TEMP-RECEIVER-1 temporary receiverへのpointer method呼び出しをdecisionする**（依存: なし、wave117 lane Cとして採択）: Goと同じ意味を残すか、temporary receiverへのpointer method呼び出しをreject/warnするか、value semanticsとして明確化するかをdecisionして実装・文書化する。1-field record representationやcross-package method call surfaceは入れない（[prompts](docs/sketch/2026-12-31-wave117-prompts.md)、[gap](docs/implementation-gaps.md)）
+- [ ] **GOMI-MALFORMED-DIRECTIVE-PRESERVE-1 malformed known directiveのregeneration preservationをdecisionする**（依存: なし、wave117 lane Dとして採択）: warningを十分な通知とみなすか、malformed lineを診断付きで保持するか、明示migrationコマンドでのみ落とすかをdecisionし、必要な実装を行う。directive意味の再設計、legacy private claim reader削除、unknown `.go` directive全般の警告は入れない（[prompts](docs/sketch/2026-12-31-wave117-prompts.md)、[open question](docs/open-questions.md)）
+
 
 ### examples
 
 ### ドキュメント
 
-- [x] **MODAUDIT-SPEC-1 modifier 関連 spec のずれを修正する**（依存なし、[監査](docs/sketch/ja/2026-12-31-modifier-directive-consistency-audit.md)）: `@extern let` 許可、`@tailrec` body 内限定、directive index、attribute cardinality、panic install timing、anonymous record type、grammar/eval doc を現行仕様へ揃えた（[検証](docs/sketch/2026-12-31-wave116-lane-f-modifier-docs-verify.md)）
 
 ### 計測
 

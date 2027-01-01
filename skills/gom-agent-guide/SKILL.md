@@ -296,7 +296,7 @@ Go defined function type; construct with `{ visit = ... }` and call
   `Result _ e`. `r |?> f` chains `Result` steps; on `GoError` it
   auto-wraps each failure in a `*rt.StepError` frame — text
   `<step>: <message>`, `Unwrap()` keeps `errors.Is`/`As` working.
-  No exceptions; Go panics propagate (no `recover`). Gom-created `go`/`Task.spawn` goroutines can install an observer-only `Panic` policy for structured reporting, but the original panic is rethrown.
+  No exceptions; Go panics propagate (no `recover`). Gom-created `go`/`Task.spawn` goroutines can install an observer-only `Panic` policy for structured reporting, but the original panic is rethrown. Install it before starting any `go`/`Task.spawn` worker; it does not apply retroactively to already-running goroutines.
 - **Go interop is direct:** `import go "strconv"` then
   `strconv.Atoi s`. `(T, error)` → `Result T GoError`, `(T, bool)` →
   `(T, Bool)`, `error` → `Result Unit GoError`. 3+ results map onto
@@ -314,7 +314,9 @@ Go defined function type; construct with `{ visit = ... }` and call
   iterates `List`, `Go.Slice`, `View`, or `Chan`).
   Self-tail-recursion
   lowers to a Go loop; `@tailrec` on a `fn` *requires* it and
-  errors otherwise.
+  errors otherwise. Inside the marked function body, using the function
+  as a first-class value is E0903; outside the body it can be passed as
+  a value, but that call is not part of the constant-stack proof.
 - **Tests live in the same file:** `test "name" { ... }` body is
   `Unit` or `Result Unit e`; `assert`/`assert_eq` work inside `test`
   and test-only helper functions (the caller's test context is passed
@@ -647,6 +649,10 @@ the corresponding positions with their labels erased; labels left in the
 residual type still follow the normal call/conformance rules. If no
 statically known record type names the shape, declare a named record type;
 there is no anonymous/structural record type.
+
+Exported record fields, variant payload fields, and `@method` names are
+not silently renamed when they collapse to the same Go member name —
+for example `foo_bar` and `fooBar` both emit `FooBar` and are E0421.
 
 A trailing raw-string literal on a record *type* field is the Go
 struct tag, verbatim: `{ name: String `json:"name"` }`
@@ -984,7 +990,9 @@ fn main () -> Unit = ignore (work true)
   drafts it from bodies and, on regeneration, carries the prior line
   for an extern `fn`/function-typed extern `let` in the same package directory
   whose canonical signature is unchanged — a rewritten signature
-  invalidates the old positional claim. No directive means
+  invalidates the old positional claim. Indices are zero-based over the
+  flattened positional parameters; for `@method`, the receiver is index 0.
+  No directive means
   "assume escaping". The directive
   attaches to a `let` member name too, not only `fn`. The mirror
   `//gom:result-notaint <name> <index>...` lists the parameters

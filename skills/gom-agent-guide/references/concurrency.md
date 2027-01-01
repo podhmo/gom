@@ -138,4 +138,6 @@ type is exempt — `sync`'s guard types (WaitGroup, Mutex, Map,
 Once, Pool, Cond), `sync/atomic`'s word types, `errgroup.Group`
 (the closed `sharedGoTypes` table). Uncaught panics in a
 non-`Task` goroutine stop the whole program; `Task` re-panics at
-`await`.
+`await`. A `Panic.install` observer must complete before any `go` or
+`Task.spawn` it should cover; installation does not apply retroactively
+to already-running goroutines, and the original panic is still rethrown.
