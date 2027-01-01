@@ -478,6 +478,7 @@
 | [build-cache-trust-model](2027-01-01-build-cache-trust-model.md) | build cache hit時の信任modelとmodule file mutation方針 | 採用（wave118 lane A decision、[検証](../sketch/2027-01-01-wave118-lane-a-cache-trust-verify.md)） |
 | [deferred-gofunc-seed](2027-01-01-deferred-gofunc-seed.md) | deferred member applicationの`Go.funcN` conversionをreplay時に検査する | 採用（wave117 lane A prototype、[検証](../sketch/2027-01-01-wave117-lane-a-deferred-seed-verify.md)） |
 | [gomi-malformed-directive-preserve](2027-01-01-gomi-malformed-directive-preserve.md) | malformed known directiveをdiagnostic付きでregeneration保持する | 採用（wave117 lane D prototype、[検証](../sketch/2027-01-01-wave117-lane-d-malformed-directive-verify.md)） |
+| [malformed-directive-scanner-semantics](2027-01-01-malformed-directive-scanner-semantics.md) | malformed directiveのscanner消費をwarning semanticsへ合わせる | 採用（wave118 lane B prototype、[検証](../sketch/2027-01-01-wave118-lane-b-malformed-directive-scanner-verify.md)） |
 | [method-int-width-result](2027-01-01-method-int-width-result.md) | `@method` resultのmachine-width integer conversionを明示する | 採用（wave117 lane B decision、[検証](../sketch/2027-01-01-wave117-lane-b-method-int-width-verify.md)） |
 | [temp-receiver-pointer-method](2027-01-01-temp-receiver-pointer-method.md) | temporary receiverのpointer method callをW0503で警告する | 採用（wave117 lane C prototype、[検証](../sketch/2027-01-01-wave117-lane-c-temp-receiver-verify.md)） |
 <!-- END GENERATED -->

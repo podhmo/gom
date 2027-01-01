@@ -6,6 +6,7 @@ import (
 
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/resolve"
+	"github.com/podhmo/gom/internal/syntax"
 	"github.com/podhmo/gom/internal/types"
 )
 
@@ -27,9 +28,14 @@ func ScanNoescape(src []byte) map[string][]int {
 // between the directive and the declaration detaches it.
 func scanDirective(src []byte, prefix string) map[string][]int {
 	var dirs map[string][]int
-	for _, line := range attachedDirectiveLines(src, prefix) {
-		fields := strings.Fields(strings.TrimPrefix(line, prefix))
+	targets := interfaceScanTargets(src)
+	for _, line := range attachedDirectivePairs(src, prefix) {
+		fields := strings.Fields(strings.TrimPrefix(line.text, prefix))
 		if len(fields) < 2 {
+			continue
+		}
+		target, ok := targets[line.targetOffset]
+		if !ok || (target.kind != "fn" && target.kind != "let") || !target.names[fields[0]] {
 			continue
 		}
 		var idxs []int
@@ -52,23 +58,72 @@ func scanDirective(src []byte, prefix string) map[string][]int {
 	return dirs
 }
 
-// attachedDirectiveLines returns trimmed directive lines that belong
-// to a contiguous line-comment run immediately preceding a .gomi
-// declaration. The declaration may start with an attribute line
-// (`@extern`/`@method`), in which case the run attaches there.
+type interfaceScanTarget struct {
+	kind  string
+	names map[string]bool
+}
+
+// interfaceScanTargets maps the byte offset attachedDirectivePairs
+// reports for a declaration (its attribute offset when one starts the
+// declaration) to the parsed declaration kind and bound names. Directive
+// scans consume a line only when the payload guard matches the target the
+// line is actually attached to; a warning-only malformed line must not
+// accidentally become semantics.
+func interfaceScanTargets(src []byte) map[int]interfaceScanTarget {
+	f, _ := syntax.ParseInterface(src, "<gom-directive>.gomi")
+	if f == nil {
+		return nil
+	}
+	var out map[int]interfaceScanTarget
+	add := func(offset int, kind string, names map[string]bool) {
+		if len(names) == 0 {
+			return
+		}
+		if out == nil {
+			out = map[int]interfaceScanTarget{}
+		}
+		out[offset] = interfaceScanTarget{kind: kind, names: names}
+	}
+	for _, decl := range f.Decls {
+		switch d := decl.(type) {
+		case *syntax.FnDecl:
+			if d.Name == nil {
+				continue
+			}
+			offset := d.Sp.Start
+			if !d.AttrSp.IsZero() {
+				offset = d.AttrSp.Start
+			}
+			add(offset, "fn", map[string]bool{d.Name.Name: true})
+		case *syntax.LetDecl:
+			names := map[string]bool{}
+			bindNames(d.Pat, names)
+			offset := d.Sp.Start
+			if !d.AttrSp.IsZero() {
+				offset = d.AttrSp.Start
+			}
+			add(offset, "let", names)
+		case *syntax.TypeDecl:
+			if d.Name == nil {
+				continue
+			}
+			add(d.Sp.Start, "type", map[string]bool{d.Name.Name: true})
+		case *syntax.ImportDecl, *syntax.TestDecl, *syntax.ExternDecl:
+		default:
+			panic("unreachable")
+		}
+	}
+	return out
+}
+
+// attachedDirectiveLine is one directive line in a contiguous
+// line-comment run immediately preceding a .gomi declaration. The
+// declaration may start with an attribute line (`@extern`/`@method`),
+// in which case the run attaches there.
 type attachedDirectiveLine struct {
 	text         string
 	target       string
 	targetOffset int
-}
-
-func attachedDirectiveLines(src []byte, prefix string) []string {
-	pairs := attachedDirectivePairs(src, prefix)
-	out := make([]string, len(pairs))
-	for i, p := range pairs {
-		out[i] = p.text
-	}
-	return out
 }
 
 func attachedDirectivePairs(src []byte, prefix string) []attachedDirectiveLine {

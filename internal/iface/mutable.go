@@ -21,9 +21,14 @@ import (
 // `Array` payloads.
 func ScanMutable(src []byte) []string {
 	var names []string
-	for _, line := range attachedDirectiveLines(src, "//gom:mutable ") {
-		fields := strings.Fields(strings.TrimPrefix(line, "//gom:mutable "))
+	targets := interfaceScanTargets(src)
+	for _, line := range attachedDirectivePairs(src, "//gom:mutable ") {
+		fields := strings.Fields(strings.TrimPrefix(line.text, "//gom:mutable "))
 		if len(fields) != 1 {
+			continue
+		}
+		target, ok := targets[line.targetOffset]
+		if !ok || target.kind != "type" || !target.names[fields[0]] {
 			continue
 		}
 		names = append(names, fields[0])

@@ -6674,6 +6674,40 @@ fn (h: Handler) fire () -> Unit
 	}
 }
 
+func TestInfoMalformedMutableDoesNotDuplicateCanonicalCarry(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom": `package lib
+
+type Queue a = | QNil | QCons a (Queue a)
+
+fn use () -> Unit = ()
+`,
+		"lib/lib.gomi": `package lib
+
+//gom:mutable Queue
+fn use () -> Unit
+
+type Queue a
+`,
+	})
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if !strings.Contains(errout, `"code":"W0009"`) {
+		t.Fatalf("gom info seed did not warn about the wrong-target mutable directive: %q", errout)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
+	if err != nil {
+		t.Fatalf("lib.gomi not written: %v", err)
+	}
+	if n := strings.Count(string(b), "//gom:mutable Queue"); n != 1 {
+		t.Fatalf("regenerated draft carries malformed mutable directive %d times, want only the preserved original:\n%s", n, b)
+	}
+}
+
 func TestInfoCarriesUnknownDirectivesVerbatim(t *testing.T) {
 	t.Parallel()
 
