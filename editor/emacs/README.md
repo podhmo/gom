@@ -24,6 +24,7 @@ To install the grammar with `treesit-install-language-grammar`:
 - font-lock, indentation (`gom fmt` layout), imenu (`fn` / `type` / `let` / `test` / `extern`)
 - `M-x gom-format-buffer` — runs `gom fmt -`
 - Flymake backend `gom-flymake` — runs `gom check` on the file's directory (saved files only)
+- `M-x gom-surface` — opens a read-only tabulated browser for `gom surface` inventory rows; `g` refreshes and `RET` shows the full row in the echo area
 - `gom-command` sets the `gom` executable
 - `gom-use-tree-sitter` (default t) — use the grammar when `treesit-ready-p` finds it
 
