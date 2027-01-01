@@ -1,0 +1,18 @@
+package ex
+
+import go "os"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// `os.File.Fd` is the narrow fd bridge: the raw uintptr result is
+// exposed as the small integer handle `Int`, so it can feed Go APIs
+// whose fd parameters are ordinary ints.
+fn stdin_fd () -> Int = os.Stdin.Fd ()
+
+fn fd_of (f: Ptr os.File) -> Int = f.Fd ()
+
+fn use_fd (f: Ptr os.File) -> Int = goiface.UseFD (f.Fd ())
+
+fn stdin_fd_method_value () -> Int = {
+  let fd = os.Stdin.Fd
+  fd ()
+}

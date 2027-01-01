@@ -74,6 +74,9 @@ func (g *gen) conType(c *types.Con) ast.Expr {
 		case "Uint":
 			// The Go-side `uint` — distinct from Gom `Uint` (uint64).
 			return ast.NewIdent("uint")
+		case "Uintptr":
+			// The raw Go-side `uintptr`, used only by compiler-owned narrow bridges.
+			return ast.NewIdent("uintptr")
 		case "Any":
 			return ast.NewIdent("any")
 		default:

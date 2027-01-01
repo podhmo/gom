@@ -94,6 +94,12 @@ func GoMap(k, v Type) Type {
 var GoInt Type = &Con{Qual: "Go", Name: "Int"}
 var GoUint Type = &Con{Qual: "Go", Name: "Uint"}
 
+// GoUintptr is the raw view of Go `uintptr` for compiler-owned narrow
+// bridges. It is deliberately absent from the reserved `Go` type
+// namespace users can spell: general uintptr exposure remains outside
+// the language boundary.
+var GoUintptr Type = &Con{Qual: "Go", Name: "Uintptr"}
+
 // GoFuncMaxArity is the largest parameter count a `Go.FuncN` type
 // names — `Go.Func0` .. `Go.Func3` cover the standard library's
 // callback surface (docs/decisions/2026-11-17-func-interop.md).

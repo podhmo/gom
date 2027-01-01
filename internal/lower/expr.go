@@ -3710,7 +3710,7 @@ func (l *lowerer) isNumericCon(t types.Type) bool {
 		return false
 	}
 	switch c.Name {
-	case "Int", "Int32", "Int64", "Uint", "Uint64", "Float", "Float32", "Char":
+	case "Int", "Int32", "Int64", "Uint", "Uint64", "Uintptr", "Float", "Float32", "Char":
 		return true
 	}
 	return false
