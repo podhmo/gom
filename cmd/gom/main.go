@@ -39,7 +39,7 @@ The commands are:
 	explain   explain error codes and language concepts
 	schema    print the JSON Schema of the message format
 	inspect   inspect one exact source position (hover/peek-def)
-	surface   print the structured generated-Go surface inventory
+	surface   print or diff the structured generated-Go surface inventory
 	version   print the compiler binary version
 
 Run "gom <command> -h" for command-specific help.

@@ -2,7 +2,9 @@ package main
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -147,6 +149,24 @@ func TestSurfaceMatrixInventory(t *testing.T) {
 		t.Errorf("serve method facet = %#v", got)
 	}
 
+	pair := surfaceRow(doc, "type", "Pair")
+	if pair == nil {
+		t.Fatal("missing Pair type row")
+	}
+	if got := nestedMap(t, pair, "logical")["type_params"]; !reflect.DeepEqual(got, []any{"a"}) {
+		t.Errorf("Pair logical type params = %#v", got)
+	}
+
+	defaultScale := surfaceRow(doc, "member", "default_scale")
+	if defaultScale == nil || nestedMap(t, defaultScale, "logical")["type"] != "Int" {
+		t.Errorf("variable logical surface row wrong: %#v", defaultScale)
+	}
+
+	labeled := surfaceRow(doc, "member", "labeled_scale")
+	if labeled == nil || nestedMap(t, labeled, "logical")["type"] != "Int -> ~times: Int -> Int" {
+		t.Errorf("labeled logical surface row wrong: %#v", labeled)
+	}
+
 	extern := surfaceRow(doc, "member", "backing")
 	if extern == nil || extern["origin"] != "extern-backing" {
 		t.Errorf("extern member row wrong: %#v", extern)
@@ -241,6 +261,122 @@ func TestSurfaceCheckGeneratedOracle(t *testing.T) {
 	}
 	if _, ok := handwritten["Backing"]; ok {
 		t.Fatalf("extern backing must not be reported as handwritten additive: %#v", handwritten)
+	}
+}
+
+func TestSurfaceDiffCommand(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	path, err := filepath.Abs(filepath.Join("..", "..", "testdata", "surfacematrix", "matrix.gom"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, currentJSON, errout := invoke("surface", path)
+	if code != 0 || errout != "" {
+		t.Fatalf("gom surface exit %d stderr %q", code, errout)
+	}
+	currentPath := filepath.Join(dir, "current.json")
+	if err := os.WriteFile(currentPath, []byte(currentJSON), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// The same snapshot is a clean gate: exit 0 and status same.
+	code, out, errout := invoke("surface", "diff", currentPath, currentPath)
+	if code != 0 || errout != "" {
+		t.Fatalf("same surface diff exit %d stderr %q stdout %q", code, errout, out)
+	}
+	var same struct {
+		Schema  string `json:"schema"`
+		Status  string `json:"status"`
+		Summary struct {
+			Unchanged int `json:"unchanged"`
+		} `json:"summary"`
+	}
+	if err := json.Unmarshal([]byte(out), &same); err != nil {
+		t.Fatalf("surface diff output is not JSON: %v\n%s", err, out)
+	}
+	if same.Schema != "gom.surface.diff.v1" || same.Status != "same" || same.Summary.Unchanged == 0 {
+		t.Fatalf("same diff = %#v", same)
+	}
+	if !strings.Contains(out, `"changes": []`) {
+		t.Fatalf("same diff does not keep an empty changes array: %s", out)
+	}
+
+	// Make only the old logical spelling of labeled_scale in the baseline.
+	// The generated Go name/signature does not change, so this exercises the
+	// Gom logical surface rather than a physical-row artifact.
+	var doc map[string]any
+	if err := json.Unmarshal([]byte(currentJSON), &doc); err != nil {
+		t.Fatal(err)
+	}
+	rows := doc["rows"].([]any)
+	found := false
+	for _, row := range rows {
+		r := row.(map[string]any)
+		if r["gom"] == "labeled_scale" {
+			r["logical"].(map[string]any)["type"] = "Int -> Int -> Int"
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("labeled_scale row not found")
+	}
+	baselineJSON, err := json.MarshalIndent(doc, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	baselinePath := filepath.Join(dir, "baseline.json")
+	if err := os.WriteFile(baselinePath, baselineJSON, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errout = invoke("surface", "diff", baselinePath, currentPath)
+	if code != 1 || errout != "" {
+		t.Fatalf("changed surface diff exit %d stderr %q stdout %q", code, errout, out)
+	}
+	var changed struct {
+		Status  string `json:"status"`
+		Changes []struct {
+			Kind   string `json:"kind"`
+			Key    string `json:"key"`
+			Fields []struct {
+				Field   string `json:"field"`
+				Base    any    `json:"base"`
+				Current any    `json:"current"`
+			} `json:"fields"`
+		} `json:"changes"`
+	}
+	if err := json.Unmarshal([]byte(out), &changed); err != nil {
+		t.Fatalf("changed surface diff output is not JSON: %v\n%s", err, out)
+	}
+	if changed.Status != "changed" || len(changed.Changes) != 1 {
+		t.Fatalf("changed diff = %#v", changed)
+	}
+	ch := changed.Changes[0]
+	if ch.Kind != "changed" || ch.Key != "member:function:labeled_scale" {
+		t.Fatalf("changed row = %#v", ch)
+	}
+	logicalFound := false
+	for _, f := range ch.Fields {
+		if f.Field == "logical.type" && f.Base == "Int -> Int -> Int" && f.Current == "Int -> ~times: Int -> Int" {
+			logicalFound = true
+		}
+	}
+	if !logicalFound {
+		t.Fatalf("logical label change missing: %#v", ch.Fields)
+	}
+}
+
+func TestSurfaceDiffRejectsSchemaMismatch(t *testing.T) {
+	t.Parallel()
+
+	dir := writeFiles(t, map[string]string{
+		"old.json": `{"schema":"gom.surface.v2","package":{"name":"p","files":[]},"rows":[]}`,
+		"new.json": `{"schema":"gom.surface.v1","package":{"name":"p","files":[]},"rows":[]}`,
+	})
+	code, out, errout := invoke("surface", "diff", filepath.Join(dir, "old.json"), filepath.Join(dir, "new.json"))
+	if code != 2 || out != "" || !strings.Contains(errout, "gom.surface.v1") {
+		t.Fatalf("schema mismatch = exit %d stdout %q stderr %q", code, out, errout)
 	}
 }
 
