@@ -27,6 +27,7 @@
 - [x] temporary receiverへのpointer method呼び出しの意味 — 現行semanticsを維持し、Unit-result pointer methodのtemporary receiver呼び出しをW0503で警告する（[decision](decisions/2027-01-01-temp-receiver-pointer-method.md)、[prompts](sketch/2026-12-31-wave117-prompts.md)）
 - [x] malformed known directiveのregeneration preservation — payload / guard / 付着 / 対象宣言が壊れた登録済みinterface directiveをwarning付きでpositional verbatim保存する。file kind不一致directiveは保持しない（[decision](decisions/2027-01-01-gomi-malformed-directive-preserve.md)、[prompts](sketch/2026-12-31-wave117-prompts.md)）
 - extern高階関数の`noescape` / `result-notaint` stale検出 — handwritten Go implementationが将来callbackを保持する形へ変わっても、`.gomi` directiveはstaleなままimport側のescape判定へ効く。Go implementationの自動検査をどこまで可能にするか、人間レビュー契約のままにするかは未決（[検証](sketch/2026-12-31-wave116-lane-e-stdlib-noescape-verify.md)）
+- W0503のmethod value / alias経由coverage — wave117 lane Cはdirect method callだけを対象にし、method value化やaliasingを経た间接callは警告しない。W0501系にはvalue alias追跡があるため、同じ解決をtemporary receiver lintへ広げるか、direct call限定のままにするかは未決（[検証](sketch/2027-01-01-wave117-lane-c-temp-receiver-verify.md)）
 
 ### ツール
 
