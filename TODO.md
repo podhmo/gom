@@ -24,8 +24,6 @@
 
 ### compiler
 
-- [x] **FD-NARROW-BRIDGE-1 fd取得だけを橋渡しするnarrow bridgeをdecision・実装する**（依存: なし、wave120 lane Bとして採択）: `os.File.Fd` exact shapeだけをGom view `Int` / compiler-internal raw `Go.Uintptr`で公開し、general `uintptr` / `uint32`、file-mode bridge、unsafe相当は公開しない（[decision](docs/decisions/2027-01-01-fd-narrow-bridge.md)、[検証](docs/sketch/2027-01-01-wave120-lane-b-fd-narrow-bridge-verify.md)）
-- [x] **BYTE-ASCII-HELPER-1 ASCII/control byte constant helperをdecision・実装する**（依存: なし、wave120 lane Cとして採択）: `ascii` stdlib moduleへC0 control、`space`、`delete`の`Byte` constantsをcanonical ASCII名で追加し、Enter / Backspace keyのsemantic aliasは持たない。`Byte` ordering/arithmetic、byte literal、integer promotionは入れない（[decision](docs/decisions/2027-01-01-ascii-byte-constants.md)、[検証](docs/sketch/2027-01-01-wave120-lane-c-ascii-byte-constants-verify.md)）
 
 ### examples
 
@@ -53,5 +51,4 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
-- [x] **EMACS-REGEX-INDENT-MATCH-SCRUTINEE-1 Emacs regexp fallbackのmulti-line match scrutinee indentationを直す**（依存: なし、wave120 lane Aとして採択）: regexp fallbackではclose paren直後の`{`についてmatching open parenがある行のindentationをbrace baseに使い、multi-line scrutineeのarm / closing braceをmatch statement開始基準へ揃えた。tree-sitter側の別bugは`EMACS-TREESIT-INDENT-CALL-CONTINUATION-1`として残る（[検証](docs/sketch/2027-01-01-wave120-lane-a-emacs-regex-indent-verify.md)）
 - [ ] **EMACS-TREESIT-INDENT-CALL-CONTINUATION-1 Emacs tree-sitter indentationでcall continuationのindentが消える既存bugを直す**（依存: なし）: Emacs 31.1 + tree-sitter runtime 0.25.10で`gom-mode-treesit-active`がpassする環境では、`gom-mode-indent-formatted-files`が`testdata/fmt/match_complex_scrutinee.out.gom` line 10でred。期待`"  parser_state) {"`に対し`indent-region`後は`"parser_state) {"`。regexp fallbackのwave120 lane Aとは別bug（[検証](docs/sketch/2027-01-01-emacs31-gom-mode-verify.md)）
