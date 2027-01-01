@@ -4,7 +4,7 @@
       "kind": "diagnostic",
       "code": "E0402",
       "severity": "error",
-      "message": "a mid-block expression must have type Unit, got (?1 -> ?2 -> ?1) -> ?1 -> List ?2 -> ?1",
+      "message": "a mid-block expression must have type Unit, got (?1 -> ?2 -> ?1) -> ~acc: ?1 -> List ?2 -> ?1",
       "span": {
         "file": "E0402_continuation_hint_paren.gom",
         "start": {
@@ -19,8 +19,11 @@
         }
       },
       "data": {
-        "type": "(?1 -> ?2 -> ?1) -> ?1 -> List ?2 -> ?1"
+        "type": "(?1 -> ?2 -> ?1) -> ~acc: ?1 -> List ?2 -> ?1"
       },
+      "notes": [
+        "if these lines were meant as one application, use |> or wrap the whole application in parentheses"
+      ],
       "fixes": [
         {
           "title": "discard the value with `ignore`",
@@ -56,9 +59,6 @@
             }
           ]
         }
-      ],
-      "notes": [
-        "if these lines were meant as one application, use |> or wrap the whole application in parentheses"
       ]
     },
     {
@@ -184,7 +184,25 @@
       "data": {
         "actual": "List Int",
         "expected": "Int"
-      }
+      },
+      "labels": [
+        {
+          "span": {
+            "file": "E0402_continuation_hint_paren.gom",
+            "start": {
+              "line": 3,
+              "col": 28,
+              "offset": 41
+            },
+            "end": {
+              "line": 3,
+              "col": 31,
+              "offset": 44
+            }
+          },
+          "message": "expected type declared here"
+        }
+      ]
     }
   ]
 }

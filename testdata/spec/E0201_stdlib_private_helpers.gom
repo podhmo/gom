@@ -1,0 +1,17 @@
+package ex
+
+import "cmp"
+
+fn a (xs: List Int) -> Int = List.length_go 0 xs
+
+fn b (xs: List Float) -> Float = List.sum_go 0.0 xs
+
+fn c (xs: List Int) -> Int = List.sumi_go 0 xs
+
+fn d (xs: List Int) -> Int = cmp.fold_min cmp.int_ord.lt 0 xs
+
+fn e (xs: List Int) -> Int = cmp.fold_max cmp.int_ord.lt 0 xs
+
+fn f (xs: List Int) (ys: List Int) -> Bool = cmp.list_eq_loop cmp.int_eq.eq xs ys
+
+fn g (xs: List Int) (ys: List Int) -> Bool = cmp.list_lt_loop cmp.int_ord.lt xs ys

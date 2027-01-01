@@ -17,13 +17,13 @@ fn cons_map (xs: List Int) -> List Int = match xs {
 fn chain_append (k: Int) -> List Int = if k == 0 {
   []
 } else {
-  List.append (chain_append (k - 1)) (List.range (k * 8) (k * 8 + 8))
+  List.append ~prefix: (chain_append (k - 1)) ~suffix: (List.range (k * 8) ~hi: (k * 8 + 8))
 }
 
 // (ii) fold 内 concat: ユーザーが書く folder が append で acc を積む
 // 形。特殊化は match-cons 自己再帰しか見ないので対象外。
 fn fold_concat (xs: List Int) -> List Int =
-  List.fold (fn acc x -> List.append acc [x * 2]) [] xs
+  List.fold (fn acc x -> List.append ~prefix: acc ~suffix: [x * 2]) ~acc: [] xs
 
 // (iii) 相互再帰の蓄積: Callee == 自分 の要件を外れる — mut_a の
 // cons 呼び出しは mut_b 宛、mut_b は素の委譲。
@@ -59,16 +59,16 @@ fn concat_acc (n: Int) -> List (List Int) = if n == 0 {
 
 // (vii) 名前付き folder: fold に渡す folder がファイル内の名前付き
 // fn でも検出する。
-fn appender (acc: List Int) (x: Int) -> List Int = List.append acc [x]
+fn appender (acc: List Int) (x: Int) -> List Int = List.append ~prefix: acc ~suffix: [x]
 
-fn fold_named (xs: List Int) -> List Int = List.fold appender [] xs
+fn fold_named (xs: List Int) -> List Int = List.fold appender ~acc: [] xs
 
 // (viii) 同一関数内の複数箇所: let ごとに別 site として警告する。
 fn two_sites (n: Int) -> List Int = if n == 0 {
   []
 } else {
-  let a = List.append (two_sites (n - 1)) [n]
-  List.append (two_sites (n - 1)) [List.length a]
+  let a = List.append ~prefix: (two_sites (n - 1)) ~suffix: [n]
+  List.append ~prefix: (two_sites (n - 1)) ~suffix: [List.length a]
 }
 
 // (ix) 誤検出しない: 再帰呼び出しの「スカラー」結果を 1 要素リテラル
@@ -76,7 +76,7 @@ fn two_sites (n: Int) -> List Int = if n == 0 {
 fn lit_scalar_a (n: Int) -> List Int = if n == 0 {
   []
 } else {
-  List.append [lit_scalar_b (n - 1)] [0]
+  List.append ~prefix: [lit_scalar_b (n - 1)] ~suffix: [0]
 }
 
 fn lit_scalar_b (n: Int) -> Int = if n == 0 {

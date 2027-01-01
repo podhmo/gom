@@ -11,8 +11,8 @@ fn main () -> Unit = {
   let doubles = List.map double
   let xs = doubles [1, 2, 3]
   ignore (fmt.Println(xs))
-  // The pipeline form of the same partial application: the subject
-  // fills the member's trailing list parameter.
-  let ys = [1, 2] |> List.append [0]
+  // A data-last member keeps the same property in pipeline form: the
+  // subject fills the trailing list parameter.
+  let ys = [1, 2] |> List.cons 0
   ignore (fmt.Println(ys))
 }

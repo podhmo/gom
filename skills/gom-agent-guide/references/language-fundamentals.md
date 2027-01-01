@@ -105,8 +105,9 @@ fn sign (n: Int) -> Int = {
   reserved/limited — prefer `let` annotations.
 - Strings have no indexing syntax. Import `str` for the minimal byte
   surface: `str.length` is byte length, `str.get` returns `Option Byte`
-  at a byte index, `str.slice` takes a byte range (panics out of range
-  like Go), and `str.runes` explicitly decodes UTF-8 to `List Char`.
+  at a byte index, `str.slice lo ~hi: hi s` takes a byte range (panics
+  out of range like Go), and `str.runes` explicitly decodes UTF-8 to
+  `List Char`.
 
 ## String assembly and fmt
 

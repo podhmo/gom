@@ -52,7 +52,7 @@ fn refs_for (url: String) (raws: List (String, String)) -> List String = (List.f
         if Option.is_none (List.find (fn x -> x == f) acc) { [f, ..acc] } else { acc }
       } else { acc }
     })
-  []
+  ~acc: []
   raws)
 |> List.rev
 

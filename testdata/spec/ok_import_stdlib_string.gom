@@ -8,6 +8,6 @@ fn byte_len (s: String) -> Int = str.length s
 
 fn byte_at (n: Int) (s: String) -> Option Byte = str.get n s
 
-fn byte_slice (lo: Int) (hi: Int) (s: String) -> String = str.slice lo hi s
+fn byte_slice (lo: Int) (hi: Int) (s: String) -> String = str.slice lo ~hi: hi s
 
 fn chars (s: String) -> List Char = str.runes s

@@ -16,7 +16,7 @@ fn main () -> Unit = {
   ignore fmt.Println "len ${str.length s}"
   // Indexes are byte indexes. 0..3 is exactly the ASCII `h` plus
   // both bytes of `é`; cutting inside a rune would make invalid text.
-  ignore fmt.Println "slice ${str.slice 0 3 s}"
+  ignore fmt.Println "slice ${str.slice 0 ~hi: 3 s}"
   ignore fmt.Println "runes ${str.runes s}"
   // `get` returns the raw byte, not a character. Index 1 is the
   // first byte of `é` (0xc3 = 195); out of range is None.

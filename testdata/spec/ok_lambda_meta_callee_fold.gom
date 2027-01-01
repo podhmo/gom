@@ -10,5 +10,5 @@ type API = { config : String }
 
 fn api_new (name: String) (ops: List (API -> API)) -> API = {
   let base = { config = name }
-  List.fold (fn api op -> op api) base ops
+  List.fold (fn api op -> op api) ~acc: base ops
 }

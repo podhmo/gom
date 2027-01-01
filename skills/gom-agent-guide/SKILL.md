@@ -398,7 +398,7 @@ fits):
 ```gom
 let r =
   [1, 2, 3]
-  |> List.fold (fn acc x -> acc + x) 0
+  |> List.fold (fn acc x -> acc + x) ~acc: 0
 ```
 
 or wrap the whole application in `( )`:
@@ -406,7 +406,7 @@ or wrap the whole application in `( )`:
 ```gom
 let r = (List.fold
   (fn acc x -> acc + x)
-  0
+  ~acc: 0
   [1, 2, 3])
 ```
 
@@ -727,7 +727,11 @@ No `xs[i]`, no `::`, no `h::t`, no `[]` access — destructure with
 List *literals* are `[a, b, c]` or
 `[x, ..xs]` (a spread tail splices a whole list; `..rest` must be
 the last element). `List.cons`, `List.append`, `List.rev_append`
-and the other `List.*` stdlib functions cover the rest.
+and the other `List.*` stdlib functions cover the rest. `List.append`
+is all-labeled because both operands are lists: write
+`List.append ~prefix: xs ~suffix: ys`; it intentionally does not
+compose with `|>`. `List.rev_append xs onto` keeps its accumulator
+last.
 
 Building a list costs O(n) per cons or `List.append` step — a
 `match`-cons self-recursion compiles to a buffer loop, but
@@ -826,7 +830,7 @@ values: write `area s`. Conversely, Go values only expose their own
 Go methods — you cannot add methods to them.
 
 `List` has no members either: `xs.fold` / `xs.map` are E0401.
-Use the module functions — `List.fold (fn acc v -> ...) acc xs`,
+Use the module functions — `List.fold (fn acc v -> ...) ~acc: acc xs`,
 `List.map f xs` — or the pipe: `xs |> List.map f`.
 
 ## Missing labels are partial application, not an error

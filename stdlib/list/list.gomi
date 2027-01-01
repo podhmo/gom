@@ -3,16 +3,16 @@ package list
 /// List is the builtin immutable list; these are the operations the
 /// `List` module publishes (stdlib/list/list.gomi).
 ///
-/// Conventions: the list being worked on is the LAST parameter so
-/// `xs |> List.map f` pipelines read naturally; functions that can
-/// miss return `Option` instead of panicking.
+/// Conventions: principal pipeline data is LAST so `xs |> List.map f`
+/// pipelines read naturally; all-labeled `append` does not compose with
+/// `|>`. Functions that can miss return `Option` instead of panicking.
 fn of (x: a) -> List a
 
 fn cons (x: a) (xs: List a) -> List a
 
-/// append xs ys is xs ++ ys. Buffer-built Go impl (impl.go) —
+/// append ~prefix ~suffix is prefix ++ suffix. Buffer-built Go impl (impl.go) —
 /// the cons-per-step shape is O(n²) on the slice List repr.
-fn append (xs: List a) (ys: List a) -> List a
+fn append (~prefix: List a) (~suffix: List a) -> List a
 
 /// rev_append xs onto = rev xs ++ onto, in one pass.
 fn rev_append (xs: List a) (onto: List a) -> List a
@@ -60,9 +60,9 @@ fn map (f: a -> b) (xs: List a) -> List b
 //gom:noescape filter 0
 fn filter (f: a -> Bool) (xs: List a) -> List a
 
-/// fold f acc xs is the left fold f(...f(f(acc, x0), x1)..., xn).
+/// fold f ~acc xs is the left fold f(...f(f(acc, x0), x1)..., xn).
 //gom:noescape fold 0
-fn fold (f: b -> a -> b) (acc: b) (xs: List a) -> b
+fn fold (f: b -> a -> b) (~acc: b) (xs: List a) -> b
 
 //gom:result-notaint iter 0 1
 //gom:noescape iter 0
@@ -114,12 +114,6 @@ fn sum (xs: List Float) -> Float
 /// element type is part of the name).
 fn sum_int (xs: List Int) -> Int
 
-/// range lo hi is [lo, lo+1, ..., hi-1]; empty when lo >= hi.
+/// range lo ~hi is [lo, lo+1, ..., hi-1]; empty when lo >= hi.
 /// Buffer-built Go impl (impl.go).
-fn range (lo: Int) (hi: Int) -> List Int
-
-fn length_go (acc: Int) (xs: List a) -> Int
-
-fn sum_go (acc: Float) (xs: List Float) -> Float
-
-fn sumi_go (acc: Int) (xs: List Int) -> Int
+fn range (lo: Int) (~hi: Int) -> List Int

@@ -83,7 +83,7 @@ fn sliceOps (xs: Go.Slice Int) -> (Int, Option Int, List Int) = {
 /// `import l "list"` unfolds to github.com/podhmo/gom/stdlib/list
 /// (spec 7: external-module Gom imports resolve through `go list`
 /// in this module's context, which `replace`s gom at the repo).
-fn total (xs: List Int) -> Int = xs |> l.fold (fn acc x -> acc + x) 0
+fn total (xs: List Int) -> Int = xs |> l.fold (fn acc x -> acc + x) ~acc: 0
 
 fn isEmpty (xs: List Int) -> Bool = l.is_empty xs
 

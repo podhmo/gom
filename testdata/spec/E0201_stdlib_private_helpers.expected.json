@@ -1,0 +1,172 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "`List` has no member `length_go`",
+      "span": {
+        "file": "E0201_stdlib_private_helpers.gom",
+        "start": {
+          "line": 5,
+          "col": 35,
+          "offset": 60
+        },
+        "end": {
+          "line": 5,
+          "col": 44,
+          "offset": 69
+        }
+      },
+      "data": {
+        "in": "List",
+        "name": "length_go",
+        "namespace": "member"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "`List` has no member `sum_go`",
+      "span": {
+        "file": "E0201_stdlib_private_helpers.gom",
+        "start": {
+          "line": 7,
+          "col": 39,
+          "offset": 114
+        },
+        "end": {
+          "line": 7,
+          "col": 45,
+          "offset": 120
+        }
+      },
+      "data": {
+        "in": "List",
+        "name": "sum_go",
+        "namespace": "member"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "`List` has no member `sumi_go`",
+      "span": {
+        "file": "E0201_stdlib_private_helpers.gom",
+        "start": {
+          "line": 9,
+          "col": 35,
+          "offset": 163
+        },
+        "end": {
+          "line": 9,
+          "col": 42,
+          "offset": 170
+        }
+      },
+      "data": {
+        "in": "List",
+        "name": "sumi_go",
+        "namespace": "member"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "`cmp` has no member `fold_min`",
+      "span": {
+        "file": "E0201_stdlib_private_helpers.gom",
+        "start": {
+          "line": 11,
+          "col": 34,
+          "offset": 210
+        },
+        "end": {
+          "line": 11,
+          "col": 42,
+          "offset": 218
+        }
+      },
+      "data": {
+        "in": "cmp",
+        "name": "fold_min",
+        "namespace": "member"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "`cmp` has no member `fold_max`",
+      "span": {
+        "file": "E0201_stdlib_private_helpers.gom",
+        "start": {
+          "line": 13,
+          "col": 34,
+          "offset": 273
+        },
+        "end": {
+          "line": 13,
+          "col": 42,
+          "offset": 281
+        }
+      },
+      "data": {
+        "in": "cmp",
+        "name": "fold_max",
+        "namespace": "member"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "`cmp` has no member `list_eq_loop`",
+      "span": {
+        "file": "E0201_stdlib_private_helpers.gom",
+        "start": {
+          "line": 15,
+          "col": 50,
+          "offset": 352
+        },
+        "end": {
+          "line": 15,
+          "col": 62,
+          "offset": 364
+        }
+      },
+      "data": {
+        "in": "cmp",
+        "name": "list_eq_loop",
+        "namespace": "member"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0201",
+      "severity": "error",
+      "message": "`cmp` has no member `list_lt_loop`",
+      "span": {
+        "file": "E0201_stdlib_private_helpers.gom",
+        "start": {
+          "line": 17,
+          "col": 50,
+          "offset": 435
+        },
+        "end": {
+          "line": 17,
+          "col": 62,
+          "offset": 447
+        }
+      },
+      "data": {
+        "in": "cmp",
+        "name": "list_lt_loop",
+        "namespace": "member"
+      }
+    }
+  ]
+}

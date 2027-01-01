@@ -82,7 +82,7 @@ fn bind_option (f: a -> Result b e) (o: Option a) -> Result (Option b) e = match
 
 fn validation_map2 (f: a -> b -> c) (va: Validation a e) (vb: Validation b e) -> Validation c e = match (va, vb) {
   (VOk x, VOk y) -> VOk (f x y)
-  (VErr xs, VErr ys) -> VErr (List.append xs ys)
+  (VErr xs, VErr ys) -> VErr (List.append ~prefix: xs ~suffix: ys)
   (VErr xs, _) -> VErr xs
   (_, VErr ys) -> VErr ys
 }
@@ -97,7 +97,7 @@ type PricedLine = | ProductLine String | CommentLine String
 type LineTotals = { quantity: Int, lines: Int }
 
 fn fold_order_lines (step: ~line: Line -> ~acc: LineTotals -> LineTotals) (lines: List Line) -> LineTotals =
-  List.fold (fn acc line -> step ~line: line ~acc: acc) ({ quantity = 0, lines = 0 }) lines
+  List.fold (fn acc line -> step ~line: line ~acc: acc) ~acc: ({ quantity = 0, lines = 0 }) lines
 
 fn order_line_totals (lines: List Line) -> LineTotals =
   fold_order_lines (fn line acc -> { acc with quantity = acc.quantity + line.qty, lines = acc.lines + 1 }) lines

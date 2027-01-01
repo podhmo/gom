@@ -10,7 +10,7 @@ fn smallest (xs: List Int) -> Option Int = xs |> cmp.min cmp.int_ord
 
 fn ordered (xs: List Int) -> List Int = xs |> cmp.sort cmp.int_ord
 
-fn has_two (xs: List Int) -> Bool = xs |> cmp.member cmp.int_eq 2
+fn has_two (xs: List Int) -> Bool = xs |> cmp.member cmp.int_eq ~x: 2
 
 fn descending (xs: List Int) -> List Int = xs |> cmp.sort (cmp.desc cmp.int_ord)
 
