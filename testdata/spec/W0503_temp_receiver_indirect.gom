@@ -1,0 +1,35 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// A method value captures its receiver when the selection is evaluated.
+// Calling it through a value alias has the same discarded-receiver
+// problem as the direct temporary call.
+let shared_inc = goiface.NewCounter ().Inc
+
+fn indirect () -> Unit = {
+  let inc = goiface.NewCounter ().Inc
+  inc ()
+  inc ()
+  ()
+}
+
+fn aliased () -> Unit = {
+  let inc = goiface.NewCounter ().Inc
+  let again = inc
+  again ()
+  ()
+}
+
+fn shared () -> Unit = shared_inc ()
+
+// A bound receiver remains observable through the method value, and a
+// non-Unit result may carry the effect of the call, so neither warns.
+fn controls () -> Unit = {
+  let c = goiface.NewCounter ()
+  let inc = c.Inc
+  inc ()
+  let ok = goiface.NewCounter ().IncResult
+  ignore (ok ())
+  ()
+}

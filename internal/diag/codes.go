@@ -2152,17 +2152,23 @@ cannot be observed after the call.
 
 The lint fires for that shape: a Unit-result Go method call whose declared
 receiver is *T and whose receiver expression is temporary — for example a
-factory call or a field selected through a temporary root. Binding the value
-first, calling through a field of a bound value, or using a package variable
-keeps the mutation observable and stays silent. Methods returning a value
-stay silent because the result may have been computed after observing the
-mutation; methods on Ptr T stay silent because the pointer already denotes
-shared pointee state.
+factory call or a field selected through a temporary root. A method value
+captured from such a receiver also warns when it is called through a simple
+let-alias chain; the warning points at the original receiver capture and is
+reported once per captured method value. Binding the value first, calling
+through a field of a bound value, or using a package variable keeps the
+mutation observable and stays silent. Methods returning a value stay silent
+because the result may have been computed after observing the mutation;
+methods on Ptr T stay silent because the pointer already denotes shared
+pointee state.
 
 The warning is heuristic because the signature cannot tell whether the
 method really mutates its receiver or has another useful side effect. If the
 call is intentional, bind the receiver explicitly or ignore the warning.`,
 		Example: `counter.New ().Inc ()   // W0503 — Inc mutates only the temporary
+
+let inc = counter.New ().Inc
+inc ()                          // W0503 — the method value captured a temporary
 
 let c = counter.New ()
 c.Inc ()                        // mutation remains observable through c`,

@@ -43,13 +43,15 @@ func (c *checker) lintMutableSharing() {
 	// data — so goWarned collapses them to the first.
 	goWarned := map[diag.Span]bool{}
 	aliases := c.lintAliases()
+	methodValues := c.lintMethodValues()
+	tempMethodWarned := map[*MemberExpr]bool{}
 	for _, d := range c.decls {
 		WalkDecl(d, func(e Expr) {
 			switch e := e.(type) {
 			case *Apply:
 				c.lintChanMake(e, aliases)
 				c.lintGoSliceCopy(e, aliases)
-				c.lintTempReceiverPointerMethod(e)
+				c.lintTempReceiverPointerMethod(e, aliases, methodValues, tempMethodWarned)
 				c.lintErrorsAsTarget(e, aliases)
 			case *GoExpr:
 				c.lintGoCaptures(e, goWarned)
@@ -111,6 +113,36 @@ func (c *checker) lintAliases() map[*resolve.Symbol]*resolve.Symbol {
 		})
 	}
 	return aliases
+}
+
+// lintMethodValues maps a let-bound symbol to the method-value
+// selection it binds (`let inc = x.Inc`). Unlike lintAliases, this table
+// keeps the receiver expression: chasing the alias to the method symbol
+// alone would lose whether the captured receiver was temporary.
+func (c *checker) lintMethodValues() map[*resolve.Symbol]*MemberExpr {
+	add := func(methodValues map[*resolve.Symbol]*MemberExpr, p Pat, v Expr) {
+		vp, ok := p.(*VarPat)
+		if !ok || vp.Sym == nil {
+			return
+		}
+		me, ok := v.(*MemberExpr)
+		if !ok || me.Sym == nil || me.Sym.Kind != resolve.KindMethod || !me.Sym.IsGo {
+			return
+		}
+		methodValues[vp.Sym] = me
+	}
+	methodValues := map[*resolve.Symbol]*MemberExpr{}
+	for _, d := range c.decls {
+		if ld, ok := d.(*LetDecl); ok && ld.Value != nil {
+			add(methodValues, ld.Pat, ld.Value)
+		}
+		WalkDecl(d, func(e Expr) {
+			if l, ok := e.(*Let); ok {
+				add(methodValues, l.Pat, l.Value)
+			}
+		})
+	}
+	return methodValues
 }
 
 // lintCallee resolves the static callee of an application, chasing
@@ -313,12 +345,28 @@ func (c *checker) lintGoSliceCopy(ap *Apply, aliases map[*resolve.Symbol]*resolv
 // when the call returns a value, that value may have been produced after
 // observing the mutation, while a Unit mutator can matter only through
 // effects outside the discarded receiver.
-func (c *checker) lintTempReceiverPointerMethod(ap *Apply) {
-	me, ok := ap.Fn.(*MemberExpr)
-	if !ok || me.Sym == nil || me.Sym.Kind != resolve.KindMethod || !me.Sym.IsGo {
+//
+// The direct form is `temporary.M(args)`. The indirect form binds the
+// method value first (`let inc = temporary.Inc`) and invokes it through
+// whole-symbol aliases; the receiver is captured when the method value is
+// formed, so the same temporary-copy warning follows the alias chain. One
+// captured method value warns once even when it is called repeatedly.
+func (c *checker) lintTempReceiverPointerMethod(ap *Apply, aliases map[*resolve.Symbol]*resolve.Symbol, methodValues map[*resolve.Symbol]*MemberExpr, warned map[*MemberExpr]bool) {
+	me, direct := ap.Fn.(*MemberExpr)
+	if direct {
+		if ap.Call.Kind != CallGo {
+			return
+		}
+	} else {
+		me = methodValueCallee(ap, aliases, methodValues)
+		if me == nil || warned[me] {
+			return
+		}
+	}
+	if me.Sym == nil || me.Sym.Kind != resolve.KindMethod || !me.Sym.IsGo {
 		return
 	}
-	if ap.Call.Kind != CallGo || !c.isBuiltinCon(types.Chase(ap.Type()), "Unit") {
+	if !c.isBuiltinCon(types.Chase(ap.Type()), "Unit") {
 		return
 	}
 	if c.isBuiltinCon(types.Chase(me.Recv.Type()), "Ptr") {
@@ -331,6 +379,9 @@ func (c *checker) lintTempReceiverPointerMethod(ap *Apply) {
 	if !ok || !sig.PointerReceiver || !temporaryReceiver(me.Recv) {
 		return
 	}
+	if !direct {
+		warned[me] = true
+	}
 	methodName := me.Sym.Name
 	if gt, ok := types.Chase(me.Recv.Type()).(*types.Go); ok {
 		methodName = gt.EmissionRef().Name + "." + methodName
@@ -341,6 +392,27 @@ func (c *checker) lintTempReceiverPointerMethod(ap *Apply) {
 	c.diags.Add(diag.Warning("W0503",
 		fmt.Sprintf("`%s` returns Unit and its pointer receiver is a temporary `%s` — if the method mutates the receiver, the mutation is discarded", methodName, recvT)).
 		At(me.Recv.Span()).Set("method", methodName).Set("receiver", recvT))
+}
+
+// methodValueCallee resolves an application through whole-symbol aliases
+// to the method-value selection whose receiver it captured. Only Var
+// callees need the chase: a MemberExpr callee is the direct selection.
+func methodValueCallee(ap *Apply, aliases map[*resolve.Symbol]*resolve.Symbol, methodValues map[*resolve.Symbol]*MemberExpr) *MemberExpr {
+	v, ok := ap.Fn.(*Var)
+	if !ok || v.Sym == nil {
+		return nil
+	}
+	for sym := v.Sym; sym != nil; {
+		if me := methodValues[sym]; me != nil {
+			return me
+		}
+		next, ok := aliases[sym]
+		if !ok {
+			break
+		}
+		sym = next
+	}
+	return nil
 }
 
 // temporaryReceiver reports whether a receiver expression denotes a
