@@ -18,6 +18,7 @@ import (
 	"strings"
 
 	"github.com/podhmo/gom/internal/diag"
+	"github.com/podhmo/gom/internal/migrate"
 )
 
 // runFix implements `gom fix [-format F] [FILE|DIR ...]` (spec
@@ -54,12 +55,17 @@ Flags:`)
 		fs.PrintDefaults()
 	}
 	format := reportFormatFlag(fs)
+	migration := fs.String("migration", "", "opt-in migration rewrite set to apply (only \"stdlib-labels\")")
 	if err := fs.Parse(args); err != nil {
 		return flagError(err)
 	}
 	warnInvalidReportFormatEnv(fs, stderr, fs.Name())
 	if err := checkFormat(*format); err != nil {
 		fmt.Fprintf(stderr, "gom fix: %v\n", err)
+		return diag.ExitInternal
+	}
+	if *migration != "" && *migration != "stdlib-labels" {
+		fmt.Fprintf(stderr, "gom fix: unknown migration %q (available: stdlib-labels)\n", *migration)
 		return diag.ExitInternal
 	}
 	inPaths, err := expandInputs(fs.Args(), true)
@@ -101,6 +107,9 @@ Flags:`)
 	var diags diag.List
 	for _, r := range results {
 		diags = append(diags, r.Diagnostics...)
+	}
+	if *migration == "stdlib-labels" {
+		diags = append(diags, migrate.StdlibLabelFixes(results, srcs)...)
 	}
 	// Apply in output order so the accepted set never depends on
 	// collection order.
