@@ -355,3 +355,8 @@
 ### ツール
 
 - [x] build cache hit時の信任model — wave118 lane Aでdecision（[decision](decisions/2027-01-01-build-cache-trust-model.md)、[検証](sketch/2027-01-01-wave118-lane-a-cache-trust-verify.md)）。generated outputはbyte hash一致時だけ信用し、warning replayはせず、compile-time Go resolutionは`-mod=mod`をreadonlyへ寄せる
+
+### ツール
+
+- [x] stdlib public surface migrationのcodemod / upgrade guide — wave119 lane Aでdecision・実装（[decision](decisions/2027-01-01-stdlib-migration-codemod.md)、[検証](sketch/2027-01-01-wave119-lane-a-migration-codemod-verify.md)）。`gom fix -migration=stdlib-labels`へfinite rewriteを載せ、manual upgrade guideも追加する
+- [x] generated Go surface diff / compatibility gate — wave119 lane Bでdecision・実装（[decision](decisions/2027-01-01-go-surface-diff-gate.md)、[検証](sketch/2027-01-01-wave119-lane-b-surface-diff-verify.md)）。snapshot diffはsurface factsを返し、baseline管理はexplicit file運用、logical signatureはadditive fieldへ載せる
