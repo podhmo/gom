@@ -443,9 +443,11 @@ default:
 2. 依存 `.gomi` の正規化 AST 意味ハッシュ（sum type へのコンストラクタ追加時も依存側を再コンパイルし網羅性を再検査）
 3. 解決済み Go 依存パッケージのソースディレクトリ統計情報（`go list -export` の依存 dir を含む）
 4. 最寄り `go.mod`/`go.sum` および `go.work` の stat
-5. コード生成規約バージョン（`genVersion` + `runtime.Version()` + バイナリ識別子）、`rt`/stdlib ABI、相互運用規則、対象 Go 環境（`go env GOOS GOARCH GOFLAGS GOWORK`）。`rt`/stdlib ABI と Go 環境は呼び出し cwd ではなく対象 package dir を `cmd.Dir` として解決し、`(go.mod dir, go.work)` の Go loader pool 単位で memoize する。resolution failure は空入力として扱わず key へ明示的に畳み込む。`GOFLAGS=-mod=mod` 時のABI probeはmodule file更新を避けるため readonly 解決へ切り替える
+5. コード生成規約バージョン（`genVersion` + `runtime.Version()` + バイナリ識別子）、`rt`/stdlib ABI、相互運用規則、対象 Go 環境（`go env GOOS GOARCH GOFLAGS GOWORK`）。`rt`/stdlib ABI と Go 環境は呼び出し cwd ではなく対象 package dir を `cmd.Dir` として解決し、`(go.mod dir, go.work)` の Go loader pool 単位で memoize する。resolution failure は空入力として扱わず key へ明示的に畳み込む。effective `GOFLAGS`の最終`-mod`値が`mod`の場合、ABI probeとcompile-time Go package resolutionはmodule file更新を避けるため`-mod=readonly`へ切り替える（module graphのnon-vendor解決は維持、[decision](decisions/2027-01-01-build-cache-trust-model.md)）
 
 TOCTOU 防止のため、依存 fingerprint はコンパイル時観測値（`.gomi` 読込バイト列、Go dep dir 解決時 stat、モジュールファイル開始前 stat）を記録し、コミット直前の現在値と一致しない場合は manifest を書き込まない。
+
+cache hitの信任model（[decision](decisions/2027-01-01-build-cache-trust-model.md)）: hitはcompileの再実行ではなく、provenanceに一致するgenerated artifactの再利用である。manifestはgenerated outputのbyte hashを保持し、hit時は存在だけでなく全outputの内容一致を検査する。不一致はplain missで再生成し、compileしていないhitではwarning diagnosticsをreplayしない。warning監査は`gom check`、常にcompileする`gom test`、またはcacheを使わない`gom build --strict`が担う。
 
 モジュール内推移展開・並列スケジュール・`.gomi` 再生成:
 - `gom build` / `gom run` はコンパイル前に `expandModuleLocalDeps` で同一 main module 内の依存ディレクトリ直下の `.gom` を自動収集する（外部モジュールは除外。自動収集分は `-o` を適用せずソース隣接出力、[decision](decisions/2026-11-26-module-local-transitive-emit.md)）。

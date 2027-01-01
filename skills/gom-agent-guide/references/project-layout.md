@@ -53,6 +53,19 @@ mypkg/
 `gomi` was renamed `info` — `gom gomi` prints the pointer and exits
 2. Everything in the table above is implemented.
 
+## Incremental build cache contract
+
+`gom build` may skip a package when its inputs, dependency interfaces,
+module context, and recorded generated outputs are unchanged. The output
+check is byte-for-byte: editing or corrupting a generated `.go` makes the
+next build regenerate it rather than trusting the stale file. A cache hit
+is artifact reuse, not a recompile, so compile-time warnings are not
+replayed; use `gom check`, `gom test`, or `gom build --strict` when warnings must
+be observed or gated. Compile-time Go package resolution never edits
+`go.mod`/`go.sum`: even with `GOFLAGS=-mod=mod`, gom resolves as
+`-mod=readonly` (still non-vendor module resolution) and leaves missing
+requirements for an explicit `go get` or `go mod tidy`.
+
 ## Publishable CLI artifacts
 
 A library or command intended for consumers outside the authoring repository

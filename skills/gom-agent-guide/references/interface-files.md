@@ -89,8 +89,9 @@ Rules:
   (comments/formatting excluded) — implementation-only edits don't
   cascade. `gom build` keys its incremental cache on this interface
   hash plus a semantic token hash and line-layout fingerprint
-  of each source (test decls excluded); `GOM_BUILD_NOCACHE=1` disables it and
-  `GOM_BUILD_CACHE_DIR` relocates it.
+  of each source (test decls excluded), and hits only while the recorded
+  generated outputs still match byte-for-byte; `GOM_BUILD_NOCACHE=1` disables
+  it and `GOM_BUILD_CACHE_DIR` relocates it.
 - `//gom:` directive lines carry annotations across the package
   boundary. `//gom:noescape` / `//gom:result-notaint` are re-inferred
   from ordinary bodies on regeneration; for an extern `fn` or
