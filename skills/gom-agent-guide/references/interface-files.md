@@ -21,9 +21,9 @@ builds honored). `import alias "mod/path"` renames the
 file-local binding; without an alias the bound name is the
 path's last segment.
 
-The compiler's own stdlib also spells short: `import "list"`,
-`import "option"`, `import "result"`, `import "cmp"`, and
-`import "str"` unfold to `github.com/podhmo/gom/stdlib/<name>` —
+The compiler's own stdlib also spells short: `import "ascii"`,
+`import "cmp"`, `import "list"`, `import "option"`, `import "result"`,
+and `import "str"` unfold to `github.com/podhmo/gom/stdlib/<name>` —
 handy in external modules where the full path is noise.
 
 ## Syntax

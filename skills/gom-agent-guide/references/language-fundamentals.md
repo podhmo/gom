@@ -107,7 +107,10 @@ fn sign (n: Int) -> Int = {
   surface: `str.length` is byte length, `str.get` returns `Option Byte`
   at a byte index, `str.slice lo ~hi: hi s` takes a byte range (panics
   out of range like Go), and `str.runes` explicitly decodes UTF-8 to
-  `List Char`.
+  `List Char`. Import `ascii` for named ASCII/control byte constants
+  such as `ascii.carriage_return`, `ascii.end_of_text`, `ascii.space`,
+  and `ascii.delete`; `Byte` still has no literals, ordering, or
+  arithmetic.
 
 ## String assembly and fmt
 

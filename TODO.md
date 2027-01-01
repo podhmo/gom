@@ -25,7 +25,7 @@
 ### compiler
 
 - [x] **FD-NARROW-BRIDGE-1 fd取得だけを橋渡しするnarrow bridgeをdecision・実装する**（依存: なし、wave120 lane Bとして採択）: `os.File.Fd` exact shapeだけをGom view `Int` / compiler-internal raw `Go.Uintptr`で公開し、general `uintptr` / `uint32`、file-mode bridge、unsafe相当は公開しない（[decision](docs/decisions/2027-01-01-fd-narrow-bridge.md)、[検証](docs/sketch/2027-01-01-wave120-lane-b-fd-narrow-bridge-verify.md)）
-- [ ] **BYTE-ASCII-HELPER-1 ASCII/control byte constant helperをdecision・実装する**（依存: なし、wave120 lane Cとして採択）: Enter/Backspace/tabwriter padcharなどを`str.get`や数値`Go.conv`なしで書ける最小helperをstdlibまたはGo interop面へ追加する。`Byte` ordering/arithmetic、byte literal、integer promotionは入れない（[prompts](docs/sketch/2027-01-01-wave120-prompts.md)、[open question](docs/open-questions.md)）
+- [x] **BYTE-ASCII-HELPER-1 ASCII/control byte constant helperをdecision・実装する**（依存: なし、wave120 lane Cとして採択）: `ascii` stdlib moduleへC0 control、`space`、`delete`の`Byte` constantsをcanonical ASCII名で追加し、Enter / Backspace keyのsemantic aliasは持たない。`Byte` ordering/arithmetic、byte literal、integer promotionは入れない（[decision](docs/decisions/2027-01-01-ascii-byte-constants.md)、[検証](docs/sketch/2027-01-01-wave120-lane-c-ascii-byte-constants-verify.md)）
 
 ### examples
 
