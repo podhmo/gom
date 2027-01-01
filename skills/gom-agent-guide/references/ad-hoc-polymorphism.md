@@ -13,7 +13,7 @@ dictionary types, per-scalar instances (`cmp.int_ord` and friends;
 byte has eq only), the collection operations `cmp.sort` / `cmp.min` /
 `cmp.max` / `cmp.member` that take the dictionary as the first argument
 and the collection last, and the dictionary composers `cmp.desc` /
-`cmp.eq_of`. They pipe nicely: `xs |> cmp.sort cmp.int_ord`.
+`cmp.eq_of`. They pipe nicely: `xs |> cmp.sort cmp.int_ord`; membership spells its searched value as a label, as in `xs |> cmp.member cmp.int_eq ~x: 2`.
 
 ## Basic pattern
 
@@ -72,10 +72,10 @@ type Monoid a = { empty: a, append: a -> a -> a }
 let int_sum : Monoid Int = { empty = 0, append = fn a b -> a + b }
 let int_prod : Monoid Int = { empty = 1, append = fn a b -> a * b }
 let list_cat : Monoid (List a) =
-  { empty = [], append = fn xs ys -> List.append xs ys }
+  { empty = [], append = fn xs ys -> List.append ~prefix: xs ~suffix: ys }
 
 fn concat (m: Monoid a) (xs: List a) -> a =
-  List.fold m.append m.empty xs
+  List.fold m.append ~acc: m.empty xs
 ```
 
 ## Naming and placement
@@ -116,7 +116,7 @@ shallow:
 ```gom
 type Ord a = { lt: a -> a -> Bool }
 
-fn pair_ord (o1: Ord a) (o2: Ord b) -> Ord (a, b) =
+fn pair_ord (o1: Ord a) (~o2: Ord b) -> Ord (a, b) =
   { lt = fn p q -> match (p, q) {
       ((x1, x2), (y1, y2)) ->
         if o1.lt x1 y1 { true } else {
@@ -143,7 +143,7 @@ dictionary:
 import "cmp"
 
 let task_ord : cmp.Ord (Int, List String) =
-  cmp.pair_ord cmp.int_ord (cmp.list_ord cmp.string_ord)
+  cmp.pair_ord cmp.int_ord ~ob: (cmp.list_ord cmp.string_ord)
 
 fn sort_tasks (xs: List (Int, List String)) -> List (Int, List String) =
   cmp.sort task_ord xs

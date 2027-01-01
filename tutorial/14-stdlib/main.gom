@@ -23,7 +23,7 @@ fn positive (x: Int) -> Result Int String = if x > 0 { Ok (x * 10) } else { Err 
 
 fn main () -> Unit = {
   // List: the combinators step 5 wrote by hand.
-  let xs = List.map (fn x -> x * 2) (List.range 1 4)
+  let xs = List.map (fn x -> x * 2) (List.range 1 ~hi: 4)
   ignore fmt.Println "mapped ${xs}"
   ignore fmt.Println "evens ${List.filter (fn x -> x % 2 == 0) xs}"
   ignore fmt.Println "total ${List.sum_int xs}"
@@ -54,7 +54,7 @@ fn main () -> Unit = {
   // cmp: an `Ord a` dictionary is a record `{ lt: a -> a -> Bool }`;
   // `desc`/`min`/`sort`/`member` are built from it.
   ignore fmt.Println "sorted ${cmp.sort cmp.int_ord [3, 1, 2]}"
-  ignore fmt.Println "member ${cmp.member cmp.string_eq "b" ["a", "b"]}"
+  ignore fmt.Println "member ${cmp.member cmp.string_eq ~x: "b" ["a", "b"]}"
   ignore fmt.Println (show_opt (cmp.min (cmp.desc cmp.int_ord) [4, 5, 6]))
   ()
 }

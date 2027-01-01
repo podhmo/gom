@@ -1,6 +1,6 @@
 # 非先頭引数はlabel化し、pipeline dataは末尾positionalに残す
 
-- 状態: 採用（idiomatic-gom規範。stdlib signature migrationは未実施）
+- 状態: 採用（idiomatic-gom規範。stdlib signature migrationは[2027-01-01 stdlib surface labels](2027-01-01-stdlib-surface-labels.md)で実施）
 - 日付: 2026-12-31
 
 ## 文脈

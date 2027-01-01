@@ -24,7 +24,7 @@ fn make_counter () -> (Unit -> Int) = {
 // have no zero value to default to.
 fn squares (n: Int) -> List Int = {
   let a = Array.make n 0
-  for x in List.range 0 n {
+  for x in List.range 0 ~hi: n {
     Array.set a x (x * x)
   }
   Array.to_list a

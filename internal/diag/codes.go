@@ -2249,7 +2249,7 @@ the slice List representation each of those copies the whole
 accumulator per iteration. Rewrite the accumulation with Array.make +
 Array.set and finish with Array.to_list, or collect conses and pay
 one List.concat at the end.`,
-		Example: `fn collect xs = List.fold (fn acc x -> List.append acc [x]) [] xs
+		Example: `fn collect xs = List.fold (fn acc x -> List.append ~prefix: acc ~suffix: [x]) ~acc: [] xs
 // W0801 — fold-internal concat copies acc every step`,
 	},
 	{

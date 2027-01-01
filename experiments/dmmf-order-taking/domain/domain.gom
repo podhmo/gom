@@ -64,8 +64,8 @@ fn price_from_cents (cents: Int) -> Result Price ValidationError = new_price "pr
 
 fn new_product_code (field: String) (value: String) -> Result ProductCode ValidationError = if value
 == "" { Err (MissingField field) } else {
-  if str.slice 0 1 value == "W" { Ok (Widget value) } else {
-    if str.slice 0 1 value == "G" { Ok (Gizmo value) } else {
+  if str.slice 0 ~hi: 1 value == "W" { Ok (Widget value) } else {
+    if str.slice 0 ~hi: 1 value == "G" { Ok (Gizmo value) } else {
       Err (InvalidFormat "${field}: must start with W or G")
     }
   }

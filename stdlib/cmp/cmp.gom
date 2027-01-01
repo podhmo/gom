@@ -41,11 +41,11 @@ fn desc (ord: Ord a) -> Ord a = { lt = fn x y -> ord.lt y x }
 fn eq_of (ord: Ord a) -> Eq a =
   { eq = fn x y -> not (ord.lt x y) && not (ord.lt y x) }
 
-/// member e x xs reports whether some element of xs equals x
+/// member e ~x xs reports whether some element of xs equals x
 /// under the dictionary e.
-fn member (e: Eq a) (x: a) (xs: List a) -> Bool = match xs {
+fn member (e: Eq a) (~x: a) (xs: List a) -> Bool = match xs {
   [] -> false
-  [y, ..rest] -> if e.eq x y { true } else { member e x rest }
+  [y, ..rest] -> if e.eq x y { true } else { member e ~x: x rest }
 }
 
 /// min ord xs is the least element under ord, or None on [].
@@ -131,17 +131,17 @@ fn list_lt_loop (lt: a -> a -> Bool) (xs: List a) (ys: List a) -> Bool = match x
   }
 }
 
-/// pair_eq ea eb lifts equality onto pairs — both halves equal.
-fn pair_eq (ea: Eq a) (eb: Eq b) -> Eq (a, b) =
+/// pair_eq ea ~eb lifts equality onto pairs — both halves equal.
+fn pair_eq (ea: Eq a) (~eb: Eq b) -> Eq (a, b) =
   { eq = fn x y -> match x {
     (a1, b1) -> match y {
       (a2, b2) -> if ea.eq a1 a2 { eb.eq b1 b2 } else { false }
     }
   } }
 
-/// pair_ord oa ob lifts ordering onto pairs — lexicographic on the
+/// pair_ord oa ~ob lifts ordering onto pairs — lexicographic on the
 /// first component, then the second.
-fn pair_ord (oa: Ord a) (ob: Ord b) -> Ord (a, b) =
+fn pair_ord (oa: Ord a) (~ob: Ord b) -> Ord (a, b) =
   { lt = fn x y -> match x {
     (a1, b1) -> match y {
       (a2, b2) -> if oa.lt a1 a2 { true } else {
@@ -150,9 +150,9 @@ fn pair_ord (oa: Ord a) (ob: Ord b) -> Ord (a, b) =
     }
   } }
 
-/// result_eq ea ee lifts equality onto Result — Ok pairs by payload,
+/// result_eq ea ~ee lifts equality onto Result — Ok pairs by payload,
 /// Err pairs by payload, Ok never equals Err.
-fn result_eq (ea: Eq a) (ee: Eq e) -> Eq (Result a e) =
+fn result_eq (ea: Eq a) (~ee: Eq e) -> Eq (Result a e) =
   { eq = fn x y -> match x {
     Ok a1 -> match y {
       Ok a2 -> ea.eq a1 a2
@@ -164,9 +164,9 @@ fn result_eq (ea: Eq a) (ee: Eq e) -> Eq (Result a e) =
     }
   } }
 
-/// result_ord oa oe lifts ordering onto Result — every Ok precedes
+/// result_ord oa ~oe lifts ordering onto Result — every Ok precedes
 /// every Err; same constructors compare by payload.
-fn result_ord (oa: Ord a) (oe: Ord e) -> Ord (Result a e) =
+fn result_ord (oa: Ord a) (~oe: Ord e) -> Ord (Result a e) =
   { lt = fn x y -> match x {
     Ok a1 -> match y {
       Ok a2 -> oa.lt a1 a2
@@ -188,11 +188,11 @@ fn sort (ord: Ord a) (xs: List a) -> List a = sort_by ord.lt xs
 fn sort_by (lt: a -> a -> Bool) (xs: List a) -> List a
 
 test "member / eq_of" {
-  assert (member int_eq 2 [1, 2, 3])
-  assert (member string_eq "b" ["a", "b"])
-  assert (not (member int_eq 9 [1, 2, 3]))
+  assert (member int_eq ~x: 2 [1, 2, 3])
+  assert (member string_eq ~x: "b" ["a", "b"])
+  assert (not (member int_eq ~x: 9 [1, 2, 3]))
   let eqi : Eq Int = eq_of int_ord
-  assert (member eqi 5 [5])
+  assert (member eqi ~x: 5 [5])
 }
 
 test "float_ord is a total order — NaN first" {
@@ -203,7 +203,7 @@ test "float_ord is a total order — NaN first" {
   assert (not (float_ord.lt nan nan))
   assert (not ((eq_of float_ord).eq nan 1.0))
   assert ((eq_of float_ord).eq nan nan)
-  assert (not (member (eq_of float_ord) nan [1.0]))
+  assert (not (member (eq_of float_ord) ~x: nan [1.0]))
   assert (match (sort float_ord [2.0, nan, 1.0]) {
     [h, .._] -> h != h
     _ -> false
@@ -242,11 +242,11 @@ test "list_eq / list_ord" {
 }
 
 test "pair_eq / pair_ord" {
-  let pe = pair_eq int_eq string_eq
+  let pe = pair_eq int_eq ~eb: string_eq
   assert (pe.eq (1, "a") (1, "a"))
   assert (not (pe.eq (1, "a") (2, "a")))
   assert (not (pe.eq (1, "a") (1, "b")))
-  let po = pair_ord int_ord string_ord
+  let po = pair_ord int_ord ~ob: string_ord
   assert (po.lt (1, "z") (2, "a"))
   assert (po.lt (1, "a") (1, "b"))
   assert (not (po.lt (2, "a") (1, "z")))
@@ -255,12 +255,12 @@ test "pair_eq / pair_ord" {
 }
 
 test "result_eq / result_ord" {
-  let re = result_eq int_eq string_eq
+  let re = result_eq int_eq ~ee: string_eq
   assert (re.eq (Ok 1) (Ok 1))
   assert (re.eq (Err "e") (Err "e"))
   assert (not (re.eq (Ok 1) (Err "e")))
   assert (not (re.eq (Ok 1) (Ok 2)))
-  let ro = result_ord int_ord string_ord
+  let ro = result_ord int_ord ~oe: string_ord
   assert (ro.lt (Ok 9) (Err "a"))
   assert (not (ro.lt (Err "a") (Ok 0)))
   assert (ro.lt (Ok 1) (Ok 2))

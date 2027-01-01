@@ -8,9 +8,9 @@ fn length (s: String) -> Int
 @extern
 fn get (n: Int) (s: String) -> Option Byte
 
-/// slice lo hi s is s[lo:hi] in byte indexes. Invalid bounds panic like Go.
+/// slice lo ~hi s is s[lo:hi] in byte indexes. Invalid bounds panic like Go.
 @extern
-fn slice (lo: Int) (hi: Int) (s: String) -> String
+fn slice (lo: Int) (~hi: Int) (s: String) -> String
 
 /// runes s decodes s as UTF-8 and returns its Unicode code points as Chars.
 /// Invalid byte sequences decode as U+FFFD, following Go's string conversion.

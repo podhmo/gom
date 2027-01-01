@@ -1,5 +1,5 @@
 package ex
 
-fn step (acc: List Int) (x: Int) -> List Int = List.append acc [x]
+fn step (acc: List Int) (x: Int) -> List Int = List.append ~prefix: acc ~suffix: [x]
 
-fn build (xs: List Int) -> List Int = List.fold step [] xs
+fn build (xs: List Int) -> List Int = List.fold step ~acc: [] xs

@@ -353,7 +353,7 @@ func Min[A any](ord Ord[A], xs list.List[A]) option.Option[A] {
 //line cmp.gom:54
 		}
 //line cmp.gom:54
-		tmp32 := FoldMin[A](tmp31, tmp29, tmp30)
+		tmp32 := foldMin[A](tmp31, tmp29, tmp30)
 //line cmp.gom:54
 		return option.Option_Some[A]{V0: tmp32}
 //line cmp.gom:54
@@ -392,7 +392,7 @@ func Max[A any](ord Ord[A], xs list.List[A]) option.Option[A] {
 //line cmp.gom:60
 		}
 //line cmp.gom:60
-		tmp38 := FoldMax[A](tmp37, tmp35, tmp36)
+		tmp38 := foldMax[A](tmp37, tmp35, tmp36)
 //line cmp.gom:60
 		return option.Option_Some[A]{V0: tmp38}
 //line cmp.gom:60
@@ -405,7 +405,7 @@ func Max[A any](ord Ord[A], xs list.List[A]) option.Option[A] {
 }
 
 //line cmp.gom:64
-func FoldMin[A any](lt func(A, A) bool, best A, xs list.List[A]) A {
+func foldMin[A any](lt func(A, A) bool, best A, xs list.List[A]) A {
 //line cmp.gom:64
 	for {
 //line cmp.gom:65
@@ -454,7 +454,7 @@ func FoldMin[A any](lt func(A, A) bool, best A, xs list.List[A]) A {
 }
 
 //line cmp.gom:70
-func FoldMax[A any](lt func(A, A) bool, best A, xs list.List[A]) A {
+func foldMax[A any](lt func(A, A) bool, best A, xs list.List[A]) A {
 //line cmp.gom:70
 	for {
 //line cmp.gom:71
@@ -639,7 +639,7 @@ func ListEq[A any](e Eq[A]) Eq[list.List[A]] {
 //line cmp.gom:104
 		return func(tmp67 list.List[A]) bool {
 //line cmp.gom:104
-			return ListEqLoop[A](tmp65, tmp66, tmp67)
+			return listEqLoop[A](tmp65, tmp66, tmp67)
 //line cmp.gom:104
 		}
 //line cmp.gom:104
@@ -650,7 +650,7 @@ func ListEq[A any](e Eq[A]) Eq[list.List[A]] {
 }
 
 //line cmp.gom:106
-func ListEqLoop[A any](eq func(A, A) bool, xs, ys list.List[A]) bool {
+func listEqLoop[A any](eq func(A, A) bool, xs, ys list.List[A]) bool {
 //line cmp.gom:106
 	for {
 //line cmp.gom:107
@@ -745,7 +745,7 @@ func ListOrd[A any](o Ord[A]) Ord[list.List[A]] {
 //line cmp.gom:119
 		return func(tmp82 list.List[A]) bool {
 //line cmp.gom:119
-			return ListLtLoop[A](tmp80, tmp81, tmp82)
+			return listLtLoop[A](tmp80, tmp81, tmp82)
 //line cmp.gom:119
 		}
 //line cmp.gom:119
@@ -756,7 +756,7 @@ func ListOrd[A any](o Ord[A]) Ord[list.List[A]] {
 }
 
 //line cmp.gom:121
-func ListLtLoop[A any](lt func(A, A) bool, xs, ys list.List[A]) bool {
+func listLtLoop[A any](lt func(A, A) bool, xs, ys list.List[A]) bool {
 //line cmp.gom:121
 	for {
 //line cmp.gom:122

@@ -97,7 +97,7 @@ func IsEmpty[A any](xs List[A]) bool {
 //line list.gom:34
 func Length[A any](xs List[A]) int64 {
 //line list.gom:34
-	return LengthGo[A](0, xs)
+	return lengthGo[A](0, xs)
 //line list.gom:34
 }
 
@@ -465,14 +465,14 @@ func gomExternWitnessSortBy[A any]() {
 //line list.gom:138
 func Sum(xs List[float64]) float64 {
 //line list.gom:138
-	return SumGo(0.0, xs)
+	return sumGo(0.0, xs)
 //line list.gom:138
 }
 
 //line list.gom:143
 func SumInt(xs List[int64]) int64 {
 //line list.gom:143
-	return SumiGo(0, xs)
+	return sumiGo(0, xs)
 //line list.gom:143
 }
 
@@ -480,7 +480,7 @@ func SumInt(xs List[int64]) int64 {
 var _ func(int64, int64) List[int64] = Range
 
 //line list.gom:152
-func LengthGo[A any](acc int64, xs List[A]) int64 {
+func lengthGo[A any](acc int64, xs List[A]) int64 {
 //line list.gom:152
 	for {
 //line list.gom:153
@@ -513,7 +513,7 @@ func LengthGo[A any](acc int64, xs List[A]) int64 {
 }
 
 //line list.gom:158
-func SumGo(acc float64, xs List[float64]) float64 {
+func sumGo(acc float64, xs List[float64]) float64 {
 //line list.gom:158
 	for {
 //line list.gom:159
@@ -550,7 +550,7 @@ func SumGo(acc float64, xs List[float64]) float64 {
 }
 
 //line list.gom:164
-func SumiGo(acc int64, xs List[int64]) int64 {
+func sumiGo(acc int64, xs List[int64]) int64 {
 //line list.gom:164
 	for {
 //line list.gom:165

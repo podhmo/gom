@@ -4,7 +4,7 @@
       "kind": "diagnostic",
       "code": "E0402",
       "severity": "error",
-      "message": "a mid-block expression must have type Unit, got (?1 -> ?2 -> ?1) -> ?1 -> List ?2 -> ?1",
+      "message": "a mid-block expression must have type Unit, got (?1 -> ?2 -> ?1) -> ~acc: ?1 -> List ?2 -> ?1",
       "span": {
         "file": "E0402_continuation_hint_negative.gom",
         "start": {
@@ -19,7 +19,7 @@
         }
       },
       "data": {
-        "type": "(?1 -> ?2 -> ?1) -> ?1 -> List ?2 -> ?1"
+        "type": "(?1 -> ?2 -> ?1) -> ~acc: ?1 -> List ?2 -> ?1"
       },
       "fixes": [
         {

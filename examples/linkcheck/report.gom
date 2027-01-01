@@ -14,7 +14,7 @@ fn count (outcomes: List Outcome) -> Counts = (List.fold
       Failed _ -> { c with unreachable = c.unreachable + 1 }
       Timeout -> { c with timed_out = c.timed_out + 1 }
     })
-  { ok = 0, broken = 0, unreachable = 0, timed_out = 0 }
+  ~acc: { ok = 0, broken = 0, unreachable = 0, timed_out = 0 }
   outcomes)
 
 fn line (o: Outcome) -> String = {

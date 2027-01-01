@@ -135,7 +135,7 @@ package main
 
 fn squares (n: Int) -> List Int = {
   let buf = Array.make n 0
-  for i in List.range 0 n { Array.set buf i (i * i) }
+  for i in List.range 0 ~hi: n { Array.set buf i (i * i) }
   Array.to_list buf            // zero-copy freeze: do not write buf afterwards
 }
 ```
