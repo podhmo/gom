@@ -24,6 +24,8 @@
 
 ### compiler
 
+- [ ] **STDLIB-MIGRATION-CODEMOD-1 stdlib public surface migrationのcodemod / upgrade guideをdecisionする**（依存: なし、wave119 lane Aとして採択）: wave118 lane Dでmigrationしたsignatureについて、`gom fix`または専用toolの有限rewrite ruleを提供するかupgrade guideだけにするかdecisionし、toolを選ぶ場合は対象関数ごとの機械的rewriteとpartial application / shadowing境界をfixture化する。label規範全般の自動migrationや意味が変わる手動rewriteは入れない（[prompts](docs/sketch/2027-01-01-wave119-prompts.md)、[open question](docs/open-questions.md)）
+- [ ] **GOSURFACE-DIFF-GATE-1 generated Go surface diff / compatibility gateを実装する**（依存: なし、wave119 lane Bとして採択）: `gom.surface.v1` snapshot同士の比較、baseline管理、handwritten additive rowの扱い、Gom logical surfaceの最小表現をdecisionし、最小diffコマンドをprototypeする。意味的なpublic API compatibility判定やversion採番自動推薦は入れない（[prompts](docs/sketch/2027-01-01-wave119-prompts.md)、[open question](docs/open-questions.md)）
 
 ### examples
 
@@ -36,7 +38,7 @@
 
 ### 開発基盤
 
-- [ ] **EDITOR-SURFACE-UPDATE-1 エディタ側の拡張をsurface inventoryへ追従させる**（依存: GOSURFACE-INVENTORY-1）: inventory schemaとCLI出力を確定したあと、対象となるeditor拡張と更新範囲を特定し、compiler-owned surface情報を利用する側の表示・連携を更新する。schema確定前にeditor拡張から安定依存を作らない
+- [ ] **EDITOR-SURFACE-UPDATE-1 エディタ側の拡張をsurface inventoryへ追従させる**（依存: GOSURFACE-INVENTORY-1（完了）、wave119 lane Cとして採択）: inventory schemaとCLI出力を前提に、対象となるeditor拡張と更新範囲を特定し、compiler-owned surface情報を利用する側の表示・連携を更新する。schema確定前にeditor拡張から安定依存を作らない（[prompts](docs/sketch/2027-01-01-wave119-prompts.md)）
 
 ### P0 Go 出力の実現可能性の検証
 
