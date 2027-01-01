@@ -57,6 +57,48 @@ type Attached
 	}
 }
 
+func TestScanDirectiveRequiresMemberTargetAndGuard(t *testing.T) {
+	src := []byte(`package m
+
+//gom:noescape Queue 0
+type Queue
+
+//gom:noescape wrong 0
+fn actual (f: Int -> Int) -> Int
+
+//gom:noescape answer 0
+fn answer (f: Int -> Int) -> Int
+
+//gom:result-notaint wrong 0
+fn tainted (f: Int -> Int) -> Int
+`)
+	got := ScanNoescape(src)
+	if len(got) != 1 || len(got["answer"]) != 1 {
+		t.Fatalf("ScanNoescape = %#v, want only answer", got)
+	}
+	if got := ScanNotaint(src); len(got) != 0 {
+		t.Fatalf("ScanNotaint = %#v, want no guard-mismatched entries", got)
+	}
+}
+
+func TestScanMutableRequiresTypeTargetAndGuard(t *testing.T) {
+	src := []byte(`package m
+
+//gom:mutable Queue
+fn use () -> Unit
+
+//gom:mutable Wrong
+type Queue
+
+//gom:mutable Queue
+type Queue
+`)
+	got := ScanMutable(src)
+	if len(got) != 1 || got[0] != "Queue" {
+		t.Fatalf("ScanMutable = %#v, want exactly the attached matching Queue", got)
+	}
+}
+
 func TestScanDirectiveAcceptsTabAfterKeyword(t *testing.T) {
 	src := []byte("package m\n\n//gom:noescape tabbed 0\nfn\ttabbed (f: Int -> Int) -> Int\n")
 	if got := ScanNoescape(src); len(got["tabbed"]) != 1 {

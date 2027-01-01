@@ -814,6 +814,10 @@ func TestLoadNoescape(t *testing.T) {
 
 //gom:noescape twice 0
 fn twice (f: a -> a) (x: a) -> a
+
+//gom:noescape keep 0
+type Box
+
 fn keep (f: a -> a) -> a
 `,
 	})
@@ -840,6 +844,10 @@ func TestLoadResultNotaint(t *testing.T) {
 
 //gom:result-notaint twice 1
 fn twice (f: a -> a) (x: a) -> a
+
+//gom:result-notaint keep 1
+type Box
+
 fn keep (f: a -> a) -> a
 `,
 	})
@@ -900,8 +908,11 @@ type Queue a
 */
 type Blocked a
 
+//gom:mutable Hidden
 //gom:mutable value
 let value : Int
+
+type Hidden a
 `,
 	})
 	l := New(&Config{Dir: root})
@@ -917,6 +928,9 @@ let value : Int
 	}
 	if v := p.Members["value"]; v == nil || v.Mutable {
 		t.Fatalf("value.Mutable = %v, want false — the directive marks type members only", v)
+	}
+	if h := p.Members["Hidden"]; h == nil || h.Mutable {
+		t.Fatalf("Hidden.Mutable = %v, want false — a directive attached to a let has no type-target semantics", h)
 	}
 }
 
