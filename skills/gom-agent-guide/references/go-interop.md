@@ -44,9 +44,11 @@ Key rules:
   Unit-result pointer method called on a temporary value receiver —
   `counter.New ().Inc ()` — warns W0503 because receiver mutation is
   discarded with the temporary; bind the receiver first when the
-  mutation is the point. Result-returning calls, `Ptr T` receivers,
-  bound variables, package variables, and field chains rooted in them
-  stay silent.
+  mutation is the point. A method value captured from a temporary
+  receiver warns too when called through a simple `let` alias chain
+  (`let inc = counter.New ().Inc; inc ()`). Result-returning calls,
+  `Ptr T` receivers, bound variables, package variables, and field
+  chains rooted in them stay silent.
 - Go package vars/consts resolve too: `math.Pi`, `os.Args` —
   untyped constants adopt the expected Gom type. `os.Args` surfaces
   as `List String` — element access is `List.get n os.Args`.

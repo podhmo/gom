@@ -24,7 +24,7 @@
 - 既存 Go 公開 API compatibility の escape hatch — Go interface 宣言、variadic constructor、zero-arg function、package-level multi-return、mixed initialism / unexported field naming を個別に opt-in できるようにするか、移行時の互換需要と言語複雑性のどちらを優先するかは未決。採否判断材料は evidence matrix 化済み（[gom#672](https://github.com/podhmo/gom/issues/672)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)）
 - `@method` 操作の cross-package Gom call — exported Gom function も生成する option、receiver expression に対する method call 構文、`.gomi` で method を公開する仕組みのどれにするかは未決。wrapper function を増やす現行 workaround の管理コストが観測入力。採否判断材料は evidence matrix 化済み（[gom#673](https://github.com/podhmo/gom/issues/673)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)）
 - extern高階関数の`noescape` / `result-notaint` stale検出 — handwritten Go implementationが将来callbackを保持する形へ変わっても、`.gomi` directiveはstaleなままimport側のescape判定へ効く。Go implementationの自動検査をどこまで可能にするか、人間レビュー契約のままにするかは未決（[検証](sketch/2026-12-31-wave116-lane-e-stdlib-noescape-verify.md)）
-- [x] W0503のmethod value / alias経由coverage — wave118 lane Cとして採択（[prompts](sketch/2027-01-01-wave118-prompts.md)）。W0501系のvalue alias追跡をtemporary receiver lintへ広げるか、direct call限定のままにするかはlane内でdecisionする（[検証](sketch/2027-01-01-wave117-lane-c-temp-receiver-verify.md)）
+- [x] W0503のmethod value / alias経由coverage — wave118 lane Cでdecision（[decision](decisions/2027-01-01-w0503-indirect-coverage.md)、[検証](sketch/2027-01-01-wave118-lane-c-w0503-indirect-verify.md)）。temporary receiverから作られたmethod valueのwhole-symbol alias経由callを警告し、parameter / callback / aggregate経由は対象外とする
 
 ### ツール
 

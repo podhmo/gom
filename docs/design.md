@@ -82,6 +82,7 @@ v1 非目標
 
 - W0701 / W0702（spec 10 章）: `Chan.make` の要素型、および `go { ... }` が字句的に捕捉する変数（本体内の `Var` / `MemberExpr` が `go` 外で束縛された `KindVar` シンボルを参照）の可変性警告。
 - W0501（spec 8.5）: `Unit` 戻り値の Go 呼び出しで `[]T` パラメータへ `List` 引数を渡す際の境界コピー警告（チェッカが引数に付与した `Slice` 印付き `Ascribe`＝スライス物質化を検出）。goimport loaderはexport dataに残らないcallee doc commentの`//gom:slice-nonmutating`を、`go list`が選択した非test Go file（`GoFiles` + `CgoFiles`）だけから読み、parameter-alignedな契約を`resolve.Symbol`へ載せる。選択fileはexport cache entryにも保持し、custom build tagsやGOFLAGSを`go/build`で再評価しない。checkerはそのprecision hintだけを参照し、copyの意味や生成コードは変えない。
+- W0503（spec 8.1）: `Unit` resultのpointer receiver methodを`Ptr`でないtemporary receiverへ呼ぶ警告。direct method selectionに加え、method value bindingをwhole-symbol alias chainまで追跡する。receiver capture元は同じなので、同一method value経由の警告は1回へdedupする（[decision](decisions/2027-01-01-w0503-indirect-coverage.md)）。
 
 可変性判定 `containsMutable` は以下の規則に従う:
 1. 組み込み可変型集合 `Ref` / `Array` / `Ptr` / `Go.Slice` / `Go.Map` を直接可変と判定する。ただし `Ptr T` で `T` が `sync.Mutex`・`sync/atomic.Value` 等の内部同期済み Go 型である場合は `sharedGoTypePtr` により免除する。
