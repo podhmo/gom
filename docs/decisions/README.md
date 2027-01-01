@@ -476,4 +476,5 @@
 | [invalid-go-member-diagnostics](2026-12-31-invalid-go-member-diagnostics.md) | invalid generated Goとなる型メンバ衝突とnon-nilable Option method payloadを前段診断にする | 採用（wave116 lane A prototype、[検証](../sketch/2026-12-31-wave116-lane-a-invalid-go-verify.md)） |
 | [non-leading-label-style](2026-12-31-non-leading-label-style.md) | 非先頭引数はlabel化し、pipeline dataは末尾positionalに残す | 採用（idiomatic-gom規範。stdlib signature migrationは未実施） |
 | [deferred-gofunc-seed](2027-01-01-deferred-gofunc-seed.md) | deferred member applicationの`Go.funcN` conversionをreplay時に検査する | 採用（wave117 lane A prototype、[検証](../sketch/2027-01-01-wave117-lane-a-deferred-seed-verify.md)） |
+| [method-int-width-result](2027-01-01-method-int-width-result.md) | `@method` resultのmachine-width integer conversionを明示する | 採用（wave117 lane B decision、[検証](../sketch/2027-01-01-wave117-lane-b-method-int-width-verify.md)） |
 <!-- END GENERATED -->

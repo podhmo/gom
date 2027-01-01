@@ -177,7 +177,11 @@ wrap; Gom values still box as before.
   against the interface's raw Go signature, so positions the Go
   side spells `int`/`uint` want gom `Int`/`Uint` and positions spelled `int64`/`uint64`
   want `Int64`/`Uint64` — `io.Seeker`'s `Seek(int64, int)` is
-  `(offset: Int64) (whence: Int)`. Writing `Int` at an `int64`
+  `(offset: Int64) (whence: Int)`. A root `Int`/`Uint` result crosses
+  the wrapper through Go's `int(v)`/`uint(v)` conversion; on a 32-bit
+  target that conversion may narrow a 64-bit value. Use `Int64`/`Uint64`
+  in both the method and the Go interface when fixed width is required.
+  Writing `Int` at an `int64`
   position fails E0401 instead of passing a method set the
   generated Go would not carry. The width rule mirrors the emit:
   inside containers the element emits through goType, so a nested
