@@ -41,20 +41,32 @@ type PackageInfo struct {
 // Row is one inventory row. The row shape is deliberately flat for
 // reviewable diffs; kind determines which optional fields are present.
 type Row struct {
-	Kind           string      `json:"kind"`
-	Gom            string      `json:"gom,omitempty"`
-	File           string      `json:"file,omitempty"`
-	Visibility     string      `json:"visibility,omitempty"`
-	Representation string      `json:"representation,omitempty"`
-	Access         string      `json:"access,omitempty"`
-	MemberKind     string      `json:"member_kind,omitempty"`
-	Origin         string      `json:"origin,omitempty"`
-	Role           string      `json:"role,omitempty"`
-	Owner          *TypeRef    `json:"owner,omitempty"`
-	Variant        *VariantRef `json:"variant,omitempty"`
-	Receiver       *TypeRef    `json:"receiver,omitempty"`
-	Gomi           *MethodGomi `json:"gomi,omitempty"`
-	Go             *GoFacets   `json:"go,omitempty"`
+	Kind           string          `json:"kind"`
+	Gom            string          `json:"gom,omitempty"`
+	File           string          `json:"file,omitempty"`
+	Visibility     string          `json:"visibility,omitempty"`
+	Representation string          `json:"representation,omitempty"`
+	Access         string          `json:"access,omitempty"`
+	MemberKind     string          `json:"member_kind,omitempty"`
+	Origin         string          `json:"origin,omitempty"`
+	Role           string          `json:"role,omitempty"`
+	Owner          *TypeRef        `json:"owner,omitempty"`
+	Variant        *VariantRef     `json:"variant,omitempty"`
+	Receiver       *TypeRef        `json:"receiver,omitempty"`
+	Gomi           *MethodGomi     `json:"gomi,omitempty"`
+	Go             *GoFacets       `json:"go,omitempty"`
+	Logical        *LogicalSurface `json:"logical,omitempty"`
+}
+
+// LogicalSurface is the minimal Gom-level contract carried next to the
+// physical Go facets. Type is rendered in Gom surface syntax and keeps
+// function parameter labels; TypeParams records a declared type's
+// parameters in source order. The representation is additive within
+// gom.surface.v1 and intentionally does not try to prove semantic
+// compatibility.
+type LogicalSurface struct {
+	Type       string   `json:"type,omitempty"`
+	TypeParams []string `json:"type_params,omitempty"`
 }
 
 // TypeRef names a Gom type and its generated Go spelling.
@@ -226,6 +238,7 @@ func Build(results []*build.Result, facts Facts) (*Inventory, error) {
 				Visibility:     visibility,
 				Representation: representation,
 				Go:             simpleGo(goName),
+				Logical:        typeLogical(td),
 			})
 		}
 	}
@@ -244,13 +257,13 @@ func Build(results []*build.Result, facts Facts) (*Inventory, error) {
 					addRow(methodRow(d, typeByGom, emit, facts))
 					continue
 				}
-				addRow(memberRow(d.Sym, d.Sp.File, "function", d.Extern, d.Exported, emit, facts))
+				addRow(memberRow(d.Sym, d.Sp.File, "function", d.Extern, d.Exported, emit, facts, functionLogical(d)))
 			case *core.VarDecl:
 				if d.DiagName != "" {
 					addRow(internalRow("top-level-pattern-temporary", d.Sym.Name, d.Sp.File, emitName(emit, "var", d.Sym.Name), nil))
 					continue
 				}
-				addRow(memberRow(d.Sym, d.Sp.File, "variable", d.Extern, d.Exported, emit, facts))
+				addRow(memberRow(d.Sym, d.Sp.File, "variable", d.Extern, d.Exported, emit, facts, variableLogical(d)))
 			case *core.TestDecl:
 				// Tests are not production package surface.
 			default:
@@ -358,12 +371,13 @@ func addTypeDetailRows(rows *[]Row, td *core.TypeDecl, typeByGom map[string]type
 				access = "defined-type-conversion"
 			}
 			*rows = append(*rows, Row{
-				Kind:   "record_field",
-				Gom:    f.Name,
-				File:   f.Sp.File,
-				Access: access,
-				Owner:  &owner,
-				Go:     simpleGo(core.ExportName(f.Name)),
+				Kind:    "record_field",
+				Gom:     f.Name,
+				File:    f.Sp.File,
+				Access:  access,
+				Owner:   &owner,
+				Go:      simpleGo(core.ExportName(f.Name)),
+				Logical: logicalType(f.Type),
 			})
 		}
 	case *core.TSum:
@@ -400,6 +414,7 @@ func addTypeDetailRows(rows *[]Row, td *core.TypeDecl, typeByGom map[string]type
 					Owner:   &owner,
 					Variant: vref,
 					Go:      simpleGo(payloadGoName(f)),
+					Logical: logicalType(f.Type),
 				})
 			}
 		}
@@ -420,7 +435,7 @@ func payloadGoName(f *core.TField) string {
 	return fmt.Sprintf("V%d", f.Index)
 }
 
-func memberRow(sym *resolve.Symbol, file, kind string, extern, exported bool, emit map[emitKey]coreEmit, facts Facts) Row {
+func memberRow(sym *resolve.Symbol, file, kind string, extern, exported bool, emit map[emitKey]coreEmit, facts Facts, logical *LogicalSurface) Row {
 	name := ""
 	if sym != nil {
 		name = sym.Name
@@ -446,6 +461,7 @@ func memberRow(sym *resolve.Symbol, file, kind string, extern, exported bool, em
 		Origin:     origin,
 		Visibility: visibility,
 		Go:         simpleGo(goName),
+		Logical:    logical,
 	}
 }
 
@@ -485,7 +501,52 @@ func methodRow(d *core.FuncDecl, typeByGom map[string]typeInfo, emit map[emitKey
 			PackageFunction: &GoName{Name: pkgName, Exported: exportedName(pkgName)},
 			Method:          &GoMethod{Name: methodName, Exported: exportedName(methodName), Receiver: receiverSpelling},
 		},
+		Logical: functionLogical(d),
 	}
+}
+
+func logicalType(t types.Type) *LogicalSurface {
+	if t == nil {
+		return nil
+	}
+	return &LogicalSurface{Type: t.String()}
+}
+
+func functionLogical(d *core.FuncDecl) *LogicalSurface {
+	if d == nil || d.Fn == nil || d.Fn.Sig == nil {
+		return nil
+	}
+	return &LogicalSurface{Type: d.Fn.Sig.String()}
+}
+
+func variableLogical(d *core.VarDecl) *LogicalSurface {
+	if d == nil {
+		return nil
+	}
+	if d.Typ != nil {
+		return logicalType(d.Typ)
+	}
+	if d.Body != nil && d.Body.Tail != nil {
+		return logicalType(d.Body.Tail.Type())
+	}
+	return nil
+}
+
+func typeLogical(td *core.TypeDecl) *LogicalSurface {
+	if td == nil {
+		return nil
+	}
+	out := &LogicalSurface{}
+	for _, v := range td.TypeParams {
+		out.TypeParams = append(out.TypeParams, v.String())
+	}
+	if alias, ok := td.Body.(*core.TAlias); ok {
+		out.Type = alias.Type.String()
+	}
+	if out.Type == "" && len(out.TypeParams) == 0 {
+		return nil
+	}
+	return out
 }
 
 func receiverInfo(t types.Type, typeByGom map[string]typeInfo) (TypeRef, string) {

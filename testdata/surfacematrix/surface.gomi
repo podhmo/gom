@@ -1,6 +1,7 @@
 package surface
 
 type Public = { name: String, count: Int }
+type Pair a = { first: a, second: a }
 type Box = { value: Int }
 
 type Shape =
@@ -19,5 +20,9 @@ fn (p: Public) describe () -> String
 fn (p: Public) render () -> String
 
 fn public_fn (x: Int) -> Int
+
+fn labeled_scale (x: Int) (~times: Int) -> Int
+
+let default_scale : Int
 
 fn backing (x: Int) -> Int

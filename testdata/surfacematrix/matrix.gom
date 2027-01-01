@@ -1,6 +1,7 @@
 package surface
 
 type Public = { name: String, count: Int }
+type Pair a = { first: a, second: a }
 type Box = { value: Int }
 type Hidden = { secret: String, other: Int }
 
@@ -31,6 +32,10 @@ fn (p: Public) helper () -> String = p.name
 fn (h: Hidden) serve () -> String = h.secret
 
 fn public_fn (x: Int) -> Int = x
+
+fn labeled_scale (x: Int) (~times: Int) -> Int = x * times
+
+let default_scale : Int = 2
 
 fn private_fn (x: Int) -> Int = x
 

@@ -19,6 +19,9 @@ import (
 // surface. stdout is reserved for the deterministic JSON artifact;
 // diagnostics, when any exist, go to stderr like `gom dump`.
 func runSurface(args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "diff" {
+		return runSurfaceDiff(args[1:], stdout, stderr)
+	}
 	fs := flag.NewFlagSet("surface", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
@@ -27,6 +30,7 @@ func runSurface(args []string, stdout, stderr io.Writer) int {
 	gom surface [flags] FILE|DIR    print the package's structured generated-Go surface inventory as JSON
 	                          a file input expands to its direct package siblings;
 	                          no arguments means the current directory
+	gom surface diff [flags] BASELINE.json CURRENT.json    compare two inventory snapshots
 
 Flags:`)
 		fs.PrintDefaults()
@@ -140,6 +144,72 @@ Flags:`)
 	}
 	if oracleMismatch != 0 {
 		fmt.Fprintf(stderr, "gom surface: generated Go reparse oracle found %d physical surface mismatch(es)\n", oracleMismatch)
+		return diag.ExitError
+	}
+	return 0
+}
+
+// runSurfaceDiff implements `gom surface diff [flags] BASELINE.json
+// CURRENT.json`. The command compares already produced inventory
+// snapshots; generating and retaining those snapshots is the baseline
+// management contract. stdout is the deterministic diff artifact.
+func runSurfaceDiff(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("surface diff", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, `Usage of surface diff:
+
+	gom surface diff [flags] BASELINE.json CURRENT.json    compare two gom.surface.v1 inventory snapshots
+
+Flags:`)
+		fs.PrintDefaults()
+	}
+	includeInternal := fs.Bool("include-internal", false, "include generated_internal implementation rows")
+	includeHandwritten := fs.Bool("include-handwritten", false, "include partial handwritten additive rows")
+	if err := fs.Parse(args); err != nil {
+		return flagError(err)
+	}
+	if len(fs.Args()) != 2 {
+		fmt.Fprintln(stderr, "gom surface diff: exactly two inventory JSON files are required")
+		return diag.ExitInternal
+	}
+	read := func(path string) (*surface.Inventory, bool) {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			fmt.Fprintf(stderr, "gom surface diff: %v\n", err)
+			return nil, false
+		}
+		inv, err := surface.LoadInventory(data)
+		if err != nil {
+			fmt.Fprintf(stderr, "gom surface diff: %s: %v\n", path, err)
+			return nil, false
+		}
+		return inv, true
+	}
+	base, ok := read(fs.Arg(0))
+	if !ok {
+		return diag.ExitInternal
+	}
+	current, ok := read(fs.Arg(1))
+	if !ok {
+		return diag.ExitInternal
+	}
+	diff, err := surface.DiffInventories(base, current, surface.DiffOptions{
+		IncludeInternal:    *includeInternal,
+		IncludeHandwritten: *includeHandwritten,
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "gom surface diff: %v\n", err)
+		return diag.ExitInternal
+	}
+	enc := json.NewEncoder(stdout)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(diff); err != nil {
+		fmt.Fprintf(stderr, "gom surface diff: %v\n", err)
+		return diag.ExitInternal
+	}
+	if diff.Status == "changed" {
 		return diag.ExitError
 	}
 	return 0
