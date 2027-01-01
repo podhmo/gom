@@ -295,6 +295,26 @@ OPENER bounds the search: lines before it belong to an outer level."
         (goto-char prev)))
     (current-indentation)))
 
+(defun gom--bracket-base-indentation (opener)
+  "Return the base indentation column for brackets opened at OPENER.
+When a `{` follows a close paren on the same line, use the indentation
+of the line holding the matching open paren.  This keeps braces whose
+scrutinee or condition spans multiple lines aligned with the start of
+the whole statement rather than with the continuation line."
+  (save-excursion
+    (goto-char opener)
+    (let ((line-indent (current-indentation)))
+      (if (and (eq (char-after) ?{)
+               (progn
+                 (skip-chars-backward " \t" (line-beginning-position))
+                 (eq (char-before) ?\))))
+          (condition-case nil
+              (progn
+                (backward-sexp)
+                (current-indentation))
+            (error line-indent))
+        line-indent))))
+
 (defun gom--calculate-indentation ()
   "Return the column the current line should be indented to, or nil."
   (save-excursion
@@ -303,10 +323,8 @@ OPENER bounds the search: lines before it belong to an outer level."
            (opener (nth 1 ppss))
            (closing (looking-at-p "[])}]"))
            (base (if opener
-                     (save-excursion
-                       (goto-char opener)
-                       (+ (current-indentation)
-                          (if closing 0 gom-indent-offset)))
+                     (+ (gom--bracket-base-indentation opener)
+                        (if closing 0 gom-indent-offset))
                    0)))
       (cond
        ((or (nth 3 ppss) (nth 4 ppss)) nil)     ; inside string / block comment
