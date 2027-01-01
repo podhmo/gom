@@ -28,6 +28,7 @@
 
 ### ツール
 
+- stdlib public surface migrationのcodemod / upgrade guide — wave118 lane Dで`str.slice` / `List.range` / `List.fold` / `cmp.member` / 辞書合成関数 / `List.append`をbreaking migrationしたが、label不足はmissing-argument errorではなくpartial applicationとして分かりにくい診断になりうる。v0.2.0 consumer向けに有限なrewrite ruleを`gom fix`または専用toolで提供するか、upgrade guideだけにするかは未決（[decision](decisions/2027-01-01-stdlib-surface-labels.md)、[検証](sketch/2027-01-01-wave118-lane-d-stdlib-surface-verify.md)）
 - `.gomi` diffのpublic/private noise分離 — public API変更とprivate claim noiseが混ざり、大規模コードのreviewで読み分けが必要。表示/生成を分ける最小方針は未決。internal type追加時のclaim忘れとfn/let exact claim driftは観測入力だが、name-only durable claimの再検討は含めない（post-v0.1.0候補、gom-usecases [gap inventory](https://github.com/podhmo/gom-usecases/blob/main/docs/sketch/ja/2026-12-06-goparser-language-fit-gap-inventory.md)）
 - `gom fmt` 成功 summary の attribution / quiet 方針 — machine-readable summary に command / phase を含めるか、`fmt` 成功時を消せる `-q` を付けるか、text format の成功表現を変えるかは未決。chained command で fmt 成功と後続 error が混ざる観測あり（[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - `gom --version` alias — `gom version`は追加済みだが、Goツール慣習に合わせて`--version` flag aliasを持つか、help divergenceを避けてsubcommandだけにするかは未決。必要ならhelp/spec/testを同時に決める（[version bootstrap検証](sketch/2026-12-16-wave101-lane-c-version-bootstrap-verify.md)）
