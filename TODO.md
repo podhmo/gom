@@ -24,6 +24,9 @@
 
 ### compiler
 
+- [ ] **FD-NARROW-BRIDGE-1 fd取得だけを橋渡しするnarrow bridgeをdecision・実装する**（依存: なし、wave120 lane Bとして採択）: `os.Stdin.Fd()`などfd要求APIへ進めるため、全面`uintptr`公開ではなくfdをsmall integer handleとして扱う専用の狭いbridgeをdecisionしprototypeする。`syscall.Open` file-mode bridge、general `uintptr` / `uint32`公開、unsafe相当の公開は入れない（[prompts](docs/sketch/2027-01-01-wave120-prompts.md)、[open question](docs/open-questions.md)）
+- [ ] **BYTE-ASCII-HELPER-1 ASCII/control byte constant helperをdecision・実装する**（依存: なし、wave120 lane Cとして採択）: Enter/Backspace/tabwriter padcharなどを`str.get`や数値`Go.conv`なしで書ける最小helperをstdlibまたはGo interop面へ追加する。`Byte` ordering/arithmetic、byte literal、integer promotionは入れない（[prompts](docs/sketch/2027-01-01-wave120-prompts.md)、[open question](docs/open-questions.md)）
+
 ### examples
 
 ### ドキュメント
