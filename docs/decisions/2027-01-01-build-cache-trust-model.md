@@ -18,7 +18,7 @@ build cache hitを「compileの再実行」ではなく「以前のcompile prove
 1. cache hit時はgenerated outputの存在だけを信用しない。manifestに記録した各output fileのbyte hashと現在の内容を比較し、全て一致する場合だけcompileをskipする。1つでも欠ける・内容が違う場合はplain missとしてcompileし直す
 2. byte一致はprovenance検証であって、generated outputの意味的内容検証ではない。Go compileやvet相当の検査は引き続き`-go` / `-vet`に委ね、これらの指定時はcacheを使わない
 3. compile時に一度成功したwarning diagnosticsはcache hitでreplayしない。diagnostic streamはそのrunで実際に行ったcompile・検査の報告とする。warningをCI gateや監査対象にするときは`gom check --strict`または`gom build --strict`を使う。`gom test`はcache対象ではなく常にcompileし、`--strict`指定のbuildは従来どおりcacheを使わない
-4. compile-time Go package resolutionでは、effective `GOFLAGS`の最終`-mod`値が`mod`の場合、gomはそれを「vendorではなくmodule graphから解決する指定」と解釈し、`go list`へ`-mod=readonly`を渡す。go.mod / go.sumをcompileやcache probeが更新することは許さない。dependency解決そのものを変える他の`-mod`値やGo defaultのvendor判定は変えない
+4. compile-time Go package resolutionでは、effective `GOFLAGS`の最終`-mod`値が`mod`の場合、gomはそれを「vendorではなくmodule graphから解決する指定」と解釈し、`go list`へ`-mod=readonly`を渡す。go.mod / go.sumをcompileやcache probeが更新することは許さない。effective `GOFLAGS`はGo commandと同じ意味で、process envの`GOFLAGS`が空文字ならGOENV fileの設定を使う。dependency解決そのものを変える他の`-mod`値やGo defaultのvendor判定は変えない
 5. compile中の外部変更への防御として、module file・`.gomi`・Go dependency dirのcompile-time observationとcommit-time revalidationは維持する。これは並行変更の検出であって、gom自身によるmutationを許す理由にはしない
 
 ## 理由

@@ -47,6 +47,19 @@ go test ./...
 - `TestGoExportModFlagDoesNotMutateGoMod`: `-mod=mod`下でもreplaced but unrequired moduleはreadonly errorになりgo.modが変わらない
 - `TestGoExportModFlagStillUsesModuleGraph`: requirement済みなら`-mod=mod`環境でもmodule graph側のreplacementを解決できる
 
+## review修正: empty process GOFLAGSとGOENV file
+
+レビューで、GOENV fileへ`GOFLAGS=-mod=mod`がある状態でprocess envの`GOFLAGS`を空文字へ設定すると、Go commandはGOENV file側をeffective値として使う一方、implementationは空文字を優先してreadonly化をskipすることが分かった。`TestGoExportModFlagDoesNotMutateGoMod/empty_process_GOFLAGS_falls_back_to_GOENV`を先に追加し、修正前はreplaced but unrequired moduleのresolutionが成功してfailすることを確認した。
+
+修正後はprocess envの`GOFLAGS`が空文字の場合だけ`go env GOFLAGS`相当のtoolchain envへfallbackし、同testでreadonly errorとなりgo.modが変わらないことを確認した。whitespaceだけの`GOFLAGS`はGo commandでも空扱いではないためfallbackしない。
+
+実施したtargeted検証:
+
+```sh
+go test ./internal/goimport -run 'TestGoExportModFlagDoesNotMutateGoMod' -count=1 -v
+go test ./internal/goimport -count=1
+```
+
 ## 残存制限
 
 - cache hitでwarningが見えないのは仕様である。warning gateが必要なCIは`gom check --strict`または`gom build --strict`を使う
