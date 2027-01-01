@@ -13,7 +13,6 @@
 
 ### stdlib
 
-- [x] 公開surface / signatureのnon-leading label migration — wave118 lane Dでdecision・実装（[decision](decisions/2027-01-01-stdlib-surface-labels.md)、[検証](sketch/2027-01-01-wave118-lane-d-stdlib-surface-verify.md)）。内部helper 7個は非公開化し、直接候補と`List.append`をlabel migration、`List.rev_append`はaccumulator shapeとして維持する
 
 ### Go 相互運用 / generated Go API
 
@@ -24,7 +23,6 @@
 - 既存 Go 公開 API compatibility の escape hatch — Go interface 宣言、variadic constructor、zero-arg function、package-level multi-return、mixed initialism / unexported field naming を個別に opt-in できるようにするか、移行時の互換需要と言語複雑性のどちらを優先するかは未決。採否判断材料は evidence matrix 化済み（[gom#672](https://github.com/podhmo/gom/issues/672)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)）
 - `@method` 操作の cross-package Gom call — exported Gom function も生成する option、receiver expression に対する method call 構文、`.gomi` で method を公開する仕組みのどれにするかは未決。wrapper function を増やす現行 workaround の管理コストが観測入力。採否判断材料は evidence matrix 化済み（[gom#673](https://github.com/podhmo/gom/issues/673)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)）
 - extern高階関数の`noescape` / `result-notaint` stale検出 — handwritten Go implementationが将来callbackを保持する形へ変わっても、`.gomi` directiveはstaleなままimport側のescape判定へ効く。Go implementationの自動検査をどこまで可能にするか、人間レビュー契約のままにするかは未決（[検証](sketch/2026-12-31-wave116-lane-e-stdlib-noescape-verify.md)）
-- [x] W0503のmethod value / alias経由coverage — wave118 lane Cでdecision（[decision](decisions/2027-01-01-w0503-indirect-coverage.md)、[検証](sketch/2027-01-01-wave118-lane-c-w0503-indirect-verify.md)）。temporary receiverから作られたmethod valueのwhole-symbol alias経由callを警告し、parameter / callback / aggregate経由は対象外とする
 
 ### ツール
 
@@ -36,7 +34,6 @@
 - 非公開化・抽象化の影響検査（impact analysis） — 仮の `.gomi` で consumer を再型検査し、「`normalize` を隠したら / `Config` を abstract にしたら、どの consumer のどの式が壊れるか」を調べる機能。reverse-reference の文字列検索より abstract 化の影響（field access・record construction）まで取れるが、見えるのは workspace 内の既知 consumer に限られる。module proxy 経由の外部 consumer は原理的に未知（[gom#734](https://github.com/podhmo/gom/issues/734)、[visibility exploration](sketch/ja/2026-12-17-absence-private-sufficiency.md)）
 - generated Go surface diff / compatibility gate — `gom.surface.v1` snapshot同士を比較し、generated API追加・削除・visibility変化をreviewまたはCI gateへ使うかは未決。現行はinventoryとintegration oracleまでで、API diff gateとpublic API compatibility判定はscope外。schema versioning、baseline管理、handwritten additive rowの扱い、意味的互換判定へ踏み込む範囲を決める必要がある（[surface inventory decision](decisions/2026-12-30-go-surface-inventory.md)、[reparse oracle decision](decisions/2026-12-30-go-surface-reparse-oracle.md)）
 - handwritten additive surfaceのcoverage — 現行の`origin=handwritten`検出はexported package-level type / function / variable / constantだけで、handwritten method、unexported symbol、build-tag評価、signature/ownerの型情報joinを対象外にしている。shim/facade reviewに十分か、どのcoverageを追加すべきかは未決（[検証](sketch/2026-12-30-wave115-lane-b-reparse-oracle-verify.md)）
-- [x] build cache hit時の信任model — wave118 lane Aでdecision（[decision](decisions/2027-01-01-build-cache-trust-model.md)、[検証](sketch/2027-01-01-wave118-lane-a-cache-trust-verify.md)）。generated outputはbyte hash一致時だけ信用し、warning replayはせず、compile-time Go resolutionは`-mod=mod`をreadonlyへ寄せる
 - `gom run`のfile inputとlink unitのずれ — compile対象は利用者指定fileに限られる一方、generated `.go`をsource隣へ書いてdirectory全体を`go build`するため、`probe.gom`単独実行でも既存generated `main.go`がlinkされて`main redeclared`になる。Goのfile-list modeは未指定fileをlinkしないため、Goより挙動が分かりにくい。directory inputを推奨するだけにするか、file inputをsibling expansion / rejectするか、file-list linkを別途設計するかは未決（[run decision](decisions/2026-11-18-gom-run.md)、[transitive emit](decisions/2026-11-26-module-local-transitive-emit.md)）
 
 ### 開発基盤（CI / テスト）

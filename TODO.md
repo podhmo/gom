@@ -24,10 +24,6 @@
 
 ### compiler
 
-- [x] **CACHE-TRUST-MODEL-1 build cache hit時の信任modelをdecisionする**（依存: なし、wave118 lane Aとして採択）: generated outputはSHA-256 byte hash一致時だけcache hitとし、warning replayはせず、compile-time Go resolutionでは`-mod=mod`をreadonlyへ寄せるようにした。cache shard内並行干渉、CI cache population、generated outputの内容的検証全般はscope外のまま（[decision](docs/decisions/2027-01-01-build-cache-trust-model.md)、[検証](docs/sketch/2027-01-01-wave118-lane-a-cache-trust-verify.md)）
-- [x] **GOMI-MALFORMED-DIRECTIVE-SCANNER-1 malformed directiveのscanner消費とwarning semanticsを揃える**（依存: なし、wave118 lane Bとして採択）: warning済みmalformed lineをscannerへ供給せず、`mutable` / indexed directive scannerがtarget declaration kindとguard名を確認するようにした。canonical carryは発生しないためdedup規則は追加しない。directive意味の再設計、legacy private claim reader削除、unknown `.go` directive全般の警告はscope外のまま（[decision](docs/decisions/2027-01-01-malformed-directive-scanner-semantics.md)、[検証](docs/sketch/2027-01-01-wave118-lane-b-malformed-directive-scanner-verify.md)）
-- [x] **W0503-INDIRECT-COVERAGE-1 W0503をmethod value / alias経由callへ広げるかdecisionする**（依存: なし、wave118 lane Cとして採択）: temporary receiverからcaptureしたmethod valueのwhole-symbol alias経由callをW0503へ追加し、warning位置をreceiver capture、同一method valueを1件へdedupするようにした。parameter / callback / aggregate / closure capture経由、bound value semantics、1-field record representation、cross-package method surfaceはscope外のまま（[decision](docs/decisions/2027-01-01-w0503-indirect-coverage.md)、[検証](docs/sketch/2027-01-01-wave118-lane-c-w0503-indirect-verify.md)）
-- [x] **STDLIB-SURFACE-LABELS-1 stdlibの公開helperとnon-leading label migrationをdecisionする**（依存: なし、wave118 lane Dとして採択）: 内部helper 7個を`.gomi`とgenerated Go exported surfaceから外し、`str.slice` / `List.range` / `List.fold` / `cmp.member` / 辞書合成関数群をlabel migrationした。`List.append`はall-labeled、`List.rev_append`はaccumulator shape維持。consumer全般の自動migrate toolはscope外のまま（[decision](docs/decisions/2027-01-01-stdlib-surface-labels.md)、[検証](docs/sketch/2027-01-01-wave118-lane-d-stdlib-surface-verify.md)）
 
 ### examples
 

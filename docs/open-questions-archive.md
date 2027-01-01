@@ -343,3 +343,15 @@
 
 - [x] Go API inventory / surface report — `go doc -all` 相当の generated Go 公開面を compiler の emit inventory 拡張（`gom dump -phase=emit` は現在 package-scope identifier だけで method/field が出ない）から出すか、generated Go の再解析で出すか。receiver type の公開性・package-level function・`.gomi` method set・generated Go method の matrix を review 可能にする方針は visibility exploration の提案参照。wave110 audit L、wave111 audit H、wave112 audit Gは不採択だが、wave113 lane Aとして採択 — **決着**: canonical outputはcompiler-owned structured emit inventoryのdeterministic JSONとし、generated Go reparseはintegration oracleとhandwritten additive検出に限定する。type / record-field / package-level member / method / generated-internal rowを分けるmatrixにする。schemaと最小CLI surfaceはimplementation laneで確定し、`GOSURFACE-INVENTORY-1` / `GOSURFACE-REPARSE-ORACLE-1`としてTODO管理へ移す（[audit](sketch/2026-12-30-wave113-lane-a-surface-report-audit.md)）
 - [x] intrinsic inspection surfaceの均一化 — `gom info Go.Map`などは出るが`gom info Go`や`Go.Func1`は`stat ... no such file or directory`になり、`Go.funcN`/`Go.fnN` adapterのdiscoveryに失敗する。pseudo-packageやgenerated intrinsicをinfo surfaceに載せるかは未決。wave105 audit J、wave106 audit H、wave107 audit I、wave108 audit N、wave109 audit M、wave110 audit O、wave111 audit K、wave112 audit J、wave113 audit Iは今回不採択。wave114 lane Cとしてnarrow implementationを採択 — **決着**: `gom info Go`のnamespace indexと`Go.FuncN` / `Go.funcN` / `Go.fnN`（N=0..3）の最小detailを、`row <kind> <name> - <summary>`のcompiler inventory annotationとしてread-only表示する。structured inventory統合、JSON schema、`gom inspect`拡張、compiler intrinsic全般catalogはscope外（wave114 lane C、[decision](decisions/2026-12-30-go-intrinsic-info-inspection.md)、[検証](sketch/2026-12-30-wave114-lane-c-go-intrinsic-info-verify.md)）
+
+### stdlib
+
+- [x] 公開surface / signatureのnon-leading label migration — wave118 lane Dでdecision・実装（[decision](decisions/2027-01-01-stdlib-surface-labels.md)、[検証](sketch/2027-01-01-wave118-lane-d-stdlib-surface-verify.md)）。内部helper 7個は非公開化し、直接候補と`List.append`をlabel migration、`List.rev_append`はaccumulator shapeとして維持する
+
+### Go 相互運用 / generated Go API
+
+- [x] W0503のmethod value / alias経由coverage — wave118 lane Cでdecision（[decision](decisions/2027-01-01-w0503-indirect-coverage.md)、[検証](sketch/2027-01-01-wave118-lane-c-w0503-indirect-verify.md)）。temporary receiverから作られたmethod valueのwhole-symbol alias経由callを警告し、parameter / callback / aggregate経由は対象外とする
+
+### ツール
+
+- [x] build cache hit時の信任model — wave118 lane Aでdecision（[decision](decisions/2027-01-01-build-cache-trust-model.md)、[検証](sketch/2027-01-01-wave118-lane-a-cache-trust-verify.md)）。generated outputはbyte hash一致時だけ信用し、warning replayはせず、compile-time Go resolutionは`-mod=mod`をreadonlyへ寄せる
