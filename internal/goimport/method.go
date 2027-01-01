@@ -12,10 +12,10 @@ package goimport
 // Method sets follow the receiver's Gom type: `T` searches the value
 // method set of the named type, `Ptr T` the pointer method set. As a
 // fallback the `T` lookup also consults the pointer set — Go takes
-// `(&x).M()` for addressable receivers, and every atom a selector
-// lands on is a bound variable, hence addressable. (A non-addressable
-// receiver with a pointer method surfaces as a Go compile error in
-// generated code — a known gap.)
+// `(&x).M()` for addressable receivers, and lowering materializes a
+// non-addressable receiver into an addressable temporary. A mutation
+// on that temporary cannot reach the source value; the post-inference
+// lint warns for the Unit-result shape (W0503, spec section 8.1).
 
 import (
 	"fmt"
@@ -137,6 +137,9 @@ func (l *Loader) methodSym(path, recvName string, fn *types.Func, sig *types.Sig
 	}
 	m := &member{obj: fn, sig: sig}
 	l.sigOf(sym, m, sig)
+	if recv := sig.Recv(); recv != nil {
+		_, m.ck.PointerReceiver = recv.Type().(*types.Pointer)
+	}
 	if fn.Pkg() != nil {
 		if recv := receiverTypeName(fn); recv != "" {
 			sym.NonMutatingSlices = l.nonmutatingSliceParams(fn.Pkg().Path(), recv+"."+fn.Name(), sig)

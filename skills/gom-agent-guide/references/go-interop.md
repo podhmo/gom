@@ -40,7 +40,13 @@ Key rules:
   (E0505). A variadic call through `|>`/`<|` passes one element, not
   the argument list.
 - Methods: `x.M(args)` on Go-typed values only (Gom types have no
-  methods — E0502/E0401). Receiver comes from the Go value.
+  methods — E0502/E0401). Receiver comes from the Go value. A
+  Unit-result pointer method called on a temporary value receiver —
+  `counter.New ().Inc ()` — warns W0503 because receiver mutation is
+  discarded with the temporary; bind the receiver first when the
+  mutation is the point. Result-returning calls, `Ptr T` receivers,
+  bound variables, package variables, and field chains rooted in them
+  stay silent.
 - Go package vars/consts resolve too: `math.Pi`, `os.Args` —
   untyped constants adopt the expected Gom type. `os.Args` surfaces
   as `List String` — element access is `List.get n os.Args`.

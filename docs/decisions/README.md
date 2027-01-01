@@ -477,4 +477,5 @@
 | [non-leading-label-style](2026-12-31-non-leading-label-style.md) | 非先頭引数はlabel化し、pipeline dataは末尾positionalに残す | 採用（idiomatic-gom規範。stdlib signature migrationは未実施） |
 | [deferred-gofunc-seed](2027-01-01-deferred-gofunc-seed.md) | deferred member applicationの`Go.funcN` conversionをreplay時に検査する | 採用（wave117 lane A prototype、[検証](../sketch/2027-01-01-wave117-lane-a-deferred-seed-verify.md)） |
 | [method-int-width-result](2027-01-01-method-int-width-result.md) | `@method` resultのmachine-width integer conversionを明示する | 採用（wave117 lane B decision、[検証](../sketch/2027-01-01-wave117-lane-b-method-int-width-verify.md)） |
+| [temp-receiver-pointer-method](2027-01-01-temp-receiver-pointer-method.md) | temporary receiverのpointer method callをW0503で警告する | 採用（wave117 lane C prototype、[検証](../sketch/2027-01-01-wave117-lane-c-temp-receiver-verify.md)） |
 <!-- END GENERATED -->

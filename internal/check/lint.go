@@ -49,6 +49,7 @@ func (c *checker) lintMutableSharing() {
 			case *Apply:
 				c.lintChanMake(e, aliases)
 				c.lintGoSliceCopy(e, aliases)
+				c.lintTempReceiverPointerMethod(e)
 				c.lintErrorsAsTarget(e, aliases)
 			case *GoExpr:
 				c.lintGoCaptures(e, goWarned)
@@ -301,6 +302,74 @@ func (c *checker) lintGoSliceCopy(ap *Apply, aliases map[*resolve.Symbol]*resolv
 		c.diags.Add(diag.Warning("W0501",
 			fmt.Sprintf("`%s` returns Unit and receives its `%s` argument as a copied []T — a callee that mutates the slice in place has no effect on the Gom value", calleeName, argT)).
 			At(a.Span()).Set("callee", calleeName).Set("argument", argT))
+	}
+}
+
+// lintTempReceiverPointerMethod reports W0503 for a Unit-result
+// pointer-receiver Go method call whose receiver is a temporary value.
+// Lowering makes that receiver addressable through a fresh variable, so
+// the generated Go compiles; but a method that mutates its receiver
+// writes only the temporary copy. The Unit-result shape mirrors W0501:
+// when the call returns a value, that value may have been produced after
+// observing the mutation, while a Unit mutator can matter only through
+// effects outside the discarded receiver.
+func (c *checker) lintTempReceiverPointerMethod(ap *Apply) {
+	me, ok := ap.Fn.(*MemberExpr)
+	if !ok || me.Sym == nil || me.Sym.Kind != resolve.KindMethod || !me.Sym.IsGo {
+		return
+	}
+	if ap.Call.Kind != CallGo || !c.isBuiltinCon(types.Chase(ap.Type()), "Unit") {
+		return
+	}
+	if c.isBuiltinCon(types.Chase(me.Recv.Type()), "Ptr") {
+		// A Ptr receiver already denotes shared pointee state; the
+		// discarded-copy problem is specific to pointer methods reached
+		// through Go's addressable-value fallback.
+		return
+	}
+	sig, ok := c.sigOf(me.Sym, ap.Sp)
+	if !ok || !sig.PointerReceiver || !temporaryReceiver(me.Recv) {
+		return
+	}
+	methodName := me.Sym.Name
+	if gt, ok := types.Chase(me.Recv.Type()).(*types.Go); ok {
+		methodName = gt.EmissionRef().Name + "." + methodName
+	} else if me.Sym.Package != "" {
+		methodName = path.Base(me.Sym.Package) + "." + methodName
+	}
+	recvT := types.Display(me.Recv.Type(), metaNamer())
+	c.diags.Add(diag.Warning("W0503",
+		fmt.Sprintf("`%s` returns Unit and its pointer receiver is a temporary `%s` — if the method mutates the receiver, the mutation is discarded", methodName, recvT)).
+		At(me.Recv.Span()).Set("method", methodName).Set("receiver", recvT))
+}
+
+// temporaryReceiver reports whether a receiver expression denotes a
+// fresh value rather than an addressable binding/field chain. Direct
+// variables and package-level value members are observable after the
+// call. A field selection remains observable only when its own receiver
+// is; every other expression form is materialized as the value the call
+// consumes. Plain ascription is transparent, while conversions and
+// materializations produce the converted value.
+func temporaryReceiver(e Expr) bool {
+	switch e := e.(type) {
+	case *Var:
+		return false
+	case *MemberExpr:
+		if e.Sym != nil && e.Sym.Kind == resolve.KindField {
+			return temporaryReceiver(e.Recv)
+		}
+		return false
+	case *Ascribe:
+		if !e.Conv && !e.Iface && !e.Slice && !e.ChanDir && !e.TryAs && !e.Mat {
+			return temporaryReceiver(e.X)
+		}
+		return true
+	case *Apply, *Lit, *StrInterp, *Unary, *Binary, *Lambda, *If, *Match,
+		*Block, *Let, *Ignore, *Try, *FieldAssign, *GoExpr, *For, *SelectExpr,
+		*ListLit, *TupleLit, *RecordLit, *Hole, *Spread:
+		return true
+	default:
+		panic("unreachable")
 	}
 }
 
