@@ -237,7 +237,7 @@ gom/
 │   ├── fuzzutil/     Go fuzz ターゲット共通部品（シード・watchdog・knownBugs）
 │   ├── testbin/      テスト用ネイティブバイナリ構築（GOM_TEST_BIN_CACHE、§7）
 │   ├── treedump/     `gom dump` 各フェーズ IR 表示
-│   ├── surface/      `gom surface` の compiler-owned generated-Go surface inventory。Core declaration・codegen emit ledger・`.gomi` visibility factをjoinし、`-check-generated`ではin-memory generated Go再解析によるintegration oracleとexported handwritten additiveの最小検出を行う
+│   ├── surface/      `gom surface` の compiler-owned generated-Go surface inventoryと`gom surface diff`。Core declaration・codegen emit ledger・`.gomi` visibility factをjoinし、`-check-generated`ではin-memory generated Go再解析によるintegration oracleとexported handwritten additiveの最小検出を行う。diffはsnapshot file同士をsemantic owner/name keyで比較し、logical/visibility/physical facetを分けた`gom.surface.diff.v1`を出す
 │   ├── stdlib/       埋め込み .gomi からの組み込みモジュール表配線（gomstd.Apply）＋手書き builtin 表（`Chan`/`Task` — [decision](decisions/2026-11-04-builtin-chan-task-rt.md)）
 │   └── tool/         リポジトリ保守ツール（同期ジェネレータ、tutorialsite 等）
 ├── rt/               生成コードが import するランタイム補助（Tuple、Task、Scope、panic reporting、Shape、アサーション等）。生成コードから import するため `internal/` の外に置く stdlib 非依存の葉パッケージ（Go 標準 `runtime` との衝突を避ける命名）
