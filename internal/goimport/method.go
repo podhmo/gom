@@ -23,6 +23,8 @@ import (
 	"strings"
 
 	"github.com/podhmo/gom/internal/check"
+	"github.com/podhmo/gom/internal/core"
+	"github.com/podhmo/gom/internal/lower"
 	"github.com/podhmo/gom/internal/resolve"
 	gt "github.com/podhmo/gom/internal/types"
 )
@@ -137,6 +139,7 @@ func (l *Loader) methodSym(path, recvName string, fn *types.Func, sig *types.Sig
 	}
 	m := &member{obj: fn, sig: sig}
 	l.sigOf(sym, m, sig)
+	applyNarrowFdBridge(sym, m, fn, sig)
 	if recv := sig.Recv(); recv != nil {
 		_, m.ck.PointerReceiver = recv.Type().(*types.Pointer)
 	}
@@ -151,6 +154,33 @@ func (l *Loader) methodSym(path, recvName string, fn *types.Func, sig *types.Sig
 	// checker's hiddenDiag reports E0501 with the reason where the
 	// member expression is checked.
 	return sym, m.ck, true
+}
+
+// applyNarrowFdBridge exposes exactly `(*os.File).Fd` as the narrow
+// file-descriptor bridge. The raw result is Go `uintptr`, but the
+// supported use is a small integer handle for fd-taking APIs, so the
+// Gom view is `Int`; lowering records the raw `Go.Uintptr` type and
+// emits the ordinary numeric conversion. Every other uintptr-bearing
+// signature stays hidden.
+func applyNarrowFdBridge(sym *resolve.Symbol, m *member, fn *types.Func, sig *types.Signature) {
+	if sym.Hidden != "result 0: uintptr is not supported yet" || fn.Name() != "Fd" || fn.Pkg() == nil || fn.Pkg().Path() != "os" || receiverTypeName(fn) != "File" {
+		return
+	}
+	if sig.Params().Len() != 0 || sig.Results().Len() != 1 {
+		return
+	}
+	b, ok := sig.Results().At(0).Type().(*types.Basic)
+	if !ok || b.Kind() != types.Uintptr {
+		return
+	}
+	sym.Hidden = ""
+	sym.HiddenCode = ""
+	m.ck = check.Signature{Type: gt.Fn(gt.Int)}
+	m.gs = lower.GoSig{
+		Arity:    0,
+		Results:  core.GoResultsOne,
+		ResTypes: []gt.Type{gt.GoUintptr},
+	}
 }
 
 // receiverTypeName names the defined receiver type a Go method was

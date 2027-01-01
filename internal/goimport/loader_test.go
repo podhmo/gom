@@ -225,6 +225,64 @@ func TestLoadNamedTypeAndMethods(t *testing.T) {
 	}
 }
 
+// `(*os.File).Fd` is the one supported uintptr bridge: Gom sees the
+// fd as the small integer handle `Int`, while lowering keeps the raw
+// uintptr view so the boundary conversion is explicit.
+func TestMethodOfOSFileFdNarrowBridge(t *testing.T) {
+	t.Parallel()
+
+	l := loaderFor(t)
+	pkg := membersOf(t, l, "os")
+	fileSym := pkg.Members["File"]
+	if fileSym == nil {
+		t.Fatal("File missing from os")
+	}
+	sig, ok := l.SignatureOf(fileSym)
+	if !ok {
+		t.Fatal("SignatureOf(os.File) not found")
+	}
+	fileT, isGo := sig.Type.(*gt.Go)
+	if !isGo || fileT.Ref.Path != "os" || fileT.Ref.Name != "File" {
+		t.Fatalf("File type = %v, want os.File handle", sig.Type)
+	}
+	msym, msig, ok := l.MethodOf(gt.Ptr(fileT), "Fd")
+	if !ok {
+		t.Fatal("MethodOf(*os.File, Fd) not found")
+	}
+	if msym.Hidden != "" {
+		t.Fatalf("Fd must stay exposed through the narrow bridge, hidden: %s", msym.Hidden)
+	}
+	if got := msig.Type.String(); got != " -> Int" {
+		t.Errorf("Fd signature = %s, want ` -> Int`", got)
+	}
+	gs, ok := l.GoSigOf(msym)
+	if !ok || gs.Results != core.GoResultsOne || len(gs.ResTypes) != 1 || !gt.Equal(gs.ResTypes[0], gt.GoUintptr) {
+		t.Errorf("Fd GoSig = %+v, want one raw Go.Uintptr result", gs)
+	}
+
+	// The bridge does not make uintptr a generally supported boundary
+	// type: unsafe.Sizeof still hides on its uintptr result.
+	upkg := membersOf(t, l, "unsafe")
+	sizeof := upkg.Members["Sizeof"]
+	if sizeof == nil {
+		t.Fatal("Sizeof missing from unsafe")
+	}
+	if sizeof.Hidden == "" {
+		t.Error("unsafe.Sizeof must stay hidden on its uintptr result")
+	}
+
+	// The file-mode half of the terminal use case is outside this
+	// bridge: syscall.Open still hides on its uint32 permission parameter.
+	spkg := membersOf(t, l, "syscall")
+	open := spkg.Members["Open"]
+	if open == nil {
+		t.Skip("Open not exported by syscall on this platform")
+	}
+	if open.Hidden == "" {
+		t.Error("syscall.Open must stay hidden on its uint32 permission parameter")
+	}
+}
+
 // A Go const/var member maps like a value — math.Pi is an untyped
 // float const that behaves as `float64`.
 func TestLoadConst(t *testing.T) {
