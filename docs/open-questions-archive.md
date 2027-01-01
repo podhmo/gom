@@ -295,6 +295,32 @@
 
 - [x] race 検出器を全パッケージに掛け続けるか: 温まった状態のスイートは CPU 律速で、race 計装はインプロセスのコンパイラ実行を 2〜5 倍遅くする（race なし 38s / あり 43s だがパッケージ単位の CPU は数倍）。「全パッケージ race なし + goroutine を使うパッケージ（cmd/gom の並列 compile、goimport の loader、build の worker 群、fuzzutil の sandbox）だけ race あり」に分ければ CPU 時間は大きく減る。前提は「どのパッケージが並行性を持つか」を機械的に保つ方法（並行コードを足したら race 対象に入れ忘れない仕組み） — wave92 lane Bで **race対象分割はASTベースの機械判定ができるまで保留** と決着（[decision](decisions/2026-12-05-ci-test-cache-race-boundary.md)、[検証](sketch/2026-12-05-wave92-lane-b-ci-cache-race-verify.md)）
 
+### Go 相互運用 / generated Go API
+
+- [x] lowercase / unexported Go method の `@method` emit — 現行 `@method(GoName)` は uppercase 限定で、unexported method を emit できない。需要は 2 層ある: (1) unexported method を持つ Go interface の実装（実害は handwritten Go interface と generated Gom 実装を同じ package に混ぜる場合に限定される）、(2) exported type の helper method を Go の公開 API から外す（Go では定石だが、現行は method を諦めて private package-level function に下ろす workaround しかない）。implementation-only の lowercase verbatim emit を許すか、workaround に留めるかは未決。same-package 混在を仮定しなければ引数で受け取る unexported function で足りるので、論点は隠蔽ではなく private な手続きにも method 構文を使いたいかという表現方針に収斂する。導入するなら external interface の unexported method を同名 local method と誤照合しない package identity 処理が前提になる。wave113 lane Bとして採択 — **決着**: lowercase verbatim emitをimplementation-onlyで採用し、generated Go physical surfaceだけを変える。cross-package interface oracleではrequired unexported methodを常に不適合とし、same-package handwritten interface適合はGo compilerへ委ねる。Go keywordはverbatim名として受理しない（[decision](decisions/2026-12-30-lowercase-go-method-emit.md)、[検証](sketch/2026-12-30-wave113-lane-b-lowercase-method-verify.md)）
+
+### ツール
+
+- [x] Go API inventory / surface report — `go doc -all` 相当の generated Go 公開面を compiler の emit inventory 拡張（`gom dump -phase=emit` は現在 package-scope identifier だけで method/field が出ない）から出すか、generated Go の再解析で出すか。receiver type の公開性・package-level function・`.gomi` method set・generated Go method の matrix を review 可能にする方針は visibility exploration の提案参照。wave110 audit L、wave111 audit H、wave112 audit Gは不採択だが、wave113 lane Aとして採択 — **決着**: canonical outputはcompiler-owned structured emit inventoryのdeterministic JSONとし、generated Go reparseはintegration oracleとhandwritten additive検出に限定する。type / record-field / package-level member / method / generated-internal rowを分けるmatrixにする。schemaと最小CLI surfaceはimplementation laneで確定し、`GOSURFACE-INVENTORY-1` / `GOSURFACE-REPARSE-ORACLE-1`としてTODO管理へ移す（[audit](sketch/2026-12-30-wave113-lane-a-surface-report-audit.md)）
+- [x] intrinsic inspection surfaceの均一化 — `gom info Go.Map`などは出るが`gom info Go`や`Go.Func1`は`stat ... no such file or directory`になり、`Go.funcN`/`Go.fnN` adapterのdiscoveryに失敗する。pseudo-packageやgenerated intrinsicをinfo surfaceに載せるかは未決。wave105 audit J、wave106 audit H、wave107 audit I、wave108 audit N、wave109 audit M、wave110 audit O、wave111 audit K、wave112 audit J、wave113 audit Iは今回不採択。wave114 lane Cとしてnarrow implementationを採択 — **決着**: `gom info Go`のnamespace indexと`Go.FuncN` / `Go.funcN` / `Go.fnN`（N=0..3）の最小detailを、`row <kind> <name> - <summary>`のcompiler inventory annotationとしてread-only表示する。structured inventory統合、JSON schema、`gom inspect`拡張、compiler intrinsic全般catalogはscope外（wave114 lane C、[decision](decisions/2026-12-30-go-intrinsic-info-inspection.md)、[検証](sketch/2026-12-30-wave114-lane-c-go-intrinsic-info-verify.md)）
+
+### stdlib
+
+- [x] 公開surface / signatureのnon-leading label migration — wave118 lane Dでdecision・実装（[decision](decisions/2027-01-01-stdlib-surface-labels.md)、[検証](sketch/2027-01-01-wave118-lane-d-stdlib-surface-verify.md)）。内部helper 7個は非公開化し、直接候補と`List.append`をlabel migration、`List.rev_append`はaccumulator shapeとして維持する
+
+### Go 相互運用 / generated Go API
+
+- [x] W0503のmethod value / alias経由coverage — wave118 lane Cでdecision（[decision](decisions/2027-01-01-w0503-indirect-coverage.md)、[検証](sketch/2027-01-01-wave118-lane-c-w0503-indirect-verify.md)）。temporary receiverから作られたmethod valueのwhole-symbol alias経由callを警告し、parameter / callback / aggregate経由は対象外とする
+
+### ツール
+
+- [x] build cache hit時の信任model — wave118 lane Aでdecision（[decision](decisions/2027-01-01-build-cache-trust-model.md)、[検証](sketch/2027-01-01-wave118-lane-a-cache-trust-verify.md)）。generated outputはbyte hash一致時だけ信用し、warning replayはせず、compile-time Go resolutionは`-mod=mod`をreadonlyへ寄せる
+
+### ツール
+
+- [x] stdlib public surface migrationのcodemod / upgrade guide — wave119 lane Aでdecision・実装（[decision](decisions/2027-01-01-stdlib-migration-codemod.md)、[検証](sketch/2027-01-01-wave119-lane-a-migration-codemod-verify.md)）。`gom fix -migration=stdlib-labels`へfinite rewriteを載せ、manual upgrade guideも追加する
+- [x] generated Go surface diff / compatibility gate — wave119 lane Bでdecision・実装（[decision](decisions/2027-01-01-go-surface-diff-gate.md)、[検証](sketch/2027-01-01-wave119-lane-b-surface-diff-verify.md)）。snapshot diffはsurface factsを返し、baseline管理はexplicit file運用、logical signatureはadditive fieldへ載せる
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject
@@ -334,29 +360,3 @@
 
 - [x] raw Go `int`のgeneric constraint適合 — **決着**: `Go.Int`をboundary-only scalarとして公開し、`Go.conv`でraw `int`を明示選択する。integer literal既定・算術・orderingへは含めず、generic constraint検査は従来どおり出力Go型identityで行う。`Int`は`int64`、exact `int` termには`Go.Int`が適合する（wave108 lane B、[decision](decisions/2026-12-29-go-int-boundary-type.md)、[検証](sketch/2026-12-29-wave108-lane-b-go-int-constraint-verify.md)）
 - [x] W0501のcallee側mutation契約 — **決着**: Go関数・methodのdoc commentにある`//gom:slice-nonmutating <param>...`をcallee側契約として読み、指定parameterへcopied sliceが渡るW0501だけを抑制する。parameterは名前指定でfail-closedに解決し、`.gomi` directiveとownership transfer一般契約はscope外。caller側`//gom:allow W0501`はthird-partyやcopy mutationが意図の場合に残す（wave108 lane D、[decision](decisions/2026-12-29-w0501-slice-nonmutating-contract.md)、[検証](sketch/2026-12-29-wave108-lane-d-w0501-contract-verify.md)）
-
-### Go 相互運用 / generated Go API
-
-- [x] lowercase / unexported Go method の `@method` emit — 現行 `@method(GoName)` は uppercase 限定で、unexported method を emit できない。需要は 2 層ある: (1) unexported method を持つ Go interface の実装（実害は handwritten Go interface と generated Gom 実装を同じ package に混ぜる場合に限定される）、(2) exported type の helper method を Go の公開 API から外す（Go では定石だが、現行は method を諦めて private package-level function に下ろす workaround しかない）。implementation-only の lowercase verbatim emit を許すか、workaround に留めるかは未決。same-package 混在を仮定しなければ引数で受け取る unexported function で足りるので、論点は隠蔽ではなく private な手続きにも method 構文を使いたいかという表現方針に収斂する。導入するなら external interface の unexported method を同名 local method と誤照合しない package identity 処理が前提になる。wave113 lane Bとして採択 — **決着**: lowercase verbatim emitをimplementation-onlyで採用し、generated Go physical surfaceだけを変える。cross-package interface oracleではrequired unexported methodを常に不適合とし、same-package handwritten interface適合はGo compilerへ委ねる。Go keywordはverbatim名として受理しない（[decision](decisions/2026-12-30-lowercase-go-method-emit.md)、[検証](sketch/2026-12-30-wave113-lane-b-lowercase-method-verify.md)）
-
-### ツール
-
-- [x] Go API inventory / surface report — `go doc -all` 相当の generated Go 公開面を compiler の emit inventory 拡張（`gom dump -phase=emit` は現在 package-scope identifier だけで method/field が出ない）から出すか、generated Go の再解析で出すか。receiver type の公開性・package-level function・`.gomi` method set・generated Go method の matrix を review 可能にする方針は visibility exploration の提案参照。wave110 audit L、wave111 audit H、wave112 audit Gは不採択だが、wave113 lane Aとして採択 — **決着**: canonical outputはcompiler-owned structured emit inventoryのdeterministic JSONとし、generated Go reparseはintegration oracleとhandwritten additive検出に限定する。type / record-field / package-level member / method / generated-internal rowを分けるmatrixにする。schemaと最小CLI surfaceはimplementation laneで確定し、`GOSURFACE-INVENTORY-1` / `GOSURFACE-REPARSE-ORACLE-1`としてTODO管理へ移す（[audit](sketch/2026-12-30-wave113-lane-a-surface-report-audit.md)）
-- [x] intrinsic inspection surfaceの均一化 — `gom info Go.Map`などは出るが`gom info Go`や`Go.Func1`は`stat ... no such file or directory`になり、`Go.funcN`/`Go.fnN` adapterのdiscoveryに失敗する。pseudo-packageやgenerated intrinsicをinfo surfaceに載せるかは未決。wave105 audit J、wave106 audit H、wave107 audit I、wave108 audit N、wave109 audit M、wave110 audit O、wave111 audit K、wave112 audit J、wave113 audit Iは今回不採択。wave114 lane Cとしてnarrow implementationを採択 — **決着**: `gom info Go`のnamespace indexと`Go.FuncN` / `Go.funcN` / `Go.fnN`（N=0..3）の最小detailを、`row <kind> <name> - <summary>`のcompiler inventory annotationとしてread-only表示する。structured inventory統合、JSON schema、`gom inspect`拡張、compiler intrinsic全般catalogはscope外（wave114 lane C、[decision](decisions/2026-12-30-go-intrinsic-info-inspection.md)、[検証](sketch/2026-12-30-wave114-lane-c-go-intrinsic-info-verify.md)）
-
-### stdlib
-
-- [x] 公開surface / signatureのnon-leading label migration — wave118 lane Dでdecision・実装（[decision](decisions/2027-01-01-stdlib-surface-labels.md)、[検証](sketch/2027-01-01-wave118-lane-d-stdlib-surface-verify.md)）。内部helper 7個は非公開化し、直接候補と`List.append`をlabel migration、`List.rev_append`はaccumulator shapeとして維持する
-
-### Go 相互運用 / generated Go API
-
-- [x] W0503のmethod value / alias経由coverage — wave118 lane Cでdecision（[decision](decisions/2027-01-01-w0503-indirect-coverage.md)、[検証](sketch/2027-01-01-wave118-lane-c-w0503-indirect-verify.md)）。temporary receiverから作られたmethod valueのwhole-symbol alias経由callを警告し、parameter / callback / aggregate経由は対象外とする
-
-### ツール
-
-- [x] build cache hit時の信任model — wave118 lane Aでdecision（[decision](decisions/2027-01-01-build-cache-trust-model.md)、[検証](sketch/2027-01-01-wave118-lane-a-cache-trust-verify.md)）。generated outputはbyte hash一致時だけ信用し、warning replayはせず、compile-time Go resolutionは`-mod=mod`をreadonlyへ寄せる
-
-### ツール
-
-- [x] stdlib public surface migrationのcodemod / upgrade guide — wave119 lane Aでdecision・実装（[decision](decisions/2027-01-01-stdlib-migration-codemod.md)、[検証](sketch/2027-01-01-wave119-lane-a-migration-codemod-verify.md)）。`gom fix -migration=stdlib-labels`へfinite rewriteを載せ、manual upgrade guideも追加する
-- [x] generated Go surface diff / compatibility gate — wave119 lane Bでdecision・実装（[decision](decisions/2027-01-01-go-surface-diff-gate.md)、[検証](sketch/2027-01-01-wave119-lane-b-surface-diff-verify.md)）。snapshot diffはsurface factsを返し、baseline管理はexplicit file運用、logical signatureはadditive fieldへ載せる
