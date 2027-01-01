@@ -53,6 +53,7 @@ import (
 
 	"github.com/podhmo/gom/internal/build"
 	"github.com/podhmo/gom/internal/diag"
+	"github.com/podhmo/gom/internal/goimport"
 	"github.com/podhmo/gom/internal/syntax"
 )
 
@@ -175,14 +176,15 @@ type bcHashed struct {
 }
 
 type bcManifest struct {
-	Dir     string     `json:"dir"`
-	Out     string     `json:"out"` // the -o flag the outputs were written under
-	Key     string     `json:"key"`
-	Inputs  []bcHashed `json:"inputs"`
-	Gomis   []bcHashed `json:"gomis"`
-	GoDirs  []bcHashed `json:"goDirs,omitempty"`
-	Mods    []bcHashed `json:"mods,omitempty"`
-	Outputs []string   `json:"outputs"`
+	Dir          string     `json:"dir"`
+	Out          string     `json:"out"` // the -o flag the outputs were written under
+	Key          string     `json:"key"`
+	Inputs       []bcHashed `json:"inputs"`
+	Gomis        []bcHashed `json:"gomis"`
+	GoDirs       []bcHashed `json:"goDirs,omitempty"`
+	Mods         []bcHashed `json:"mods,omitempty"`
+	Outputs      []string   `json:"outputs"`
+	OutputHashes []string   `json:"outputHashes"`
 }
 
 // newBuildCache resolves the cache for this invocation; nil
@@ -265,21 +267,24 @@ func cacheKey(dir string) string {
 	if p, err := exec.LookPath(gobin); err == nil {
 		gobin = p
 	}
+	envCmd := exec.Command(gobin, "env", "GOOS", "GOARCH", "GOFLAGS", "GOWORK")
+	if dir != "" {
+		envCmd.Dir = dir
+	}
+	envOut, envErr := envCmd.Output()
+	goflags := os.Getenv("GOFLAGS")
+	if envErr == nil {
+		if lines := strings.Split(strings.TrimSpace(string(envOut)), "\n"); len(lines) >= 3 {
+			goflags = lines[2]
+		}
+	}
 	// The ABI: every file of the toolchain packages generated
 	// code calls into — rt's helpers and the stdlib's generated +
 	// handwritten Go and .gomi. `go list` resolves them in the
 	// importing module's build list, so a replaced toolchain
 	// lands on a different answer. Run inside the package dir: the
 	// process cwd may belong to another module or no module at all.
-	listArgs := []string{"list"}
-	if slices.Contains(strings.Fields(os.Getenv("GOFLAGS")), "-mod=mod") {
-		// The cache query must never edit the user's module files as a
-		// side effect. `-mod=mod` is meaningful to the compile-time
-		// loader, but this read-only ABI probe uses readonly resolution;
-		// an incomplete module file then becomes an explicit failure key
-		// and the compile-time mutation remains commit-rejecting input.
-		listArgs = append(listArgs, "-mod=readonly")
-	}
+	listArgs := append([]string{"list"}, goimport.ReadonlyModuleFlagsForGOFLAGS(goflags)...)
 	listArgs = append(listArgs, "-f", "{{.Dir}}",
 		"github.com/podhmo/gom/rt", "github.com/podhmo/gom/stdlib/...")
 	listCmd := exec.Command(gobin, listArgs...)
@@ -296,12 +301,8 @@ func cacheKey(dir string) string {
 		// resolved successfully.
 		h.Write([]byte("rt/stdlib resolution failed\n"))
 	}
-	envCmd := exec.Command(gobin, "env", "GOOS", "GOARCH", "GOFLAGS", "GOWORK")
-	if dir != "" {
-		envCmd.Dir = dir
-	}
-	if out, err := envCmd.Output(); err == nil {
-		h.Write(out)
+	if envErr == nil {
+		h.Write(envOut)
 	} else {
 		h.Write([]byte("go env resolution failed\n"))
 		for _, k := range []string{"GOOS", "GOARCH", "GOFLAGS", "GOWORK"} {
@@ -318,6 +319,18 @@ func statTreeHash(dir string) string {
 	h := sha256.New()
 	statTree(h, dir)
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+// fileContentHash fingerprints a generated output by bytes. A cache
+// hit reuses compiler work only while the artifact on disk is the
+// exact artifact the provenance record described.
+func fileContentHash(path string) (string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:]), nil
 }
 
 // fileStatHash fingerprints one file by size and mtime — the
@@ -597,6 +610,14 @@ func (c *buildCache) commit(dir, out string, outputs []string) {
 		}
 		m.Mods = append(m.Mods, bcHashed{Path: p, Hash: h})
 	}
+	for _, o := range outputs {
+		h, err := fileContentHash(o)
+		if err != nil {
+			reject()
+			return
+		}
+		m.OutputHashes = append(m.OutputHashes, h)
+	}
 	data, err := json.Marshal(m)
 	if err != nil {
 		return
@@ -623,9 +644,9 @@ func (c *buildCache) commit(dir, out string, outputs []string) {
 
 // Hit reports whether dir's manifest still validates — same key,
 // same normalized inputs, unchanged recorded gomis, outputs still
-// on disk. The recorded gomi set is compared file-by-file: an
-// added or removed import changes the input hash first, so the
-// set comparison here is exact.
+// on disk with the recorded bytes. The recorded gomi set is compared
+// file-by-file: an added or removed import changes the input hash
+// first, so the set comparison here is exact.
 func (c *buildCache) Hit(dir, out string, ins []build.Input) (outputs []string, ok bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -678,11 +699,12 @@ func (c *buildCache) Hit(dir, out string, ins []build.Input) (outputs []string, 
 			return nil, false
 		}
 	}
-	if len(m.Outputs) == 0 {
+	if len(m.Outputs) == 0 || len(m.OutputHashes) != len(m.Outputs) {
 		return nil, false
 	}
-	for _, o := range m.Outputs {
-		if _, err := os.Stat(o); err != nil {
+	for i, o := range m.Outputs {
+		h, err := fileContentHash(o)
+		if err != nil || h != m.OutputHashes[i] {
 			return nil, false
 		}
 	}
