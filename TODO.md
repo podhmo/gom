@@ -24,10 +24,8 @@
 
 ### compiler
 
-- [ ] **CACHE-TRUST-MODEL-1 build cache hit時の信任modelをdecisionする**（依存: なし、wave118 lane Aとして採択）: cache hitしたgenerated outputをどこまで信用するか、warning diagnosticsをreplayする必要があるか、`GOFLAGS=-mod=mod`下のgo.mod更新を許すかreadonlyへ寄せるかをdecisionして実装する。cache shard内並行干渉、CI cache population、generated outputの内容的検証全般は入れない（[prompts](docs/sketch/2027-01-01-wave118-prompts.md)、[open question](docs/open-questions.md)）
-- [ ] **GOMI-MALFORMED-DIRECTIVE-SCANNER-1 malformed directiveのscanner消費とwarning semanticsを揃える**（依存: なし、wave118 lane Bとして採択）: warning済みmalformed lineをscannerが消費しないようにするか、互換のため現行を仕様化しdedup規則だけを決めるかをdecisionして実装する。directive意味の再設計、legacy private claim reader削除、unknown `.go` directive全般の警告は入れない（[prompts](docs/sketch/2027-01-01-wave118-prompts.md)、[gap](docs/implementation-gaps.md)）
-- [ ] **W0503-INDIRECT-COVERAGE-1 W0503をmethod value / alias経由callへ広げるかdecisionする**（依存: なし、wave118 lane Cとして採択）: W0501系のvalue alias追跡をtemporary receiver lintへ広げるか、direct call限定のままにするかをdecisionし、広げる場合はmethod value化とalias連鎖のfixtureを追加する。bound value semantics、1-field record representation、cross-package method surfaceは入れない（[prompts](docs/sketch/2027-01-01-wave118-prompts.md)、[open question](docs/open-questions.md)）
-- [ ] **STDLIB-SURFACE-LABELS-1 stdlibの公開helperとnon-leading label migrationをdecisionする**（依存: なし、wave118 lane Dとして採択）: private helperらしき公開関数の公開可否を決め、公開をやめるものはpositive-only interfaceから外し、non-leading label規範に照らしたmigration対象と順序を決める。label規範そのものの再設計、consumer全般の自動migrate toolは入れない（[prompts](docs/sketch/2027-01-01-wave118-prompts.md)、[open question](docs/open-questions.md)、[gap](docs/implementation-gaps.md)）
+- [ ] **STDLIB-MIGRATION-CODEMOD-1 stdlib public surface migrationのcodemod / upgrade guideをdecisionする**（依存: なし、wave119 lane Aとして採択）: wave118 lane Dでmigrationしたsignatureについて、`gom fix`または専用toolの有限rewrite ruleを提供するかupgrade guideだけにするかdecisionし、toolを選ぶ場合は対象関数ごとの機械的rewriteとpartial application / shadowing境界をfixture化する。label規範全般の自動migrationや意味が変わる手動rewriteは入れない（[prompts](docs/sketch/2027-01-01-wave119-prompts.md)、[open question](docs/open-questions.md)）
+- [ ] **GOSURFACE-DIFF-GATE-1 generated Go surface diff / compatibility gateを実装する**（依存: なし、wave119 lane Bとして採択）: `gom.surface.v1` snapshot同士の比較、baseline管理、handwritten additive rowの扱い、Gom logical surfaceの最小表現をdecisionし、最小diffコマンドをprototypeする。意味的なpublic API compatibility判定やversion採番自動推薦は入れない（[prompts](docs/sketch/2027-01-01-wave119-prompts.md)、[open question](docs/open-questions.md)）
 
 ### examples
 
@@ -40,7 +38,7 @@
 
 ### 開発基盤
 
-- [ ] **EDITOR-SURFACE-UPDATE-1 エディタ側の拡張をsurface inventoryへ追従させる**（依存: GOSURFACE-INVENTORY-1）: inventory schemaとCLI出力を確定したあと、対象となるeditor拡張と更新範囲を特定し、compiler-owned surface情報を利用する側の表示・連携を更新する。schema確定前にeditor拡張から安定依存を作らない
+- [ ] **EDITOR-SURFACE-UPDATE-1 エディタ側の拡張をsurface inventoryへ追従させる**（依存: GOSURFACE-INVENTORY-1（完了）、wave119 lane Cとして採択）: inventory schemaとCLI出力を前提に、対象となるeditor拡張と更新範囲を特定し、compiler-owned surface情報を利用する側の表示・連携を更新する。schema確定前にeditor拡張から安定依存を作らない（[prompts](docs/sketch/2027-01-01-wave119-prompts.md)）
 
 ### P0 Go 出力の実現可能性の検証
 

@@ -151,5 +151,5 @@ fn sort_tasks (xs: List (Int, List String)) -> List (Int, List String) =
 
 Composed dictionaries are ordinary values too, so pass them directly
 to `sort`/`min`/`member`. Intermediate helpers stay shallow when they
-carry only the `lt`/`eq` functions rather than the dictionary (the
-`cmp.list_eq_loop` shape).
+carry only the `lt`/`eq` functions rather than the dictionary; keep those
+loops private to the implementation.
