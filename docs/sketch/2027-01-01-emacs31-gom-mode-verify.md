@@ -18,16 +18,16 @@ podhmo指定に従い、Emacs 31.1で`gom-mode`のbatch testとbyte compileを�
 cd editor/emacs
 PATH=/tmp/gom31-bin:$PATH \
 LD_LIBRARY_PATH=/opt/tree-sitter-0.25.10/lib \
-EMACS=/opt/emacs31-correct/bin/emacs \
+EMACS=/opt/emacs31/bin/emacs \
 make test-regex
 
 PATH=/tmp/gom31-bin:$PATH \
 LD_LIBRARY_PATH=/opt/tree-sitter-0.25.10/lib \
-EMACS=/opt/emacs31-correct/bin/emacs \
+EMACS=/opt/emacs31/bin/emacs \
 make test-treesit
 
 LD_LIBRARY_PATH=/opt/tree-sitter-0.25.10/lib \
-/opt/emacs31-correct/bin/emacs --batch -Q -L . \
+/opt/emacs31/bin/emacs --batch -Q -L . \
   --eval '(byte-compile-file "gom-mode.el")'
 ```
 
