@@ -131,8 +131,10 @@ Rules:
   sees such malformed interface metadata, it preserves the original line
   verbatim with the same positional rule as unknown directives: attached
   lines stay before their member and detached lines collect at the top.
-  Fix or delete the line explicitly; once fixed, normal regeneration
-  canonicalizes it again. Wrong-file-kind directives (for example
+  The malformed line has no importer semantics and is not also carried as a
+  canonical directive, so regeneration does not duplicate it. Fix or delete
+  the line explicitly; once fixed, normal regeneration canonicalizes it
+  again. Wrong-file-kind directives (for example
   `//gom:allow` in `.gomi`) are not preserved, and legacy private claims
   keep their separate migration rules.
 - Drafting command: `gom info FILE|DIR...` (`moon info`-style)
