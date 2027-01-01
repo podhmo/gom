@@ -42,6 +42,10 @@ type Signature struct {
 	// boundary (spec section 8.5). The checker validates the solved
 	// type arguments against it once inference finishes (E0508).
 	GoConstraints []GoConstraint
+	// PointerReceiver marks a Go method whose declared receiver is
+	// `*T`. Method selection signatures are receiver-free in Type, so
+	// the temporary-receiver lint needs this bit separately.
+	PointerReceiver bool
 }
 
 // GoConstraintKind is the admitted constraint class of a generic Go

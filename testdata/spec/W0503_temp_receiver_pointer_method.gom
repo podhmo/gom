@@ -1,0 +1,39 @@
+package ex
+
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// A pointer method called on a temporary receiver mutates only the
+// temporary. The Unit-result shape is the dangerous one: there is no
+// result through which the mutation could be observed, so W0503
+// warns. Binding the receiver first keeps the mutation observable.
+fn temporary () -> Unit = {
+  goiface.NewCounter ().Inc ()
+  ()
+}
+
+fn bound () -> Unit = {
+  let c = goiface.NewCounter ()
+  c.Inc ()
+  ()
+}
+
+// A value receiver has no pointer-receiver mutation to discard, and
+// a non-Unit result may carry the effect of the call, so neither
+// shape warns.
+fn controls () -> Unit = {
+  ignore (goiface.NewCounter ().Value ())
+  ignore (goiface.NewCounter ().IncResult ())
+  ()
+}
+
+// The temporary test looks through a field chain: the field itself is
+// not a fresh copy problem when its root is bound, but a field of a
+// temporary root is discarded with that root. A package variable is a
+// permanent receiver and stays silent.
+fn nested () -> Unit = {
+  goiface.NewCounterBox ().C.Inc ()
+  let b = goiface.NewCounterBox ()
+  b.C.Inc ()
+  goiface.SharedCounter.Inc ()
+  ()
+}

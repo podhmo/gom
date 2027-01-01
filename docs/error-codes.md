@@ -1478,6 +1478,37 @@ let target = Ptr.new () : Ptr Int   // *int implements no error
 errors.As e target                  // W0502 — panics at run time
 ```
 
+### W0503 — Unit-result pointer method call discards a temporary receiver
+
+**Severity:** warning · **Phase:** lint · **Spec:** §8.1
+
+A Go method with a pointer receiver can also be selected on a
+value receiver in Go when that value is addressable. Gom method calls keep
+that fallback, but lowering materializes a non-addressable receiver into a
+fresh temporary variable so the generated Go compiles. If the method returns
+Unit and mutates that receiver, the mutation reaches only the temporary and
+cannot be observed after the call.
+
+The lint fires for that shape: a Unit-result Go method call whose declared
+receiver is *T and whose receiver expression is temporary — for example a
+factory call or a field selected through a temporary root. Binding the value
+first, calling through a field of a bound value, or using a package variable
+keeps the mutation observable and stays silent. Methods returning a value
+stay silent because the result may have been computed after observing the
+mutation; methods on Ptr T stay silent because the pointer already denotes
+shared pointee state.
+
+The warning is heuristic because the signature cannot tell whether the
+method really mutates its receiver or has another useful side effect. If the
+call is intentional, bind the receiver explicitly or ignore the warning.
+
+```gom
+counter.New ().Inc ()   // W0503 — Inc mutates only the temporary
+
+let c = counter.New ()
+c.Inc ()                        // mutation remains observable through c
+```
+
 ## 06xx — Packages and interfaces
 
 ### E0601 — missing .gomi interface file
