@@ -16,7 +16,7 @@ malformed known directiveはwarningを十分な通知とはみなさず、diagno
 - 保持対象は、interface metadata検査がpayload / guard / 付着 / 対象宣言のbroken metadataとしてW0009 / W0010 / W0011を出した登録済みdirectiveとする。legacy `//gom:private` claimは独自のpositive-only / migration規則を持つので、このpositional preservationの対象外とする
 - file kind不一致でW0009になったdirectiveは保持しない。`.gom`専用directiveやGo shim directiveは`.gomi`へ置かれてもinterface metadataになりえないため、positive-only surfaceへ持ち越さない
 - 保持は意味解釈ではない。unknown directiveと同じpositional規則で、宣言直上の連続comment / attribute runにあるlineはそのmemberの前へ、それ以外はtop-level blockへverbatim保存する
-- warningの意味解釈は変えない。malformed directiveを新たに有効化も無効化もしない。従来のscannerが部分的に消費できたlineは従来どおりのcanonical carry対象にもなりうる
+- warningの意味解釈は変えない。malformed directiveを新たに有効化も無効化もしない。従来のscannerが部分的に消費できたlineは従来どおりのcanonical carry対象にもなりうる。この場合、broken原文とcanonical carryの両方が出ることがあるが、warningが消えず著者の修理対象が残ることを優先し、今回はdedupしない
 - 著者がdirectiveを修正すればmetadata検査のwarningが消え、以後は通常のscannerが消費してcanonical形へ再生成する。著者が削除すれば保持対象自体も消える
 
 ## 却下した案
