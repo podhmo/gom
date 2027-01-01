@@ -126,7 +126,14 @@ Rules:
   the visibility claim. Misplaced known directives warn W0009 and
   malformed payloads or other guard mismatches warn W0010; external
   dependency `.gomi` files suppress these metadata warnings so newer
-  toolchains do not break old consumers.
+  toolchains do not break old consumers. When positive-only regeneration
+  sees such malformed interface metadata, it preserves the original line
+  verbatim with the same positional rule as unknown directives: attached
+  lines stay before their member and detached lines collect at the top.
+  Fix or delete the line explicitly; once fixed, normal regeneration
+  canonicalizes it again. Wrong-file-kind directives (for example
+  `//gom:allow` in `.gomi`) are not preserved, and legacy private claims
+  keep their separate migration rules.
 - Drafting command: `gom info FILE|DIR...` (`moon info`-style)
   writes or updates the `.gomi` draft in the same canonical formatting as
   `gom fmt`; `-o -` prints it. A first draft with no prior `.gomi` is

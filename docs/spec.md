@@ -397,7 +397,7 @@ let unit_circle : Shape
 5. **`gom info` 生成・再生成規則**（出力は `gom fmt --check` を通る canonical 書式 — [canonical](decisions/2026-11-30-gom-info-canonical-formatting.md) / [private-default](decisions/2026-11-29-gom-info-new-helper-private-default.md) / [alias-carry](decisions/2026-12-04-gomi-prior-alias-spelling-carry.md) / [param-alias](decisions/2026-12-04-gomi-alias-carry-parameterized-method.md)）:
    - `.gomi` がないパッケージでは、全トップレベル定義のシグネチャを型推論結果から書き出した下書きを生成する。初回生成は従来どおり maximal で、著者が公開しないメンバーを削る。
    - 既存 `.gomi` がある再生成は positive-only が default で、公開集合を広げない。公開宣言にも legacy private claim にもない新規メンバーは公開面にも private claim にも出さない。`--positive-only` は script 互換のため残るが、bare `gom info` と同じ動作である。
-   - 既存 `.gomi` の `//gom:abstract` は canonical 宣言文言が不変な限り継承する。既存の exact / durable `//gom:private` は legacy 互換入力として読むが、再生成で新規には書かない。`//gom:role-method` はauthor-written metadataであり、同名のpositive `@method` declarationが残る限りnoteも含めて再生成で保持する。初回draftで自動生成はしない。
+   - 既存 `.gomi` の `//gom:abstract` は canonical 宣言文言が不変な限り継承する。既存の exact / durable `//gom:private` は legacy 互換入力として読むが、再生成で新規には書かない。`//gom:role-method` はauthor-written metadataであり、同名のpositive `@method` declarationが残る限りnoteも含めて再生成で保持する。初回draftで自動生成はしない。payload / guard / 付着 / 対象宣言が壊れた登録済みinterface directive（W0009 / W0010 / W0011のうちfile kind不一致を除くもの。legacy private claimは独自規則）は解釈せず、warningとともにverbatim保存する（[decision](decisions/2027-01-01-gomi-malformed-directive-preserve.md)）。
    - 公開宣言と衝突する `//gom:private` は公開宣言を優先し、破棄時に W0006。`//gom:private` 内の import qualifier は比較のため残置。
    - 複数名 `let` は `.gomi` でメンバー単位の `let` へ展開され、exact private claim もメンバー単位で適用。
    - 実装側にある同名メンバーの exact claim が不一致でも公開面へ戻さず、メンバーを隠したまま W0005 を報告する。opt-in の `gom info --repair-private` は claim を現在の canonical 宣言へ更新して非公開を維持し W0005 を報告する。
@@ -650,7 +650,7 @@ parse エラーは後続フェーズを停止。resolve / type エラー時も b
 
 ## 付録 A. `//gom:` ディレクティブ索引
 
-行頭記述のみ有効（行末コメント無効）。付着規則は doc コメントと同一（宣言直上の連続コメント run 内のみ有効、空行で分離）。`gom fmt` は移動しない。未登録ディレクティブはメインモジュール内で W0004、外部依存 `.gomi` では前方互換のため黙って無視する。登録済みディレクティブを効かない file kind へ置いた場合、付着先を失った場合、または宣言種が合わない場合は W0009、payload形状や guard名が合わない場合は W0010、`//gom:role-method` の guard / 対象が崩れている場合は W0011 とする（[decision](decisions/2026-12-31-directive-metadata-warnings.md)）。これらの metadata warning も外部依存 `.gomi` では黙って無視する。`gom info` 再生成時は未知ディレクティブを解釈せず verbatim 保存する（`@method(GoName)` 等の `@` 属性引数は対象外）。`.go` source内の`//gom:` commentはこの索引に登録されたdirectiveだけを個別実装が読み、未知directiveそのものはW0004対象にしない。
+行頭記述のみ有効（行末コメント無効）。付着規則は doc コメントと同一（宣言直上の連続コメント run 内のみ有効、空行で分離）。`gom fmt` は移動しない。未登録ディレクティブはメインモジュール内で W0004、外部依存 `.gomi` では前方互換のため黙って無視する。登録済みディレクティブを効かない file kind へ置いた場合、付着先を失った場合、または宣言種が合わない場合は W0009、payload形状や guard名が合わない場合は W0010、`//gom:role-method` の guard / 対象が崩れている場合は W0011 とする（[decision](decisions/2026-12-31-directive-metadata-warnings.md)）。これらの metadata warning も外部依存 `.gomi` では黙って無視する。`gom info` 再生成時は未知ディレクティブを解釈せず verbatim 保存する（`@method(GoName)` 等の `@` 属性引数は対象外）。登録済みinterface directiveがpayload / guard / 付着 / 対象宣言の形で壊れている場合も、warningに加えて同じpositional規則でverbatim保存する。legacy `//gom:private` claimは独自のpositive-only / migration規則に従うため対象外とする。ただしfile kindが合わない登録済みdirective（`.gom`専用directiveやGo shim directiveが`.gomi`にある場合など）はinterface metadataではないため保存しない（[decision](decisions/2027-01-01-gomi-malformed-directive-preserve.md)）。`.go` source内の`//gom:` commentはこの索引に登録されたdirectiveだけを個別実装が読み、未知directiveそのものはW0004対象にしない。
 
 | ディレクティブ | 引数 | 付着位置 | 効果 | 関連 |
 | --- | --- | --- | --- | --- |
