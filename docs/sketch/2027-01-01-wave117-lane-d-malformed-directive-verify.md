@@ -65,5 +65,5 @@ sh scripts/check-sumtype.sh
 ## 残存制限
 
 - malformed lineの保持はpositional preservationであり、directiveの意味解釈や付着規則の再設計ではない
-- 従来scannerが部分的に消費できたmalformed lineは、従来どおりcanonical carry対象にもなりうる。今回はその意味解釈を変えない
+- 従来scannerが部分的に消費できたmalformed lineは、従来どおりcanonical carry対象にもなりうる。今回はその意味解釈を変えない。例えばwrong targetな`//gom:mutable Queue`はcanonical `//gom:mutable Queue`とbroken原文の両方を出しうることを手動fixtureで確認した。warningを継続し修理対象を残すことを優先し、今回はdedupしない
 - legacy `//gom:private` claimのreader整理、directive意味の再設計、unknown `.go` directive全般の警告はscope外
