@@ -1,0 +1,13 @@
+package ex
+
+// The ASCII stdlib module names the control bytes terminal and
+// binary-format code otherwise has to spell as opaque integers.
+import "ascii"
+
+fn carriage_return_byte () -> Byte = ascii.carriage_return
+
+fn ctrl_c_byte () -> Byte = ascii.end_of_text
+
+fn tabwriter_padchar () -> Byte = ascii.space
+
+fn backspace_candidates () -> List Byte = [ascii.backspace, ascii.delete]

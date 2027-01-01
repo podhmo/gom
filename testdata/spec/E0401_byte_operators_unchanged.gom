@@ -1,0 +1,7 @@
+package ex
+
+// The ASCII constants helper does not change Byte's operator surface:
+// ordering and arithmetic still require an explicit numeric conversion.
+fn lt (a: Byte) (b: Byte) -> Bool = a < b
+
+fn add (b: Byte) -> Byte = b + 1
