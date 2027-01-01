@@ -116,12 +116,20 @@ func suiteOptions() *build.Options {
 // beforehand (or all use is serial), because the loader's caches are
 // plain maps.
 func suiteOptionsWith(gl *goimport.Loader) *build.Options {
+	// Wire the Gom import oracle the same way cmd/gom does. Golden
+	// fixtures covering stdlib short names need the same module table
+	// and type/signature adapter as spec fixtures; Go-only behavior
+	// still delegates to gl.
+	mods := map[string]map[string]*resolve.Symbol{}
+	ml := gomimport.New(&gomimport.Config{Dir: "../..", Go: gl, Sigs: gl, Modules: mods})
 	return gomstd.Apply(&build.Options{
-		Loader:        gl,
-		Sigs:          gl,
-		Lower:         &lower.Env{GoSig: gl.GoSigOf, FuncNOfNamed: gl.FuncNOfNamed, CollectionOfNamed: gl.CollectionOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
-		Exports:       iface.ExportNames,
-		AbstractTypes: iface.AbstractNames,
+		Loader:            ml,
+		Sigs:              ml,
+		Modules:           mods,
+		ImportableModules: gomimport.StdlibModulePaths(),
+		Lower:             &lower.Env{GoSig: gl.GoSigOf, Types: ml, FuncArity: ml.ArityOf, FuncNOfNamed: ml.FuncNOfNamed, CollectionOfNamed: ml.CollectionOfNamed, GoUnderlyingSliceOrArrayPtr: gl.GoUnderlyingIsSliceOrArrayPtr, GoUnderlyingKind: gl.GoUnderlyingKind},
+		Exports:           iface.ExportNames,
+		AbstractTypes:     iface.AbstractNames,
 	})
 }
 

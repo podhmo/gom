@@ -400,10 +400,11 @@ func (l *Loader) applyMutable(p *resolve.Package, names []string) {
 // `packages` table — gomimport cannot import the wiring package
 // without a cycle).
 var stdlibPaths = map[string]string{
+	"ascii":  "github.com/podhmo/gom/stdlib/ascii",
+	"cmp":    "github.com/podhmo/gom/stdlib/cmp",
 	"list":   "github.com/podhmo/gom/stdlib/list",
 	"option": "github.com/podhmo/gom/stdlib/option",
 	"result": "github.com/podhmo/gom/stdlib/result",
-	"cmp":    "github.com/podhmo/gom/stdlib/cmp",
 	"str":    "github.com/podhmo/gom/stdlib/str",
 }
 

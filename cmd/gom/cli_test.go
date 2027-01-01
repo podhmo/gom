@@ -2874,7 +2874,7 @@ func TestList(t *testing.T) {
 		t.Fatalf("gom list: exit %d; stderr=%q", code, errout)
 	}
 	got := strings.Fields(out)
-	want := []string{"cmp", "list", "option", "result", "str"}
+	want := []string{"ascii", "cmp", "list", "option", "result", "str"}
 	if len(got) != len(want) {
 		t.Fatalf("gom list = %v, want %v", got, want)
 	}
@@ -3035,7 +3035,7 @@ func (failWriter) Write([]byte) (int, error) {
 func TestInfoStdlibShortNameInspection(t *testing.T) {
 	t.Parallel()
 
-	for _, name := range []string{"list", "cmp"} {
+	for _, name := range []string{"list", "cmp", "ascii"} {
 		code, out, errout := invoke("info", name)
 		if code != 0 {
 			t.Fatalf("gom info %s: exit %d; stderr=%q stdout=%q", name, code, errout, out)

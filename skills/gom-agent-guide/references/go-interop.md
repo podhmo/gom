@@ -86,7 +86,7 @@ wrap; Gom values still box as before.
 | --- | --- |
 | `int` / `int64` / `int32` / `float64` / `float32` | `Int` / `Int` / `Int32` / `Float` / `Float32` |
 | `uint` / `uint64` | `Uint` / `Uint` |
-| `byte` / `uint8` | `Byte` — `List Byte` is `[]byte` (byte I/O); no literals or arithmetic, `==`/`!=` only, convert with `Go.conv` |
+| `byte` / `uint8` | `Byte` — `List Byte` is `[]byte` (byte I/O); no literals or arithmetic, `==`/`!=` only, convert with `Go.conv`; named ASCII/control constants live in `import "ascii"` |
 | `string` / `bool` / `rune` | `String` / `Bool` / `Char` |
 | `*T` | `Ptr T` (nil deref panics, as in Go; ops in the `Ptr` module) |
 | `[]T` | `List T` at a signature boundary (param/result/member type — copied both ways); `Go.Slice T` when nested inside another type |

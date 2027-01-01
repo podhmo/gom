@@ -1,0 +1,50 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected an ordered type, got Byte",
+      "span": {
+        "file": "E0401_byte_operators_unchanged.gom",
+        "start": {
+          "line": 5,
+          "col": 37,
+          "offset": 192
+        },
+        "end": {
+          "line": 5,
+          "col": 42,
+          "offset": 197
+        }
+      },
+      "data": {
+        "actual": "Byte",
+        "expected": "an ordered type"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected a numeric type, got Byte",
+      "span": {
+        "file": "E0401_byte_operators_unchanged.gom",
+        "start": {
+          "line": 7,
+          "col": 28,
+          "offset": 226
+        },
+        "end": {
+          "line": 7,
+          "col": 33,
+          "offset": 231
+        }
+      },
+      "data": {
+        "actual": "Byte",
+        "expected": "a numeric type"
+      }
+    }
+  ]
+}

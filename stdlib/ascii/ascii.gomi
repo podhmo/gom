@@ -1,0 +1,73 @@
+package ascii
+
+/// ASCII byte constants. The names use the ASCII control names rather than
+/// terminal key names: Enter may be carriage_return or line_feed, and the
+/// Backspace key may be backspace or delete depending on the terminal.
+/// Null (NUL). Useful for zero padding in binary formats.
+let null : Byte
+/// Start of Heading (SOH).
+let start_of_heading : Byte
+/// Start of Text (STX).
+let start_of_text : Byte
+/// End of Text (ETX). This is the byte terminals commonly produce for Ctrl-C.
+let end_of_text : Byte
+/// End of Transmission (EOT). This is the byte terminals commonly produce for Ctrl-D.
+let end_of_transmission : Byte
+/// Enquiry (ENQ).
+let enquiry : Byte
+/// Acknowledge (ACK).
+let acknowledge : Byte
+/// Bell (BEL).
+let bell : Byte
+/// Backspace (BS). Some terminals report the Backspace key as delete instead.
+let backspace : Byte
+/// Horizontal Tab (HT). Useful as a tabwriter padding byte.
+let horizontal_tab : Byte
+/// Line Feed (LF).
+let line_feed : Byte
+/// Vertical Tab (VT).
+let vertical_tab : Byte
+/// Form Feed (FF).
+let form_feed : Byte
+/// Carriage Return (CR). Terminals commonly report Enter as this byte in raw-mode input.
+let carriage_return : Byte
+/// Shift Out (SO).
+let shift_out : Byte
+/// Shift In (SI).
+let shift_in : Byte
+/// Data Link Escape (DLE).
+let data_link_escape : Byte
+/// Device Control 1 (DC1).
+let device_control_1 : Byte
+/// Device Control 2 (DC2).
+let device_control_2 : Byte
+/// Device Control 3 (DC3). This is the byte terminals commonly produce for Ctrl-S.
+let device_control_3 : Byte
+/// Device Control 4 (DC4). This is the byte terminals commonly produce for Ctrl-T.
+let device_control_4 : Byte
+/// Negative Acknowledge (NAK).
+let negative_acknowledge : Byte
+/// Synchronous Idle (SYN).
+let synchronous_idle : Byte
+/// End of Transmission Block (ETB).
+let end_of_transmission_block : Byte
+/// Cancel (CAN). This is the byte terminals commonly produce for Ctrl-X.
+let cancel : Byte
+/// End of Medium (EM).
+let end_of_medium : Byte
+/// Substitute (SUB). This is the byte terminals commonly produce for Ctrl-Z.
+let substitute : Byte
+/// Escape (ESC). ANSI escape sequences begin with this byte.
+let escape : Byte
+/// File Separator (FS).
+let file_separator : Byte
+/// Group Separator (GS).
+let group_separator : Byte
+/// Record Separator (RS).
+let record_separator : Byte
+/// Unit Separator (US).
+let unit_separator : Byte
+/// Space (SP). Useful as a tabwriter padding byte.
+let space : Byte
+/// Delete (DEL). Many terminals report the Backspace key as this byte.
+let delete : Byte

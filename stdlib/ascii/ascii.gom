@@ -1,0 +1,73 @@
+package ascii
+
+/// ASCII byte constants. The names use the ASCII control names rather than
+/// terminal key names: Enter may be carriage_return or line_feed, and the
+/// Backspace key may be backspace or delete depending on the terminal.
+/// Null (NUL). Useful for zero padding in binary formats.
+let null : Byte = Go.conv 0 : Byte
+/// Start of Heading (SOH).
+let start_of_heading : Byte = Go.conv 1 : Byte
+/// Start of Text (STX).
+let start_of_text : Byte = Go.conv 2 : Byte
+/// End of Text (ETX). This is the byte terminals commonly produce for Ctrl-C.
+let end_of_text : Byte = Go.conv 3 : Byte
+/// End of Transmission (EOT). This is the byte terminals commonly produce for Ctrl-D.
+let end_of_transmission : Byte = Go.conv 4 : Byte
+/// Enquiry (ENQ).
+let enquiry : Byte = Go.conv 5 : Byte
+/// Acknowledge (ACK).
+let acknowledge : Byte = Go.conv 6 : Byte
+/// Bell (BEL).
+let bell : Byte = Go.conv 7 : Byte
+/// Backspace (BS). Some terminals report the Backspace key as delete instead.
+let backspace : Byte = Go.conv 8 : Byte
+/// Horizontal Tab (HT). Useful as a tabwriter padding byte.
+let horizontal_tab : Byte = Go.conv 9 : Byte
+/// Line Feed (LF).
+let line_feed : Byte = Go.conv 10 : Byte
+/// Vertical Tab (VT).
+let vertical_tab : Byte = Go.conv 11 : Byte
+/// Form Feed (FF).
+let form_feed : Byte = Go.conv 12 : Byte
+/// Carriage Return (CR). Terminals commonly report Enter as this byte in raw-mode input.
+let carriage_return : Byte = Go.conv 13 : Byte
+/// Shift Out (SO).
+let shift_out : Byte = Go.conv 14 : Byte
+/// Shift In (SI).
+let shift_in : Byte = Go.conv 15 : Byte
+/// Data Link Escape (DLE).
+let data_link_escape : Byte = Go.conv 16 : Byte
+/// Device Control 1 (DC1).
+let device_control_1 : Byte = Go.conv 17 : Byte
+/// Device Control 2 (DC2).
+let device_control_2 : Byte = Go.conv 18 : Byte
+/// Device Control 3 (DC3). This is the byte terminals commonly produce for Ctrl-S.
+let device_control_3 : Byte = Go.conv 19 : Byte
+/// Device Control 4 (DC4). This is the byte terminals commonly produce for Ctrl-T.
+let device_control_4 : Byte = Go.conv 20 : Byte
+/// Negative Acknowledge (NAK).
+let negative_acknowledge : Byte = Go.conv 21 : Byte
+/// Synchronous Idle (SYN).
+let synchronous_idle : Byte = Go.conv 22 : Byte
+/// End of Transmission Block (ETB).
+let end_of_transmission_block : Byte = Go.conv 23 : Byte
+/// Cancel (CAN). This is the byte terminals commonly produce for Ctrl-X.
+let cancel : Byte = Go.conv 24 : Byte
+/// End of Medium (EM).
+let end_of_medium : Byte = Go.conv 25 : Byte
+/// Substitute (SUB). This is the byte terminals commonly produce for Ctrl-Z.
+let substitute : Byte = Go.conv 26 : Byte
+/// Escape (ESC). ANSI escape sequences begin with this byte.
+let escape : Byte = Go.conv 27 : Byte
+/// File Separator (FS).
+let file_separator : Byte = Go.conv 28 : Byte
+/// Group Separator (GS).
+let group_separator : Byte = Go.conv 29 : Byte
+/// Record Separator (RS).
+let record_separator : Byte = Go.conv 30 : Byte
+/// Unit Separator (US).
+let unit_separator : Byte = Go.conv 31 : Byte
+/// Space (SP). Useful as a tabwriter padding byte.
+let space : Byte = Go.conv 32 : Byte
+/// Delete (DEL). Many terminals report the Backspace key as this byte.
+let delete : Byte = Go.conv 127 : Byte
