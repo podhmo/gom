@@ -465,7 +465,7 @@
 | [go-intrinsic-info-inspection](2026-12-30-go-intrinsic-info-inspection.md) | `gom info`のGo intrinsic inspectionをrow schemaで狭く公開する | 採用（wave114 lane C prototype、[検証](../sketch/2026-12-30-wave114-lane-c-go-intrinsic-info-verify.md)） |
 | [go-surface-inventory](2026-12-30-go-surface-inventory.md) | compiler-owned structured Go surface inventoryを`gom surface`のdeterministic JSONで公開する | 採用（wave115 lane A prototype、[検証](../sketch/2026-12-30-wave115-lane-a-surface-inventory-verify.md)） |
 | [go-surface-reparse-oracle](2026-12-30-go-surface-reparse-oracle.md) | generated Go reparseを`gom surface -check-generated`のintegration oracleにする | 採用（wave115 lane B prototype、[検証](../sketch/2026-12-30-wave115-lane-b-reparse-oracle-verify.md)） |
-| [go-union-forward-inference](2026-12-30-go-union-forward-inference.md) | exact type-parameter union constraintからの限定的なforward inference | 採用（wave112 lane A prototype、[検証](../sketch/2026-12-30-wave112-lane-a-callback-inference-verify.md)） |
+| [go-union-forward-inference](2026-12-30-go-union-forward-inference.md) | exact type-parameter union constraintからの限定的なforward inference（一部を [deferred-gofunc-seed](2027-01-01-deferred-gofunc-seed.md) で置き換え） | 採用（wave112 lane A prototype、[検証](../sketch/2026-12-30-wave112-lane-a-callback-inference-verify.md)） |
 | [gomi-positive-only-default-rollout](2026-12-30-gomi-positive-only-default-rollout.md) | positive-only regeneration を default にし、private claim migration は release 後に段階 rollout する | 採用（wave111 lane A。検証: [lane A検証](../sketch/2026-12-30-wave111-lane-a-positive-only-default-verify.md)） |
 | [gomi-role-method](2026-12-30-gomi-role-method.md) | `.gomi` のmethod契約をrole-method directiveで表現する | 採用（wave112 lane B prototype、[検証](../sketch/2026-12-30-wave112-lane-b-role-method-verify.md)） |
 | [lowercase-go-method-emit](2026-12-30-lowercase-go-method-emit.md) | lowercase / unexported Go methodをimplementation-onlyでemitする | 採用（wave113 lane B prototype、[検証](../sketch/2026-12-30-wave113-lane-b-lowercase-method-verify.md)） |
@@ -475,4 +475,5 @@
 | [directive-metadata-warnings](2026-12-31-directive-metadata-warnings.md) | malformed/misplaced directiveはwarning、連続attributeはerrorにする | 採用（wave116 lane G prototype、[検証](../sketch/2026-12-31-wave116-lane-g-directive-warnings-verify.md)） |
 | [invalid-go-member-diagnostics](2026-12-31-invalid-go-member-diagnostics.md) | invalid generated Goとなる型メンバ衝突とnon-nilable Option method payloadを前段診断にする | 採用（wave116 lane A prototype、[検証](../sketch/2026-12-31-wave116-lane-a-invalid-go-verify.md)） |
 | [non-leading-label-style](2026-12-31-non-leading-label-style.md) | 非先頭引数はlabel化し、pipeline dataは末尾positionalに残す | 採用（idiomatic-gom規範。stdlib signature migrationは未実施） |
+| [deferred-gofunc-seed](2027-01-01-deferred-gofunc-seed.md) | deferred member applicationの`Go.funcN` conversionをreplay時に検査する | 採用（wave117 lane A prototype、[検証](../sketch/2027-01-01-wave117-lane-a-deferred-seed-verify.md)） |
 <!-- END GENERATED -->
