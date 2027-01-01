@@ -1,0 +1,46 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: `Go.func1` produces `Go.Func1 String`, expected `Go.Func1 Int`",
+      "span": {
+        "file": "E0401_go_func_deferred_seed_mismatch.gom",
+        "start": {
+          "line": 6,
+          "col": 29,
+          "offset": 127
+        },
+        "end": {
+          "line": 6,
+          "col": 66,
+          "offset": 164
+        }
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected Int, got String",
+      "span": {
+        "file": "E0401_go_func_deferred_seed_mismatch.gom",
+        "start": {
+          "line": 6,
+          "col": 39,
+          "offset": 137
+        },
+        "end": {
+          "line": 6,
+          "col": 65,
+          "offset": 163
+        }
+      },
+      "data": {
+        "actual": "String",
+        "expected": "Int"
+      }
+    }
+  ]
+}
