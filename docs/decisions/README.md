@@ -474,12 +474,13 @@
 | [anonymous-record-types-rejected](2026-12-31-anonymous-record-types-rejected.md) | anonymous record type は名前的型システムと合わないため拒否する | 採用（現行実装の決定を文書化） |
 | [directive-metadata-warnings](2026-12-31-directive-metadata-warnings.md) | malformed/misplaced directiveはwarning、連続attributeはerrorにする | 採用（wave116 lane G prototype、[検証](../sketch/2026-12-31-wave116-lane-g-directive-warnings-verify.md)） |
 | [invalid-go-member-diagnostics](2026-12-31-invalid-go-member-diagnostics.md) | invalid generated Goとなる型メンバ衝突とnon-nilable Option method payloadを前段診断にする | 採用（wave116 lane A prototype、[検証](../sketch/2026-12-31-wave116-lane-a-invalid-go-verify.md)） |
-| [non-leading-label-style](2026-12-31-non-leading-label-style.md) | 非先頭引数はlabel化し、pipeline dataは末尾positionalに残す | 採用（idiomatic-gom規範。stdlib signature migrationは未実施） |
+| [non-leading-label-style](2026-12-31-non-leading-label-style.md) | 非先頭引数はlabel化し、pipeline dataは末尾positionalに残す | 採用（idiomatic-gom規範。stdlib signature migrationは[2027-01-01 stdlib surface labels](2027-01-01-stdlib-surface-labels.md)で実施） |
 | [build-cache-trust-model](2027-01-01-build-cache-trust-model.md) | build cache hit時の信任modelとmodule file mutation方針 | 採用（wave118 lane A decision、[検証](../sketch/2027-01-01-wave118-lane-a-cache-trust-verify.md)） |
 | [deferred-gofunc-seed](2027-01-01-deferred-gofunc-seed.md) | deferred member applicationの`Go.funcN` conversionをreplay時に検査する | 採用（wave117 lane A prototype、[検証](../sketch/2027-01-01-wave117-lane-a-deferred-seed-verify.md)） |
 | [gomi-malformed-directive-preserve](2027-01-01-gomi-malformed-directive-preserve.md) | malformed known directiveをdiagnostic付きでregeneration保持する | 採用（wave117 lane D prototype、[検証](../sketch/2027-01-01-wave117-lane-d-malformed-directive-verify.md)） |
 | [malformed-directive-scanner-semantics](2027-01-01-malformed-directive-scanner-semantics.md) | malformed directiveのscanner消費をwarning semanticsへ合わせる | 採用（wave118 lane B prototype、[検証](../sketch/2027-01-01-wave118-lane-b-malformed-directive-scanner-verify.md)） |
 | [method-int-width-result](2027-01-01-method-int-width-result.md) | `@method` resultのmachine-width integer conversionを明示する | 採用（wave117 lane B decision、[検証](../sketch/2027-01-01-wave117-lane-b-method-int-width-verify.md)） |
+| [stdlib-surface-labels](2027-01-01-stdlib-surface-labels.md) | stdlibのhelper公開面とnon-leading label migration | 採用（wave118 lane D prototype、[検証](../sketch/2027-01-01-wave118-lane-d-stdlib-surface-verify.md)） |
 | [temp-receiver-pointer-method](2027-01-01-temp-receiver-pointer-method.md) | temporary receiverのpointer method callをW0503で警告する（一部を [w0503-indirect-coverage](2027-01-01-w0503-indirect-coverage.md) で置き換え） | 採用（wave117 lane C prototype、[検証](../sketch/2027-01-01-wave117-lane-c-temp-receiver-verify.md)） |
 | [w0503-indirect-coverage](2027-01-01-w0503-indirect-coverage.md) | W0503をmethod value / alias経由callへ広げる | 採用（wave118 lane C prototype、[検証](../sketch/2027-01-01-wave118-lane-c-w0503-indirect-verify.md)） |
 <!-- END GENERATED -->

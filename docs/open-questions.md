@@ -13,7 +13,7 @@
 
 ### stdlib
 
-- [x] 公開surface / signatureのnon-leading label migration — wave118 lane Dとして採択（[prompts](sketch/2027-01-01-wave118-prompts.md)）。helperらしき公開関数の公開可否、label migration対象と順序はlane内でdecisionする（[label style decision](decisions/2026-12-31-non-leading-label-style.md)、[audit](sketch/2026-12-31-stdlib-signature-label-audit.md)）
+- [x] 公開surface / signatureのnon-leading label migration — wave118 lane Dでdecision・実装（[decision](decisions/2027-01-01-stdlib-surface-labels.md)、[検証](sketch/2027-01-01-wave118-lane-d-stdlib-surface-verify.md)）。内部helper 7個は非公開化し、直接候補と`List.append`をlabel migration、`List.rev_append`はaccumulator shapeとして維持する
 
 ### Go 相互運用 / generated Go API
 
