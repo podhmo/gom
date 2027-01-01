@@ -1,0 +1,73 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "W0503",
+      "severity": "warning",
+      "message": "`Counter.Inc` returns Unit and its pointer receiver is a temporary `github.com/podhmo/gom/testdata/goiface.Counter` — if the method mutates the receiver, the mutation is discarded",
+      "span": {
+        "file": "W0503_temp_receiver_indirect.gom",
+        "start": {
+          "line": 8,
+          "col": 18,
+          "offset": 263
+        },
+        "end": {
+          "line": 8,
+          "col": 39,
+          "offset": 284
+        }
+      },
+      "data": {
+        "method": "Counter.Inc",
+        "receiver": "github.com/podhmo/gom/testdata/goiface.Counter"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "W0503",
+      "severity": "warning",
+      "message": "`Counter.Inc` returns Unit and its pointer receiver is a temporary `github.com/podhmo/gom/testdata/goiface.Counter` — if the method mutates the receiver, the mutation is discarded",
+      "span": {
+        "file": "W0503_temp_receiver_indirect.gom",
+        "start": {
+          "line": 11,
+          "col": 13,
+          "offset": 329
+        },
+        "end": {
+          "line": 11,
+          "col": 34,
+          "offset": 350
+        }
+      },
+      "data": {
+        "method": "Counter.Inc",
+        "receiver": "github.com/podhmo/gom/testdata/goiface.Counter"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "W0503",
+      "severity": "warning",
+      "message": "`Counter.Inc` returns Unit and its pointer receiver is a temporary `github.com/podhmo/gom/testdata/goiface.Counter` — if the method mutates the receiver, the mutation is discarded",
+      "span": {
+        "file": "W0503_temp_receiver_indirect.gom",
+        "start": {
+          "line": 18,
+          "col": 13,
+          "offset": 419
+        },
+        "end": {
+          "line": 18,
+          "col": 34,
+          "offset": 440
+        }
+      },
+      "data": {
+        "method": "Counter.Inc",
+        "receiver": "github.com/podhmo/gom/testdata/goiface.Counter"
+      }
+    }
+  ]
+}
