@@ -1,0 +1,5 @@
+package ex
+
+import "str"
+
+fn legacy_slice (s: String) -> String = str.slice 1 2 s

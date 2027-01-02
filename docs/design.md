@@ -230,6 +230,7 @@ gom/
 │   ├── lower/        脱糖、決定木コンパイル、arity 解析、末尾再帰変換、テスト分離
 │   ├── codegen/      Core IR → 生成 Go ソース（DPS、ADT、_test.go、hybrid emission）
 │   ├── diag/         診断型、JSON / text レンダラ、エラーコード表、JSON Schema
+│   ├── migration/    opt-in finite source migration metadata（`migrate`のrewrite合成と`check`のrecovery noteで共用する対象表）
 │   ├── migrate/      opt-in finite source migrationのtyped-AST走査とsafe fix合成（現在は`gom fix -migration=stdlib-labels`）
 │   ├── build/        単一パッケージ単位のコンパイルパイプライン、SourceMap / Go 位置逆引き、go build / go vet / go test 起動プリミティブ
 │   ├── eval/         意味論オラクルの tree-walking 評価器（§7。v1 では `gom eval` / REPL 非公開 — [decision](decisions/2026-12-04-eval-repl-not-public-v1.md)）

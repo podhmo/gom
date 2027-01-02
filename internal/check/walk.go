@@ -1,5 +1,7 @@
 package check
 
+import "github.com/podhmo/gom/internal/syntax"
+
 // The typed-AST walkers. reclassifyCalls uses them to revisit use
 // sites after a let's kind flips; they are exported so consumers of
 // the typed file — the eval-vs-compiled harness collecting Go member
@@ -120,4 +122,33 @@ func WalkExpr(e Expr, fn func(Expr)) {
 	default:
 		panic("unreachable")
 	}
+}
+
+// PipeCalleeApplications returns the typed applications directly used
+// as the callee side of a forward or backward pipe in decls. Consumers that
+// need the exact pipe shape share this classification rather than
+// re-walking pipe operands themselves.
+func PipeCalleeApplications(decls []Decl) map[*Apply]bool {
+	out := map[*Apply]bool{}
+	for _, d := range decls {
+		WalkDecl(d, func(e Expr) {
+			b, ok := e.(*Binary)
+			if !ok {
+				return
+			}
+			var callee Expr
+			switch b.Op {
+			case syntax.BinPipeFwd:
+				callee = b.Y
+			case syntax.BinPipeBack:
+				callee = b.X
+			default:
+				return
+			}
+			if ap, ok := callee.(*Apply); ok {
+				out[ap] = true
+			}
+		})
+	}
+	return out
 }

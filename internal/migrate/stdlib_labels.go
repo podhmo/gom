@@ -7,43 +7,9 @@ import (
 	"github.com/podhmo/gom/internal/build"
 	"github.com/podhmo/gom/internal/check"
 	"github.com/podhmo/gom/internal/diag"
+	"github.com/podhmo/gom/internal/migration"
 	"github.com/podhmo/gom/internal/syntax"
 )
-
-type stdlibLabelRule struct {
-	arity  int
-	labels map[int]string // zero-based legacy positional index -> migrated label
-}
-
-var stdlibLabelRules = map[string]stdlibLabelRule{
-	"github.com/podhmo/gom/stdlib/str.slice": {
-		arity: 3, labels: map[int]string{1: "hi"},
-	},
-	"github.com/podhmo/gom/stdlib/list.range": {
-		arity: 2, labels: map[int]string{1: "hi"},
-	},
-	"github.com/podhmo/gom/stdlib/list.fold": {
-		arity: 3, labels: map[int]string{1: "acc"},
-	},
-	"github.com/podhmo/gom/stdlib/list.append": {
-		arity: 2, labels: map[int]string{0: "prefix", 1: "suffix"},
-	},
-	"github.com/podhmo/gom/stdlib/cmp.member": {
-		arity: 3, labels: map[int]string{1: "x"},
-	},
-	"github.com/podhmo/gom/stdlib/cmp.pair_eq": {
-		arity: 2, labels: map[int]string{1: "eb"},
-	},
-	"github.com/podhmo/gom/stdlib/cmp.pair_ord": {
-		arity: 2, labels: map[int]string{1: "ob"},
-	},
-	"github.com/podhmo/gom/stdlib/cmp.result_eq": {
-		arity: 2, labels: map[int]string{1: "ee"},
-	},
-	"github.com/podhmo/gom/stdlib/cmp.result_ord": {
-		arity: 2, labels: map[int]string{1: "oe"},
-	},
-}
 
 // StdlibLabelFixes derives the opt-in `gom fix -migration=stdlib-labels`
 // rewrite set from typed applications. It deliberately recognizes only
@@ -67,27 +33,7 @@ func stdlibLabelFileFixes(f *check.File, srcs map[string][]byte) diag.List {
 	if src, ok := srcs[f.Sp.File]; ok {
 		grouping = syntax.GroupingStarts(src, f.Sp.File)
 	}
-	pipeCallees := map[*check.Apply]bool{}
-	for _, d := range f.Decls {
-		check.WalkDecl(d, func(e check.Expr) {
-			b, ok := e.(*check.Binary)
-			if !ok {
-				return
-			}
-			var callee check.Expr
-			switch b.Op {
-			case syntax.BinPipeFwd:
-				callee = b.Y
-			case syntax.BinPipeBack:
-				callee = b.X
-			default:
-				return
-			}
-			if ap, ok := callee.(*check.Apply); ok {
-				pipeCallees[ap] = true
-			}
-		})
-	}
+	pipeCallees := check.PipeCalleeApplications(f.Decls)
 
 	var out diag.List
 	for _, d := range f.Decls {
@@ -109,11 +55,11 @@ func stdlibLabelApplyFix(ap *check.Apply, pipeCallees map[*check.Apply]bool, gro
 	if sym == nil {
 		return diag.Diagnostic{}, false
 	}
-	rule, ok := stdlibLabelRules[sym.Package+"."+sym.Name]
-	if !ok || len(ap.Args) == 0 || len(ap.Args) > rule.arity {
+	rule, ok := migration.StdlibLabelRules[sym.Package+"."+sym.Name]
+	if !ok || len(ap.Args) == 0 || len(ap.Args) > rule.Arity {
 		return diag.Diagnostic{}, false
 	}
-	if sym.Name == "append" && pipeCallees[ap] {
+	if rule.ExcludePipeCallee && pipeCallees[ap] {
 		return diag.Diagnostic{}, false
 	}
 
@@ -125,7 +71,7 @@ func stdlibLabelApplyFix(ap *check.Apply, pipeCallees map[*check.Apply]bool, gro
 		if _, hole := a.Value.(*check.Hole); hole {
 			return diag.Diagnostic{}, false
 		}
-		label, ok := rule.labels[i]
+		label, ok := rule.Labels[i]
 		if !ok {
 			continue
 		}

@@ -58,6 +58,14 @@ Type-error clues added by the current checker:
   `f x -1` that type-checks as a function-valued subtraction (write
   `f x (-1)`). E0801 repeats the negative-literal note when the whole
   test body has that same shape.
+- E0401 adds a stdlib migration recovery note when an application is a
+  simple legacy positional call to a function in the finite
+  `stdlib-labels` migration table and supplies at least one positional
+  slot the rewrite labels. The first E0401 at the application or a top-level argument points at
+  `gom fix -migration=stdlib-labels FILE|DIR...` and carries
+  `data.migration` / `data.function`; already labeled calls, spreads,
+  holes, over-application, local shadowing, and pipeline `List.append`
+  do not get that note.
 - E0407 ambiguous record literals list up to five candidate record
   declarations as secondary labels and put the full deterministic
   candidate list in `data.candidates` (`name`/`qual`). Overflow is

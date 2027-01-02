@@ -743,6 +743,15 @@ type is embedded in the callee result points out the parentheses needed for
 a selector call argument, and an application followed by an immediately
 adjacent positive numeric literal (for example "f x -1") that solves to a
 function type points out the parentheses needed for a negative argument.
+A simple positional application of a stdlib function in the finite
+stdlib-label migration table that supplies at least one rewritten positional
+slot carries one recovery note on the first E0401 at the application
+itself or one of its top-level argument spans when the missing labels are
+a plausible cause. The note points at
+"gom fix -migration=stdlib-labels FILE|DIR..." and the structured data carries "migration" and the resolved "function". Already
+labeled calls, spreads, holes, over-application, local shadowing, and the
+pipeline List.append shape the finite rewrite cannot repair do not carry
+that note.
 When the expected type comes directly from a let or return
 annotation, or from a record field declaration whose declared type contains
 no type parameter of the declaring type, the diagnostic also labels that

@@ -1157,6 +1157,29 @@ Diagnostics are JSON Lines by default: one object per line, `kind:
 `0` ok, `1` diagnostics, `2` usage/internal error. Details:
 `references/diagnostics.md`; `gom explain` prints the same catalog.
 
+### Go toolchain alignment
+
+`gom` decodes compiled Go export data with the importer embedded in
+the `gom` binary. Build or install that binary with a Go toolchain at
+least as new as the Go toolchain the consuming module selects; even a
+patch-level toolchain difference can matter when the export-data format
+changes. When an `import go` failure is E0203 with
+`export_data_version_mismatch`, check in this order before chasing
+secondary type-inference errors:
+
+1. In the consuming module, run `go version` (or `go env GOVERSION`) —
+   this is the toolchain producing the dependency export data.
+2. Run `go version -m "$(command -v gom)"` — the first line is the Go
+   toolchain that built the `gom` binary.
+3. If the binary is older, reinstall or rebuild `gom` with the equal or
+   newer Go toolchain, for example
+   `GOTOOLCHAIN=go1.27.3 go install github.com/podhmo/gom/cmd/gom@latest`
+   when that is the toolchain the consumer selects.
+4. Rerun `gom check`; read the E0203's `data.next_action` first and
+   treat downstream E0407/E0510 as fallout until the import resolves.
+   `GOM_GOIMPORT_NOCACHE=1` is useful only when checking whether the
+   file cache is affecting the comparison.
+
 `import go` answers are file-cached across `gom` invocations
 (`os.UserCacheDir()/gom/goexport/`) — `GOM_GOIMPORT_NOCACHE=1`
 bypasses it, `GOM_GOIMPORT_CACHE_DIR=DIR` relocates it.
