@@ -46,6 +46,41 @@ type runChildHooks struct {
 	beforeStart   func(*gomiSourceCache)
 }
 
+// completeRunPackageInputs adds every direct .gom sibling in runDir that
+// the user did not already name. `gom run` links the directory as one Go
+// package, so compiling only the named files would make the compile unit
+// narrower than the link unit. Added members are auto inputs: they compile
+// and emit as package members, but they do not make an outputless explicit
+// input (such as a test-only file) satisfy the package-main gate.
+func completeRunPackageInputs(inputs []input, runDir string) ([]input, error) {
+	matches, err := filepath.Glob(filepath.Join(runDir, "*.gom"))
+	if err != nil {
+		return nil, err
+	}
+	slices.Sort(matches)
+	seen := map[string]bool{}
+	for _, in := range inputs {
+		seen[inputKey(in.path)] = true
+	}
+	out := slices.Clone(inputs)
+	for _, path := range matches {
+		if st, err := os.Stat(path); err != nil || st.IsDir() {
+			continue
+		}
+		clean := filepath.Clean(path)
+		if seen[inputKey(clean)] {
+			continue
+		}
+		src, err := os.ReadFile(clean)
+		if err != nil {
+			return nil, fmt.Errorf("read %s: %w", clean, err)
+		}
+		seen[inputKey(clean)] = true
+		out = append(out, input{path: clean, src: src, auto: true})
+	}
+	return out, nil
+}
+
 func runGomRunWithHooks(args []string, stdout, stderr io.Writer, hooks *runChildHooks) int {
 	gomArgs, progArgs := args, []string(nil)
 	if i := slices.Index(args, "--"); i >= 0 {
@@ -58,8 +93,9 @@ func runGomRunWithHooks(args []string, stdout, stderr io.Writer, hooks *runChild
 
 	gom run [flags] [FILE|DIR ...] [-- ARGS]
 	    build one package main and execute it; no arguments means the current
-	    directory. Inputs must belong to a single package directory, and
-	    arguments after -- pass to the program.
+	    directory. Inputs must belong to a single package directory. A file
+	    input names one package member, but direct .gom siblings compile and
+	    link as the same package. Arguments after -- pass to the program.
 
 Flags:`)
 		fs.PrintDefaults()
@@ -96,6 +132,15 @@ Flags:`)
 	runDir := ""
 	for d := range dirs {
 		runDir = d
+	}
+	// `gom run` links the package directory, so file inputs cannot be a
+	// file-list compile unit. Complete the direct .gom sibling set here;
+	// driver-added members stay auto so they do not rescue an explicit
+	// input that has no production output in the package-main check below.
+	inputs, err = completeRunPackageInputs(inputs, runDir)
+	if err != nil {
+		fmt.Fprintf(stderr, "gom run: %v\n", err)
+		return diag.ExitInternal
 	}
 	// Outside a module, synthesize the invocation-scoped scratch module
 	// before dependency discovery so module-aware imports resolve under

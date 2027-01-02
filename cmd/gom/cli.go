@@ -36,8 +36,8 @@ type input struct {
 	path  string // as the user refers to it — also the name spans carry
 	src   []byte
 	iface bool
-	// auto marks a module-local source dependency discovered from
-	// imports rather than a file or directory the user named.
+	// auto marks a source dependency or package sibling added by the
+	// driver rather than a file or directory the user named explicitly.
 	auto bool
 	// groupDir optionally overrides the package-unit grouping directory
 	// without changing the user-facing path carried by diagnostics.

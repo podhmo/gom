@@ -325,6 +325,10 @@
 - [x] stdlib public surface migrationのcodemod / upgrade guide — wave119 lane Aでdecision・実装（[decision](decisions/2027-01-01-stdlib-migration-codemod.md)、[検証](sketch/2027-01-01-wave119-lane-a-migration-codemod-verify.md)）。`gom fix -migration=stdlib-labels`へfinite rewriteを載せ、manual upgrade guideも追加する
 - [x] generated Go surface diff / compatibility gate — wave119 lane Bでdecision・実装（[decision](decisions/2027-01-01-go-surface-diff-gate.md)、[検証](sketch/2027-01-01-wave119-lane-b-surface-diff-verify.md)）。snapshot diffはsurface factsを返し、baseline管理はexplicit file運用、logical signatureはadditive fieldへ載せる
 
+### ツール
+
+- [x] `gom run`のfile inputとlink unitのずれ — **決着**: file inputはrun packageの1 member指定とし、compile unitをdirect `.gom` siblingへ補完してdirectory link unitへ揃える。Go-style file-list linkは採らず、独立probeは別directoryへ置く。`helper.gom`指定でも同じpackageの`fn main`を実行する（wave121 lane B、[decision](decisions/2027-01-02-gom-run-file-input-package-unit.md)、[検証](sketch/2027-01-02-wave121-lane-b-gom-run-file-input-verify.md)）
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject

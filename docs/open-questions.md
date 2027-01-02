@@ -30,7 +30,6 @@
 
 - 非公開化・抽象化の影響検査（impact analysis） — 仮の `.gomi` で consumer を再型検査し、「`normalize` を隠したら / `Config` を abstract にしたら、どの consumer のどの式が壊れるか」を調べる機能。reverse-reference の文字列検索より abstract 化の影響（field access・record construction）まで取れるが、見えるのは workspace 内の既知 consumer に限られる。module proxy 経由の外部 consumer は原理的に未知（[gom#734](https://github.com/podhmo/gom/issues/734)、[visibility exploration](sketch/ja/2026-12-17-absence-private-sufficiency.md)）
 - handwritten additive surfaceのcoverage — 現行の`origin=handwritten`検出はexported package-level type / function / variable / constantだけで、handwritten method、unexported symbol、build-tag評価、signature/ownerの型情報joinを対象外にしている。shim/facade reviewに十分か、どのcoverageを追加すべきかは未決（[検証](sketch/2026-12-30-wave115-lane-b-reparse-oracle-verify.md)）
-- [x] `gom run`のfile inputとlink unitのずれ — wave121 lane Bとして採択（[prompts](sketch/2027-01-01-wave121-prompts.md)）。compile対象は利用者指定fileに限られる一方、generated `.go`をsource隣へ書いてdirectory全体を`go build`するため、`probe.gom`単独実行でも既存generated `main.go`がlinkされて`main redeclared`になる。Goのfile-list modeは未指定fileをlinkしないため、Goより挙動が分かりにくい。directory inputを推奨するだけにするか、file inputをsibling expansion / rejectするか、file-list linkを別途設計するかは未決（[run decision](decisions/2026-11-18-gom-run.md)、[transitive emit](decisions/2026-11-26-module-local-transitive-emit.md)）
 
 ### 開発基盤（CI / テスト）
 

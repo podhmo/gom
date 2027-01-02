@@ -70,9 +70,9 @@ omitted members as new and mass-publish them.
 
 ## Quick start
 
-`gom run` is the zero-config path for one program. It compiles the `.gom`
-source, writes the generated `.go` beside it, links a temporary binary,
-and executes it:
+`gom run` is the zero-config path for one program. It compiles the package
+directory's `.gom` sources, writes generated `.go` beside them, links a
+temporary binary, and executes it:
 
 ```sh
 cat > main.gom <<'EOF'
