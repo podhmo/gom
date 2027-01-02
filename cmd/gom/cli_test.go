@@ -6390,6 +6390,42 @@ func TestCheckMethodNameMismatch(t *testing.T) {
 	}
 }
 
+// An abstract .gomi receiver can carry the @method contract: a matching
+// record implementation passes, while an ordinary same-shaped function
+// misses the method contract and reports E0609.
+func TestCheckMethodAbstractReceiver(t *testing.T) {
+	t.Parallel()
+
+	gom := "package lib\n\ntype Handler = { tag: String }\n\n@method(ServeHTTP)\nfn (h: Handler) serve_http (w: Int) -> Unit = ()\n"
+	gomi := "package lib\n\ntype Handler\n\n@method(ServeHTTP)\nfn (h: Handler) serve_http (w: Int) -> Unit\n"
+	dir := writeFiles(t, map[string]string{
+		"lib/lib.gom":  gom,
+		"lib/lib.gomi": gomi,
+	})
+	if code, out, _ := invoke("check", filepath.Join(dir, "lib")); code != 0 {
+		t.Fatalf("abstract receiver contract: exit %d, want 0; stdout=%q", code, out)
+	}
+
+	plain := "package lib\n\ntype Handler = { tag: String }\n\nfn serve_http (h: Handler) (w: Int) -> Unit = ()\n"
+	dir2 := writeFiles(t, map[string]string{
+		"lib/lib.gom":  plain,
+		"lib/lib.gomi": gomi,
+	})
+	code, out, _ := invoke("check", filepath.Join(dir2, "lib"))
+	if code != 1 {
+		t.Fatalf("missing method contract: exit %d, want 1; stdout=%q", code, out)
+	}
+	var codes []string
+	for _, l := range jsonLines(t, out) {
+		if c, ok := l["code"].(string); ok {
+			codes = append(codes, c)
+		}
+	}
+	if len(codes) != 1 || codes[0] != "E0609" {
+		t.Fatalf("diagnostic codes = %v, want [E0609]", codes)
+	}
+}
+
 // A .gomi named correctly for its directory's package but declaring
 // a different package clause is a conformance error: E0603 at the
 // interface's own clause. The clause comparison needs the

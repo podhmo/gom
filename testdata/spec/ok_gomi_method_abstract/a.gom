@@ -1,0 +1,9 @@
+package m
+
+type Config = { name: String }
+
+fn make_config (name: String) -> Ptr Config =
+  Ptr.make { name = name }
+
+@method(FilePath)
+fn (c: Ptr Config) file_path (name: String) -> Result String GoError = Ok name

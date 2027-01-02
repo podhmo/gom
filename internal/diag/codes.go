@@ -1054,14 +1054,16 @@ fn bad (s: Scope) -> Task Unit =
 		Severity: SeverityError,
 		Title:    "invalid @method declaration",
 		Phase:    PhaseCheck,
-		Spec:     "8.7",
+		Spec:     "8.9",
 		Explanation: `An @method fn declares a Go method on a record type of this
-package: its first parameter is the receiver. The receiver must be
-a record type declared here (a generic record is rejected — Go
-methods cannot take type parameters), the return type may be
-Result T GoError (it emits the (T, error) pair — any other
-Result payload has no interface counterpart), and
-@method cannot combine with @extern.
+package: its first parameter is the receiver. In an implementation
+the receiver must be a record type declared here (a generic record
+is rejected — Go methods cannot take type parameters). In a .gomi
+interface the receiver may instead be a bare abstract type: the
+declaration is the contract that the hidden implementation is such
+a record. The return type may be Result T GoError (it emits the
+(T, error) pair — any other Result payload has no interface
+counterpart), and @method cannot combine with @extern.
 
 One special case is a one-field record whose emitted Go type is an
 interface underlying type. Go methods cannot use that receiver base, so

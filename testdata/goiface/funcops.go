@@ -229,6 +229,12 @@ type Firer interface {
 // TakeFirer consumes the method interface.
 func TakeFirer(f Firer) int64 { return f.Fire(1) }
 
+// Hidden is an interface whose method is deliberately not part of the
+// abstractmethodpkg .gomi method contract.
+type Hidden interface {
+	Hidden() int64
+}
+
 // ProtectAfter binds its type argument before the callback parameter.
 func ProtectAfter[T any](x T, fn func() (T, error)) (T, error) { return fn() }
 

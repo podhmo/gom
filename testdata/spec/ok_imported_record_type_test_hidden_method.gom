@@ -1,0 +1,11 @@
+package ex
+
+import "github.com/podhmo/gom/testdata/spec/foreignpkg"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// A transparent imported record can also keep a private physical
+// method out of its .gomi, so the visible method table is not exact.
+fn hidden_arm (x: goiface.Hidden) -> Int = match x {
+    p : foreignpkg.Point -> 1
+    _ -> 0
+}

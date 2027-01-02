@@ -1,0 +1,8 @@
+package abstractmethodpkg
+
+type Shooter
+
+fn make_shooter (tag: String) -> Shooter
+
+@method
+fn (s: Shooter) fire (n: Int64) -> Int64

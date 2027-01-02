@@ -147,21 +147,24 @@ wrap; Gom values still box as before.
   method. If method shape is unnecessary, a private package-level
   function is still simpler. `Unit` params drop out of the method;
   `Ptr T` receivers land on the pointer only. Constraints (E0420):
-  the receiver must be a record of the same
+  in an implementation the receiver must be a record of the same
   package (generic receiver types are outside the current
   emission surface), no `@extern`. A one-field record whose Go emission is a defined type
   with an interface underlying type is rejected at check time (Go
   methods cannot use that receiver base type); use a multi-field
-  record wrapper there.
+  record wrapper there. In a `.gomi`, the receiver may instead be a
+  bare abstract type: the declaration keeps the representation hidden
+  while requiring the implementation to be a record carrying that
+  method contract.
   Inside the same package, call the emitted plain Gom function
   (`file_path c name`), not method syntax. A cross-package Gom caller
-  does not get receiver-method syntax for the emitted Go method, and the
-  method is not automatically part of the `.gomi` call surface. When the
-  operation itself may be public, declare the `@method` fn's ordinary
-  signature in `.gomi`; consumers then call `pkg.file_path c name`. When
-  only the receiver method contract is needed for Go interface
-  satisfaction, declare it with `//gom:role-method <name> [note]` in the
-  contiguous comment run directly above `@method` — for example
+  does not get receiver-method syntax for the emitted Go method. The
+  canonical cross-package call surface is the positive `@method`
+  declaration in `.gomi`: consumers call the ordinary package-level
+  function as `pkg.file_path c name`. When only the receiver method
+  contract is needed for Go interface satisfaction, declare it with
+  `//gom:role-method <name> [note]` in the contiguous comment run
+  directly above `@method` — for example
   `//gom:role-method marshal_text as encoding.TextMarshaler or a
   similar role`. The consumer cannot call the package-level function,
   but the imported record still satisfies the Go interface. The note is
@@ -171,8 +174,8 @@ wrap; Gom values still box as before.
   public. This does not hide
   the generated Go function or method. Use a thin exported wrapper
   only when the public name/signature should differ or the method body
-  should stay private (receiver-method syntax and automatic method export
-  remain open questions, gom#673). Keep the wrapper narrow rather than
+  should stay private; do not write one merely to make a method
+  cross-package callable. Keep the wrapper narrow rather than
   duplicating the method implementation.
   `Result _ GoError` returns are allowed and unwrap —
   `Result T GoError` emits `(T, error)`, `Result Unit GoError` /

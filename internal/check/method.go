@@ -60,8 +60,11 @@ type InterfaceMethod struct {
 
 // checkMethodDecl validates an @method fn declaration and records
 // its method under the receiver's constructor. v1 admits value or
-// pointer receivers to an own-package, non-generic record type and
-// non-Result returns (E0420 on violation).
+// pointer receivers to an own-package, non-generic record type. In a
+// .gomi the receiver may instead be an abstract type: the declaration
+// is the contract that the hidden implementation is such a record.
+// Result returns must keep the GoError payload either way (E0420 on
+// violation).
 func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *types.Func) {
 	fail := func(msg string) {
 		c.diags.Add(diag.Error("E0420", msg).At(d.Sp))
@@ -86,7 +89,7 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 		return
 	}
 	ti, ok := c.tyCons[conKey{qual: "", name: rc.Name}]
-	if !ok || ti.kind != kindRecord {
+	if !ok || (ti.kind != kindRecord && ti.kind != kindAbstract) {
 		fail("an \"@method\" receiver must be a record type declared in this package")
 		return
 	}
@@ -719,9 +722,13 @@ func (c *checker) gomMethodSetOf(t types.Type) ([]GomMethod, bool) {
 		}, true
 	}
 	if ti, ok := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; ok && ti.kind == kindAbstract {
-		// An abstract export hides whether the implementation emits a
-		// struct or a sealed interface. Treat it as potentially
-		// interface-like rather than claiming the empty method set.
+		// An abstract export usually hides whether the implementation
+		// emits a struct or a sealed interface. A @method contract in
+		// the interface is stronger evidence: the hidden implementation
+		// must be a record carrying that method set.
+		if ms := c.gomMethodsOf(t); len(ms) > 0 {
+			return ms, true
+		}
 		return nil, false
 	}
 	if ti, ok := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; ok && ti.kind == kindSum &&
@@ -729,6 +736,77 @@ func (c *checker) gomMethodSetOf(t types.Type) ([]GomMethod, bool) {
 		return nil, false
 	}
 	return c.gomMethodsOf(t), true
+}
+
+// gomExactMethodSetOf is the type-test form of gomMethodSetOf.
+// Interface satisfaction can use the visible method contract as a lower
+// bound: one matching declared method is enough evidence for that
+// method. Type-test impossibility needs the stronger exact method set,
+// because a hidden physical method may make an otherwise absent
+// interface method present. An imported Gom type's .gomi is only the
+// visible contract — private methods can remain in the generated Go —
+// and an abstract declaration hides the implementation even when it
+// carries method contracts, so neither is exact here. Local records
+// and the compiler-owned Result/List representations are exact.
+func (c *checker) gomExactMethodSetOf(t types.Type) ([]GomMethod, bool) {
+	ms, concrete := c.gomMethodSetOf(t)
+	if !concrete {
+		return nil, false
+	}
+	base := types.Chase(t)
+	ptr := false
+	if p, ok := base.(*types.Con); ok && p.Qual == "" && len(p.Args) == 1 &&
+		(p.Name == "Ptr" && !c.shadowedBuiltin("Ptr") || p.Name == "Ref" && !c.shadowedBuiltin("Ref")) {
+		ptr = true
+		base = types.Chase(p.Args[0])
+		if q, ok := base.(*types.Con); ok && q.Qual == "" && (q.Name == "Ptr" || q.Name == "Ref") {
+			return ms, true // pointer-to-pointer has Go's empty method set
+		}
+	}
+	con, ok := base.(*types.Con)
+	if !ok {
+		return nil, false
+	}
+	if c.emittedInterfaceType(c.definedUnderlying(con)) {
+		if ptr {
+			return ms, true // pointer to an interface type has Go's empty method set
+		}
+		return nil, false
+	}
+	if con.Qual == "" && con.Name == "Result" && len(con.Args) == 2 && !c.shadowedBuiltin("Result") {
+		return ms, true
+	}
+	if con.Qual == "" && con.Name == "List" && len(con.Args) == 1 && !c.shadowedBuiltin("List") {
+		return ms, true
+	}
+	if con.Qual != "" {
+		return nil, false
+	}
+	if ti, ok := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; ok && ti.kind == kindAbstract {
+		return nil, false
+	}
+	return ms, true
+}
+
+// gomMethodSetUnproven reports whether hidden physical methods can
+// exist beyond the checker's visible contract. This is separate from
+// concreteness: an imported abstract type can still be a concrete
+// record implementor, but its exact method set is unknown.
+func (c *checker) gomMethodSetUnproven(t types.Type) bool {
+	base := types.Chase(t)
+	if p, ok := base.(*types.Con); ok && p.Qual == "" && len(p.Args) == 1 &&
+		(p.Name == "Ptr" && !c.shadowedBuiltin("Ptr") || p.Name == "Ref" && !c.shadowedBuiltin("Ref")) {
+		base = types.Chase(p.Args[0])
+	}
+	con, ok := base.(*types.Con)
+	if !ok {
+		return false
+	}
+	ti, ok := c.tyCons[conKey{qual: con.Qual, name: con.Name}]
+	if !ok {
+		return false
+	}
+	return con.Qual != "" || ti.kind == kindAbstract
 }
 
 // methodViewEqual is types.Equal with the int family relaxed at

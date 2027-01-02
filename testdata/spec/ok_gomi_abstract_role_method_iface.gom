@@ -1,0 +1,8 @@
+package ex
+
+import "github.com/podhmo/gom/testdata/spec/abstractrolepkg"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// A role-method declaration on an abstract receiver keeps the method
+// contract without publishing the package-level function.
+fn through_interface (s: abstractrolepkg.Shooter) -> Int = goiface.TakeFirer s
