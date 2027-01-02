@@ -202,7 +202,13 @@ wrap; Gom values still box as before.
   which with `Ptr.new ()` covers construction like
   `http.Client{Timeout: ...}`; composite literals still don't exist
   (decisions/2026-11-19-struct-field-write).
-- Not representable → hidden + reason on use (E0501): `uint16`/`uint32`/`uintptr`, `int8`/`int16`,
+- Exactly `os.File.Fd` is a narrow exception to the `uintptr` rule:
+  it is exposed as `-> Int` so the fd can feed Go APIs whose fd
+  parameters are ordinary ints. The result is a borrowed descriptor /
+  handle — do not close it, and do not use it after the `File` closes or
+  its finalizer runs. This does not expose general `uintptr` or unsafe
+  pointer arithmetic.
+- Not representable → hidden + reason on use (E0501): `uint16`/`uint32`, other `uintptr`, `int8`/`int16`,
   complex, `[N]T` arrays, `unsafe.Pointer`, constrained generic type constructors, instantiated generic types whose type arguments cannot be represented, funcs
   with arity > 3 or labeled params, anonymous interfaces with
   methods, 3+ return values. Func params/returns of arity 0–3

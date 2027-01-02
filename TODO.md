@@ -24,8 +24,7 @@
 
 ### compiler
 
-- [x] **FD-NARROW-BRIDGE-1 fd取得だけを橋渡しするnarrow bridgeをdecision・実装する**（依存: なし、wave120 lane Bとして採択）: `os.File.Fd` exact shapeだけをGom view `Int` / compiler-internal raw `Go.Uintptr`で公開し、general `uintptr` / `uint32`、file-mode bridge、unsafe相当は公開しない（[decision](docs/decisions/2027-01-01-fd-narrow-bridge.md)、[検証](docs/sketch/2027-01-01-wave120-lane-b-fd-narrow-bridge-verify.md)）
-- [x] **BYTE-ASCII-HELPER-1 ASCII/control byte constant helperをdecision・実装する**（依存: なし、wave120 lane Cとして採択）: `ascii` stdlib moduleへC0 control、`space`、`delete`の`Byte` constantsをcanonical ASCII名で追加し、Enter / Backspace keyのsemantic aliasは持たない。`Byte` ordering/arithmetic、byte literal、integer promotionは入れない（[decision](docs/decisions/2027-01-01-ascii-byte-constants.md)、[検証](docs/sketch/2027-01-01-wave120-lane-c-ascii-byte-constants-verify.md)）
+- [ ] **GOMRUN-FILE-INPUT-1 `gom run`のfile input / probe UXをdecisionする**（依存: なし、wave121 lane Bとして採択）: compile対象fileとgenerated `.go`をsource隣へ書いてdirectory全体をlinkするunitのずれについて、directory-firstのdocs/診断で済ませるか、file inputをsibling expansionまたはrejectへ寄せるか、file-list linkを別途設計するかをdecisionする。generated artifact publish model、scratch module、module-local dependency expansion自体は変えない（[prompts](docs/sketch/2027-01-01-wave121-prompts.md)、[open question](docs/open-questions.md)）
 
 ### examples
 
@@ -53,5 +52,4 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
-- [ ] **EMACS-REGEX-INDENT-MATCH-SCRUTINEE-1 Emacs regexp fallbackのmulti-line match scrutinee indentationを直す**（依存: なし）: `gom-mode-indent-formatted-files`が`testdata/fmt/match_complex_scrutinee.out.gom`でredのまま。`match` scrutineeが複数行でclosing parenと`{`がcontinuation lineへ来たとき、brace inner indentationをopener行ではなくmatch statement開始へ寄せる必要がある。wave119 lane Cでwave118後のmainでも再現することを確認した既存bug。検証はpodhmo指定どおりEmacs 31で行う（[検証](docs/sketch/2027-01-01-wave119-lane-c-editor-surface-verify.md)）
-- [ ] **EMACS-TREESIT-INDENT-CALL-CONTINUATION-1 Emacs tree-sitter indentationでcall continuationのindentが消える既存bugを直す**（依存: なし）: Emacs 31.1 + tree-sitter runtime 0.25.10で`gom-mode-treesit-active`がpassする環境では、`gom-mode-indent-formatted-files`が`testdata/fmt/match_complex_scrutinee.out.gom` line 10でred。期待`"  parser_state) {"`に対し`indent-region`後は`"parser_state) {"`。regexp fallbackのwave120 lane Aとは別bug（[検証](docs/sketch/2027-01-01-emacs31-gom-mode-verify.md)）
+- [ ] **EMACS-TREESIT-INDENT-CALL-CONTINUATION-1 Emacs tree-sitter indentationでcall continuationのindentが消える既存bugを直す**（依存: なし、wave121 lane Aとして採択）: Emacs 31.1 + tree-sitter runtime 0.25.10で`gom-mode-treesit-active`がpassする環境では、`gom-mode-indent-formatted-files`が`testdata/fmt/match_complex_scrutinee.out.gom` line 10でred。期待`"  parser_state) {"`に対し`indent-region`後は`"parser_state) {"`。regexp fallbackのwave120 lane Aとは別bug（[検証](docs/sketch/2027-01-01-emacs31-gom-mode-verify.md)）
