@@ -490,4 +490,5 @@
 | [w0503-indirect-coverage](2027-01-01-w0503-indirect-coverage.md) | W0503をmethod value / alias経由callへ広げる | 採用（wave118 lane C prototype、[検証](../sketch/2027-01-01-wave118-lane-c-w0503-indirect-verify.md)） |
 | [gom-method-cross-package-call-surface](2027-01-02-gom-method-cross-package-call-surface.md) | cross-packageの`@method` call surfaceは`.gomi`のpositive declarationとする | 採用（wave122 lane D prototype、[検証](../sketch/2027-01-02-wave122-lane-d-method-call-surface-verify.md)） |
 | [gom-run-file-input-package-unit](2027-01-02-gom-run-file-input-package-unit.md) | `gom run`のfile inputはrun package member指定でありcompile unitはpackage directory | 採用（wave121 lane B prototype、[検証](../sketch/2027-01-02-wave121-lane-b-gom-run-file-input-verify.md)） |
+| [onefield-method-receiver-representation](2027-01-02-onefield-method-receiver-representation.md) | 1フィールドrecordの`@method` receiver表現は現行制約を維持する | 採用（wave122 lane E prototype、[検証](../sketch/2027-01-02-wave122-lane-e-onefield-method-receiver-verify.md)） |
 <!-- END GENERATED -->

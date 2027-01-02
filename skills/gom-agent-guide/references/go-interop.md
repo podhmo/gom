@@ -152,7 +152,8 @@ wrap; Gom values still box as before.
   emission surface), no `@extern`. A one-field record whose Go emission is a defined type
   with an interface underlying type is rejected at check time (Go
   methods cannot use that receiver base type); use a multi-field
-  record wrapper there. In a `.gomi`, the receiver may instead be a
+  record wrapper there — a real second field when one exists, otherwise a
+  documented marker field. In a `.gomi`, the receiver may instead be a
   bare abstract type: the declaration keeps the representation hidden
   while requiring the implementation to be a record carrying that
   method contract.

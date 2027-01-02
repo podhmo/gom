@@ -98,9 +98,17 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 		return
 	}
 	if len(ti.fields) == 1 {
+		underlying := c.definedUnderlying(rc)
 		if _, isVar := types.Chase(ti.fields[0].typ).(*types.Var); !isVar &&
-			c.emittedInterfaceType(c.definedUnderlying(rc)) {
-			fail("an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface")
+			c.emittedInterfaceType(underlying) {
+			name := metaNamer()
+			c.diags.Add(diag.Error("E0420",
+				"an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface; use a multi-field record wrapper").
+				At(d.Sp).
+				Set("receiver", types.Display(rc, name)).
+				Set("underlying", types.Display(underlying, name)).
+				Set("workaround", "multi-field-record-wrapper").
+				Set("workaround_detail", "use a real second field when one exists, otherwise a documented marker field"))
 			return
 		}
 	}

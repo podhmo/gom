@@ -58,7 +58,8 @@ This file explains which tool to reach for and where to put it.
    with it. Violations are E0420. `@method` on a one-field record
    whose Go emission is a defined type with an interface underlying
    type is rejected at check time. Use a multi-field record wrapper
-   there.
+   there — a real second field when one exists, otherwise a documented
+   marker field.
 
 ```gom
 package main
