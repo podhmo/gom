@@ -323,6 +323,7 @@ type Expr =
   - Go build constraint suffix（`_GOOS` / `_GOARCH` / `_GOOS_GOARCH`）を持つ `.gom` は E0004 で拒否（`@extern` + constraint 付き手書き `.go` を使用 — [decision](decisions/2026-12-03-platform-constrained-gom-files.md)）。
   - `<base>_test.gom` はファイル全体が test-only スコープ。production からの参照は E0802、`.gomi` 非掲載（ただし `extern go` override は production へ適用せず raw Go メンバーのまま — §8.4）。`gom build` は検査のみで非出力、`gom test` が `<base>_test.go` を生成。通常 `<base>.gom` のテスト部は `<base>__internal_test.go` へ出力されるため、`__internal_test` 終端の `.gom` は E0005 で拒否（[decision](decisions/2026-12-03-test-only-gom-file-semantics.md)）。
 - **推移的出力**: `gom build` / `gom run` は同一メインモジュール内の import 依存パッケージ（direct child の全 `.gom`）を推移的に追加してソース隣へ出力する。外部モジュール・stdlib・利用者指定ディレクトリ拡張は対象外（[decision](decisions/2026-11-26-module-local-transitive-emit.md)）。
+- **`gom run`のfile input**: file inputはrun packageの1 memberを指定してpackage directoryを選ぶ。compile前にrun package directory直下の`.gom` siblingをcompile unitへ補完し、linkもdirectory全体へ行う。Goのfile-list modeではないため、独立したprobeは別directoryへ置く。`helper.gom`を指定しても同じpackageの`fn main`を実行する（[decision](decisions/2027-01-02-gom-run-file-input-package-unit.md)）。
 - **エントリポイント退避**: `package main` の `fn main () -> Unit` のみ `func main()`。その他の `main` / `init` トップレベル宣言は `main_` / `init_` へマングルする（[decision](decisions/2026-11-19-reserved-name-escape.md)）。
 
 ### 5.1 パッケージ初期化順
@@ -627,7 +628,7 @@ parse エラーは後続フェーズを停止。resolve / type エラー時も b
 | `gom build` | `diagnostic`, `summary`（生成 `.go` 一覧） |
 | `gom check` | `diagnostic`, `summary`（型・パターン検査のみ） |
 | `gom test` | `diagnostic`, `test`, `summary`。実行単位は入力ファイルのあるディレクトリの Go パッケージ全体（手書きテストを含む）。コンパイルエラー時は `go test` を実行せず `tests` 集計はすべて 0。`--update`/`-u` でスナップショット更新、`-q`/`--quiet` で生 Go トレース側のみ抑止（`.gom` 解決済みトレースは残る）、`--` 以降は `go test` へ透過。`-json=false` や未知フラグは `"source":"go"` E0001（[decision](decisions/2026-11-05-gom-test-go-test-flags.md)） |
-| `gom run` | 単一の `package main` ディレクトリを `go build` + 直接起動で実行。最初の `--` 以降は子プロセス argv。複数ディレクトリ入力・非 `package main` は使用エラー（exit 2）。失敗時のみ `diagnostic`, `summary`。成功時は子プロセス出力と終了コードをそのまま透過（`panic:`/`fatal error:` のみ `.gom` 位置補正 — [decision](decisions/2026-12-03-runtime-panic-position-display.md)） |
+| `gom run` | 単一の `package main` ディレクトリを `go build` + 直接起動で実行。file inputはrun package member指定で、compile unitは同ディレクトリ直下の`.gom` siblingへ補完する（Goのfile-list modeではない）。最初の `--` 以降は子プロセス argv。複数ディレクトリ入力・非 `package main` は使用エラー（exit 2）。失敗時のみ `diagnostic`, `summary`。成功時は子プロセス出力と終了コードをそのまま透過（`panic:`/`fatal error:` のみ `.gom` 位置補正 — [decision](decisions/2026-12-03-runtime-panic-position-display.md)） |
 | `gom init` | 作成・保持ファイル名を行出力。`[-dir DIR] [MODULE-PATH]`。`MODULE-PATH` 省略時は `example.com/<sanitize したディレクトリ名>`。既存 `go.mod` / `main.gom` は上書きせず、片方のみ存在時は欠損側だけ生成、`go.mod` には不足する `require github.com/podhmo/gom`（必要時 `replace`）のみ追記、両ファイル既存は exit 2。standalone 解決で `rt/testutil` / go-cmp は事前取得せず、`gom test` も go.mod/go.sum を自動変更しない。失敗時は作成・変更ファイルを完全 rollback（[init](decisions/2026-11-27-module-external-run-init.md) / [checksum](decisions/2026-11-27-init-standalone-checksum.md) / [atomicity](decisions/2026-11-27-init-failure-atomicity.md) / [test-dep](decisions/2026-12-16-gom-init-test-dependency-resolution.md)） |
 | `gom fmt --check` | `unformatted`, `summary` |
 | `gom fix` | `applied`（同一箇所の複数 import 追加は canonical 結合し 1 回適用）, `summary`。`-migration=stdlib-labels`は有限なstdlib label migration rewriteをopt-in適用する |

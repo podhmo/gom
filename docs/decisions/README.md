@@ -275,7 +275,7 @@
 | [write-failure-e0003](2026-11-25-write-failure-e0003.md) | write 失敗は E0003 診断（exit 2 → 1） | 採用 |
 | [writeoperand-type-driven](2026-11-25-writeoperand-type-driven.md) | nested operand の括弧判定は静的型駆動にする | 採用 |
 | [gomi-abstract-private-carry](2026-11-26-gomi-abstract-private-carry.md) | `.gomi` の abstract / private 意図は directive で再生成に引き継ぐ（一部を [gom-info-new-helper-private-default](2026-11-29-gom-info-new-helper-private-default.md) で置き換え） | 採用 |
-| [module-local-transitive-emit](2026-11-26-module-local-transitive-emit.md) | `gom build` / `gom run` は module-local の `.gom` dependency を推移的に emit する | 採用（prototype 検証済み） |
+| [module-local-transitive-emit](2026-11-26-module-local-transitive-emit.md) | `gom build` / `gom run` は module-local の `.gom` dependency を推移的に emit する（一部を [gom-run-file-input-package-unit](2027-01-02-gom-run-file-input-package-unit.md) で置き換え） | 採用（prototype 検証済み） |
 | [string-byte-surface](2026-11-26-string-byte-surface.md) | 文字列操作は stdlib package の byte 面に置く | 採用（prototype 検証済み） |
 | [agent-skill-tool-inventory](2026-11-27-agent-skill-tool-inventory.md) | agent skill の inventory はツール問い合わせへ寄せる | 採用 |
 | [callback-result-record-propagation](2026-11-27-callback-result-record-propagation.md) | callback result への record expectation propagation | 採用（実装・検証した — [検証](../sketch/2026-11-27-wave53-lane-a-callback-record-verify.md)） |
@@ -488,4 +488,5 @@
 | [stdlib-surface-labels](2027-01-01-stdlib-surface-labels.md) | stdlibのhelper公開面とnon-leading label migration | 採用（wave118 lane D prototype、[検証](../sketch/2027-01-01-wave118-lane-d-stdlib-surface-verify.md)） |
 | [temp-receiver-pointer-method](2027-01-01-temp-receiver-pointer-method.md) | temporary receiverのpointer method callをW0503で警告する（一部を [w0503-indirect-coverage](2027-01-01-w0503-indirect-coverage.md) で置き換え） | 採用（wave117 lane C prototype、[検証](../sketch/2027-01-01-wave117-lane-c-temp-receiver-verify.md)） |
 | [w0503-indirect-coverage](2027-01-01-w0503-indirect-coverage.md) | W0503をmethod value / alias経由callへ広げる | 採用（wave118 lane C prototype、[検証](../sketch/2027-01-01-wave118-lane-c-w0503-indirect-verify.md)） |
+| [gom-run-file-input-package-unit](2027-01-02-gom-run-file-input-package-unit.md) | `gom run`のfile inputはrun package member指定でありcompile unitはpackage directory | 採用（wave121 lane B prototype、[検証](../sketch/2027-01-02-wave121-lane-b-gom-run-file-input-verify.md)） |
 <!-- END GENERATED -->

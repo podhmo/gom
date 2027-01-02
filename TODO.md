@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **GOMRUN-FILE-INPUT-1 `gom run`のfile input / probe UXをdecisionする**（依存: なし、wave121 lane Bとして採択）: compile対象fileとgenerated `.go`をsource隣へ書いてdirectory全体をlinkするunitのずれについて、directory-firstのdocs/診断で済ませるか、file inputをsibling expansionまたはrejectへ寄せるか、file-list linkを別途設計するかをdecisionする。generated artifact publish model、scratch module、module-local dependency expansion自体は変えない（[prompts](docs/sketch/2027-01-01-wave121-prompts.md)、[open question](docs/open-questions.md)）
+- [x] **GOMRUN-FILE-INPUT-1 `gom run`のfile input / probe UXをdecisionする**（依存: なし、wave121 lane Bとして採択）: compile対象fileとgenerated `.go`をsource隣へ書いてdirectory全体をlinkするunitのずれについて、directory-firstのdocs/診断で済ませるか、file inputをsibling expansionまたはrejectへ寄せるか、file-list linkを別途設計するかをdecisionする。generated artifact publish model、scratch module、module-local dependency expansion自体は変えない（[decision](docs/decisions/2027-01-02-gom-run-file-input-package-unit.md)、[検証](docs/sketch/2027-01-02-wave121-lane-b-gom-run-file-input-verify.md)）
 
 ### examples
 
