@@ -185,7 +185,7 @@ func TestExtractBlocksRules(t *testing.T) {
 // More ` + "`code`" + ` prose.
 package main
 
-//gom:private fn hidden () -> Int
+//gom:allow E0301
 
 // Section prose.
 fn main () -> Unit = () // trailing stays in code
@@ -196,7 +196,7 @@ fn main () -> Unit = () // trailing stays in code
 	if blocks[0].Kind != "prose" || !strings.Contains(blocks[0].Text, "Intro prose") {
 		t.Errorf("leading comment was not prose: %#v", blocks[0])
 	}
-	if blocks[1].Kind != "code" || !strings.Contains(blocks[1].Text, "//gom:private") {
+	if blocks[1].Kind != "code" || !strings.Contains(blocks[1].Text, "//gom:allow") {
 		t.Errorf("directive did not stay in code: %#v", blocks[1])
 	}
 	if blocks[2].Kind != "prose" || !strings.Contains(blocks[2].Text, "Section prose") {

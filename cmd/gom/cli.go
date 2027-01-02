@@ -1614,7 +1614,7 @@ func dedupeDirectiveWarnings(ds []diag.Diagnostic) []diag.Diagnostic {
 	seen := map[key]bool{}
 	out := ds[:0]
 	for _, d := range ds {
-		if d.Code == "W0004" || d.Code == "W0009" || d.Code == "W0010" || d.Code == "W0011" {
+		if d.Code == "W0004" || d.Code == "W0009" || d.Code == "W0010" || d.Code == "W0011" || d.Code == "W0013" {
 			k := key{code: d.Code, file: d.Span.File, message: d.Message, start: d.Span.Start, end: d.Span.End}
 			if seen[k] {
 				continue

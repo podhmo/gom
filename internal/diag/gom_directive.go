@@ -149,6 +149,9 @@ func gluedAllowCode(rest string) bool {
 func directiveCandidates(head string) []string {
 	var out []string
 	for name := range knownGomDirectiveHeads {
+		if name == "abstract" || name == "private" {
+			continue // retired heads are tombstones, not spellings to recommend
+		}
 		if osaDistance(head, name) == 1 {
 			out = append(out, name)
 		}

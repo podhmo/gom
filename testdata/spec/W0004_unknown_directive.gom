@@ -1,4 +1,5 @@
 package ex
 
-//gom:privte fn hidden (x: Int) -> Int
+//gom:mutabl X
+type X = { x: Int }
 fn hidden (x: Int) -> Int = x

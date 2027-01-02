@@ -7,81 +7,10 @@ import (
 	"github.com/podhmo/gom/internal/syntax"
 )
 
-// privateClaim is one `//gom:private <declaration>` claim from a
-// prior interface. The declaration is stored as written; its
-// canonical form is compared against regenerated candidates.
-type privateClaim struct {
-	name        string
-	canon       string
-	text        string
-	offset      int
-	durableType bool // `//gom:private type T` — hide by type name, not exact declaration shape
-}
-
-// scanPrivate reads file-level private claims. Unlike member
-// directives they cannot attach to the hidden declaration — the
-// declaration is absent — so any top-level comment line may carry one.
-func scanPrivate(src []byte) map[string]privateClaim {
-	lines := directiveLines(src, "//gom:private ")
-	if len(lines) == 0 {
-		return nil
-	}
-	out := map[string]privateClaim{}
-	for _, line := range lines {
-		text := strings.TrimSpace(strings.TrimPrefix(line.text, "//gom:private "))
-		if text == "" {
-			continue
-		}
-		f, _ := syntax.ParseInterface([]byte("package p\n\n"+text+"\n"), "<private>.gomi")
-		if f == nil || len(f.Decls) != 1 {
-			continue
-		}
-		var name string
-		switch d := f.Decls[0].(type) {
-		case *syntax.FnDecl:
-			if d.Name != nil {
-				name = d.Name.Name
-			}
-		case *syntax.LetDecl:
-			names := map[string]bool{}
-			bindNames(d.Pat, names)
-			if len(names) == 1 {
-				for n := range names {
-					name = n
-				}
-			}
-		case *syntax.TypeDecl:
-			if d.Name != nil {
-				name = d.Name.Name
-			}
-		case *syntax.ImportDecl, *syntax.TestDecl, *syntax.ExternDecl:
-		default:
-			panic("unreachable")
-		}
-		if name == "" {
-			continue
-		}
-		durableType := false
-		if d, ok := f.Decls[0].(*syntax.TypeDecl); ok {
-			_, abstract := d.Body.(*syntax.AbstractBody)
-			durableType = abstract && len(d.Params) == 0
-		}
-		out[name] = privateClaim{name: name, canon: canonicalPrivateText(text, importAliases(src)), text: text, offset: line.offset, durableType: durableType}
-	}
-	return out
-}
-
-// HasPrivateClaims reports whether src carries at least one parseable
-// file-level private claim. The migration warning keys on the author's
-// claims, not on a textual prefix that might occur inside a block comment.
-func HasPrivateClaims(src []byte) bool {
-	return len(scanPrivate(src)) > 0
-}
-
 // priorMemberNames returns every member named by a prior interface,
 // independent of signature preservation. Regeneration uses membership
-// as the author's explicit public API intent; private claims are
-// tracked separately because their declarations are absent here.
+// as the author's explicit public API intent; absent implementation
+// members stay hidden by omission.
 func priorMemberNames(src []byte) map[string]bool {
 	if len(src) == 0 {
 		return nil
@@ -152,53 +81,6 @@ func priorMemberOffsets(src []byte) map[string]int {
 	return out
 }
 
-// directiveLines returns exact-prefix line comments outside block
-// comments. It deliberately does not apply attachment rules: private
-// claims name a member that is not present to attach to.
-type directiveLine struct {
-	text   string
-	offset int
-}
-
-func directiveLines(src []byte, prefix string) []directiveLine {
-	var out []directiveLine
-	inBlock := false
-	offset := 0
-	for _, raw := range strings.Split(string(src), "\n") {
-		inside := inBlock
-		inBlock = updateBlockState(raw, inBlock)
-		line := strings.TrimSpace(raw)
-		if !inside && strings.HasPrefix(line, prefix) {
-			start := offset + strings.Index(raw, line)
-			out = append(out, directiveLine{text: line, offset: start})
-		}
-		offset += len(raw) + 1
-	}
-	return out
-}
-
-// scanAbstract reads attached `//gom:abstract <name>` claims. A claim
-// is meaningful only on a prior abstract type declaration; attaching
-// it to a concrete declaration cannot widen the implementation's
-// hidden representation.
-func scanAbstract(src []byte) map[string]bool {
-	counts := priorAbstractTypes(src)
-	if len(counts) == 0 {
-		return nil
-	}
-	out := map[string]bool{}
-	for _, line := range attachedDirectivePairs(src, "//gom:abstract ") {
-		fields := strings.Fields(strings.TrimPrefix(line.text, "//gom:abstract "))
-		target := strings.Fields(stripInlineBlockComments(line.target))
-		if len(fields) == 1 && len(target) >= 2 && target[0] == "type" && target[1] == fields[0] {
-			if _, ok := counts[fields[0]]; ok {
-				out[fields[0]] = true
-			}
-		}
-	}
-	return out
-}
-
 // priorAbstractTypes parses abstract type declarations in a prior
 // interface and returns their type-parameter counts. Regeneration may
 // carry an abstract claim only while that header shape is unchanged.
@@ -225,7 +107,7 @@ func priorAbstractTypes(src []byte) map[string]int {
 
 // importAliases maps the interface's rendered import qualifiers to
 // their canonical import kind+paths. Kind and path, not collision-dependent
-// alias numbering, are the stable identity private signatures compare:
+// alias numbering, are the stable identity member signatures compare:
 // a Gom package and its raw Go implementation can share one path.
 func importAliases(src []byte) map[string]string {
 	f, _ := syntax.ParseInterface(src, "<prior>.gomi")
@@ -263,24 +145,7 @@ func canonicalIfaceImportPath(path string) string {
 	}
 }
 
-// stripInlineBlockComments removes complete block comments from one
-// declaration-start line for directive-target recognition. The parser
-// itself sees through them; the textual scanner must too.
-func stripInlineBlockComments(line string) string {
-	for {
-		start := strings.Index(line, "/*")
-		if start < 0 {
-			return line
-		}
-		end := strings.Index(line[start+2:], "*/")
-		if end < 0 {
-			return line[:start]
-		}
-		line = line[:start] + " " + line[start+2+end+2:]
-	}
-}
-
-func canonicalPrivateText(text string, aliases map[string]string) string {
+func canonicalMemberText(text string, aliases map[string]string) string {
 	return normalizeQualifiers(canonicalSig(text), aliases)
 }
 

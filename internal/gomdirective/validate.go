@@ -2,6 +2,7 @@ package gomdirective
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -40,12 +41,25 @@ func Validate(src []byte, path string, interfaceFile bool, f *syntax.File) diag.
 	var out diag.List
 	attached := attachedGomDirectiveTargets(src, f)
 	li := diag.NewLineIndex(src)
-	for _, gd := range diag.ScanGomDirectives(src, path) {
+	directives := diag.ScanGomDirectives(src, path)
+	retiredSet := map[string]bool{}
+	for _, gd := range directives {
+		head := effectiveGomDirectiveHead(gd)
+		if head == "abstract" || head == "private" {
+			retiredSet[head] = true
+		}
+	}
+	retiredHeads := make([]string, 0, len(retiredSet))
+	for head := range retiredSet {
+		retiredHeads = append(retiredHeads, head)
+	}
+	slices.Sort(retiredHeads)
+	retiredWarned := false
+	for _, gd := range directives {
 		head := effectiveGomDirectiveHead(gd)
 		if !diag.KnownGomDirectiveHead(head) {
 			continue // unknown heads are W0004's domain
 		}
-
 		fileKind := ".gom"
 		if interfaceFile {
 			fileKind = ".gomi"
@@ -72,6 +86,18 @@ func Validate(src []byte, path string, interfaceFile bool, f *syntax.File) diag.
 				At(gd.Span).
 				Set("directive", head).
 				Set("file_kind", fileKind))
+			continue
+		}
+		if head == "abstract" || head == "private" {
+			if !retiredWarned {
+				retiredWarned = true
+				out.Add(diag.Warning("W0013",
+					"retired `//gom:abstract` / `//gom:private` directives have no effect; positive-only interface regeneration drops them").
+					At(gd.Span).
+					Set("directive", head).
+					Set("directives", retiredHeads).
+					Set("replacement", "bare abstract `type T` declarations and positive-only absence"))
+			}
 			continue
 		}
 
@@ -110,7 +136,7 @@ func Validate(src []byte, path string, interfaceFile bool, f *syntax.File) diag.
 					Set("guard", fields[0]).
 					Set("target", target.name))
 			}
-		case "mutable", "abstract":
+		case "mutable":
 			rest, _ := gomDirectivePayload(gd, head)
 			fields := strings.Fields(rest)
 			if len(fields) != 1 {

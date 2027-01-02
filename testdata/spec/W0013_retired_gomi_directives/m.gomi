@@ -1,0 +1,8 @@
+package m
+
+//gom:private fn helper (x: Int) -> Int
+
+//gom:abstract Hidden
+type Hidden
+
+fn public (x: Int) -> Int

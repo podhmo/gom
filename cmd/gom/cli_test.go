@@ -3336,7 +3336,7 @@ fn push (q: Queue Int) (x: Int) -> Unit
 	}
 }
 
-func TestInfoCarriesAbstractDirective(t *testing.T) {
+func TestInfoPositiveOnlyKeepsBareAbstractSumType(t *testing.T) {
 	t.Parallel()
 
 	dir := writeFiles(t, map[string]string{
@@ -3348,7 +3348,6 @@ fn empty () -> Queue Int = QNil
 `,
 		"lib/lib.gomi": `package lib
 
-//gom:abstract Queue
 type Queue a
 
 fn empty () -> Queue Int
@@ -3363,8 +3362,11 @@ fn empty () -> Queue Int
 		t.Fatalf("lib.gomi not written: %v", err)
 	}
 	text := string(gomi)
-	if !strings.Contains(text, "//gom:abstract Queue\ntype Queue a") {
-		t.Fatalf("regenerated draft dropped abstract intent:\n%s", text)
+	if !strings.Contains(text, "type Queue a") {
+		t.Fatalf("regenerated draft dropped bare abstract type:\n%s", text)
+	}
+	if strings.Contains(text, "//gom:abstract") {
+		t.Fatalf("regenerated draft emitted retired abstract directive:\n%s", text)
 	}
 	if strings.Contains(text, "QNil") {
 		t.Fatalf("abstract type became transparent:\n%s", text)
@@ -3399,7 +3401,6 @@ fn make () -> UserId = 1
 `,
 		"lib/lib.gomi": `package lib
 
-//gom:abstract UserId
 type UserId
 
 fn make () -> UserId
@@ -3414,8 +3415,11 @@ fn make () -> UserId
 		t.Fatalf("lib.gomi not written: %v", err)
 	}
 	text := string(gomi)
-	if !strings.Contains(text, "//gom:abstract UserId\ntype UserId") {
+	if !strings.Contains(text, "type UserId") {
 		t.Fatalf("abstract alias regenerated incorrectly:\n%s", text)
+	}
+	if strings.Contains(text, "//gom:abstract") {
+		t.Fatalf("regenerated draft emitted retired abstract directive:\n%s", text)
 	}
 	if strings.Contains(text, "type alias UserId\n") {
 		t.Fatalf("bare abstract alias is not interface syntax:\n%s", text)
@@ -3962,245 +3966,7 @@ let other : Int
 		t.Fatalf("phantom alias argument spelling was not expanded after its import vanished:\n%s", text)
 	}
 }
-
-func TestInfoCarriesMultiLetPrivateClaimsPerMember(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-let (helper, other) = (1, 2)
-
-fn public () -> Int = helper + other
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private let helper : Int
-//gom:private let other : Int
-
-fn public () -> Int
-`,
-	})
-	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
-	for _, want := range []string{"//gom:private let helper : Int", "//gom:private let other : Int"} {
-		if !strings.Contains(text, want) {
-			t.Errorf("regenerated draft dropped multi-let private claim %q:\n%s", want, text)
-		}
-	}
-	for _, unwanted := range []string{"\nlet helper : Int", "\nlet other : Int"} {
-		if strings.Contains(text, unwanted) {
-			t.Errorf("private multi-let member became public:\n%s", text)
-		}
-	}
-	if !strings.Contains(text, "fn public () -> Int") {
-		t.Errorf("public member missing:\n%s", text)
-	}
-}
-
-func TestInfoMultiLetPrivateClaimsRepairPrivateReferenceConflict(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-type Hidden = { value: Int }
-
-let (hidden_default, hidden_other) = ({ value = 1 }, { value = 2 })
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private type Hidden
-//gom:private let hidden_default : Hidden
-//gom:private let hidden_other : Hidden
-`,
-	})
-	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if strings.Contains(errout, `"code":"`+"E0006"+`"`) {
-		t.Fatalf("repaired multi-let private claims still conflicted: %q", errout)
-	}
-	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
-	for _, want := range []string{"//gom:private type Hidden", "//gom:private let hidden_default : Hidden", "//gom:private let hidden_other : Hidden"} {
-		if !strings.Contains(text, want) {
-			t.Errorf("repaired draft dropped private claim %q:\n%s", want, text)
-		}
-	}
-	for _, unwanted := range []string{"\nlet hidden_default: Hidden", "\nlet hidden_other: Hidden"} {
-		if strings.Contains(text, unwanted) {
-			t.Errorf("repaired multi-let member became public:\n%s", text)
-		}
-	}
-}
-
-func TestInfoCarriesMultiLetPrivateClaimsPerMemberStdout(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-let (helper, other) = (1, 2)
-
-fn public () -> Int = helper + other
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private let helper : Int
-
-let other : Int
-
-fn public () -> Int
-`,
-	})
-	code, out, errout := invoke("info", "-o", "-", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info -o -: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(out, "//gom:private let helper : Int") {
-		t.Errorf("stdout draft dropped multi-let private claim:\n%s", out)
-	}
-	if strings.Contains(out, "\nlet helper: Int") {
-		t.Errorf("private multi-let member became public in stdout draft:\n%s", out)
-	}
-	if !strings.Contains(out, "\nlet other: Int") {
-		t.Errorf("public multi-let member missing from stdout draft:\n%s", out)
-	}
-	if strings.Contains(out, "//gom:private let other") {
-		t.Errorf("public multi-let member became private in stdout draft:\n%s", out)
-	}
-	if !strings.Contains(out, "fn public () -> Int") {
-		t.Errorf("public fn missing from stdout draft:\n%s", out)
-	}
-}
-
-func TestInfoCarriesPrivateClaims(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-type Secret = { x: Int }
-
-fn helper (x: Int) -> Int = x
-
-fn public () -> Int = helper 1
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private type Secret = { x : Int }
-//gom:private fn helper (x: Int) -> Int
-
-fn public () -> Int
-`,
-	})
-	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-	if err != nil {
-		t.Fatalf("lib.gomi not written: %v", err)
-	}
-	text := string(gomi)
-	for _, want := range []string{"//gom:private type Secret = { x : Int }", "//gom:private fn helper (x: Int) -> Int"} {
-		if !strings.Contains(text, want) {
-			t.Errorf("regenerated draft dropped private claim %q:\n%s", want, text)
-		}
-	}
-	for _, unwanted := range []string{"\ntype Secret =", "\nfn helper (x: Int)"} {
-		if strings.Contains(text, unwanted) {
-			t.Errorf("private member %q became public:\n%s", unwanted, text)
-		}
-	}
-	if !strings.Contains(text, "fn public () -> Int") {
-		t.Errorf("public member missing:\n%s", text)
-	}
-
-	changed := `package lib
-
-type Secret = { x: Int }
-
-fn helper (y: Int) -> Int = y
-
-fn public () -> Int = helper 1
-`
-	if err := os.WriteFile(filepath.Join(dir, "lib", "lib.gom"), []byte(changed), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	code, out, errout = invoke("info", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info after signature change: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(errout, `"code":"`+"W0005"+`"`) || !strings.Contains(errout, `"member":"helper"`) {
-		t.Fatalf("stale private claim warning missing: %q", errout)
-	}
-	gomi, err = os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-	if err != nil {
-		t.Fatalf("lib.gomi not reread: %v", err)
-	}
-	text = string(gomi)
-	if strings.Contains(text, "\nfn helper (y: Int) -> Int") {
-		t.Fatalf("stale private claim republished the member:\n%s", text)
-	}
-	if !strings.Contains(text, "//gom:private fn helper (x: Int) -> Int") {
-		t.Fatalf("stale private claim was not preserved for review:\n%s", text)
-	}
-	code, out, _ = invoke("build", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom build after private-claim info: exit %d; stdout=%q", code, out)
-	}
-	generated, err := os.ReadFile(filepath.Join(dir, "lib", "lib.go"))
-	if err != nil {
-		t.Fatalf("generated lib.go not written: %v", err)
-	}
-	if !strings.Contains(string(generated), "type secret int64") {
-		t.Errorf("private-claimed type did not emit package-private:\n%s", generated)
-	}
-	if strings.Contains(string(generated), "type Secret") {
-		t.Errorf("private-claimed type emitted exported:\n%s", generated)
-	}
-}
-
-func TestInfoOmitsNewTypeReferencingPrivateType(t *testing.T) {
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-type Hidden = { value: Int }
-
-type Exposed =
-  | ExposedHidden Hidden
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private type Hidden
-`,
-	})
-	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if strings.Contains(errout, `"code":"`+"W0007"+`"`) {
-		t.Fatalf("positive-only regeneration emitted obsolete new-draft suppression warning: %q", errout)
-	}
-	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	text := string(gomi)
-	if !strings.Contains(text, "//gom:private type Hidden") {
-		t.Fatalf("private claim missing:\n%s", text)
-	}
-	if strings.Contains(text, "type Exposed =") {
-		t.Fatalf("new type referencing a hidden type became public:\n%s", text)
-	}
-}
-
-func TestInfoExistingPublicPrivateReferenceConflict(t *testing.T) {
+func TestInfoExistingPublicHiddenReferenceConflict(t *testing.T) {
 	prior := `package lib
 
 type Worker = { value: Int }
@@ -4244,7 +4010,7 @@ fn (w: Worker) use_hidden_method (h: Hidden) -> Int = h.value
 		t.Fatalf("gom info: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
 	}
 	if !strings.Contains(errout, `"code":"`+"E0006"+`"`) {
-		t.Fatalf("existing-public private-reference error missing: %q", errout)
+		t.Fatalf("existing-public hidden-reference error missing: %q", errout)
 	}
 	for _, member := range []string{"Exposed", "use_hidden", "HiddenAlias", "hidden_default", "use_hidden_method"} {
 		if !strings.Contains(errout, `"member":"`+member+`"`) {
@@ -4259,7 +4025,7 @@ fn (w: Worker) use_hidden_method (h: Hidden) -> Int = h.value
 	}
 }
 
-func TestInfoExistingPublicPrivateReferenceConflictMultiLet(t *testing.T) {
+func TestInfoExistingPublicHiddenReferenceConflictMultiLet(t *testing.T) {
 	prior := `package lib
 
 let hidden_default : Int
@@ -4289,7 +4055,7 @@ let (hidden_default, hidden_other) = ({ value = 1 }, { value = 2 })
 	}
 }
 
-func TestInfoAbstractPublicTypeDoesNotConflictWithPrivateReference(t *testing.T) {
+func TestInfoAbstractPublicTypeDoesNotConflictWithHiddenReference(t *testing.T) {
 	dir := writeFiles(t, map[string]string{
 		"lib/lib.gom": `package lib
 
@@ -4300,9 +4066,6 @@ type Exposed =
 `,
 		"lib/lib.gomi": `package lib
 
-//gom:private type Hidden
-
-//gom:abstract Exposed
 type Exposed
 `,
 	})
@@ -4312,15 +4075,18 @@ type Exposed
 		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
 	}
 	if strings.Contains(errout, `"code":"`+"E0006"+`"`) || strings.Contains(errout, `"code":"`+"W0007"+`"`) {
-		t.Fatalf("abstract public type caused a private-reference diagnostic: %q", errout)
+		t.Fatalf("abstract public type caused a hidden-reference diagnostic: %q", errout)
 	}
 	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
-	if !strings.Contains(text, "//gom:abstract Exposed\ntype Exposed") {
+	if !strings.Contains(text, "type Exposed") {
 		t.Fatalf("abstract public type was not carried:\n%s", text)
+	}
+	if strings.Contains(text, "//gom:abstract") {
+		t.Fatalf("regenerated draft emitted retired abstract directive:\n%s", text)
 	}
 }
 
-func TestInfoExistingPublicPrivateReferenceConflictStdout(t *testing.T) {
+func TestInfoExistingPublicHiddenReferenceConflictStdout(t *testing.T) {
 	dir := writeFiles(t, map[string]string{
 		"lib/lib.gom": `package lib
 
@@ -4450,41 +4216,89 @@ fn public (x: Public) -> Public
 	}
 }
 
-func TestInfoPositiveOnlyStalePrivateClaimDoesNotRepublish(t *testing.T) {
+func TestInfoDropsRetiredAbstractPrivateDirectives(t *testing.T) {
 	t.Parallel()
 
-	prior := `package lib
-
-//gom:private fn helper (x: Int) -> Int
-
-fn public () -> Int
-`
 	dir := writeFiles(t, map[string]string{
 		"lib/lib.gom": `package lib
 
-fn helper (y: Int) -> Int = y
+import go "time"
 
-fn public () -> Int = helper 1
+type Public = { value: Int }
+
+type Internal = { value: Int }
+
+type Opaque = { secret: Int }
+
+fn use_public (x: Public) -> Int = x.value
+
+fn helper (x: time.Time) -> time.Time = x
 `,
-		"lib/lib.gomi": prior,
-	})
+		"lib/lib.gomi": `package lib
 
-	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
+import go "time"
+
+//gom:private type Internal
+
+//gom:private fn helper (x: time.Time) -> time.Time
+
+//gom:abstract Opaque
+type Opaque
+
+type Public = { value: Int }
+
+fn use_public (x: Public) -> Int
+`,
+	})
+	gomiPath := filepath.Join(dir, "lib", "lib.gomi")
+
+	checkCode, checkOut, checkErrout := invoke("check", filepath.Join(dir, "lib", "lib.gom"))
+	if checkCode != 0 {
+		t.Fatalf("gom check: exit %d; stderr=%q stdout=%q", checkCode, checkErrout, checkOut)
+	}
+	if got := strings.Count(checkOut+checkErrout, `"code":"`+"W0013"+`"`); got != 1 {
+		t.Fatalf("gom check retired directive warning count = %d, want 1: stdout=%q stderr=%q", got, checkOut, checkErrout)
+	}
+
+	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
 	if code != 0 {
-		t.Fatalf("gom info --positive-only: exit %d; stderr=%q stdout=%q", code, errout, out)
+		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
 	}
-	if !strings.Contains(errout, `"code":"`+"W0005"+`"`) {
-		t.Fatalf("stale private claim warning missing: %q", errout)
+	for _, want := range []string{`"code":"` + "W0013" + `"`, `"directives":["abstract","private"]`, `"directive":"private"`} {
+		if !strings.Contains(errout, want) {
+			t.Fatalf("retired directive warning fragment %q missing: %q", want, errout)
+		}
 	}
-	text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
-	if strings.Contains(text, "\nfn helper (y: Int) -> Int") {
-		t.Fatalf("stale private claim republished the member:\n%s", text)
+	if got := strings.Count(errout, `"code":"`+"W0013"+`"`); got != 1 {
+		t.Fatalf("retired directive warning count = %d, want 1: %q", got, errout)
 	}
-	if !strings.Contains(text, "//gom:private fn helper (x: Int) -> Int") {
-		t.Fatalf("stale private claim was not preserved for author review:\n%s", text)
+	text := readFile(t, gomiPath)
+	for _, want := range []string{
+		"type Opaque\n",
+		"type Public = { value: Int }",
+		"fn use_public (x: Public) -> Int",
+	} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("public API fragment %q missing after retired directive drop:\n%s", want, text)
+		}
+	}
+	for _, dropped := range []string{"//gom:abstract", "//gom:private", "type Internal", "fn helper", "import go \"time\""} {
+		if strings.Contains(text, dropped) {
+			t.Fatalf("retired regeneration emitted %q:\n%s", dropped, text)
+		}
+	}
+
+	code, out, errout = invoke("info", filepath.Join(dir, "lib"))
+	if code != 0 {
+		t.Fatalf("second gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
+	}
+	if strings.Contains(errout, `"code":"`+"W0013"+`"`) {
+		t.Fatalf("second regeneration still warned about retired directives: %q", errout)
+	}
+	if again := readFile(t, gomiPath); again != text {
+		t.Fatalf("retired directive drop is not idempotent:\nfirst:\n%s\nsecond:\n%s", text, again)
 	}
 }
-
 func TestInfoPositiveOnlyHiddenTypeReferenceStopsUpdate(t *testing.T) {
 	t.Parallel()
 
@@ -4507,7 +4321,7 @@ fn load () -> Config = { value = 1 }
 		t.Fatalf("gom info --positive-only: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
 	}
 	if !strings.Contains(errout, `"code":"`+"E0006"+`"`) || !strings.Contains(errout, `"member":"load"`) || !strings.Contains(errout, `"reference":"Config"`) {
-		t.Fatalf("absence-based private-reference error missing: %q", errout)
+		t.Fatalf("absence-based hidden-reference error missing: %q", errout)
 	}
 	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
 		t.Fatalf("write mode updated .gomi despite hidden dependency:\n%s", got)
@@ -4559,285 +4373,6 @@ fn helper (x: Internal) -> Internal = x
 		t.Fatalf("initial positive-only draft was not maximal:\n%s", text)
 	}
 }
-
-func TestInfoPositiveOnlyKeepsPrivateClaimForDeletedImplementationMember(t *testing.T) {
-	t.Parallel()
-
-	prior := `package lib
-
-import go "time"
-
-//gom:private fn zero_time () -> time.Time
-
-//gom:result-notaint public 0
-fn public () -> Int
-`
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-fn public () -> Int = 1
-`,
-		"lib/lib.gomi": prior,
-	})
-
-	code, out, errout := invoke("info", "--positive-only", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info --positive-only: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
-		t.Fatalf("deleting a private implementation member changed the interface:\n%s", got)
-	}
-}
-
-func TestInfoDropPrivateClaimsPreservesPublicAPIAndIsIdempotent(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-import go "time"
-
-type Public = { value: Int }
-
-type Internal = { value: Int }
-
-type Opaque = { secret: Int }
-
-type Worker = { tag: String }
-
-fn public (x: Public) -> Int = x.value
-
-fn helper (x: time.Time) -> time.Time = x
-
-@method
-fn (w: Worker) work () -> Unit = ()
-`,
-		"lib/lib.gomi": `package lib
-
-import go "time"
-
-//gom:private type Internal
-
-//gom:private fn helper (x: time.Time) -> time.Time
-
-//gom:abstract Opaque
-type Opaque
-
-type Public = { value: Int }
-
-fn public (x: Public) -> Int
-
-type Worker = { tag: String }
-
-//gom:result-notaint work 0 1
-@method
-fn (w: Worker) work () -> Unit
-`,
-	})
-	gomiPath := filepath.Join(dir, "lib", "lib.gomi")
-
-	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info --drop-private-claims: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(errout, `"code":"`+"W0008"+`"`) {
-		t.Fatalf("toolchain floor warning missing: %q", errout)
-	}
-	text := readFile(t, gomiPath)
-	for _, want := range []string{
-		"//gom:abstract Opaque\ntype Opaque",
-		"type Public = { value: Int }",
-		"fn public (x: Public) -> Int",
-		"//gom:result-notaint work 0 1\n@method\nfn (w: Worker) work () -> Unit",
-	} {
-		if !strings.Contains(text, want) {
-			t.Fatalf("public API fragment %q missing after migration:\n%s", want, text)
-		}
-	}
-	for _, hidden := range []string{"//gom:private", "type Internal", "fn helper", "import go \"time\""} {
-		if strings.Contains(text, hidden) {
-			t.Fatalf("migration emitted %q:\n%s", hidden, text)
-		}
-	}
-
-	code, out, errout = invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("second migration: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if strings.Contains(errout, `"outputs":["`) {
-		t.Fatalf("second migration was not idempotent: %q", errout)
-	}
-	if again := readFile(t, gomiPath); again != text {
-		t.Fatalf("second migration changed the interface:\nfirst:\n%s\nsecond:\n%s", text, again)
-	}
-}
-
-func TestInfoDropPrivateClaimsRejectsRepairPrivate(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom":  "package lib\n\nfn public () -> Int = 1\n",
-		"lib/lib.gomi": "package lib\n\nfn public () -> Int\n",
-	})
-
-	code, out, errout := invoke("info", "--drop-private-claims", "--repair-private", filepath.Join(dir, "lib"))
-	if code == 0 {
-		t.Fatalf("contradictory flags succeeded; stderr=%q stdout=%q", errout, out)
-	}
-	if !strings.Contains(errout, "cannot be used with --repair-private") {
-		t.Fatalf("flag conflict error missing: %q", errout)
-	}
-}
-
-func TestInfoDropPrivateClaimsStopsWhenPublicSignatureWouldChange(t *testing.T) {
-	t.Parallel()
-
-	prior := `package lib
-
-//gom:private fn helper () -> Int
-
-fn public () -> Int
-`
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-fn helper () -> Int = 1
-
-fn public (x: Int) -> Int = x
-`,
-		"lib/lib.gomi": prior,
-	})
-
-	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
-	if code != 1 {
-		t.Fatalf("gom info --drop-private-claims: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(errout, `"code":"`+"E0611"+`"`) || !strings.Contains(errout, `"member":"public"`) || !strings.Contains(errout, `"reason":"signature_changed"`) {
-		t.Fatalf("public API verification error missing: %q", errout)
-	}
-	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
-		t.Fatalf("migration wrote despite public API change:\n%s", got)
-	}
-}
-
-func TestInfoDropPrivateClaimsStopsWhenMetadataWouldChange(t *testing.T) {
-	t.Parallel()
-
-	prior := `package lib
-
-fn pure (x: Int) -> Int
-
-fn call (f: Unit -> Unit) -> Unit
-`
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-fn pure (x: Int) -> Int = 1
-
-fn call (f: Unit -> Unit) -> Unit = ()
-`,
-		"lib/lib.gomi": prior,
-	})
-
-	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
-	if code != 1 {
-		t.Fatalf("gom info --drop-private-claims: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
-	}
-	for _, want := range []string{`"code":"` + "E0611" + `"`, `"member":"pure"`, `"reason":"result_notaint_contract_changed"`, `"member":"call"`, `"reason":"noescape_contract_changed"`} {
-		if !strings.Contains(errout, want) {
-			t.Fatalf("metadata verification error %q missing: %q", want, errout)
-		}
-	}
-	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
-		t.Fatalf("migration wrote despite metadata change:\n%s", got)
-	}
-}
-
-func TestInfoDropPrivateClaimsReportsPriorCompileDiagnostics(t *testing.T) {
-	t.Parallel()
-
-	prior := `package lib
-
-this is broken
-`
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-fn public () -> Int = 1
-`,
-		"lib/lib.gomi": prior,
-	})
-
-	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
-	if code != 1 {
-		t.Fatalf("gom info --drop-private-claims: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(errout, `"code":"`+"E0101"+`"`) {
-		t.Fatalf("prior parse diagnostic missing: %q", errout)
-	}
-	if !strings.Contains(errout, `"code":"`+"E0611"+`"`) || !strings.Contains(errout, `"reason":"prior_interface_unverified"`) {
-		t.Fatalf("migration verification error missing: %q", errout)
-	}
-	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
-		t.Fatalf("migration wrote despite invalid prior:\n%s", got)
-	}
-}
-
-func TestInfoDropPrivateClaimsMissingPublicMemberUsesPositiveOnlyDiagnostic(t *testing.T) {
-	t.Parallel()
-
-	prior := `package lib
-
-//gom:private fn helper () -> Int
-
-fn kept () -> Int
-
-fn removed () -> Int
-`
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-fn helper () -> Int = 1
-
-fn kept () -> Int = 1
-`,
-		"lib/lib.gomi": prior,
-	})
-
-	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
-	if code != 1 {
-		t.Fatalf("gom info --drop-private-claims: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(errout, `"code":"`+"E0610"+`"`) || !strings.Contains(errout, `"member":"removed"`) || !strings.Contains(errout, `"reason":"missing_public_member"`) {
-		t.Fatalf("positive-only missing member diagnostic missing: %q", errout)
-	}
-	if strings.Contains(errout, `"code":"`+"E0611"+`"`) {
-		t.Fatalf("missing public member reached migration comparison despite E0610: %q", errout)
-	}
-	if got := readFile(t, filepath.Join(dir, "lib", "lib.gomi")); got != prior {
-		t.Fatalf("migration wrote despite missing public member:\n%s", got)
-	}
-}
-
-func TestInfoDropPrivateClaimsRequiresExistingInterface(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": "package lib\n\ntype Internal = { value: Int }\n\nfn public () -> Int = 1\n",
-	})
-
-	code, out, errout := invoke("info", "--drop-private-claims", filepath.Join(dir, "lib"))
-	if code != 1 {
-		t.Fatalf("gom info --drop-private-claims without prior .gomi: exit %d, want 1; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(errout, `"code":"`+"E0611"+`"`) || !strings.Contains(errout, `"reason":"missing_prior_interface"`) {
-		t.Fatalf("missing prior interface error missing: %q", errout)
-	}
-	if _, err := os.Stat(filepath.Join(dir, "lib", "lib.gomi")); !os.IsNotExist(err) {
-		t.Fatalf("migration created an initial interface unexpectedly: %v", err)
-	}
-}
-
 func TestInfoPositiveOnlyStopsWhenPublicMemberDisappears(t *testing.T) {
 	t.Parallel()
 
@@ -5037,458 +4572,6 @@ func readFile(t *testing.T, path string) string {
 	}
 	return string(b)
 }
-
-func TestInfoPositiveOnlyPrivateReferenceEdgeCases(t *testing.T) {
-	t.Run("type parameter payload", func(t *testing.T) {
-		dir := writeFiles(t, map[string]string{
-			"lib/lib.gom": `package lib
-
-type Hidden a = { value: a }
-
-type Exposed a =
-  | ExposedHidden (Hidden a)
-`,
-			"lib/lib.gomi": `package lib
-
-//gom:private type Hidden
-`,
-		})
-		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-		if code != 0 {
-			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-		}
-		if strings.Contains(errout, `"code":"`+"W0007"+`"`) {
-			t.Fatalf("positive-only regeneration emitted obsolete new-draft suppression warning: %q", errout)
-		}
-		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
-		if strings.Contains(text, "type Exposed a =") {
-			t.Fatalf("new type referencing a hidden type became public:\n%s", text)
-		}
-	})
-
-	t.Run("exact private claim keeps import alias", func(t *testing.T) {
-		dir := writeFiles(t, map[string]string{
-			"lib/lib.gom": `package lib
-
-import go tm "time"
-
-type Hidden = { delay: tm.Duration }
-
-type Exposed =
-  | ExposedHidden Hidden
-`,
-			"lib/lib.gomi": `package lib
-
-import go tm "time"
-
-//gom:private type Hidden = { delay: tm.Duration }
-`,
-		})
-		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-		if code != 0 {
-			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-		}
-		if strings.Contains(errout, `"code":"`+"W0007"+`"`) {
-			t.Fatalf("positive-only regeneration emitted obsolete imported suppression warning: %q", errout)
-		}
-		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
-		if !strings.Contains(text, `import go tm "time"`) || !strings.Contains(text, "//gom:private type Hidden = { delay: tm.Duration }") {
-			t.Fatalf("exact private claim or its import alias was lost:\n%s", text)
-		}
-		if strings.Contains(text, "type Exposed =") {
-			t.Fatalf("new type using an imported hidden type became public:\n%s", text)
-		}
-	})
-
-	t.Run("multi file package", func(t *testing.T) {
-		dir := writeFiles(t, map[string]string{
-			"lib/hidden.gom": `package lib
-
-type Hidden = { value: Int }
-`,
-			"lib/exposed.gom": `package lib
-
-type Exposed =
-  | ExposedHidden Hidden
-`,
-			"lib/lib.gomi": `package lib
-
-//gom:private type Hidden
-`,
-		})
-		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-		if code != 0 {
-			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-		}
-		if strings.Contains(errout, `"code":"`+"W0007"+`"`) {
-			t.Fatalf("positive-only regeneration emitted obsolete multi-file suppression warning: %q", errout)
-		}
-		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
-		if strings.Contains(text, "type Exposed =") {
-			t.Fatalf("new multi-file type referencing a hidden type became public:\n%s", text)
-		}
-	})
-
-	t.Run("stale exact claim stays hidden", func(t *testing.T) {
-		dir := writeFiles(t, map[string]string{
-			"lib/lib.gom": `package lib
-
-type Hidden = { value: Int, other: Int }
-
-type Exposed =
-  | ExposedHidden Hidden
-`,
-			"lib/lib.gomi": `package lib
-
-//gom:private type Hidden = { value: Int }
-`,
-		})
-		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-		if code != 0 {
-			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-		}
-		if !strings.Contains(errout, `"code":"`+"W0005"+`"`) {
-			t.Fatalf("stale claim warning missing: %q", errout)
-		}
-		if strings.Contains(errout, `"code":"`+"W0007"+`"`) {
-			t.Fatalf("stale public type caused a false private-reference warning: %q", errout)
-		}
-		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
-		if !strings.Contains(text, "//gom:private type Hidden = { value: Int }") {
-			t.Fatalf("stale private claim was not preserved for review:\n%s", text)
-		}
-		if strings.Contains(text, "\ntype Hidden =") || strings.Contains(text, "\ntype Exposed =") {
-			t.Fatalf("stale claim republished hidden implementation types:\n%s", text)
-		}
-	})
-
-	t.Run("public declaration wins contradiction", func(t *testing.T) {
-		dir := writeFiles(t, map[string]string{
-			"lib/lib.gom": `package lib
-
-type Hidden = { value: Int }
-
-type Exposed =
-  | ExposedHidden Hidden
-`,
-			"lib/lib.gomi": `package lib
-
-//gom:private type Hidden
-
-type Hidden = { value: Int }
-`,
-		})
-		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-		if code != 0 {
-			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-		}
-		if !strings.Contains(errout, `"code":"`+"W0006"+`"`) {
-			t.Fatalf("contradictory claim warning missing: %q", errout)
-		}
-		if strings.Contains(errout, `"code":"`+"W0007"+`"`) {
-			t.Fatalf("public contradiction winner caused a false private-reference warning: %q", errout)
-		}
-		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
-		if strings.Contains(text, "//gom:private type Hidden") {
-			t.Fatalf("contradicted private claim survived:\n%s", text)
-		}
-		if !strings.Contains(text, "type Hidden =") {
-			t.Fatalf("explicit public type declaration missing after contradictory claim:\n%s", text)
-		}
-		if strings.Contains(text, "type Exposed =") {
-			t.Fatalf("new type became public after contradictory claim:\n%s", text)
-		}
-	})
-
-	t.Run("suppression cascades", func(t *testing.T) {
-		dir := writeFiles(t, map[string]string{
-			"lib/lib.gom": `package lib
-
-type Hidden = { value: Int }
-
-type Middle =
-  | MiddleHidden Hidden
-
-type Outer =
-  | OuterMiddle Middle
-`,
-			"lib/lib.gomi": `package lib
-
-//gom:private type Hidden
-`,
-		})
-		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-		if code != 0 {
-			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-		}
-		if strings.Contains(errout, `"code":"`+"W0007"+`"`) {
-			t.Fatalf("positive-only regeneration emitted obsolete cascade suppression warning: %q", errout)
-		}
-		text := readFile(t, filepath.Join(dir, "lib", "lib.gomi"))
-		if strings.Contains(text, "type Middle =") || strings.Contains(text, "type Outer =") {
-			t.Fatalf("new cascading types became public:\n%s", text)
-		}
-	})
-}
-
-func TestInfoRepairPrivateUpdatesStaleExactClaim(t *testing.T) {
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-fn helper (y: Int) -> Int = y
-
-fn public () -> Int = helper 1
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private fn helper (x: Int) -> Int
-
-fn public () -> Int
-`,
-	})
-	code, out, errout := invoke("info", "--repair-private", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info --repair-private: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(errout, `"code":"`+"W0005"+`"`) || !strings.Contains(errout, "repaired to the current canonical declaration") {
-		t.Fatalf("repair warning missing: %q", errout)
-	}
-	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	text := string(gomi)
-	if !strings.Contains(text, "//gom:private fn helper (y: Int) -> Int") {
-		t.Fatalf("stale private claim was not repaired:\n%s", text)
-	}
-	if strings.Contains(text, "\nfn helper (y: Int) -> Int") {
-		t.Fatalf("repaired private member became public:\n%s", text)
-	}
-	if !strings.Contains(text, "fn public () -> Int") {
-		t.Fatalf("public member missing:\n%s", text)
-	}
-}
-
-func TestInfoWarnsWhenPrivateClaimContradictsPublicDeclaration(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-fn helper (x: Int) -> Int = x
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private fn helper (x: Int) -> Int
-
-fn helper (x: Int) -> Int
-`,
-	})
-	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(errout, `"code":"`+"W0006"+`"`) || !strings.Contains(errout, `"member":"helper"`) {
-		t.Fatalf("contradictory private claim warning missing: %q", errout)
-	}
-	if !strings.Contains(errout, `"declaration":"fn helper (x: Int) -> Int"`) {
-		t.Fatalf("warning lacks the canonical replacement declaration: %q", errout)
-	}
-	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-	if err != nil {
-		t.Fatalf("lib.gomi not written: %v", err)
-	}
-	text := string(gomi)
-	if !strings.Contains(text, "\nfn helper (x: Int) -> Int") {
-		t.Fatalf("explicit public declaration did not win:\n%s", text)
-	}
-	if strings.Contains(text, "//gom:private fn helper") {
-		t.Fatalf("contradictory private claim survived regeneration:\n%s", text)
-	}
-}
-
-func TestInfoContradictoryPrivateClaimWarningUsesCanonicalDeclaration(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-type alias Mode = Int
-
-fn parse (mode: Mode) -> Int = mode
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private fn parse (mode: Int) -> Int
-
-type alias Mode = Int
-
-fn parse (mode: Mode) -> Int
-`,
-	})
-	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(errout, `"declaration":"fn parse (mode: Int) -> Int"`) {
-		t.Fatalf("warning declaration is not the canonical replacement: %q", errout)
-	}
-	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-	if err != nil {
-		t.Fatalf("lib.gomi not written: %v", err)
-	}
-	if !strings.Contains(string(gomi), "fn parse (mode: Mode) -> Int") {
-		t.Fatalf("public alias spelling was not preserved:\n%s", gomi)
-	}
-}
-
-func TestInfoWarnsWhenDurablePrivateTypeClaimContradictsPublicDeclaration(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-type Secret = { x: Int }
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private type Secret
-
-type Secret = { x: Int }
-`,
-	})
-	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(errout, `"code":"`+"W0006"+`"`) || !strings.Contains(errout, `"member":"Secret"`) {
-		t.Fatalf("contradictory durable private claim warning missing: %q", errout)
-	}
-	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-	if err != nil {
-		t.Fatalf("lib.gomi not written: %v", err)
-	}
-	text := string(gomi)
-	if !strings.Contains(text, "\ntype Secret = { x: Int }") {
-		t.Fatalf("explicit public type declaration did not win:\n%s", text)
-	}
-	if strings.Contains(text, "//gom:private type Secret") {
-		t.Fatalf("contradictory durable private claim survived regeneration:\n%s", text)
-	}
-}
-
-func TestInfoWarnsWhenExactPrivateTypeClaimIsStale(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-type Secret = { x: Int, extra: Int }
-
-fn public () -> Int = 1
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private type Secret = { x: Int }
-
-fn public () -> Int
-`,
-	})
-	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	if !strings.Contains(errout, `"code":"`+"W0005"+`"`) || !strings.Contains(errout, `"member":"Secret"`) {
-		t.Fatalf("stale exact private type warning missing: %q", errout)
-	}
-	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-	if err != nil {
-		t.Fatalf("lib.gomi not written: %v", err)
-	}
-	text := string(gomi)
-	if strings.Contains(text, "\ntype Secret = { x: Int, extra: Int }") {
-		t.Fatalf("stale exact private type republished the member:\n%s", text)
-	}
-	if !strings.Contains(text, "//gom:private type Secret = { x: Int }") {
-		t.Fatalf("stale exact private type claim was not preserved for review:\n%s", text)
-	}
-}
-
-func TestInfoDurablePrivateTypeClaimSurvivesShapeChange(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-type Secret = { x: Int }
-
-fn public () -> Int = 1
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private type Secret
-
-fn public () -> Int
-`,
-	})
-	info := func() string {
-		t.Helper()
-		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-		if code != 0 {
-			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-		}
-		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-		if err != nil {
-			t.Fatalf("lib.gomi not written: %v", err)
-		}
-		return string(gomi)
-	}
-
-	text := info()
-	if !strings.Contains(text, "//gom:private type Secret") {
-		t.Fatalf("durable private type claim was not carried:\n%s", text)
-	}
-	if strings.Contains(text, "\ntype Secret =") {
-		t.Fatalf("durable private type became public:\n%s", text)
-	}
-
-	changed := `package lib
-
-type Secret =
-  | Token String
-  | Missing
-
-fn public () -> Int = 1
-`
-	if err := os.WriteFile(filepath.Join(dir, "lib", "lib.gom"), []byte(changed), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	text = info()
-	if !strings.Contains(text, "//gom:private type Secret") {
-		t.Fatalf("durable private type claim did not survive a shape change:\n%s", text)
-	}
-	if strings.Contains(text, "\ntype Secret =") || strings.Contains(text, "| Token String") {
-		t.Fatalf("changed private type shape became public:\n%s", text)
-	}
-
-	parameterized := `package lib
-
-type Secret a = { x: a }
-
-fn public () -> Int = 1
-`
-	if err := os.WriteFile(filepath.Join(dir, "lib", "lib.gom"), []byte(parameterized), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	text = info()
-	if !strings.Contains(text, "//gom:private type Secret") {
-		t.Fatalf("durable private type claim did not survive a parameter-count change:\n%s", text)
-	}
-	if strings.Contains(text, "\ntype Secret a =") {
-		t.Fatalf("parameterized private type became public:\n%s", text)
-	}
-}
-
 func TestInfoRegenerationOmitsNewMembers(t *testing.T) {
 	t.Parallel()
 
@@ -5594,88 +4677,6 @@ let answer: Int
 		t.Fatalf("formatted regeneration was not stable:\nfirst:\n%s\nsecond:\n%s", first, second)
 	}
 }
-
-func TestInfoPublicDeclarationOverridesPrivateClaim(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-fn helper (x: Int) -> Int = x
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:private fn helper (x: Int) -> Int
-
-fn helper (x: Int) -> Int
-`,
-	})
-	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-	if err != nil {
-		t.Fatalf("lib.gomi not written: %v", err)
-	}
-	text := string(gomi)
-	if !strings.Contains(text, "\nfn helper (x: Int) -> Int") {
-		t.Fatalf("explicit public declaration missing:\n%s", text)
-	}
-	if strings.Contains(text, "//gom:private fn helper") {
-		t.Fatalf("contradictory private claim survived an explicit public declaration:\n%s", text)
-	}
-}
-
-func TestInfoRegenerationKeepsPrivateClaimImportsStable(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-import go "time"
-
-fn public () -> Int = 1
-
-fn helper (d: time.Duration) -> time.Duration = d
-`,
-		"lib/lib.gomi": `package lib
-
-import go "time"
-
-//gom:private fn helper (d: time.Duration) -> time.Duration
-
-fn public () -> Int
-`,
-	})
-	info := func() string {
-		t.Helper()
-		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-		if code != 0 {
-			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-		}
-		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-		if err != nil {
-			t.Fatalf("lib.gomi not written: %v", err)
-		}
-		return string(gomi)
-	}
-
-	text := info()
-	if !strings.Contains(text, `import go "time"`) {
-		t.Fatalf("private claim lost the import its signature needs:\n%s", text)
-	}
-	if !strings.Contains(text, "//gom:private fn helper (d: time.Duration) -> time.Duration") {
-		t.Fatalf("existing private claim was not carried:\n%s", text)
-	}
-	if again := info(); again != text {
-		t.Fatalf("imported private claim was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
-	}
-	if strings.Contains(info(), "\nfn helper (d: time.Duration)") {
-		t.Fatalf("unchanged helper re-entered the public surface")
-	}
-}
-
 func TestInfoFileInputIncludesSiblingPackageMembers(t *testing.T) {
 	t.Parallel()
 
@@ -5736,47 +4737,6 @@ func TestInfoFileInputTreatsBracketsInPathLiterally(t *testing.T) {
 		t.Fatalf("lib1/lib.gomi was overwritten through bracket glob expansion:\n%s", got)
 	}
 }
-
-func TestInfoPrivateClaimFollowsChangedImportAlias(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-import go tm "time"
-
-let time : Int = 1
-
-fn helper (d: tm.Duration) -> tm.Duration = d
-`,
-		"lib/lib.gomi": `package lib
-
-import go "time"
-
-//gom:private fn helper (d: time.Duration) -> time.Duration
-`,
-	})
-	info := func() string {
-		t.Helper()
-		code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-		if code != 0 {
-			t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-		}
-		gomi, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return string(gomi)
-	}
-	text := info()
-	if !strings.Contains(text, `import go time2 "time"`) || !strings.Contains(text, "//gom:private fn helper (d: time2.Duration) -> time2.Duration") {
-		t.Fatalf("private claim did not follow the rewritten import alias:\n%s", text)
-	}
-	if again := info(); again != text {
-		t.Fatalf("rewritten private claim was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
-	}
-}
-
 func TestInfoSeparatesGomAndGoImportsOfOnePath(t *testing.T) {
 	t.Parallel()
 
@@ -5795,7 +4755,7 @@ fn public (x: foreignpkg.Point) -> foreignpkg.Point = x
 import "github.com/podhmo/gom/testdata/spec/foreignpkg"
 import go foreignpkg2 "github.com/podhmo/gom/testdata/spec/foreignpkg"
 
-//gom:private fn helper (x: foreignpkg2.Point) -> foreignpkg2.Point
+fn helper (x: foreignpkg2.Point) -> foreignpkg2.Point
 
 fn public (x: foreignpkg.Point) -> foreignpkg.Point
 `,
@@ -5821,7 +4781,7 @@ fn public (x: foreignpkg.Point) -> foreignpkg.Point
 	for _, want := range []string{
 		`import "github.com/podhmo/gom/testdata/spec/foreignpkg"`,
 		`import go foreignpkg2 "github.com/podhmo/gom/testdata/spec/foreignpkg"`,
-		"//gom:private fn helper (x: foreignpkg2.Point) -> foreignpkg2.Point",
+		"fn helper (x: foreignpkg2.Point) -> foreignpkg2.Point",
 		"fn public (x: foreignpkg.Point) -> foreignpkg.Point",
 	} {
 		if !strings.Contains(text, want) {
@@ -6004,7 +4964,7 @@ fn helper (t: template.Template) -> template.Template = t
 
 import go "text/template"
 
-//gom:private fn helper (t: template.Template) -> template.Template
+fn helper (t: template.Template) -> template.Template
 `,
 	})
 	info := func() string {
@@ -6020,11 +4980,8 @@ import go "text/template"
 		return string(gomi)
 	}
 	text := info()
-	if !strings.Contains(text, "//gom:private fn helper (t: template.Template) -> template.Template") {
-		t.Fatalf("prior private claim did not keep its import alias:\n%s", text)
-	}
-	if strings.Contains(text, "\nfn helper (t: template.Template)") {
-		t.Fatalf("unchanged helper re-entered the public surface:\n%s", text)
+	if !strings.Contains(text, "fn helper (t: template.Template) -> template.Template") {
+		t.Fatalf("prior public helper did not keep its import alias:\n%s", text)
 	}
 	if again := info(); again != text {
 		t.Fatalf("collision aliasing was not stable:\nfirst:\n%s\nsecond:\n%s", text, again)
@@ -6765,8 +5722,10 @@ fn ordinary () -> Unit
 	if strings.Contains(out, "W0004") {
 		t.Errorf("external .gomi unknown directive warned: %q", out)
 	}
-	if strings.Contains(out, "W0011") {
-		t.Errorf("external .gomi metadata warning leaked: %q", out)
+	for _, code := range []string{"W0011", "W0013"} {
+		if strings.Contains(out, code) {
+			t.Errorf("external .gomi metadata warning %s leaked: %q", code, out)
+		}
 	}
 }
 
@@ -6995,36 +5954,6 @@ fn answer () -> Int
 	member := strings.Index(text, "fn answer () -> Int")
 	if unknown < 0 || member < 0 || unknown > member {
 		t.Errorf("regenerated draft did not keep an attached unknown directive before its member:\n%s", text)
-	}
-}
-
-func TestInfoKeepsUnknownDirectiveWhenMemberBecomesPrivate(t *testing.T) {
-	t.Parallel()
-
-	dir := writeFiles(t, map[string]string{
-		"lib/lib.gom": `package lib
-
-fn answer () -> Int = 42
-`,
-		"lib/lib.gomi": `package lib
-
-//gom:future-answer 1
-fn answer () -> Int
-
-//gom:private fn answer () -> Int
-`,
-	})
-	code, out, errout := invoke("info", filepath.Join(dir, "lib"))
-	if code != 0 {
-		t.Fatalf("gom info: exit %d; stderr=%q stdout=%q", code, errout, out)
-	}
-	b, err := os.ReadFile(filepath.Join(dir, "lib", "lib.gomi"))
-	if err != nil {
-		t.Fatalf("lib.gomi not written: %v", err)
-	}
-	text := string(b)
-	if !strings.Contains(text, "//gom:future-answer 1") {
-		t.Errorf("regenerated draft dropped a hidden member's unknown directive:\n%s", text)
 	}
 }
 

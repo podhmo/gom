@@ -5,19 +5,19 @@ import "testing"
 func TestScanUnknownGomDirectives(t *testing.T) {
 	src := []byte(`package ex
 
-//gom:privte fn hidden (x: Int) -> Int
-fn hidden (x: Int) -> Int = x
+//gom:mutabl X
+type X = { x: Int }
 `)
 	ds := ScanUnknownGomDirectives(src, "m.gom")
 	if len(ds) != 1 {
 		t.Fatalf("diagnostics = %d, want 1: %v", len(ds), ds)
 	}
 	d := ds[0]
-	if d.Code != "W0004" || d.Data["directive"] != "privte" {
+	if d.Code != "W0004" || d.Data["directive"] != "mutabl" {
 		t.Fatalf("diagnostic = %v", d)
 	}
 	cands, ok := d.Data["candidates"].([]string)
-	if !ok || len(cands) != 1 || cands[0] != "private" {
+	if !ok || len(cands) != 1 || cands[0] != "mutable" {
 		t.Fatalf("candidates = %#v", d.Data["candidates"])
 	}
 }

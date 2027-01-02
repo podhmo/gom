@@ -4,7 +4,6 @@ type CaseStyle =
   | Lower
   | Upper
 
-//gom:abstract Slug
 type Slug
 
 fn make_slug (style: CaseStyle) (text: String) -> Slug
