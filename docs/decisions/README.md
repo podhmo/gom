@@ -495,5 +495,6 @@
 | [gomi-diff-noise-positive-only](2027-01-02-gomi-diff-noise-positive-only.md) | `.gomi` diff noiseはpositive-only regenerationで分離済みとする | 採用（wave123 lane C audit、[検証](../sketch/2027-01-02-wave123-lane-c-gomi-noise-audit.md)） |
 | [gomi-legacy-directive-retire](2027-01-02-gomi-legacy-directive-retire.md) | legacy `.gomi` directive `abstract` / `private` を retired tombstone として drop する | 採用（wave123 lane A。検証: [lane A検証](../sketch/2027-01-02-wave123-lane-a-directive-retire-verify.md)） |
 | [handwritten-surface-capture](2027-01-02-handwritten-surface-capture.md) | handwritten additive surfaceにmethodとtype/callable shapeを載せる | 採用（wave125 lane A prototype、[検証](../sketch/2027-01-02-wave125-lane-a-handwritten-surface-verify.md)） |
+| [impact-analysis-readonly-prototype](2027-01-02-impact-analysis-readonly-prototype.md) | impact analysis prototypeはread-onlyな`gom.impact.v1` reportを出す | 採用（wave125 lane C prototype、[検証](../sketch/2027-01-02-wave125-lane-c-impact-analysis-verify.md)） |
 | [onefield-method-receiver-representation](2027-01-02-onefield-method-receiver-representation.md) | 1フィールドrecordの`@method` receiver表現は現行制約を維持する | 採用（wave122 lane E prototype、[検証](../sketch/2027-01-02-wave122-lane-e-onefield-method-receiver-verify.md)） |
 <!-- END GENERATED -->

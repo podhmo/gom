@@ -87,6 +87,13 @@ type Config struct {
 	// consulted for import paths outside the main module.
 	GoBin string
 
+	// OverlayGomi, when set, may replace the .gomi bytes compiled for
+	// an import path. It returns the diagnostic path, replacement source,
+	// and whether the import path is overlaid. The hook is a read-only
+	// impact-analysis seam: ordinary loads pass nil and read the resolved
+	// interface file from disk.
+	OverlayGomi func(path string) (overlayPath string, src []byte, ok bool)
+
 	// OnLoadGomi, when set, is called with the path and exact bytes
 	// of every .gomi file this loader compiles — the incremental build
 	// cache records that compile-time observation as the package's
@@ -296,9 +303,21 @@ func (l *Loader) load(path string) (*resolve.Package, error) {
 		}
 		return nil, err
 	}
-	src, err := os.ReadFile(gomi)
-	if err != nil {
-		return nil, l.unreadableGomiError(path, dir, err)
+	var src []byte
+	overlaid := false
+	if l.cfg.OverlayGomi != nil {
+		if overlayPath, overlaySrc, ok := l.cfg.OverlayGomi(path); ok {
+			gomi = overlayPath
+			src = overlaySrc
+			overlaid = true
+		}
+	}
+	if !overlaid {
+		var err error
+		src, err = os.ReadFile(gomi)
+		if err != nil {
+			return nil, l.unreadableGomiError(path, dir, err)
+		}
 	}
 	if l.cfg.OnLoadGomi != nil {
 		l.cfg.OnLoadGomi(gomi, src)

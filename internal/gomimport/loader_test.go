@@ -1003,3 +1003,28 @@ func TestTypeDeclsForScopesToImportClosure(t *testing.T) {
 		t.Fatalf("TypeDeclsFor(c) = %v, want C only", got)
 	}
 }
+
+func TestLoadUsesGomiOverlayForTargetPackage(t *testing.T) {
+	root := writeMod(t, "example.com/m", map[string]string{
+		"lib/lib.gomi": "package lib\n\nfn before () -> Int\n",
+	})
+	l := New(&Config{
+		Dir: root,
+		OverlayGomi: func(path string) (string, []byte, bool) {
+			if path != "example.com/m/lib" {
+				return "", nil, false
+			}
+			return "hypothetical.gomi", []byte("package lib\n\nfn after () -> Int\n"), true
+		},
+	})
+	p, err := l.Load("example.com/m/lib", false)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if p.Members["after"] == nil {
+		t.Fatalf("overlay member missing: %#v", p.Members)
+	}
+	if p.Members["before"] != nil {
+		t.Fatalf("disk member remained despite overlay: %#v", p.Members)
+	}
+}
