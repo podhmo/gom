@@ -5,8 +5,8 @@
 // invariant "den is positive and nonzero, and num/den are reduced" can
 // only be established by the library's `make`/`add` functions. `gom build`/`gom run` emits
 // imported Gom dependencies beside their sources; `gom info` regenerates
-// interface drafts while preserving `//gom:abstract` / `//gom:private`
-// intent. Hand-written Go shims are a separate topic (step 27).
+// interface drafts. Bare abstract `type` declarations and positive-only
+// omission carry the interface intent. Hand-written Go shims are a separate topic (step 27).
 package main
 
 import go "fmt"

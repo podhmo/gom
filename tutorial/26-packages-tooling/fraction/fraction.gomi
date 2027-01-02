@@ -1,6 +1,5 @@
 package fraction
 
-//gom:abstract Fraction
 type Fraction
 
 //gom:result-notaint make 0 1

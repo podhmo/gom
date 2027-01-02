@@ -63,10 +63,9 @@ built from a source checkout instead uses a local `replace` to that
 checkout (or `GOM_TOOLCHAIN_ROOT`), which is intended for development.
 
 v0.2.0 is the first release whose `gom info` uses positive-only
-regeneration by default and includes the `--drop-private-claims`
-migration. Do not regenerate a package migrated to that positive-only
-interface form with v0.1.1 or older; the older toolchain can treat
-omitted members as new and mass-publish them.
+regeneration by default. Do not regenerate a positive-only interface
+with v0.1.1 or older; the older toolchain can treat omitted members as
+new and mass-publish them.
 
 ## Quick start
 

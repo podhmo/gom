@@ -274,7 +274,7 @@
 | [uint-first-class](2026-11-25-uint-first-class.md) | `Uint` / `Uint64` を第一級整数型にする | 採用 |
 | [write-failure-e0003](2026-11-25-write-failure-e0003.md) | write 失敗は E0003 診断（exit 2 → 1） | 採用 |
 | [writeoperand-type-driven](2026-11-25-writeoperand-type-driven.md) | nested operand の括弧判定は静的型駆動にする | 採用 |
-| [gomi-abstract-private-carry](2026-11-26-gomi-abstract-private-carry.md) | `.gomi` の abstract / private 意図は directive で再生成に引き継ぐ（一部を [gom-info-new-helper-private-default](2026-11-29-gom-info-new-helper-private-default.md) で置き換え） | 採用 |
+| [gomi-abstract-private-carry](2026-11-26-gomi-abstract-private-carry.md) | `.gomi` の abstract / private 意図は directive で再生成に引き継ぐ（[gom-info-new-helper-private-default](2026-11-29-gom-info-new-helper-private-default.md)、[gomi-legacy-directive-retire](2027-01-02-gomi-legacy-directive-retire.md) で置き換え） | 採用 |
 | [module-local-transitive-emit](2026-11-26-module-local-transitive-emit.md) | `gom build` / `gom run` は module-local の `.gom` dependency を推移的に emit する（一部を [gom-run-file-input-package-unit](2027-01-02-gom-run-file-input-package-unit.md) で置き換え） | 採用（prototype 検証済み） |
 | [string-byte-surface](2026-11-26-string-byte-surface.md) | 文字列操作は stdlib package の byte 面に置く | 採用（prototype 検証済み） |
 | [agent-skill-tool-inventory](2026-11-27-agent-skill-tool-inventory.md) | agent skill の inventory はツール問い合わせへ寄せる | 採用 |
@@ -466,7 +466,7 @@
 | [go-surface-inventory](2026-12-30-go-surface-inventory.md) | compiler-owned structured Go surface inventoryを`gom surface`のdeterministic JSONで公開する | 採用（wave115 lane A prototype、[検証](../sketch/2026-12-30-wave115-lane-a-surface-inventory-verify.md)） |
 | [go-surface-reparse-oracle](2026-12-30-go-surface-reparse-oracle.md) | generated Go reparseを`gom surface -check-generated`のintegration oracleにする | 採用（wave115 lane B prototype、[検証](../sketch/2026-12-30-wave115-lane-b-reparse-oracle-verify.md)） |
 | [go-union-forward-inference](2026-12-30-go-union-forward-inference.md) | exact type-parameter union constraintからの限定的なforward inference（一部を [deferred-gofunc-seed](2027-01-01-deferred-gofunc-seed.md) で置き換え） | 採用（wave112 lane A prototype、[検証](../sketch/2026-12-30-wave112-lane-a-callback-inference-verify.md)） |
-| [gomi-positive-only-default-rollout](2026-12-30-gomi-positive-only-default-rollout.md) | positive-only regeneration を default にし、private claim migration は release 後に段階 rollout する | 採用（wave111 lane A。検証: [lane A検証](../sketch/2026-12-30-wave111-lane-a-positive-only-default-verify.md)） |
+| [gomi-positive-only-default-rollout](2026-12-30-gomi-positive-only-default-rollout.md) | positive-only regeneration を default にし、private claim migration は release 後に段階 rollout する（一部を [gomi-legacy-directive-retire](2027-01-02-gomi-legacy-directive-retire.md) で置き換え） | 採用（wave111 lane A。検証: [lane A検証](../sketch/2026-12-30-wave111-lane-a-positive-only-default-verify.md)） |
 | [gomi-role-method](2026-12-30-gomi-role-method.md) | `.gomi` のmethod契約をrole-method directiveで表現する | 採用（wave112 lane B prototype、[検証](../sketch/2026-12-30-wave112-lane-b-role-method-verify.md)） |
 | [lowercase-go-method-emit](2026-12-30-lowercase-go-method-emit.md) | lowercase / unexported Go methodをimplementation-onlyでemitする | 採用（wave113 lane B prototype、[検証](../sketch/2026-12-30-wave113-lane-b-lowercase-method-verify.md)） |
 | [string-literal-pattern-normalization](2026-12-30-string-literal-pattern-normalization.md) | string literal patternをdecode後の値で正規化する | 採用（wave114 lane B prototype、[検証](../sketch/2026-12-30-wave114-lane-b-string-literal-pattern-verify.md)） |
@@ -490,5 +490,6 @@
 | [w0503-indirect-coverage](2027-01-01-w0503-indirect-coverage.md) | W0503をmethod value / alias経由callへ広げる | 採用（wave118 lane C prototype、[検証](../sketch/2027-01-01-wave118-lane-c-w0503-indirect-verify.md)） |
 | [gom-method-cross-package-call-surface](2027-01-02-gom-method-cross-package-call-surface.md) | cross-packageの`@method` call surfaceは`.gomi`のpositive declarationとする | 採用（wave122 lane D prototype、[検証](../sketch/2027-01-02-wave122-lane-d-method-call-surface-verify.md)） |
 | [gom-run-file-input-package-unit](2027-01-02-gom-run-file-input-package-unit.md) | `gom run`のfile inputはrun package member指定でありcompile unitはpackage directory | 採用（wave121 lane B prototype、[検証](../sketch/2027-01-02-wave121-lane-b-gom-run-file-input-verify.md)） |
+| [gomi-legacy-directive-retire](2027-01-02-gomi-legacy-directive-retire.md) | legacy `.gomi` directive `abstract` / `private` を retired tombstone として drop する | 採用（wave123 lane A。検証: [lane A検証](../sketch/2027-01-02-wave123-lane-a-directive-retire-verify.md)） |
 | [onefield-method-receiver-representation](2027-01-02-onefield-method-receiver-representation.md) | 1フィールドrecordの`@method` receiver表現は現行制約を維持する | 採用（wave122 lane E prototype、[検証](../sketch/2027-01-02-wave122-lane-e-onefield-method-receiver-verify.md)） |
 <!-- END GENERATED -->

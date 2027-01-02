@@ -47,8 +47,8 @@ this generated-artifact policy.
 
 - `textkit.gom` is the implementation.
 - `textkit.gomi` is the public contract. `CaseStyle` is transparent, `Slug`
-  is abstract, and the private `normalize` helper is claimed with
-  `//gom:private` so regeneration does not accidentally export it.
+  is abstract because it is declared as bare `type Slug`, and the internal
+  `normalize` helper is hidden by omission from the interface.
 - `textkit.go` is generated and committed. A consumer module can depend on
   the library without running the Gom compiler.
 

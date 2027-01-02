@@ -106,32 +106,12 @@ func TestScanDirectiveAcceptsTabAfterKeyword(t *testing.T) {
 	}
 }
 
-func TestScanAbstractRequiresTypeTarget(t *testing.T) {
-	src := []byte(`package m
-
-//gom:abstract Queue
-fn unrelated () -> Int
-
-type Queue
-`)
-	if got := scanAbstract(src); got["Queue"] {
-		t.Fatalf("scanAbstract = %#v, want no cross-declaration claim", got)
-	}
-}
-
-func TestCanonicalPrivateTextUsesImportPathNotAlias(t *testing.T) {
+func TestCanonicalMemberTextUsesImportPathNotAlias(t *testing.T) {
 	aliases := map[string]string{"p": "example.com/a/p", "p2": "example.com/b/p"}
-	a := canonicalPrivateText("fn f (x: p.T) -> p.T", aliases)
-	b := canonicalPrivateText("fn f (x: p2.T) -> p2.T", map[string]string{"p2": "example.com/a/p"})
+	a := canonicalMemberText("fn f (x: p.T) -> p.T", aliases)
+	b := canonicalMemberText("fn f (x: p2.T) -> p2.T", map[string]string{"p2": "example.com/a/p"})
 	if a != b {
-		t.Fatalf("canonical private signatures differ by collision alias only:\n%s\n%s", a, b)
-	}
-}
-
-func TestScanAbstractSeesThroughInlineBlockComment(t *testing.T) {
-	src := []byte("package m\n\n//gom:abstract Queue\ntype /* note */ Queue\n")
-	if got := scanAbstract(src); !got["Queue"] {
-		t.Fatalf("scanAbstract = %#v, want Queue", got)
+		t.Fatalf("canonical member signatures differ by collision alias only:\n%s\n%s", a, b)
 	}
 }
 
@@ -146,7 +126,7 @@ func TestPriorSigTextsUseImportPaths(t *testing.T) {
 	src := []byte("package m\n\nimport \"cmp\"\n\nfn f (x: cmp.Eq Int) -> cmp.Eq Int\n")
 	sigs, _ := priorSigTexts(src)
 	got := sigs["f"]
-	want := canonicalPrivateText("fn f (x: cmp.Eq Int) -> cmp.Eq Int", map[string]string{"cmp": "gom:github.com/podhmo/gom/stdlib/cmp"})
+	want := canonicalMemberText("fn f (x: cmp.Eq Int) -> cmp.Eq Int", map[string]string{"cmp": "gom:github.com/podhmo/gom/stdlib/cmp"})
 	if got != want {
 		t.Fatalf("prior sig = %q, want %q", got, want)
 	}

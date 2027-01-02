@@ -193,8 +193,7 @@ func runMultiFileStep(t *testing.T, gom, root, dir string) {
 	}
 
 	// Interface drafts are author-maintained API surfaces: regenerating
-	// them must be a no-op once //gom:abstract / //gom:private intent is
-	// recorded.
+	// them must be a no-op once their positive declarations are recorded.
 	seenGomiDir := map[string]bool{}
 	for _, gomiPath := range gomiFiles {
 		before, err := os.ReadFile(gomiPath)

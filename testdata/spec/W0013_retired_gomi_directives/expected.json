@@ -1,0 +1,31 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "W0013",
+      "severity": "warning",
+      "message": "retired `//gom:abstract` / `//gom:private` directives have no effect; positive-only interface regeneration drops them",
+      "span": {
+        "file": "W0013_retired_gomi_directives/m.gomi",
+        "start": {
+          "line": 3,
+          "col": 1,
+          "offset": 11
+        },
+        "end": {
+          "line": 3,
+          "col": 40,
+          "offset": 50
+        }
+      },
+      "data": {
+        "directive": "private",
+        "directives": [
+          "abstract",
+          "private"
+        ],
+        "replacement": "bare abstract `type T` declarations and positive-only absence"
+      }
+    }
+  ]
+}

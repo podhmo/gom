@@ -307,7 +307,7 @@ are supported test-only sources.`,
 	{
 		Code:     "E0006",
 		Severity: SeverityError,
-		Title:    "existing public member references a private type",
+		Title:    "existing public member references a hidden type",
 		Phase:    PhaseDriver,
 		Spec:     "7",
 		Explanation: `A member that was explicitly public in the prior interface now has a
@@ -315,12 +315,10 @@ typed public surface referencing a same-package type hidden from that
 interface. Emitting the declaration would make the generated interface file
 ill-typed, while omitting the member would silently change the existing API.
 Regeneration therefore stops without updating the interface file. Expose the
-referenced type as a public or abstract interface member, or hide the
-referencing member's public declaration with an exact
-"//gom:private <declaration>" claim, then run gom info again.`,
-		Example: `//gom:private type Hidden
-
-fn use_hidden (h: Hidden) -> Int`,
+referenced type as a public or abstract interface member, or remove the
+referencing member's public declaration so positive-only absence hides it,
+then run gom info again.`,
+		Example: `fn use_hidden (h: Hidden) -> Int`,
 	},
 
 	{
@@ -1544,10 +1542,13 @@ before regenerating.`,
 	{
 		Code:     "E0611",
 		Severity: SeverityError,
-		Title:    "private claim migration cannot verify the public API",
+		Title:    "private claim migration cannot verify the public API (retired)",
 		Phase:    PhaseIface,
 		Spec:     "7",
-		Explanation: `"gom info --drop-private-claims" must leave the semantic public
+		Retired:  true,
+		Explanation: `"gom info --drop-private-claims" was the finite migration helper for legacy private claims. The helper is retired together with //gom:private: positive-only absence is now the only hidden-visibility contract, and ordinary regeneration drops retired claim lines. This code is kept only so old diagnostics remain explainable.
+
+Historically, "gom info --drop-private-claims" had to leave the semantic public
 API identical while removing only private claims. Verification compares
 the compiled before/after interfaces by member set, signatures, arity,
 method contracts, type parameter shape, and type abstraction, plus the
@@ -1954,25 +1955,23 @@ guess a meaning for the line. Fix the spelling when it is a typo; when the
 directive comes from newer generated output, use a toolchain that
 understands it. External dependency interfaces ignore unknown directives
 for forward compatibility.`,
-		Example: `//gom:privte fn helper (x: Int) -> Int
-fn helper (x: Int) -> Int = x`,
+		Example: `//gom:mutabl X
+type X = { x: Int }`,
 	},
 
 	{
 		Code:     "W0005",
 		Severity: SeverityWarning,
-		Title:    "stale private claim kept a member hidden",
+		Title:    "stale private claim kept a member hidden (retired)",
 		Phase:    PhaseDriver,
 		Spec:     "7",
-		Explanation: `A "//gom:private <declaration>" claim is exact: regeneration keeps
-hiding the member only while its canonical declaration is unchanged. This
-warning means the implementation declaration drifted. Positive-only
-regeneration keeps the member hidden and carries the stale claim for
-review rather than returning it to the public surface. Review whether
-exposure is intended. Update the exact claim for a private helper, write
-the public declaration explicitly when API growth was intended, or use
-the durable name-only form "//gom:private type T" for an implementation
-type until the package migrates away from private claims.`,
+		Retired:  true,
+		Explanation: `Historically, a "//gom:private <declaration>" claim was exact:
+regeneration kept hiding the member only while its canonical declaration
+was unchanged. This warning meant the implementation declaration drifted.
+Private claims are retired now: they have no effect, ordinary positive-only
+regeneration drops them, and W0013 is the live diagnostic. This entry is
+kept only so old output remains explainable.`,
 		Example: `//gom:private fn helper (x: Int) -> Int
 
 fn helper (x: Int) (trace: Bool) -> Int = x`,
@@ -1981,18 +1980,16 @@ fn helper (x: Int) (trace: Bool) -> Int = x`,
 	{
 		Code:     "W0006",
 		Severity: SeverityWarning,
-		Title:    "private claim contradicts a public declaration",
+		Title:    "private claim contradicts a public declaration (retired)",
 		Phase:    PhaseDriver,
 		Spec:     "7",
-		Explanation: `The prior interface contains both an explicit public declaration
-and a "//gom:private <declaration>" claim for the same member. The public
-declaration is the author's visible API intent, so regeneration keeps the
-member public and drops the contradictory claim. This warning makes that drop
-visible because otherwise an accidental public block can silently erase the
-privacy intent. Remove either the public declaration or the private claim;
-when the member should stay private, delete the public declaration. In an
-unmigrated package keep or update the existing claim; after migration,
-absence is sufficient.`,
+		Retired:  true,
+		Explanation: `Historically, this warning meant the prior interface contained
+both an explicit public declaration and a "//gom:private <declaration>"
+claim for the same member. The public declaration won and the contradictory
+claim was dropped. Private claims are retired now: they have no effect,
+ordinary positive-only regeneration drops them, and W0013 is the live
+diagnostic. This entry is kept only so old output remains explainable.`,
 		Example: `//gom:private fn helper (x: Int) -> Int
 
 fn helper (x: Int) -> Int`,
@@ -2019,16 +2016,17 @@ type Exposed =
 	{
 		Code:     "W0008",
 		Severity: SeverityWarning,
-		Title:    "private claims were dropped",
+		Title:    "private claims were dropped (retired)",
 		Phase:    PhaseIface,
 		Spec:     "7",
-		Explanation: `"gom info --drop-private-claims" removed the package's private
-claims and left a positive-only interface. Do not regenerate that package
-with an older toolchain: a gom binary that does not support positive-only
-regeneration can treat the absent members as new and mass-publish them or
-write new private claims. v0.1.1 is not sufficient; use v0.2.0 or newer,
-or a source build where bare "gom info" is positive-only and "gom info -h"
-lists the drop-private-claims flag.`,
+		Retired:  true,
+		Explanation: `Historically, "gom info --drop-private-claims" removed a
+package's private claims after verifying public API identity and emitted
+this toolchain-floor warning. The migration helper is retired together
+with private claims. Positive-only absence remains the hiding contract,
+and v0.1.1 or older must still not regenerate such an interface because
+it can treat omitted members as new and mass-publish them. This entry is
+kept only so old output remains explainable.`,
 	},
 
 	{
@@ -2100,6 +2098,26 @@ source text, so local shadowing is not rewritten. The migration mode is
 opt-in and finite; this warning is not part of a normal "gom check"
 stream.`,
 		Example: `let xs = List.append [1] [2]`,
+	},
+
+	{
+		Code:     "W0013",
+		Severity: SeverityWarning,
+		Title:    "retired `//gom:` directive is dropped",
+		Phase:    PhaseDriver,
+		Spec:     "12",
+		Explanation: `"//gom:abstract" and "//gom:private" are retired interface
+compatibility directives. A bare abstract "type T" is now the only
+abstractness contract, and positive-only absence is the only hidden
+member visibility contract. The retired lines have no effect and are not
+carried when "gom info" regenerates an interface. One warning per
+interface file is enough; its data.directives lists the retired heads.
+Remove the lines; do
+not replace it with an unknown directive, because unknown directives are
+preserved for forward compatibility.`,
+		Example: `//gom:private fn helper (x: Int) -> Int
+
+fn public (x: Int) -> Int`,
 	},
 
 	{

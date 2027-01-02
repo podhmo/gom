@@ -49,26 +49,19 @@ CI; blocks marked `fail` are verified to produce a diagnostic.
    merely to inspect one: on an implementation directory it drafts or
    rewrites the interface (`gom info -o -` prints a draft without
    writing). Regenerating an existing interface is positive-only by
-   default: a member absent from the prior public surface and legacy
-   private claims is omitted entirely rather than published or written
-   as a new claim; make a member public by moving its declaration into
-   the `.gomi` surface. `--positive-only` remains accepted for script
-   compatibility and means the same thing. `gom info
-   --drop-private-claims` is the one-time migration that removes legacy
-   claims after proving the compiled public API is unchanged; use bare
-   positive-only regeneration after it. To hide a member in a migrated
-   package, remove its declaration from the `.gomi`; do not add a new
-   private claim. v0.2.0 is the toolchain floor for this positive-only
-   and migration behavior; do not regenerate a migrated package with
-   v0.1.1 or older. If regeneration warns W0005, a legacy exact private
-   claim no longer matches; positive-only regeneration keeps the member
-   hidden and carries the stale claim for review. Multi-name implementation `let` claims
-   are per expanded interface member. W0006 means a public declaration
-   and a private claim contradict each other; remove one side rather than
-   assuming the claim won. E0006 means an existing public member now
-   references a hidden type; regeneration stops without rewriting the
-   `.gomi` until visibility is made explicit. The repair playbook is
-   `references/interface-files.md#legacy-private-claim-operations`. Do not rely on
+   default: a member absent from the prior public surface is omitted
+   entirely rather than published; make a member public by moving its
+   declaration into the `.gomi` surface, and hide one by removing that
+   declaration. `--positive-only` remains accepted for script
+   compatibility and means the same thing. v0.2.0 is the toolchain floor
+   for positive-only regeneration; do not regenerate a positive-only
+   package with v0.1.1 or older. Legacy `//gom:abstract` and
+   `//gom:private` lines are retired: they have no effect, warn once per
+   main-module `.gomi` as W0013, and ordinary regeneration drops them.
+   E0006 means an existing public member now references a hidden type;
+   regeneration stops without rewriting the `.gomi` until visibility is
+   made explicit. The repair playbook is
+   `references/interface-files.md#interface-repair-playbook`. Do not rely on
    memorized or copied member inventories — they go stale first.
 3. **Read before writing.** New syntax? Check the matching
    `references/` file here and copy a working pattern from the
@@ -1149,7 +1142,7 @@ prints the pointer and exits 2).
 | `gom init [-dir DIR] [MODULE-PATH]` | Create `go.mod` and a runnable `main.gom` template. Existing files are not overwritten; an existing Go module gets only the additive Gom dependency it needs. If init fails, files it created or edited are rolled back, while pre-existing user files stay untouched; the directory itself and concurrent external rewrites are outside that guarantee. |
 | `gom fmt [-w\|-d\|-l\|--check] FILE...` | Canonical formatter; `-` reads stdin. stdout carries the artifact; message stream to stderr. |
 | `gom fix FILE...` | Apply the `safe` fixes diagnostics carry, including canonical insertion of a missing stdlib short-name import when the compiler proves that edit safe. `-migration=stdlib-labels` additionally applies the finite wave118 stdlib label migration rewrite set and reports those edits as W0012. |
-| `gom info [-o OUT] [--positive-only|--drop-private-claims] FILE\|DIR...` | Draft `.gomi` interfaces from implementations; `-o -` prints to stdout. Existing-interface regeneration is positive-only by default; `--positive-only` is retained for script compatibility. `--drop-private-claims` is the explicit one-time legacy claim-removal migration and verifies public API identity. `gom info <stdlib-short-name>` instead prints that stdlib package's existing `.gomi` read-only — the canonical way to inspect current stdlib `.gomi` members. `gom info <CapitalizedName>` prints a synthetic compiler-registered member inspection (`Chan`, `Task`, `Ptr`, `Array`, `Go`, `Go.Map`, `Go.FuncN`, `Go.funcN`, `Go.fnN`, ...); it is read-only and not a valid `.gomi` seed. Name forms apply only when no same-named file/dir exists in the working directory. |
+| `gom info [-o OUT] [--positive-only] FILE\|DIR...` | Draft `.gomi` interfaces from implementations; `-o -` prints to stdout. Existing-interface regeneration is positive-only by default; `--positive-only` is retained for script compatibility. `gom info <stdlib-short-name>` instead prints that stdlib package's existing `.gomi` read-only — the canonical way to inspect current stdlib `.gomi` members. `gom info <CapitalizedName>` prints a synthetic compiler-registered member inspection (`Chan`, `Task`, `Ptr`, `Array`, `Go`, `Go.Map`, `Go.FuncN`, `Go.funcN`, `Go.fnN`, ...); it is read-only and not a valid `.gomi` seed. Name forms apply only when no same-named file/dir exists in the working directory. |
 | `gom guide [-o DIR] [FILE]` | List or print the `gom-agent-guide` / `idiomatic-gom` files embedded in this exact binary, or copy them into DIR for an agent-specific installation. Works offline and matches the installed toolchain version. Copies write `.gom-guide-manifest.json`; use `--update` for manifest-confirmed generated-copy updates and `--update --adopt` only for the one-time pre-manifest migration. |
 | `gom explain [CODE]` | Error-code explanations; no argument lists them all. `--concepts` lists the concept index, `--concept NAME` prints one concept card, and `--search QUERY` searches concepts by keyword/alias/related code. |
 | `gom surface FILE\|DIR` | Print the compiler-owned generated-Go surface inventory as one deterministic `gom.surface.v1` JSON document on stdout (diagnostics on stderr). File input expands to direct package siblings; rows classify types, variants, record fields, variant payloads, package members, `@method` implementations, and generated-internal symbols. `-check-generated` reparses fresh generated Go as an integration oracle and minimally reports exported package-level handwritten additive symbols as `origin=handwritten`. `gom surface diff BASELINE.json CURRENT.json` compares two inventory snapshots and emits `gom.surface.diff.v1`; use it as a review/CI gate for surface facts, not as a semantic breaking-change verdict. |
