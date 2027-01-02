@@ -1,0 +1,17 @@
+package main
+
+// File-local declarations may shadow the builtin Ptr / Ref names. Their
+// records are ordinary structs and must not be misread as pointer
+// underlying just because of the spelling.
+type Ptr a = { x: a }
+type Ref a = { x: a }
+
+type PtrBox = { x: Ptr Int }
+
+@method
+fn (p: PtrBox) use_ptr_box () -> String = "ptr"
+
+type RefBox = { x: Ref Int }
+
+@method
+fn (r: RefBox) use_ref_box () -> String = "ref"

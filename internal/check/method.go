@@ -104,6 +104,17 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 			receiver := types.Display(rc, name)
 			underlyingDisplay := types.Display(underlying, name)
 			workaround := "use a real second field when one exists, otherwise a documented marker field"
+			if c.emittedPointerType(underlying) {
+				c.diags.Add(diag.Error("E0420",
+					"an \"@method\" receiver cannot be a one-field record whose emitted underlying type is a pointer; use a multi-field record wrapper").
+					At(d.Sp).
+					Set("receiver", receiver).
+					Set("underlying", underlyingDisplay).
+					Set("underlying_kind", "pointer").
+					Set("workaround", "multi-field-record-wrapper").
+					Set("workaround_detail", workaround))
+				return
+			}
 			if c.emittedInterfaceType(underlying) {
 				c.diags.Add(diag.Error("E0420",
 					"an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface; use a multi-field record wrapper").
@@ -205,6 +216,27 @@ func (c *checker) foreignAbstractType(t types.Type) bool {
 	}
 	ti, ok := c.tyCons[conKey{qual: con.Qual, name: con.Name}]
 	return ok && ti.kind == kindAbstract
+}
+
+// emittedPointerType reports whether t's emitted Go representation is a
+// pointer. Builtin Ptr and Ref are pointers only when their names are
+// not shadowed; named Go types need the go/types oracle. Unknown named
+// shapes return false rather than rejecting a valid receiver underlying.
+func (c *checker) emittedPointerType(t types.Type) bool {
+	switch t := types.Chase(t).(type) {
+	case *types.Con:
+		return t.Qual == "" && len(t.Args) == 1 &&
+			(t.Name == "Ptr" && !c.shadowedBuiltin("Ptr") || t.Name == "Ref" && !c.shadowedBuiltin("Ref"))
+	case *types.Go:
+		if src, ok := c.src.(PointerUnderlyingSource); ok {
+			return src.GoUnderlyingIsPointer(t)
+		}
+	case *types.Func, *types.Meta, *types.Tuple, *types.Var:
+		return false
+	default:
+		panic("unreachable")
+	}
+	return false
 }
 
 // emittedInterfaceType reports whether t's emitted Go representation

@@ -1515,6 +1515,14 @@ func (l *Loader) GoUnderlyingKind(t types.Type) (gotypes.BasicKind, bool) {
 	return gotypes.Invalid, false
 }
 
+// GoUnderlyingIsPointer defers check.PointerUnderlyingSource to Config.Sigs.
+func (l *Loader) GoUnderlyingIsPointer(t types.Type) bool {
+	if ps, ok := l.cfg.Sigs.(check.PointerUnderlyingSource); ok {
+		return ps.GoUnderlyingIsPointer(t)
+	}
+	return false
+}
+
 // BindExtern defers check.ExternSource to Config.Sigs — the Go
 // loader validates an `extern go` entry against the raw Go
 // signature, reporting E0509 issues on a mismatch and registering

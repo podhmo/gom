@@ -1,0 +1,186 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is a pointer; use a multi-field record wrapper",
+      "span": {
+        "file": "E0420_method_pointer_underlying.gom",
+        "start": {
+          "line": 11,
+          "col": 1,
+          "offset": 297
+        },
+        "end": {
+          "line": 11,
+          "col": 47,
+          "offset": 343
+        }
+      },
+      "data": {
+        "receiver": "PtrBox",
+        "underlying": "Ptr Int",
+        "underlying_kind": "pointer",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is a pointer; use a multi-field record wrapper",
+      "span": {
+        "file": "E0420_method_pointer_underlying.gom",
+        "start": {
+          "line": 16,
+          "col": 1,
+          "offset": 383
+        },
+        "end": {
+          "line": 16,
+          "col": 47,
+          "offset": 429
+        }
+      },
+      "data": {
+        "receiver": "RefBox",
+        "underlying": "Ref Int",
+        "underlying_kind": "pointer",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is a pointer; use a multi-field record wrapper",
+      "span": {
+        "file": "E0420_method_pointer_underlying.gom",
+        "start": {
+          "line": 24,
+          "col": 1,
+          "offset": 590
+        },
+        "end": {
+          "line": 24,
+          "col": 50,
+          "offset": 639
+        }
+      },
+      "data": {
+        "receiver": "PtrOuter",
+        "underlying": "Ptr Int",
+        "underlying_kind": "pointer",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is a pointer; use a multi-field record wrapper",
+      "span": {
+        "file": "E0420_method_pointer_underlying.gom",
+        "start": {
+          "line": 31,
+          "col": 1,
+          "offset": 768
+        },
+        "end": {
+          "line": 31,
+          "col": 48,
+          "offset": 815
+        }
+      },
+      "data": {
+        "receiver": "AliasBox",
+        "underlying": "Ptr Int",
+        "underlying_kind": "pointer",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is a pointer; use a multi-field record wrapper",
+      "span": {
+        "file": "E0420_method_pointer_underlying.gom",
+        "start": {
+          "line": 38,
+          "col": 1,
+          "offset": 995
+        },
+        "end": {
+          "line": 38,
+          "col": 45,
+          "offset": 1039
+        }
+      },
+      "data": {
+        "receiver": "GoPtrBox",
+        "underlying": "github.com/podhmo/gom/testdata/spec/pointertypes.NamedPtr",
+        "underlying_kind": "pointer",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is a pointer; use a multi-field record wrapper",
+      "span": {
+        "file": "E0420_method_pointer_underlying.gom",
+        "start": {
+          "line": 50,
+          "col": 1,
+          "offset": 1343
+        },
+        "end": {
+          "line": 50,
+          "col": 60,
+          "offset": 1402
+        }
+      },
+      "data": {
+        "receiver": "GoGenericPtrBox",
+        "underlying": "github.com/podhmo/gom/testdata/spec/pointertypes.NamedPtrGeneric Int",
+        "underlying_kind": "pointer",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
+      }
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is a pointer; use a multi-field record wrapper",
+      "span": {
+        "file": "E0420_method_pointer_underlying.gom",
+        "start": {
+          "line": 63,
+          "col": 1,
+          "offset": 1785
+        },
+        "end": {
+          "line": 63,
+          "col": 69,
+          "offset": 1853
+        }
+      },
+      "data": {
+        "receiver": "GoGenericItemPtrBox",
+        "underlying": "github.com/podhmo/gom/testdata/spec/pointertypes.NamedPtrGeneric Item",
+        "underlying_kind": "pointer",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
+      }
+    }
+  ]
+}
