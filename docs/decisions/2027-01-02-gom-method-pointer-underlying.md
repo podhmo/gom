@@ -11,7 +11,7 @@
 
 1. 1フィールドrecordの`@method` receiverについて、emitted underlyingがpointerの場合もE0420でrejectする。新しい診断コードは作らず、invalid `@method` declarationの既存分類を使う。structured dataには`receiver` / `underlying` / `underlying_kind=pointer` / `workaround` / `workaround_detail`を載せる。
 2. builtin `Ptr` / `Ref`の直接underlyingだけでなく、`definedUnderlying`が剥がす1フィールドrecord chainとtransparent aliasを通った先も対象とする。
-3. named Go typeはgo/types oracleがpointer underlyingと証明した場合だけrejectする。oracleが答えられないinstantiated / unknown shapeをpointerと推測せず、validなnamed typeを拒否しない。file-local declarationでshadowされた`Ptr` / `Ref`はbuiltin pointerとして扱わない。
+3. named Go typeはgo/types oracleがpointer underlyingと証明した場合だけrejectする。instantiated generic named typeはgeneric originで判定する。Goではtype parameterをdefined type declarationのRHSへ置けないため、instantiationはpointer underlyingかどうかを変えない。unknown shapeをpointerと推測せず、validなnamed typeを拒否しない。file-local declarationでshadowされた`Ptr` / `Ref`はbuiltin pointerとして扱わない。
 4. canonical workaroundはinterface-underlying caseと同じmulti-field record wrapperとする。representation、generic receiver、cross-package call surfaceは変えない。
 
 ## 根拠

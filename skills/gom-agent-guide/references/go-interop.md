@@ -155,7 +155,8 @@ wrap; Gom values still box as before.
   type); use a multi-field record wrapper there — a real second field
   when one exists, otherwise a documented marker field. The pointer
   check follows one-field chains and transparent aliases, and rejects a
-  named Go type only when the Go type oracle proves pointer underlying.
+  named Go type only when the Go type oracle proves pointer underlying;
+  instantiated generic named types are judged at their generic origin.
   A foreign abstract underlying is rejected too because even the
   implementation compile cannot prove that the hidden type is not an
   interface. In a `.gomi`, the receiver may instead be a bare abstract
