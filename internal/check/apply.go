@@ -46,6 +46,9 @@ func (c *checker) checkApply(e *syntax.Apply, want types.Type) Expr {
 		return c.checkRecordLit(lit, rt)
 	}
 	fn, callee, goCall := c.calleeOf(e.Fn)
+	if c.mentionsImportUnavailable(fn.Type()) {
+		return c.checkUnavailableApply(e, fn, want)
+	}
 	if callee == nil {
 		// A member selection deferred on an unresolved receiver meta
 		// cannot pick a calling convention yet: `x.M(args)` may be a
@@ -2110,7 +2113,11 @@ func (pa *pendingApply) useMarker(e Expr) {
 // replay unifies it with the convention-correct result.
 func (c *checker) checkDeferredApply(e *syntax.Apply, me *MemberExpr) Expr {
 	pa := &pendingApply{me: me, calleeT: me.Type()}
-	out := &Apply{Base: baseOf(e.Sp, c.newMeta(e.Sp, "the deferred call's result")), Fn: me}
+	res := c.newMeta(e.Sp, "the deferred call's result")
+	if c.mentionsImportUnavailable(me.Type()) || c.mentionsImportUnavailable(me.Recv.Type()) {
+		c.markImportUnavailable(res)
+	}
+	out := &Apply{Base: baseOf(e.Sp, res), Fn: me}
 	pa.ap = out
 	for _, a := range e.Args {
 		label := ""
@@ -2130,6 +2137,105 @@ func (c *checker) checkDeferredApply(e *syntax.Apply, me *MemberExpr) Expr {
 	// and replayApply replaces it with a validated record.
 	out.Call = CallInfo{Kind: CallUnknown, Applied: len(out.Args), HoleIndex: -1}
 	c.pendingApplies = append(c.pendingApplies, pa)
+	return out
+}
+
+// checkUnavailableApply checks a call whose callee type still depends on
+// an import whose package member table never loaded. It intentionally
+// does not reconstruct a curried signature: parameter conformance,
+// `Go.funcN` seeds and the result shape all require information the
+// import diagnostic already says is absent. Arguments still check for
+// their independent errors, but inference metas minted inside their
+// subtrees are staged behind the import rather than reported as E0407.
+func (c *checker) checkUnavailableApply(e *syntax.Apply, fn Expr, want types.Type) Expr {
+	res := c.importUnavailableMeta(e.Sp, "the unavailable call's result")
+	if want != nil {
+		c.unify(res, want, e.Sp)
+	}
+	out := &Apply{Base: baseOf(e.Sp, res), Fn: fn}
+	for _, a := range e.Args {
+		label := ""
+		var labelSp diag.Span
+		if a.Label != nil {
+			label = a.Label.Name
+			labelSp = a.Label.Sp
+		}
+		v := c.unavailableArg(a.Value)
+		if a.Value != nil {
+			c.markImportUnavailableMetasIn(a.Value.Span())
+		}
+		// A value spelled outside the argument can still depend on the
+		// unavailable signature for its only constraint (`let f = fn x -> x`
+		// passed as the callback). The use's remaining type metas are staged
+		// too; concrete independent errors were already reported while
+		// checking the argument.
+		metasIn(v.Type(), func(m *types.Meta) {
+			c.markImportUnavailable(m)
+		})
+		out.Args = append(out.Args, Arg{
+			Label: label, LabelSp: labelSp,
+			Value:  v,
+			Spread: a.Spread,
+		})
+	}
+	out.Call = CallInfo{Kind: CallUnknown, Applied: len(out.Args), HoleIndex: -1}
+	return out
+}
+
+// unavailableArg is the small recursive companion of
+// checkUnavailableApply. It recognizes the same direct inline-lambda
+// `Go.funcN` shape as deferred calls, but instead of waiting for a
+// replay that can never happen it runs the ordinary conversion checker
+// with open inline inference staged as import-dependent. Surface argument
+// tuples keep that treatment elementwise.
+func (c *checker) unavailableArg(e syntax.Expr) Expr {
+	if av, ok := e.(*syntax.Apply); ok && c.deferredGoFuncConversion(av) {
+		return c.checkUnavailableGoFuncConversion(av)
+	}
+	switch av := e.(type) {
+	case nil:
+		return c.checkExpr(nil, nil)
+	case *syntax.Hole:
+		// `_` is legal only when the callee really is a Go call. With the
+		// member table unavailable that fact is unknown, so E0504 must not
+		// guess either way.
+		return &Hole{Base: baseOf(av.Sp, c.importUnavailableMeta(av.Sp, "the placeholder's import-dependent type"))}
+	case *syntax.Spread:
+		// The same staging applies to variadic expansion: whether `..e`
+		// can supply the tail depends on the unavailable signature.
+		x := c.checkExpr(av.X, nil)
+		return &Spread{Base: baseOf(av.Sp, x.Type()), X: x}
+	case *syntax.TupleLit:
+		out := &TupleLit{Base: baseOf(av.Sp, nil), Elems: make([]Expr, len(av.Elems))}
+		ts := make([]types.Type, len(av.Elems))
+		for i, el := range av.Elems {
+			out.Elems[i] = c.unavailableArg(el)
+			ts[i] = out.Elems[i].Type()
+		}
+		out.Base = baseOf(av.Sp, types.Tup(ts...))
+		return out
+	case *syntax.Ident, *syntax.Lit, *syntax.StrInterp,
+		*syntax.Apply, *syntax.Select, *syntax.Unary,
+		*syntax.Binary, *syntax.Lambda, *syntax.If, *syntax.Match,
+		*syntax.Block, *syntax.Let, *syntax.Ignore, *syntax.Try,
+		*syntax.GoExpr, *syntax.For, *syntax.SelectExpr,
+		*syntax.Assign, *syntax.ListLit, *syntax.Ascribe, *syntax.RecordLit:
+		return c.checkExpr(e, nil)
+	default:
+		panic("unreachable")
+	}
+}
+
+// checkUnavailableGoFuncConversion checks a conversion whose seed would
+// have come from an unavailable callee signature. The ordinary conversion
+// checker still runs — concrete arity, label and representation errors
+// remain — while unsolved inline inference is marked import-dependent
+// before conversion validation can cascade it into E0510/E0407.
+func (c *checker) checkUnavailableGoFuncConversion(e *syntax.Apply) Expr {
+	c.unavailableConversionSeeds++
+	out := c.checkExpr(e, nil)
+	c.unavailableConversionSeeds--
+	c.markImportUnavailableMetasIn(e.Sp)
 	return out
 }
 
@@ -2315,6 +2421,13 @@ func (c *checker) replayUnresolvedApplies() int {
 	n := 0
 	for _, pa := range c.pendingApplies {
 		if pa.done || pa.me.Sym != nil {
+			continue
+		}
+		if c.mentionsImportUnavailable(pa.me.Type()) || c.mentionsImportUnavailable(pa.me.Recv.Type()) ||
+			c.mentionsImportUnavailable(pa.ap.Type()) {
+			// The member's owner depends on an import whose package never
+			// loaded. Committing to the Gom convention would invent a
+			// signature and turn that absence into E0407/E0510 fallout.
 			continue
 		}
 		c.replayApply(pa)

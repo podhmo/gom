@@ -6050,6 +6050,125 @@ fn answer () -> Int
 // cases cover the common consumer states without depending on network:
 // no requirement, a requirement whose checksum is absent, and a
 // package absent from the standard library.
+func TestCheckImportUnavailableSuppressesCascade(t *testing.T) {
+	if testing.Short() {
+		t.Skip("runs the real go toolchain")
+	}
+	haveGo(t)
+
+	dir := writeFiles(t, map[string]string{"main.gom": `package main
+
+import go lib "m/missing"
+
+fn render (title: String) -> String = (lib.NewItem title).Title
+
+fn independent_bad () -> Int = "x"
+
+fn main () -> Unit = {
+  let cb = lib.Callback
+  let localf = fn x -> x
+  ignore (lib.Accept localf)
+  ignore (((lib.NewBuilder ()).Name "x").Child (Go.func0 (fn () -> ())))
+  ignore (lib.Titles (lib.NewItem "x") (Go.func1 (fn it -> { let x : Int = "x"; it.Title })))
+  ignore (lib.Accept (Go.func1 (fn () -> 1)))
+  ignore (lib.Accept (Go.func1 (fn x y -> x)))
+  ignore (lib.Accept (Go.func1 cb))
+  ignore (lib.Accept _)
+  let xs = [1]
+  ignore (lib.Println(..xs))
+  ignore (lib.Accept (nosuch 1))
+}
+`})
+	testModule(t, dir)
+	code, out, errout := invoke("check", filepath.Join(dir, "main.gom"))
+	if errout != "" {
+		t.Fatalf("stderr = %q", errout)
+	}
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1; out=%q", code, out)
+	}
+	counts := map[string]int{}
+	for _, line := range jsonLines(t, out) {
+		if line["kind"] == "diagnostic" {
+			if code, ok := line["code"].(string); ok {
+				counts[code]++
+			}
+		}
+	}
+	if counts["E0203"] != 1 || counts["E0401"] != 2 || counts["E0201"] != 1 {
+		t.Fatalf("diagnostic counts = %v, want one E0203, both independent E0401s and the independent E0201; out=%s", counts, out)
+	}
+	if counts["E0407"] != 0 {
+		t.Fatalf("diagnostic counts = %v, want no downstream E0407; out=%s", counts, out)
+	}
+	if counts["E0510"] != 2 {
+		t.Fatalf("diagnostic counts = %v, want only the determined conversion representation/arity E0510s; out=%s", counts, out)
+	}
+	if counts["E0504"] != 0 || counts["E0505"] != 0 {
+		t.Fatalf("diagnostic counts = %v, want hole/spread legality staged behind the unavailable import; out=%s", counts, out)
+	}
+	dg := diagnosticOfCode(t, out, "E0203")
+	data, _ := dg["data"].(map[string]any)
+	if data["dependent_inference"] != "unavailable" {
+		t.Fatalf("dependent_inference = %v, want unavailable; diagnostic=%v", data["dependent_inference"], dg)
+	}
+	const note = "type inference depending on this import is unavailable; fix this import before reading downstream type errors"
+	notes, _ := dg["notes"].([]any)
+	found := false
+	for _, n := range notes {
+		if n == note {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("E0203 notes = %v, want %q", notes, note)
+	}
+
+	code, text, errout := invoke("check", "-format", "text", filepath.Join(dir, "main.gom"))
+	if errout != "" {
+		t.Fatalf("text stderr = %q", errout)
+	}
+	if code != 1 || !strings.Contains(text, note) {
+		t.Fatalf("text output lacks dependent-inference note (code %d): %q", code, text)
+	}
+}
+
+func TestCheckImportUnavailableMergesPackageUnit(t *testing.T) {
+	if testing.Short() {
+		t.Skip("runs the real go toolchain")
+	}
+	haveGo(t)
+
+	dir := writeFiles(t, map[string]string{
+		"main.gom": "package main\n\nfn main () -> Unit = ()\n",
+		"dep.gom": `package main
+
+import go lib "m/missing-two"
+
+fn use () -> Int = lib.Missing 1
+`,
+	})
+	testModule(t, dir)
+	code, out, errout := invoke("check", filepath.Join(dir, "main.gom"), filepath.Join(dir, "dep.gom"))
+	if errout != "" {
+		t.Fatalf("stderr = %q", errout)
+	}
+	if code != 1 {
+		t.Fatalf("exit code = %d, want 1; out=%q", code, out)
+	}
+	counts := map[string]int{}
+	for _, line := range jsonLines(t, out) {
+		if line["kind"] == "diagnostic" {
+			if code, ok := line["code"].(string); ok {
+				counts[code]++
+			}
+		}
+	}
+	if counts["E0203"] != 1 || counts["E0407"] != 0 {
+		t.Fatalf("diagnostic counts = %v, want one E0203 and no downstream E0407 in the merged package unit; out=%s", counts, out)
+	}
+}
+
 func TestCheckGoImportDiagnostics(t *testing.T) {
 	if testing.Short() {
 		t.Skip("runs the real go toolchain")
