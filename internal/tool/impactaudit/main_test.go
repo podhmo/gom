@@ -177,6 +177,254 @@ fn main () -> Unit = {
 	}
 }
 
+func writeScanFixture(t *testing.T) (root, targetDir string) {
+	t.Helper()
+	root = t.TempDir()
+	files := map[string]string{
+		"go.mod":       "module example.com/m\n\ngo 1.27\n",
+		"lib/lib.gom":  "package lib\n",
+		"lib/lib.gomi": baselineInterface,
+		"app/main.gom": `package main
+
+import tk "example.com/m/lib"
+
+fn main () -> Unit = {
+  ignore (tk.normalize "x")
+  ()
+}
+`,
+		"deep/consumer/main.gom": `package main
+
+import "example.com/m/lib"
+
+fn main () -> Unit = {
+  ignore (lib.slug_text (lib.make_slug "x"))
+  ()
+}
+`,
+		"other/main.gom": `package main
+
+fn main () -> Unit = ()
+`,
+	}
+	for rel, src := range files {
+		path := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return root, filepath.Join(root, "lib")
+}
+
+func scanHypothetical(t *testing.T) string {
+	t.Helper()
+	return writeHypothetical(t, strings.Replace(baselineInterface, "fn normalize (text: String) -> String\n", "", 1))
+}
+
+func TestScanRootDiscoversOnlyDirectTargetConsumers(t *testing.T) {
+	root, targetDir := writeScanFixture(t)
+	rep, err := analyze(config{
+		target:       "example.com/m/lib",
+		targetDir:    targetDir,
+		hypothetical: scanHypothetical(t),
+		scanRoot:     root,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	absRoot, err := filepath.Abs(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Scope.Kind != "scan-root" || rep.Scope.ScanRoot != filepath.Clean(absRoot) {
+		t.Fatalf("scope = %#v, want scan-root at %s", rep.Scope, absRoot)
+	}
+	wantPkgs := []string{"example.com/m/app", "example.com/m/deep/consumer"}
+	if strings.Join(rep.Scope.Packages, ",") != strings.Join(wantPkgs, ",") {
+		t.Fatalf("observed packages = %#v, want %#v", rep.Scope.Packages, wantPkgs)
+	}
+	if len(rep.Scope.SkippedPackages) != 1 {
+		t.Fatalf("skipped packages = %#v", rep.Scope.SkippedPackages)
+	}
+	skipped := rep.Scope.SkippedPackages[0]
+	if skipped.Package != "example.com/m/other" || skipped.Reason != "no-direct-target-import" {
+		t.Fatalf("skipped package = %#v", skipped)
+	}
+	if rep.Summary.Consumers != 2 || rep.Summary.Affected != 1 || rep.Summary.Unchanged != 1 {
+		raw, _ := json.Marshal(rep)
+		t.Fatalf("summary = %#v, report = %s", rep.Summary, raw)
+	}
+	if len(rep.Findings) != 1 || rep.Findings[0].Package != "example.com/m/app" {
+		t.Fatalf("findings = %#v", rep.Findings)
+	}
+}
+
+func TestScanRootKeepsDirectConsumerWithLaterSyntaxError(t *testing.T) {
+	root, targetDir := writeScanFixture(t)
+	broken := filepath.Join(root, "broken")
+	if err := os.MkdirAll(broken, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	src := `package main
+
+import "example.com/m/lib"
+
+fn main () -> Unit = {
+`
+	if err := os.WriteFile(filepath.Join(broken, "main.gom"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := analyze(config{
+		target:       "example.com/m/lib",
+		targetDir:    targetDir,
+		hypothetical: scanHypothetical(t),
+		scanRoot:     root,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Summary.Consumers != 3 || rep.Summary.BaselineFailed != 1 {
+		raw, _ := json.Marshal(rep)
+		t.Fatalf("summary = %#v, report = %s", rep.Summary, raw)
+	}
+	found := false
+	for _, pkg := range rep.Scope.Packages {
+		if pkg == "example.com/m/broken" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("packages = %#v", rep.Scope.Packages)
+	}
+}
+
+func TestScanRootRejectsNestedModule(t *testing.T) {
+	root, targetDir := writeScanFixture(t)
+	nested := filepath.Join(root, "nested")
+	if err := os.MkdirAll(nested, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(nested, "go.mod"), []byte("module example.com/nested\n\ngo 1.27\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := analyze(config{
+		target:       "example.com/m/lib",
+		targetDir:    targetDir,
+		hypothetical: scanHypothetical(t),
+		scanRoot:     root,
+	})
+	if err == nil || !strings.Contains(err.Error(), "single module") || !strings.Contains(err.Error(), "nested") {
+		t.Fatalf("error = %v, want nested-module single-module rejection", err)
+	}
+}
+
+func TestTargetImportPathInferredFromTargetDir(t *testing.T) {
+	root, targetDir := writeFixture(t, `package main
+
+import tk "example.com/m/lib"
+
+fn main () -> Unit = {
+  ignore (tk.normalize "x")
+  ()
+}
+`)
+	rep, err := analyze(config{
+		targetDir:    targetDir,
+		hypothetical: scanHypothetical(t),
+		consumers:    []string{filepath.Join(root, "app")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Target.Package != "example.com/m/lib" {
+		t.Fatalf("target package = %q", rep.Target.Package)
+	}
+}
+
+func TestTargetDirInferredFromScanRootAndTarget(t *testing.T) {
+	root, _ := writeScanFixture(t)
+	rep, err := analyze(config{
+		target:       "example.com/m/lib",
+		hypothetical: scanHypothetical(t),
+		scanRoot:     root,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := filepath.Join(root, "lib")
+	if rep.Target.Dir != filepath.Clean(want) {
+		t.Fatalf("target dir = %q, want %q", rep.Target.Dir, want)
+	}
+	if rep.Summary.Consumers != 2 {
+		t.Fatalf("summary = %#v", rep.Summary)
+	}
+}
+
+func TestHypotheticalInBaselinePathDoesNotInferTarget(t *testing.T) {
+	root, _ := writeScanFixture(t)
+	hypo := filepath.Join(root, "lib", "lib.gomi")
+	_, err := analyze(config{
+		hypothetical: hypo,
+		scanRoot:     root,
+	})
+	if err == nil || !strings.Contains(err.Error(), "-target") || !strings.Contains(err.Error(), "-target-dir") {
+		t.Fatalf("error = %v, want explicit target input guidance", err)
+	}
+}
+
+func TestTargetInferredFromHypotheticalBasenameInScanRoot(t *testing.T) {
+	root, _ := writeScanFixture(t)
+	dir := t.TempDir()
+	hypo := filepath.Join(dir, "lib.gomi")
+	if err := os.WriteFile(hypo, []byte(strings.Replace(baselineInterface, "fn normalize (text: String) -> String\n", "", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := analyze(config{
+		hypothetical: hypo,
+		scanRoot:     root,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Target.Package != "example.com/m/lib" || rep.Target.Dir != filepath.Join(root, "lib") {
+		t.Fatalf("target = %#v", rep.Target)
+	}
+	if rep.Summary.Consumers != 2 || rep.Summary.Affected != 1 {
+		t.Fatalf("summary = %#v", rep.Summary)
+	}
+}
+
+func TestHypotheticalBasenameCollisionRequiresExplicitInput(t *testing.T) {
+	root, _ := writeScanFixture(t)
+	dup := filepath.Join(root, "deep", "lib.gomi")
+	if err := os.WriteFile(dup, []byte(baselineInterface), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	hypo := filepath.Join(dir, "lib.gomi")
+	if err := os.WriteFile(hypo, []byte(baselineInterface), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := analyze(config{hypothetical: hypo, scanRoot: root})
+	if err == nil || !strings.Contains(err.Error(), "-target") || !strings.Contains(err.Error(), "-target-dir") {
+		t.Fatalf("error = %v, want explicit target input guidance", err)
+	}
+}
+
+func TestTargetInferenceRequiresExplicitInputWhenAmbiguous(t *testing.T) {
+	root, _ := writeScanFixture(t)
+	_, err := analyze(config{
+		hypothetical: scanHypothetical(t),
+		scanRoot:     root,
+	})
+	if err == nil || !strings.Contains(err.Error(), "-target") || !strings.Contains(err.Error(), "-target-dir") {
+		t.Fatalf("error = %v, want explicit target input guidance", err)
+	}
+}
+
 func TestDiffDiagnosticsTreatsSeverityUpgradeAndDuplicatesAsNew(t *testing.T) {
 	sp := diag.SpanIn("main.gom", 4, 8)
 	baseWarn := diag.Warning("W0001", "same").At(sp)
