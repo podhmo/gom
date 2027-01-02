@@ -25,6 +25,8 @@ type config struct {
 	target       string
 	targetDir    string
 	hypothetical string
+	hides        []string
+	abstracts    []string
 	consumers    []string
 	scanRoot     string
 }
@@ -36,8 +38,9 @@ type targetReport struct {
 }
 
 type hypotheticalReport struct {
-	Path   string `json:"path"`
-	Status string `json:"status"`
+	Path      string           `json:"path"`
+	Status    string           `json:"status"`
+	Mutations []mutationReport `json:"mutations,omitempty"`
 }
 
 type skippedPackageReport struct {
@@ -81,14 +84,15 @@ type findingReport struct {
 }
 
 type report struct {
-	Schema               string             `json:"schema"`
-	Target               targetReport       `json:"target"`
-	Hypothetical         hypotheticalReport `json:"hypothetical"`
-	Scope                scopeReport        `json:"scope"`
-	Summary              summaryReport      `json:"summary"`
-	InterfaceDiagnostics []diagnosticReport `json:"interface_diagnostics,omitempty"`
-	Findings             []findingReport    `json:"findings"`
-	Limitations          []string           `json:"limitations"`
+	Schema               string              `json:"schema"`
+	Target               targetReport        `json:"target"`
+	Hypothetical         hypotheticalReport  `json:"hypothetical"`
+	InterfaceDependents  map[string][]string `json:"interface_dependents,omitempty"`
+	Scope                scopeReport         `json:"scope"`
+	Summary              summaryReport       `json:"summary"`
+	InterfaceDiagnostics []diagnosticReport  `json:"interface_diagnostics,omitempty"`
+	Findings             []findingReport     `json:"findings"`
+	Limitations          []string            `json:"limitations"`
 }
 
 type sourceFile struct {
@@ -110,17 +114,33 @@ type targetMeta struct {
 	types        map[string]bool
 }
 
+type stringListFlag []string
+
+func (f *stringListFlag) String() string {
+	return strings.Join(*f, ",")
+}
+
+func (f *stringListFlag) Set(v string) error {
+	*f = append(*f, v)
+	return nil
+}
+
 func main() {
 	target := flag.String("target", "", "target Gom package import path (inferred from -target-dir when possible)")
 	targetDir := flag.String("target-dir", "", "directory containing the target package's baseline .gomi")
 	hypothetical := flag.String("hypothetical", "", "edited hypothetical .gomi file")
+	var hides stringListFlag
+	var abstracts stringListFlag
+	flag.Var(&hides, "hide", "hide target member in a generated hypothetical (repeatable)")
+	flag.Var(&abstracts, "abstract", "abstract target sum/record type in a generated hypothetical (repeatable)")
 	scanRoot := flag.String("scan-root", "", "single-module root scanned for direct target consumers")
 	flag.Parse()
-	if *hypothetical == "" || (*scanRoot == "" && flag.NArg() == 0) || (*scanRoot != "" && flag.NArg() != 0) {
-		fmt.Fprintln(os.Stderr, "usage: impactaudit -hypothetical FILE [-target IMPORTPATH] [-target-dir DIR] (consumer FILE|DIR [...] | -scan-root DIR)")
+	hasMutations := len(hides)+len(abstracts) != 0
+	if (*hypothetical == "" && !hasMutations) || (*hypothetical != "" && hasMutations) || (*scanRoot == "" && flag.NArg() == 0) || (*scanRoot != "" && flag.NArg() != 0) {
+		fmt.Fprintln(os.Stderr, "usage: impactaudit (-hypothetical FILE | [-hide IMPORTPATH.MEMBER]... [-abstract IMPORTPATH.TYPE]...) [-target IMPORTPATH] [-target-dir DIR] (consumer FILE|DIR [...] | -scan-root DIR)")
 		os.Exit(2)
 	}
-	rep, err := analyze(config{target: *target, targetDir: *targetDir, hypothetical: *hypothetical, consumers: flag.Args(), scanRoot: *scanRoot})
+	rep, err := analyze(config{target: *target, targetDir: *targetDir, hypothetical: *hypothetical, hides: hides, abstracts: abstracts, consumers: flag.Args(), scanRoot: *scanRoot})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "impactaudit:", err)
 		os.Exit(2)
@@ -134,6 +154,13 @@ func main() {
 }
 
 func analyze(cfg config) (report, error) {
+	hasMutations := len(cfg.hides)+len(cfg.abstracts) != 0
+	if cfg.hypothetical != "" && hasMutations {
+		return report{}, fmt.Errorf("-hypothetical cannot be combined with -hide or -abstract")
+	}
+	if cfg.hypothetical == "" && !hasMutations {
+		return report{}, fmt.Errorf("-hypothetical or at least one mutation flag is required")
+	}
 	target, targetDir, err := resolveTarget(cfg)
 	if err != nil {
 		return report{}, err
@@ -146,9 +173,24 @@ func analyze(cfg config) (report, error) {
 	if err != nil {
 		return report{}, err
 	}
-	hypoSrc, err := os.ReadFile(cfg.hypothetical)
-	if err != nil {
-		return report{}, err
+	hypoPath := cfg.hypothetical
+	var hypoSrc []byte
+	plan := mutationPlan{}
+	if hasMutations {
+		specs, err := parseMutationFlags(target, cfg.hides, cfg.abstracts)
+		if err != nil {
+			return report{}, err
+		}
+		hypoPath = "<generated-mutation>.gomi"
+		hypoSrc, plan, err = generateMutatedInterface(ifaceSrc, ifacePath, target, specs)
+		if err != nil {
+			return report{}, err
+		}
+	} else {
+		hypoSrc, err = os.ReadFile(cfg.hypothetical)
+		if err != nil {
+			return report{}, err
+		}
 	}
 	var pkgs []consumerPackage
 	var skipped []skippedPackageReport
@@ -171,7 +213,7 @@ func analyze(cfg config) (report, error) {
 		}
 	}
 
-	resolverSrcs := map[string][]byte{cfg.hypothetical: hypoSrc, ifacePath: ifaceSrc}
+	resolverSrcs := map[string][]byte{hypoPath: hypoSrc, ifacePath: ifaceSrc}
 	for _, pkg := range pkgs {
 		for _, f := range pkg.files {
 			resolverSrcs[f.path] = f.src
@@ -189,6 +231,9 @@ func analyze(cfg config) (report, error) {
 		"unchanged means no new type errors in the observed scope, not a compatibility proof",
 		"external consumers, handwritten Go consumers, runtime behavior, and complete interface-satisfaction classification are outside this report",
 	}
+	if hasMutations {
+		limitations = append(limitations, "generated mutations are minimal baseline .gomi rewrites; constructor/record-field hide, transparent alias abstraction, multi-binding let partial deletion, hand-edited hypothetical composition, and automatic dependency-closure hiding are outside this report")
+	}
 	if scanRoot != "" {
 		scope.Kind = "scan-root"
 		scope.Inputs = []string{cfg.scanRoot}
@@ -202,19 +247,21 @@ func analyze(cfg config) (report, error) {
 		Schema: "gom.impact.v1",
 		Target: targetReport{Package: target, Dir: targetDir, Interface: ifacePath},
 		Hypothetical: hypotheticalReport{
-			Path:   cfg.hypothetical,
-			Status: "valid",
+			Path:      hypoPath,
+			Status:    "valid",
+			Mutations: plan.Mutations,
 		},
-		Scope:       scope,
-		Findings:    []findingReport{},
-		Limitations: limitations,
+		InterfaceDependents: plan.InterfaceDependents,
+		Scope:               scope,
+		Findings:            []findingReport{},
+		Limitations:         limitations,
 	}
 	for _, pkg := range pkgs {
 		rep.Scope.Packages = append(rep.Scope.Packages, pkg.path)
 	}
 	rep.Summary.Consumers = len(pkgs)
 
-	ifaceDiags, err := compileInterface(cfg.hypothetical, hypoSrc, targetDir)
+	ifaceDiags, err := compileInterface(hypoPath, hypoSrc, targetDir)
 	if err != nil {
 		return report{}, err
 	}
@@ -236,7 +283,7 @@ func analyze(cfg config) (report, error) {
 			rep.Summary.BaselineFailed++
 			continue
 		}
-		mutated, err := compileConsumer(pkg, &gomiOverlay{target: target, path: cfg.hypothetical, src: hypoSrc})
+		mutated, err := compileConsumer(pkg, &gomiOverlay{target: target, path: hypoPath, src: hypoSrc})
 		if err != nil {
 			return report{}, err
 		}
