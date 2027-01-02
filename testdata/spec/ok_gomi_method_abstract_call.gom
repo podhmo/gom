@@ -1,0 +1,10 @@
+package ex
+
+import "github.com/podhmo/gom/testdata/spec/abstractmethodpkg"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// A positive @method declaration on an abstract receiver publishes the
+// ordinary package-level function and the receiver method contract.
+fn direct (s: abstractmethodpkg.Shooter) -> Int64 = abstractmethodpkg.fire s 1
+
+fn through_interface (s: abstractmethodpkg.Shooter) -> Int = goiface.TakeFirer s

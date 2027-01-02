@@ -60,8 +60,11 @@ type InterfaceMethod struct {
 
 // checkMethodDecl validates an @method fn declaration and records
 // its method under the receiver's constructor. v1 admits value or
-// pointer receivers to an own-package, non-generic record type and
-// non-Result returns (E0420 on violation).
+// pointer receivers to an own-package, non-generic record type. In a
+// .gomi the receiver may instead be an abstract type: the declaration
+// is the contract that the hidden implementation is such a record.
+// Result returns must keep the GoError payload either way (E0420 on
+// violation).
 func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *types.Func) {
 	fail := func(msg string) {
 		c.diags.Add(diag.Error("E0420", msg).At(d.Sp))
@@ -86,7 +89,7 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 		return
 	}
 	ti, ok := c.tyCons[conKey{qual: "", name: rc.Name}]
-	if !ok || ti.kind != kindRecord {
+	if !ok || (ti.kind != kindRecord && ti.kind != kindAbstract) {
 		fail("an \"@method\" receiver must be a record type declared in this package")
 		return
 	}
@@ -719,9 +722,13 @@ func (c *checker) gomMethodSetOf(t types.Type) ([]GomMethod, bool) {
 		}, true
 	}
 	if ti, ok := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; ok && ti.kind == kindAbstract {
-		// An abstract export hides whether the implementation emits a
-		// struct or a sealed interface. Treat it as potentially
-		// interface-like rather than claiming the empty method set.
+		// An abstract export usually hides whether the implementation
+		// emits a struct or a sealed interface. A positive @method
+		// contract in the interface is stronger evidence: the hidden
+		// implementation must be a record carrying that method set.
+		if ms := c.gomMethodsOf(t); len(ms) > 0 {
+			return ms, true
+		}
 		return nil, false
 	}
 	if ti, ok := c.tyCons[conKey{qual: con.Qual, name: con.Name}]; ok && ti.kind == kindSum &&

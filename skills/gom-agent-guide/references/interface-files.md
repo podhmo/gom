@@ -113,7 +113,12 @@ Rules:
   keeps the public declaration; remove one side explicitly. Member directives count only in the contiguous comment run directly
   above their declaration (or its attribute line); blank lines detach
   them. An `@method` line before an
-  `fn` keeps the record→Go-interface method set. Put
+  `fn` keeps the record→Go-interface method set. Its receiver may be a
+  bare abstract type: this publishes the method contract without exposing
+  the representation. A positive `@method` declaration also publishes the
+  ordinary package-level function, so consumers call it as
+  `pkg.name receiver args...`; receiver-method call syntax is not part of
+  the Gom surface. Put
   `//gom:role-method <name> [note]` in the contiguous comment run directly
   above that `@method` when the method contract is needed for interface
   satisfaction but the package-level function should not be visible to

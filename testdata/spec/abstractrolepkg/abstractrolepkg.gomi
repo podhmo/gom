@@ -1,0 +1,9 @@
+package abstractrolepkg
+
+type Shooter
+
+fn make_shooter (tag: String) -> Shooter
+
+//gom:role-method fire as a Firer-like role
+@method
+fn (s: Shooter) fire (n: Int64) -> Int64

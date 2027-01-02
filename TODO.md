@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **GOMETHOD-CROSS-PACKAGE-CALL-1 `@method`操作のcross-package Gom call surfaceをdecisionする**（依存: なし、wave122 lane Dとして採択）: exported Gom functionも生成するoption、receiver expressionに対するmethod call構文、`.gomi`でmethodを公開する仕組みのどれにするかをdecisionする。scopeはGomからのcall surfaceに限り、lowercase emit、generated Go physical hiding、external interfaceのmethod set全般は入れない（[prompts](docs/sketch/2027-01-02-wave122-prompts.md)、[open question](docs/open-questions.md)）
+- [x] **GOMETHOD-CROSS-PACKAGE-CALL-1 `@method`操作のcross-package Gom call surfaceをdecisionする**（依存: なし、wave122 lane Dとして採択）: cross-package call surfaceは`.gomi`のpositive `@method` declarationが公開するordinary package-level functionとし、receiver method call構文と自動公開は導入しない。abstract receiverをmethod contractへ載せられるようにし、positive / role-method / absenceの三状態をcanonicalにした。lowercase emit、generated Go physical hiding、external interfaceのmethod set全般はscope外（[decision](docs/decisions/2027-01-02-gom-method-cross-package-call-surface.md)、[検証](docs/sketch/2027-01-02-wave122-lane-d-method-call-surface-verify.md)）
 - [ ] **GOMETHOD-ONEFIELD-RECEIVER-1 1フィールドrecordの`@method` receiver表現をdecisionする**（依存: なし、wave122 lane Eとして採択）: interface underlyingへ潰れる1フィールドrecordをnamed record wrapperとしてemitするか、`@method` receiver用途だけwrapper化するか、現行制約を維持するかをdecisionする。general record representationやcross-package method call surfaceは入れない（[prompts](docs/sketch/2027-01-02-wave122-prompts.md)、[open question](docs/open-questions.md)）
 
 ### examples

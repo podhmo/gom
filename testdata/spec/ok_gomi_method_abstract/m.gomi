@@ -1,0 +1,8 @@
+package m
+
+type Config
+
+fn make_config (name: String) -> Ptr Config
+
+@method(FilePath)
+fn (c: Ptr Config) file_path (name: String) -> Result String GoError
