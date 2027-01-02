@@ -213,7 +213,7 @@ gom/
 ├── go.mod
 ├── AGENTS.md / CLAUDE.md
 ├── TODO.md
-├── cmd/gom/          CLI driver（build, check, dump, test, run, fmt, fix, info, guide, init, list, explain, schema, inspect, surface, version。`gomi` は `info` への rename 通知のみ）。module-local 依存展開・並列スケジュール・永続 build cache・`.gomi` 再生成オーケストレーションを持つ
+├── cmd/gom/          CLI driver（build, check, dump, test, run, fmt, fix, info, guide, init, list, explain, schema, inspect, surface, extern, version。`gomi` は `info` への rename 通知のみ）。module-local 依存展開・並列スケジュール・永続 build cache・`.gomi` 再生成オーケストレーションを持つ
 ├── internal/
 │   ├── syntax/       字句解析・構文解析・表層 AST（trivia・Layout 保持）
 │   ├── format/       gom fmt（Wadler 流プリティプリンタ）
@@ -239,9 +239,10 @@ gom/
 │   ├── fuzzutil/     Go fuzz ターゲット共通部品（シード・watchdog・knownBugs）
 │   ├── testbin/      テスト用ネイティブバイナリ構築（GOM_TEST_BIN_CACHE、§7）
 │   ├── treedump/     `gom dump` 各フェーズ IR 表示
+│   ├── externaudit/  `gom extern audit`とrepo-internal CI wrapperで共用するextern callback AST scanner / registry validator / `gom.externaudit.v1` artifact合成
 │   ├── surface/      `gom surface` の compiler-owned generated-Go surface inventoryと`gom surface diff`。Core declaration・codegen emit ledger・`.gomi` visibility factをjoinし、`-check-generated`ではin-memory generated Go再解析によるintegration oracleと、method・type/callable shapeを含むexported handwritten additive検出を行う。diffはsnapshot file同士をsemantic owner/name keyで比較し、logical/visibility/physical facetを分けた`gom.surface.diff.v1`を出す
 │   ├── stdlib/       埋め込み .gomi からの組み込みモジュール表配線（gomstd.Apply）＋手書き builtin 表（`Chan`/`Task` — [decision](decisions/2026-11-04-builtin-chan-task-rt.md)）
-│   └── tool/         リポジトリ保守ツール（同期ジェネレータ、tutorialsite、raceaudit、extern callback audit、impact analysis prototype 等）
+│   └── tool/         リポジトリ保守ツール（同期ジェネレータ、tutorialsite、raceaudit、extern callback audit wrapper、impact analysis prototype 等）
 ├── rt/               生成コードが import するランタイム補助（Tuple、Task、Scope、panic reporting、Shape、アサーション等）。生成コードから import するため `internal/` の外に置く stdlib 非依存の葉パッケージ（Go 標準 `runtime` との衝突を避ける命名）
 ├── spec/             ツールチェーンの暗黙状態機械を写した Quint モデル（`buildcache.qnt`）
 ├── bench/            生成コード対手書き Go のローカル比較ベンチマーク（`scripts/bench-generated.sh` で再生成計測、`scripts/bench-ratio.py` で比率算出。CI 閾値判定なし — [decision](decisions/2026-11-29-generated-code-bench-pairs.md)）
@@ -381,7 +382,7 @@ default:
 
 `@extern fn` および非 embed の `@extern let`（コンパイラ自身が裏付けを生成する `//gom:embed` は対象外）に対し、未使用宣言でも裏付け欠落やシグネチャ乖離を Go コンパイラに検出させるため、本体側出力へ型代入専用の空変数 witness（単相宣言はパッケージスコープの `var _ = ...`、多相宣言は生成ジェネリック関数内の `var _ = ...`）を出力する。witness 型は `fn` では宣言 arity + k ≥ 2 矢印仮引数平坦表現、`let` では正規値表現を用いる（[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)）。
 
-repo-internal CI gateとして、`internal/tool/externaudit`は`//gom:noescape`を持つextern backingのhandwritten Go ASTからcallback retention signalを検出し、`scripts/extern-callback-audit.txt`の`target` / `allow` registryと突合する。これは安全性証明ではなく、directiveをstaleにしうるimplementation diffをreview surfaceへ出すtripwireである（[decision](decisions/2027-01-02-extern-callback-audit-scanner.md)）。
+`internal/externaudit`は`//gom:noescape`を持つextern backingのhandwritten Go ASTからcallback retention signalを検出し、`target` / `allow` registryと突合する。repo-internal CI gateの`internal/tool/externaudit`はstdlibを従来registryで監査し、user-facingの`gom extern audit`はscan root基準のproject-local registryと`gom.externaudit.v1` JSONを使う。compiler同梱のnon-retaining helperは`slices.SortFunc`だけで、import aliasはcanonical spellingへ解決する。これは安全性証明ではなく、directiveをstaleにしうるimplementation diffをreview surfaceへ出すtripwireである（[decision](decisions/2027-01-02-extern-callback-audit-scanner.md)、[decision](decisions/2027-01-02-extern-audit-user-integration.md)）。
 
 #### 4.7.1 `Scope`
 
