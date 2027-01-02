@@ -989,6 +989,12 @@ fn main () -> Unit = ignore (work true)
   whose canonical signature is unchanged — a rewritten signature
   invalidates the old positional claim. Indices are zero-based over the
   flattened positional parameters; for `@method`, the receiver is index 0.
+  Because extern backing bodies are handwritten Go, review their callback
+  retention with `gom extern audit`: put `target` rows (and exceptional
+  reviewed `allow` rows) in `extern-callback-audit.txt` at the scan root.
+  The compiler-owned allowance covers only the reviewed non-retaining
+  helper `slices.SortFunc`; the audit is a tripwire for implementation
+  drift, not a lifetime proof.
   No directive means
   "assume escaping". The directive
   attaches to a `let` member name too, not only `fn`. The mirror
@@ -1146,6 +1152,7 @@ prints the pointer and exits 2).
 | `gom guide [-o DIR] [FILE]` | List or print the `gom-agent-guide` / `idiomatic-gom` files embedded in this exact binary, or copy them into DIR for an agent-specific installation. Works offline and matches the installed toolchain version. Copies write `.gom-guide-manifest.json`; use `--update` for manifest-confirmed generated-copy updates and `--update --adopt` only for the one-time pre-manifest migration. |
 | `gom explain [CODE]` | Error-code explanations; no argument lists them all. `--concepts` lists the concept index, `--concept NAME` prints one concept card, and `--search QUERY` searches concepts by keyword/alias/related code. |
 | `gom surface FILE\|DIR` | Print the compiler-owned generated-Go surface inventory as one deterministic `gom.surface.v1` JSON document on stdout (diagnostics on stderr). File input expands to direct package siblings; rows classify types, variants, record fields, variant payloads, package members, `@method` implementations, and generated-internal symbols. `-check-generated` reparses fresh generated Go as an integration oracle and minimally reports exported package-level handwritten additive symbols as `origin=handwritten`. `gom surface diff BASELINE.json CURRENT.json` compares two inventory snapshots and emits `gom.surface.diff.v1`; use it as a review/CI gate for surface facts, not as a semantic breaking-change verdict. |
+| `gom extern audit [DIR]` | Audit `//gom:noescape` extern callback backing implementations against `DIR/extern-callback-audit.txt` (or `-registry FILE`) and print one `gom.externaudit.v1` JSON artifact. It is a read-only review tripwire, not a proof of callback lifetime safety. |
 | `gom inspect hover\|peek-def --loc FILE:LINE:COL --json` | Exact-position compiler-aware inspection as one JSON object per position; repeat `--loc` for a batch within one package unit, compiling once and returning input-ordered JSON Lines (type/doc/hit span and a same-package or dependency definition span). Hits include value expressions/binders, type/constructor declaration names, type annotations, the written constructor name in constructor patterns, and non-punned field names in record literals/patterns (jumping to the field definition; imported fields jump through their owner type when the name is unique inside that owner; named variant payload slots also use their declaring constructor so same-named slots of sibling variants jump to the exact variant, falling back to `.gomi` when ambiguous). Builtin `Option`/`Result` constructors resolve to the compiler-owned `stdlib/prelude.gom` logical declarations; declarationless builtin types such as `Int`/`List` show a short spec 3.1 hover doc but no definition, and qualified builtin types `Go.Slice`/`Go.Map`/`Go.Any`/`Go.FuncN` show short spec 8.3/8.8 hover docs but no definition. Dependency definitions jump to a matching `.gom` implementation declaration (including function-valued `let`) when available and fall back to `.gomi`; references, rename, and workspace search are out of scope. |
 | `gom schema` | JSON Schema of the diagnostic stream. |
 | `gom version` | Print the compiler binary's main module version. Release-installed binaries print the release version; source-checkout builds print `(devel)` or an unpublished VCS pseudo-version, with full VCS/build settings left to `go version -m BINARY`. |

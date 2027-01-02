@@ -1,4 +1,4 @@
-package main
+package externaudit
 
 import (
 	"os"
@@ -174,9 +174,17 @@ func TestValidateRegistryRequiresTargetsAndCurrentAllows(t *testing.T) {
 		t.Fatal("missing target registration did not fail")
 	}
 	targetReg := registration{kind: "target", dir: tg.Dir, name: tg.Name, index: tg.Index, backing: tg.Backing}
-	unallowed := validateRegistry(rep, []registration{targetReg}, "registry")
+	unallowedRep := scanReport{
+		Targets: []target{tg},
+		Signals: []signal{{Target: tg, Kind: "closure-pass", Detail: "unknown.Apply", File: "impl.go", Line: 10}},
+	}
+	unallowed := validateRegistry(unallowedRep, []registration{targetReg}, "registry")
 	if len(unallowed.problems) == 0 {
 		t.Fatal("unregistered closure-pass signal did not fail")
+	}
+	compilerAllowed := validateRegistry(rep, []registration{targetReg}, "registry")
+	if len(compilerAllowed.problems) != 0 {
+		t.Fatalf("compiler helper allowance problems = %#v", compilerAllowed.problems)
 	}
 	allow := registration{kind: "allow", dir: tg.Dir, name: tg.Name, index: tg.Index, signal: "closure-pass", detail: "slices.SortFunc"}
 	allowed := validateRegistry(rep, []registration{targetReg, allow}, "registry")
