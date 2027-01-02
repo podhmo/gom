@@ -52,4 +52,4 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
-- [ ] **EMACS-TREESIT-INDENT-CALL-CONTINUATION-1 Emacs tree-sitter indentationでcall continuationのindentが消える既存bugを直す**（依存: なし、wave121 lane Aとして採択）: Emacs 31.1 + tree-sitter runtime 0.25.10で`gom-mode-treesit-active`がpassする環境では、`gom-mode-indent-formatted-files`が`testdata/fmt/match_complex_scrutinee.out.gom` line 10でred。期待`"  parser_state) {"`に対し`indent-region`後は`"parser_state) {"`。regexp fallbackのwave120 lane Aとは別bug（[検証](docs/sketch/2027-01-01-emacs31-gom-mode-verify.md)）
+- [x] **EMACS-TREESIT-INDENT-CALL-CONTINUATION-1 Emacs tree-sitter indentationでcall continuationのindentが消える既存bugを直す**（依存: なし、wave121 lane Aとして採択）: Emacs 31.1 + tree-sitter runtime 0.25.10で`gom-mode-treesit-active`がpassする環境では、`gom-mode-indent-formatted-files`が`testdata/fmt/match_complex_scrutinee.out.gom` line 10でred。期待`"  parser_state) {"`に対し`indent-region`後は`"parser_state) {"`。regexp fallbackのwave120 lane Aとは別bug（[検証](docs/sketch/2027-01-01-emacs31-gom-mode-verify.md)）
