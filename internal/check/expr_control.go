@@ -314,15 +314,20 @@ func (c *checker) impossibleTypeTest(subj, target types.Type) bool {
 	}
 	// A one-field record whose emitted underlying is an interface is
 	// itself an interface type in a type switch. Concrete declared Gom
-	// types use the checker's exact method-set oracle: user records
-	// carry their @method declarations, builtin Result/List carry the
-	// methods of their hand-written representations, and the single-
-	// pointer method-set rule is applied before conformance is judged.
+	// types use the checker's exact method-set oracle: local user
+	// records carry all their @method declarations, builtin Result/List
+	// carry the methods of their hand-written representations, and the
+	// single-pointer method-set rule is applied before conformance is
+	// judged. Imported user types and abstract declarations are not
+	// exact: their .gomi contract can omit private physical methods.
 	if c.emittedInterfaceType(c.definedUnderlying(target)) {
 		return false
 	}
-	if _, concrete := c.gomMethodSetOf(target); concrete {
+	if _, exact := c.gomExactMethodSetOf(target); exact {
 		return !c.implementsIface(subj, target)
+	}
+	if c.gomMethodSetUnproven(target) {
+		return false
 	}
 	if c.typeTestOpaqueTarget(target) {
 		if src, ok := c.src.(InterfaceAssignabilitySource); ok {

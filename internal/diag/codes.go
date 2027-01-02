@@ -1054,7 +1054,7 @@ fn bad (s: Scope) -> Task Unit =
 		Severity: SeverityError,
 		Title:    "invalid @method declaration",
 		Phase:    PhaseCheck,
-		Spec:     "8.7",
+		Spec:     "8.9",
 		Explanation: `An @method fn declares a Go method on a record type of this
 package: its first parameter is the receiver. In an implementation
 the receiver must be a record type declared here (a generic record

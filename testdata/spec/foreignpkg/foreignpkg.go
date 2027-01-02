@@ -11,6 +11,11 @@ type Point struct {
 	X, Y float64
 }
 
+// Hidden deliberately stays out of foreignpkg.gomi. Even for a
+// transparent record, the interface file is not an exhaustive physical
+// method-set inventory.
+func (p Point) Hidden() int64 { return 7 }
+
 type Shape interface{ isShape() }
 
 type Shape_Circle struct{ R float64 }

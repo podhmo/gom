@@ -1101,7 +1101,7 @@ fn bad (s: Scope) -> Task Unit =
 
 ### E0420 — invalid @method declaration
 
-**Severity:** error · **Phase:** check · **Spec:** §8.7
+**Severity:** error · **Phase:** check · **Spec:** §8.9
 
 An @method fn declares a Go method on a record type of this
 package: its first parameter is the receiver. In an implementation

@@ -1,0 +1,11 @@
+package ex
+
+import "github.com/podhmo/gom/testdata/spec/abstractmethodpkg"
+import go "github.com/podhmo/gom/testdata/goiface"
+
+// The .gomi method contract is only the visible lower bound. A hidden
+// physical method can still make this type-test arm possible.
+fn hidden_arm (x: goiface.Hidden) -> Int = match x {
+    s : abstractmethodpkg.Shooter -> 1
+    _ -> 0
+}

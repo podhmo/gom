@@ -18,7 +18,7 @@ cross-package Gom call surfaceは、`.gomi`のpositiveな`@method` declaration�
 1. consumerのcanonicalな呼び方は`pkg.file_path c name`のようなfunction-call styleである。`c.file_path name`のようなreceiver method call構文はGomへ追加しない。
 2. `.gomi`のpositiveな`@method` declarationは、従来どおりpackage-level function visibilityとreceiver typeのmethod contractの両方を表す。`//gom:role-method <name> [note]`を付けたdeclarationはmethod contractだけを残し、package-level functionを隠す。declarationがなければconsumerへはどちらも公開しない。
 3. `.gomi`では、abstract typeを`@method` receiverへ使える。これはrepresentationを公開しないまま「implementationはこのreceiverに対応するrecordであり、このmethod契約を持つ」ことを示すinterface contractである。non-genericであること、`Ptr T` receiver、`Result` payload、interface-underlying 1-field recordの実装側制約は従来どおりである。
-4. abstract receiverにmethod contractがある場合、consumer側はそのtypeをmethod-set判定ではconcrete record implementorとして扱う。method contractのないabstract typeは従来どおり表現不明であり、Go interface適合を推測しない。
+4. abstract receiverにmethod contractがある場合、consumer側はそのtypeをGo interface satisfactionではconcrete record implementorとして扱う。ただし`.gomi`のmethod contractはvisible lower boundであり、generated Goのphysical method setがそれだけであることの証拠ではない。private methodは`.gomi`へ出さずにimplementationへ残せるため、type-test impossibility（E0307）のexact oracleには使わない。abstract typeとimported Gom typeはtype-testではunprovenとしてpossible側へ残す。method contractのないabstract typeは従来どおり表現不明であり、Go interface適合を推測しない。
 5. generated Go physical surfaceは変えない。implementationが生成するpackage-level functionとGo method、lowercase verbatim method emit、`internal/` layoutによるGo API隠蔽は別の公開面である。
 6. surface inventoryでは`method_impl` rowの`gomi.function`と`gomi.method_contract`を見て、direct call visibilityとinterface satisfaction用contractを分けてreviewする。
 
@@ -58,7 +58,7 @@ libraryがrepresentation hidingのために`type T`を選ぶのは普通の公�
 
 - `.gomi`のabstract `type T`をreceiverとする`@method` declarationはE0420ではなくなる
 - consumerはpositive declarationを持つmethodを`pkg.name receiver args...`でcross-package callできる
-- positive / role-methodいずれのdeclarationでも、abstract receiverのmethod contractをGo interface satisfactionへ使える
+- positive / role-methodいずれのdeclarationでも、abstract receiverのmethod contractをGo interface satisfactionへ使える。method contractはinterface satisfaction用のlower boundであり、E0307のexact method-set oracleではない
 - receiver method call構文は追加されず、Gom valueに対するselector method callは従来どおりE0502である
 - cross-package callのためだけにwrapperを量産する必要はない。direct callも必要な場合はpositive declaration、method contractだけが必要な場合は`//gom:role-method`を使う
 
@@ -69,5 +69,6 @@ libraryがrepresentation hidingのために`type T`を選ぶのは普通の公�
 - positive declarationでabstract receiverがGo interface boundaryへ渡せる
 - role-method declarationではdirect callがE0201になり、Go interface boundaryには渡せる
 - transparent receiver、lowercase verbatim method、generic receiver、interface-underlying 1-field recordの既存制約が変わらない
+- `.gomi`へ出ないhidden physical methodを持つabstract receiverがtype-test armでE0307にならない
 
 検証結果は[wave122 lane D検証](../sketch/2027-01-02-wave122-lane-d-method-call-surface-verify.md)へ記録する。
