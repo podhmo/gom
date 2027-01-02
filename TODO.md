@@ -24,14 +24,11 @@
 
 ### compiler
 
-- [x] **MIGRATION-DIAGNOSTIC-HINT-1 stdlib label migration前のE0401へcodemod導線を出す**（依存: なし、wave126 lane Aとして採択）: 旧positional callがmigrated stdlib targetのmissing label partial applicationとしてE0401になる形を検出し、diagnostic note / hintへ`gom fix -migration=stdlib-labels FILE|DIR...`を出す。migration tableと診断metadataの重複を避け、一般的なpartial application教師機能や全E0401 rewriteは入れない（[gom#853](https://github.com/podhmo/gom/issues/853)）
-- [x] **EXTERN-AUDIT-USER-INTEGRATION-1 extern callback auditをuser package向けへ統合する**（依存: EXTERN-NOESCAPE-AST-SCANNER-1（完了）、wave126 lane Cとして採択）: repo-internal AST scannerをuser package向けprototypeへ拡張し、`gom extern audit` / `gom check` diagnosticのcommand surface、project-local registry配置、compiler同梱non-retaining helper allow、diagnostic / JSON schemaをdecisionする。multi-GOOS / custom build tag全variant監査、join済みgoroutineのlifetime解析、`result-notaint` value-flow解析は入れない（[prompts](docs/sketch/2027-01-02-wave126-prompts.md)、[open question](docs/open-questions.md)）
 
 ### examples
 
 ### ドキュメント
 
-- [x] **GO-TOOLCHAIN-BUILD-GUIDE-1 compiler build toolchainとconsumer module toolchainの運用ルールをguideへ書く**（依存: なし、wave126 lane Aとして採択）: consumer moduleが選ぶGo toolchain以上でgom自体をbuildする必要があることを`gom-agent-guide`側へ恒久的な運用知識として記録し、export data version mismatch時の確認順を示す（[gom#853](https://github.com/podhmo/gom/issues/853)）
 
 ### 計測
 
