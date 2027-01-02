@@ -57,8 +57,11 @@ This file explains which tool to reach for and where to put it.
    generic records are unsupported, and `@extern` cannot be combined
    with it. Violations are E0420. `@method` on a one-field record
    whose Go emission is a defined type with an interface underlying
-   type is rejected at check time. Use a multi-field record wrapper
-   there.
+   type is rejected at check time. A foreign abstract underlying is
+   rejected too because even the implementation compile cannot prove
+   that the hidden type is not an interface. Use a multi-field record
+   wrapper there — a real second field when one exists, otherwise a
+   documented marker field.
 
 ```gom
 package main

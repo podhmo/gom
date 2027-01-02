@@ -4,7 +4,7 @@
       "kind": "diagnostic",
       "code": "E0420",
       "severity": "error",
-      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface; use a multi-field record wrapper",
       "span": {
         "file": "E0420_method_interface_underlying.gom",
         "start": {
@@ -17,13 +17,19 @@
           "col": 47,
           "offset": 446
         }
+      },
+      "data": {
+        "receiver": "Failure",
+        "underlying": "PlaceOrderError",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
       }
     },
     {
       "kind": "diagnostic",
       "code": "E0420",
       "severity": "error",
-      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface; use a multi-field record wrapper",
       "span": {
         "file": "E0420_method_interface_underlying.gom",
         "start": {
@@ -36,13 +42,19 @@
           "col": 58,
           "offset": 627
         }
+      },
+      "data": {
+        "receiver": "FailureChain",
+        "underlying": "PlaceOrderError",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
       }
     },
     {
       "kind": "diagnostic",
       "code": "E0420",
       "severity": "error",
-      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface; use a multi-field record wrapper",
       "span": {
         "file": "E0420_method_interface_underlying.gom",
         "start": {
@@ -55,13 +67,19 @@
           "col": 52,
           "offset": 796
         }
+      },
+      "data": {
+        "receiver": "ErrorBox",
+        "underlying": "GoError",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
       }
     },
     {
       "kind": "diagnostic",
       "code": "E0420",
       "severity": "error",
-      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface; use a multi-field record wrapper",
       "span": {
         "file": "E0420_method_interface_underlying.gom",
         "start": {
@@ -74,13 +92,19 @@
           "col": 50,
           "offset": 888
         }
+      },
+      "data": {
+        "receiver": "AnyBox",
+        "underlying": "Go.Any",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
       }
     },
     {
       "kind": "diagnostic",
       "code": "E0420",
       "severity": "error",
-      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface; use a multi-field record wrapper",
       "span": {
         "file": "E0420_method_interface_underlying.gom",
         "start": {
@@ -93,13 +117,19 @@
           "col": 60,
           "offset": 1004
         }
+      },
+      "data": {
+        "receiver": "StringerBox",
+        "underlying": "fmt.Stringer",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
       }
     },
     {
       "kind": "diagnostic",
       "code": "E0420",
       "severity": "error",
-      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface; use a multi-field record wrapper",
       "span": {
         "file": "E0420_method_interface_underlying.gom",
         "start": {
@@ -112,6 +142,12 @@
           "col": 56,
           "offset": 1158
         }
+      },
+      "data": {
+        "receiver": "OptionBox",
+        "underlying": "Option Int",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
       }
     }
   ]
