@@ -240,7 +240,7 @@ gom/
 │   ├── treedump/     `gom dump` 各フェーズ IR 表示
 │   ├── surface/      `gom surface` の compiler-owned generated-Go surface inventoryと`gom surface diff`。Core declaration・codegen emit ledger・`.gomi` visibility factをjoinし、`-check-generated`ではin-memory generated Go再解析によるintegration oracleと、method・type/callable shapeを含むexported handwritten additive検出を行う。diffはsnapshot file同士をsemantic owner/name keyで比較し、logical/visibility/physical facetを分けた`gom.surface.diff.v1`を出す
 │   ├── stdlib/       埋め込み .gomi からの組み込みモジュール表配線（gomstd.Apply）＋手書き builtin 表（`Chan`/`Task` — [decision](decisions/2026-11-04-builtin-chan-task-rt.md)）
-│   └── tool/         リポジトリ保守ツール（同期ジェネレータ、tutorialsite 等）
+│   └── tool/         リポジトリ保守ツール（同期ジェネレータ、tutorialsite、raceaudit、extern callback audit 等）
 ├── rt/               生成コードが import するランタイム補助（Tuple、Task、Scope、panic reporting、Shape、アサーション等）。生成コードから import するため `internal/` の外に置く stdlib 非依存の葉パッケージ（Go 標準 `runtime` との衝突を避ける命名）
 ├── spec/             ツールチェーンの暗黙状態機械を写した Quint モデル（`buildcache.qnt`）
 ├── bench/            生成コード対手書き Go のローカル比較ベンチマーク（`scripts/bench-generated.sh` で再生成計測、`scripts/bench-ratio.py` で比率算出。CI 閾値判定なし — [decision](decisions/2026-11-29-generated-code-bench-pairs.md)）
@@ -251,7 +251,7 @@ gom/
 ├── tutorial/         実行可能チュートリアル（§7）。`tutorial/_site/` は非コミット、公開 Pages は main 由来の latest-only 構成（[decision](decisions/2026-12-02-public-docs-latest-only.md)）
 ├── experiments/      設計検証用スクラッチ
 ├── skills/           エージェント向けスキル（gom-agent-guide 等。規範と落とし穴のみ記述し、API 一覧は `gom list` / `gom info` 照会を正とする — [decision](decisions/2026-11-27-agent-skill-tool-inventory.md)）
-├── scripts/          開発用検査スクリプト（check-sumtype / check-staticcheck 等）
+├── scripts/          開発用検査スクリプト（check-sumtype / check-staticcheck / check-race-targets / check-extern-callbacks 等）
 ├── testdata/
 │   ├── spec/         仕様規則別 .gom と期待診断 JSON。パッケージ単位ケースは `<name>/` 配下に裸の side file（expected.json / golden.go / case.json）を置く（[decision](decisions/2026-11-05-gomtest-multifile-cases.md)。スイート直下の裸 side file は load error — [decision](decisions/2026-11-06-spec-suite-root-bare-side-files.md)）
 │   ├── golden/       生成 Go ゴールデン（ディレクトリケースは `<name>/<member>.golden.go` — [decision](decisions/2026-11-06-gomtest-golden-dir-cases.md)）
@@ -379,6 +379,8 @@ default:
 #### 4.7.0 `@extern` 裏付け検証 witness
 
 `@extern fn` および非 embed の `@extern let`（コンパイラ自身が裏付けを生成する `//gom:embed` は対象外）に対し、未使用宣言でも裏付け欠落やシグネチャ乖離を Go コンパイラに検出させるため、本体側出力へ型代入専用の空変数 witness（単相宣言はパッケージスコープの `var _ = ...`、多相宣言は生成ジェネリック関数内の `var _ = ...`）を出力する。witness 型は `fn` では宣言 arity + k ≥ 2 矢印仮引数平坦表現、`let` では正規値表現を用いる（[decision](decisions/2026-11-29-extern-backing-validation-boundary.md)）。
+
+repo-internal CI gateとして、`internal/tool/externaudit`は`//gom:noescape`を持つextern backingのhandwritten Go ASTからcallback retention signalを検出し、`scripts/extern-callback-audit.txt`の`target` / `allow` registryと突合する。これは安全性証明ではなく、directiveをstaleにしうるimplementation diffをreview surfaceへ出すtripwireである（[decision](decisions/2027-01-02-extern-callback-audit-scanner.md)）。
 
 #### 4.7.1 `Scope`
 

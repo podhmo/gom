@@ -1,0 +1,15 @@
+# Reviewed registry for noescape extern backing retention signals.
+# target: every noescape extern backing the AST scanner must cover.
+# allow: a reviewed retention signal whose callee/storage contract is accepted.
+# The scanner fails on unregistered signals, missing targets, and stale entries.
+
+target stdlib/list map 0 Map direct synchronous callback invocation only
+target stdlib/list filter 0 Filter direct synchronous callback invocation only
+target stdlib/list filter_map 0 FilterMap direct synchronous callback invocation only
+target stdlib/list find_map 0 FindMap direct synchronous callback invocation only
+target stdlib/list traverse_result 0 TraverseResult direct synchronous callback invocation only
+target stdlib/list sort_by 0 SortBy comparator closure passed only to reviewed non-retaining helper
+target stdlib/cmp sort_by 0 SortBy comparator closure passed only to reviewed non-retaining helper
+
+allow stdlib/list sort_by 0 closure-pass slices.SortFunc slices.SortFunc uses the comparator synchronously and does not retain it
+allow stdlib/cmp sort_by 0 closure-pass slices.SortFunc slices.SortFunc uses the comparator synchronously and does not retain it

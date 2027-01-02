@@ -188,6 +188,13 @@ jobs:
         if: steps.changes.outputs.docs_only != 'true'
         run: sh scripts/check-race-targets.sh
 
+      # Keep noescape extern backing metadata tied to reviewed handwritten Go
+      # retention signals: adding or removing a signal without updating the
+      # registry fails here.
+      - name: extern callback audit registry (AST)
+        if: steps.changes.outputs.docs_only != 'true'
+        run: sh scripts/check-extern-callbacks.sh
+
       - name: save build cache
         if: (github.event_name == 'push' || steps.go.outputs.matched == '') && steps.changes.outputs.docs_only != 'true' && steps.go.outputs.hit != 'true'
         uses: actions/cache/save@v6
