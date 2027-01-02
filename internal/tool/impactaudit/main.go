@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -25,6 +26,7 @@ type config struct {
 	targetDir    string
 	hypothetical string
 	consumers    []string
+	scanRoot     string
 }
 
 type targetReport struct {
@@ -38,11 +40,19 @@ type hypotheticalReport struct {
 	Status string `json:"status"`
 }
 
+type skippedPackageReport struct {
+	Package string `json:"package"`
+	Dir     string `json:"dir"`
+	Reason  string `json:"reason"`
+}
+
 type scopeReport struct {
-	Kind              string   `json:"kind"`
-	Inputs            []string `json:"inputs"`
-	Packages          []string `json:"packages"`
-	ExternalConsumers string   `json:"external_consumers"`
+	Kind              string                 `json:"kind"`
+	Inputs            []string               `json:"inputs"`
+	ScanRoot          string                 `json:"scan_root,omitempty"`
+	Packages          []string               `json:"packages"`
+	SkippedPackages   []skippedPackageReport `json:"skipped_packages,omitempty"`
+	ExternalConsumers string                 `json:"external_consumers"`
 }
 
 type summaryReport struct {
@@ -101,15 +111,16 @@ type targetMeta struct {
 }
 
 func main() {
-	target := flag.String("target", "", "target Gom package import path")
+	target := flag.String("target", "", "target Gom package import path (inferred from -target-dir when possible)")
 	targetDir := flag.String("target-dir", "", "directory containing the target package's baseline .gomi")
 	hypothetical := flag.String("hypothetical", "", "edited hypothetical .gomi file")
+	scanRoot := flag.String("scan-root", "", "single-module root scanned for direct target consumers")
 	flag.Parse()
-	if *target == "" || *targetDir == "" || *hypothetical == "" || flag.NArg() == 0 {
-		fmt.Fprintln(os.Stderr, "usage: impactaudit -target IMPORTPATH -target-dir DIR -hypothetical FILE consumer FILE|DIR [...]")
+	if *hypothetical == "" || (*scanRoot == "" && flag.NArg() == 0) || (*scanRoot != "" && flag.NArg() != 0) {
+		fmt.Fprintln(os.Stderr, "usage: impactaudit -hypothetical FILE [-target IMPORTPATH] [-target-dir DIR] (consumer FILE|DIR [...] | -scan-root DIR)")
 		os.Exit(2)
 	}
-	rep, err := analyze(config{target: *target, targetDir: *targetDir, hypothetical: *hypothetical, consumers: flag.Args()})
+	rep, err := analyze(config{target: *target, targetDir: *targetDir, hypothetical: *hypothetical, consumers: flag.Args(), scanRoot: *scanRoot})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "impactaudit:", err)
 		os.Exit(2)
@@ -123,14 +134,9 @@ func main() {
 }
 
 func analyze(cfg config) (report, error) {
-	target := gomimport.CanonicalPath(cfg.target)
-	targetDir, err := filepath.Abs(cfg.targetDir)
+	target, targetDir, err := resolveTarget(cfg)
 	if err != nil {
 		return report{}, err
-	}
-	targetDir = filepath.Clean(targetDir)
-	if got, ok := importPathOfDir(targetDir); ok && got != target {
-		return report{}, fmt.Errorf("target %q does not match %s import path %q", target, targetDir, got)
 	}
 	ifacePath, ifaceSrc, err := readOneInterface(targetDir)
 	if err != nil {
@@ -144,9 +150,25 @@ func analyze(cfg config) (report, error) {
 	if err != nil {
 		return report{}, err
 	}
-	pkgs, err := loadConsumers(cfg.consumers)
-	if err != nil {
-		return report{}, err
+	var pkgs []consumerPackage
+	var skipped []skippedPackageReport
+	scanRoot := ""
+	if cfg.scanRoot != "" {
+		if len(cfg.consumers) != 0 {
+			return report{}, fmt.Errorf("consumer FILE/DIR inputs cannot be combined with -scan-root")
+		}
+		pkgs, skipped, scanRoot, err = discoverConsumers(cfg.scanRoot, target, targetDir)
+		if err != nil {
+			return report{}, err
+		}
+	} else {
+		if len(cfg.consumers) == 0 {
+			return report{}, fmt.Errorf("consumer FILE/DIR input or -scan-root is required")
+		}
+		pkgs, err = loadConsumers(cfg.consumers)
+		if err != nil {
+			return report{}, err
+		}
 	}
 
 	resolverSrcs := map[string][]byte{cfg.hypothetical: hypoSrc, ifacePath: ifaceSrc}
@@ -157,6 +179,25 @@ func analyze(cfg config) (report, error) {
 	}
 	resolver := fallbackResolver(resolverSrcs)
 
+	scope := scopeReport{
+		Kind:              "explicit",
+		Inputs:            append([]string{}, cfg.consumers...),
+		Packages:          []string{},
+		ExternalConsumers: "unknown",
+	}
+	limitations := []string{
+		"unchanged means no new type errors in the observed scope, not a compatibility proof",
+		"external consumers, handwritten Go consumers, runtime behavior, and complete interface-satisfaction classification are outside this report",
+	}
+	if scanRoot != "" {
+		scope.Kind = "scan-root"
+		scope.Inputs = []string{cfg.scanRoot}
+		scope.ScanRoot = scanRoot
+		scope.SkippedPackages = skipped
+		limitations = append(limitations,
+			"scan-root discovery is limited to one Go module; nested modules, vendor trees, and go.work siblings are outside the observed scope",
+			"scan-root discovery does not classify test-only consumers separately")
+	}
 	rep := report{
 		Schema: "gom.impact.v1",
 		Target: targetReport{Package: target, Dir: targetDir, Interface: ifacePath},
@@ -164,16 +205,9 @@ func analyze(cfg config) (report, error) {
 			Path:   cfg.hypothetical,
 			Status: "valid",
 		},
-		Scope: scopeReport{
-			Kind:              "explicit",
-			Inputs:            append([]string{}, cfg.consumers...),
-			ExternalConsumers: "unknown",
-		},
-		Findings: []findingReport{},
-		Limitations: []string{
-			"unchanged means no new type errors in the observed scope, not a compatibility proof",
-			"external consumers, handwritten Go consumers, runtime behavior, and complete interface-satisfaction classification are outside this report",
-		},
+		Scope:       scope,
+		Findings:    []findingReport{},
+		Limitations: limitations,
 	}
 	for _, pkg := range pkgs {
 		rep.Scope.Packages = append(rep.Scope.Packages, pkg.path)
@@ -223,6 +257,188 @@ func analyze(cfg config) (report, error) {
 		}
 	}
 	return rep, nil
+}
+
+func resolveTarget(cfg config) (string, string, error) {
+	target := gomimport.CanonicalPath(cfg.target)
+	targetDir := cfg.targetDir
+	if targetDir == "" && cfg.scanRoot != "" && target != "" {
+		if dir, ok := inferTargetDirFromScanRoot(cfg.scanRoot, target); ok {
+			targetDir = dir
+		}
+	}
+	if targetDir == "" && target == "" && cfg.scanRoot != "" {
+		if dir, ok := inferTargetDirFromHypotheticalBasename(cfg.scanRoot, cfg.hypothetical); ok {
+			targetDir = dir
+		}
+	}
+	if targetDir == "" {
+		return "", "", fmt.Errorf("target directory cannot be inferred; pass -target-dir, pass -target with -scan-root in the target's module, or use a hypothetical .gomi basename that is unique in the scan root")
+	}
+	abs, err := filepath.Abs(targetDir)
+	if err != nil {
+		return "", "", err
+	}
+	targetDir = filepath.Clean(abs)
+	if target == "" {
+		got, ok := importPathOfDir(targetDir)
+		if !ok {
+			return "", "", fmt.Errorf("target import path cannot be inferred from %s; pass -target and -target-dir explicitly", targetDir)
+		}
+		target = got
+	}
+	if got, ok := importPathOfDir(targetDir); ok && got != target {
+		return "", "", fmt.Errorf("target %q does not match %s import path %q", target, targetDir, got)
+	}
+	return target, targetDir, nil
+}
+
+func inferTargetDirFromHypotheticalBasename(scanRoot, hypothetical string) (string, bool) {
+	base := filepath.Base(hypothetical)
+	if base == "." || !strings.HasSuffix(base, ".gomi") {
+		return "", false
+	}
+	hypoAbs, err := filepath.Abs(hypothetical)
+	if err != nil {
+		return "", false
+	}
+	hypoAbs = filepath.Clean(hypoAbs)
+	root, err := filepath.Abs(scanRoot)
+	if err != nil {
+		return "", false
+	}
+	_, modDir, ok := moduleOf(root)
+	if !ok {
+		return "", false
+	}
+	var matches []string
+	walkErr := filepath.WalkDir(filepath.Clean(root), func(path string, ent fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if ent.IsDir() {
+			if filepath.Clean(path) != filepath.Clean(root) {
+				name := ent.Name()
+				if name == "vendor" || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") {
+					return filepath.SkipDir
+				}
+			}
+			if filepath.Clean(path) != filepath.Clean(modDir) {
+				if _, err := os.Stat(filepath.Join(path, "go.mod")); err == nil {
+					return filepath.SkipDir
+				}
+			}
+			return nil
+		}
+		if ent.Name() == base && filepath.Clean(path) != hypoAbs {
+			matches = append(matches, filepath.Dir(path))
+		}
+		return nil
+	})
+	if walkErr != nil || len(matches) != 1 {
+		return "", false
+	}
+	return filepath.Clean(matches[0]), true
+}
+
+func inferTargetDirFromScanRoot(scanRoot, target string) (string, bool) {
+	modPath, modDir, ok := moduleOf(scanRoot)
+	if !ok {
+		return "", false
+	}
+	if target != modPath && !strings.HasPrefix(target, modPath+"/") {
+		return "", false
+	}
+	rel := strings.TrimPrefix(target, modPath)
+	rel = strings.TrimPrefix(rel, "/")
+	candidate := modDir
+	if rel != "" {
+		candidate = filepath.Join(modDir, filepath.FromSlash(rel))
+	}
+	st, err := os.Stat(candidate)
+	if err != nil || !st.IsDir() {
+		return "", false
+	}
+	return filepath.Clean(candidate), true
+}
+
+func discoverConsumers(scanRoot, target, targetDir string) ([]consumerPackage, []skippedPackageReport, string, error) {
+	abs, err := filepath.Abs(scanRoot)
+	if err != nil {
+		return nil, nil, "", err
+	}
+	root := filepath.Clean(abs)
+	st, err := os.Stat(root)
+	if err != nil {
+		return nil, nil, "", err
+	}
+	if !st.IsDir() {
+		return nil, nil, "", fmt.Errorf("scan root %s is not a directory", root)
+	}
+	_, modDir, ok := moduleOf(root)
+	if !ok {
+		return nil, nil, "", fmt.Errorf("scan root %s is not inside a single Go module", root)
+	}
+	dirs := map[string]bool{}
+	walkErr := filepath.WalkDir(root, func(path string, ent fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if ent.IsDir() {
+			if path != root {
+				name := ent.Name()
+				if name == "vendor" || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") {
+					return filepath.SkipDir
+				}
+			}
+			if filepath.Clean(path) != filepath.Clean(modDir) {
+				if _, err := os.Stat(filepath.Join(path, "go.mod")); err == nil {
+					return fmt.Errorf("scan root %s is limited to a single module: nested module %s", root, path)
+				} else if !os.IsNotExist(err) {
+					return err
+				}
+			}
+			return nil
+		}
+		if strings.HasSuffix(ent.Name(), ".gom") {
+			dirs[filepath.Dir(path)] = true
+		}
+		return nil
+	})
+	if walkErr != nil {
+		return nil, nil, "", walkErr
+	}
+	ordered := make([]string, 0, len(dirs))
+	for dir := range dirs {
+		ordered = append(ordered, dir)
+	}
+	sort.Strings(ordered)
+	var pkgs []consumerPackage
+	var skipped []skippedPackageReport
+	for _, dir := range ordered {
+		if filepath.Clean(dir) == filepath.Clean(targetDir) {
+			continue
+		}
+		one, err := loadConsumers([]string{dir})
+		if err != nil {
+			return nil, nil, "", err
+		}
+		pkg := one[0]
+		direct := false
+		for _, bindings := range pkg.imports {
+			for _, path := range bindings {
+				if path == target {
+					direct = true
+				}
+			}
+		}
+		if direct {
+			pkgs = append(pkgs, pkg)
+		} else {
+			skipped = append(skipped, skippedPackageReport{Package: pkg.path, Dir: pkg.dir, Reason: "no-direct-target-import"})
+		}
+	}
+	return pkgs, skipped, root, nil
 }
 
 type gomiOverlay struct {
@@ -417,8 +633,8 @@ func loadConsumers(inputs []string) ([]consumerPackage, error) {
 
 func scanImportBindings(src []byte, path string) map[string]string {
 	out := map[string]string{}
-	f, diags := syntax.Parse(src, path)
-	if f == nil || diags.HasError() {
+	f, _ := syntax.Parse(src, path)
+	if f == nil {
 		return out
 	}
 	for _, decl := range f.Decls {
