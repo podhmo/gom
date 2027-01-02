@@ -53,3 +53,5 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
+
+- [ ] **GOMETHOD-POINTER-UNDERLYING-1 `@method` receiverのpointer underlyingを前段診断へ寄せる**（依存: なし）: `type P = { x: Ptr Int }`のような1フィールドrecordは`type p *int64`にemitされ、`@method`を付けるとGoの`invalid receiver type`になる。interface-underlying caseと同様にE0420で弾き、必要ならmulti-field record wrapper workaroundを示す（[implementation gap](docs/implementation-gaps.md)、[wave122 round](docs/sketch/2027-01-02-wave122-round.md)）
