@@ -333,6 +333,14 @@
 
 - [x] `gom run`のfile inputとlink unitのずれ — **決着**: file inputはrun packageの1 member指定とし、compile unitをdirect `.gom` siblingへ補完してdirectory link unitへ揃える。Go-style file-list linkは採らず、独立probeは別directoryへ置く。`helper.gom`指定でも同じpackageの`fn main`を実行する（wave121 lane B、[decision](decisions/2027-01-02-gom-run-file-input-package-unit.md)、[検証](sketch/2027-01-02-wave121-lane-b-gom-run-file-input-verify.md)）
 
+### Go 相互運用 / generated Go API
+
+- [x] extern callback auditのuser-facing統合 — wave126 lane Cで`gom extern audit`、project-local `extern-callback-audit.txt`、`gom.externaudit.v1`、compiler同梱`slices.SortFunc` allowを決定・実装した（[decision](decisions/2027-01-02-extern-audit-user-integration.md)、[検証](sketch/2027-01-02-wave126-lane-c-extern-audit-verify.md)）
+
+### ツール
+
+- [x] import解決の致命的失敗後のdiagnostic cascade整理 — wave126 lane Bのauditで、file-wide suppressionを避けてimport-unavailable provenanceでsignature依存のE0407 / E0510だけを抑制し、import diagnosticへ`dependent_inference="unavailable"`とnoteを付けるdecision候補を得た。summaryはemit済み診断の集計に留める（[audit](sketch/2027-01-02-wave126-lane-b-import-cascade-audit.md)、[gom#853](https://github.com/podhmo/gom/issues/853)）
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject
