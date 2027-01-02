@@ -22,6 +22,7 @@
 
 ### ツール
 
+- [ ] import解決の致命的失敗後のdiagnostic cascade整理 — export data version mismatchのようなimport解決失敗があると、後続のE0407 / E0510が大量に出てroot causeを埋めうる。後続type inference errorを抑制するか、診断summaryでroot causeを強調するか、両方をどの単位で行うかは未決（[gom#853](https://github.com/podhmo/gom/issues/853)）
 - `gom fmt` 成功 summary の attribution / quiet 方針 — machine-readable summary に command / phase を含めるか、`fmt` 成功時を消せる `-q` を付けるか、text format の成功表現を変えるかは未決。chained command で fmt 成功と後続 error が混ざる観測あり（[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - `gom --version` alias — `gom version`は追加済みだが、Goツール慣習に合わせて`--version` flag aliasを持つか、help divergenceを避けてsubcommandだけにするかは未決。必要ならhelp/spec/testを同時に決める（[version bootstrap検証](sketch/2026-12-16-wave101-lane-c-version-bootstrap-verify.md)）
 

@@ -24,14 +24,13 @@
 
 ### compiler
 
-- [x] **GOSURFACE-HANDWRITTEN-CAPTURE-1 handwritten additive surface captureをprototype実装する**（依存: なし、wave125 lane Aとして採択）: ASTベースでexported handwritten methodとreceiver owner join、exported type/callable shapeを`gom surface` inventoryへ追加し、method追加、receiver owner誤り、exported function arity変更、exported record field変更が`gom surface diff -include-handwritten`へ出ることをcontrolled fixtureで確認する。unexported wholesale scan、全build configuration網羅、Go type checker完全移行、handwritten-only Go package対応は入れない（[prompts](docs/sketch/2027-01-02-wave125-prompts.md)、[open question](docs/open-questions.md)）
-- [x] **EXTERN-NOESCAPE-AST-SCANNER-1 extern callback metadataのAST scannerをprototype実装する**（依存: なし、wave125 lane Bとして採択）: `noescape` directiveを持つextern backingのhandwritten Go implementationへretention signal scannerをrepo-internal toolとして追加し、stdlib現行externへの適用結果とfalse positive境界を記録する。`-gcflags=-m`のtext解析、whole-program escape analysis、Go generalityのownership解析、`result-notaint` value-flow解析は入れない（[prompts](docs/sketch/2027-01-02-wave125-prompts.md)、[open question](docs/open-questions.md)）
-- [x] **IMPACT-ANALYSIS-PROTOTYPE-1 impact analysisのread-only prototypeを実装する**（依存: なし、wave125 lane Cとして採択）: 編集済みのhypothetical `.gomi` fileとconsumer FILE / DIRを明示入力に、baseline / hypotheticalをfresh loaderでcompileし、新規または悪化したdiagnosticだけをJSON reportへ出す。mutated interface validityとconsumer findingsを分け、E0201分類ではconsumer fileのimport binding表で`data.in`をtarget import pathへ解決する。mutation DSL、workspace scan、外部consumer保証は入れない（[prompts](docs/sketch/2027-01-02-wave125-prompts.md)、[open question](docs/open-questions.md)）
+- [ ] **MIGRATION-DIAGNOSTIC-HINT-1 stdlib label migration前のE0401へcodemod導線を出す**（依存: なし）: 旧positional callがmigrated stdlib targetのmissing label partial applicationとしてE0401になる形を検出し、diagnostic note / hintへ`gom fix -migration=stdlib-labels FILE|DIR...`を出す。migration tableと診断metadataの重複を避け、一般的なpartial application教師機能や全E0401 rewriteは入れない（[gom#853](https://github.com/podhmo/gom/issues/853)）
 
 ### examples
 
 ### ドキュメント
 
+- [ ] **GO-TOOLCHAIN-BUILD-GUIDE-1 compiler build toolchainとconsumer module toolchainの運用ルールをguideへ書く**（依存: なし）: consumer moduleが選ぶGo toolchain以上でgom自体をbuildする必要があることを`gom-agent-guide`側へ恒久的な運用知識として記録し、export data version mismatch時の確認順を示す（[gom#853](https://github.com/podhmo/gom/issues/853)）
 
 ### 計測
 
