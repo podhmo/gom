@@ -491,6 +491,7 @@
 | [gom-method-cross-package-call-surface](2027-01-02-gom-method-cross-package-call-surface.md) | cross-packageの`@method` call surfaceは`.gomi`のpositive declarationとする | 採用（wave122 lane D prototype、[検証](../sketch/2027-01-02-wave122-lane-d-method-call-surface-verify.md)） |
 | [gom-method-pointer-underlying](2027-01-02-gom-method-pointer-underlying.md) | `@method` receiverのpointer underlyingはE0420で前段診断する | 採用（wave123 lane B。検証: [lane B検証](../sketch/2027-01-02-wave123-lane-b-pointer-underlying-verify.md)） |
 | [gom-run-file-input-package-unit](2027-01-02-gom-run-file-input-package-unit.md) | `gom run`のfile inputはrun package member指定でありcompile unitはpackage directory | 採用（wave121 lane B prototype、[検証](../sketch/2027-01-02-wave121-lane-b-gom-run-file-input-verify.md)） |
+| [gomi-diff-noise-positive-only](2027-01-02-gomi-diff-noise-positive-only.md) | `.gomi` diff noiseはpositive-only regenerationで分離済みとする | 採用（wave123 lane C audit、[検証](../sketch/2027-01-02-wave123-lane-c-gomi-noise-audit.md)） |
 | [gomi-legacy-directive-retire](2027-01-02-gomi-legacy-directive-retire.md) | legacy `.gomi` directive `abstract` / `private` を retired tombstone として drop する | 採用（wave123 lane A。検証: [lane A検証](../sketch/2027-01-02-wave123-lane-a-directive-retire-verify.md)） |
 | [onefield-method-receiver-representation](2027-01-02-onefield-method-receiver-representation.md) | 1フィールドrecordの`@method` receiver表現は現行制約を維持する | 採用（wave122 lane E prototype、[検証](../sketch/2027-01-02-wave122-lane-e-onefield-method-receiver-verify.md)） |
 <!-- END GENERATED -->
