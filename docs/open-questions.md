@@ -26,7 +26,7 @@
 - `gom --version` alias — `gom version`は追加済みだが、Goツール慣習に合わせて`--version` flag aliasを持つか、help divergenceを避けてsubcommandだけにするかは未決。必要ならhelp/spec/testを同時に決める（[version bootstrap検証](sketch/2026-12-16-wave101-lane-c-version-bootstrap-verify.md)）
 
 - 非公開化・抽象化の影響検査（impact analysis） — 仮の `.gomi` で consumer を再型検査し、「`normalize` を隠したら / `Config` を abstract にしたら、どの consumer のどの式が壊れるか」を調べる機能。reverse-reference の文字列検索より abstract 化の影響（field access・record construction）まで取れるが、見えるのは workspace 内の既知 consumer に限られる。module proxy 経由の外部 consumer は原理的に未知。wave124 lane Cとして採択（[gom#734](https://github.com/podhmo/gom/issues/734)、[prompts](sketch/2027-01-02-wave124-prompts.md)、[visibility exploration](sketch/ja/2026-12-17-absence-private-sufficiency.md)）
-- handwritten additive surfaceのcoverage — 現行の`origin=handwritten`検出はexported package-level type / function / variable / constantだけで、handwritten method、unexported symbol、build-tag評価、signature/ownerの型情報joinを対象外にしている。shim/facade reviewに十分か、どのcoverageを追加すべきかは未決。wave124 lane Aとして採択（[prompts](sketch/2027-01-02-wave124-prompts.md)、[検証](sketch/2026-12-30-wave115-lane-b-reparse-oracle-verify.md)）
+- handwritten additive surfaceのcoverage — 現行の`origin=handwritten`検出はexported package-level type / function / variable / constantだけで、handwritten method、unexported symbol、build-tag評価、signature/ownerの型情報joinを対象外にしている。wave124 lane A auditでは、handwritten exported methodとexported type/callable shape captureに価値があり、unexported wholesale追加は不採用寄り、build tagはcurrent-context filteringに限定、handwritten-only Go packageは別scopeと整理した。実装範囲とschema表現は未決（[prompts](sketch/2027-01-02-wave124-prompts.md)、[wave124 lane A audit](sketch/2027-01-02-wave124-lane-a-handwritten-surface-audit.md)、[検証](sketch/2026-12-30-wave115-lane-b-reparse-oracle-verify.md)）
 
 ### 開発基盤（CI / テスト）
 
