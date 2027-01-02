@@ -18,15 +18,15 @@
 
 - imported Go alias emission spellingのglobal discovery — compile unitがimportするaliasについては、type handle作成後でもsession snapshotからemission spellingを解決できる。一方でcompile unitがimportしないaliasを、同じmodule/session内の他package importやdependency metadataから発見するかは未決。global scanの成本とimport順非依存性のどちらを取るかは需要を見て決める（[decision](decisions/2026-12-30-go-alias-spelling-late-resolution.md)、[検証](sketch/2026-12-30-wave111-lane-b-alias-determinism-verify.md)）
 - 既存 Go 公開 API compatibility の escape hatch — Go interface 宣言、variadic constructor、zero-arg function、package-level multi-return、mixed initialism / unexported field naming を個別に opt-in できるようにするか、移行時の互換需要と言語複雑性のどちらを優先するかは未決。採否判断材料は evidence matrix 化済み（[gom#672](https://github.com/podhmo/gom/issues/672)、[evidence matrix](sketch/2026-12-16-wave101-lane-h-go-interop-evidence-matrix.md)）
-- extern高階関数の`noescape` / `result-notaint` stale検出 — handwritten Go implementationが将来callbackを保持する形へ変わっても、`.gomi` directiveはstaleなままimport側のescape判定へ効く。Go implementationの自動検査をどこまで可能にするか、人間レビュー契約のままにするかは未決（[検証](sketch/2026-12-31-wave116-lane-e-stdlib-noescape-verify.md)）
+- extern高階関数の`noescape` / `result-notaint` stale検出 — handwritten Go implementationが将来callbackを保持する形へ変わっても、`.gomi` directiveはstaleなままimport側のescape判定へ効く。Go implementationの自動検査をどこまで可能にするか、人間レビュー契約のままにするかは未決。wave124 lane Bとして採択（[prompts](sketch/2027-01-02-wave124-prompts.md)、[検証](sketch/2026-12-31-wave116-lane-e-stdlib-noescape-verify.md)）
 
 ### ツール
 
 - `gom fmt` 成功 summary の attribution / quiet 方針 — machine-readable summary に command / phase を含めるか、`fmt` 成功時を消せる `-q` を付けるか、text format の成功表現を変えるかは未決。chained command で fmt 成功と後続 error が混ざる観測あり（[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - `gom --version` alias — `gom version`は追加済みだが、Goツール慣習に合わせて`--version` flag aliasを持つか、help divergenceを避けてsubcommandだけにするかは未決。必要ならhelp/spec/testを同時に決める（[version bootstrap検証](sketch/2026-12-16-wave101-lane-c-version-bootstrap-verify.md)）
 
-- 非公開化・抽象化の影響検査（impact analysis） — 仮の `.gomi` で consumer を再型検査し、「`normalize` を隠したら / `Config` を abstract にしたら、どの consumer のどの式が壊れるか」を調べる機能。reverse-reference の文字列検索より abstract 化の影響（field access・record construction）まで取れるが、見えるのは workspace 内の既知 consumer に限られる。module proxy 経由の外部 consumer は原理的に未知（[gom#734](https://github.com/podhmo/gom/issues/734)、[visibility exploration](sketch/ja/2026-12-17-absence-private-sufficiency.md)）
-- handwritten additive surfaceのcoverage — 現行の`origin=handwritten`検出はexported package-level type / function / variable / constantだけで、handwritten method、unexported symbol、build-tag評価、signature/ownerの型情報joinを対象外にしている。shim/facade reviewに十分か、どのcoverageを追加すべきかは未決（[検証](sketch/2026-12-30-wave115-lane-b-reparse-oracle-verify.md)）
+- 非公開化・抽象化の影響検査（impact analysis） — 仮の `.gomi` で consumer を再型検査し、「`normalize` を隠したら / `Config` を abstract にしたら、どの consumer のどの式が壊れるか」を調べる機能。reverse-reference の文字列検索より abstract 化の影響（field access・record construction）まで取れるが、見えるのは workspace 内の既知 consumer に限られる。module proxy 経由の外部 consumer は原理的に未知。wave124 lane Cとして採択（[gom#734](https://github.com/podhmo/gom/issues/734)、[prompts](sketch/2027-01-02-wave124-prompts.md)、[visibility exploration](sketch/ja/2026-12-17-absence-private-sufficiency.md)）
+- handwritten additive surfaceのcoverage — 現行の`origin=handwritten`検出はexported package-level type / function / variable / constantだけで、handwritten method、unexported symbol、build-tag評価、signature/ownerの型情報joinを対象外にしている。shim/facade reviewに十分か、どのcoverageを追加すべきかは未決。wave124 lane Aとして採択（[prompts](sketch/2027-01-02-wave124-prompts.md)、[検証](sketch/2026-12-30-wave115-lane-b-reparse-oracle-verify.md)）
 
 ### 開発基盤（CI / テスト）
 
