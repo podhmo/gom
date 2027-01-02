@@ -24,6 +24,9 @@
 
 ### compiler
 
+- [ ] **IMPACT-MUTATION-DSL-1 impact mutation DSLを実装する**（依存: IMPACT-SCAN-ROOT-DISCOVERY-1（完了）、wave128 lane Aとして採択）: baseline `.gomi` ASTから`-hide` / `-abstract`でhypothetical bytesを生成し、type / fn / let dependency scanとinvalid interface reportを入れる。constructor / record field individual hide、transparent alias abstract化、multi-binding let部分削除、hand-edited hypothetical合成、dependency closure自動連鎖は入れない（[wave128 prompts](docs/sketch/2027-01-02-wave128-prompts.md)、[wave127 lane C audit](docs/sketch/2027-01-02-wave127-lane-c-impact-mutation-audit.md)）
+- [ ] **IMPACT-BATCH-SIMULATION-1 impact batch simulationを実装する**（依存: IMPACT-MUTATION-DSL-1、wave128 lane Bとして採択）: baseline `.gomi` ASTからcandidateを列挙し、1候補ずつbaselineへ戻してsimulationし、`gom.impact.batch.v1` reportへcandidate status / interface dependents / nested `gom.impact.v1` / batch summaryを出す。`gom surface`をcandidate primary sourceにせず、並列化、artifact directory管理、最終公開面の自動選択は入れない（[wave128 prompts](docs/sketch/2027-01-02-wave128-prompts.md)、[wave127 lane C audit](docs/sketch/2027-01-02-wave127-lane-c-impact-mutation-audit.md)）
+
 
 ### examples
 
