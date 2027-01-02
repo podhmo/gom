@@ -265,4 +265,7 @@ is missing from `require`/`replace`/workspace `use`;
 `no_go_module` means the project needs `gom init` at the intended module
 root. The raw loader or toolchain error remains in `reason` /
 `underlying_error`; do not treat the classification as a dependency
-resolution change.
+resolution change. When the member table cannot be loaded, E0203 also
+carries `dependent_inference = "unavailable"`; signature-dependent
+E0407/E0510 fallout is suppressed, while independent errors still need
+attention after the import is fixed.
