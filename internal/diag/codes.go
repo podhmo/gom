@@ -484,6 +484,16 @@ text as "underlying_error" with the module context above. Only pkgbits'
 exact too-new-version panic shape is recovered this way; other importer
 panics remain internal compiler failures.
 
+Every failure that leaves the imported package's member table
+unavailable also carries data "dependent_inference": "unavailable" and a
+note directing the reader to fix the import before downstream type
+errors. Type inference depending on those missing member signatures is
+staged behind the import diagnostic, so E0407/E0510 caused only by that
+absence are suppressed. Hole/spread placement errors that depend on the
+missing callee's kind or variadic shape (E0504/E0505) are likewise
+staged; independent E0201/E0401 and conversion errors whose types are
+already determined still report normally.
+
 For an unresolved plain "import" of a Gom package, the diagnostic uses
 loader-specific classes instead: "missing_gomi" and "unreadable_gomi"
 when the package directory/interface file is the problem,
@@ -1476,7 +1486,10 @@ detects the re-entry and reports the same path. A .gomi edge that
 closes toward a package whose load is not in progress is not a
 cycle — interface imports never become generated Go imports. Break
 the loop by moving the shared declarations into a third package
-both sides import.`,
+both sides import. Because neither member table can be ordered for
+loading, the diagnostic carries data "dependent_inference": "unavailable"
+and downstream signature-dependent inference errors are staged behind the
+cycle in the same way as an unresolved import.`,
 		Example: `// a/a.gom: import "example.com/m/b"
 // b/b.gom: import "example.com/m/a"
 // import cycle: example.com/m/a -> example.com/m/b -> example.com/m/a`,
