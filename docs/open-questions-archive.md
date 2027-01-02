@@ -24,6 +24,9 @@
 
 ### Go 相互運用 / generated Go API
 
+- [x] `@method` 操作の cross-package Gom call — **決着**: cross-package call surfaceは`.gomi`のpositive `@method` declarationが公開するordinary package-level functionとし、receiver method call構文と自動公開は導入しない。abstract receiverをmethod contractへ載せ、method contractはGo interface satisfaction用のvisible lower boundとして使い、type-test exact oracleへは使わない（wave122 lane D、[decision](decisions/2027-01-02-gom-method-cross-package-call-surface.md)、[検証](sketch/2027-01-02-wave122-lane-d-method-call-surface-verify.md)）
+- [x] 1 フィールド record の `@method` receiver 表現 — **決着**: interface underlyingへ潰れる1フィールドrecordの`@method` receiver制約をrepresentation契約として維持し、wrapper化は採用しない。canonical workaroundはmulti-field record wrapper。foreign abstract underlyingはimplementation compileでもrepresentationを証明できないためconservativeにE0420へ寄せる（wave122 lane E、[decision](decisions/2027-01-02-onefield-method-receiver-representation.md)、[検証](sketch/2027-01-02-wave122-lane-e-onefield-method-receiver-verify.md)）
+
 - [x] fd / narrow unsigned integer bridgeの公開面 — **決着**: fd取得だけを`os.File.Fd` exact shapeへ限定し、Gom view `Int` / compiler-internal raw `Go.Uintptr`のnarrow bridgeとして公開する。general `uintptr` / `uint32`公開、file-mode bridge、unsafe相当はscope外（wave120 lane B、[decision](decisions/2027-01-01-fd-narrow-bridge.md)、[検証](sketch/2027-01-01-wave120-lane-b-fd-narrow-bridge-verify.md)）
 
 - [x] type parameterを含むunion constraint — **決着**: exact termかつslice/pointer/non-variadic func/instantiated named type/generic aliasの組み合わせに限り、type argument確定後のconstraint代入検査を採用。go/typesで再構成できる引数は出力Go型identity、Gom宣言型を含む引数は同一Gom型のみを認めるsoundなfallbackで判定し、`List`はnamed `list.List`として匿名`[]T` exact termへ適合させない。近似項、map/chan/array/struct/interface内のtype parameter、variadic/generic func、自己参照、交叉、type set評価全般は非公開のまま（wave108 lane A、[decision](decisions/2026-12-29-go-typeparam-union-constraint.md)、[検証](sketch/2026-12-29-wave108-lane-a-typeparam-union-verify.md)）
