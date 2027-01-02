@@ -24,7 +24,6 @@
 
 ### compiler
 
-- [x] **GOMI-LEGACY-DIRECTIVE-RETIRE-1 legacy `.gomi` directive `abstract` / `private`をretireする**（依存: なし、wave123 lane Aとして採択）: wave121 lane C auditのdecision草案を採用し、active reader / regeneration carry / migration helperを撤去し、`abstract` / `private` headはretired tombstoneとしてdropする。bare `type T`、positive-only absence、hidden type参照検査は変えない（[prompts](docs/sketch/2027-01-02-wave123-prompts.md)、[implementation gap](docs/implementation-gaps.md)）
 
 ### examples
 
@@ -52,5 +51,3 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
-
-- [x] **GOMETHOD-POINTER-UNDERLYING-1 `@method` receiverのpointer underlyingを前段診断へ寄せる**（依存: なし、wave123 lane Bとして採択）: `type P = { x: Ptr Int }`のような1フィールドrecordは`type p *int64`にemitされ、`@method`を付けるとGoの`invalid receiver type`になる。interface-underlying caseと同様にE0420で弾き、必要ならmulti-field record wrapper workaroundを示す（[implementation gap](docs/implementation-gaps.md)、[wave122 round](docs/sketch/2027-01-02-wave122-round.md)）
