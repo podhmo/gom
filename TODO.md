@@ -24,7 +24,8 @@
 
 ### compiler
 
-- [x] **GOMRUN-FILE-INPUT-1 `gom run`のfile input / probe UXをdecisionする**（依存: なし、wave121 lane Bとして採択）: compile対象fileとgenerated `.go`をsource隣へ書いてdirectory全体をlinkするunitのずれについて、directory-firstのdocs/診断で済ませるか、file inputをsibling expansionまたはrejectへ寄せるか、file-list linkを別途設計するかをdecisionする。generated artifact publish model、scratch module、module-local dependency expansion自体は変えない（[decision](docs/decisions/2027-01-02-gom-run-file-input-package-unit.md)、[検証](docs/sketch/2027-01-02-wave121-lane-b-gom-run-file-input-verify.md)）
+- [ ] **GOMETHOD-CROSS-PACKAGE-CALL-1 `@method`操作のcross-package Gom call surfaceをdecisionする**（依存: なし、wave122 lane Dとして採択）: exported Gom functionも生成するoption、receiver expressionに対するmethod call構文、`.gomi`でmethodを公開する仕組みのどれにするかをdecisionする。scopeはGomからのcall surfaceに限り、lowercase emit、generated Go physical hiding、external interfaceのmethod set全般は入れない（[prompts](docs/sketch/2027-01-02-wave122-prompts.md)、[open question](docs/open-questions.md)）
+- [ ] **GOMETHOD-ONEFIELD-RECEIVER-1 1フィールドrecordの`@method` receiver表現をdecisionする**（依存: なし、wave122 lane Eとして採択）: interface underlyingへ潰れる1フィールドrecordをnamed record wrapperとしてemitするか、`@method` receiver用途だけwrapper化するか、現行制約を維持するかをdecisionする。general record representationやcross-package method call surfaceは入れない（[prompts](docs/sketch/2027-01-02-wave122-prompts.md)、[open question](docs/open-questions.md)）
 
 ### examples
 
@@ -52,4 +53,3 @@ Go 相互運用を変えたら両方向（Gom → Go、Go → Gom）のテスト
 ## Bugs
 
 （見つけたバグはここに `- [ ]` で足す）
-- [x] **EMACS-TREESIT-INDENT-CALL-CONTINUATION-1 Emacs tree-sitter indentationでcall continuationのindentが消える既存bugを直す**（依存: なし、wave121 lane Aとして採択）: Emacs 31.1 + tree-sitter runtime 0.25.10で`gom-mode-treesit-active`がpassする環境では、`gom-mode-indent-formatted-files`が`testdata/fmt/match_complex_scrutinee.out.gom` line 10でred。期待`"  parser_state) {"`に対し`indent-region`後は`"parser_state) {"`。regexp fallbackのwave120 lane Aとは別bug（[検証](docs/sketch/2027-01-01-emacs31-gom-mode-verify.md)）
