@@ -149,14 +149,17 @@ wrap; Gom values still box as before.
   `Ptr T` receivers land on the pointer only. Constraints (E0420):
   in an implementation the receiver must be a record of the same
   package (generic receiver types are outside the current
-  emission surface), no `@extern`. A one-field record whose Go emission is a defined type
-  with an interface underlying type is rejected at check time (Go
-  methods cannot use that receiver base type); use a multi-field
-  record wrapper there — a real second field when one exists, otherwise a
-  documented marker field. A foreign abstract underlying is rejected
-  too because even the implementation compile cannot prove that the
-  hidden type is not an interface. In a `.gomi`, the receiver may instead be a
-  bare abstract type: the declaration keeps the representation hidden
+  emission surface), no `@extern`. A one-field record whose Go emission
+  is a defined type with an interface or pointer underlying type is
+  rejected at check time (Go methods cannot use either receiver base
+  type); use a multi-field record wrapper there — a real second field
+  when one exists, otherwise a documented marker field. The pointer
+  check follows one-field chains and transparent aliases, and rejects a
+  named Go type only when the Go type oracle proves pointer underlying.
+  A foreign abstract underlying is rejected too because even the
+  implementation compile cannot prove that the hidden type is not an
+  interface. In a `.gomi`, the receiver may instead be a bare abstract
+  type: the declaration keeps the representation hidden
   while requiring the implementation to be a record carrying that
   method contract.
   Inside the same package, call the emitted plain Gom function

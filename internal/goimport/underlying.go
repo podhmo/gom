@@ -75,6 +75,25 @@ func (l *Loader) NilableUnderlying(ref gt.NamedRef) bool {
 	}
 }
 
+// GoUnderlyingIsPointer reports whether the named Go type behind t has
+// pointer underlying. ok-style false deliberately covers unknown,
+// instantiated, and non-Go handles: callers reject only proven pointer
+// receiver bases and never guess that a valid named type is invalid.
+func (l *Loader) GoUnderlyingIsPointer(t gt.Type) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	g, ok := gt.Chase(t).(*gt.Go)
+	if !ok || len(g.Args) != 0 {
+		return false
+	}
+	n, ok := l.named[g.Ref]
+	if !ok {
+		return false
+	}
+	_, ok = n.Underlying().(*types.Pointer)
+	return ok
+}
+
 // GoUnderlyingIsSliceOrArrayPtr reports whether the named Go type
 // behind t has a slice or pointer-to-array underlying (`type B []T`,
 // `sort.Float64Slice`, `type P *[3]int`) — the emit gate for `Go.conv`'s

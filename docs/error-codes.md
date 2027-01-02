@@ -1125,14 +1125,16 @@ a record. The return type may be Result T GoError (it emits the
 (T, error) pair — any other Result payload has no interface
 counterpart), and @method cannot combine with @extern.
 
-One special case is a one-field record whose emitted Go type is an
-interface underlying type. Go methods cannot use that receiver base.
-This restriction is part of the one-field record representation
-contract: use a multi-field record wrapper (a second real field when
-one exists, otherwise a documented marker/dummy field). A one-field
-record whose underlying is a foreign abstract type is rejected too:
-even the implementation compile cannot prove that the hidden type is
-not an interface.
+One special case is a one-field record whose emitted Go type has an
+interface or pointer underlying type. Go methods cannot use either
+receiver base. This restriction is part of the one-field record
+representation contract: use a multi-field record wrapper (a second
+real field when one exists, otherwise a documented marker/dummy field).
+The pointer check follows one-field defined-type chains and transparent
+aliases, and rejects a named Go type only when the go/types oracle
+proves pointer underlying. A one-field record whose underlying is a
+foreign abstract type is rejected too: even the implementation compile
+cannot prove that the hidden type is not an interface.
 
 ```gom
 @method

@@ -425,6 +425,14 @@ type InterfaceKindSource interface {
 	GoInterface(t types.Type) bool
 }
 
+// PointerUnderlyingSource is an optional extension: whether a named Go
+// type's underlying type is a pointer. The checker only rejects on a
+// positive answer; a missing oracle leaves the shape unproven rather
+// than rejecting a valid named receiver underlying.
+type PointerUnderlyingSource interface {
+	GoUnderlyingIsPointer(t types.Type) bool
+}
+
 // GomMethodSource is an optional extension: the Go methods an
 // imported Gom type declares — the importer's view of the method
 // table the home package's checker holds in memory.
@@ -543,6 +551,15 @@ func (c chain) GoInterface(t types.Type) bool {
 	for _, s := range c {
 		if src, ok := s.(InterfaceKindSource); ok {
 			return src.GoInterface(t)
+		}
+	}
+	return false
+}
+
+func (c chain) GoUnderlyingIsPointer(t types.Type) bool {
+	for _, s := range c {
+		if src, ok := s.(PointerUnderlyingSource); ok && src.GoUnderlyingIsPointer(t) {
+			return true
 		}
 	}
 	return false

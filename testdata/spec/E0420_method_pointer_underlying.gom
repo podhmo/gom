@@ -1,0 +1,44 @@
+package main
+
+import go "github.com/podhmo/gom/testdata/spec/pointertypes"
+
+// A one-field record over Ptr or Ref emits a defined Go type whose
+// underlying type is a pointer. Go receiver base types cannot be
+// pointer types, so reject these at check time.
+type PtrBox = { x: Ptr Int }
+
+@method
+fn (p: PtrBox) direct_ptr () -> String = "ptr"
+
+type RefBox = { x: Ref Int }
+
+@method
+fn (r: RefBox) direct_ref () -> String = "ref"
+
+// The same rejection applies after peeling a chain of one-field
+// defined types.
+type PtrInner = { x: Ptr Int }
+type PtrOuter = { inner: PtrInner }
+
+@method
+fn (p: PtrOuter) chained_ptr () -> String = "ptr"
+
+// Transparent aliases do not add a defined type layer.
+type alias PtrAlias = Ptr Int
+type AliasBox = { x: PtrAlias }
+
+@method
+fn (a: AliasBox) alias_ptr () -> String = "ptr"
+
+// A named Go type can itself have pointer underlying. Reject it only
+// when the go/types oracle proves the pointer shape.
+type GoPtrBox = { x: pointertypes.NamedPtr }
+
+@method
+fn (g: GoPtrBox) go_ptr () -> String = "ptr"
+
+// A valid named scalar underlying must stay accepted.
+type GoIntBox = { x: pointertypes.NamedInt }
+
+@method
+fn (g: GoIntBox) go_int () -> String = "int"
