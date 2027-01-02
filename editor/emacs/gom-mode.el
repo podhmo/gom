@@ -563,6 +563,12 @@ expression (a `let x = aaa\\=' continuation)."
      ;; A pipe rhs written after a trailing "|>" indents one level.
      ((parent-is "pipe_expr") parent-bol gom-indent-offset)
 
+     ;; An application argument moved to its own line continues the
+     ;; statement holding the application.  This also covers the last
+     ;; argument before a close paren, where the largest node at BOL is
+     ;; `app_arg' rather than the enclosing bracket node.
+     ((parent-is "apply_expr") parent-bol gom-indent-offset)
+
      ;; Contents of constructs enclosed in "{" "(" "[".
      ((parent-is "block") parent-bol gom-indent-offset)
      ((parent-is "match_expr") parent-bol gom-indent-offset)
