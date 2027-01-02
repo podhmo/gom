@@ -100,6 +100,13 @@ exec go "$@"
 	if d.Data["next_action"] != wantAction {
 		t.Errorf("diagnostic next_action = %v, want %q", d.Data["next_action"], wantAction)
 	}
+	if d.Data["dependent_inference"] != "unavailable" {
+		t.Errorf("dependent_inference = %v, want unavailable", d.Data["dependent_inference"])
+	}
+	const note = "type inference depending on this import is unavailable; fix this import before reading downstream type errors"
+	if len(d.Notes) != 1 || d.Notes[0] != note {
+		t.Errorf("notes = %v, want [%q]", d.Notes, note)
+	}
 	wantMessage := `cannot resolve import "example.com/future" (export data version mismatch); ` + wantAction
 	if d.Message != wantMessage {
 		t.Errorf("diagnostic message = %q, want %q", d.Message, wantMessage)

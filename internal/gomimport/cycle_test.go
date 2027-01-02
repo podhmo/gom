@@ -85,6 +85,44 @@ fn f () -> Int = b.g
 	}
 }
 
+func TestImplImportCycleStagesDependentInference(t *testing.T) {
+	// The cyclic member table cannot be ordered for loading, so the
+	// application behind it must not invent a signature and cascade E0407.
+	root := writeMod(t, "example.com/m", map[string]string{
+		"a/a.gom": `package main
+
+import "example.com/m/b"
+
+fn f () -> Int = b.g 1
+`,
+		"b/b.gom": `package b
+
+import "example.com/m/a"
+
+fn g (x: Int) -> Int = x
+`,
+		"b/b.gomi": `package b
+
+fn g (x: Int) -> Int
+`,
+	})
+	r := compileEntry(t, root, filepath.Join(root, "a"), `package main
+
+import "example.com/m/b"
+
+fn f () -> Int = b.g 1
+`)
+	requireCodes(t, r.Diagnostics, "E0606")
+	d := r.Diagnostics[0]
+	if d.Data["dependent_inference"] != "unavailable" {
+		t.Fatalf("dependent_inference = %v, want unavailable", d.Data["dependent_inference"])
+	}
+	const note = "type inference depending on this import is unavailable; fix this import before reading downstream type errors"
+	if len(d.Notes) != 1 || d.Notes[0] != note {
+		t.Fatalf("notes = %v, want [%q]", d.Notes, note)
+	}
+}
+
 func TestImplImportCycleTransitive(t *testing.T) {
 	// a -> b -> c -> a: a three-package loop, reported with the full
 	// chain.

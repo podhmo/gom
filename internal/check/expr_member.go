@@ -31,7 +31,13 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 				// with a quiet meta so independent declarations can still be
 				// checked without cascading a second diagnostic here.
 				recv := &Var{Base: baseOf(id.Sp, c.untypedMeta()), Sym: msym}
-				typ := c.quietMeta(e.Sp, fmt.Sprintf("the type of `%s.%s`", id.Name, nameOfSel(sel, e.Sel)))
+				desc := fmt.Sprintf("the type of `%s.%s`", id.Name, nameOfSel(sel, e.Sel))
+				var typ types.Type
+				if c.res.UnavailableModules[msym] {
+					typ = c.importUnavailableMeta(e.Sp, desc)
+				} else {
+					typ = c.quietMeta(e.Sp, desc)
+				}
 				return newMemberExpr(e, typ, recv, nil, nil)
 			}
 			recv := &Var{Base: baseOf(id.Sp, c.untypedMeta()), Sym: msym}
@@ -221,6 +227,9 @@ func (c *checker) checkSelect(e *syntax.Select) Expr {
 		metasIn(recv.Type(), func(m *types.Meta) {
 			if c.recOf(m).quiet {
 				c.markQuiet(mt)
+			}
+			if c.recOf(m).importUnavailable {
+				c.markImportUnavailable(mt)
 			}
 		})
 		me := newMemberExpr(e, mt, recv, sel, nil)

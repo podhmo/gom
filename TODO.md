@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **IMPORT-CASCADE-SUPPRESSION-1 import-unavailable inference suppressionを実装する**（依存: なし、wave127 lane Aとして採択）: import解決失敗したmoduleのmemberへimport-unavailable provenanceを伝播させ、signatureなしには確定できないE0407 / E0510だけを抑制する。import diagnosticへ`dependent_inference="unavailable"`とnoteを付け、file-wide suppression / renderer postfilter / summary causal countは入れない（[wave126 lane B audit](docs/sketch/2027-01-02-wave126-lane-b-import-cascade-audit.md)、[wave127 prompts](docs/sketch/2027-01-02-wave127-prompts.md)）
+- [x] **IMPORT-CASCADE-SUPPRESSION-1 import-unavailable inference suppressionを実装する**（依存: なし、wave127 lane Aとして採択）: import解決失敗したmoduleのmemberへimport-unavailable provenanceを伝播させ、signatureなしには確定できないE0407 / E0510だけを抑制する。import diagnosticへ`dependent_inference="unavailable"`とnoteを付け、file-wide suppression / renderer postfilter / summary causal countは入れない（[wave126 lane B audit](docs/sketch/2027-01-02-wave126-lane-b-import-cascade-audit.md)、[wave127 prompts](docs/sketch/2027-01-02-wave127-prompts.md)）
 - [ ] **IMPACT-SCAN-ROOT-DISCOVERY-1 impact analysisにscan root discoveryとtarget推論を入れる**（依存: IMPACT-ANALYSIS-PROTOTYPE-1（完了）、wave127 lane Bとして採択）: scan root inputから`.gom` consumerを集め、target import pathへの直接importを持つpackageへ絞り、可能な場合はtarget dir / import pathを推論する。reportへscan root、観測package、skip packageを出し、single module scan rootへ限定する（[wave127 prompts](docs/sketch/2027-01-02-wave127-prompts.md)、[open question](docs/open-questions.md)）
 
 ### examples

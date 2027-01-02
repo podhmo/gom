@@ -378,6 +378,12 @@ type checker struct {
 	// positional argument through it (spec section 2 rule 3).
 	noLabelIntro bool
 
+	// unavailableConversionSeeds is nonzero while checking a `Go.funcN`
+	// conversion whose seed would have come from an unavailable import's
+	// signature. The conversion checker uses it to mark unsolved inline
+	// inference as import-dependent before validating the conversion.
+	unavailableConversionSeeds int
+
 	// adoptedAnnVars are the rigid variables a binding's
 	// generalization adopted — the `a` of `let f = fn (x: a) -> x`.
 	adoptedAnnVars map[*types.Var]bool

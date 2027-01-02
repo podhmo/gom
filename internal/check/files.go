@@ -31,11 +31,12 @@ func Files(ress []*resolve.Resolved, src SignatureSource) ([]*File, diag.List) {
 		return []*File{f}, diags
 	}
 	merged := &resolve.Resolved{
-		File:        &syntax.File{Sp: ress[0].File.Sp, Package: ress[0].File.Package},
-		Defs:        make(map[*syntax.Ident]*resolve.Symbol),
-		Uses:        make(map[*syntax.Ident]*resolve.Symbol),
-		Layouts:     make(map[string]*syntax.Layout),
-		ImportPaths: make(map[*syntax.ImportDecl]string),
+		File:               &syntax.File{Sp: ress[0].File.Sp, Package: ress[0].File.Package},
+		Defs:               make(map[*syntax.Ident]*resolve.Symbol),
+		Uses:               make(map[*syntax.Ident]*resolve.Symbol),
+		Layouts:            make(map[string]*syntax.Layout),
+		ImportPaths:        make(map[*syntax.ImportDecl]string),
+		UnavailableModules: make(map[*resolve.Symbol]bool),
 	}
 	for _, res := range ress {
 		merged.File.Decls = append(merged.File.Decls, res.File.Decls...)
@@ -43,6 +44,7 @@ func Files(ress []*resolve.Resolved, src SignatureSource) ([]*File, diag.List) {
 		maps.Copy(merged.Uses, res.Uses)
 		maps.Copy(merged.Layouts, res.Layouts)
 		maps.Copy(merged.ImportPaths, res.ImportPaths)
+		maps.Copy(merged.UnavailableModules, res.UnavailableModules)
 	}
 	f, diags := Check(merged, src)
 	files := make([]*File, len(ress))

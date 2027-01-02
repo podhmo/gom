@@ -139,6 +139,12 @@ func (c *checker) checkGoFuncCall(e *syntax.Apply, fn Expr, callee *resolve.Symb
 	} else {
 		arg = c.checkExpr(e.Args[0].Value, seed)
 	}
+	if c.unavailableConversionSeeds > 0 && seed == nil && e.Args[0].Value != nil {
+		// The outer callee signature that would have seeded this conversion
+		// is unavailable. Before validating, stage the inline inference that
+		// is still open; concrete conversion misuse remains diagnosable.
+		c.markImportUnavailableMetasIn(e.Args[0].Value.Span())
+	}
 	out.Args = []Arg{{Value: arg}}
 
 	at := types.Chase(arg.Type())
@@ -168,7 +174,17 @@ func (c *checker) checkGoFuncCall(e *syntax.Apply, fn Expr, callee *resolve.Symb
 	if n == 0 && len(ps) == 1 && isGoFuncUnit(ps[0].Type) {
 		ps = nil
 	}
+	poisoned := c.mentionsImportUnavailable(arg.Type())
+	openTail := false
+	if m, ok := types.Chase(ret).(*types.Meta); ok && !m.Bound() {
+		openTail = true
+	}
 	if !isFn {
+		if poisoned {
+			out.Base = baseOf(e.Sp, c.importUnavailableMeta(e.Sp, "the conversion's import-dependent result"))
+			out.Call = CallInfo{Kind: CallUnknown, Applied: 1, HoleIndex: -1}
+			return out
+		}
 		c.diags.Add(diag.Error("E0510",
 			fmt.Sprintf("`Go.func%d` expects a function value, got %s", n, types.Display(arg.Type(), metaNamer()))).At(e.Sp))
 		out.Base = baseOf(e.Sp, c.quietMeta(e.Sp, "the conversion's result"))
@@ -176,8 +192,15 @@ func (c *checker) checkGoFuncCall(e *syntax.Apply, fn Expr, callee *resolve.Symb
 		return out
 	}
 	if len(ps) != n {
-		c.diags.Add(diag.Error("E0510",
-			fmt.Sprintf("`Go.func%d` expects a function with %d parameter(s), got %s", n, n, types.Display(arg.Type(), metaNamer()))).At(e.Sp))
+		// A poisoned open tail shorter than N can still continue curried
+		// once the missing import is fixed, so the arity is not determined
+		// yet. An already-longer curried shape cannot become shorter and
+		// keeps its ordinary arity diagnostic even when one parameter or
+		// result type is staged.
+		if !(poisoned && openTail && len(ps) < n) {
+			c.diags.Add(diag.Error("E0510",
+				fmt.Sprintf("`Go.func%d` expects a function with %d parameter(s), got %s", n, n, types.Display(arg.Type(), metaNamer()))).At(e.Sp))
+		}
 	}
 	for _, p := range ps {
 		if p.Label != "" {
@@ -436,8 +459,14 @@ func (c *checker) goGenericResultExposesTypeParam(use *genericUse, argIndex int)
 // arguments and records which positions spelled `Option` before raw
 // conversion erased that provenance. A type with no raw view reports E0510.
 func (c *checker) goFuncNType(e *syntax.Apply, n int, ps []types.FuncParam, ret types.Type) (types.Type, []bool) {
+	staged := func() (types.Type, []bool) {
+		return c.importUnavailableMeta(e.Sp, "the conversion's import-dependent result"), nil
+	}
 	args := make([]types.Type, 0, n+2)
 	for _, p := range ps {
+		if c.mentionsImportUnavailable(p.Type) {
+			return staged()
+		}
 		rt, reason := c.goFuncRawView(p.Type)
 		if reason != "" {
 			c.diags.Add(diag.Error("E0510",
@@ -445,6 +474,9 @@ func (c *checker) goFuncNType(e *syntax.Apply, n int, ps []types.FuncParam, ret 
 			return c.quietMeta(e.Sp, "the conversion's result"), nil
 		}
 		args = append(args, rt)
+	}
+	if c.mentionsImportUnavailable(ret) {
+		return staged()
 	}
 	rs, resultOptions, reason := c.goFuncRawResults(types.Chase(ret))
 	if reason != "" {

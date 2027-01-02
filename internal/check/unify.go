@@ -53,6 +53,7 @@ type metaRec struct {
 	// parenthesization note.
 	negativeLiteralHint bool
 	quiet               bool // another diagnostic already covers this meta — no E0407
+	importUnavailable   bool // the type depends on an import whose member table failed to load
 	silent              bool // a failed expectation covers its unsolvedness — no E0407,
 	//   but unlike quiet a later mismatch that mentions it still reports
 	dflt types.Type // default solution, or nil for "ask for an annotation"
@@ -80,11 +81,51 @@ func (c *checker) quietMeta(sp diag.Span, desc string) *types.Meta {
 	return m
 }
 
+// importUnavailableMeta creates the quiet recovery meta of a value
+// whose signature cannot be known because its package failed to load.
+// The import diagnostic owns the root cause; the extra provenance lets
+// downstream type-inference failures distinguish this staged absence
+// from unrelated recovery noise.
+func (c *checker) importUnavailableMeta(sp diag.Span, desc string) *types.Meta {
+	m := c.quietMeta(sp, desc)
+	c.metas[m].importUnavailable = true
+	return m
+}
+
 // markQuiet flags t's record quiet when t is an unbound meta; bound
 // or concrete types are unaffected.
 func (c *checker) markQuiet(t types.Type) {
 	if m, ok := types.Chase(t).(*types.Meta); ok {
 		c.recOf(m).quiet = true
+	}
+}
+
+// markImportUnavailable marks t as depending on an unavailable import.
+// It implies quiet because the import diagnostic already owns the root
+// cause, but unlike quiet alone it also suppresses signature-dependent
+// conversion diagnostics such as E0510.
+func (c *checker) markImportUnavailable(t types.Type) {
+	if m, ok := types.Chase(t).(*types.Meta); ok {
+		r := c.recOf(m)
+		r.quiet = true
+		r.importUnavailable = true
+	}
+}
+
+// markImportUnavailableMetasIn marks every still-unbound meta created
+// inside sp as import-dependent recovery. This is intentionally narrow:
+// it is used for the argument subtree of a call whose callee signature
+// is unavailable, where unsolved inference can at most be a staged
+// diagnostic until the import is fixed.
+func (c *checker) markImportUnavailableMetasIn(sp diag.Span) {
+	for m, r := range c.metas {
+		if types.Chase(m) != m {
+			continue
+		}
+		if r.span.File == sp.File && r.span.Start >= sp.Start && r.span.End <= sp.End {
+			r.quiet = true
+			r.importUnavailable = true
+		}
 	}
 }
 
@@ -147,6 +188,7 @@ func mergeRec(dst, src *metaRec) {
 	dst.intg = dst.intg || src.intg
 	dst.negativeLiteralHint = dst.negativeLiteralHint || src.negativeLiteralHint
 	dst.quiet = dst.quiet || src.quiet
+	dst.importUnavailable = dst.importUnavailable || src.importUnavailable
 	dst.silent = dst.silent || src.silent
 	if dst.dflt == nil {
 		dst.dflt = src.dflt
@@ -936,7 +978,7 @@ func (c *checker) bind(m *types.Meta, t types.Type, sp diag.Span) bool {
 	// Constraints must outlive the meta itself: an eq-flagged meta
 	// bound to `Result ?a ?b` keeps the restriction on ?a and ?b, and
 	// a quiet meta keeps the metas inside its solution quiet too.
-	if r != nil && (r.num || r.ord || r.eq || r.flo || r.intg || r.quiet || r.silent) {
+	if r != nil && (r.num || r.ord || r.eq || r.flo || r.intg || r.quiet || r.importUnavailable || r.silent) {
 		c.propagateFlags(r, t)
 	}
 	m.Bind(t)
@@ -956,6 +998,7 @@ func (c *checker) propagateFlags(r *metaRec, t types.Type) {
 		inner.flo = inner.flo || r.flo
 		inner.intg = inner.intg || r.intg
 		inner.quiet = inner.quiet || r.quiet
+		inner.importUnavailable = inner.importUnavailable || r.importUnavailable
 		inner.silent = inner.silent || r.silent
 		if inner.span.IsZero() {
 			inner.span = r.span
@@ -1613,6 +1656,24 @@ func (c *checker) mentionsQuiet(t any) bool {
 	found := false
 	metasIn(tt, func(m *types.Meta) {
 		if c.isQuiet(m) {
+			found = true
+		}
+	})
+	return found
+}
+
+// mentionsImportUnavailable reports whether t still contains an unbound
+// meta whose type depends on an unavailable import. Once inference binds
+// all such metas to concrete types, the expression no longer needs the
+// missing signature and ordinary diagnostics apply again.
+func (c *checker) mentionsImportUnavailable(t any) bool {
+	tt, ok := t.(types.Type)
+	if !ok {
+		return false
+	}
+	found := false
+	metasIn(tt, func(m *types.Meta) {
+		if r, ok := c.metas[m]; ok && r.importUnavailable {
 			found = true
 		}
 	})
