@@ -41,6 +41,7 @@ type interfaceDeclInfo struct {
 }
 
 type interfaceModel struct {
+	ordered      []interfaceDeclInfo
 	decls        map[string]interfaceDeclInfo
 	patternDecls map[string]interfaceDeclInfo
 	constructors map[string]bool
@@ -52,6 +53,36 @@ type interfaceModel struct {
 type byteEdit struct {
 	start int
 	end   int
+}
+
+type mutationCandidate struct {
+	spec mutationSpec
+	kind string
+}
+
+func (c mutationCandidate) id() string {
+	return c.spec.Op + ":" + c.spec.Package + "." + c.spec.Name
+}
+
+func mutationCandidates(src []byte, path, target string) ([]mutationCandidate, error) {
+	model, err := scanInterfaceModel(src, path)
+	if err != nil {
+		return nil, err
+	}
+	var out []mutationCandidate
+	for _, decl := range model.ordered {
+		out = append(out, mutationCandidate{
+			spec: mutationSpec{Op: "hide", Package: target, Name: decl.name},
+			kind: decl.kind,
+		})
+		if decl.kind == "type" && (decl.typeBodyKind == "sum" || decl.typeBodyKind == "record") {
+			out = append(out, mutationCandidate{
+				spec: mutationSpec{Op: "abstract", Package: target, Name: decl.name},
+				kind: decl.kind,
+			})
+		}
+	}
+	return out, nil
 }
 
 func parseMutationSpec(op, raw, target string) (mutationSpec, error) {
@@ -195,6 +226,7 @@ func scanInterfaceModel(src []byte, path string) (interfaceModel, error) {
 				info.docSp = d.Doc.Sp
 			}
 			out.decls[info.name] = info
+			out.ordered = append(out.ordered, info)
 		case *syntax.LetDecl:
 			info := interfaceDeclInfo{kind: "let", sp: d.Sp, attrSp: d.AttrSp}
 			if d.Doc != nil {
@@ -203,6 +235,7 @@ func scanInterfaceModel(src []byte, path string) (interfaceModel, error) {
 			if v, ok := d.Pat.(*syntax.VarPat); ok && v.Name != nil {
 				info.name = v.Name.Name
 				out.decls[info.name] = info
+				out.ordered = append(out.ordered, info)
 				continue
 			}
 			for _, name := range patternBindingNames(d.Pat) {
@@ -242,6 +275,7 @@ func scanInterfaceModel(src []byte, path string) (interfaceModel, error) {
 			}
 			out.decls[info.name] = info
 			out.typeNames[info.name] = true
+			out.ordered = append(out.ordered, info)
 		case *syntax.ImportDecl, *syntax.ExternDecl, *syntax.TestDecl:
 		default:
 			panic("unreachable")
