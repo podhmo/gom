@@ -22,7 +22,6 @@
 
 ### ツール
 
-- [x] import-unavailable inference suppressionのprototype境界 — wave127 lane Aとして採択（[wave127 prompts](sketch/2027-01-02-wave127-prompts.md)）。lane B auditのdecision候補を実装する場合、unavailable module memberのprovisional application / poisoned member chainをどこまで`Go.funcN` conversionやdeferred applyの既存機構へ載せるか、inline lambda内の独立errorをstaged diagnosticとして後送りする境界、import cycle E0606を同じunavailable provenanceへ含めるかが未検証。summaryのsuppressed countは「作られなかったdiagnostic」を正直に数えられないため初回対象外（[audit](sketch/2027-01-02-wave126-lane-b-import-cascade-audit.md)）
 - `gom fmt` 成功 summary の attribution / quiet 方針 — machine-readable summary に command / phase を含めるか、`fmt` 成功時を消せる `-q` を付けるか、text format の成功表現を変えるかは未決。chained command で fmt 成功と後続 error が混ざる観測あり（[分析](sketch/ja/2026-12-16-selfish-session-information-transfer.md)）
 - `gom --version` alias — `gom version`は追加済みだが、Goツール慣習に合わせて`--version` flag aliasを持つか、help divergenceを避けてsubcommandだけにするかは未決。必要ならhelp/spec/testを同時に決める（[version bootstrap検証](sketch/2026-12-16-wave101-lane-c-version-bootstrap-verify.md)）
 
