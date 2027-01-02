@@ -9,9 +9,9 @@
 GO ?= go
 GOFMT ?= gofmt
 
-.PHONY: check fmt-check vet test check-experiments check-sumtype check-staticcheck check-race-targets check-fuzz fuzz-one
+.PHONY: check fmt-check vet test check-experiments check-sumtype check-staticcheck check-race-targets check-extern-callbacks check-fuzz fuzz-one
 
-check: fmt-check vet test check-sumtype check-staticcheck check-race-targets check-experiments
+check: fmt-check vet test check-sumtype check-staticcheck check-race-targets check-extern-callbacks check-experiments
 
 # gofmt is module-agnostic: one pass covers the root module and the
 # nested modules under experiments/.
@@ -95,6 +95,10 @@ check-staticcheck:
 # (docs/decisions/2026-12-05-race-target-ast-registry.md).
 check-race-targets:
 	GO='$(GO)' sh scripts/check-race-targets.sh
+
+# Validate noescape extern backing retention signals against the reviewed registry.
+check-extern-callbacks:
+	GO='$(GO)' sh scripts/check-extern-callbacks.sh
 
 # experiments/ hold nested Go modules that `./...` never reaches. Vet
 # and test each module anyway so the verification code does not rot.
