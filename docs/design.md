@@ -224,7 +224,7 @@ gom/
 │   ├── types/        型表現、単一化、HM 推論、ラベル付き引数
 │   ├── check/        型検査・推論後 lint（型付き AST 構築）
 │   ├── pattern/      usefulness による網羅性・冗長性判定と反例生成（match / let / 仮引数で共用）
-│   ├── iface/        .gomi 検査・意味ハッシュ、gom info 下書き生成（ディレクティブ付着走査、abstract/legacy private claim 引き継ぎ、永続 private 型名予約、既存 interface の positive-only regeneration、既存型付き表面に基づく同一パッケージ透過エイリアス表記引き継ぎ、正規整形）
+│   ├── iface/        .gomi 検査・意味ハッシュ、gom info 下書き生成（ディレクティブ付着走査、retired directive tombstoneのdrop、既存 interface の positive-only regeneration、既存型付き表面に基づく同一パッケージ透過エイリアス表記引き継ぎ、正規整形）
 │   ├── core/         Core IR 定義・バリデータ
 │   ├── staticalias/  パッケージ初期化の静的関数エイリアス分類（lower / eval 共用、§2.1）
 │   ├── lower/        脱糖、決定木コンパイル、arity 解析、末尾再帰変換、テスト分離

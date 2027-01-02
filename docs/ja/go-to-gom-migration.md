@@ -61,7 +61,7 @@ gom guide idiomatic-gom/SKILL.md
 - 1 ディレクトリに Go と Gom で同じパッケージを作れる。`foo.gom` は隣の `foo.go` を生成する。手書きの同名ファイルには書き込めない。別のファイル名を選び、同名の宣言も重複させない。
 - 最初は Go の入口 → `internal` 配下の Gom → 独立した Go ライブラリ、という一方向の依存にすると移しやすい。入口の型を Gom 側から import し直すと循環する。必要な値を引数で渡す。
 - `main` 以外にはパッケージ名と同名の `.gomi` を一つ置く。Go や他の Gom パッケージに公開する操作を絞る。既存 API の型や名前に合わせる処理は Go の関数に残せる。
-- `gom info -o - ./internal/batch` でインターフェースの下書きを確認できる。既存の `.gomi` を読むときは直接開く。実装ディレクトリへの `gom info` はファイルを書き換え得る。再生成は positive-only が default なので、既存 `.gomi` にない内部型や helper は下書きへ出ない。公開するつもりの宣言が欠けていないか、legacy `//gom:private` が残っていないかを確認する。[インターフェースの運用](../../skills/gom-agent-guide/references/interface-files.md)
+- `gom info -o - ./internal/batch` でインターフェースの下書きを確認できる。既存の `.gomi` を読むときは直接開く。実装ディレクトリへの `gom info` はファイルを書き換え得る。再生成は positive-only が default なので、既存 `.gomi` にない内部型や helper は下書きへ出ない。公開するつもりの宣言が欠けていないか、retired `//gom:abstract` / `//gom:private` が残っていないかを確認する。残っていれば通常の再生成が interface fileごとに1回 W0013 を出して落とす。[インターフェースの運用](../../skills/gom-agent-guide/references/interface-files.md)
 
 ### 例 — バッチ送信の判定
 

@@ -100,17 +100,13 @@ Rules:
   signature is unchanged. A rewritten extern signature drops them rather
   than moving a positional guarantee onto a different parameter.
   `//gom:mutable` is an author-written claim and also carries within the
-  same package directory. `//gom:abstract Name` attached to a bare
-  `type Name` keeps the implementation body hidden on regeneration.
-  File-level `//gom:private <declaration>` is legacy compatibility input:
-  it omits the unchanged member, and when the implementation declaration
-  drifts regeneration keeps the member hidden, carries the stale claim
-  for review, and warns W0005. Regeneration never writes new private
-  claims. `//gom:private type T` is a durable name-only legacy claim for
-  an implementation type: it keeps hiding the same-named type even when
-  its body shape or type parameter count changes. If the same member is
-  publicly declared and privately claimed, regeneration warns W0006 and
-  keeps the public declaration; remove one side explicitly. Member directives count only in the contiguous comment run directly
+  same package directory. A bare `type Name` is itself the abstractness
+  contract; no directive is needed to keep the implementation body
+  hidden. Legacy `//gom:abstract` and file-level `//gom:private` lines
+  are retired tombstones: they have no effect, warn once per main-module
+  `.gomi` as W0013, and positive-only regeneration drops them rather
+  than preserving them as unknown directives. Do not add either form.
+  Member directives count only in the contiguous comment run directly
   above their declaration (or its attribute line); blank lines detach
   them. An `@method` line before an
   `fn` keeps the record→Go-interface method set. Its receiver may be a
@@ -140,16 +136,17 @@ Rules:
   canonical directive, so regeneration does not duplicate it. Fix or delete
   the line explicitly; once fixed, normal regeneration canonicalizes it
   again. Wrong-file-kind directives (for example
-  `//gom:allow` in `.gomi`) are not preserved, and legacy private claims
-  keep their separate migration rules.
+  `//gom:allow` in `.gomi`) are not preserved. Retired
+  `//gom:abstract` / `//gom:private` lines are not preserved either;
+  they are dropped after W0013.
 - Drafting command: `gom info FILE|DIR...` (`moon info`-style)
   writes or updates the `.gomi` draft in the same canonical formatting as
   `gom fmt`; `-o -` prints it. A first draft with no prior `.gomi` is
   maximal. Regenerating an existing interface is positive-only by
   default: it preserves the public member set, type abstraction, and
   method contracts; updates existing signatures from the implementation;
-  and omits new members instead of publishing them or writing new private
-  claims. `--positive-only` remains accepted for script compatibility and
+  and omits new members instead of publishing them or writing replacement
+  hiding metadata. `--positive-only` remains accepted for script compatibility and
   is the same as the default. When the prior interface uses a
   same-package transparent alias — including a parameterized alias — in a
   public declaration and the expanded meaning is unchanged, regeneration
@@ -167,68 +164,29 @@ Rules:
   E0610 stops the update until the interface is repaired. Canonical
   means the actual interface file, including unclean path spellings,
   not merely the exact raw path string.
-  `gom info --drop-private-claims FILE|DIR...` is the explicit migration
-  from legacy claim-based hiding to positive-only absence. It requires an
-  existing `.gomi`, removes private claims, and verifies that the
-  compiled before/after public API is identical — member set,
-  signatures, arity, method contracts, type parameter shape, type
-  abstraction, and the `//gom:noescape` / `//gom:result-notaint` /
-  `//gom:role-method` presence contracts read by importers (their notes are
-  documentation, not migration semantics). If implementation drift would
-  also change the public signature or those metadata contracts, E0611 stops the
-  migration; first regenerate with bare `gom info` and review that API
-  change, then run the migration. Positive-only contract violations such
-  as a missing public member stop earlier as E0610.
 
 Importers spell members `pkg.Name`; variant constructors spell
 `pkg.Ctor` or the explicit `pkg.Type.Ctor`.
 
-## Legacy private claim operations
+## Interface repair playbook
 
-`//gom:private` is legacy compatibility input. Positive-only absence is
-the current hiding mechanism: a member absent from the `.gomi` stays
-unpublished, and regeneration does not write replacement claims. Do not
-add new claims. Migrate existing claims with:
+### Retired legacy directives
 
-```sh
-gom info --drop-private-claims <pkg>
-```
+`//gom:abstract` and `//gom:private` are retired. Positive-only absence
+is the only hiding mechanism: a member absent from the `.gomi` stays
+unpublished, and regeneration does not write replacement claims. A bare
+`type T` is the only abstractness contract. Do not add either retired
+directive.
 
-The migration verifies that the compiled public API is unchanged before
-writing. Until migration, there are two legacy forms:
+When an old `.gomi` still contains them, main-module compilation warns once per interface
+as W0013 and ordinary `gom info` regeneration drops the lines. No separate
+migration command is needed or provided: review the regeneration diff,
+or delete the lines manually. W0005, W0006, W0008, and E0611 are retired
+diagnostic codes kept only so old output remains explainable.
 
-- `//gom:private type T` is the durable name-only claim for an
-  implementation type. Record fields, variants, and type parameter
-  counts may change without making the claim stale.
-- `//gom:private <full canonical declaration>` is exact. It is the only
-  legacy private form for `fn` and `let` helpers; there is no durable
-  name-only value claim. An implementation `let` binding multiple names
-  expands to one interface `let` per member, so exact claims also apply
-  per member and may hide only part of that implementation binding.
-
-To hide a member in a migrated package, remove its public declaration
-from the `.gomi` (or do not add it when trimming the first maximal
-draft). The next positive-only regeneration keeps it absent.
-
-### Repairing W0005
-
-W0005 means a legacy exact claim no longer matches the canonical
-implementation declaration. Positive-only regeneration keeps the member
-hidden and carries the stale claim for author review. First decide
-intent:
-
-1. **Keep private:** migrate the package with
-   `gom info --drop-private-claims <pkg>` when possible. If the package
-   must keep legacy claims temporarily, run `gom info --repair-private
-   <pkg>` to rewrite the stale exact claim to the current canonical
-   declaration without publishing the member. The repair is still
-   reported as W0005, so review the diff.
-2. **Make public:** write the public declaration explicitly and remove
-   the stale claim.
-
-Never edit only the `.gom` implementation to match the old exact claim
-merely to silence W0005; the claim describes the current canonical
-declaration, not a frozen implementation contract.
+To hide a member, remove its public declaration from the `.gomi` (or do
+not add it when trimming the first maximal draft). The next positive-only
+regeneration keeps it absent.
 
 ### W0007 is retired
 
@@ -252,20 +210,7 @@ API member nor writes the invalid declaration: it fails and leaves the
 2. remove the referencing member's public declaration from the `.gomi`
    so positive-only absence hides it, then rerun `gom info`.
 
-Do not add durable `//gom:private type T` for the referencing `fn` or
-`let`: the name-only durable legacy form exists only for implementation
-types, and new private claims are not the migration direction.
-
-### Repairing W0006
-
-W0006 means the prior `.gomi` contained both a public declaration and
-a private claim for the same member. Regeneration keeps the public
-declaration and drops the contradictory claim. If public API growth
-was intended, no repair is needed after reviewing the warning. If the
-member should stay private, remove the public declaration block. In an
-unmigrated package keep the existing intended claim; after migration
-absence is enough. Then rerun `gom info`. Do not assume the private
-claim won: the public declaration always wins the contradiction.
+Do not reintroduce `//gom:private`; retired claims have no effect.
 
 ### Repairing E0610
 
@@ -282,30 +227,6 @@ contract or repair the existing interface, or edit the `.gomi`
 deliberately before rerunning `gom info`. Do not bypass
 this by removing the prior public member silently; the diagnostic is
 the review point.
-
-### Repairing E0611
-
-E0611 means `gom info --drop-private-claims` could not prove that the
-migration only removed private claims. `data.reason` names the failed
-check: `missing_prior_interface` means there was no `.gomi` to migrate;
-`prior_interface_unverified` or `migrated_interface_unverified` means
-one side did not compile for comparison (the underlying compile
-diagnostic is emitted too); `missing_member`, `added_member`,
-`signature_changed`, `arity_changed`, `method_contract_changed`,
-`type_shape_changed`, and `abstraction_changed` mean the compiled public
-API would differ; `noescape_contract_changed` and
-`result_notaint_contract_changed` mean the importer-visible escape or
-result-taint metadata would differ. A missing prior public member,
-lost/renamed method contract, or abstract shape change stops earlier as
-E0610 rather than reaching E0611. When the difference is intended
-implementation drift, first run bare `gom info` and review
-the public `.gomi` update, then rerun the migration. The migrated file
-is not written on E0611.
-
-After a successful migration, W0008 is the toolchain-floor reminder:
-v0.1.1 is not sufficient. Regenerate the package only with v0.2.0 or
-newer, or with a source build whose `gom info -h` lists the
-`positive-only` and `drop-private-claims` flags.
 
 ## Visibility
 

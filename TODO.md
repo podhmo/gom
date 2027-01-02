@@ -24,7 +24,7 @@
 
 ### compiler
 
-- [ ] **GOMI-LEGACY-DIRECTIVE-RETIRE-1 legacy `.gomi` directive `abstract` / `private`をretireする**（依存: なし、wave123 lane Aとして採択）: wave121 lane C auditのdecision草案を採用し、active reader / regeneration carry / migration helperを撤去し、`abstract` / `private` headはretired tombstoneとしてdropする。bare `type T`、positive-only absence、hidden type参照検査は変えない（[prompts](docs/sketch/2027-01-02-wave123-prompts.md)、[implementation gap](docs/implementation-gaps.md)）
+- [x] **GOMI-LEGACY-DIRECTIVE-RETIRE-1 legacy `.gomi` directive `abstract` / `private`をretireする**（依存: なし、wave123 lane Aとして採択）: wave121 lane C auditのdecision草案を採用し、active reader / regeneration carry / migration helperを撤去し、`abstract` / `private` headはretired tombstoneとしてdropする。bare `type T`、positive-only absence、hidden type参照検査は変えない（[prompts](docs/sketch/2027-01-02-wave123-prompts.md)、[implementation gap](docs/implementation-gaps.md)）
 
 ### examples
 
