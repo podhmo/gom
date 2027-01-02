@@ -497,4 +497,5 @@
 | [handwritten-surface-capture](2027-01-02-handwritten-surface-capture.md) | handwritten additive surfaceにmethodとtype/callable shapeを載せる | 採用（wave125 lane A prototype、[検証](../sketch/2027-01-02-wave125-lane-a-handwritten-surface-verify.md)） |
 | [impact-analysis-readonly-prototype](2027-01-02-impact-analysis-readonly-prototype.md) | impact analysis prototypeはread-onlyな`gom.impact.v1` reportを出す | 採用（wave125 lane C prototype、[検証](../sketch/2027-01-02-wave125-lane-c-impact-analysis-verify.md)） |
 | [onefield-method-receiver-representation](2027-01-02-onefield-method-receiver-representation.md) | 1フィールドrecordの`@method` receiver表現は現行制約を維持する | 採用（wave122 lane E prototype、[検証](../sketch/2027-01-02-wave122-lane-e-onefield-method-receiver-verify.md)） |
+| [stdlib-migration-diagnostic-hint](2027-01-02-stdlib-migration-diagnostic-hint.md) | stdlib label migration前のE0401へcodemod導線を出す | 採用（wave126 lane A prototype、[検証](../sketch/2027-01-02-wave126-lane-a-migration-recovery-verify.md)） |
 <!-- END GENERATED -->
