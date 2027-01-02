@@ -8,6 +8,9 @@ func Shim() string { return "shim" }
 
 type ShimType struct{}
 
+// Extra is an additive handwritten receiver method.
+func (ShimType) Extra() string { return "extra" }
+
 const ShimConst = "x"
 
 var ShimVar = "y"

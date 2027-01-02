@@ -3,6 +3,7 @@ package surface
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -90,7 +91,7 @@ func PublicFn() {}
 	}
 }
 
-func TestCheckGeneratedAddsOnlyExportedHandwrittenPackageSymbols(t *testing.T) {
+func TestCheckGeneratedAddsExportedHandwrittenSurface(t *testing.T) {
 	dir := t.TempDir()
 	src := `package sample
 
@@ -106,6 +107,8 @@ var ShimVar = 3
 var hiddenVar = 4
 
 func (ShimType) AdditiveMethod() {}
+func (ShimType) hiddenMethod() {}
+func (hiddenType) ExportedOnHiddenOwner() {}
 `
 	if err := os.WriteFile(filepath.Join(dir, "shim.go"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
@@ -129,14 +132,19 @@ func (ShimType) AdditiveMethod() {}
 	got := map[string]string{}
 	for _, row := range inv.Rows {
 		if row.Origin == "handwritten" {
-			got[rowGoName(row)] = row.MemberKind
+			key := rowGoName(row)
+			if row.MemberKind == "method" && row.Owner != nil {
+				key = row.Owner.Go + "." + key
+			}
+			got[key] = row.MemberKind
 		}
 	}
 	want := map[string]string{
-		"Shim":      "function",
-		"ShimType":  "type",
-		"ShimConst": "constant",
-		"ShimVar":   "variable",
+		"Shim":                    "function",
+		"ShimType":                "type",
+		"ShimConst":               "constant",
+		"ShimVar":                 "variable",
+		"ShimType.AdditiveMethod": "method",
 	}
 	if len(got) != len(want) {
 		t.Fatalf("handwritten rows = %#v, want %#v", got, want)
@@ -145,6 +153,86 @@ func (ShimType) AdditiveMethod() {}
 		if got[name] != kind {
 			t.Fatalf("handwritten[%q] = %q, want %q (all %#v)", name, got[name], kind, got)
 		}
+	}
+}
+
+func TestCheckGeneratedCapturesHandwrittenShape(t *testing.T) {
+	dir := t.TempDir()
+	src := `package sample
+
+func Shim(x int) string { return "" }
+
+func MultiLine(
+	x int,
+	y string,
+) string { return "" }
+
+type ShimType struct { X int; hidden string }
+type ShimIface interface {
+	Read() error
+	seal()
+}
+type Pair[K comparable, V any] struct{ Left K; Right V }
+
+func (s *ShimType) Add(x int) string { return "" }
+`
+	if err := os.WriteFile(filepath.Join(dir, "shim.go"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	inactive := `//go:build surfacehandwrittentesttag
+
+package sample
+
+func InactiveAdditive() {}
+`
+	if err := os.WriteFile(filepath.Join(dir, "inactive.go"), []byte(inactive), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	inv := &Inventory{}
+	if _, err := CheckGenerated(inv, nil, dir, nil); err != nil {
+		t.Fatal(err)
+	}
+	rows := map[string]Row{}
+	for _, row := range inv.Rows {
+		if row.Origin != "handwritten" {
+			continue
+		}
+		key := rowGoName(row)
+		if row.MemberKind == "method" && row.Owner != nil {
+			key = row.Owner.Go + "." + key
+		}
+		rows[key] = row
+	}
+	if _, ok := rows["InactiveAdditive"]; ok {
+		t.Fatalf("inactive build-tag file leaked into handwritten rows: %#v", rows)
+	}
+	fn := rows["Shim"]
+	if fn.Logical == nil || fn.Logical.Type != "func(x int) string" {
+		t.Fatalf("Shim logical = %#v", fn.Logical)
+	}
+	multiLine := rows["MultiLine"]
+	if multiLine.Logical == nil || multiLine.Logical.Type != "func(x int, y string) string" {
+		t.Fatalf("MultiLine logical = %#v", multiLine.Logical)
+	}
+	typ := rows["ShimType"]
+	if typ.Logical == nil || typ.Logical.Type != "struct { X int; hidden string }" {
+		t.Fatalf("ShimType logical = %#v", typ.Logical)
+	}
+	iface := rows["ShimIface"]
+	if iface.Logical == nil || !strings.Contains(iface.Logical.Type, "Read() error") || !strings.Contains(iface.Logical.Type, "seal()") {
+		t.Fatalf("ShimIface logical = %#v", iface.Logical)
+	}
+	pair := rows["Pair"]
+	if pair.Logical == nil || len(pair.Logical.TypeParams) != 2 || pair.Logical.TypeParams[0] != "K comparable" || pair.Logical.TypeParams[1] != "V any" {
+		t.Fatalf("Pair logical = %#v", pair.Logical)
+	}
+	method := rows["ShimType.Add"]
+	if method.Logical == nil || method.Logical.Type != "func(x int) string" {
+		t.Fatalf("Add logical = %#v", method.Logical)
+	}
+	if method.Go == nil || method.Go.Method == nil || method.Go.Method.Receiver != "*ShimType" {
+		t.Fatalf("Add method facet = %#v", method.Go)
 	}
 }
 
