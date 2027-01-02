@@ -46,7 +46,7 @@ error[E0201]: `textkit` has no member `normalize`
   --> main.gom:7:28
 ```
 
-structured diagnosticには`data.in=textkit`、`data.name=normalize`、`namespace=member`が出る。したがってhideによるdirect missing memberは高確度に分類できる。
+structured diagnosticには`data.in=textkit`、`data.name=normalize`、`namespace=member`が出る。したがってhideによるdirect missing memberは高確度に分類できる。ただし`data.in`はcanonical import pathではなくconsumer側のimport binding名である。`import tk "example.com/gom-textkit"`へ変えたprobeではmessage / `data.in`とも`tk`になった。report側でfileごとのimport bindingからimport pathを解決しない限り、package名との直接比較でhigh confidenceにしてはいけない。
 
 ### record typeをabstractにした場合
 
@@ -80,7 +80,7 @@ error[E0201]: undefined type `Slug`
    --> textkit.gomi:11:21
 ```
 
-consumer側ではimport failureとしてしか見えないため、impact toolはまずmutated interface単体をcompileし、invalidならconsumer影響と分けて報告しなければならない。これは「公開関数のsignature dependencyを一緒にhide / abstract / transparentへ調整する必要がある」という有用な結果であり、失敗入力として潰してはいけない。
+consumer側ではimport failureとしてしか見えないため、impact toolはまずmutated interface単体をcompileし、invalidならconsumer影響と分けて報告しなければならない。これは「typeを完全にhideするなら公開関数のsignature dependencyも一緒にhide / 変更する必要があり、typeを残すならabstract化の影響評価は別のmutationである」という有用な結果であり、失敗入力として潰してはいけない。
 
 ## 実現可能性
 
@@ -152,8 +152,8 @@ consumers: FILE / DIRの明示列、またはprototype後半でscan root
 
 | classification | 判定材料 | confidence |
 |---|---|---|
-| `direct-member-use` | E0201の`data.in` / `data.name`が対象member | high |
-| `constructor-use` | E0201のmissing nameがabstract化したsumのconstructor | high。ただしtarget `.gomi`からconstructor集合を引く必要がある |
+| `direct-member-use` | E0201の`data.name`が対象memberで、`data.in`をconsumer fileのimport binding表からtarget import pathへ解決できる | high。alias解決がない実装ではunclassifiedへ落とす |
+| `constructor-use` | E0201のmissing nameがabstract化したsumのconstructorで、`data.in`をconsumer fileのimport binding表からtarget import pathへ解決できる | high。target `.gomi`からconstructor集合を引き、alias解決も必要 |
 | `representation-use` | E0401の`data.type` / `data.actual`がtarget type | medium。field access / construction / matchの細分はsyntaxを見る |
 | `interface-satisfaction-loss` | E0401などでinterface適合失敗。target method / typeのstructured dataが出る場合だけ | medium〜low。初版はunclassifiedへ落としていい |
 | `public-signature-dependency` | mutated interface自体のE0201 / E060x。consumer failureではない | high |
@@ -181,8 +181,8 @@ read-onlyな`impact simulate` prototype。
 - `gomimport.Config`へ`.gomi` overlay hookを追加する
 - target interfaceをhypothetical bytesでcompileし、valid / invalidを分ける
 - 明示されたconsumer FILE / DIRをbaselineとhypotheticalの2回、fresh loaderで`gom check`相当にcompileする
-- structured diagnostic差分から`gom.impact.v1`を出す
-- module-layoutのcontrolled probeをfixture化する
+- structured diagnostic差分から`gom.impact.v1`を出す。E0201分類ではconsumer fileのimport binding表を使って`data.in`をtarget import pathへ解決する
+- module-layoutのcontrolled probeをfixture化する。alias importを含める
 
 costの中心はoverlay hookそのものより、consumer grouping、diagnostic比較、report schema、test fixtureである。`.gomi` rewrite DSLや逆依存graphを入れなければ中規模laneに収まる見込みである。
 
