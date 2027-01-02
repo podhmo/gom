@@ -1,0 +1,11 @@
+package main
+
+import "github.com/podhmo/gom/testdata/spec/abstractsum"
+
+// A foreign abstract type hides whether its implementation emits as an
+// interface. A one-field record over it cannot prove that the Go
+// receiver base is valid, so it needs the same multi-field workaround.
+type Box = { h: abstractsum.Hidden }
+
+@method
+fn (b: Box) string () -> String = "box"

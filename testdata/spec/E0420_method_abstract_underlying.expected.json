@@ -1,0 +1,30 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0420",
+      "severity": "error",
+      "message": "an \"@method\" receiver cannot be a one-field record whose emitted underlying type may be an interface hidden behind an abstract type; use a multi-field record wrapper",
+      "span": {
+        "file": "E0420_method_abstract_underlying.gom",
+        "start": {
+          "line": 11,
+          "col": 1,
+          "offset": 328
+        },
+        "end": {
+          "line": 11,
+          "col": 40,
+          "offset": 367
+        }
+      },
+      "data": {
+        "receiver": "Box",
+        "underlying": "github.com/podhmo/gom/testdata/spec/abstractsum.Hidden",
+        "underlying_kind": "abstract",
+        "workaround": "multi-field-record-wrapper",
+        "workaround_detail": "use a real second field when one exists, otherwise a documented marker field"
+      }
+    }
+  ]
+}

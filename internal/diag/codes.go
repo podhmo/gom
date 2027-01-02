@@ -1069,7 +1069,10 @@ One special case is a one-field record whose emitted Go type is an
 interface underlying type. Go methods cannot use that receiver base.
 This restriction is part of the one-field record representation
 contract: use a multi-field record wrapper (a second real field when
-one exists, otherwise a documented marker/dummy field).`,
+one exists, otherwise a documented marker/dummy field). A one-field
+record whose underlying is a foreign abstract type is rejected too:
+even the implementation compile cannot prove that the hidden type is
+not an interface.`,
 		Example: `@method
 fn (w: Greeter) hello () -> String = "hi"   // Greeter must be a local record`,
 	},

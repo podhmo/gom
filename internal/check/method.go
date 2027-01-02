@@ -99,17 +99,32 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 	}
 	if len(ti.fields) == 1 {
 		underlying := c.definedUnderlying(rc)
-		if _, isVar := types.Chase(ti.fields[0].typ).(*types.Var); !isVar &&
-			c.emittedInterfaceType(underlying) {
+		if _, isVar := types.Chase(ti.fields[0].typ).(*types.Var); !isVar {
 			name := metaNamer()
-			c.diags.Add(diag.Error("E0420",
-				"an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface; use a multi-field record wrapper").
-				At(d.Sp).
-				Set("receiver", types.Display(rc, name)).
-				Set("underlying", types.Display(underlying, name)).
-				Set("workaround", "multi-field-record-wrapper").
-				Set("workaround_detail", "use a real second field when one exists, otherwise a documented marker field"))
-			return
+			receiver := types.Display(rc, name)
+			underlyingDisplay := types.Display(underlying, name)
+			workaround := "use a real second field when one exists, otherwise a documented marker field"
+			if c.emittedInterfaceType(underlying) {
+				c.diags.Add(diag.Error("E0420",
+					"an \"@method\" receiver cannot be a one-field record whose emitted underlying type is an interface; use a multi-field record wrapper").
+					At(d.Sp).
+					Set("receiver", receiver).
+					Set("underlying", underlyingDisplay).
+					Set("workaround", "multi-field-record-wrapper").
+					Set("workaround_detail", workaround))
+				return
+			}
+			if c.foreignAbstractType(underlying) {
+				c.diags.Add(diag.Error("E0420",
+					"an \"@method\" receiver cannot be a one-field record whose emitted underlying type may be an interface hidden behind an abstract type; use a multi-field record wrapper").
+					At(d.Sp).
+					Set("receiver", receiver).
+					Set("underlying", underlyingDisplay).
+					Set("underlying_kind", "abstract").
+					Set("workaround", "multi-field-record-wrapper").
+					Set("workaround_detail", workaround))
+				return
+			}
 		}
 	}
 	if rt, ok := types.Chase(sig.Ret).(*types.Con); ok && rt.Qual == "" && rt.Name == "Result" && !c.shadowedBuiltin("Result") {
@@ -176,6 +191,20 @@ func (c *checker) checkMethodDecl(d *syntax.FnDecl, sym *resolve.Symbol, sig *ty
 		Sig:     &types.Func{Params: ps, Ret: sig.Ret},
 		PtrRecv: ptrRecv,
 	})
+}
+
+// foreignAbstractType reports whether t names an imported .gomi
+// abstract declaration. Unlike emittedInterfaceType, this does not claim
+// the representation is an interface; it marks it as unknowable even to
+// the implementation compile. Same-package abstract declarations are not
+// included: their implementation compile sees the concrete body.
+func (c *checker) foreignAbstractType(t types.Type) bool {
+	con, ok := types.Chase(t).(*types.Con)
+	if !ok || con.Qual == "" {
+		return false
+	}
+	ti, ok := c.tyCons[conKey{qual: con.Qual, name: con.Name}]
+	return ok && ti.kind == kindAbstract
 }
 
 // emittedInterfaceType reports whether t's emitted Go representation

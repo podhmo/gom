@@ -153,7 +153,9 @@ wrap; Gom values still box as before.
   with an interface underlying type is rejected at check time (Go
   methods cannot use that receiver base type); use a multi-field
   record wrapper there — a real second field when one exists, otherwise a
-  documented marker field. In a `.gomi`, the receiver may instead be a
+  documented marker field. A foreign abstract underlying is rejected
+  too because even the implementation compile cannot prove that the
+  hidden type is not an interface. In a `.gomi`, the receiver may instead be a
   bare abstract type: the declaration keeps the representation hidden
   while requiring the implementation to be a record carrying that
   method contract.
