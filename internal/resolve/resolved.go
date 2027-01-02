@@ -33,6 +33,11 @@ type Resolved struct {
 	// name unfolds to the toolchain path). Clauses that failed to
 	// resolve are absent.
 	ImportPaths map[*syntax.ImportDecl]string
+	// UnavailableModules marks module symbols whose package member
+	// table could not be loaded. Type checking uses it to keep
+	// signature-dependent downstream inference provisional instead
+	// of cascading annotation errors behind the import diagnostic.
+	UnavailableModules map[*Symbol]bool
 }
 
 // DefOf returns the symbol bound by an identifier in binding

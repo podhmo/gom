@@ -279,6 +279,9 @@ type resolver struct {
 	// to load (already diagnosed at the import site — member lookups
 	// are suppressed, not re-diagnosed).
 	members map[*Symbol]map[string]*Symbol
+	// unavailableModules marks the same failed-load module symbols in
+	// Resolved's checker-facing side table.
+	unavailableModules map[*Symbol]bool
 	// externs is the unit-wide `extern go` signature-view table.
 	// Keyed like pkgCache — `extern go` declarations always name a
 	// Go package, so they must not overlay a same-pathed Gom import.
@@ -368,19 +371,20 @@ func Files(fs []*syntax.File, cfg *Config) ([]*Resolved, diag.List) {
 	for i, f := range fs {
 		u.checkPackage(f)
 		r := &resolver{
-			cfg:          c,
-			u:            u,
-			file:         pushScope(u.scope),
-			fileAST:      f,
-			fileTestOnly: f.TestOnly,
-			defs:         make(map[*syntax.Ident]*Symbol),
-			uses:         make(map[*syntax.Ident]*Symbol),
-			ctorsOf:      u.ctorsOf,
-			ctorFields:   u.ctorFields,
-			members:      make(map[*Symbol]map[string]*Symbol),
-			externs:      u.externs,
-			pkgCache:     make(map[pkgKey]*Package),
-			importPaths:  make(map[*syntax.ImportDecl]string),
+			cfg:                c,
+			u:                  u,
+			file:               pushScope(u.scope),
+			fileAST:            f,
+			fileTestOnly:       f.TestOnly,
+			defs:               make(map[*syntax.Ident]*Symbol),
+			uses:               make(map[*syntax.Ident]*Symbol),
+			ctorsOf:            u.ctorsOf,
+			ctorFields:         u.ctorFields,
+			members:            make(map[*Symbol]map[string]*Symbol),
+			unavailableModules: make(map[*Symbol]bool),
+			externs:            u.externs,
+			pkgCache:           make(map[pkgKey]*Package),
+			importPaths:        make(map[*syntax.ImportDecl]string),
 		}
 		r.collect(f)
 		rs[i] = r
@@ -396,7 +400,7 @@ func Files(fs []*syntax.File, cfg *Config) ([]*Resolved, diag.List) {
 		if fs[i].Layout != nil {
 			layouts[fs[i].Sp.File] = fs[i].Layout
 		}
-		out[i] = &Resolved{File: fs[i], Defs: r.defs, Uses: r.uses, Layouts: layouts, ImportPaths: r.importPaths}
+		out[i] = &Resolved{File: fs[i], Defs: r.defs, Uses: r.uses, Layouts: layouts, ImportPaths: r.importPaths, UnavailableModules: r.unavailableModules}
 		diags = append(diags, r.diags...)
 	}
 	return out, diags
@@ -751,6 +755,7 @@ func (r *resolver) bindImport(decl *syntax.ImportDecl, file *scope) {
 	members, failed := r.loadPackage(decl)
 	if failed {
 		r.members[sym] = nil // mark: package unavailable
+		r.unavailableModules[sym] = true
 		return
 	}
 	if overlay, ok := r.externs[pkgKey{path: decl.Path, go_: decl.Go}]; ok {
@@ -787,7 +792,9 @@ func (r *resolver) loadPackage(decl *syntax.ImportDecl) (members map[string]*Sym
 		r.diags.Add(diag.Error("E0203", fmt.Sprintf("cannot resolve import %q: no package loader configured", decl.Path)).
 			At(decl.PathSp).
 			Set("path", decl.Path).
-			Set("go", decl.Go))
+			Set("go", decl.Go).
+			Set("dependent_inference", "unavailable").
+			AddNote("type inference depending on this import is unavailable; fix this import before reading downstream type errors"))
 		r.pkgCache[key] = nil
 		return nil, true
 	}
@@ -798,13 +805,17 @@ func (r *resolver) loadPackage(decl *syntax.ImportDecl) (members map[string]*Sym
 				At(decl.PathSp).
 				Set("path", decl.Path).
 				Set("go", decl.Go).
-				Set("cycle", strings.Join(cyc.Chain, " -> ")))
+				Set("cycle", strings.Join(cyc.Chain, " -> ")).
+				Set("dependent_inference", "unavailable").
+				AddNote("type inference depending on this import is unavailable; fix this import before reading downstream type errors"))
 		} else {
 			d := diag.Error("E0203", importResolutionMessage(decl.Path, err)).
 				At(decl.PathSp).
 				Set("path", decl.Path).
 				Set("go", decl.Go).
-				Set("reason", err.Error())
+				Set("reason", err.Error()).
+				Set("dependent_inference", "unavailable").
+				AddNote("type inference depending on this import is unavailable; fix this import before reading downstream type errors")
 			if ie, ok := errors.AsType[*ImportResolutionError](err); ok {
 				for key, value := range map[string]string{
 					"underlying_error": ie.UnderlyingError,

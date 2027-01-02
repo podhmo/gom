@@ -1430,6 +1430,9 @@ func TestFailedImportMemberSelectsAreSuppressed(t *testing.T) {
 	if _, ok := res.Uses[sel.Sel]; ok {
 		t.Error("member of a failed package got a Uses entry")
 	}
+	if !res.UnavailableModules[defAt(t, res, imp.Name)] {
+		t.Error("failed import was not exposed as unavailable")
+	}
 }
 
 func TestImportAliasDuplicate(t *testing.T) {
