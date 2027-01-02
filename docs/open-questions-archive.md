@@ -341,6 +341,8 @@
 
 - [x] import解決の致命的失敗後のdiagnostic cascade整理 — wave126 lane Bのauditで、file-wide suppressionを避けてimport-unavailable provenanceでsignature依存のE0407 / E0510だけを抑制し、import diagnosticへ`dependent_inference="unavailable"`とnoteを付けるdecision候補を得た。summaryはemit済み診断の集計に留める（[audit](sketch/2027-01-02-wave126-lane-b-import-cascade-audit.md)、[gom#853](https://github.com/podhmo/gom/issues/853)）
 
+- [x] import-unavailable inference suppressionのprototype境界 — wave127 lane Aで、resolverがload失敗したmoduleをcheckerへ公開し、unavailable module member由来のprovisional application / member chain / `Go.funcN` conversionへimport-unavailable provenanceを伝播させることを決定・実装した。inline lambda内の独立errorは残し、import cycle E0606も同じunavailable provenanceへ含める。summaryのsuppressed countは入れない（[decision](decisions/2027-01-02-import-unavailable-inference-suppression.md)、[検証](sketch/2027-01-02-wave127-lane-a-import-unavailable-verify.md)）
+
 ## Future work（v1 では扱わないと決めたもの）
 
 - [x] ~~ラベル付き引数の制限の緩和~~ → 調査済み、unlabeled→labeled の一方向 introduction を採択・実装済み（2026-11-23、[decision](decisions/2026-11-23-labeled-arg-relaxation.md)、wave36 lane B）。meta へのラベル制約の後送りと位置引数の labeled 充填は reject

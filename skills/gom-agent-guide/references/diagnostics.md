@@ -108,6 +108,10 @@ Type-error clues added by the current checker:
   running `gom` binary. Use a `gom` binary built with the producing
   toolchain or newer, or when the module permits it rerun with
   `GOTOOLCHAIN` pinned as the diagnostic's `next_action` says.
+  Import failures that leave the package member table unavailable carry
+  `data.dependent_inference = "unavailable"` and a note; downstream
+  inference errors that require the missing signature are suppressed,
+  so fix the import first rather than chasing phantom annotations.
 
 When `gom test` fails before any test binary runs (for example because
 `go test` cannot load the package), `-format text` includes the captured

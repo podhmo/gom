@@ -24,8 +24,9 @@
 
 ### compiler
 
-- [x] **IMPORT-CASCADE-SUPPRESSION-1 import-unavailable inference suppressionを実装する**（依存: なし、wave127 lane Aとして採択）: import解決失敗したmoduleのmemberへimport-unavailable provenanceを伝播させ、signatureなしには確定できないE0407 / E0510だけを抑制する。import diagnosticへ`dependent_inference="unavailable"`とnoteを付け、file-wide suppression / renderer postfilter / summary causal countは入れない（[wave126 lane B audit](docs/sketch/2027-01-02-wave126-lane-b-import-cascade-audit.md)、[wave127 prompts](docs/sketch/2027-01-02-wave127-prompts.md)）
-- [x] **IMPACT-SCAN-ROOT-DISCOVERY-1 impact analysisにscan root discoveryとtarget推論を入れる**（依存: IMPACT-ANALYSIS-PROTOTYPE-1（完了）、wave127 lane Bとして採択）: scan root inputから`.gom` consumerを集め、target import pathへの直接importを持つpackageへ絞り、可能な場合はtarget dir / import pathを推論する。reportへscan root、観測package、skip packageを出し、single module scan rootへ限定する（[wave127 prompts](docs/sketch/2027-01-02-wave127-prompts.md)、[open question](docs/open-questions.md)）
+- [ ] **IMPACT-MUTATION-DSL-1 impact mutation DSLを実装する**（依存: IMPACT-SCAN-ROOT-DISCOVERY-1（完了）、wave128 lane Aとして採択）: baseline `.gomi` ASTから`-hide` / `-abstract`でhypothetical bytesを生成し、type / fn / let dependency scanとinvalid interface reportを入れる。constructor / record field individual hide、transparent alias abstract化、multi-binding let部分削除、hand-edited hypothetical合成、dependency closure自動連鎖は入れない（[wave128 prompts](docs/sketch/2027-01-02-wave128-prompts.md)、[wave127 lane C audit](docs/sketch/2027-01-02-wave127-lane-c-impact-mutation-audit.md)）
+- [ ] **IMPACT-BATCH-SIMULATION-1 impact batch simulationを実装する**（依存: IMPACT-MUTATION-DSL-1、wave128 lane Bとして採択）: baseline `.gomi` ASTからcandidateを列挙し、1候補ずつbaselineへ戻してsimulationし、`gom.impact.batch.v1` reportへcandidate status / interface dependents / nested `gom.impact.v1` / batch summaryを出す。`gom surface`をcandidate primary sourceにせず、並列化、artifact directory管理、最終公開面の自動選択は入れない（[wave128 prompts](docs/sketch/2027-01-02-wave128-prompts.md)、[wave127 lane C audit](docs/sketch/2027-01-02-wave127-lane-c-impact-mutation-audit.md)）
+
 
 ### examples
 

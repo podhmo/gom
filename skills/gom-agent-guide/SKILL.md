@@ -1182,10 +1182,15 @@ secondary type-inference errors:
    newer Go toolchain, for example
    `GOTOOLCHAIN=go1.27.3 go install github.com/podhmo/gom/cmd/gom@latest`
    when that is the toolchain the consumer selects.
-4. Rerun `gom check`; read the E0203's `data.next_action` first and
-   treat downstream E0407/E0510 as fallout until the import resolves.
-   `GOM_GOIMPORT_NOCACHE=1` is useful only when checking whether the
-   file cache is affecting the comparison.
+4. Rerun `gom check`; read the E0203's `data.next_action` first.
+   Import-load failures carry `data.dependent_inference = "unavailable"`
+   when the member table could not be loaded, and the compiler suppresses
+   signature-dependent downstream E0407/E0510 rather than inventing a
+   signature. Fix the import before interpreting any remaining type
+   errors; independent E0201/E0401 and conversion errors whose shape is
+   already determined can still be real. `GOM_GOIMPORT_NOCACHE=1` is
+   useful only when checking whether the file cache is affecting the
+   comparison.
 
 `import go` answers are file-cached across `gom` invocations
 (`os.UserCacheDir()/gom/goexport/`) — `GOM_GOIMPORT_NOCACHE=1`
