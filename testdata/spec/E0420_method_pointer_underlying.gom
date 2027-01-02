@@ -42,3 +42,22 @@ type GoIntBox = { x: pointertypes.NamedInt }
 
 @method
 fn (g: GoIntBox) go_int () -> String = "int"
+
+// An instantiated generic named Go type can also have pointer underlying.
+type GoGenericPtrBox = { x: pointertypes.NamedPtrGeneric Int }
+
+@method
+fn (g: GoGenericPtrBox) go_generic_ptr () -> String = "ptr"
+
+// A valid instantiated generic named scalar underlying stays accepted.
+type GoGenericIntBox = { x: pointertypes.NamedIntGeneric Int }
+
+@method
+fn (g: GoGenericIntBox) go_generic_int () -> String = "int"
+
+// A Gom type argument does not change the proven generic origin shape.
+type Item = { value: Int }
+type GoGenericItemPtrBox = { x: pointertypes.NamedPtrGeneric Item }
+
+@method
+fn (g: GoGenericItemPtrBox) go_generic_item_ptr () -> String = "ptr"

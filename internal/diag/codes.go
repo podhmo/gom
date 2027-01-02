@@ -1070,7 +1070,8 @@ representation contract: use a multi-field record wrapper (a second
 real field when one exists, otherwise a documented marker/dummy field).
 The pointer check follows one-field defined-type chains and transparent
 aliases, and rejects a named Go type only when the go/types oracle
-proves pointer underlying. A one-field record whose underlying is a
+proves pointer underlying. Instantiated generic named types are judged
+at their generic origin. A one-field record whose underlying is a
 foreign abstract type is rejected too: even the implementation compile
 cannot prove that the hidden type is not an interface.`,
 		Example: `@method

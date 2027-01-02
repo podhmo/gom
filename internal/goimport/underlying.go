@@ -76,21 +76,24 @@ func (l *Loader) NilableUnderlying(ref gt.NamedRef) bool {
 }
 
 // GoUnderlyingIsPointer reports whether the named Go type behind t has
-// pointer underlying. ok-style false deliberately covers unknown,
-// instantiated, and non-Go handles: callers reject only proven pointer
-// receiver bases and never guess that a valid named type is invalid.
+// pointer underlying. false deliberately covers unknown and non-Go
+// handles: callers reject only proven pointer receiver bases and never
+// guess that a valid named type is invalid. Generic named types are
+// judged at their origin: Go forbids a type parameter as the RHS of a
+// defined type declaration, so instantiation cannot turn a non-pointer
+// origin underlying into a pointer, nor erase a pointer constructor.
 func (l *Loader) GoUnderlyingIsPointer(t gt.Type) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	g, ok := gt.Chase(t).(*gt.Go)
-	if !ok || len(g.Args) != 0 {
+	if !ok {
 		return false
 	}
 	n, ok := l.named[g.Ref]
 	if !ok {
 		return false
 	}
-	_, ok = n.Underlying().(*types.Pointer)
+	_, ok = types.Unalias(n).Underlying().(*types.Pointer)
 	return ok
 }
 
