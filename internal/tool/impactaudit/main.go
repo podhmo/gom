@@ -27,6 +27,7 @@ type config struct {
 	hypothetical string
 	hides        []string
 	abstracts    []string
+	batch        bool
 	consumers    []string
 	scanRoot     string
 }
@@ -95,6 +96,47 @@ type report struct {
 	Limitations          []string            `json:"limitations"`
 }
 
+type batchSummaryReport struct {
+	Candidates       int `json:"candidates"`
+	Simulated        int `json:"simulated"`
+	InvalidInterface int `json:"invalid_interface"`
+	Affected         int `json:"affected"`
+	Unchanged        int `json:"unchanged"`
+	Unobserved       int `json:"unobserved"`
+	Errors           int `json:"errors"`
+}
+
+type batchCandidateReport struct {
+	ID                  string         `json:"id"`
+	Mutation            mutationReport `json:"mutation"`
+	InterfaceDependents []string       `json:"interface_dependents,omitempty"`
+	Status              string         `json:"status"`
+	Summary             summaryReport  `json:"summary"`
+	Impact              *report        `json:"impact,omitempty"`
+	Error               string         `json:"error,omitempty"`
+}
+
+type batchReport struct {
+	Schema      string                 `json:"schema"`
+	Target      targetReport           `json:"target"`
+	Scope       scopeReport            `json:"scope"`
+	Summary     batchSummaryReport     `json:"summary"`
+	Results     []batchCandidateReport `json:"results"`
+	Limitations []string               `json:"limitations"`
+}
+
+type preparedAnalysis struct {
+	cfg       config
+	target    string
+	targetDir string
+	ifacePath string
+	ifaceSrc  []byte
+	meta      targetMeta
+	pkgs      []consumerPackage
+	skipped   []skippedPackageReport
+	scanRoot  string
+}
+
 type sourceFile struct {
 	path string
 	src  []byte
@@ -133,56 +175,124 @@ func main() {
 	var abstracts stringListFlag
 	flag.Var(&hides, "hide", "hide target member in a generated hypothetical (repeatable)")
 	flag.Var(&abstracts, "abstract", "abstract target sum/record type in a generated hypothetical (repeatable)")
+	batch := flag.Bool("batch", false, "simulate each baseline mutation candidate independently")
 	scanRoot := flag.String("scan-root", "", "single-module root scanned for direct target consumers")
 	flag.Parse()
 	hasMutations := len(hides)+len(abstracts) != 0
-	if (*hypothetical == "" && !hasMutations) || (*hypothetical != "" && hasMutations) || (*scanRoot == "" && flag.NArg() == 0) || (*scanRoot != "" && flag.NArg() != 0) {
-		fmt.Fprintln(os.Stderr, "usage: impactaudit (-hypothetical FILE | [-hide IMPORTPATH.MEMBER]... [-abstract IMPORTPATH.TYPE]...) [-target IMPORTPATH] [-target-dir DIR] (consumer FILE|DIR [...] | -scan-root DIR)")
+	modes := 0
+	if *hypothetical != "" {
+		modes++
+	}
+	if hasMutations {
+		modes++
+	}
+	if *batch {
+		modes++
+	}
+	if modes != 1 || (*scanRoot == "" && flag.NArg() == 0) || (*scanRoot != "" && flag.NArg() != 0) {
+		fmt.Fprintln(os.Stderr, "usage: impactaudit (-hypothetical FILE | [-hide IMPORTPATH.MEMBER]... [-abstract IMPORTPATH.TYPE]... | -batch) [-target IMPORTPATH] [-target-dir DIR] (consumer FILE|DIR [...] | -scan-root DIR)")
 		os.Exit(2)
 	}
-	rep, err := analyze(config{target: *target, targetDir: *targetDir, hypothetical: *hypothetical, hides: hides, abstracts: abstracts, consumers: flag.Args(), scanRoot: *scanRoot})
+	cfg := config{target: *target, targetDir: *targetDir, hypothetical: *hypothetical, hides: hides, abstracts: abstracts, batch: *batch, consumers: flag.Args(), scanRoot: *scanRoot}
+	var out any
+	var err error
+	if *batch {
+		out, err = analyzeBatch(cfg)
+	} else {
+		out, err = analyze(cfg)
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "impactaudit:", err)
 		os.Exit(2)
 	}
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")
-	if err := enc.Encode(rep); err != nil {
+	if err := enc.Encode(out); err != nil {
 		fmt.Fprintln(os.Stderr, "impactaudit:", err)
 		os.Exit(2)
 	}
 }
 
-func analyze(cfg config) (report, error) {
+func validateInputMode(cfg config) error {
 	hasMutations := len(cfg.hides)+len(cfg.abstracts) != 0
+	if cfg.batch {
+		if cfg.hypothetical != "" || hasMutations {
+			return fmt.Errorf("-batch cannot be combined with -hypothetical, -hide, or -abstract")
+		}
+		return nil
+	}
 	if cfg.hypothetical != "" && hasMutations {
-		return report{}, fmt.Errorf("-hypothetical cannot be combined with -hide or -abstract")
+		return fmt.Errorf("-hypothetical cannot be combined with -hide or -abstract")
 	}
 	if cfg.hypothetical == "" && !hasMutations {
-		return report{}, fmt.Errorf("-hypothetical or at least one mutation flag is required")
+		return fmt.Errorf("-hypothetical, -batch, or at least one mutation flag is required")
+	}
+	return nil
+}
+
+func prepareAnalysis(cfg config) (preparedAnalysis, error) {
+	if err := validateInputMode(cfg); err != nil {
+		return preparedAnalysis{}, err
 	}
 	target, targetDir, err := resolveTarget(cfg)
 	if err != nil {
-		return report{}, err
+		return preparedAnalysis{}, err
 	}
 	ifacePath, ifaceSrc, err := readOneInterface(targetDir)
 	if err != nil {
-		return report{}, err
+		return preparedAnalysis{}, err
 	}
 	meta, err := scanTargetMeta(ifaceSrc, ifacePath)
 	if err != nil {
+		return preparedAnalysis{}, err
+	}
+	out := preparedAnalysis{
+		cfg:       cfg,
+		target:    target,
+		targetDir: targetDir,
+		ifacePath: ifacePath,
+		ifaceSrc:  ifaceSrc,
+		meta:      meta,
+	}
+	if cfg.scanRoot != "" {
+		if len(cfg.consumers) != 0 {
+			return preparedAnalysis{}, fmt.Errorf("consumer FILE/DIR inputs cannot be combined with -scan-root")
+		}
+		out.pkgs, out.skipped, out.scanRoot, err = discoverConsumers(cfg.scanRoot, target, targetDir)
+		if err != nil {
+			return preparedAnalysis{}, err
+		}
+	} else {
+		if len(cfg.consumers) == 0 {
+			return preparedAnalysis{}, fmt.Errorf("consumer FILE/DIR input or -scan-root is required")
+		}
+		out.pkgs, err = loadConsumers(cfg.consumers)
+		if err != nil {
+			return preparedAnalysis{}, err
+		}
+	}
+	return out, nil
+}
+
+func analyze(cfg config) (report, error) {
+	in, err := prepareAnalysis(cfg)
+	if err != nil {
 		return report{}, err
+	}
+	if cfg.batch {
+		return report{}, fmt.Errorf("batch analysis must use analyzeBatch")
 	}
 	hypoPath := cfg.hypothetical
 	var hypoSrc []byte
 	plan := mutationPlan{}
+	hasMutations := len(cfg.hides)+len(cfg.abstracts) != 0
 	if hasMutations {
-		specs, err := parseMutationFlags(target, cfg.hides, cfg.abstracts)
+		specs, err := parseMutationFlags(in.target, cfg.hides, cfg.abstracts)
 		if err != nil {
 			return report{}, err
 		}
 		hypoPath = "<generated-mutation>.gomi"
-		hypoSrc, plan, err = generateMutatedInterface(ifaceSrc, ifacePath, target, specs)
+		hypoSrc, plan, err = generateMutatedInterface(in.ifaceSrc, in.ifacePath, in.target, specs)
 		if err != nil {
 			return report{}, err
 		}
@@ -192,60 +302,141 @@ func analyze(cfg config) (report, error) {
 			return report{}, err
 		}
 	}
-	var pkgs []consumerPackage
-	var skipped []skippedPackageReport
-	scanRoot := ""
-	if cfg.scanRoot != "" {
-		if len(cfg.consumers) != 0 {
-			return report{}, fmt.Errorf("consumer FILE/DIR inputs cannot be combined with -scan-root")
-		}
-		pkgs, skipped, scanRoot, err = discoverConsumers(cfg.scanRoot, target, targetDir)
-		if err != nil {
-			return report{}, err
-		}
-	} else {
-		if len(cfg.consumers) == 0 {
-			return report{}, fmt.Errorf("consumer FILE/DIR input or -scan-root is required")
-		}
-		pkgs, err = loadConsumers(cfg.consumers)
-		if err != nil {
-			return report{}, err
-		}
-	}
+	return runImpactAnalysis(in, hypoPath, hypoSrc, plan, nil)
+}
 
-	resolverSrcs := map[string][]byte{hypoPath: hypoSrc, ifacePath: ifaceSrc}
-	for _, pkg := range pkgs {
-		for _, f := range pkg.files {
-			resolverSrcs[f.path] = f.src
-		}
+func analyzeBatch(cfg config) (batchReport, error) {
+	in, err := prepareAnalysis(cfg)
+	if err != nil {
+		return batchReport{}, err
 	}
-	resolver := fallbackResolver(resolverSrcs)
+	if !cfg.batch {
+		return batchReport{}, fmt.Errorf("batch analysis requires -batch")
+	}
+	baselines := make([]diag.List, len(in.pkgs))
+	for i, pkg := range in.pkgs {
+		base, err := compileConsumer(pkg, nil)
+		if err != nil {
+			return batchReport{}, err
+		}
+		baselines[i] = base
+	}
+	candidates, err := mutationCandidates(in.ifaceSrc, in.ifacePath, in.target)
+	if err != nil {
+		return batchReport{}, err
+	}
+	scope, limitations := scopeAndLimitations(in, true)
+	limitations = append(limitations,
+		"batch results are independent single-candidate simulations from the baseline, not a proof that combined mutations are compatible",
+		"batch simulation is serial and does not manage an artifact directory or choose a final public surface automatically")
+	rep := batchReport{
+		Schema:      "gom.impact.batch.v1",
+		Target:      targetReport{Package: in.target, Dir: in.targetDir, Interface: in.ifacePath},
+		Scope:       scope,
+		Results:     []batchCandidateReport{},
+		Limitations: limitations,
+	}
+	rep.Summary.Candidates = len(candidates)
+	for _, candidate := range candidates {
+		result := batchCandidateReport{
+			ID: candidate.id(),
+			Mutation: mutationReport{
+				Op:      candidate.spec.Op,
+				Package: candidate.spec.Package,
+				Name:    candidate.spec.Name,
+				Kind:    candidate.kind,
+			},
+		}
+		hypoSrc, plan, err := generateMutatedInterface(in.ifaceSrc, in.ifacePath, in.target, []mutationSpec{candidate.spec})
+		if err != nil {
+			result.Status = "error"
+			result.Error = err.Error()
+		} else {
+			impact, err := runImpactAnalysis(in, "<generated-mutation>.gomi", hypoSrc, plan, baselines)
+			if err != nil {
+				result.Status = "error"
+				result.Error = err.Error()
+			} else {
+				result.Impact = &impact
+				result.Summary = impact.Summary
+				result.InterfaceDependents = plan.InterfaceDependents[candidate.spec.Name]
+				result.Status = batchCandidateStatus(impact)
+				rep.Summary.Simulated++
+			}
+		}
+		switch result.Status {
+		case "invalid-interface":
+			rep.Summary.InvalidInterface++
+		case "affected":
+			rep.Summary.Affected++
+		case "unchanged":
+			rep.Summary.Unchanged++
+		case "unobserved":
+			rep.Summary.Unobserved++
+		case "error":
+			rep.Summary.Errors++
+		default:
+			panic("unreachable")
+		}
+		rep.Results = append(rep.Results, result)
+	}
+	return rep, nil
+}
 
+func batchCandidateStatus(rep report) string {
+	if rep.Hypothetical.Status == "invalid" {
+		return "invalid-interface"
+	}
+	if rep.Summary.Affected != 0 {
+		return "affected"
+	}
+	if rep.Summary.Consumers-rep.Summary.BaselineFailed != 0 {
+		return "unchanged"
+	}
+	return "unobserved"
+}
+
+func scopeAndLimitations(in preparedAnalysis, generatedMutation bool) (scopeReport, []string) {
 	scope := scopeReport{
 		Kind:              "explicit",
-		Inputs:            append([]string{}, cfg.consumers...),
+		Inputs:            append([]string{}, in.cfg.consumers...),
 		Packages:          []string{},
 		ExternalConsumers: "unknown",
+	}
+	for _, pkg := range in.pkgs {
+		scope.Packages = append(scope.Packages, pkg.path)
 	}
 	limitations := []string{
 		"unchanged means no new type errors in the observed scope, not a compatibility proof",
 		"external consumers, handwritten Go consumers, runtime behavior, and complete interface-satisfaction classification are outside this report",
 	}
-	if hasMutations {
+	if generatedMutation {
 		limitations = append(limitations, "generated mutations are minimal baseline .gomi rewrites; constructor/record-field hide, transparent alias abstraction, multi-binding let partial deletion, hand-edited hypothetical composition, and automatic dependency-closure hiding are outside this report")
 	}
-	if scanRoot != "" {
+	if in.scanRoot != "" {
 		scope.Kind = "scan-root"
-		scope.Inputs = []string{cfg.scanRoot}
-		scope.ScanRoot = scanRoot
-		scope.SkippedPackages = skipped
+		scope.Inputs = []string{in.cfg.scanRoot}
+		scope.ScanRoot = in.scanRoot
+		scope.SkippedPackages = in.skipped
 		limitations = append(limitations,
 			"scan-root discovery is limited to one Go module; nested modules, vendor trees, and go.work siblings are outside the observed scope",
 			"scan-root discovery does not classify test-only consumers separately")
 	}
+	return scope, limitations
+}
+
+func runImpactAnalysis(in preparedAnalysis, hypoPath string, hypoSrc []byte, plan mutationPlan, baselines []diag.List) (report, error) {
+	resolverSrcs := map[string][]byte{hypoPath: hypoSrc, in.ifacePath: in.ifaceSrc}
+	for _, pkg := range in.pkgs {
+		for _, f := range pkg.files {
+			resolverSrcs[f.path] = f.src
+		}
+	}
+	resolver := fallbackResolver(resolverSrcs)
+	scope, limitations := scopeAndLimitations(in, len(plan.Mutations) != 0)
 	rep := report{
 		Schema: "gom.impact.v1",
-		Target: targetReport{Package: target, Dir: targetDir, Interface: ifacePath},
+		Target: targetReport{Package: in.target, Dir: in.targetDir, Interface: in.ifacePath},
 		Hypothetical: hypotheticalReport{
 			Path:      hypoPath,
 			Status:    "valid",
@@ -256,12 +447,9 @@ func analyze(cfg config) (report, error) {
 		Findings:            []findingReport{},
 		Limitations:         limitations,
 	}
-	for _, pkg := range pkgs {
-		rep.Scope.Packages = append(rep.Scope.Packages, pkg.path)
-	}
-	rep.Summary.Consumers = len(pkgs)
+	rep.Summary.Consumers = len(in.pkgs)
 
-	ifaceDiags, err := compileInterface(hypoPath, hypoSrc, targetDir)
+	ifaceDiags, err := compileInterface(hypoPath, hypoSrc, in.targetDir)
 	if err != nil {
 		return report{}, err
 	}
@@ -270,20 +458,25 @@ func analyze(cfg config) (report, error) {
 	}
 	if ifaceDiags.HasError() {
 		rep.Hypothetical.Status = "invalid"
-		rep.Summary.Unchecked = len(pkgs)
+		rep.Summary.Unchecked = len(in.pkgs)
 		return rep, nil
 	}
 
-	for _, pkg := range pkgs {
-		base, err := compileConsumer(pkg, nil)
-		if err != nil {
-			return report{}, err
+	for i, pkg := range in.pkgs {
+		var base diag.List
+		if baselines != nil {
+			base = baselines[i]
+		} else {
+			base, err = compileConsumer(pkg, nil)
+			if err != nil {
+				return report{}, err
+			}
 		}
 		if base.HasError() {
 			rep.Summary.BaselineFailed++
 			continue
 		}
-		mutated, err := compileConsumer(pkg, &gomiOverlay{target: target, path: hypoPath, src: hypoSrc})
+		mutated, err := compileConsumer(pkg, &gomiOverlay{target: in.target, path: hypoPath, src: hypoSrc})
 		if err != nil {
 			return report{}, err
 		}
@@ -294,7 +487,7 @@ func analyze(cfg config) (report, error) {
 		}
 		rep.Summary.Affected++
 		for _, d := range newDiags {
-			class, confidence := classify(d, meta, pkg, target)
+			class, confidence := classify(d, in.meta, pkg, in.target)
 			rep.Findings = append(rep.Findings, findingReport{
 				diagnosticReport: diagnosticOf(d, resolver),
 				Package:          pkg.path,
