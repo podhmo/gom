@@ -4,12 +4,15 @@ import (
 	"bytes"
 	"fmt"
 	"go/ast"
+	"go/build"
 	"go/parser"
+	"go/printer"
 	"go/token"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+	"unicode"
 )
 
 // GeneratedUnit is one freshly generated Go source unit. Name is used
@@ -70,8 +73,10 @@ type physicalMethod struct {
 // CheckGenerated reparses freshly generated Go units and checks the
 // inventory against that physical surface. It also scans handwritten
 // production .go files in handwrittenDir and appends exported additive
-// package-level symbols to inv as origin=handwritten rows. The function
-// intentionally performs no type-information join.
+// package-level symbols, exported methods on exported receiver owners,
+// and deterministic AST-rendered type/callable shapes to inv as
+// origin=handwritten rows. The function intentionally performs no
+// canonical type-information join.
 func CheckGenerated(inv *Inventory, units []GeneratedUnit, handwrittenDir string, generatedFiles map[string]bool) (*OracleInfo, error) {
 	if inv == nil {
 		return nil, fmt.Errorf("surface oracle: nil inventory")
@@ -418,7 +423,7 @@ func rowGoName(row Row) string {
 	if row.Go == nil {
 		return ""
 	}
-	return row.Go.Name
+	return goSortKey(row.Go)
 }
 
 func rowLabel(row Row) string {
@@ -435,6 +440,7 @@ func scanHandwritten(dir string, generatedFiles map[string]bool, inv *Inventory)
 	}
 	sort.Strings(paths)
 	owned := map[string]bool{}
+	ownedMethods := map[string]bool{}
 	for _, row := range inv.Rows {
 		if name := rowGoName(row); name != "" {
 			owned[name] = true
@@ -442,11 +448,21 @@ func scanHandwritten(dir string, generatedFiles map[string]bool, inv *Inventory)
 		if row.Go != nil && row.Go.PackageFunction != nil {
 			owned[row.Go.PackageFunction.Name] = true
 		}
+		if row.Go != nil && row.Go.Method != nil {
+			ownedMethods[receiverBaseSpelling(row.Go.Method.Receiver)+"\x00"+row.Go.Method.Name] = true
+		}
 	}
 	var out []Row
 	for _, path := range paths {
 		base := filepath.Base(path)
 		if strings.HasSuffix(base, "_test.go") || generatedFiles[base] {
+			continue
+		}
+		match, err := build.Default.MatchFile(dir, base)
+		if err != nil {
+			return nil, fmt.Errorf("surface oracle: match handwritten Go %s: %w", path, err)
+		}
+		if !match {
 			continue
 		}
 		src, err := os.ReadFile(path)
@@ -464,10 +480,21 @@ func scanHandwritten(dir string, generatedFiles map[string]bool, inv *Inventory)
 		for _, decl := range f.Decls {
 			switch d := decl.(type) {
 			case *ast.FuncDecl:
-				if d.Recv != nil || !d.Name.IsExported() || owned[d.Name.Name] {
+				if d.Recv != nil {
+					if !d.Name.IsExported() || len(d.Recv.List) == 0 {
+						continue
+					}
+					receiver, owner := receiverShape(d.Recv.List[0].Type)
+					if owner == "" || !exportedName(owner) || ownedMethods[owner+"\x00"+d.Name.Name] {
+						continue
+					}
+					out = append(out, handwrittenMethodRow(base, d, fset, receiver, owner))
 					continue
 				}
-				out = append(out, handwrittenRow(base, "function", d.Name.Name))
+				if !d.Name.IsExported() || owned[d.Name.Name] {
+					continue
+				}
+				out = append(out, handwrittenRow(base, "function", d.Name.Name, handwrittenCallableLogical(fset, d.Type)))
 			case *ast.GenDecl:
 				memberKind := ""
 				switch d.Tok {
@@ -485,12 +512,12 @@ func scanHandwritten(dir string, generatedFiles map[string]bool, inv *Inventory)
 					switch spec := spec.(type) {
 					case *ast.TypeSpec:
 						if spec.Name.IsExported() && !owned[spec.Name.Name] {
-							out = append(out, handwrittenRow(base, memberKind, spec.Name.Name))
+							out = append(out, handwrittenRow(base, memberKind, spec.Name.Name, handwrittenTypeLogical(fset, spec)))
 						}
 					case *ast.ValueSpec:
 						for _, name := range spec.Names {
 							if name.IsExported() && !owned[name.Name] {
-								out = append(out, handwrittenRow(base, memberKind, name.Name))
+								out = append(out, handwrittenRow(base, memberKind, name.Name, nil))
 							}
 						}
 					}
@@ -501,6 +528,202 @@ func scanHandwritten(dir string, generatedFiles map[string]bool, inv *Inventory)
 	return out, nil
 }
 
+func handwrittenCallableLogical(fset *token.FileSet, fn *ast.FuncType) *LogicalSurface {
+	if fn == nil {
+		return nil
+	}
+	return &LogicalSurface{Type: renderGoNode(fset, fn)}
+}
+
+func handwrittenTypeLogical(fset *token.FileSet, spec *ast.TypeSpec) *LogicalSurface {
+	out := &LogicalSurface{Type: renderGoNode(fset, spec.Type)}
+	out.TypeParams = handwrittenTypeParams(fset, spec.TypeParams)
+	if out.Type == "" && len(out.TypeParams) == 0 {
+		return nil
+	}
+	return out
+}
+
+func handwrittenTypeParams(fset *token.FileSet, params *ast.FieldList) []string {
+	if params == nil {
+		return nil
+	}
+	var out []string
+	for _, field := range params.List {
+		constraint := renderGoNode(fset, field.Type)
+		if len(field.Names) == 0 {
+			if constraint != "" {
+				out = append(out, constraint)
+			}
+			continue
+		}
+		for _, name := range field.Names {
+			if constraint == "" {
+				out = append(out, name.Name)
+			} else {
+				out = append(out, name.Name+" "+constraint)
+			}
+		}
+	}
+	return out
+}
+
+func renderGoNode(fset *token.FileSet, node any) string {
+	if node == nil {
+		return ""
+	}
+	var buf bytes.Buffer
+	if err := printer.Fprint(&buf, fset, node); err != nil {
+		return ""
+	}
+	return compactGoWhitespace(buf.String())
+}
+
+// compactGoWhitespace removes position-dependent line layout from go/printer
+// output without touching quoted type tags. Newlines inside braces are field
+// or method separators, so they become semicolons; other whitespace collapses
+// to one space. The result is a comparison string, not Go source.
+func compactGoWhitespace(in string) string {
+	in = dropGoTrailingCommas(in)
+	var out strings.Builder
+	pending := ""
+	last := byte(0)
+	inQuote := byte(0)
+	escaped := false
+	braceDepth := 0
+	writeByte := func(c byte) {
+		out.WriteByte(c)
+		last = c
+	}
+	flushPending := func(c byte) {
+		if pending == "" {
+			return
+		}
+		sep := pending
+		if sep == "; " {
+			if last == '{' || c == '}' {
+				sep = " "
+			}
+			if last == '{' && c == '}' {
+				sep = ""
+			}
+		} else if c == ')' || c == ']' || c == ',' || c == ';' || c == '.' || last == '(' || last == '[' || last == '.' {
+			sep = ""
+		} else if c == '}' {
+			sep = " "
+		}
+		if sep != "" {
+			out.WriteString(sep)
+		}
+		pending = ""
+	}
+	for i := 0; i < len(in); i++ {
+		c := in[i]
+		if inQuote != 0 {
+			writeByte(c)
+			if inQuote != '`' {
+				if escaped {
+					escaped = false
+				} else if c == '\\' {
+					escaped = true
+				}
+			}
+			if c == inQuote {
+				inQuote = 0
+			}
+			continue
+		}
+		if c == '`' || c == '"' || c == '\'' {
+			flushPending(c)
+			inQuote = c
+			writeByte(c)
+			continue
+		}
+		if unicode.IsSpace(rune(c)) {
+			if c == '\n' && braceDepth > 0 {
+				pending = "; "
+			} else if pending == "" {
+				pending = " "
+			}
+			continue
+		}
+		flushPending(c)
+		writeByte(c)
+		if c == '{' {
+			braceDepth++
+		} else if c == '}' && braceDepth > 0 {
+			braceDepth--
+		}
+	}
+	return out.String()
+}
+
+// dropGoTrailingCommas removes commas before closing parentheses or brackets.
+// go/printer emits those commas only for multi-line input layouts, while the
+// type shape they delimit is unchanged.
+func dropGoTrailingCommas(in string) string {
+	var out strings.Builder
+	inQuote := byte(0)
+	escaped := false
+	for i := 0; i < len(in); i++ {
+		c := in[i]
+		if inQuote != 0 {
+			out.WriteByte(c)
+			if inQuote != '`' {
+				if escaped {
+					escaped = false
+				} else if c == '\\' {
+					escaped = true
+				}
+			}
+			if c == inQuote {
+				inQuote = 0
+			}
+			continue
+		}
+		if c == '`' || c == '"' || c == '\'' {
+			inQuote = c
+			out.WriteByte(c)
+			continue
+		}
+		if c == ',' {
+			j := i + 1
+			for j < len(in) && unicode.IsSpace(rune(in[j])) {
+				j++
+			}
+			if j < len(in) && (in[j] == ')' || in[j] == ']') {
+				continue
+			}
+		}
+		out.WriteByte(c)
+	}
+	return out.String()
+}
+
+func handwrittenMethodRow(file string, d *ast.FuncDecl, fset *token.FileSet, receiver, owner string) Row {
+	return Row{
+		Kind:       "member",
+		File:       file,
+		MemberKind: "method",
+		Origin:     "handwritten",
+		Owner:      &TypeRef{Go: owner, Exported: exportedName(owner)},
+		Go: &GoFacets{Method: &GoMethod{
+			Name:     d.Name.Name,
+			Exported: d.Name.IsExported(),
+			Receiver: receiver,
+		}},
+		Logical: handwrittenCallableLogical(fset, d.Type),
+	}
+}
+
+func receiverBaseSpelling(receiver string) string {
+	receiver = strings.TrimPrefix(receiver, "*")
+	if i := strings.Index(receiver, "["); i >= 0 {
+		receiver = receiver[:i]
+	}
+	return receiver
+}
+
 func generatedByTool(src []byte) bool {
 	head := src
 	if len(head) > 2048 {
@@ -509,13 +732,14 @@ func generatedByTool(src []byte) bool {
 	return bytes.Contains(head, []byte("Code generated")) && bytes.Contains(head, []byte("DO NOT EDIT"))
 }
 
-func handwrittenRow(file, memberKind, name string) Row {
+func handwrittenRow(file, memberKind, name string, logical *LogicalSurface) Row {
 	return Row{
 		Kind:       "member",
 		File:       file,
 		MemberKind: memberKind,
 		Origin:     "handwritten",
 		Go:         simpleGo(name),
+		Logical:    logical,
 	}
 }
 

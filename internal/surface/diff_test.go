@@ -92,6 +92,35 @@ func TestDiffInventoriesFiltersPartialRowsByDefault(t *testing.T) {
 	}
 }
 
+func TestDiffInventoriesKeysHandwrittenMethodsByOwner(t *testing.T) {
+	methodRow := func(owner, signature string) Row {
+		return Row{
+			Kind:       "member",
+			MemberKind: "method",
+			Origin:     "handwritten",
+			Owner:      &TypeRef{Go: owner, Exported: true},
+			Go:         &GoFacets{Method: &GoMethod{Name: "M", Exported: true, Receiver: owner}},
+			Logical:    &LogicalSurface{Type: signature},
+		}
+	}
+	base := diffTestInventory(methodRow("A", "func() string"), methodRow("B", "func() string"))
+	current := diffTestInventory(methodRow("A", "func(x int) string"), methodRow("B", "func() string"))
+	diff, err := DiffInventories(base, current, DiffOptions{IncludeHandwritten: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if diff.Summary.Changed != 1 || len(diff.Changes) != 1 {
+		t.Fatalf("diff summary = %#v changes=%#v", diff.Summary, diff.Changes)
+	}
+	change := diff.Changes[0]
+	if change.Key != "member:method:go:A.M" {
+		t.Fatalf("changed key = %q, want member:method:go:A.M", change.Key)
+	}
+	if len(change.Fields) == 0 || change.Fields[0].Field != "logical.type" {
+		t.Fatalf("changed fields = %#v", change.Fields)
+	}
+}
+
 func TestDiffInventoriesRejectsPackageMismatch(t *testing.T) {
 	base := diffTestInventory()
 	current := diffTestInventory()

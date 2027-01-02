@@ -237,6 +237,7 @@ func TestSurfaceCheckGeneratedOracle(t *testing.T) {
 	}
 
 	handwritten := map[string]string{}
+	handwrittenRows := map[string]map[string]any{}
 	for _, row := range doc.Rows {
 		if row["origin"] == "handwritten" {
 			goObj, ok := row["go"].(map[string]any)
@@ -244,20 +245,41 @@ func TestSurfaceCheckGeneratedOracle(t *testing.T) {
 				t.Fatalf("handwritten row missing go object: %#v", row)
 			}
 			name, _ := goObj["name"].(string)
+			if methodObj, ok := goObj["method"].(map[string]any); ok {
+				name, _ = methodObj["name"].(string)
+				if ownerObj, ok := row["owner"].(map[string]any); ok {
+					owner, _ := ownerObj["go"].(string)
+					name = owner + "." + name
+				}
+			}
 			kind, _ := row["member_kind"].(string)
 			handwritten[name] = kind
+			handwrittenRows[name] = row
 		}
 	}
 	want := map[string]string{
-		"Shim":      "function",
-		"ShimType":  "type",
-		"ShimConst": "constant",
-		"ShimVar":   "variable",
+		"Shim":           "function",
+		"ShimType":       "type",
+		"ShimConst":      "constant",
+		"ShimVar":        "variable",
+		"ShimType.Extra": "method",
 	}
 	for name, kind := range want {
 		if handwritten[name] != kind {
 			t.Fatalf("handwritten[%q] = %q, want %q (all %#v)", name, handwritten[name], kind, handwritten)
 		}
+	}
+	if got := nestedMap(t, handwrittenRows["Shim"], "logical")["type"]; got != "func() string" {
+		t.Fatalf("Shim logical type = %#v", got)
+	}
+	if got := nestedMap(t, handwrittenRows["ShimType"], "logical")["type"]; got != "struct{}" {
+		t.Fatalf("ShimType logical type = %#v", got)
+	}
+	if got := nestedMap(t, handwrittenRows["ShimType.Extra"], "logical")["type"]; got != "func() string" {
+		t.Fatalf("Extra logical type = %#v", got)
+	}
+	if got := nestedMap(t, handwrittenRows["ShimType.Extra"], "go", "method"); got["receiver"] != "ShimType" {
+		t.Fatalf("Extra method facet = %#v", got)
 	}
 	if _, ok := handwritten["Backing"]; ok {
 		t.Fatalf("extern backing must not be reported as handwritten additive: %#v", handwritten)

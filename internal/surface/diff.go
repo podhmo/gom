@@ -199,6 +199,16 @@ func diffKey(row Row) string {
 		if row.Gom != "" {
 			return "member:" + row.MemberKind + ":" + row.Gom
 		}
+		if row.MemberKind == "method" {
+			ownerGo := ""
+			if row.Owner != nil {
+				ownerGo = row.Owner.Go
+				if ownerGo == "" {
+					ownerGo = row.Owner.Gom
+				}
+			}
+			return "member:method:go:" + ownerGo + "." + goName
+		}
 		return "member:" + row.MemberKind + ":go:" + goName
 	case "method_impl":
 		return "method_impl:" + row.Gom
