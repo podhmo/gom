@@ -100,6 +100,7 @@ func Check(res *resolve.Resolved, src SignatureSource) (*File, diag.List) {
 	c.lintDiscardedFunc()
 	c.analyzeTestContexts()
 	c.addSelectorZeroArgParenHints()
+	c.addStdlibMigrationHints()
 
 	f := &File{Sp: res.File.Sp, TestOnly: res.File.TestOnly}
 	if res.File.Package != nil {
@@ -328,6 +329,11 @@ type checker struct {
 	// mismatch should carry a targeted repair note. It is diagnostic
 	// context only.
 	diagnosticNoteCtx []diagnosticNoteCtx
+
+	// pendingStdlibMigrationHints are simple positional applications
+	// of label-migrated stdlib functions. Their migration note attaches
+	// only when an E0401 survives inside the application.
+	pendingStdlibMigrationHints []stdlibMigrationHint
 
 	diags diag.List
 

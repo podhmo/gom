@@ -1028,6 +1028,14 @@ func (c *checker) checkGomApply(e *syntax.Apply, fn Expr, callee *resolve.Symbol
 	unmapped := false  // an argument no flat parameter position answers
 
 	out := &Apply{Base: baseOf(e.Sp, nil), Fn: fn}
+	if name, rule, ok := stdlibMigrationCandidate(e, callee); ok {
+		c.pendingStdlibMigrationHints = append(c.pendingStdlibMigrationHints, stdlibMigrationHint{
+			ap:                out,
+			spans:             stdlibMigrationHintSpans(e),
+			function:          name,
+			excludePipeCallee: rule.ExcludePipeCallee,
+		})
+	}
 	expectations := c.applyParamExpectationsImpl(fn.Type(), params, e.Args, recordWant, e.Sp, recordBoundary)
 	provenance := c.callParamProvenance(callee)
 

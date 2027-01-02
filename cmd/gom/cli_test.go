@@ -1959,6 +1959,93 @@ fn main () -> Unit = ()
 	}
 }
 
+// TestCheckStdlibLabelsMigrationHint keeps the pre-migration error
+// recovery path discoverable: a legacy positional call to a migrated
+// stdlib function points at the opt-in codemod instead of leaving only
+// the shifted-argument E0401s. An already labeled erroneous call does
+// not get the migration hint.
+func TestCheckStdlibLabelsMigrationHint(t *testing.T) {
+	t.Parallel()
+
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module example.com/m\n\ngo 1.27\n\nrequire github.com/podhmo/gom v0.0.0\n\nreplace github.com/podhmo/gom => " + root + "\n"
+	src := `package main
+
+import "str"
+
+fn legacy_slice (s: String) -> String = str.slice 1 2 s
+
+fn labeled_bad_slice (s: String) -> String = str.slice "x" ~hi: 2 s
+
+fn pipe_append (xs: List Int) -> List Int = xs |> List.append [2]
+
+let partial_no_rewrite : String -> String = str.slice 1
+
+fn main () -> Unit = ()
+`
+	dir := writeFiles(t, map[string]string{"go.mod": gomod, "m.gom": src})
+	p := filepath.Join(dir, "m.gom")
+
+	code, out, _ := invoke("check", p)
+	if code == 0 {
+		t.Fatalf("gom check unexpectedly succeeded: %q", out)
+	}
+	legacyHints := 0
+	labeledHints := 0
+	legacyErrors := 0
+	totalHints := 0
+	for _, line := range jsonLines(t, out) {
+		if line["kind"] != "diagnostic" || line["code"] != "E0401" {
+			continue
+		}
+		span, _ := line["span"].(map[string]any)
+		start, _ := span["start"].(map[string]any)
+		lineNo, _ := start["line"].(float64)
+		data, _ := line["data"].(map[string]any)
+		notes, _ := line["notes"].([]any)
+		hinted := data["migration"] == "stdlib-labels" &&
+			data["function"] == "github.com/podhmo/gom/stdlib/str.slice"
+		for _, note := range notes {
+			if text, _ := note.(string); strings.Contains(text, "gom fix -migration=stdlib-labels FILE|DIR...") {
+				hinted = true
+			}
+		}
+		anyHinted := data["migration"] == "stdlib-labels"
+		for _, note := range notes {
+			if text, _ := note.(string); strings.Contains(text, "gom fix -migration=stdlib-labels FILE|DIR...") {
+				anyHinted = true
+			}
+		}
+		if anyHinted {
+			totalHints++
+		}
+		if lineNo == 5 {
+			legacyErrors++
+			if hinted {
+				legacyHints++
+			}
+		}
+		if lineNo == 7 && hinted {
+			labeledHints++
+		}
+	}
+	if legacyErrors == 0 {
+		t.Fatalf("no legacy E0401 in stream: %q", out)
+	}
+	if legacyHints != 1 {
+		t.Fatalf("legacy migration hints = %d, want 1; stream=%q", legacyHints, out)
+	}
+	if labeledHints != 0 {
+		t.Fatalf("labeled call got migration hint; stream=%q", out)
+	}
+	if totalHints != 1 {
+		t.Fatalf("total migration hints = %d, want only the legacy str.slice hint; stream=%q", totalHints, out)
+	}
+}
+
 // TestFixStdlibLabelsMigrationIsOptIn proves the legacy spelling is
 // not rewritten by an ordinary `gom fix` run; the finite migration
 // applies only when its set is named explicitly.

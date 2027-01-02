@@ -1,0 +1,55 @@
+{
+  "diagnostics": [
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected a numeric type, got String",
+      "span": {
+        "file": "E0401_stdlib_label_migration_hint.gom",
+        "start": {
+          "line": 5,
+          "col": 53,
+          "offset": 78
+        },
+        "end": {
+          "line": 5,
+          "col": 54,
+          "offset": 79
+        }
+      },
+      "data": {
+        "actual": "String",
+        "expected": "a numeric type",
+        "function": "github.com/podhmo/gom/stdlib/str.slice",
+        "migration": "stdlib-labels"
+      },
+      "notes": [
+        "the legacy positional call to github.com/podhmo/gom/stdlib/str.slice is missing migrated stdlib labels; run `gom fix -migration=stdlib-labels FILE|DIR...`"
+      ]
+    },
+    {
+      "kind": "diagnostic",
+      "code": "E0401",
+      "severity": "error",
+      "message": "type mismatch: expected String, got String -> ?1",
+      "span": {
+        "file": "E0401_stdlib_label_migration_hint.gom",
+        "start": {
+          "line": 5,
+          "col": 55,
+          "offset": 80
+        },
+        "end": {
+          "line": 5,
+          "col": 56,
+          "offset": 81
+        }
+      },
+      "data": {
+        "actual": "String -> ?1",
+        "expected": "String"
+      }
+    }
+  ]
+}
